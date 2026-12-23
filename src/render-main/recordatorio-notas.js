@@ -201,7 +201,7 @@ function guardarNotaInicio(item,raw){
   const lectura=lecturaDespuesDeNota(r);
   renderHome();
   if(typeof renderAgenda==='function')renderAgenda();
-  vibrar('nota');showToast(lectura);
+  vibrar('nota');momentoResena('nota');showToast(lectura);
   return true;
 }
 function renderNotaPendienteInicio(ahora=new Date(),consultar=true){

@@ -11,7 +11,9 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:fa
 vm.createContext(ctx);
 for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
-run(`openModal=()=>{};abrirLinkAmigoAlCerrar=()=>{};S.tenant='uai';`);
+// Con el horario por subir, el resumen habla del horario (horario-primer-dia.test.js).
+// Acá se prueba el conteo, con el horario ya puesto.
+run(`openModal=()=>{};abrirLinkAmigoAlCerrar=()=>{};S.tenant='uai';horarioPorSubir=()=>false;`);
 const ver=(...a)=>{run(`mostrarRamosCargados(${a.join(',')})`);return modal.innerHTML.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');};
 assert.match(ver(6,1,1),/1 ramo con programa Ya tiene sus porcentajes\. A los otros 4 agrégales sus evaluaciones\. 6 ramos agregados/);
 assert.match(ver(6,5,1),/Tu semestre está listo 5 ramos con programa Ya tienen/,'solo falta Deporte: no queda nada por llenar');

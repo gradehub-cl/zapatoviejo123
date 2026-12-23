@@ -242,6 +242,9 @@ const EXPERIMENTOS={
   'invitacion-app-avisos':['control','avisos'],
   // Título de la portada de gradehub.cl.
   'landing-titulo':['control','decima'],
+  // El horario como paso siguiente al cargar los ramos. Acá 'control' es lo que
+  // ven todos (con el paso) y la otra variante lo esconde: mide si sirve.
+  'horario-primer-dia':['control','sin-paso'],
 };
 let _flagsEstado='sin-pedir';
 const _esperandoFlags=[];

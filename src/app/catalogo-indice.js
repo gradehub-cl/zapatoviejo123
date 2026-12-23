@@ -194,6 +194,7 @@ function presetsNoCoordinados(tenant){
   });
 }
 function presetsFueraDeMalla(tenant,carrera){
+  if(usaMallaUchile(tenant,carrera))return []; // sus programas son todos de la malla
   const p=PRESETS_POR_TENANT[tenant];
   if(!p)return [];
   // findPresetName ya descarta los que solo traen reglas y no ponderaciones

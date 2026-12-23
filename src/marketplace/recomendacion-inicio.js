@@ -31,7 +31,16 @@ function anunciosConNotasActivos(){return !(S&&S.anunciosConNotas===false);}
 // No se recomienda «solo por ramo»: cada campaña declara su público por
 // promedio y avance, y mostrarla a todo el ramo la cobraría por vistas que el
 // profesor no eligió. Va en una versión nueva de la app, nunca por interruptor.
-function recomendacionesEnInicio(){return !(typeof enAppNativa==='function'&&enAppNativa());}
+// Android salió con la misma versión B, pero esa regla es de Apple. APAGADO
+// hasta que Martín confirme en Play Console «contiene anuncios» y la seguridad
+// de los datos. La app de Android carga gradehub.cl: ponerlo en true la prende
+// al publicar, sin versión nueva. Ahí hay que cambiar también «¿Dónde aparece
+// mi anuncio?» en profes.html (un test lo exige).
+const RECOMENDACIONES_INICIO_ANDROID=false;
+function recomendacionesEnInicio(android=RECOMENDACIONES_INICIO_ANDROID){
+  if(!(typeof enAppNativa==='function'&&enAppNativa()))return true;
+  return android===true&&typeof enAppIOS==='function'&&!enAppIOS();
+}
 function cambiarAnunciosConNotas(activo){
   S.anunciosConNotas=activo===true;
   save();
