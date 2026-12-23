@@ -1180,7 +1180,7 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
 .add-cat-btn{display:flex;width:calc(100% - 32px);align-items:center;justify-content:center;gap:8px;margin:4px 16px 12px;padding:13px;border:1.5px dashed var(--border2);border-radius:var(--radius);background:none;font-size:0.875rem;color:var(--primary);font-weight:600;cursor:pointer;}
 @media(hover:hover) and (pointer:fine){.add-cat-btn:hover{background:var(--primary-light);}}
 /* MODAL */
-.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay{--velo:rgba(15,23,42,.45);position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;}
 /* El sheet entra desde abajo y sale por donde entró. Antes `.open` solo hacía
    `display:flex`: aparecía y desaparecía de golpe, y por acá pasa todo flujo de
    la app — agregar ramo, agregar evaluación, ajustes, el simulador.
@@ -1197,13 +1197,23 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
 
    `translateY(100%)` es la altura del propio elemento, no un número de píxeles:
    sirve igual con un sheet corto y con uno de 92vh. */
-.modal-overlay{opacity:0;transition:opacity var(--motion-fast) var(--ease-standard),display var(--motion-base) allow-discrete;}
-.modal-overlay.open{opacity:1;}
-.modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-out);}
-.modal-overlay.open .modal-sheet{transform:translateY(0);}
+/* El fondo oscuro se funde aparte (::before) y la hoja viaja opaca: con la
+   opacidad en el overlay, al cerrar se veía la pantalla de atrás a través del
+   texto. Sube con la curva de la navegación y baja más rápido: lo que se va no
+   se hace esperar. */
+.modal-overlay{transition:display var(--motion-base) allow-discrete;}
+.modal-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--velo);opacity:0;transition:opacity var(--motion-base) var(--ease-standard);}
+.modal-overlay.open::before{opacity:1;}
+.modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-navegar),opacity var(--motion-fast) var(--ease-standard);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);opacity:1;transition-duration:var(--motion-screen),var(--motion-fast);}
 @starting-style{
-  .modal-overlay.open{opacity:0;}
+  .modal-overlay.open::before{opacity:0;}
   .modal-overlay.open .modal-sheet{transform:translateY(100%);}
+}
+/* En una pantalla ancha es una ventana al medio: no viene de ningún borde. */
+@media(min-width:768px) and (prefers-reduced-motion:no-preference){
+  html:not(.app-nativa) .modal-sheet{opacity:0;transform:scale(.97);}
+  @starting-style{html:not(.app-nativa) .modal-overlay.open .modal-sheet{opacity:0;transform:scale(.97);}}
 }
 .modal-overlay.open{display:flex;}
 /* Mientras el dedo o el resorte mandan, la transición CSS estorba: cada
@@ -3290,7 +3300,8 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
      app. Sin transición el @starting-style deja de tener efecto y el sheet
      aparece quieto; el fundido del overlay —que es quien lleva el
      display:allow-discrete— sigue abriendo y cerrando igual. */
-  .modal-sheet{transform:none;transition:none;}
+  .modal-sheet{transform:none;opacity:0;transition:opacity var(--motion-fast) var(--ease-standard);}
+  @starting-style{.modal-overlay.open .modal-sheet{opacity:0;}}
 
   /* El toast entra deslizándose Y con opacidad: se queda con la opacidad. */
   .toast,.toast.show{transform:translateX(-50%);}
@@ -3380,11 +3391,11 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
    le sirve un borde que se apoya en la transparencia para insinuarse. */
 @media(prefers-reduced-transparency:reduce){
   .topbar,.bottom-nav{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .modal-overlay{background:rgba(15,23,42,.82);}
+  .modal-overlay{--velo:rgba(15,23,42,.82);}
 }
 @media(prefers-contrast:more){
   .topbar,.bottom-nav{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .modal-overlay{background:rgba(15,23,42,.9);}
+  .modal-overlay{--velo:rgba(15,23,42,.9);}
   .modal-sheet{border:1px solid var(--fg3);}
   .ramo-row,.insight-card,.stat-card,.eval-row,.eval-group{border-color:var(--fg3);}
 }
@@ -9448,7 +9459,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    de rápido que todo lo demás. El overlay espera a que la hoja termine de bajar
    antes de esconderse. Con movimiento reducido la hoja sigue sin desplazarse. */
 .app-nativa .modal-sheet{transition-duration:var(--motion-navegar);transition-timing-function:var(--ease-navegar);}
-.app-nativa .modal-overlay{transition:opacity var(--motion-base) var(--ease-standard),display var(--motion-navegar) allow-discrete;}
+.app-nativa .modal-overlay:not(.open) .modal-sheet{transition-duration:var(--motion-screen);}
+.app-nativa .modal-overlay.open .modal-sheet{transition-duration:var(--motion-navegar);}
+.app-nativa .modal-overlay{transition:display var(--motion-screen) allow-discrete;}
 
 /* Navegar como en iOS (HIG Motion; transicionNativa en app.js). Abrir un ramo
    lo empuja desde la derecha mientras Inicio se corre un tercio y se oscurece;
@@ -9456,6 +9469,12 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    nombre y se queda quieta. Las dos fotos se mueven completas (sin el fundido
    por defecto) y la que va encima lleva una sombra en su borde. */
 .app-nativa .bottom-nav{view-transition-name:barra-pestanas;}
+/* El vidrio de la barra se copia a su grupo sin las esquinas redondas y se veía
+   un rectángulo detrás de la cápsula mientras duraba el recorrido. */
+.app-nativa::view-transition-group(barra-pestanas){border-radius:999px;}
+/* La ficha ya entra con el recorrido: con su fundido propio encima, llegaba
+   transparente y los dos textos se veían cruzados. */
+@supports(view-transition-name:none){.app-nativa #screen-ramo.active{animation:none;}}
 .app-nativa[data-nav="push"]::view-transition-old(root),.app-nativa[data-nav="push"]::view-transition-new(root),.app-nativa[data-nav="pop"]::view-transition-old(root),.app-nativa[data-nav="pop"]::view-transition-new(root){mix-blend-mode:normal;}
 .app-nativa[data-nav="push"]::view-transition-old(root){animation:navSaleIzq var(--motion-navegar) var(--ease-navegar) both;}
 .app-nativa[data-nav="push"]::view-transition-new(root){animation:navEntraDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
