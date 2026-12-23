@@ -214,6 +214,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   // malla o no. Quién estudia qué se cuenta en la base, no acá.
   if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
+  if(typeof marcarCuentaNuevaCurso==='function'){marcarCuentaNuevaCurso(ramosOb.length);setTimeout(abrirCursoPendiente,1200);}
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
   const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
