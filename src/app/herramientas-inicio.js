@@ -18,13 +18,14 @@ function planCarreraDisponible(estado=S){
     (!!mallaDeCarrera(estado.tenant,estado.carrera)||(!mallasExtraDe(estado.tenant)&&!!ARCHIVO_MALLAS[estado.tenant]));
 }
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conOpiniones=false,conAgente=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conOpiniones=false,conAgente=false,conFechasUC=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
   if(conPlan)lista.push(['plan','Planifica tu carrera']);
   if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes']);
   if(conHorario)lista.push(['horario','Subir foto del horario']);
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
+  if(conFechasUC)lista.push(['fechasUC','Buscar fechas de pruebas']);
   if(conFicha)lista.push(['ficha','Cargar semestres pasados']);
   // Hasta que un agente se conecta de verdad (Lucas, 2026-12-15).
   if(conAgente)lista.push(['agente','Conectar tu IA']);
@@ -35,6 +36,7 @@ const ACCIONES_HERRAMIENTAS={
   horario:()=>abrirImportarHorarioBuscacursos(),
   ficha:()=>openAvanceCurricular(),
   canvas:()=>openSettings('canvas',{volverA:'Inicio',accionCanvas:'notas'}),
+  fechasUC:()=>void traerFechasDeLaUC(),
   proximo:()=>abrirProximoSemestre(),
   plan:()=>abrirPlanCarrera(),
   opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
@@ -51,6 +53,7 @@ function herramientasInicioDisponibles(){
     conProximo:termino&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
     conPlan:planCarreraDisponible(),
     conOpiniones:termino&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
+    conFechasUC:typeof fechasUCDisponible==='function'&&typeof currentUser!=='undefined'&&fechasUCDisponible()&&ramosParaFechasUC().length>0,
     conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
@@ -64,7 +67,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='plan'?ICONO_PLAN_CARRERA:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='plan'?ICONO_PLAN_CARRERA:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:clave==='fechasUC'?PERFIL_ICONOS.calendario:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();
