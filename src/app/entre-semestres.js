@@ -77,17 +77,29 @@ function accionEntreSemestres(estado=S){
   return {paso:'armar',texto:'Agregar mis ramos',hacer:()=>openAddRamoModal()};
 }
 // Con un ramo sin nota final se abre su nota; con varios, se elige cuál.
+// Al guardar una se vuelve a la lista: con cinco pendientes había que volver a
+// Inicio y abrirla cinco veces.
 function abrirFinalesPendientes(){
+  const seguir=()=>{if(!ramosSinFinalEntreSemestres().length)return false;abrirFinalesPendientes();return true;};
   const h=(S.historial||[])[0],faltan=ramosSinFinalEntreSemestres();
   if(!faltan.length){renderHome();return;}
-  if(faltan.length===1){abrirNotaOficialHistorial(h.id,faltan[0].id);return;}
+  if(faltan.length===1){abrirNotaOficialHistorial(h.id,faltan[0].id,seguir);return;}
   const caja=document.getElementById('modal-content');if(!caja)return;
   caja.innerHTML=`<div class="modal-title">Notas finales de ${esc(h.label)}</div><p>Elige el ramo y pon la nota final que sale en tu portal.</p>
     <div class="rc-cerrados">${faltan.map((r,i)=>`<button type="button" data-final-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-final-no>Ahora no</button></div>`;
   caja.querySelector('[data-final-no]').addEventListener('click',closeModal);
-  caja.querySelectorAll('[data-final-ramo]').forEach(b=>b.addEventListener('click',()=>abrirNotaOficialHistorial(h.id,faltan[Number(b.dataset.finalRamo)].id)));
+  caja.querySelectorAll('[data-final-ramo]').forEach(b=>b.addEventListener('click',()=>abrirNotaOficialHistorial(h.id,faltan[Number(b.dataset.finalRamo)].id,seguir)));
   openModal();
+}
+// Los ramos recién archivados que todavía no opina, para pedirlo en el paso 1.
+// Un pedido a la vez: primero las notas finales que faltan. «Ahora no» lo
+// saca de Inicio.
+function opinarEntreSemestres(estado=S){
+  const h=(estado.historial||[])[0];
+  if(!h||ramosSinFinalEntreSemestres(estado).length||typeof opinionesPendientesCierre!=='function'||typeof currentUser==='undefined'||!currentUser||!opinarCierrePendiente(h.label))return null;
+  const p=opinionesPendientesCierre();
+  return p&&p.periodo===h.label&&p.ramos.length?p:null;
 }
 function pintarEntreSemestres(){
   const caja=document.getElementById('home-pasos'),hint=document.getElementById('gpa-empty-hint');
@@ -118,16 +130,18 @@ function pintarEntreSemestres(){
   if(saludo&&!empezado)saludo.innerHTML=`Entre semestres${nombre?', <span class="greet-name">'+esc(nombre)+'</span>':''}`;
   const h=S.historial[0],pasos=pasosEntreSemestres(),faltan=ramosSinFinalEntreSemestres();
   const textoFaltan=faltan.length===1?`Falta la nota final de ${esc(faltan[0].nombre)}`:`Faltan ${faltan.length} notas finales`;
+  const opinar=opinarEntreSemestres(),textoOpinar=!opinar?'':opinar.ramos.length===1?`Cuenta cómo fue ${esc(opinar.ramos[0].nombre)}`:`Cuenta cómo fueron tus ${opinar.ramos.length} ramos`;
   const hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
   caja.innerHTML=`<h2 class="pasos-titulo">${empezado?`Empezó ${esc(hacia)}`:`Cerraste ${esc(h.label||'tu semestre')}`}</h2>
     <div class="pasos-tarjeta">${hacia&&!empezado?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
     <ol class="pasos-lista">${pasos.map((p,i)=>`<li class="pasos-item${p.hecho?' hecho':''}${p.clave===accion.paso?' actual':''}">
       <span class="pasos-punto" aria-hidden="true">${p.hecho?'✓':i+1}</span>
-      <div><strong>${esc(p.titulo)}</strong><span class="pasos-detalle">${esc(p.detalle)}</span>${p.hecho?'<span class="pasos-sr">Hecho.</span>':''}${p.clave==='archivado'&&faltan.length?`<button type="button" class="pasos-wrapped pasos-finales">${textoFaltan} <span aria-hidden="true">›</span></button>`:''}${p.clave==='archivado'&&conWrapped?'<button type="button" class="pasos-wrapped pasos-ver-wrapped">Ver tu Wrapped <span aria-hidden="true">›</span></button>':''}
+      <div><strong>${esc(p.titulo)}</strong><span class="pasos-detalle">${esc(p.detalle)}</span>${p.hecho?'<span class="pasos-sr">Hecho.</span>':''}${p.clave==='archivado'&&faltan.length?`<button type="button" class="pasos-wrapped pasos-finales">${textoFaltan} <span aria-hidden="true">›</span></button>`:''}${p.clave==='archivado'&&opinar?`<button type="button" class="pasos-wrapped pasos-opinar">${textoOpinar} <span aria-hidden="true">›</span></button>`:''}${p.clave==='archivado'&&conWrapped?'<button type="button" class="pasos-wrapped pasos-ver-wrapped">Ver tu Wrapped <span aria-hidden="true">›</span></button>':''}
       ${p.clave===accion.paso?`<button type="button" class="pasos-accion">${esc(accion.texto)}</button>`:''}${p.clave==='cargar'&&accion.cargar?`<button type="button" class="pasos-wrapped pasos-cargar">${esc(accion.cargar)} <span aria-hidden="true">›</span></button>`:''}</div></li>`).join('')}</ol></div>`;
   const alTocar=(sel,paso,hacer)=>caja.querySelector(sel)?.addEventListener('click',()=>{if(typeof track==='function')track('entre_semestres_accion',{paso});hacer();});
   caja.querySelector('.pasos-ver-wrapped')?.addEventListener('click',()=>abrirWrapped());
   alTocar('.pasos-finales','finales',abrirFinalesPendientes);
+  alTocar('.pasos-opinar','opinar',()=>ofrecerCalificarRamosCerrados(opinar.ramos,opinar.periodo,{desde:'inicio',avisar:true}));
   alTocar('.pasos-cargar','cargar',()=>cargarHorarioGuardado());
   alTocar('.pasos-accion',accion.paso,accion.hacer);
   caja.hidden=false;

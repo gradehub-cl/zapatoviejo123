@@ -32,6 +32,11 @@ function lecturaDespuesDeNota(ramo){
   const necesita=notaNecesaria(ramo);
   if(necesita===null)return `Vas ${fmtNotaRamo(ramo,avg)} · ramo completamente evaluado`;
   if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza solo con lo pendiente`;
+  // Todo lo que agregó ya tiene nota, pero al ramo le faltan ponderaciones: no
+  // está terminado, y pedir una nota «en lo pendiente» no diría en qué.
+  const sinDeclarar=calculoRamo.pesoSinDeclarar(ramo);
+  if(sinDeclarar&&estadoParaNotaNecesaria(ramo).pendiente*100<=sinDeclarar+1e-6)
+    return `Vas ${fmtNotaRamo(ramo,avg)} · falta agregar el ${pesoTexto(sinDeclarar)}% del ramo`;
   if(notaNecesariaCondicional(ramo))return `Vas ${fmtNotaRamo(ramo,avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
   if(necesita<=escalaNotas().min)return `Vas ${fmtNotaRamo(ramo,avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;

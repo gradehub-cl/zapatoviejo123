@@ -314,10 +314,10 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
   const invitacion=elegibleAvisoCalificarRamo(r,c,estado),mia=!!estado?.mia;
   if(!invitacion&&!mia)return;
   const linea=document.createElement('div');linea.id='ramo-opinion';linea.className='ramo-opinion';
-  linea.innerHTML=`${invitacion?`<div class="ramo-opinion-invitacion"><span>¿Cómo ha sido ${esc(r.nombre)}?</span><button type="button" data-rc-calificar>Dar mi opinión</button><button type="button" data-rc-descartar>Ahora no</button></div>`:mia?'<button type="button" class="ramo-opinion-resumen" data-rc-calificar>Tu opinión del ramo · Editar</button>':''}`;
+  linea.innerHTML=`${invitacion?`<div class="ramo-opinion-invitacion"><span>${avisoSegunAvanceRamo(r,c).cierre?'¿Cómo fue':'¿Cómo ha sido'} ${esc(r.nombre)}?</span><button type="button" data-rc-calificar>Dar mi opinión</button><button type="button" data-rc-descartar>Ahora no</button></div>`:mia?'<button type="button" class="ramo-opinion-resumen" data-rc-calificar>Tu opinión del ramo · Editar</button>':''}`;
   linea.querySelector('[data-rc-calificar]')?.addEventListener('click',()=>abrirCalificarRamo(r));
   linea.querySelector('[data-rc-descartar]')?.addEventListener('click',()=>linea.querySelector('.ramo-opinion-invitacion')?.remove());
-  hero.appendChild(linea);if(invitacion)marcarAvisoCalificarRamo(c);
+  hero.appendChild(linea);if(invitacion)marcarAvisoCalificarRamo(avisoSegunAvanceRamo(r,c));
  }catch(e){} // Sin SQL/red, la ficha y el cálculo siguen funcionando igual.
 }
 

@@ -473,7 +473,7 @@ input:-webkit-autofill,input:-webkit-autofill:focus,input:-webkit-autofill:activ
 .rep-name{flex:1;font-size:0.84375rem;color:var(--fg2);min-width:0;line-height:1.35;cursor:pointer;}
 .rep-tag{font-size:0.6875rem;font-weight:700;color:var(--fg3);background:var(--card);
   border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap;}
-.rep-peso-field{position:relative;display:block;width:78px;flex-shrink:0;}
+.rep-peso-field{position:relative;display:block;width:86px;flex-shrink:0;}
 input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9px 25px 9px 9px;
   border:1.5px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);
   font-family:var(--font-ui);font-size:1rem;font-weight:700;text-align:right;
@@ -2431,7 +2431,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 #m-hist-sem-ren .sem-picker-anio{flex-basis:6rem;}
 #m-hist-sem-ren .sem-picker-per{min-width:min(100%,10rem);}
 .hist-acciones{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-.hist-accion{flex:1;min-height:40px;padding:9px 10px;border:1px solid var(--border2);border-radius:10px;
+.hist-accion{flex:1 1 auto;min-height:44px;padding:9px 10px;border:1px solid var(--border2);border-radius:10px;
   background:var(--card);color:var(--fg2);font:700 0.75rem var(--font-ui);cursor:pointer;
   transition:border-color var(--motion-fast) var(--ease-standard),background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard);}
 @media(hover:hover) and (pointer:fine){.hist-accion:hover{border-color:var(--fg3);background:var(--muted);}}
@@ -2572,11 +2572,15 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
      home, stats y agenda son un carrusel que se mueve con `translate3d` y
      marca el botón del riel, no la pantalla. `screen-ramo` recibe `.active`
      pero ahí ya estás dentro, así que conserva su riel. */
-  body:has(#screen-loading.active),
+  html:not(.con-sesion) body:has(#screen-loading.active),
   body:has(#screen-auth.active),
   body:has(#screen-onboard.active),
   body:has(#screen-reset.active),
   body:has(#screen-app-error.active){--rail:0px;}
+  /* Con sesión (la clase la pone index.html antes de pintar) el riel se reserva
+     ya en la carga, para que la app no salte 224 px al entrar. La carga cubre
+     toda la ventana: el logo sigue al centro y no se ve la franja vacía. */
+  html.con-sesion #screen-loading.active{position:fixed;inset:0;background:var(--bg2);}
   .app{max-width:min(1040px,100%);border-left:1px solid var(--border);border-right:1px solid var(--border);}
 
   /* Barra inferior → rail vertical */
@@ -2821,6 +2825,10 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-a-mano{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
 .px-a-mano p{margin:0 0 10px;}
 .px-a-mano button{min-height:44px;margin:0;padding:0 18px;}
+.px-a-mano-principal{margin:0 0 20px;}
+.px-a-mano-principal .px-vacio-titulo{margin:0 0 4px;}
+:root .px-a-mano-principal .ah-principal{max-width:360px;margin:0;}
+.px-centro-vacio .px-a-mano-principal{max-width:380px;margin:0;}
 .px-acciones>button{min-height:44px;margin:0;}
 /* Armador: una opción a la vez. Celular: flechas «Opción N de M» y deslizar.
    Pantalla ancha (teléfono horizontal, tablet): lista de opciones al lado. */
@@ -6783,6 +6791,33 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .est .inv-ramos button{min-height:44px;padding:0 14px;border:1px solid var(--est-linea);border-radius:999px;background:transparent;color:var(--fg2);font-size:13.5px;}
 .est .inv-ramos button[aria-pressed="true"]{border-color:var(--est-sel);background:var(--est-sel-suave);color:var(--fg);font-weight:600;}
 .est .inv-ramos button:focus-visible{outline:2px solid var(--est-sel);outline-offset:2px;}
+/* ── Compartir el horario de la toma (compartir-horario.js) ── */
+.ch-dialogo{margin:auto;width:min(94vw,440px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:20px;background:var(--card);color:var(--fg);overflow:auto;box-shadow:0 30px 80px -20px rgb(0 0 0/.45);}
+.ch-dialogo::backdrop{background:rgb(0 0 0/.55);}
+.ch{display:flex;flex-direction:column;gap:10px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));}
+.ch h2{margin:0;font-size:1.375rem;line-height:1.2;font-weight:650;letter-spacing:-.02em;}
+.ch p{margin:0;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.ch .px-leyenda{font-size:.8125rem;margin:0 0 4px;}
+.ch .px-grilla{margin:4px 0 0;}
+.ch .ch-nota{font-size:.8125rem;}
+.ch .ch-estado:empty{display:none;}
+.ch .ch-estado{font-weight:600;color:var(--fg);text-align:center;}
+.ch-principal,.ch-otro{min-height:48px;width:100%;padding:12px 16px;border:0;border-radius:12px;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;}
+.ch-principal{background:var(--primary);color:var(--primary-fg);}
+.ch-otro{background:var(--muted);color:var(--fg);}
+.ch-cerrar{background:none;color:var(--fg2);min-height:44px;}
+.ch-enlace{min-height:24px;padding:2px 0;border:0;background:none;color:var(--primary);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.ch-dialogo button:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+.ch-ramos{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch-ramos li+li{border-top:1px solid var(--border);}
+.ch-ramos label,.ch-misma{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;cursor:pointer;}
+.ch-misma{min-height:44px;margin:0 0 4px;}
+.ch-recibido input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--primary);}
+.ch-ramos b{display:block;font-size:.9375rem;font-weight:600;color:var(--fg);}
+.ch-ramos small{font-size:.8125rem;color:var(--fg2);}
+.btn-cancel.ah-compartir{display:block;width:100%;margin:-10px 0 20px;}
+.ch-recibido .modal-desc{margin-bottom:14px;}
+
 /* QR a pantalla completa para la clase grupal: siempre negro sobre blanco. */
 .inv-qr-dialogo{margin:auto;width:min(92vw,520px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--fg);box-shadow:0 30px 80px -20px rgb(0 0 0/.45);}
 .inv-qr-dialogo::backdrop{background:rgb(0 0 0/.55);}
@@ -9689,6 +9724,12 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .tomas-quitar{background:none;border:0;color:var(--fg2);margin-right:auto;}
 :root .tomas-form-botones [data-tomas-quitar]{color:var(--red);}
 :root .tomas-guardar{background:var(--primary);color:var(--primary-fg);border:0;}
+:root .tomas-uc-texto{display:block;width:100%;min-height:96px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem;resize:vertical;}
+:root .tomas-uc-texto:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+:root .tomas-uc-intro a{color:var(--primary);}
+:root .tomas-uc-estado{margin:12px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+:root .tomas-uc-estado:empty{display:none;}
+:root .tomas-uc-fila{display:flex;align-items:center;gap:8px;min-height:44px;}
 :root .tomas-nota{margin:8px 0 0;font-size:.8125rem;color:var(--fg3);}
 :root .tomas-plan{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin-top:16px;padding:14px 0 0;background:none;border:0;border-top:1px solid var(--border);font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
 :root .tomas-plan-texto{flex:1;display:grid;gap:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
