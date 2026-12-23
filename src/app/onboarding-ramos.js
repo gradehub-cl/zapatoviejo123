@@ -155,13 +155,13 @@ function obCatalogMeta(r){
   // (Lucas, 2026-12-16). La ficha igual dice de dónde vienen al agregarlo.
   return detalles.filter(Boolean).join(' · ');
 }
-// Foto del horario como primera opción para cargar ramos (#1054). Solo en la
-// app (lo nuevo va solo a la app hasta su lanzamiento) y solo donde ya sabemos
-// leer el horario. Elegir la foto termina el onboarding sin los ramos
+// El horario como primera opción para cargar ramos (#1054), en la app y en la
+// web (2026-12-23): sin malla cargada, casi la mitad terminaba sin ningún ramo.
+// Elegirlo termina el onboarding sin los ramos
 // sugeridos de la malla y abre la misma importación de Inicio: ahí se revisa
 // todo antes de agregar, y un ramo que ya existe solo recibe su sección.
 function obOfreceFotoHorario(){
-  return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
+  return obTipo!=='profesor'&&!!selectedTenant&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
 // En la UC, con la app que trae Mi UC, la primera opción es entrar a la UC y
 // traer la carga académica (portal-uc.js): sin pantallazos ni clave en GradeHub.

@@ -10,6 +10,62 @@ function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
   if(f&&f.fueraDeFen&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
   return f;
 }
+// El horario como paso siguiente (2026-12-23). Al empezar el semestre nadie
+// tiene notas: lo que sirve desde el primer día es saber qué clase viene. Se
+// ofrece al terminar el onboarding y, mientras no haya horario ni notas, en
+// Inicio (renderHorarioInicio). `horario_paso` mide dónde se ve y dónde se usa.
+const PERIODO_ANTES_HORARIO_DIAS=14;
+function horarioPorSubir(estado=S,fecha=new Date()){
+  if(esCuentaProfesor()||!fuenteHorarioFoto(estado.tenant,estado.carrera))return false;
+  const ramos=estado.ramos||[];
+  if(ramos.some(r=>copiarHorario(r.horario).length))return false;
+  if(!ramos.length)return true;
+  // Solo con clases en curso o por partir: en vacaciones, y en diciembre y
+  // julio, cuando ya quedan solo exámenes, no hay semana que armar.
+  if(clasesTerminadasHorario(fecha))return false;
+  const hoy=isoHoyAgenda(fecha),pronto=isoHoyAgenda(new Date(fecha.getTime()+PERIODO_ANTES_HORARIO_DIAS*864e5));
+  return ramos.some(r=>{
+    const p=periodoDeRamo(r,estado,fecha)||'',fin=p.endsWith('-1')?'06-30':p.endsWith('-2')?'11-30':null;
+    if(fin&&hoy>`${p.slice(0,4)}-${fin}`)return false;
+    return fechaEnPeriodoClases(hoy,p)||fechaEnPeriodoClases(pronto,p);
+  });
+}
+// La prueba compara mostrar este paso con no mostrarlo. Sin prueba lanzada, se muestra.
+function empujaHorario(){return varianteExperimento('horario-primer-dia')!=='sin-paso';}
+// El horario como paso siguiente para quien ya tiene ramos y no lo subió al
+// crear la cuenta (horarioPorSubir). Con una nota puesta, Inicio ya sirve sin
+// él y no se insiste. «Ahora no» vale por el semestre, en este dispositivo.
+const CLAVE_HORARIO_INICIO_NO='gh_horario_inicio_no';
+let horarioInicioVisto='';
+function claveHorarioInicio(){return (currentUser?.id||'local')+'|'+periodoDeRamosActuales();}
+function horarioInicioDisponible(){
+  if(!(S.ramos||[]).length||gpa(S.ramos)!==null||!horarioPorSubir())return false;
+  try{if(localStorage.getItem(CLAVE_HORARIO_INICIO_NO)===claveHorarioInicio())return false;}catch(e){}
+  return document.getElementById('home-nota-pendiente')?.hidden!==false&&empujaHorario();
+}
+function renderHorarioInicio(){
+  const caja=document.getElementById('home-horario');if(!caja)return;
+  if(!horarioInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
+  if(!caja.hidden&&caja.innerHTML)return;
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24">${ICONO_PROXIMO}</svg></span>
+    <div class="programa-inicio-texto">
+      <h2 id="horario-inicio-titulo">Sube tu horario</h2>
+      <p>Tus clases quedan en la Agenda, con día y hora. Sirve un pantallazo, un PDF o tu calendario.</p>
+      <button type="button" class="programa-inicio-subir" data-horario-inicio-subir>Subir mi horario</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-horario-inicio-no aria-label="Ahora no: subir mi horario"></button>`;
+  caja.hidden=false;
+  if(horarioInicioVisto!==claveHorarioInicio()){horarioInicioVisto=claveHorarioInicio();track('horario_paso',{lugar:'inicio',accion:'ver',ramos:S.ramos.length});}
+  caja.querySelector('[data-horario-inicio-subir]').addEventListener('click',()=>{
+    track('horario_paso',{lugar:'inicio',accion:'subir'});
+    abrirImportarHorarioBuscacursos();
+  });
+  caja.querySelector('[data-horario-inicio-no]').addEventListener('click',()=>{
+    track('horario_paso',{lugar:'inicio',accion:'ahora_no'});
+    try{localStorage.setItem(CLAVE_HORARIO_INICIO_NO,claveHorarioInicio());}catch(e){}
+    renderHorarioInicio();void renderProgramaInicio();
+  });
+}
 // Si la foto no se puede leer, escribir los ramos a mano sin salir del paso.
 function mostrarSalidaAManoHorario(){
   const b=document.getElementById('m-horario-a-mano');
@@ -529,6 +585,7 @@ function aplicarHorarioBuscacursos(){
   if(horarios)track(fuenteHorarioFoto().horas||fuenteHorarioFoto().generico?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];_horarioTextoPegado='';
   const despues=puestos?alAgregarRamo:null;
+  const linkEsperando=typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
   alCancelarAgregarRamo=null;
   closeModal();renderHome();
   if(horarios&&typeof renderAgenda==='function'&&typeof currentTab!=='undefined'&&currentTab==='agenda')renderAgenda();
@@ -538,6 +595,9 @@ function aplicarHorarioBuscacursos(){
   if(horarios)partes.push(horarios===1?'1 horario guardado':`${horarios} horarios guardados`);
   showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
   if(despues)despues();
+  // Con el link de un amigo esperando (abrirLinkAmigoAlCerrar): guardar el
+  // horario cerró la hoja sin pasar por él.
+  else if(linkEsperando)linkEsperando();
   // «Traer todo desde Mi UC»: siguen los semestres pasados (portal-uc.js).
   if(typeof seguirTrasHorarioMiUC==='function')seguirTrasHorarioMiUC();
   return true;

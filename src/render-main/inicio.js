@@ -47,6 +47,7 @@ function renderHome(){
   if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
+  renderHorarioInicio();
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
@@ -159,7 +160,7 @@ function renderHome(){
     gpaMethod.textContent=detalleMetodo.texto;
     gpaMethod.style.display='block';
   }else if(g===null){
-    gpaMethod.textContent='Abre un ramo para ingresar tu primera nota.';
+    gpaMethod.textContent=textoSinPromedioInicio();
     gpaMethod.style.display='block';
   }else gpaMethod.style.display='none';
 
@@ -399,6 +400,14 @@ function renderSemestreNuevoInicio(){
   caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>{if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'archivar'});prepararArchivoSemestre();});
   caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',descartarSemestreNuevo);
 }
+// ─── Sin notas todavía (2026-12-23) ───
+// Bajo el promedio vacío. Sin evaluaciones no hay dónde poner una nota, y en
+// marzo nadie tiene una: se dice lo que sí se puede hacer.
+function textoSinPromedioInicio(ramos=S.ramos){
+  return (ramos||[]).some(r=>(r.categorias||[]).length)
+    ?'Aparece con tu primera nota.'
+    :'Abre un ramo y agrega sus evaluaciones.';
+}
 // ─── Pedir el programa a quien tiene el ramo (Lucas, 2026-12-15) ───
 // Las fuentes públicas se agotaron: lo que falta lo tienen los estudiantes. A
 // quien tiene un ramo del catálogo sin ponderaciones, Inicio le pide el
@@ -454,9 +463,9 @@ function ocultarProgramaInicio(caja){caja.hidden=true;caja.innerHTML='';delete c
 async function renderProgramaInicio(){
   const caja=document.getElementById('home-programa');if(!caja)return;
   const version=++versionProgramaInicio;
-  // Una pregunta a la vez: si Inicio ya pide una nota, el programa espera.
-  const notaVisible=document.getElementById('home-nota-pendiente')?.hidden===false;
-  if(notaVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
+  // Una pregunta a la vez: si Inicio ya pide una nota o el horario, el programa espera.
+  const otraVisible=['home-nota-pendiente','home-horario'].some(id=>document.getElementById(id)?.hidden===false);
+  if(otraVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
   const usuario=currentUser.id,estado=S;
   const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
   const pidePdf=enAppNativa()&&typeof abrirProgramaPdf==='function';
