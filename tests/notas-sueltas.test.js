@@ -66,6 +66,53 @@ console.log('\n[Sincronización]');
   f=fusion(estado(conFecha),estado(enFecha),estado({...conFecha,notasSueltas:[{...A,valor:6,editadaEn:'2027-04-09T10:00:00Z'},B]})).ramos[0];
   chk('y también se reconoce si el otro teléfono la corrigió',f.notasSueltas.length===1&&JSON.stringify(valoresDe(f))==='[6]',f);
 
+  // Notas DISTINTAS en el mismo lugar: caben una; la otra vuelve a la lista.
+  const C=suelta('x','Prueba corta',3.1),dos={categorias:programa(),notasSueltas:[A,C]};
+  const enLugar=(r,id,clave,hora)=>{const u=ubicado(r,[[id,clave]]);u.categorias.forEach(c=>c.notas.forEach(n=>{if(n.sueltaId===id)n.ubicadaEn=hora;}));return u;};
+  const H1='2027-05-01T10:00:00.000Z',H2='2027-05-01T11:00:00.000Z';
+  const fechado=copia(dos);fechado.categorias[0].notas=[{id:'p',nombre:'Certamen 1',valor:null,peso:1,fecha:'2027-07-01'}];
+  for(const [t,b,clave] of [['evaluación',dos,'c1|'],['casilla',dos,'k|0'],['lugar con fecha',fechado,'c1|']]){
+    const x=enLugar(b,'a',clave,H1),y=enLugar(b,'x',clave,H2);
+    for(const [l,n] of [[x,y],[y,x]]){
+      f=fusion(estado(b),estado(l),estado(n)).ramos[0];
+      const otraVez=fusion(estado(b),estado(l),estado(f)).ramos[0];
+      chk(`dos notas distintas en el mismo lugar (${t}, ${l===x?'local primero':'nube primero'}): queda la última y la otra vuelve`,
+        valoresDe(f).join()==='3.1'&&f.notasSueltas.length===1&&f.notasSueltas[0].valor===5.2&&f.notasSueltas[0].id==='a'&&f.notasSueltas[0].nombre==='Certamen 1'
+        &&(b!==fechado||f.categorias[0].notas[0].fecha==='2027-07-01'),f);
+      chk('  y volver a sincronizar no la pierde',valoresDe(otraVez).join()==='3.1'&&otraVez.notasSueltas.map(z=>z.valor).join()==='5.2',otraVez);
+    }
+  }
+  const directa=copia(dos);directa.categorias[0].notas=[{id:'d',nombre:'Certamen 1',valor:6.1,peso:1,editadaEn:'2027-04-30T10:00:00.000Z'}];
+  for(const inv of [false,true]){
+    const x=enLugar(dos,'a','c1|',H2);
+    f=(inv?fusion(estado(dos),estado(directa),estado(x)):fusion(estado(dos),estado(x),estado(directa))).ramos[0];
+    chk('contra una escrita directo en el lugar: esa se queda y la otra vuelve',valoresDe(f).join()==='6.1'&&f.notasSueltas.map(z=>z.valor).sort().join()==='3.1,5.2',f);
+  }
+  f=fusion(estado(dos),estado(enLugar(dos,'a','c1|',H1)),{...estado({}),ramos:[],historial:[{id:'h',label:'2027-1',ramos:[{id:'r',nombre:'Ramo Propio Inventado',...enLugar(dos,'x','c1|',H2)}]}]});
+  {const r=f.historial[0].ramos[0];chk('si el otro teléfono ya archivó el semestre, tampoco se pierde',f.ramos.length===0&&[...valoresDe(r),...r.notasSueltas.map(z=>z.valor)].sort().join()==='3.1,5.2',f);}
+
+  // Azar con semilla fija: dos teléfonos ubican, corrigen y escriben notas, y
+  // sincronizan cuando pueden. Ninguna nota puede faltar ni estar dos veces.
+  let semilla=20261223;const azar=n=>{semilla=(semilla*1103515245+12345)%2147483648;return Math.floor(semilla/65536)%n;};
+  const perdidas=js(`(async=>{const norm=d=>normalize(JSON.parse(JSON.stringify(d)));const ramo=d=>d.ramos[0];
+    return (inicial,azar,vueltas)=>{const malas=[];for(let i=0;i<vueltas;i++){
+      let reloj=Date.parse('2027-05-01T10:00:00Z');const hora=()=>new Date(reloj+=60000).toISOString();
+      let nube=norm(inicial);const tel=[0,1].map(()=>({s:norm(inicial),base:norm(inicial)})),esperadas=new Set(ramo(nube).notasSueltas.map(n=>n.id)),pasos=[];
+      const sinc=t=>{t.s=norm(fusionarSync(norm(t.base),norm(t.s),norm(nube)));nube=norm(t.s);t.base=norm(t.s);};
+      for(let p=0;p<8;p++){const k=azar(2),t=tel[k],r=ramo(t.s),que=azar(6);
+        if(que===0){sinc(t);pasos.push(k+' sinc');}
+        else if(que<4){const s=sueltasDelRamo(r),lug=lugaresParaSueltas(r);if(!s.length||!lug.length)continue;
+          const n=s[azar(s.length)],l=lug[azar(Math.min(3,lug.length))],h=ubicarNotasSueltas(r,[[n.id,l.clave]]);if(!h)continue;
+          const u=r.categorias.flatMap(c=>c.notas).find(x=>x.sueltaId===n.id);if(u)u.ubicadaEn=hora();pasos.push(k+' '+n.id+'→'+l.clave);}
+        else{const todas=[...r.notasSueltas,...r.categorias.flatMap(c=>c.notas).filter(x=>x.sueltaId)];if(!todas.length)continue;
+          const n=todas[azar(todas.length)];n.valor=(10+azar(61))/10;n.editadaEn=hora();pasos.push(k+' corrige '+(n.sueltaId||n.id));}
+      }
+      for(let v=0;v<2;v++)tel.forEach(sinc);
+      for(const d of [nube,tel[0].s,tel[1].s]){const r=ramo(d),ids=[...r.notasSueltas.map(n=>n.id),...r.categorias.flatMap(c=>c.notas).filter(n=>n.valor!==null).map(n=>n.sueltaId||n.id)];
+        if(ids.length!==esperadas.size||new Set(ids).size!==esperadas.size||ids.some(x=>!esperadas.has(x))){malas.push({pasos,ids});break;}}
+    }return malas;};})()`)(copia(estado({categorias:programa(),notasSueltas:[A,C,suelta('q','Control 2',4.4)]})),azar,600);
+  chk('600 secuencias al azar en dos teléfonos: ninguna pierde ni duplica una nota',perdidas.length===0,perdidas.slice(0,3));
+
   // Versión anterior de la app: conoce `...r`, pero no el campo.
   const vieja=copia(estado(base));vieja.ramos[0].categorias[3].notas=[{id:'z',nombre:'Examen',valor:6,peso:1}];
   f=fusion(estado(base),estado(puesta),vieja).ramos[0];
@@ -92,6 +139,9 @@ console.log('\n[Promedio y nota necesaria]');
   const incompletas=[{...cats[0],peso:30},{...cats[1],peso:30}];
   chk('con ponderaciones incompletas tampoco se dice',ver({categorias:incompletas,notasSueltas:[B]}).nec===null&&typeof ver({categorias:incompletas}).nec==='number');
   const lab=(x={})=>usar('(d)=>{S=normalize(d);return notaNecesaria(S.ramos[0]);}',{...estado({}),ramos:[{id:'r',nombre:'Cátedra Inventada',categorias:cats,aporta:{ramo:'Laboratorio Inventado',peso:30,min:4}},{id:'l',nombre:'Laboratorio Inventado',categorias:[cat('i','Informe',100)],...x}]});
+  const leeLab=(x={})=>usar('(d)=>{S=normalize(d);return {lee:lecturaDespuesDeNota(S.ramos[0]),ir:notaParaIrConCuatro({ramo:S.ramos[0],cat:S.ramos[0].categorias[3],nota:null})};}',{...estado({}),ramos:[{id:'r',nombre:'Cátedra Inventada',categorias:cats,aporta:{ramo:'Laboratorio Inventado',peso:30,min:4}},{id:'l',nombre:'Laboratorio Inventado',categorias:[cat('i','Informe',100)],...x}]});
+  const conLab=leeLab({notasSueltas:[suelta('q','Informe',2)]});
+  chk('con una del laboratorio por ubicar no dice que el ramo terminó',/ubica tu Informe en Laboratorio Inventado/.test(conLab.lee)&&!/completamente evaluado/.test(conLab.lee)&&conLab.ir===null&&/necesitas|margen/.test(leeLab().lee),conLab);
   chk('ni si la que falta ubicar es del laboratorio vinculado',typeof lab()==='number'&&lab({notasSueltas:[suelta('q','Informe',2)]})===null);
   const llenas=programa().map(c=>({...c,slots:undefined,notas:[{id:c.id+'n',nombre:c.nombre,valor:5,peso:1}]}));
   chk('con todo evaluado una suelta ya no bloquea',ver({categorias:llenas,notasSueltas:[B]}).n===0);

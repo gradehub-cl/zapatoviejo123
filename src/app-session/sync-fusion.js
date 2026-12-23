@@ -328,13 +328,27 @@ function emparejarNuevosSync(base,local,nube){
 
 function fusionarSync(base,local,nube){
   ({local}=emparejarNuevosSync(base,local,nube));
+  if(typeof devolverSueltasEnChoque==='function')({local,nube}=devolverSueltasEnChoque(base,local,nube));
   ({base,local}=emparejarNotasSync(base,local,nube));
   const gana=base?'local':'nube';
   const fusion=conciliarEdicionesNotasSync(fusionarValorSync(base||undefined,local,nube,gana),base,local,nube);
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
   // teléfono no debe devolver a estudiante una cuenta ya convertida.
   if(objetoSync(fusion)&&objetoSync(nube)&&nube.tipoCuenta==='profesor')fusion.tipoCuenta='profesor';
-  return ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
+  const lista=ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
+  if(objetoSync(lista)&&typeof separarSueltasJuntas==='function')
+    [lista,...(Array.isArray(lista.historial)?lista.historial:[])].forEach(d=>{
+      if(!d||!Array.isArray(d.ramos))return;
+      let cambio=false;
+      d.ramos=d.ramos.map(r=>{
+        if(!Array.isArray(r?.notasSueltas))return r;
+        const copia=clonarSync(r);separarSueltasJuntas(copia);
+        if(igualSync(copia,r))return r;
+        cambio=true;return copia;
+      });
+      if(cambio&&d!==lista&&typeof recomputeHistGpa==='function')recomputeHistGpa(d);
+    });
+  return lista;
 }
 // Archivar copia los ramos al historial con el mismo id y vacía `ramos`. Si en
 // otro dispositivo, que aún no veía el archivo, se anotó una nota en uno de esos
