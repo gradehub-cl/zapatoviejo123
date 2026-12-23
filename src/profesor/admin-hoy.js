@@ -260,6 +260,11 @@ function gruposDenunciasAdmin(filas){
   }
   return [...grupos.values()];
 }
+// Fecha de una denuncia con hora de Chile en 24 h (no la zona del teléfono).
+function fechaHoraDenunciaAdmin(iso){
+  const d=new Date(iso);if(!iso||isNaN(d))return '';
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d);
+}
 function denunciaAdminHTML(g){
   const o=g.opinion||{};
   const titulo=g.tipo==='anuncio'?(g.anuncio_titulo||'Anuncio sin título'):g.tipo==='perfil'?(g.autor_nombre||'Perfil'):(o.docente||'Docente');
@@ -274,7 +279,7 @@ function denunciaAdminHTML(g){
   ].join('');
   return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
     <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(fechaHoraDenunciaAdmin(g.creada))}</p>
     ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}
@@ -347,7 +352,7 @@ function denunciaUsuarioHTML(g){
   const cambio=g.actual&&g.actual!==g.username;
   return `<article class="admin-revision denuncia-admin" aria-label="Usuario @${esc(g.actual||g.username)}">
     <h4>@${esc(g.actual||g.username)}${cambio?` <small>(denunciado como @${esc(g.username)})</small>`:''}${!g.actual?' <small>(ya sin username)</small>':''}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(new Date(g.desde).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(fechaHoraDenunciaAdmin(g.desde))}</p>
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     <div class="admin-revision-acciones">
       ${g.actual?`<button type="button" class="btn-confirm" data-denuncia-usuario="${esc(g.id)}" data-estado="resuelta" data-user="${esc(g.actual)}">Quitar username</button>`:''}
