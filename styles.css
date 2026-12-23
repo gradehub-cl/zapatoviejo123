@@ -10170,8 +10170,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 #screen-ramo.ficha-v2 .ramo-num.empty.rango-sueltas{-webkit-text-fill-color:var(--fg);color:var(--fg);font-size:2.125rem;font-variant-numeric:tabular-nums;}
 .ramo-nota.neutral.rango-sueltas{min-width:0;opacity:1;color:var(--fg);font-size:1.125rem;letter-spacing:-.01em;white-space:nowrap;}
 #screen-ramo.ficha-v2 .suelta-nota{flex:none;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:var(--ficha-casilla);color:var(--fg);font-family:var(--font-ui);font-size:1.0625rem;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;}
-#screen-ramo .suelta-nota:focus-visible,.suelta-chips button:focus-visible,.suelta-borrar:focus-visible,.suelta-lugar select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+#screen-ramo .suelta-nota:focus-visible,.suelta-chips button:focus-visible,.suelta-alternativa:focus-visible,.suelta-borrar:focus-visible,.suelta-lugar select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 #screen-ramo.ficha-v2 .ramo-chip .sueltas-ubicar{display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;justify-content:flex-start;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+.suelta-alternativa{display:block;width:100%;max-width:280px;min-height:44px;margin:10px auto -8px;padding:0 8px;border:0;background:none;color:var(--primary);font-family:var(--font-ui);font-size:.9375rem;font-weight:600;cursor:pointer;}
 .sueltas-armar{margin-top:16px;}
 .sueltas-armar .empty-accion{display:block;width:100%;max-width:none;}
 .suelta-info{margin:0 0 18px;color:var(--fg2);font-size:.875rem;line-height:1.4;}

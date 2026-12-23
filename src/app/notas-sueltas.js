@@ -193,17 +193,18 @@ function pintarRamoVacio(cl,r,delCatalogo){
   // salir. El formulario revisa si ya tenemos ese programa antes de subir.
   const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
   const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
-  const armar=`<button type="button" class="empty-accion empty-accion-pdf" data-accion="openPautaManualModal">Armar mis ponderaciones</button>`;
+  const armar=`<button type="button" class="btn-primary empty-accion" data-accion="openPautaManualModal">Armar mis ponderaciones</button>`;
   const subir=ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:'';
-  // Anotar va primero: la nota llega antes que los porcentajes (notas-sueltas.js).
+  // Lo sugerido son las ponderaciones; la nota se puede anotar igual sin ellas
+  // (Lucas, 2026-12-23).
+  const falta=delCatalogo?`Todavía no tenemos las de este ramo${esVeranoSugerencia(periodoReporte(r))?' '+esc(enPeriodoVerano()):''}. `:'';
   const sueltas=htmlSueltasFicha(r);
-  cl.innerHTML=sueltas?`${sueltas}<div class="sueltas-armar">${armar.replace('empty-accion empty-accion-pdf','btn-primary empty-accion')}${subir}</div>`:`<div class="empty" style="padding:32px 20px;">
+  cl.innerHTML=sueltas?`${sueltas}<div class="sueltas-armar">${armar}${subir}</div>`:`<div class="empty" style="padding:32px 20px;">
     <div class="empty-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-    <div class="empty-title">¿Ya tienes una nota?</div>
-    <div class="empty-sub">Anótala aunque no sepas cuánto vale. Los porcentajes pueden venir después.</div>
-    ${avisoSeccion?`<div class="empty-sub">${esc(avisoSeccion)}</div>`:''}
-    <button type="button" class="btn-primary empty-accion" data-accion="abrirNotaSuelta" data-args="${argsAccion(String(r.id))}">Anotar una nota</button>
+    <div class="empty-title">Parte por las ponderaciones</div>
+    <div class="empty-sub">${avisoSeccion?esc(avisoSeccion):falta+'Con cada evaluación y su porcentaje te decimos cuánto necesitas.'}</div>
     ${armar}${subir}
+    <button type="button" class="suelta-alternativa" data-accion="abrirNotaSuelta" data-args="${argsAccion(String(r.id))}">Anotar una nota sin porcentaje</button>
   </div>`;
   cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
   // Con Canvas conectado y el PDF del programa a la vista, traerlo pasa a

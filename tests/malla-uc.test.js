@@ -204,11 +204,12 @@ console.log('\n=== El ramo sin pauta lo dice, y la deuda es nuestra ===');
 const renderStart=src.indexOf('function renderRamo()');
 const render=src.slice(renderStart,src.indexOf('function renderStats()',renderStart));
 chk('distingue el ramo del catálogo del creado a mano', /const delCatalogo=/.test(render));
-// Desde 2026-12-23 (decisión de Lucas) el ramo vacío ofrece anotar la nota
-// aunque no se sepa cuánto vale, y después armar las ponderaciones.
+// Desde 2026-12-23 (decisión de Lucas) el ramo vacío sugiere armar las
+// ponderaciones, y deja anotar igual una nota sin saber cuánto vale.
 const vacio=src.slice(src.indexOf('function pintarRamoVacio('),src.indexOf('function sugerenciasNotaSuelta('));
-chk('sin ponderaciones se puede anotar una nota y también armarlas',
-  /¿Ya tienes una nota\?/.test(vacio)&&/Anotar una nota/.test(vacio)&&/Armar mis ponderaciones/.test(vacio));
+chk('sin ponderaciones se sugiere armarlas y también se puede anotar una nota',
+  /class="btn-primary empty-accion" data-accion="openPautaManualModal">Armar mis ponderaciones/.test(vacio)&&
+  /\$\{armar\}\$\{subir\}\s*<button type="button" class="suelta-alternativa"[^\n]*Anotar una nota sin porcentaje/.test(vacio));
 // En cuanto hay una evaluación, el aviso deja de pintarse solo.
 chk('el aviso desaparece con la primera evaluación',
   /if\(r\.categorias\.length===0\)pintarRamoVacio\(/.test(render));
