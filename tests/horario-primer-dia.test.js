@@ -33,7 +33,7 @@ chk('a un profesor nunca',()=>{preparar([ramo('a')]);run("S.tipoCuenta='profesor
 
 run('const _horarioPorSubirReal=horarioPorSubir;horarioPorSubir=(e=S)=>_horarioPorSubirReal(e,new Date("2027-03-10T15:00:00Z"));');
 fecha('2027-03-10');
-const resumen=(n,o,tras)=>{run(`mostrarRamosCargados(${n},${o}${tras?',true':''})`);return modal.innerHTML;};
+const resumen=(n,o,tras)=>{run(`mostrarRamosCargados(${n},${o}${tras?',0,true':''})`);return modal.innerHTML;};
 
 console.log('\n=== Resumen al terminar el onboarding ===');
 preparar([ramo('a'),ramo('b'),ramo('c')]);

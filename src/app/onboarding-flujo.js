@@ -217,7 +217,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
   const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
-  mostrarRamosCargados(ramosOb.length,oficiales);
+  mostrarRamosCargados(ramosOb.length,oficiales,(S.ramos||[]).filter(ramoSinNota).length);
 }
 // La cuenta de profesor queda creada solo si la postulación llegó: sin su
 // `tutor_perfiles` sería una cuenta sin nada adentro. Si ya existía (un reintento
@@ -270,9 +270,9 @@ function abrirFotoHorarioOnboarding(miUC=false){
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
-    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length);
+    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length,ramos.filter(ramoSinNota).length);
   };
-  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0,true);
+  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0,0,true);
 }
 // Quien ya pasó su primer semestre tiene notas anteriores: se le ofrece cargarlas
 // todas de una con la ficha académica (Lucas, 2026-11-11). Es opcional; si no
@@ -298,7 +298,9 @@ function subirHorarioDesdeResumen(){
   track('horario_paso',{lugar:'resumen',accion:'subir'});
   abrirImportarHorarioBuscacursos();
 }
-function mostrarRamosCargados(cantidad,oficiales,trasHorario=false){
+// sinNota: ramos que se aprueban por asistencia (Deporte UAI). No tienen
+// evaluaciones que agregar, así que no cuentan como pendientes.
+function mostrarRamosCargados(cantidad,oficiales,sinNota=0,trasHorario=false){
   const modal=document.getElementById('modal-content');
   const horario=!trasHorario&&horarioPorSubir()&&empujaHorario();
   if(horario)track('horario_paso',{lugar:'resumen',accion:'ver',ramos:cantidad});
@@ -321,18 +323,18 @@ function mostrarRamosCargados(cantidad,oficiales,trasHorario=false){
 
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
   const oficialesTxt=`${oficiales} ramo${oficiales!==1?'s':''} con programa`;
-  const pendientes=cantidad-oficiales;
+  const pendientes=Math.max(0,cantidad-oficiales-sinNota);
   // «4 ramos agregados» solo suma algo cuando no todos traen programa; si no,
   // repetía el «4 ramos con programa» de arriba.
   let titulo,principal,detalle;
-  if(oficiales===cantidad){
+  if(!pendientes){
     titulo='Tu semestre está listo';
-    principal=oficialesTxt;
-    detalle='Ya tienen sus porcentajes. Cuando tengas una nota, anótala en su ramo.';
+    principal=oficiales?oficialesTxt:ramosTxt;
+    detalle=!oficiales?'Se aprueba por asistencia, sin nota.':`${oficiales===1?'Ya tiene':'Ya tienen'} sus porcentajes. Cuando tengas una nota, anótala en su ramo.`;
   }else if(oficiales>0){
     titulo='Tus ramos están listos';
     principal=oficialesTxt;
-    detalle=`Ya tienen sus porcentajes. ${pendientes===1?'Al otro agrégale':`A los otros ${pendientes} agrégales`} sus evaluaciones.`;
+    detalle=`${oficiales===1?'Ya tiene':'Ya tienen'} sus porcentajes. ${pendientes===1?'Al otro agrégale':`A los otros ${pendientes} agrégales`} sus evaluaciones.`;
   }else{
     titulo='Ahora, las evaluaciones';
     principal=ramosTxt;
@@ -349,7 +351,7 @@ function mostrarRamosCargados(cantidad,oficiales,trasHorario=false){
     <div class="courses-loaded">
       <div class="courses-loaded-count">${principal}</div>
       <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${detalle}</p>
-      ${oficiales&&(pendientes||horario)?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${horario?oficialesTxt:ramosTxt}</p>`:''}
+      ${oficiales&&(oficiales<cantidad||horario)?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${horario?oficialesTxt:ramosTxt}</p>`:''}
     </div>
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
