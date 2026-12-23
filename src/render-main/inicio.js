@@ -110,7 +110,7 @@ function renderHome(){
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
     if(ins){ins.innerHTML='';ins.style.display='none';}
-    ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';return;
+    ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';renderHoyInicio();return;
   }
   if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
   emptyHint.style.display='none';gpaSub.style.display='block';ramosHd.style.display='flex';
@@ -250,6 +250,7 @@ function renderHome(){
     insightsEl.innerHTML=cards.join('');
     insightsEl.style.display=cards.length?'grid':'none';
   }
+  renderHoyInicio();
 
   const recordatoriosNotas=enAppNativa()?[]:recordatoriosNotasFaltantes();
   let ramos=[...S.ramos];
