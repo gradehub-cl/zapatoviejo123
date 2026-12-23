@@ -530,6 +530,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             switch estado {
             case "enviado":
                 break
+            case "otro-sitio":
+                // La página del login todavía no carga: no se escribió nada y
+                // no cuenta como intento. Se entra cuando termine de cargar.
+                self.intentosLogin = max(0, self.intentosLogin - 1)
             case "form" where !enviar:
                 self.borrarCredenciales()
                 self.errorEnFormulario("La UC no aceptó ese usuario o clave. Revísalos e inténtalo de nuevo.")
