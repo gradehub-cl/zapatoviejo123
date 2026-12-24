@@ -68,7 +68,7 @@ console.log('\n=== A cada pantalla lo suyo (2026-12-22) ===');
   chk('sin notas, Estadísticas espera',ir('stats',sinNotas)===null);
   chk('sin ramos, Inicio espera y no queda visto',ir('home',[])===null&&!JSON.parse(guardado.gradehub_tutorial_visto).home);
   chk('sin evaluaciones, la ficha espera',ir('ramo',vacio)===null&&!!ir('ramo',sinNotas));
-  const inicio=t=>ir('home',t)[1].filter(x=>x==='Tu promedio general').length;
+  const inicio=t=>ir('home',t)[1].filter(x=>x==='Tu promedio del semestre').length;
   chk('el promedio se explica una sola vez, con o sin notas',inicio(con)===1&&inicio(sinNotas)===1);
   const viejo={home:1000,ramo:1000,agenda:1001,stats:1001};
   chk('quien ya había saltado el tutorial no ve el de Estadísticas',ir('stats',con,{vistos:viejo})===null);
