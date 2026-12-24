@@ -343,14 +343,14 @@ function openCalculadoraApp(){
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-exigencia">Exigencia (%)</label>${exigencia}
     <details class="desplegable" style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>${escala}</details>
     <p id="calc-app-error" role="alert" style="color:var(--red);font-size:.8125rem;min-height:1.2em;"></p>
-    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:8px;">
+    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--card);border-radius:14px;">
       <div style="font-size:.8125rem;color:var(--fg2);">Tu nota</div>
       <strong id="calc-app-nota" style="display:block;font-size:2rem;font-variant-numeric:tabular-nums;">–</strong>
       <div id="calc-app-detalle" style="font-size:.8125rem;color:var(--fg2);">Escribe tu puntaje y el total de la prueba.</div>
     </div>
     <details id="calc-app-tabla-det" class="calc-tabla" open><summary>Tabla de puntaje a nota</summary>${tabla}</details>
     ${destino}
-    <div class="modal-btns" style="position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);margin-bottom:-14px;padding:10px 0 14px;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+    <div class="modal-btns" style="position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);background:var(--fondo-hoja);margin-bottom:-14px;padding:10px 0 14px;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
       ${guardar}</div>`;
   openModal();calcularNotaApp();
   if(nativa)document.getElementById('calc-app-cerrar').focus({preventScroll:true});
