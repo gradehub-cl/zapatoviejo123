@@ -153,7 +153,7 @@ function aplicarNubeAlEntrar(uid,cloud,mismaCache){
   // La nube YA NO pisa la copia local a ciegas: si este dispositivo tiene
   // algo que no alcanzó a subir (una nota anotada sin conexión), se conserva
   // y se sube. Ver «Sincronización sin pérdidas», más abajo.
-  if(mismaCache)reconocerEnvioPropio(uid,cloud);
+  if(mismaCache){cloud=pestanasAntesDeNube(uid,cloud);reconocerEnvioPropio(uid,cloud);}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const {estado,subir}=mismaCache?reconciliarAlEntrar(uid,S,nube,cloud):{estado:nube,subir:false};
   if(mismaCache)seguirRamoAbiertoSync(emparejarNuevosSync(leerBaseSync(uid),S,nube).ids);
@@ -219,17 +219,19 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
   _subida=(async()=>{
     // Si la nube sigue en la versión de la base, no se baja entera
     // (nubeSinCambios): se reconcilia contra la base, que es la misma fila.
-    let cloud=await nubeSinCambios(uid,leerBaseSync(uid));
+    const base=leerBaseSync(uid);
+    let cloud=await nubeSinCambios(uid,base);
     if(!vigente())return false;
     if(!cloud)try{cloud=await loadFromCloud();}
     catch(e){avisar('Sin conexión');return false;}
     if(!vigente())return false;
+    cloud=nubeNoAtrasada(uid,base,cloud);
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).
     if(modalAbiertoSync()||cloud&&cambiaRamoEnUsoSync(leerBaseSync(uid),cloud)){resultado='modal';return false;}
     if(cloud===null){resultado='sinFila';return false;}
     const antes=clonarSync(S);
     resultado=aplicarNubeAlEntrar(uid,cloud,true);
-    if(!igualSync(antes,S)){
+    if(!igualSync(sinRevSync(antes),sinRevSync(S))){
       repintarTrasFusion();
       // Al volver a la app, que se note por qué cambió lo que estaba en pantalla.
       if(alVolver)showToast('Actualizamos con lo que anotaste en otro dispositivo');
