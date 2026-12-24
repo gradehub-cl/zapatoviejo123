@@ -113,9 +113,8 @@ function miniPlanHTML(g){
   return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
 }
 function tomasFormHTML(t){
-  const hoy=new Date(),pad=n=>String(n).padStart(2,'0');
-  const min=`${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
-  return `<form class="tomas-form" data-tomas-form="${esc(t?t.id:'nueva')}">
+  const min=fechaHorarioChile(new Date());
+  return `<form class="tomas-form" novalidate data-tomas-form="${esc(t?t.id:'nueva')}">
     <div class="tomas-form-campos">
       <label>Día<input type="date" name="fecha" required min="${min}" value="${esc(t?t.fecha:'')}"></label>
       <label>Hora<input type="time" name="hora" required step="300" value="${esc(t?t.hora:'09:00')}"></label>
@@ -223,6 +222,11 @@ function nuevoIdToma(){
 function guardarToma(form){
   const fecha=form.fecha&&form.fecha.value,hora=form.hora&&form.hora.value;
   const t={fecha,hora:typeof hora==='string'?hora.slice(0,5):''};
+  // Avisos propios en español (sin la burbuja del navegador): el form lleva novalidate.
+  const avisa=(campo,msg)=>{if(campo&&typeof campo.focus==='function')campo.focus();showToast(msg,true);};
+  if(typeof fecha!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){avisa(form.fecha,'Elige el día de tu toma');return;}
+  if(fecha<fechaHorarioChile(new Date())){avisa(form.fecha,'Elige un día desde hoy');return;}
+  if(!t.hora){avisa(form.hora,'Elige la hora de tu toma');return;}
   if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
   const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
   if(id==='nueva'){

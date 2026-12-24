@@ -154,6 +154,14 @@ const LUNES = '2026-12-14';
       const enApp = run(`ordenSemestre(semestreEnCursoAvance(e,new Date('${dia}T12:00:00')))`), enConector = vm.runInContext(`ordenSemestreEnCurso(e,'${dia}')`, ctx);
       if (enApp !== enConector) cortes.push(`${dia} ${periodoRamos}: ${enApp} ≠ ${enConector}`);
     }
+  // Cerca de medianoche de Chile, el mismo instante en los dos lados.
+  for (const instante of ['2026-12-15T01:30:00Z', '2026-12-15T04:00:00Z', '2027-07-15T03:30:00Z', '2027-07-15T04:30:00Z'])
+    for (const periodoRamos of [null, '2026-2']) {
+      const e = { tenant: 'uc', historial: [], ramos: periodoRamos ? [{ id: 'r1' }] : [], periodoRamos };
+      app.e = ctx.e = e;
+      const enApp = run(`ordenSemestre(semestreEnCursoAvance(e,new Date('${instante}')))`), enConector = vm.runInContext(`ordenSemestreEnCurso(e,hoyChile(new Date('${instante}')))`, ctx);
+      if (enApp !== enConector) cortes.push(`${instante} ${periodoRamos}: ${enApp} ≠ ${enConector}`);
+    }
   chk('mismo corte en cada fecha' + (cortes.length ? ': ' + cortes.join('; ') : ''), !cortes.length);
   app.filas = [{ id: ID, tipo: 'clase', ramo: 'Curso sintético', ramo_key: 'SYN100', fuente: 'Correo', evaluaciones: { fecha: LUNES, inicio: '11:00', sala: 'B1' } }];
   await run('cargarPropuestasPautaAgente()');
