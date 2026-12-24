@@ -32,7 +32,7 @@ async function abrirPlanCarrera(){
   document.getElementById('pc-raiz').addEventListener('click',planAlTocar);
   document.getElementById('pc-raiz').addEventListener('change',planAlCambiar);
   if(!S.carrera){p.estado='sin-malla';planPintar();return;}
-  await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]).catch(()=>{});
+  await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]); // Ninguna rechaza: si fallan dan false.
   if(!planCarreraVigente(p))return;
   if(!planRamosDeMalla(S).length){p.estado='sin-malla';planPintar();return;}
   await planTraerRequisitos(p);
@@ -103,9 +103,11 @@ function planPieHTML(boton=''){
   return `<div class="modal-btns"><button type="button" class="btn-cancel" data-pc="cerrar">Cerrar</button>${boton}</div>`;
 }
 function planSinMallaHTML(){
+  // Una malla que existe y no bajó se reintenta; una que no tenemos, no.
+  const fallo=S.carrera&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant);
   return `<div class="modal-title">Planifica tu carrera</div>
-    <p class="modal-desc">${S.carrera?'Todavía no tenemos la malla de tu carrera, o no se pudo bajar. Sin ella no podemos armar el plan.':'Elige tu carrera en Ajustes y armamos el plan con su malla.'}</p>
-    ${planPieHTML(S.carrera?'<button type="button" class="btn-confirm" data-pc="reabrir">Reintentar</button>':'<button type="button" class="btn-confirm" data-pc="ajustes">Elegir carrera</button>')}`;
+    <p class="modal-desc">${S.carrera?(fallo?'No pudimos bajar':'Todavía no tenemos')+' la malla de tu carrera.':'Elige tu carrera para armarlo.'}</p>
+    ${planPieHTML(fallo||!S.carrera?`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`:'')}`;
 }
 function planCargandoHTML(){
   return `<div class="modal-title">Planifica tu carrera</div><p class="modal-desc" role="status">Armando tu plan…</p>
