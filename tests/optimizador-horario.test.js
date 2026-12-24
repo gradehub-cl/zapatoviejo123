@@ -169,6 +169,20 @@ console.log('\nSi se llena: el cambio que mueve menos ramos');
   chk(`${casos} casos: siempre el mínimo (${mueve} mueven más de un ramo, ${nada} sin salida)`,mal===0&&mueve>5&&nada>5);
 }
 
+console.log('\nSecciones sin horario: 150 ofertas con y sin ellas');
+{
+  // Agregar secciones «por fijar» a ramos que ya tienen horario no cambia nada.
+  let distintos=0,mirados=0;
+  for(let i=0;i<150;i++){
+    const o=oferta(entre(2,4),5),pref={opiniones:o.opiniones},huecas=o.siglas.map((s,j)=>sec(s,90+j,j%2?[]:[b(['L'],1),b([],null)],{vacantes_disponibles:60}));
+    const clave=r=>JSON.stringify([r.minimos,r.combinaciones.map(c=>[c.costo,c.rol,c.ramos.map(x=>x.secciones.map(y=>y.nrc))])]);
+    const antes=ctx.optimizarHorarios(o.secciones,o.siglas,pref);
+    mirados+=antes.combinaciones.length>0;
+    if(clave(antes)!==clave(ctx.optimizarHorarios([...huecas,...o.secciones],o.siglas,pref)))distintos++;
+  }
+  chk(`el resultado es el mismo (${mirados} con horario)`,distintos===0&&mirados>90);
+}
+
 console.log('\nCasos hechos a mano');
 {
   // Cuatro días con nueve ventanas o cinco sin ninguna: gana lo segundo, y lo primero queda ofrecido.

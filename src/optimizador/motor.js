@@ -84,12 +84,12 @@ function optGrupos(sigla,filas,pref,ctx){
   const porFirma=new Map(),descartes={dia_libre:0,hora:0,bloqueo:0};
   const opiniones=pref.opiniones[sigla]||[],cerca=pref.cerca&&pref.cerca[sigla];
   for(const fila of filas){
-    const {bloques,incompleto}=armadorBloquesSeccion(fila,pref);
+    const {bloques,incompleto,falta}=armadorBloquesSeccion(fila,pref);
     const roto=bloques.filter(b=>b.fijo).map(b=>armadorFueraDePreferencia(b,pref)).find(Boolean);
     if(roto){descartes[roto]++;continue;}
     const campus=String(fila.campus||'');
-    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')).join()+(incompleto?'?':'')+'|'+campus;
-    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,campus,secciones:[]});
+    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
+    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,campus,secciones:[]});
     const cupos=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
     const suyas=(fila.profesores||[]).map(p=>opiniones.find(o=>armadorProfeCoincide(o.nombre,p)||armadorProfeCoincide(p,o.nombre))).filter(Boolean);
     const opinion=suyas.sort((a,b)=>optOpinion(b)-optOpinion(a))[0]||null;
@@ -398,6 +398,8 @@ function optPreparar(secciones,siglas,preferencias){
     if(!porSigla.has(s)||f.vigente===false||vistos.has(f.nrc))continue;
     vistos.add(f.nrc);porSigla.get(s).push(f);
   }
+  // Lo que ya está en el plan se queda aunque le falte el horario.
+  const respeta=new Set([p.cerca,p.respeta].flatMap(x=>Object.values(x||{}).flat().map(Number)));
   let tenant='uc';
   for(const s of pedidas){
     let filas=porSigla.get(s);
@@ -409,6 +411,7 @@ function optPreparar(secciones,siglas,preferencias){
       filas=filas.filter(f=>armadorCumpleFija(f,pref.fijas[s]));
       if(!filas.length){salida.sinOpciones.push({sigla:s,motivo:pref.fijas[s].evita&&antes.length?'evita':'fija'});continue;}
     }
+    filas=armadorConHorario(filas,pref,respeta);
     const {grupos,descartes}=optGrupos(s,filas,pref,ctx);
     if(!grupos.length){salida.sinOpciones.push({sigla:s,motivo:Object.entries(descartes).sort((a,b)=>b[1]-a[1])[0][0]});continue;}
     salida.ramos.push({sigla:s,grupos});
@@ -495,7 +498,7 @@ function optimizarHorarios(secciones,siglas,preferencias){
 // El mismo orden de `apuro` para un horario que ya está elegido (el plan guardado),
 // con los cupos de ahora. [] si alguna de sus secciones ya no está en la oferta.
 function optimizarApuro(secciones,combinacion,preferencias){
-  const siglas=combinacion.ramos.map(r=>r.sigla),datos=optPreparar(secciones,siglas,{...preferencias,fijas:{},cerca:null}),w=OPT_PESOS;
+  const siglas=combinacion.ramos.map(r=>r.sigla),datos=optPreparar(secciones,siglas,{...preferencias,fijas:{},cerca:null,respeta:Object.fromEntries(combinacion.ramos.map(r=>[r.sigla,r.secciones.map(s=>s.nrc)]))}),w=OPT_PESOS;
   if(datos.ramos.length!==siglas.length)return [];
   const grupos=datos.ramos.map(r=>{
     const nrc=Number(combinacion.ramos.find(x=>x.sigla===r.sigla).secciones[0].nrc);
