@@ -245,7 +245,7 @@ function renderCatalogResults(q){
   repintarAlCargarCursosUC(S.tenant,repintar,q,S.carrera);
   const yaTengo=new Map(S.ramos.map(r=>[normName(r.nombre),r]));
   let res=searchCatalog(q,S.tenant,S.carrera,S.careerSemestre);
-  if(S.tenant==='uc'&&!String(q||'').trim())res=priorizarFrecuentesUc(res,yaTengo);
+  if(!String(q||'').trim())res=ordenarAlAbrirBuscador(res,yaTengo);
   res=res.slice(0,6);
   if(res.length===0){
     const texto=!q||!q.trim()?'Sin ramos en el catálogo.'
