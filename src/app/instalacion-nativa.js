@@ -35,6 +35,9 @@ function enAppIOS(){
   try{return enAppNativa()&&!(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()==='android');}
   catch(e){return false;}
 }
+// En iPhone la lista de un `datalist` se abre encima de las filas de abajo y el
+// primer toque afuera solo la cierra. Ahí el campo queda con su ejemplo escrito.
+function listaSugerencias(id){return enAppIOS()?'':` list="${id}"`;}
 // Dentro de la app la página vive en capacitor://localhost. Una dirección que
 // sale de la app —el enlace de un correo, la URL que se pega en un calendario—
 // tiene que ser la de la web: con la de la app, Google Calendar no tiene qué
