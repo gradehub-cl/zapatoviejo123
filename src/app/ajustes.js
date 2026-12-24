@@ -126,7 +126,7 @@ function openSettings(){
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-apellido" value="${esc(settingsApellido)}" maxlength="60" autocomplete="family-name" autocapitalize="words" aria-describedby="s-apellido-hint s-apellido-error"/></div>
         <p id="s-apellido-error" role="alert" ${settingsApellidoError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsApellidoError)}</p>
-        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.':'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
+        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?(amigosEstadoCache.muestra_apellido===false?'En Amigos lo ven solo tus amigos. Lo cambias en Perfil › Privacidad.':'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.'):'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
       </div>
       ${guardarBtn()}
       ${currentUser?`<div class="settings-account-access">

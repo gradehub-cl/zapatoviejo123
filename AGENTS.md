@@ -165,8 +165,9 @@ Lee solo la guía que toca tu tarea:
 - UI/tests: [reglas-y-entrega](docs/guia/reglas-y-entrega.md); fuentes/build/buscador: [fuentes-js](docs/guia/fuentes-js.md).
 - Colaboración/conflictos: [colaboración](docs/guia/colaboracion.md); deploy: [desplegar](docs/guia/desplegar.md); iOS: [ios](docs/guia/ios.md).
 - Carga, service worker, sync visible, CSP, gestos o modales: [web-buenas-practicas](docs/guia/web-buenas-practicas.md).
-- Pasos guardados para aplicar SQL, revisar una PR o preparar un build iOS:
-  `.claude/skills/` (cualquier agente puede leerlos).
+- Pasos guardados en `.claude/skills/` (cualquier agente puede leerlos): escribir y
+  aplicar SQL, revisar una PR, preparar un build iOS, probar y romper pantallas,
+  revisar animaciones, manejar el simulador, cargar programas y guion de reel.
 - Supabase, seguridad, producto, marketplace, reportes o reglas pendientes:
   [contexto por tema](docs/contexto.md). Es un índice; no leas todas sus ramas.
 
