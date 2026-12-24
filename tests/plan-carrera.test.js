@@ -180,4 +180,18 @@ const rep=run(`(()=>{let n=0;const mal=[];
   }return {n,mal};})()`);
 chk(`reprobar en ${rep.n} casos de mallas reales da un plan válido con el atraso anunciado${rep.mal.length?': '+rep.mal.slice(0,6).join(', '):''}`,rep.n>100&&!rep.mal.length);
 chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${r.lento} ms la más lenta)${r.mal.length?': '+r.mal.slice(0,8).join(', '):''}`,r.n>500&&!r.mal.length);
+// Aviso en la ficha (aviso.js y render-main/ruta-ramo.js): solo si va mal, y solo lo que se sabe.
+{
+  run(`globalThis.__va=(notas,peso=60)=>({id:'v',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[{id:'x',nombre:'Prueba',peso,notas:notas.map((v,i)=>({id:'n'+i,nombre:'P'+i,valor:v,peso:1}))},{id:'y',nombre:'Examen',peso:100-peso,notas:[]}]});
+    globalThis.__x=(o={})=>({clave:'zeta dos',atraso:0,min:0,max:0,exacto:true,esperan:0,respondido:false,...o});
+    globalThis.__sin=h=>h.replace(/<button[\\s\\S]*/,'').replace(/<[^>]+>/g,' ');`);
+  const nivel=n=>run(`(planComoVa(__va(${JSON.stringify(n)}))||{}).nivel`),frase=(o,n='[3.4]',p=60)=>run(`__sin(planAvisoHTML(__va(${n},${p}),__x(${JSON.stringify(o)})))`);
+  chk('cómo va: mal, bien, y nada sin notas o con poco evaluado',nivel([3.2])==='mal'&&nivel([5.5])==='bien'&&nivel([])===undefined&&run('planComoVa(__va([2],10))')===null);
+  chk('aviso: con atraso seguro dice cuánto y cuántos lo esperan',/Conviene cuidarlo: 4 ramos lo esperan\. Si no resulta, terminarías 1 semestre después\./.test(frase({atraso:1,min:1,max:1,esperan:4})));
+  chk('aviso: si a algunos no se lo exigen, «podrías»; si puede ser más, «al menos»',/podrías terminar 1 semestre después/.test(frase({atraso:1,min:0,max:1}))&&/al menos 1 semestre/.test(frase({atraso:1,min:1,max:2})));
+  chk('aviso: sin atraso, tranquiliza',/por prerrequisitos no se atrasa/.test(frase({}))&&!/cuidarlo/.test(frase({})));
+  chk('aviso: si falta el dato lo dice y no promete',/No sabemos qué ramos lo piden/.test(frase({max:1}))&&/con lo que sabemos/.test(frase({max:1,respondido:true})));
+  chk('aviso: si ya no alcanza la nota o cerró, no pide cuidarlo',!/cuidarlo/.test(frase({atraso:1,min:1,max:1},'[1.2]',90))&&/Si lo repites/.test(frase({atraso:1,min:1,max:1},'[3]',100)));
+  chk('ficha: el plan solo se baja si el ramo va reprobando con 20% evaluado',run(`(()=>{const d=planCarreraDisponible;planCarreraDisponible=()=>true;const v=[__va([3]),__va([5]),__va([]),__va([3],10)].map(rutaRamoAplica);planCarreraDisponible=d;return JSON.stringify(v);})()`)==='[true,false,false,false]');
+}
 armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});
