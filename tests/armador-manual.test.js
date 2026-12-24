@@ -68,6 +68,13 @@ chk('un plan UC con NRC no gana el campo manual',run(`'manual' in copiarHorarios
 const h=run(`armadorManualHorarioRamo([{sigla:'x',dia:'L',modulo:1,fijo:true},{sigla:'x',dia:'W',modulo:1,fijo:true},{sigla:'x',dia:'J',modulo:2,fijo:false}])`);
 chk('horario con las horas de la UDD, días juntos y la ayudantía aparte',h.length===2&&h[0].inicio==='08:30'&&h[0].dias.join()==='L,W'&&h[1].tipo==='Ayudantía'&&h[1].inicio==='09:50');
 
+// En el armador a mano se marca lo inscrito (en computador no había dónde).
+run(`__zonas=[0,1].map(()=>({innerHTML:'',querySelector:()=>null,querySelectorAll:()=>[]}));__qsa=document.querySelectorAll;document.querySelectorAll=q=>q==='.am-inscripcion'?__zonas:[];__ancho=proximoEsAncho;proximoEsAncho=()=>true;armadorManualPintarInscripcion(S.horariosGuardados[0]);`);
+chk('con el plan guardado salen las casillas junto a los ramos, una sola vez',(run('__zonas[0].innerHTML').match(/data-ah-ins=/g)||[]).length===3&&run('__zonas[1].innerHTML')==='');
+run(`armadorManualPintarInscripcion(null)`);
+chk('con cambios sin guardar no se marcan',run('__zonas[0].innerHTML')==='');
+run(`document.querySelectorAll=__qsa;proximoEsAncho=__ancho;`);
+
 // La pestaña del teléfono muestra el plan sin NRC.
 run(`armaHorarioSel=null;proximoEsAncho=()=>false;pintarArmaHorario();`);
 const pest=el('arma-horario').innerHTML;
