@@ -1,0 +1,40 @@
+=== ronda5/testGestos.log
+Test Case '-[NativeUI.NativeUI testGestos]' started.
+Test Case '-[NativeUI.NativeUI testGestos]' passed (40.376 seconds).
+=== ronda5/testMedio.log
+Test Case '-[NativeUI.NativeUI testMedio]' started.
+QA RONDA3 1798071470.57 m antes (288.0, 727.0, 76.0, 45.0)
+QA RONDA3 1798071471.11 m tocado
+QA RONDA3 1798071475.33 m asentado (288.0, 379.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798071477.61 m escrito «6,5» (288.0, 379.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798071480.12 m cerrado (288.0, 752.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testMedio]' passed (28.346 seconds).
+=== ronda5/testTeclado.log
+Test Case '-[NativeUI.NativeUI testTeclado]' started.
+QA TECLADO nota Anotar nota de Control 2 (326.0, 720.0, 44.0, 45.0)
+QA TECLADO campo (314.0, 444.0, 56.0, 45.0) teclado (0.0, 589.0, 402.0, 227.0) barra (0.0, 514.0, 402.0, 48.0)
+QA TECLADO listo «Done» (341.0, 519.0, 40.0, 38.0)
+QA TECLADO tecla «search» (300.66666666666663, 759.0, 99.00000000000006, 54.0)
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (31.937 seconds).
+=== ronda5/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798071435.42 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798071436.42 u tocado
+QA RONDA3 1798071440.64 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798071442.98 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798071445.48 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (35.903 seconds).
+=== ronda5-oscuro/testFila.log
+Test Case '-[NativeUI.NativeUI testFila]' started.
+QA RONDA3 1798071595.18 fila «Curso sintético» (32.0, 1110.0, 109.0, 22.0)
+QA RONDA3 1798071608.74 arrastre normal y=536.0
+QA RONDA3 1798071612.35 fin arrastre normal y=199.0
+Test Case '-[NativeUI.NativeUI testFila]' passed (28.186 seconds).
+=== ronda5-oscuro/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798071641.40 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798071641.93 u tocado
+QA RONDA3 1798071646.16 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798071648.45 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798071650.92 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (32.753 seconds).
