@@ -109,10 +109,15 @@ function valorEdicionAdmin(k,v){
   if(typeof v==='object')return JSON.stringify(v);
   return String(v);
 }
+// Fecha y hora de Chile en 24 h, igual en el panel de admin; '' si no es una fecha.
+function fechaHoraClaseAdmin(f){
+  const d=new Date(f);
+  return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d):'';
+}
 function edicionPendienteAdminHTML(id,cambios,enviada){
   const filas=Object.entries(cambios||{}).map(([k,c])=>`<div><dt>${esc(CAMPOS_EDICION_ADMIN[k]||k)}</dt><dd><del>${esc(valorEdicionAdmin(k,c&&c.antes))}</del><br><ins>${esc(valorEdicionAdmin(k,c&&c.despues))}</ins></dd></div>`).join('');
   return `<h4>El profesor envió cambios</h4>
-    <p class="profesor-info">${enviada?`Enviados el ${esc(new Date(enviada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}. `:''}El anuncio se sigue mostrando como estaba hasta que los apruebes. Aprobar no cambia su campaña ni sus números.</p>
+    <p class="profesor-info">${enviada?`Enviados el ${esc(fechaHoraClaseAdmin(enviada))}. `:''}El anuncio se sigue mostrando como estaba hasta que los apruebes. Aprobar no cambia su campaña ni sus números.</p>
     <dl class="admin-revision-datos">${filas}</dl>
     <div class="admin-revision-acciones">
       <button type="button" class="btn-confirm" data-admin-aprobar-edicion="${esc(id)}">Aprobar cambios</button>
@@ -256,7 +261,7 @@ function filaAdminAnuncio(a,ahora=Date.now()){
     <section class="admin-descuento" data-admin-descuento="${esc(a.id)}">${editorDescuentoAdminHTML(a)}</section>
     <div class="admin-anuncio-estadisticas" id="admin-estadisticas-${esc(a.id)}" data-admin-estadisticas-panel="${esc(a.id)}" hidden></div>
     ${anteriores.length?`<details><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
-      `<div><p class="clase-card-meta">Publicación del ${esc(new Date(c.publicado_at).toLocaleString('es-CL'))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
+      `<div><p class="clase-card-meta">Publicación del ${esc(fechaHoraClaseAdmin(c.publicado_at))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
   </article>`;
 }
 function tarjetaAdminProfesor(p,ahora=Date.now()){
@@ -410,7 +415,7 @@ function fichaAdminProfesorHTML(p){
   const borradores=(p.anuncios||[]).filter(a=>a.estado==='borrador').length;
   const alumnos=Number(p.alumnos_conectados)||0,visible=p.panel_alumnos!==false;
   const historial=Array.isArray(p.historial)?p.historial:null;
-  const fecha=f=>Number.isFinite(new Date(f).getTime())?new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Santiago'}).format(new Date(f)):'';
+  const fecha=fechaHoraClaseAdmin;
   return `<div class="admin-hig-ficha-cuerpo">
     ${p.correo?`<p>Correo · ${esc(p.correo)}</p>`:''}
     <div data-admin-directorio="${id}"></div>
