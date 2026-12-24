@@ -44,9 +44,11 @@ function ajustarCampoNativo(el){
   if(!cont||cont===document.body)return true;
   const caja=cont.getBoundingClientRect(),barra=cont.querySelector('.hoja-barra'),r=el.getBoundingClientRect();
   // La lista puede terminar antes que la pantalla y cortar el campo. Mientras el
-  // teclado sube, ese margen se conserva solo si la lista llega casi hasta abajo.
-  const margen=Math.max(0,fondo-caja.bottom);
-  const abajo=fondo-(_tecladoSubiendo&&margen>100?0:margen)-_tecladoSubiendo-16;
+  // teclado sube, ese margen se conserva solo si la lista llega casi hasta abajo,
+  // y sin la zona del indicador de inicio, que con teclado desaparece.
+  let margen=Math.max(0,fondo-caja.bottom);
+  if(_tecladoSubiendo)margen=margen>100?0:Math.max(0,margen-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue?.('--nativa-abajo'))||0));
+  const abajo=fondo-margen-_tecladoSubiendo-16;
   const arriba=Math.max(caja.top,barra?.getBoundingClientRect().bottom||0)+16;
   const mover=r.bottom>abajo?r.bottom-abajo:r.top<arriba?r.top-arriba:0;
   if(!mover)return true;
