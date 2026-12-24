@@ -215,7 +215,7 @@ function obStepValid(step,datos){
   if(step===1)return !!String(d.nombre||'').trim()&&(!d.apellidoObligatorio||!!String(d.apellido||'').trim())&&(d.tipo==='profesor'||(Number.isInteger(d.generacion)&&d.generacion>=2000&&d.generacion<=anioIngresoMaximo()&&!d.semInvalido&&(!!d.semestre||!!d.verano)));
   if(step===2)return !!d.tenant;
   if(step===3)return !!(d.carrera||String(d.carreraNombre||'').trim());
-  if(step===5)return true;
+  if(step===5||step===OB_PASO_MIUC)return true;
   // Los mismos largos que exige postularProfesor: si el botón se habilita, la
   // postulación no rebota por largo. Y dar clases exige 18 años (#697).
   if(step===OB_PASO_PROFESOR){
@@ -225,7 +225,9 @@ function obStepValid(step,datos){
   return false;
 }
 // Cuánto lleva, contado en los pasos de SU camino: el profesor tiene tres.
-function obPosicion(step){const p=obPasos();return {n:p.indexOf(step)+1,total:p.length};}
+// Mi UC y «Elige tus ramos» son dos caminos para el mismo paso: cuentan como uno
+// y el total no cambia al elegir la UC.
+function obPosicion(step){const p=obPasos().filter(x=>x!==OB_PASO_MIUC);return {n:step===OB_PASO_MIUC?p.length:p.indexOf(step)+1,total:p.length};}
 function obProgressPct(step){const {n,total}=obPosicion(step);return Math.round(n/total*100);}
 
 // En TAV no se sugieren ramos de la malla: se toman ramos sueltos.

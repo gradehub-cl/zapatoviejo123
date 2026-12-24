@@ -266,19 +266,49 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   assert(leer('android/app/build.gradle').includes('androidx.webkit:webkit:$androidxWebkitVersion'));
 });
 
-await check('onboarding UC: Mi UC primero para los ramos y para los semestres pasados',async()=>{
-  const llamadas=[];const c=contexto({plugin:{abrir:async a=>{llamadas.push(a.destino);return {cancelado:true}}}});
-  run(c,`openModal=()=>{};selectedTenant='uc';selectedCarrera='';obTipo='estudiante';`);
-  assert.match(run(c,'obFotoHorarioHTML()'),/obSubirFotoHorario(\(true\)|" data-args="\[true\]")[\s\S]*Trae tus ramos desde Mi UC/);
-  run(c,`selectedTenant='uai'`);assert.doesNotMatch(run(c,'obFotoHorarioHTML()'),/Mi UC/,'otra U sigue con la foto');
-  run(c,`abrirFotoHorarioOnboarding(true)`);await new Promise(r=>setImmediate(r));
-  assert.deepEqual(llamadas,['todo'],'eligió Mi UC: trae todo con un login');
-  run(c,`S.careerSemestre=3;S.historial=[]`);
-  assert.match(run(c,'ofertaFichaOnboardingHTML()'),/abrirFichaDesdeMiUC\b/);
-  run(c,'abrirFichaDesdeMiUC()');await new Promise(r=>setImmediate(r));
-  assert.deepEqual(llamadas,['todo','todo']);
-  const w=contexto({nativa:false});run(w,`S.careerSemestre=3;S.historial=[]`);
+// Lucas, 24-12-2026: Mi UC es un paso propio del onboarding, y primero trae y
+// después crea la cuenta: sin nada traído la persona sigue donde estaba.
+await check('onboarding UC: Mi UC es un paso propio, antes de elegir los ramos',()=>{
+  const c=contexto({plugin:{abrir:async()=>({cancelado:true})}});
+  const pasos=x=>JSON.parse(run(c,`${x};JSON.stringify(obPasos())`));
+  const esteAnio=new Date().getFullYear();
+  assert.deepEqual(pasos(`selectedTenant='uc';obGeneracion=${esteAnio}`),[1,2,3,7,5]);
+  assert.deepEqual(JSON.parse(run(c,'JSON.stringify([obPosicion(7),obPosicion(5)])')),[{n:4,total:4},{n:4,total:4}],'son dos caminos del mismo paso');
+  assert.deepEqual(pasos('obOrdenUniversidadPrimero=true'),[2,3,1,7,5],'también en la prueba A/B');
+  assert.deepEqual(pasos(`obOrdenUniversidadPrimero=false;obGeneracion=${esteAnio+1}`),[1,2,3,5],'quien entra el año siguiente no tiene nada en la UC');
+  assert.deepEqual(pasos(`obGeneracion=${esteAnio};selectedTenant='uai'`),[1,2,3,5],'otra U no');
+  const w=contexto({nativa:false});run(w,`selectedTenant='uc'`);
+  assert.equal(run(w,'JSON.stringify(obPasos())'),'[1,2,3,5]','la web queda igual');
   assert.doesNotMatch(run(w,'ofertaFichaOnboardingHTML()'),/MiUC/,'la web queda igual');
+  assert.match(run(c,`selectedTenant='uc';S.careerSemestre=3;S.historial=[];ofertaFichaOnboardingHTML()`),/abrirFichaDesdeMiUC\b/);
+  run(c,`selectedTenant='uc';obStep=7;obRender=()=>{};obSaltarMiUC()`);
+  assert.equal(run(c,'obStep'),5,'«Elegir mis ramos a mano» sigue al paso de ramos');
+  assert.match(run(c,'obFotoHorarioHTML()'),/Sube tu horario/);
+});
+
+await check('onboarding UC: sin nada traído no crea la cuenta; con ramos la crea y sigue la revisión',async()=>{
+  const preparar=(c)=>run(c,`var __abiertos=0,__resumen=null,__entro=0;openModal=()=>{__abiertos++};enterApp=()=>{__entro++};save=()=>{};syncProfile=()=>{};registrarDeclaracionEdad=()=>{};obRender=()=>{};obPasoIncompleto=()=>0;
+    mostrarRamosCargados=(...a)=>{__resumen=a};S.onboardingDone=false;S.ramos=[];S.tenant='fen';selectedTenant='uc';selectedCarreraNombre='Sintética';obGeneracion=new Date().getFullYear();obStep=7;obRamos=[{nombre:'Ramo Sugerido',manual:false}];`);
+  const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});preparar(vacio);
+  await run(vacio,'obTraerMiUC()');
+  assert.equal(run(vacio,'S.onboardingDone'),false,'la cuenta no se crea vacía');
+  assert.equal(run(vacio,'obStep'),7);assert.equal(run(vacio,'obTrayendoMiUC'),false,'se puede reintentar');
+  assert.match(vacio.__nodos['ob-miuc-estado'].textContent,/No trajimos nada/);
+  const raro=contexto({plugin:{abrir:async()=>({tipo:'todo',carga:'Bienvenido al portal'})}});preparar(raro);
+  await run(raro,'obTraerMiUC()');
+  assert.equal(run(raro,'S.onboardingDone'),false);assert.equal(run(raro,'_miucTodo'),null);
+  assert.match(raro.__nodos['ob-miuc-estado'].textContent,/No encontramos ramos/);
+  const pedidos=[];const c=contexto({plugin:{abrir:async a=>{pedidos.push(a.destino);return {tipo:'todo',carga:'MAT1620-3 Cálculo II\nIIC2233-1 Programación Avanzada'}}}});preparar(c);
+  await run(c,'obTraerMiUC()');
+  assert.deepEqual(pedidos,['todo'],'un solo inicio de sesión');
+  assert.equal(run(c,`S.onboardingDone===true&&S.tenant==='uc'&&__entro===1`),true);
+  assert.equal(run(c,'S.ramos.length'),0,'los sugeridos de la malla no entran y nada se guarda sin confirmar');
+  assert.match(c.__nodos['modal-content'].innerHTML,/Esto encontramos en Mi UC[\s\S]*2 ramos con sección y horario/);
+  // Cierra sin guardar: ve cómo agregar sus ramos, una sola vez.
+  c.document.getElementById('modal').classList.contains=()=>false;
+  run(c,'soltarPasosMiUC()');
+  assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__resumen)')),[0,0,0,true]);
+  run(c,'__resumen=null;soltarPasosMiUC()');assert.equal(run(c,'__resumen'),null);
 });
 
 await check('el login automático comprueba la página y el destino del formulario antes de escribir',()=>{
