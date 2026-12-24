@@ -48,12 +48,20 @@ chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''
   const r=await ctx.abrirCalificarRamo({id:'r'});
   chk('con red, el mismo toque reintenta y llega a la función de verdad',r===false&&pedidos.length===2&&avisos.length===1);
   chk('las cuatro entradas quedaron reemplazadas',ENTRADAS.every((n,i)=>typeof ctx[n]==='function'&&ctx[n]!==entradas[i]));
-  // Los argumentos llegan enteros aunque se toque dos veces mientras baja.
+  // Tocar dos veces mientras baja abre una sola vez, con lo del último toque.
   const otro=[];ctx.recibido=otro;
   vm.runInContext(`GH_CARGADO={};_diferidosPendientes['hojas.js']=null;
     function entradaPrueba(...a){return llamarDiferido('hojas.js',entradaPrueba,a);}
     document.head.appendChild=s=>{setTimeout(()=>{entradaPrueba=(...a)=>recibido.push(a);GH_CARGADO['hojas.js']=true;s.onload();},0);};`,ctx);
   await Promise.all([ctx.entradaPrueba('ramo-1',{origen:'fen'}),ctx.entradaPrueba('ramo-2')]);
-  chk('los argumentos llegan enteros, también con dos toques seguidos',JSON.stringify(otro)==='[["ramo-1",{"origen":"fen"}],["ramo-2"]]');
+  chk('dos toques seguidos abren una vez, con lo del último',JSON.stringify(otro)==='[["ramo-2"]]');
+  otro.length=0;await ctx.entradaPrueba('ramo-1',{origen:'fen'});
+  chk('los argumentos llegan enteros',JSON.stringify(otro)==='[["ramo-1",{"origen":"fen"}]]');
+  // Una descarga colgada no deja el botón muerto: se da por fallida y se avisa.
+  vm.runInContext(`GH_CARGADO={};_diferidosPendientes['hojas.js']=null;document.head.appendChild=()=>{};
+    function entradaColgada(...a){return llamarDiferido('hojas.js',entradaColgada,a);}`,ctx);
+  const relojReal=ctx.setTimeout,dichos=avisos.length;ctx.setTimeout=(f,ms)=>relojReal(f,ms/1000);
+  await ctx.entradaColgada();ctx.setTimeout=relojReal;
+  chk('si la descarga se cuelga, avisa que abre y después que no se pudo',avisos.slice(dichos).join('|')==='Abriendo…|No se pudo abrir. Revisa tu conexión e intenta de nuevo.');
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
 })();
