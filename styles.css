@@ -9857,7 +9857,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-seccion-zona{margin:0 0 12px;}
 .am-seccion-label{display:block;}
 .am-bc{display:inline-flex;align-items:center;}
-.am-volver{margin-left:0;}
+.am-volver{margin:0 20px 0 0;}
+.am-inscripcion:not(:empty){margin-top:20px;}
+/* La columna de ramos en computador es angosta: el NRC va bajo el nombre. */
+@media(min-width:1024px){:root .am-inscripcion .ah-ramo{grid-template-columns:auto 1fr;}:root .am-inscripcion .px-nrc-btn{grid-column:2;justify-self:start;}}
 .am-opcional{font-weight:400;color:var(--fg3);}
 .am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
 .am-seccion-zona input[type=text].am-nrc{width:120px;}
