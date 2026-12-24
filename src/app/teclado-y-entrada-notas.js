@@ -29,7 +29,10 @@ function asegurarVisibleSobreTeclado(el){
   const cont=contenedorDesplazable(el);
   const oculto=espacioTeclado();
   if(cont&&oculto>0)cont.style.paddingBottom=oculto+'px';
-  const alto=window.innerHeight-oculto;
+  // La fila de Guardar va pegada sobre el teclado: también tapa.
+  const pie=cont&&cont.querySelector&&cont.querySelector('.modal-btns');
+  const tapa=pie&&!pie.contains(el)&&getComputedStyle(pie).position==='sticky'?pie.offsetHeight:0;
+  const alto=window.innerHeight-oculto-tapa;
   const r=el.getBoundingClientRect();
   // Margen para que no quede pegada al borde del teclado, sino con aire.
   // Sin `behavior:'smooth'`: la animación no llegaba a correr antes de que el
