@@ -271,7 +271,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
     ...((voy?!voy.checked:noVoy.has(row.dataset.horarioBloque))?{noVoy:true}:{}),
     ...(cambios.has(row.dataset.horarioBloque)?{cambios:cambios.get(row.dataset.horarioBloque)}:{})};});};
   const pintar=()=>{
-    caja.innerHTML=`<form class="horario-editor"><h2 class="modal-title">${esc(titulo)}</h2>
+    caja.innerHTML=`<form class="horario-editor" novalidate><h2 class="modal-title">${esc(titulo)}</h2>
       <p class="modal-desc">Se repite cada semana. Horas de Chile.</p><div class="horario-bloques">${bloques.map((b,i)=>`
       <fieldset data-horario-bloque="${esc(b.id)}"><legend>Bloque ${i+1}</legend>
         <div class="horario-dias" role="group" aria-label="Días del bloque ${i+1}">${DIAS_HORARIO.map(([k,n])=>`<label><input type="checkbox" name="dia" value="${k}"${b.dias.includes(k)?' checked':''}><span aria-hidden="true">${esc(n.slice(0,3))}</span><span class="horario-sr">${esc(n)}</span></label>`).join('')}</div>
