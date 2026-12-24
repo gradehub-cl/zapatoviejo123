@@ -1309,7 +1309,7 @@ function cierreGrupoHTML(d){
   }else if(!(n.comparten>=(n.minimo||3))){
     const faltan=Math.max(1,(n.minimo||3)-(n.comparten||0));
     frase=`${faltan===1?'Falta 1 persona':`Faltan ${faltan} personas`} para el resumen`;
-    detalle=`${n.comparten===1?'Solo tú compartes':`${n.comparten||0} de ${n.miembros||quienes} comparten`} sus notas. Con menos de ${n.minimo||3} se podría deducir la nota de alguien.`;
+    detalle=`${n.comparten===1?'Solo tú compartes tus notas':`${n.comparten||0} de ${n.miembros||quienes} comparten sus notas`}. Con menos de ${n.minimo||3} se podría deducir la nota de alguien.`;
   }else{
     frase='Así les fue este semestre';
     const cifras=[];
@@ -2154,7 +2154,7 @@ async function accionAmigos(accion,{id,user,confirmado}={}){
       const r=await rpcAmigos('solicitar_amistad',{p_username:user});
       showToast(r==='amigos'?`Ahora son amigos con @${user}`:'Solicitud enviada');closeModal();
     }else if(accion==='eliminar'){
-      if(!confirmado)return showConfirm(`¿Eliminar a ${nombre}?`,'Dejarán de ver sus horarios. No le avisaremos.',()=>accionAmigos('eliminar',{id,confirmado:true}),{label:'Eliminar'});
+      if(!confirmado)return showConfirm(`¿Eliminar a ${nombre}?`,'Dejarán de ver sus horarios, salvo en los grupos que tengan en común. No le avisaremos.',()=>accionAmigos('eliminar',{id,confirmado:true}),{label:'Eliminar'});
       await rpcAmigos('eliminar_amistad',{p_id:id});closeModal();
     }else if(accion==='bloquear'){
       if(!confirmado)return showConfirm(`¿Bloquear a @${user}?`,'Dejarán de ser amigos y no podrán encontrarse ni volver a agregarse. No le avisaremos.',()=>accionAmigos('bloquear',{user,confirmado:true}),{label:'Bloquear'});
