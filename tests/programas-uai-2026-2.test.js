@@ -54,6 +54,8 @@ const rcdCon=notas=>{
   q.categorias.forEach(c=>{c.notas=[].concat(notas[c.nombre]??[]).map((valor,i)=>({id:c.id+i,valor,peso:1,...(c.slots?{slot:i}:{})}));});
   return {id:'rcd',nombre:'Razonamiento Cuantitativo con Datos I',origen:{tenant:'uai',carrera:'COM'},...q};
 };
+// Falta la frase textual (#627): mientras no se cite, la ficha dice qué se supuso.
+assert.ok(ctx.reglasNoCalculadas(rcdCon({})).some(t=>/4,0 en cada examen por separado/.test(t)),'La duda queda a la vista');
 const parejo=v=>[v,v,v,v,v];
 const fallaPractica=rcdCon({'Pruebas teóricas':[6.5,6.5],'Controles':parejo(3.5),'Trabajo aplicado':3.5,'Examen teórico':7,'Examen práctico':3});
 assert.ok(Math.abs(ctx.ramoAvg(fallaPractica)-(0.7*3.5+0.3*3))<1e-9,'Queda con la menor de las dos: '+ctx.ramoAvg(fallaPractica));

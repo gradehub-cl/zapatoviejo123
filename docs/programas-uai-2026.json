@@ -211,7 +211,7 @@
       ],
       "faltantes_y_ambiguedades": [
         "El programa no declara créditos en Procedimiento de Evaluación; la ficha dice 4 créditos y la pauta no los fija.",
-        "Si ET o EP queda bajo 4,0 tras el examen, la final es la menor de ambas: se calcula con `grupos`."
+        "Si ET o EP queda bajo 4,0 tras el examen, la final es la menor de ambas. Falta citar la frase textual: `grupos` toma cada parte completa con su examen, como en Datos II, pero en 0,7×NT+0,3×ET las siglas ET y EP son los exámenes. No está confirmado si el 4,0 se exige además en cada examen por separado (#627)."
       ],
       "periodo": "2026-2",
       "evaluaciones": [
@@ -341,7 +341,9 @@
           ]
         }
       },
-      "reglas_no_calculadas": []
+      "reglas_no_calculadas": [
+        "El programa pide al menos 4,0 en la parte teórica y en la práctica, y calculamos cada una junto con su examen. Confirma con tu profesor si también se exige 4,0 en cada examen por separado: en ese caso podrías necesitar más de lo que te mostramos"
+      ]
     },
     {
       "nombre_catalogo": "Introducción a la Microeconomía",
