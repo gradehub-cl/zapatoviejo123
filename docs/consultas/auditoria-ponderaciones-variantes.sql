@@ -1,6 +1,6 @@
 -- Por ramo con programa: cuántas personas lo tienen, cuántas le cambiaron los pesos y qué pusieron 3 o más.
 -- SOLO LECTURA y solo agregados: nunca user_id, correo ni notas. Se corre con
--- node bin/sql-produccion.js consultar (ver bin/auditar-ponderaciones.js).
+-- node bin/auditar-ponderaciones.js --consultar.
 with c as materialized (select u.user_id uid,coalesce(u.dato_tenant,'?') t,u.data d from public.user_ramos u where u.updated_at>now()-interval '150 days' and u.data->>'tipoCuenta' is distinct from 'profesor' and u.user_id not in (select user_id from admin.cuentas_excluidas_metricas)),
 x0 as (select uid,t,r,1 o from c cross join lateral jsonb_array_elements(case when jsonb_typeof(d->'ramos')='array' then d->'ramos' else '[]'::jsonb end) r where coalesce(r->>'periodo',d->>'periodoRamos','2026-2')='2026-2'
 union all select uid,t,r,2 from c cross join lateral jsonb_array_elements(case when jsonb_typeof(d->'historial')='array' then d->'historial' else '[]'::jsonb end) h cross join lateral jsonb_array_elements(case when jsonb_typeof(h->'ramos')='array' then h->'ramos' else '[]'::jsonb end) r where coalesce(h->>'periodo',h->>'label')='2026-2'),

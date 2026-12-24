@@ -1,4 +1,4 @@
 -- Programas registrados, reportes por semestre y rastros de verano en el semestre.
 -- SOLO LECTURA y solo agregados: nunca user_id, correo ni notas. Se corre con
--- node bin/sql-produccion.js consultar (ver bin/auditar-ponderaciones.js).
+-- node bin/auditar-ponderaciones.js --consultar.
 select concat_ws(chr(10),(select 'registro '||string_agg(tenant||':'||n,' ') from (select tenant,count(*) n from public.pautas_catalogo_registro group by 1) a),(select 'reportes '||string_agg(periodo||':'||n||'/'||u,' ') from (select periodo,count(*) n,count(distinct user_id) u from public.catalog_reports group by 1) a),(select 'ene-feb o verano guardados como semestre: '||count(*) from public.catalog_reports where extract(month from created_at at time zone 'America/Santiago') in (1,2) and periodo not like '%v'),(select 'ramos de verano en cuentas: '||count(*) from public.user_ramos u cross join lateral jsonb_array_elements(case when jsonb_typeof(u.data->'ramos')='array' then u.data->'ramos' else '[]'::jsonb end) r where r->>'periodo' like '%v')) z
