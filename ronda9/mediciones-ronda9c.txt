@@ -1,0 +1,121 @@
+6.0 ## vacio (20.0, 228.0, 362.0, 60.0)
+27.8 ## e campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (338.0, 228.0, 44.0, 44.0)"]
+27.9 ## e botón (338.0, 228.0, 44.0, 44.0)
+29.5 ## e tras tocar «Buscar» teclado true
+    40.98 mano None None alto 874 hoja None None pag 0
+    44.67 mano None None alto 874 hoja [863, 1663] ['Guardar', 874, 918, False] pag 0
+    44.73 mano None None alto 874 hoja [562, 1362] ['Guardar', 573, 617, True] pag 0
+    44.75 mano None None alto 874 hoja [373, 1173] ['Guardar', 384, 428, True] pag 0
+    44.79 mano None None alto 874 hoja [237, 1037] ['Guardar', 248, 292, True] pag 0
+    44.81 mano None None alto 874 hoja [202, 1002] ['Guardar', 213, 257, True] pag 0
+    44.82 mano None None alto 874 hoja [175, 975] ['Guardar', 186, 230, True] pag 0
+    44.84 mano None None alto 874 hoja [156, 956] ['Guardar', 167, 211, True] pag 0
+    44.86 mano None None alto 874 hoja [140, 940] ['Guardar', 151, 195, True] pag 0
+    44.87 mano None None alto 874 hoja [128, 928] ['Guardar', 139, 183, True] pag 0
+    44.89 mano None None alto 874 hoja [118, 918] ['Guardar', 129, 173, True] pag 0
+    44.9 mano None None alto 874 hoja [109, 909] ['Guardar', 120, 164, True] pag 0
+    44.92 mano None None alto 874 hoja [103, 903] ['Guardar', 114, 158, True] pag 0
+    44.94 mano None None alto 874 hoja [97, 897] ['Guardar', 108, 152, True] pag 0
+    44.95 mano None None alto 874 hoja [92, 892] ['Guardar', 103, 147, True] pag 0
+    44.97 mano None None alto 874 hoja [89, 889] ['Guardar', 100, 144, True] pag 0
+    44.99 mano None None alto 874 hoja [85, 885] ['Guardar', 96, 140, True] pag 0
+    45.0 mano None None alto 874 hoja [83, 883] ['Guardar', 94, 138, True] pag 0
+    45.02 mano None None alto 874 hoja [80, 880] ['Guardar', 91, 135, True] pag 0
+    45.04 mano None None alto 874 hoja [79, 879] ['Guardar', 90, 134, True] pag 0
+    45.06 mano None None alto 874 hoja [77, 877] ['Guardar', 88, 132, True] pag 0
+    45.07 mano None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    45.09 mano None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    45.12 mano None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    45.39 mano m-pauta-nombre-0 [321, 365] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    46.35 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    46.42 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+47.6 ## mano 0abierta texto teclado 590 barra - hoja false
+47.9 ## mano cierra tocando el título true
+    48.24 mano None None alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    48.28 mano None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+50.0 ## mano toca QA primero (33.0, 320.0, 209.0, 45.0)
+    50.23 mano m-pauta-nombre-0 [321, 365] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    51.05 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    51.11 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+53.5 ## mano 1a con QA primero (33.0, 320.0, 209.0, 45.0) texto teclado 590 barra - hoja false
+53.9 ## mano cierra tocando el título true
+56.5 ## mano 1b cerrado texto teclado 590 barra - hoja false
+57.1 ## mano toca QA ultimo (253.0, 320.0, 52.0, 45.0)
+    57.34 mano m-pauta-peso-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    58.09 mano m-pauta-peso-0 [321, 365] alto 477 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    58.11 mano m-pauta-peso-0 [321, 365] alto 477 hoja [74, 477] ['Guardar', 85, 129, True] pag 0
+59.9 ## mano 2a con QA ultimo (253.0, 320.0, 52.0, 45.0) numérico teclado 589 barra 487 hoja false
+60.1 ## mano cierra con barra
+    60.28 mano None None alto 477 hoja [74, 477] ['Guardar', 85, 129, True] pag 0
+    60.39 mano None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+61.8 ## mano 2b cerrado sin teclado teclado - barra - hoja false
+    62.35 mano m-pauta-nombre-0 [321, 365] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    63.1 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    63.17 mano m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+64.8 ## mano Enter
+    64.93 {'en': 'm-pauta-nombre-0', 'evento': 'enter9', 't': 1798074896.164, 'movimientoNativo': False, 'hoja9': 'mano'}
+    64.94 mano m-pauta-peso-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    65.61 mano m-pauta-peso-0 [321, 365] alto 477 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    65.65 mano m-pauta-peso-0 [321, 365] alto 477 hoja [74, 477] ['Guardar', 85, 129, True] pag 0
+67.8 ## mano 3 tras Enter numérico teclado 589 barra 487 hoja false
+    74.25 fecha None None alto 874 hoja None None pag 0
+    77.89 fecha None None alto 874 hoja [874, 1674] ['Guardar', 885, 929, False] pag 0
+    77.94 fecha None None alto 874 hoja [647, 1447] ['Guardar', 658, 702, True] pag 0
+    77.94 fecha None None alto 874 hoja [630, 1430] ['Guardar', 641, 685, True] pag 0
+    77.96 fecha None None alto 874 hoja [535, 1335] ['Guardar', 546, 590, True] pag 0
+    77.97 fecha None None alto 874 hoja [424, 1224] ['Guardar', 435, 479, True] pag 0
+    77.99 fecha None None alto 874 hoja [328, 1128] ['Guardar', 339, 383, True] pag 0
+    78.0 fecha None None alto 874 hoja [260, 1060] ['Guardar', 271, 315, True] pag 0
+    78.02 fecha None None alto 874 hoja [218, 1018] ['Guardar', 229, 273, True] pag 0
+    78.04 fecha None None alto 874 hoja [186, 986] ['Guardar', 197, 241, True] pag 0
+    78.05 fecha None None alto 874 hoja [164, 964] ['Guardar', 175, 219, True] pag 0
+    78.07 fecha None None alto 874 hoja [147, 947] ['Guardar', 158, 202, True] pag 0
+    78.09 fecha None None alto 874 hoja [133, 933] ['Guardar', 144, 188, True] pag 0
+    78.11 fecha None None alto 874 hoja [122, 922] ['Guardar', 133, 177, True] pag 0
+    78.12 fecha None None alto 874 hoja [113, 913] ['Guardar', 124, 168, True] pag 0
+    78.14 fecha None None alto 874 hoja [106, 906] ['Guardar', 117, 161, True] pag 0
+    78.15 fecha None None alto 874 hoja [100, 900] ['Guardar', 111, 155, True] pag 0
+    78.17 fecha None None alto 874 hoja [94, 894] ['Guardar', 105, 149, True] pag 0
+    78.19 fecha None None alto 874 hoja [90, 890] ['Guardar', 101, 145, True] pag 0
+    78.2 fecha None None alto 874 hoja [87, 887] ['Guardar', 98, 142, True] pag 0
+    78.22 fecha None None alto 874 hoja [84, 884] ['Guardar', 95, 139, True] pag 0
+    78.24 fecha None None alto 874 hoja [81, 881] ['Guardar', 92, 136, True] pag 0
+    78.25 fecha None None alto 874 hoja [79, 879] ['Guardar', 90, 134, True] pag 0
+    78.27 fecha None None alto 874 hoja [78, 878] ['Guardar', 89, 133, True] pag 0
+    78.29 fecha None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    78.3 fecha None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    78.34 fecha None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+80.7 ## fecha 0abierta sin teclado teclado - barra - hoja false
+81.0 ## fecha toca QA primero (21.0, 296.0, 360.0, 45.0)
+    81.13 fecha m-cat-sala [297, 341] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    81.89 fecha m-cat-sala [297, 341] alto 573 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    81.95 fecha m-cat-sala [297, 341] alto 573 hoja [74, 573] ['Guardar', 85, 129, True] pag 0
+83.5 ## fecha 1a con QA primero (21.0, 296.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+83.7 ## fecha cierra tocando el título true
+    84.0 fecha None None alto 573 hoja [74, 573] ['Guardar', 85, 129, True] pag 0
+    84.03 fecha None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+85.5 ## fecha 1b cerrado sin teclado teclado - barra - hoja false
+85.7 ## fecha un solo campo
+    85.94 fecha m-cat-sala [297, 341] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    86.64 fecha m-cat-sala [297, 341] alto 573 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    86.69 fecha m-cat-sala [297, 341] alto 573 hoja [74, 573] ['Guardar', 85, 129, True] pag 0
+87.7 ## fecha Enter
+    87.76 {'t': 1798074918.991, 'en': 'm-cat-sala', 'evento': 'enter9', 'movimientoNativo': False, 'hoja9': 'fecha'}
+    87.81 fecha m-cat-sala [518, 562] alto 573 hoja None None pag 0
+    87.85 fecha m-cat-sala [707, 751] alto 573 hoja None None pag 0
+    87.86 fecha m-cat-sala [714, 758] alto 573 hoja None None pag 0
+    87.87 fecha m-cat-sala [738, 782] alto 573 hoja None None pag 0
+    87.89 fecha m-cat-sala [754, 798] alto 573 hoja None None pag 0
+    87.9 fecha m-cat-sala [765, 809] alto 573 hoja None None pag 0
+    87.92 fecha m-cat-sala [773, 817] alto 573 hoja None None pag 0
+    87.94 fecha m-cat-sala [779, 823] alto 573 hoja None None pag 0
+    87.95 fecha m-cat-sala [784, 828] alto 573 hoja None None pag 0
+    87.97 fecha m-cat-sala [787, 831] alto 573 hoja None None pag 0
+    87.99 fecha m-cat-sala [790, 834] alto 573 hoja None None pag 0
+    88.0 fecha m-cat-sala [792, 836] alto 573 hoja None None pag 0
+    88.02 fecha m-cat-sala [794, 838] alto 573 hoja None None pag 0
+    88.04 fecha m-cat-sala [795, 839] alto 573 hoja None None pag 0
+    88.09 fecha m-cat-sala [0, 0] alto 573 hoja None None pag 0
+    88.12 fecha None None alto 573 hoja None None pag 0
+    88.17 fecha None None alto 874 hoja None None pag 0
+89.6 ## fecha 3 tras Enter sin teclado teclado - barra - hoja false

@@ -1,0 +1,192 @@
+=== ronda9/testBorrarClaro.log
+Test Case '-[NativeUI.NativeUI testBorrarClaro]' started.
+QA RONDA3 1798074391.18 claro- campo (20.0, 228.0, 362.0, 60.0) hijos ["48 «apa» (56.0, 247.0, 28.0, 22.0)", "9 «» (338.0, 224.0, 44.0, 44.0)"]
+QA RONDA3 1798074391.27 claro- botón (338.0, 224.0, 44.0, 44.0)
+QA RONDA3 1798074392.85 claro- tras tocar «Buscar» teclado true
+Test Case '-[NativeUI.NativeUI testBorrarClaro]' passed (22.293 seconds).
+=== ronda9/testHojasA.log
+Test Case '-[NativeUI.NativeUI testHojasA]' started.
+QA RONDA3 1798074411.22 agregar 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074411.44 agregar cierra tocando el título true
+QA RONDA3 1798074413.26 agregar SIN CAMPO
+QA RONDA3 1798074425.86 mano 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074426.09 mano SIN CAMPO
+QA RONDA3 1798074439.03 ramo 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074439.29 ramo cierra tocando el título true
+QA RONDA3 1798074441.50 ramo toca QA primero (21.0, 208.0, 360.0, 45.0)
+QA RONDA3 1798074444.18 ramo 1a con QA primero (21.0, 208.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074444.45 ramo cierra tocando el título true
+QA RONDA3 1798074446.39 ramo 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074446.62 ramo un solo campo
+QA RONDA3 1798074448.79 ramo Enter
+QA RONDA3 1798074451.00 ramo 3 tras Enter sin teclado teclado - barra - hoja false
+QA RONDA3 1798074463.53 pauta 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074464.08 pauta toca QA primero (33.0, 320.0, 209.0, 45.0)
+QA RONDA3 1798074467.73 pauta 1a con QA primero (33.0, 320.0, 209.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074468.03 pauta cierra tocando el título true
+QA RONDA3 1798074470.69 pauta 1b cerrado texto teclado 590 barra - hoja false
+QA RONDA3 1798074471.02 pauta un solo campo
+QA RONDA3 1798074473.93 pauta Enter
+QA RONDA3 1798074477.13 pauta 3 tras Enter numérico teclado 589 barra 487 hoja false
+Test Case '-[NativeUI.NativeUI testHojasA]' passed (78.464 seconds).
+=== ronda9/testHojasB.log
+Test Case '-[NativeUI.NativeUI testHojasB]' started.
+QA RONDA3 1798074495.82 fecha 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074496.23 fecha toca QA primero (21.0, 296.0, 360.0, 45.0)
+QA RONDA3 1798074498.31 fecha 1a con QA primero (21.0, 296.0, 360.0, 45.0) sin teclado teclado - barra - hoja false
+QA RONDA3 1798074498.51 fecha 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074498.67 fecha un solo campo
+QA RONDA3 1798074500.42 fecha sin tecla Enter
+QA RONDA3 1798074512.75 calc 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074512.97 calc SIN CAMPO
+QA RONDA3 1798074525.57 suger 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074525.76 suger SIN CAMPO
+QA RONDA3 1798074538.38 nombre 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074538.62 nombre cierra tocando el título false
+QA RONDA3 1798074540.46 nombre SIN CAMPO
+Test Case '-[NativeUI.NativeUI testHojasB]' passed (57.227 seconds).
+=== ronda9b/testHojasA.log
+Test Case '-[NativeUI.NativeUI testHojasA]' started.
+QA RONDA3 1798074581.72 agregar 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074581.92 agregar cierra tocando el título true
+QA RONDA3 1798074583.87 agregar toca QA primero (21.0, 208.0, 360.0, 45.0)
+QA RONDA3 1798074586.31 agregar 1a con QA primero (21.0, 208.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074586.51 agregar cierra tocando el título true
+QA RONDA3 1798074588.32 agregar 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074588.49 agregar un solo campo
+QA RONDA3 1798074590.51 agregar Enter
+QA RONDA3 1798074592.64 agregar 3 tras Enter sin teclado teclado - barra - hoja false
+QA RONDA3 1798074605.24 mano 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074605.48 mano SIN CAMPO
+QA RONDA3 1798074618.50 ramo 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074618.76 ramo cierra tocando el título true
+QA RONDA3 1798074620.94 ramo toca QA primero (21.0, 208.0, 360.0, 45.0)
+QA RONDA3 1798074623.58 ramo 1a con QA primero (21.0, 208.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074623.85 ramo cierra tocando el título true
+QA RONDA3 1798074625.80 ramo 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074626.34 ramo toca QA ultimo (163.0, 654.0, 85.0, 45.0)
+QA RONDA3 1798074628.83 ramo 2a con QA ultimo (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798074628.97 ramo cierra con barra
+QA RONDA3 1798074630.81 ramo 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074636.45 ramo Enter
+QA RONDA3 1798074638.65 ramo 3 tras Enter sin teclado teclado - barra - hoja false
+QA RONDA3 1798074651.35 pauta 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074651.87 pauta toca QA primero (33.0, 320.0, 209.0, 45.0)
+QA RONDA3 1798074655.39 pauta 1a con QA primero (33.0, 320.0, 209.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074655.69 pauta cierra tocando el título true
+QA RONDA3 1798074658.33 pauta 1b cerrado texto teclado 590 barra - hoja false
+QA RONDA3 1798074658.97 pauta toca QA ultimo (313.0, 483.0, 50.0, 45.0)
+QA RONDA3 1798074661.88 pauta 2a con QA ultimo (313.0, 417.0, 50.0, 45.0) numérico teclado 589 barra 487 hoja false
+QA RONDA3 1798074662.03 pauta cierra con barra
+QA RONDA3 1798074663.82 pauta 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074666.76 pauta Enter
+QA RONDA3 1798074669.82 pauta 3 tras Enter numérico teclado 589 barra 487 hoja false
+Test Case '-[NativeUI.NativeUI testHojasA]' passed (100.904 seconds).
+=== ronda9b/testHojasB.log
+Test Case '-[NativeUI.NativeUI testHojasB]' started.
+QA RONDA3 1798074688.63 fecha 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074689.00 fecha toca QA primero (21.0, 296.0, 360.0, 45.0)
+QA RONDA3 1798074691.03 fecha 1a con QA primero (21.0, 296.0, 360.0, 45.0) sin teclado teclado - barra - hoja false
+QA RONDA3 1798074691.23 fecha 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074691.39 fecha un solo campo
+QA RONDA3 1798074693.17 fecha sin tecla Enter
+QA RONDA3 1798074705.63 calc 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074706.02 calc toca QA primero (16.0, 361.0, 180.0, 61.0)
+QA RONDA3 1798074708.37 calc 1a con QA primero (16.0, 361.0, 180.0, 61.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798074708.51 calc cierra con barra
+QA RONDA3 1798074710.29 calc 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074710.63 calc toca QA ultimo (296.0, 433.0, 90.0, 45.0)
+QA RONDA3 1798074713.18 calc 2a con QA ultimo (296.0, 433.0, 90.0, 45.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798074713.32 calc cierra con barra
+QA RONDA3 1798074715.07 calc 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074717.34 calc sin tecla Enter
+QA RONDA3 1798074729.82 suger 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074730.24 suger toca QA primero (21.0, 327.0, 360.0, 189.0)
+QA RONDA3 1798074732.93 suger 1a con QA primero (21.0, 327.0, 360.0, 189.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074739.00 suger 8 lineas (21.0, 327.0, 360.0, 189.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074739.22 suger cierra tocando el título false
+QA RONDA3 1798074741.08 suger 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074741.25 suger un solo campo
+QA RONDA3 1798074753.59 nombre 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074753.82 nombre cierra tocando el título false
+QA RONDA3 1798074755.90 nombre toca QA primero (21.0, 201.0, 360.0, 44.0)
+QA RONDA3 1798074758.42 nombre 1a con QA primero (21.0, 201.0, 360.0, 44.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074758.65 nombre cierra tocando el título false
+QA RONDA3 1798074760.54 nombre 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074760.87 nombre toca QA ultimo (21.0, 442.0, 360.0, 45.0)
+QA RONDA3 1798074763.42 nombre 2a con QA ultimo (21.0, 442.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074763.64 nombre cierra tocando el título false
+QA RONDA3 1798074765.51 nombre 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074767.70 nombre Enter
+QA RONDA3 1798074769.91 nombre 3 tras Enter sin teclado teclado - barra - hoja false
+Test Case '-[NativeUI.NativeUI testHojasB]' passed (93.915 seconds).
+=== ronda9c/testBorrar3.log
+Test Case '-[NativeUI.NativeUI testBorrar3]' started.
+QA RONDA3 1798074859.00 e campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (338.0, 228.0, 44.0, 44.0)"]
+QA RONDA3 1798074859.09 e botón (338.0, 228.0, 44.0, 44.0)
+QA RONDA3 1798074860.70 e tras tocar «Buscar» teclado true
+Test Case '-[NativeUI.NativeUI testBorrar3]' passed (17.997 seconds).
+=== ronda9c/testHojasC.log
+Test Case '-[NativeUI.NativeUI testHojasC]' started.
+QA RONDA3 1798074878.86 mano 0abierta texto teclado 590 barra - hoja false
+QA RONDA3 1798074879.12 mano cierra tocando el título true
+QA RONDA3 1798074881.28 mano toca QA primero (33.0, 320.0, 209.0, 45.0)
+QA RONDA3 1798074884.78 mano 1a con QA primero (33.0, 320.0, 209.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074885.11 mano cierra tocando el título true
+QA RONDA3 1798074887.74 mano 1b cerrado texto teclado 590 barra - hoja false
+QA RONDA3 1798074888.36 mano toca QA ultimo (253.0, 320.0, 52.0, 45.0)
+QA RONDA3 1798074891.15 mano 2a con QA ultimo (253.0, 320.0, 52.0, 45.0) numérico teclado 589 barra 487 hoja false
+QA RONDA3 1798074891.30 mano cierra con barra
+QA RONDA3 1798074893.08 mano 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074896.02 mano Enter
+QA RONDA3 1798074899.07 mano 3 tras Enter numérico teclado 589 barra 487 hoja false
+QA RONDA3 1798074911.88 fecha 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798074912.20 fecha toca QA primero (21.0, 296.0, 360.0, 45.0)
+QA RONDA3 1798074914.73 fecha 1a con QA primero (21.0, 296.0, 360.0, 45.0) texto teclado 590 barra - hoja false
+QA RONDA3 1798074914.94 fecha cierra tocando el título true
+QA RONDA3 1798074916.74 fecha 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798074916.91 fecha un solo campo
+QA RONDA3 1798074918.90 fecha Enter
+QA RONDA3 1798074920.85 fecha 3 tras Enter sin teclado teclado - barra - hoja false
+Test Case '-[NativeUI.NativeUI testHojasC]' passed (54.576 seconds).
+=== ronda9c/testVacio.log
+Test Case '-[NativeUI.NativeUI testVacio]' started.
+QA RONDA3 1798074837.23 vacio (20.0, 228.0, 362.0, 60.0)
+Test Case '-[NativeUI.NativeUI testVacio]' passed (12.994 seconds).
+=== ronda9osc/testBorrarOscuro.log
+Test Case '-[NativeUI.NativeUI testBorrarOscuro]' started.
+QA RONDA3 1798074944.62 oscuro- campo (20.0, 228.0, 362.0, 60.0) hijos ["48 «apa» (56.0, 247.0, 28.0, 22.0)", "9 «» (338.0, 224.0, 44.0, 44.0)"]
+QA RONDA3 1798074944.81 oscuro- botón (338.0, 224.0, 44.0, 44.0)
+QA RONDA3 1798074946.39 oscuro- tras tocar «Buscar» teclado true
+Test Case '-[NativeUI.NativeUI testBorrarOscuro]' passed (18.322 seconds).
+=== ronda9se/testHojasSE.log
+Test Case '-[NativeUI.NativeUI testHojasSE]' started.
+QA RONDA3 1798075084.56 se-simular 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798075120.67 se-simular toca QA primero (261.0, 594.0, 76.0, 45.0)
+QA RONDA3 1798075123.88 se-simular 1a con QA primero (261.0, 276.0, 76.0, 45.0) numérico teclado 449 barra 374 hoja false
+QA RONDA3 1798075123.95 se-simular cierra con barra
+QA RONDA3 1798075125.82 se-simular 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798075160.56 se-simular toca QA ultimo (261.0, 1042.0, 76.0, 45.0)
+QA RONDA3 1798075163.45 se-simular 2a con QA ultimo (261.0, 278.0, 76.0, 45.0) numérico teclado 449 barra 374 hoja false
+QA RONDA3 1798075163.53 se-simular cierra con barra
+QA RONDA3 1798075165.38 se-simular 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798075202.90 se-simular sin tecla Enter
+QA RONDA3 1798075215.97 se-pauta 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798075216.43 se-pauta toca QA primero (33.0, 278.0, 182.0, 45.0)
+QA RONDA3 1798075219.98 se-pauta 1a con QA primero (33.0, 278.0, 182.0, 45.0) texto teclado 451 barra - hoja false
+QA RONDA3 1798075220.21 se-pauta cierra tocando el título true
+QA RONDA3 1798075222.84 se-pauta 1b cerrado texto teclado 451 barra - hoja false
+QA RONDA3 1798075259.12 se-pauta toca QA ultimo (286.0, 441.0, 50.0, 45.0)
+QA RONDA3 1798075262.07 se-pauta 2a con QA ultimo (286.0, 277.0, 50.0, 45.0) numérico teclado 449 barra 347 hoja false
+QA RONDA3 1798075262.16 se-pauta cierra con barra
+QA RONDA3 1798075263.96 se-pauta 2b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798075266.81 se-pauta Enter
+QA RONDA3 1798075269.93 se-pauta 3 tras Enter numérico teclado 449 barra 347 hoja false
+QA RONDA3 1798075282.44 se-suger 0abierta sin teclado teclado - barra - hoja false
+QA RONDA3 1798075282.81 se-suger toca QA primero (21.0, 285.0, 333.0, 190.0)
+QA RONDA3 1798075285.41 se-suger 1a con QA primero (21.0, 203.0, 333.0, 190.0) texto teclado 451 barra - hoja false
+QA RONDA3 1798075291.40 se-suger 8 lineas (21.0, 195.0, 333.0, 190.0) texto teclado 451 barra - hoja false
+QA RONDA3 1798075291.57 se-suger cierra tocando el título false
+QA RONDA3 1798075294.42 se-suger 1b cerrado sin teclado teclado - barra - hoja false
+QA RONDA3 1798075294.58 se-suger un solo campo
+Test Case '-[NativeUI.NativeUI testHojasSE]' passed (261.089 seconds).

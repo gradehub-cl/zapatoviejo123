@@ -1,0 +1,222 @@
+    0.45 simular None None alto 667 hoja None None pag 0
+    4.83 simular None None alto 667 hoja [667, 1334] ['Guardar como reales', 700, 744, False] pag 0
+    4.88 simular None None alto 667 hoja [487, 1154] ['Guardar como reales', 520, 564, True] pag 0
+    4.88 simular None None alto 667 hoja [463, 1130] ['Guardar como reales', 496, 540, True] pag 0
+    4.89 simular None None alto 667 hoja [418, 1085] ['Guardar como reales', 451, 495, True] pag 0
+    4.91 simular None None alto 667 hoja [327, 994] ['Guardar como reales', 360, 404, True] pag 0
+    4.92 simular None None alto 667 hoja [234, 901] ['Guardar como reales', 267, 311, True] pag 0
+    4.94 simular None None alto 667 hoja [163, 830] ['Guardar como reales', 196, 240, True] pag 0
+    4.97 simular None None alto 667 hoja [116, 783] ['Guardar como reales', 149, 193, True] pag 0
+    4.98 simular None None alto 667 hoja [94, 761] ['Guardar como reales', 127, 171, True] pag 0
+    4.99 simular None None alto 667 hoja [78, 745] ['Guardar como reales', 111, 155, True] pag 0
+    5.02 simular None None alto 667 hoja [59, 726] ['Guardar como reales', 92, 136, True] pag 0
+    5.03 simular None None alto 667 hoja [50, 717] ['Guardar como reales', 83, 127, True] pag 0
+    5.05 simular None None alto 667 hoja [39, 706] ['Guardar como reales', 72, 116, True] pag 0
+    5.06 simular None None alto 667 hoja [35, 702] ['Guardar como reales', 68, 112, True] pag 0
+    5.08 simular None None alto 667 hoja [28, 695] ['Guardar como reales', 61, 105, True] pag 0
+    5.09 simular None None alto 667 hoja [23, 690] ['Guardar como reales', 56, 100, True] pag 0
+    5.11 simular None None alto 667 hoja [18, 685] ['Guardar como reales', 51, 95, True] pag 0
+    5.13 simular None None alto 667 hoja [14, 681] ['Guardar como reales', 47, 91, True] pag 0
+    5.14 simular None None alto 667 hoja [11, 678] ['Guardar como reales', 44, 88, True] pag 0
+    5.18 simular None None alto 667 hoja [6, 673] ['Guardar como reales', 39, 83, True] pag 0
+    5.19 simular None None alto 667 hoja [5, 672] ['Guardar como reales', 38, 82, True] pag 0
+    5.21 simular None None alto 667 hoja [4, 671] ['Guardar como reales', 37, 81, True] pag 0
+    5.23 simular None None alto 667 hoja [2, 669] ['Guardar como reales', 35, 79, True] pag 0
+    5.24 simular None None alto 667 hoja [1, 668] ['Guardar como reales', 34, 78, True] pag 0
+    5.28 simular None None alto 667 hoja [0, 667] ['Guardar como reales', 33, 77, True] pag 0
+6.0 ## se-simular 0abierta sin teclado teclado - barra - hoja false
+42.1 ## se-simular toca QA primero (261.0, 594.0, 76.0, 45.0)
+    42.41 simular sim-in-qa-controles [296, 340] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.86 simular sim-in-qa-controles [295, 339] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.91 simular sim-in-qa-controles [294, 338] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.92 simular sim-in-qa-controles [293, 337] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.94 simular sim-in-qa-controles [292, 336] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.96 simular sim-in-qa-controles [290, 334] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.98 simular sim-in-qa-controles [289, 333] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    42.99 simular sim-in-qa-controles [287, 331] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.01 simular sim-in-qa-controles [285, 329] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.03 simular sim-in-qa-controles [283, 327] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.04 simular sim-in-qa-controles [282, 326] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.06 simular sim-in-qa-controles [280, 324] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.08 simular sim-in-qa-controles [279, 323] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.09 simular sim-in-qa-controles [278, 322] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.11 simular sim-in-qa-controles [277, 321] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.12 simular sim-in-qa-controles [276, 320] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.38 simular sim-in-qa-controles [276, 320] alto 364 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    43.42 simular sim-in-qa-controles [276, 320] alto 364 hoja [0, 364] ['Guardar como reales', 25, 69, True] pag 0
+45.3 ## se-simular 1a con QA primero (261.0, 276.0, 76.0, 45.0) numérico teclado 449 barra 374 hoja false
+45.4 ## se-simular cierra con barra
+    45.72 simular None None alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    45.84 simular None None alto 667 hoja [0, 667] ['Guardar como reales', 33, 77, True] pag 0
+47.3 ## se-simular 1b cerrado sin teclado teclado - barra - hoja false
+82.0 ## se-simular toca QA ultimo (261.0, 1042.0, 76.0, 45.0)
+    82.28 simular sim-in-qa-controles-9 [581, 625] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.41 simular sim-in-qa-controles-9 [578, 622] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.42 simular sim-in-qa-controles-9 [570, 614] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.44 simular sim-in-qa-controles-9 [558, 602] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.46 simular sim-in-qa-controles-9 [542, 586] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.48 simular sim-in-qa-controles-9 [523, 567] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.49 simular sim-in-qa-controles-9 [501, 545] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.51 simular sim-in-qa-controles-9 [477, 521] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.53 simular sim-in-qa-controles-9 [451, 495] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.54 simular sim-in-qa-controles-9 [425, 469] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.56 simular sim-in-qa-controles-9 [398, 442] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.58 simular sim-in-qa-controles-9 [373, 417] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.59 simular sim-in-qa-controles-9 [349, 393] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.61 simular sim-in-qa-controles-9 [328, 372] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.66 simular sim-in-qa-controles-9 [309, 353] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.67 simular sim-in-qa-controles-9 [308, 352] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.69 simular sim-in-qa-controles-9 [307, 351] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.71 simular sim-in-qa-controles-9 [305, 349] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.73 simular sim-in-qa-controles-9 [302, 346] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.74 simular sim-in-qa-controles-9 [300, 344] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.76 simular sim-in-qa-controles-9 [297, 341] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.78 simular sim-in-qa-controles-9 [294, 338] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.79 simular sim-in-qa-controles-9 [292, 336] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.81 simular sim-in-qa-controles-9 [289, 333] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.83 simular sim-in-qa-controles-9 [286, 330] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.84 simular sim-in-qa-controles-9 [284, 328] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.86 simular sim-in-qa-controles-9 [282, 326] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.88 simular sim-in-qa-controles-9 [280, 324] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.89 simular sim-in-qa-controles-9 [279, 323] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.91 simular sim-in-qa-controles-9 [278, 322] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.95 simular sim-in-qa-controles-9 [278, 322] alto 364 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    82.99 simular sim-in-qa-controles-9 [278, 322] alto 364 hoja [0, 364] ['Guardar como reales', 25, 69, True] pag 0
+84.9 ## se-simular 2a con QA ultimo (261.0, 278.0, 76.0, 45.0) numérico teclado 449 barra 374 hoja false
+85.0 ## se-simular cierra con barra
+    85.17 simular None None alto 364 hoja [0, 364] ['Guardar como reales', 25, 69, True] pag 0
+    85.28 simular None None alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    85.41 simular None None alto 667 hoja [0, 667] ['Guardar como reales', 33, 77, True] pag 0
+86.8 ## se-simular 2b cerrado sin teclado teclado - barra - hoja false
+    122.42 simular sim-in-qa-controles [233, 277] alto 667 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    123.11 simular sim-in-qa-controles [233, 277] alto 364 hoja [0, 667] ['Guardar como reales', 25, 69, True] pag 0
+    123.16 simular sim-in-qa-controles [233, 277] alto 364 hoja [0, 364] ['Guardar como reales', 25, 69, True] pag 0
+124.3 ## se-simular sin tecla Enter
+    131.13 pauta None None alto 667 hoja None None pag 0
+    134.89 pauta None None alto 667 hoja [667, 1302] ['Guardar', 678, 722, False] pag 0
+    134.92 pauta None None alto 667 hoja [545, 1180] ['Guardar', 556, 600, True] pag 0
+    134.93 pauta None None alto 667 hoja [529, 1164] ['Guardar', 540, 584, True] pag 0
+    134.94 pauta None None alto 667 hoja [464, 1099] ['Guardar', 475, 519, True] pag 0
+    134.96 pauta None None alto 667 hoja [382, 1017] ['Guardar', 393, 437, True] pag 0
+    134.97 pauta None None alto 667 hoja [289, 924] ['Guardar', 300, 344, True] pag 0
+    134.99 pauta None None alto 667 hoja [215, 850] ['Guardar', 226, 270, True] pag 0
+    135.01 pauta None None alto 667 hoja [170, 805] ['Guardar', 181, 225, True] pag 0
+    135.02 pauta None None alto 667 hoja [138, 773] ['Guardar', 149, 193, True] pag 0
+    135.04 pauta None None alto 667 hoja [116, 751] ['Guardar', 127, 171, True] pag 0
+    135.06 pauta None None alto 667 hoja [99, 734] ['Guardar', 110, 154, True] pag 0
+    135.07 pauta None None alto 667 hoja [86, 721] ['Guardar', 97, 141, True] pag 0
+    135.09 pauta None None alto 667 hoja [76, 711] ['Guardar', 87, 131, True] pag 0
+    135.11 pauta None None alto 667 hoja [68, 703] ['Guardar', 79, 123, True] pag 0
+    135.12 pauta None None alto 667 hoja [61, 696] ['Guardar', 72, 116, True] pag 0
+    135.14 pauta None None alto 667 hoja [56, 691] ['Guardar', 67, 111, True] pag 0
+    135.16 pauta None None alto 667 hoja [51, 686] ['Guardar', 62, 106, True] pag 0
+    135.17 pauta None None alto 667 hoja [47, 682] ['Guardar', 58, 102, True] pag 0
+    135.19 pauta None None alto 667 hoja [44, 679] ['Guardar', 55, 99, True] pag 0
+    135.21 pauta None None alto 667 hoja [42, 677] ['Guardar', 53, 97, True] pag 0
+    135.22 pauta None None alto 667 hoja [39, 674] ['Guardar', 50, 94, True] pag 0
+    135.24 pauta None None alto 667 hoja [37, 672] ['Guardar', 48, 92, True] pag 0
+    135.26 pauta None None alto 667 hoja [36, 671] ['Guardar', 47, 91, True] pag 0
+    135.27 pauta None None alto 667 hoja [35, 670] ['Guardar', 46, 90, True] pag 0
+    135.29 pauta None None alto 667 hoja [34, 669] ['Guardar', 45, 89, True] pag 0
+    135.31 pauta None None alto 667 hoja [33, 668] ['Guardar', 44, 88, True] pag 0
+    135.33 pauta None None alto 667 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+137.4 ## se-pauta 0abierta sin teclado teclado - barra - hoja false
+137.9 ## se-pauta toca QA primero (33.0, 278.0, 182.0, 45.0)
+    138.06 pauta m-pauta-nombre-0 [279, 323] alto 667 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+    138.96 pauta m-pauta-nombre-0 [279, 323] alto 407 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+    138.99 pauta m-pauta-nombre-0 [279, 323] alto 407 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+141.4 ## se-pauta 1a con QA primero (33.0, 278.0, 182.0, 45.0) texto teclado 451 barra - hoja false
+141.7 ## se-pauta cierra tocando el título true
+144.3 ## se-pauta 1b cerrado texto teclado 451 barra - hoja false
+180.6 ## se-pauta toca QA ultimo (286.0, 441.0, 50.0, 45.0)
+    180.72 pauta m-pauta-nombre-0 [118, 162] alto 407 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+    180.86 pauta m-pauta-descarte-1 [281, 325] alto 407 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+    181.6 pauta m-pauta-descarte-1 [278, 322] alto 337 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+    181.64 pauta m-pauta-descarte-1 [278, 322] alto 337 hoja [32, 337] ['Guardar', 43, 87, True] pag 0
+183.5 ## se-pauta 2a con QA ultimo (286.0, 277.0, 50.0, 45.0) numérico teclado 449 barra 347 hoja false
+183.6 ## se-pauta cierra con barra
+    183.79 pauta None None alto 337 hoja [32, 337] ['Guardar', 43, 87, True] pag 0
+    183.88 pauta None None alto 667 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+185.4 ## se-pauta 2b cerrado sin teclado teclado - barra - hoja false
+    185.87 pauta m-pauta-nombre-0 [174, 218] alto 667 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+    186.58 pauta m-pauta-nombre-0 [174, 218] alto 407 hoja [32, 667] ['Guardar', 43, 87, True] pag 0
+    186.59 pauta m-pauta-nombre-0 [174, 218] alto 407 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+188.2 ## se-pauta Enter
+    188.41 {'hoja9': 'pauta', 'en': 'm-pauta-nombre-0', 't': 1798075266.971, 'movimientoNativo': False, 'evento': 'enter9'}
+    188.42 pauta m-pauta-peso-0 [174, 218] alto 407 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+    189.08 pauta m-pauta-peso-0 [174, 218] alto 337 hoja [32, 407] ['Guardar', 43, 87, True] pag 0
+    189.12 pauta m-pauta-peso-0 [174, 218] alto 337 hoja [32, 337] ['Guardar', 43, 87, True] pag 0
+191.4 ## se-pauta 3 tras Enter numérico teclado 449 barra 347 hoja false
+    197.55 suger None None alto 667 hoja None None pag 0
+    201.22 suger None None alto 667 hoja [667, 1302] ['Enviar comentario', 1162, 1212, False] pag 0
+    201.26 suger None None alto 667 hoja [517, 1152] ['Enviar comentario', 1012, 1062, False] pag 0
+    201.26 suger None None alto 667 hoja [500, 1135] ['Enviar comentario', 995, 1045, False] pag 0
+    201.28 suger None None alto 667 hoja [449, 1084] ['Enviar comentario', 944, 994, False] pag 0
+    201.29 suger None None alto 667 hoja [360, 995] ['Enviar comentario', 855, 905, False] pag 0
+    201.31 suger None None alto 667 hoja [274, 909] ['Enviar comentario', 768, 818, False] pag 0
+    201.32 suger None None alto 667 hoja [205, 840] ['Enviar comentario', 700, 750, False] pag 0
+    201.34 suger None None alto 667 hoja [161, 796] ['Enviar comentario', 656, 706, False] pag 0
+    201.36 suger None None alto 667 hoja [132, 767] ['Enviar comentario', 626, 676, False] pag 0
+    201.38 suger None None alto 667 hoja [112, 747] ['Enviar comentario', 607, 657, True] pag 0
+    201.39 suger None None alto 667 hoja [96, 731] ['Enviar comentario', 591, 641, True] pag 0
+    201.41 suger None None alto 667 hoja [84, 719] ['Enviar comentario', 578, 628, True] pag 0
+    201.42 suger None None alto 667 hoja [74, 709] ['Enviar comentario', 569, 619, True] pag 0
+    201.44 suger None None alto 667 hoja [66, 701] ['Enviar comentario', 561, 611, True] pag 0
+    201.46 suger None None alto 667 hoja [60, 695] ['Enviar comentario', 555, 605, True] pag 0
+    201.48 suger None None alto 667 hoja [55, 690] ['Enviar comentario', 549, 599, True] pag 0
+    201.49 suger None None alto 667 hoja [50, 685] ['Enviar comentario', 545, 595, True] pag 0
+    201.51 suger None None alto 667 hoja [47, 682] ['Enviar comentario', 541, 591, True] pag 0
+    201.53 suger None None alto 667 hoja [44, 679] ['Enviar comentario', 538, 588, True] pag 0
+    201.54 suger None None alto 667 hoja [41, 676] ['Enviar comentario', 536, 586, True] pag 0
+    201.56 suger None None alto 667 hoja [39, 674] ['Enviar comentario', 533, 583, True] pag 0
+    201.58 suger None None alto 667 hoja [37, 672] ['Enviar comentario', 532, 582, True] pag 0
+    201.59 suger None None alto 667 hoja [36, 671] ['Enviar comentario', 530, 580, True] pag 0
+    201.61 suger None None alto 667 hoja [34, 669] ['Enviar comentario', 529, 579, True] pag 0
+    201.62 suger None None alto 667 hoja [34, 669] ['Enviar comentario', 528, 578, True] pag 0
+    201.64 suger None None alto 667 hoja [33, 668] ['Enviar comentario', 527, 577, True] pag 0
+    201.66 suger None None alto 667 hoja [32, 667] ['Enviar comentario', 527, 577, True] pag 0
+203.9 ## se-suger 0abierta sin teclado teclado - barra - hoja false
+204.2 ## se-suger toca QA primero (21.0, 285.0, 333.0, 190.0)
+    204.4 suger s-feedback-message [286, 474] alto 667 hoja [32, 667] ['Enviar comentario', 527, 577, True] pag 0
+    204.61 suger s-feedback-message [285, 473] alto 667 hoja [32, 667] ['Enviar comentario', 526, 576, True] pag 0
+    204.62 suger s-feedback-message [283, 471] alto 667 hoja [32, 667] ['Enviar comentario', 524, 574, True] pag 0
+    204.64 suger s-feedback-message [280, 468] alto 667 hoja [32, 667] ['Enviar comentario', 521, 571, True] pag 0
+    204.66 suger s-feedback-message [276, 464] alto 667 hoja [32, 667] ['Enviar comentario', 517, 567, True] pag 0
+    204.67 suger s-feedback-message [271, 459] alto 667 hoja [32, 667] ['Enviar comentario', 512, 562, True] pag 0
+    204.69 suger s-feedback-message [265, 453] alto 667 hoja [32, 667] ['Enviar comentario', 506, 556, True] pag 0
+    204.71 suger s-feedback-message [258, 446] alto 667 hoja [32, 667] ['Enviar comentario', 499, 549, True] pag 0
+    204.73 suger s-feedback-message [251, 439] alto 667 hoja [32, 667] ['Enviar comentario', 492, 542, True] pag 0
+    204.76 suger s-feedback-message [244, 432] alto 667 hoja [32, 667] ['Enviar comentario', 485, 535, True] pag 0
+    204.77 suger s-feedback-message [243, 431] alto 667 hoja [32, 667] ['Enviar comentario', 484, 534, True] pag 0
+    204.79 suger s-feedback-message [242, 430] alto 667 hoja [32, 667] ['Enviar comentario', 483, 533, True] pag 0
+    204.81 suger s-feedback-message [240, 428] alto 667 hoja [32, 667] ['Enviar comentario', 481, 531, True] pag 0
+    204.83 suger s-feedback-message [237, 425] alto 667 hoja [32, 667] ['Enviar comentario', 478, 528, True] pag 0
+    204.84 suger s-feedback-message [234, 422] alto 667 hoja [32, 667] ['Enviar comentario', 475, 525, True] pag 0
+    204.86 suger s-feedback-message [231, 419] alto 667 hoja [32, 667] ['Enviar comentario', 472, 522, True] pag 0
+    204.88 suger s-feedback-message [228, 416] alto 667 hoja [32, 667] ['Enviar comentario', 469, 519, True] pag 0
+    204.89 suger s-feedback-message [224, 412] alto 667 hoja [32, 667] ['Enviar comentario', 465, 515, True] pag 0
+    204.91 suger s-feedback-message [221, 409] alto 667 hoja [32, 667] ['Enviar comentario', 462, 512, True] pag 0
+    204.92 suger s-feedback-message [217, 405] alto 667 hoja [32, 667] ['Enviar comentario', 458, 508, True] pag 0
+    204.95 suger s-feedback-message [214, 402] alto 667 hoja [32, 667] ['Enviar comentario', 455, 505, True] pag 0
+    204.96 suger s-feedback-message [211, 399] alto 667 hoja [32, 667] ['Enviar comentario', 452, 502, True] pag 0
+    204.99 suger s-feedback-message [207, 395] alto 667 hoja [32, 667] ['Enviar comentario', 448, 498, True] pag 0
+    205.01 suger s-feedback-message [205, 393] alto 667 hoja [32, 667] ['Enviar comentario', 446, 496, True] pag 0
+    205.03 suger s-feedback-message [204, 392] alto 667 hoja [32, 667] ['Enviar comentario', 445, 495, True] pag 0
+    205.13 suger s-feedback-message [286, 474] alto 407 hoja [32, 667] ['Enviar comentario', 527, 577, False] pag 0
+    205.17 suger s-feedback-message [286, 474] alto 407 hoja [32, 407] ['Enviar comentario', 527, 577, False] pag 0
+    205.19 suger s-feedback-message [204, 392] alto 407 hoja [32, 407] ['Enviar comentario', 445, 495, False] pag 0
+206.9 ## se-suger 1a con QA primero (21.0, 203.0, 333.0, 190.0) texto teclado 451 barra - hoja false
+    207.26 {'hoja9': 'suger', 'en': 's-feedback-message', 'movimientoNativo': False, 'evento': 'enter9', 't': 1798075285.818}
+    207.84 {'t': 1798075286.401, 'en': 's-feedback-message', 'movimientoNativo': False, 'hoja9': 'suger', 'evento': 'enter9'}
+    208.41 {'t': 1798075286.968, 'en': 's-feedback-message', 'movimientoNativo': False, 'hoja9': 'suger', 'evento': 'enter9'}
+    208.98 {'hoja9': 'suger', 'en': 's-feedback-message', 'movimientoNativo': False, 'evento': 'enter9', 't': 1798075287.535}
+    209.54 {'t': 1798075288.101, 'en': 's-feedback-message', 'movimientoNativo': False, 'hoja9': 'suger', 'evento': 'enter9'}
+    210.12 {'t': 1798075288.685, 'en': 's-feedback-message', 'movimientoNativo': False, 'hoja9': 'suger', 'evento': 'enter9'}
+    210.71 {'hoja9': 'suger', 'en': 's-feedback-message', 'movimientoNativo': False, 'evento': 'enter9', 't': 1798075289.272}
+    210.73 suger s-feedback-message [196, 384] alto 407 hoja [32, 407] ['Enviar comentario', 437, 487, False] pag 0
+212.8 ## se-suger 8 lineas (21.0, 195.0, 333.0, 190.0) texto teclado 451 barra - hoja false
+213.0 ## se-suger cierra tocando el título false
+    213.4 suger None None alto 407 hoja [32, 407] ['Enviar comentario', 437, 487, False] pag 0
+    213.44 suger None None alto 667 hoja [32, 667] ['Enviar comentario', 527, 577, True] pag 0
+215.9 ## se-suger 1b cerrado sin teclado teclado - barra - hoja false
+216.0 ## se-suger un solo campo
