@@ -3,31 +3,37 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const fuente=fs.readFileSync(__dirname+'/../src/app/hojas-modales.js','utf8');
 const f=fuente.match(/function prepararArrastreDeHoja\(\)\{[\s\S]*?\n\}\n/)[0];
-function arnes({ios=true,confirma=false,cerrar=true}={}){
-  const doc={},hs={},cerrados=[];let observar;
-  const equis={click:()=>cerrados.push('x')};
-  const hoja={style:{},offsetHeight:800,addEventListener:(n,h)=>hs[n]=h,querySelector:s=>s==='.hoja-confirmar'?(confirma?{}:null):s==='.hoja-barra .hoja-cerrar'?(cerrar?equis:null):null};
-  const ov={abierta:true,querySelector:()=>hoja,classList:{contains:()=>ov.abierta}};
+function arnes({ios=true,confirma=false,cerrar=true,pregunta=false}={}){
+  const doc={},hs={},cerrados=[],esperas=[],velos=[];let observar;
+  const cierra=x=>{cerrados.push(x);if(!pregunta)ov.abierta=false;};
+  const equis={click:()=>cierra('x')},barra={isConnected:true,querySelector:()=>cerrar?equis:null};
+  const hoja={style:{},offsetHeight:800,addEventListener:(n,h)=>hs[n]=h,querySelector:s=>s==='.hoja-confirmar'?(confirma?{}:null):s==='.hoja-barra'?barra:null};
+  const ov={abierta:true,querySelector:()=>hoja,classList:{contains:()=>ov.abierta},animate(){const v={currentTime:0,pause(){},play(){},cancel(){v.cancelado=true}};velos.push(v);return v;}};
   const conf={classList:{contains:()=>conf.abierta},abierta:false};
-  const ctx={enAppIOS:()=>ios,window:{matchMedia:()=>({matches:true})},MutationObserver:class{constructor(h){observar=h}observe(){}},pedirCerrarModal:()=>cerrados.push('pedir'),
+  const ctx={enAppIOS:()=>ios,window:{matchMedia:q=>({matches:!q.includes('reduce')})},MutationObserver:class{constructor(h){observar=h}observe(){}},pedirCerrarModal:()=>cierra('pedir'),setTimeout:h=>esperas.push(h),
     document:{getElementById:id=>id==='modal'?ov:id==='confirm-overlay'?conf:null,addEventListener:(n,h)=>doc[n]=h,removeEventListener:n=>delete doc[n]}};
   vm.runInNewContext(f+';prepararArrastreDeHoja()',ctx);
   let t=0;
   const en=(...sel)=>({type:'text',closest:s=>sel.some(x=>s.split(',').includes(x))?{}:null});
-  const arrastrar=(pasos,{desde=en('.hoja-barra'),ms=100,espera=0,fin='touchend'}={})=>{
+  const arrastrar=(pasos,{desde=en('.hoja-barra'),ms=100,espera=0,fin='touchend',sinEsperar=false}={})=>{
     let frenado=0;const e=(x,y)=>({touches:[{clientX:x,clientY:y}],target:desde,timeStamp:t,cancelable:true,preventDefault(){frenado++}});
     hs.touchstart(e(200,100));let max='';
     for(const [dx,dy]of pasos){t+=ms;if(doc.touchmove)doc.touchmove(e(200+dx,100+dy));max=hoja.style.transform||max;}
     t+=espera;if(doc[fin])doc[fin]({type:fin,timeStamp:t});
-    return {frenado,max};
+    const alSoltar={transform:hoja.style.transform,cerrados:cerrados.length};if(!sinEsperar)esperas.splice(0).forEach(h=>h());
+    return {frenado,max,alSoltar};
   };
-  return {hs,doc,ov,conf,hoja,cerrados,arrastrar,en,cambio:()=>observar()};
+  return {hs,doc,ov,conf,hoja,barra,velos,esperas,cerrados,arrastrar,en,cambio:()=>observar()};
 }
 const largo=[[0,20],[0,150],[0,320]],corto=[[0,20],[0,60]];
-let a=arnes();a.arrastrar(largo);
+let a=arnes();let r1=a.arrastrar(largo);
+assert.deepEqual(r1.alSoltar,{transform:'translateY(100%)',cerrados:0},'primero termina de bajar y recién ahí se cierra: cerrar ocupa al teléfono y la hoja saltaba');
+assert.equal(a.velos[0].currentTime,1000*300/800,'el fondo se aclara junto con la hoja');
 assert.deepEqual(a.cerrados,['x'],'bajarla más de un tercio la cierra con su misma X');
 assert.deepEqual([a.hoja.style.transform,a.hoja.style.transition],['',''],'y deja la salida a la transición de siempre');
 a=arnes({cerrar:false});a.arrastrar(largo);assert.deepEqual(a.cerrados,['pedir'],'con «volver» en la barra, pide cerrar como Escape');
+a=arnes({pregunta:true});a.arrastrar(largo);assert.equal(a.hoja.style.transform,'','si en vez de cerrarse pregunta algo, la hoja vuelve');
+a=arnes();a.arrastrar(largo,{sinEsperar:true});a.barra.isConnected=false;a.esperas[0]();assert.deepEqual(a.cerrados,[],'si entre medio llegó otra hoja, no la cierra');
 a=arnes();a.arrastrar(corto);assert.deepEqual(a.cerrados,[],'un tirón corto y lento vuelve');assert.equal(a.hoja.style.transform,'');
 a=arnes();a.arrastrar([[0,10],[0,40],[0,90]],{ms:16});assert.deepEqual(a.cerrados,['x'],'un tirón rápido cierra');
 a=arnes();a.arrastrar([[0,10],[0,40],[0,90]],{ms:16,espera:300});assert.deepEqual(a.cerrados,[],'si el dedo se detuvo, la velocidad no cuenta');
