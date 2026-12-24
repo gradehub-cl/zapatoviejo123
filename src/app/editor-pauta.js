@@ -575,6 +575,8 @@ function informarAportePauta(){
   if(S.avisoAportePautaVisto===true||S.aportarPautasAutomaticamente===false||esCuentaProfesor())return;
   // Se recuerda al mostrar, también si se cierra con Escape o fuera de la hoja.
   S.avisoAportePautaVisto=true;save();
+  // «Listo, ya suma 100%» quedaba encima del texto de esta hoja.
+  document.getElementById('toast')?.classList.remove('show');
   // El aporte espera la respuesta: «No compartir» no puede llegar tarde (#1376).
   // Cerrar sin responder lo deja como estaba: se envía en el próximo guardado.
   clearTimeout(_aportePautasTimer);_aportePautasTimer=null;

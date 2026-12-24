@@ -29,7 +29,7 @@ function arnes(src){
   vm.createContext(ctx);vm.runInContext(src,ctx);return {ctx,ids,action,writes};
 }
 function fuente(){
-  return ['data.js','engine.js','app.js','app-session.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+  return ['data.js','engine.js','app.js','app-session.js','render-agenda.js','src/render-main/movimiento-listas.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 }
 // El arnés solo sirve si falla cuando el bug vuelve. En vez de traerse un commit
 // viejo con `git show` —que además revienta en CI, donde el clon es shallow—,

@@ -172,7 +172,7 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
  const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
- caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
+ caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button></div>`;
  caja.querySelector('[data-rc-cerrar]').onclick=()=>cerrar();openModal();
  try{
   const [{data:estado,error},subtitulo,recomendar]=await Promise.all([cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)),subtituloCalificarRamo(r,c),preguntaRecomendarRamo(r,c.tenant)]);if(error)throw error;if(!vigente()||!caja.querySelector('[data-rc-cerrar]'))return false;
@@ -273,7 +273,13 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
   };
   const borrar=form.querySelector('[data-rc-borrar]');if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu opinión del ramo?','Se quitarán tus respuestas y etiquetas.',()=>guardar('ramo_calificacion_borrar',argumentosCalificarRamo(c)),{label:'Borrar',danger:true,focusCancel:true});
   enfocarEnHoja(form.querySelector('input'));return true;
- }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){caja.querySelector('[role=status]').textContent=errorCalificarRamo(e,'cargar');}return false;}
+ }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){
+  // Lo que no se arregla insistiendo se explica; lo demás se puede repetir ahí mismo.
+  const aviso=caja.querySelector('[role=status]'),texto=errorCalificarRamo(e,'cargar');
+  if(texto.startsWith('No pudimos')){
+   const fallo=document.createElement('div');aviso.replaceWith(fallo);
+   pintarFalloCarga(fallo,'tu opinión',()=>abrirCalificarRamo(r,{periodo,alVolver,desde}));
+  }else aviso.textContent=texto;}return false;}
 }
 async function ofrecerCalificarRamoTrasProfesor(r){
  const c=contextoCalificarRamo(r);if(!c)return;

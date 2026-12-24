@@ -187,6 +187,7 @@
     "src/app-session/fin-de-archivo.js"
   ],
   "render-main.js": [
+    "src/render-main/movimiento-listas.js",
     "src/render-main/inicio.js",
     "src/render-main/hoy-inicio.js",
     "src/render-main/recordatorio-notas.js",
