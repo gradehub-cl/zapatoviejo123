@@ -248,7 +248,7 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
       <div class="ag-row-top">
         <span class="ag-row-when ${e.nivel}">${cuandoTexto(e.dias)}</span>
         <span class="ag-row-date">${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}${salaVisible(e)?' · '+esc(salaVisible(e)):''}</span>
-        <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e)}</span>
+        <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e,true)}</span>
       </div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
       <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}${e.avg!==null?` · ${notaRegistradaRamo(e.ramo)===null?'vas':'final oficial'} ${fmtNotaRamo(e.ramo,e.avg)}`:''}</div>
@@ -256,4 +256,11 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
     </div>
     <span class="chevron-r">›</span>
   </button>`;
+}
+
+// Segunda línea de cada fila del plan de estudio (plan-estudio.js): ramo y
+// cuándo. Si no caben juntos, el punto que los separa no queda colgando al
+// principio ni al final de una línea; lo pone styles.css (.plan-datos).
+function datosPlanHTML(e,detalle=cuandoTexto(e.dias).toLowerCase().replace(/ /g,'\u00a0')){
+  return `<small><span class="plan-datos"><span>${esc(e.ramo.nombre)}</span>${detalle?` <span>${detalle}</span>`:''}</span></small>`;
 }
