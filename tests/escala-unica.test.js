@@ -34,6 +34,11 @@ chk('radios de la escala (8 para controles y tarjetas con borde)',
     const v = px(m[1], m[2]);
     return v >= 36 || RADIOS.includes(v);
   }));
+// Lucas, 24-12-2026: las etiquetas van como se escriben. Quedan fuera los dibujos
+// y el código de descuento, que se escribe en mayúsculas.
+chk('sin etiquetas en mayúsculas',
+  reglas.filter(([, sel, decl]) => /text-transform:\s*uppercase/.test(decl) && !/first-letter|descuento-codigo/.test(sel))
+    .map(([, sel]) => sel.trim().slice(0, 80)));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail ? 1 : 0);

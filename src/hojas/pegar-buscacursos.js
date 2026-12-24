@@ -40,7 +40,7 @@ function leerBuscacursosPegado(texto,html='',ahora=Date.now()){
     const fila={nrc:Number(m[1]),sigla:m[2],seccion:Number(m[3]),nombre:(datos.pop()||'').slice(0,80),
       profesores:/^\(?(sin profesores|sin informar|por fijar|direcci[oó]n docente)\)?$/i.test(profes)?[]:[...new Set(profes.split(/\s*[,;]\s*/).filter(Boolean))].slice(0,6).map(x=>x.slice(0,60)),
       campus:campus&&campus.slice(0,40),formato:formato&&formato.slice(0,40),horario,
-      vacantes_disponibles:Math.max(0,Number(n[3])),vigente:true,vista_por_ultima_vez:new Date(ahora).toISOString(),pegada:true};
+      vacantes_total:Math.max(0,Number(n[2])),vacantes_disponibles:Math.max(0,Number(n[3])),vigente:true,vista_por_ultima_vez:new Date(ahora).toISOString(),pegada:true};
     if(!porSigla.has(fila.sigla))porSigla.set(fila.sigla,[]);
     const lista=porSigla.get(fila.sigla);
     if(!lista.some(x=>x.nrc===fila.nrc))lista.push(fila);

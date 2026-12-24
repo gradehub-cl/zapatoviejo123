@@ -23,8 +23,8 @@
 const TUTORIAL_KEY='gradehub_tutorial_visto';
 const TUTORIAL_PASOS={
   home:[
-    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.',si:()=>tutorialConNotas()},
-    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Aparece acá con tu primera nota y se calcula solo, con las reglas de tu universidad.',si:()=>tutorialConRamos()&&!tutorialConNotas()},
+    {el:'.gpa-card',titulo:'Tu promedio del semestre',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.',si:()=>tutorialConNotas()},
+    {el:'.gpa-card',titulo:'Tu promedio del semestre',texto:'Aparece acá con tu primera nota y se calcula solo, con las reglas de tu universidad.',si:()=>tutorialConRamos()&&!tutorialConNotas()},
     {el:'#home-ramos .ramo-row',titulo:'Tus ramos',texto:'Toca uno para poner notas y ver cuánto te falta. Mantenlo apretado para cambiarlo de lugar.'},
     {el:'#herramientas-boton',titulo:'Herramientas',texto:'Calculadora de nota, foto del horario y más, siempre a mano.'},
     {el:'#nav-perfil',titulo:'Conecta tu agente de IA',texto:'ChatGPT, Claude o Gemini pueden leer tus notas y proponerte fechas y notas. Tú apruebas cada cambio. Está en Perfil › Agentes conectados.',
@@ -46,7 +46,7 @@ const TUTORIAL_PASOS={
   // Ramos y profes. Cada una con su tutorial; `stats` conserva la clave con que
   // ya quedó visto el de Ramos y profes.
   estadisticas:[
-    {el:'#stats-body .stats-prioridades',titulo:'Lo que necesitas',texto:'Los ramos que más te exigen y la nota que necesitas en lo que te queda.'},
+    {el:'#stats-body .stats-prioridades',titulo:'Lo que necesitas',texto:'La nota que te falta en cada ramo. Primero, los que más exigen.'},
     {el:'#stats-editar',titulo:'A tu gusto',texto:'Ordena las secciones y esconde las que no uses.'},
   ],
   stats:[
