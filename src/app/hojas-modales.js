@@ -265,7 +265,7 @@ function prepararArrastreDeHoja(){
   if(typeof enAppIOS!=='function'||!enAppIOS())return;
   const ov=document.getElementById('modal'),hoja=ov&&ov.querySelector('.modal-sheet');
   if(!hoja)return;
-  let tocada=false,g=null,velo=null,bajando=false,abierta=ov.classList.contains('open');
+  let tocada=false,g=null,velo=null,claro=0,bajando=false,abierta=ov.classList.contains('open');
   const confirma=()=>!!hoja.querySelector('.hoja-confirmar');
   const anotar=e=>{if(e.target.type!=='search')tocada=true;};
   hoja.addEventListener('input',anotar);hoja.addEventListener('change',anotar);
@@ -274,17 +274,24 @@ function prepararArrastreDeHoja(){
   new MutationObserver(()=>{
     const antes=abierta;abierta=ov.classList.contains('open');
     if(!abierta){tocada=false;if(g)soltar(false);}
-    else if(!antes)quitarVelo();
+    else if(!antes){quitarVelo();ov.style.pointerEvents='';}
   }).observe(ov,{attributes:true,attributeFilter:['class']});
   // El fondo oscuro se aclara junto con la hoja. Va como animación del ::before y
   // no como variable CSS: una variable repintaría la hoja entera en cada paso.
-  function quitarVelo(){if(velo)velo.cancel();velo=null;}
-  function llevarVelo(fin,ms){
+  function animarVelo(hasta,ms){
+    const previo=velo;
+    try{velo=ov.animate({opacity:[1-claro,1-hasta]},{duration:ms,fill:'both',pseudoElement:'::before'});}catch(e){velo=null;}
+    if(previo)previo.cancel();
+    claro=hasta;return velo;
+  }
+  function quitarVelo(){if(velo)velo.cancel();velo=null;claro=0;}
+  // Al soltar parte una animación nueva desde donde quedó: reanudar la pausada con
+  // otra velocidad hacía que Safari la adelantara de golpe.
+  function llevarVelo(hasta,ms){
     if(!velo)return;
-    const v=velo,falta=fin-v.currentTime;
-    if(!ms||!falta){if(fin)v.currentTime=fin;else quitarVelo();return;}
-    v.playbackRate=falta/ms;v.play();
-    if(!fin)v.onfinish=()=>{v.cancel();if(velo===v)velo=null;};
+    if(!hasta&&(!ms||!claro)){quitarVelo();return;}
+    const v=animarVelo(hasta,ms);
+    if(v&&!hasta)v.onfinish=()=>{if(velo===v)quitarVelo();};
   }
   const mover=e=>{
     const t=e.touches[0];
@@ -295,14 +302,14 @@ function prepararArrastreDeHoja(){
       if(dy<=Math.abs(dx)){soltar(false);return;}
       g.activo=true;g.y=t.clientY;g.alto=hoja.offsetHeight;hoja.style.transition='none';
       quitarVelo();
-      if(!tocada&&ov.animate)try{velo=ov.animate({opacity:[1,0]},{duration:1000,fill:'both',pseudoElement:'::before'});velo.pause();}catch(e){velo=null;}
+      if(!tocada&&animarVelo(1,1000)){velo.pause();claro=0;}
     }
     if(e.cancelable)e.preventDefault();
     const baja=Math.max(0,t.clientY-g.y),ms=Math.max(1,e.timeStamp-g.t);
     g.v=(t.clientY-g.ultimo)/ms;g.ultimo=t.clientY;g.t=e.timeStamp;
     g.baja=tocada?Math.min(28,baja*.15):baja;
     hoja.style.transform='translateY('+g.baja+'px)';
-    if(velo)velo.currentTime=Math.min(1000,1000*g.baja/g.alto);
+    if(velo){claro=Math.min(1,g.baja/g.alto);velo.currentTime=1000*claro;}
   };
   const fin=e=>{
     if(!g)return;
@@ -331,11 +338,13 @@ function prepararArrastreDeHoja(){
       hoja.style.transition='';hoja.style.transform='';
       // Si en vez de cerrarse preguntó algo, la hoja vuelve a subir.
       if(ov.classList.contains('open'))llevarVelo(0,quieto?0:320);
+      // Ya no se ve nada, pero la capa tarda en irse y se comía el toque siguiente.
+      else ov.style.pointerEvents='none';
     };
     if(!ms){cerrarla();return;}
     bajando=true;
     hoja.style.transition='transform '+ms+'ms cubic-bezier(.25,.5,.5,1)';hoja.style.transform='translateY(100%)';
-    llevarVelo(1000,ms);
+    llevarVelo(1,ms);
     setTimeout(cerrarla,ms+20);
   }
   hoja.addEventListener('touchstart',e=>{
