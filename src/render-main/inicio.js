@@ -39,7 +39,8 @@ function renderRecorreccionesHome(){
       </div>
     </article>`).join('')}`;
 }
-function renderHome(){
+function renderHome(){return pintarConMemoria(dibujarHome);}
+function dibujarHome(){
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();
