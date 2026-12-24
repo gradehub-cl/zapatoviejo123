@@ -284,5 +284,10 @@ function corregirAusenciaJustificada(catId,slot){
   }
   save();renderRamo();
 }
-function toggleCat(id){openCats[id]=!openCats[id];renderRamo();}
+// El estado sale de lo que se ve: una evaluación que parte abierta no estaba en
+// `openCats`, y el primer toque la «abría» de nuevo, o sea no hacía nada.
+function toggleCat(id){
+  const cabecera=()=>[...document.querySelectorAll('#cat-list [data-ficha-categoria]')].find(n=>n.dataset.fichaCategoria===id)?.querySelector('.eval-group-hd');
+  plegarEnLista(cabecera,openCats[id],abrir=>{openCats[id]=abrir;renderRamo();});
+}
 // Nota por espacio en secciones multi-nota (ej: Laboratorio 1/2/3).

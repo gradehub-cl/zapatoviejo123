@@ -248,6 +248,14 @@ chk('el contorno sigue donde iba al repintar y parte de nuevo solo al entrar o a
   /avance-llenar 1s var\(--ease-standard\) var\(--va,0s\) both/.test(cssCodigo)&&
   /if\(currentTabIdx!==de\)_visitaPestana\+\+;/.test(app)&&
   /antes\.visita!==visita/.test(app)&&/style="--va:\$\{va\}ms"/.test(app));
+// El primer toque sobre una evaluación que parte abierta no hacía nada: la app
+// la daba por cerrada y la volvía a abrir.
+chk('plegar mira lo que se ve y las listas se deslizan a su lugar',
+  /abierto=antes\?antes\.getAttribute\('aria-expanded'\)==='true':!!guardado/.test(app)&&
+  /plegarEnLista\(cabecera,openCats\[id\],/.test(app)&&/plegarEnLista\(cabecera,openHist\[id\],/.test(app)&&
+  /deslizarCambio\(ancla,cambio\)\{[\s\S]{0,220}movimientoReducido\(\)\)return cambio\(\);/.test(app));
+chk('el menú se apaga al cerrarse y mientras tanto no recibe toques',
+  /\.user-menu\{[^}]*pointer-events:none;[^}]*allow-discrete;\}/.test(cssCodigo));
 chk('el tema cambia de una vez, sin un fundido por cada botón',
   /\.cambia-tema \*,\.cambia-tema \*::before,\.cambia-tema \*::after\{transition:none!important;\}/.test(cssCodigo)&&
   /classList\.add\('cambia-tema'\)/.test(app)&&/classList\.remove\('cambia-tema'\)/.test(app));
