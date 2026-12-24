@@ -22,12 +22,12 @@ function arnes(nativa=true){
  a.llamadas.length=0;a.eventos.click({target:{closest:()=>control}});control.valor='true';a.cuadros();await new Promise(setImmediate);assert.equal(a.llamadas.filter(x=>x[0]==='seleccion').length,1);a.llamadas.length=0;a.eventos.click({target:{closest:()=>control}});a.cuadros();a.eventos.click({target:{closest:()=>null}});await new Promise(setImmediate);assert.deepEqual(a.llamadas,[],'ni selección repetida ni botón normal vibran');
  a.eventos.keyboardWillShow();a.cuadros();assert(a.clases.has('nativa-teclado'));a.eventos['window-keyboardDidHide']();assert(!a.clases.has('nativa-teclado'));
  a.eventos.keyboardWillShow();a.d.activeElement={matches:()=>true,getClientRects:()=>[],blur:()=>a.llamadas.push(['blur'])};a.eventos.mutacion();a.cuadros();assert(!a.clases.has('nativa-teclado'),'al volver de un campo oculto se restaura la barra');assert(a.llamadas.some(x=>x[0]==='ocultar-teclado'));a.d.activeElement=null;
- const cont={parentElement:a.d.body,css:{overflowY:'auto'},scrollHeight:1000,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100}),querySelector:()=>({getBoundingClientRect:()=>({bottom:150})})};
+ const cont={parentElement:a.d.body,css:{overflowY:'auto'},scrollHeight:1000,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800}),querySelector:()=>({getBoundingClientRect:()=>({bottom:150})})};
  const campo={parentElement:cont,getBoundingClientRect:()=>({top:656,bottom:700}),scrollIntoView(){throw Error('No mover la página')}};a.ctx.campo=campo;assert.equal(a.run('ajustarCampoNativo(campo)'),true);assert.equal(cont.scrollTop,216,'campo por encima del teclado, con margen');campo.getBoundingClientRect=()=>({top:200,bottom:244});a.run('ajustarCampoNativo(campo)');assert.equal(cont.scrollTop,216,'campo ya visible queda quieto');
  {
   // iOS avisa el alto del teclado antes de achicar la página: el campo sube con él.
   const b=arnes();b.cuadros();b.ctx.matchMedia=()=>({matches:false});b.ctx.parseFloat=parseFloat;const pedidos=[];
-  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100}),querySelector:()=>null,scrollBy:o=>pedidos.push(o)};
+  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800}),querySelector:()=>null,scrollBy:o=>pedidos.push(o)};
   b.d.activeElement={matches:()=>true,parentElement:c,getBoundingClientRect:()=>({top:656,bottom:700}),getClientRects:()=>[1]};
   const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
@@ -36,6 +36,9 @@ function arnes(nativa=true){
   b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');
   b.eventos.keyboardDidHide();b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(c.style.paddingBottom,'320px');
   b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
+  // La lista termina 38 pt antes que la pantalla: el campo no queda cortado por su borde.
+  c.getBoundingClientRect=()=>({top:100,bottom:libre-38});c.scrollTop=0;c.scrollHeight=900;b.run('ajustarCampoNativo(document.activeElement)');assert.equal(c.scrollTop,700-(libre-38-16));
+  b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,700-(libre-300-38-16),'y sube de una vez hasta ahí');b.eventos.keyboardDidHide();
   // La barra con «listo» solo con teclado numérico, que no tiene tecla de cierre.
   const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
   const campoDe=(modo)=>({style:{},tagName:'INPUT',type:'text',inputMode:modo,enterKeyHint:'',matches:()=>true,css:{fontSize:'16px'}});

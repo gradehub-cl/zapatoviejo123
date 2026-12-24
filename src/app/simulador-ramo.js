@@ -534,5 +534,10 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('focusout',e=>{
   if(!e.target.matches?.('#sim-cats [data-sim-id]'))return;
   clearTimeout(_simSalida);
-  _simSalida=setTimeout(()=>document.querySelector('.sim-escribiendo')?.classList.remove('sim-escribiendo'),250);
+  _simSalida=setTimeout(()=>{
+    document.querySelector('.sim-escribiendo')?.classList.remove('sim-escribiendo');
+    // Al volver el resumen entero la lista se achica: la nota recién escrita sigue a la vista.
+    const lista=e.target.closest('.sim-cats');
+    if(lista)lista.scrollTop+=Math.max(0,e.target.getBoundingClientRect().bottom-lista.getBoundingClientRect().bottom+16);
+  },250);
 });

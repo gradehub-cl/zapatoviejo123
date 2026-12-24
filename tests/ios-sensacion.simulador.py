@@ -80,13 +80,15 @@ final class NativeUI: XCTestCase {
   punto(x0,y0).press(forDuration:0.02,thenDragTo:punto(x1,y1),withVelocity:v,thenHoldForDuration:quieto);Thread.sleep(forTimeInterval:0.9)
  }
  func boton(_ texto:String)->XCUIElement {app.buttons.matching(NSPredicate(format:"label CONTAINS %@",texto)).firstMatch}
- func abrirRamo(){boton("Curso sintético").tap();XCTAssertTrue(app.buttons["Volver"].waitForExistence(timeout:5));Thread.sleep(forTimeInterval:0.7)}
+ // Exacto: la frase bajo el saludo también puede nombrar el ramo.
+ var fila:XCUIElement {app.buttons.matching(NSPredicate(format:"label == %@","Curso sintético")).firstMatch}
+ func abrirRamo(){fila.tap();XCTAssertTrue(app.buttons["Volver"].waitForExistence(timeout:5));Thread.sleep(forTimeInterval:0.7)}
  func enFicha()->Bool {app.buttons["Volver"].exists&&app.buttons["Volver"].isHittable}
  // Los gestos que cualquier app de iPhone tiene: volver deslizando, subir
  // tocando la hora y deshacer un paso con la pestaña activa.
  func testGestos(){
   continueAfterFailure=true;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15));Thread.sleep(forTimeInterval:2)
-  let ancho=app.frame.width,alto=app.frame.height,curso=boton("Curso sintético"),arriba=curso.frame.minY
+  let ancho=app.frame.width,alto=app.frame.height,curso=fila,arriba=curso.frame.minY
   app.swipeUp();Thread.sleep(forTimeInterval:1);XCTAssertLessThan(curso.frame.minY,arriba-40,"Inicio se desplaza");foto("g1-inicio-abajo")
   punto(70,24).tap();Thread.sleep(forTimeInterval:1.2);XCTAssertEqual(curso.frame.minY,arriba,accuracy:2,"tocar la hora sube");foto("g2-hora")
   app.swipeUp();Thread.sleep(forTimeInterval:1);app.buttons["Inicio"].tap();Thread.sleep(forTimeInterval:1.2);XCTAssertEqual(curso.frame.minY,arriba,accuracy:2,"la pestaña activa sube")
