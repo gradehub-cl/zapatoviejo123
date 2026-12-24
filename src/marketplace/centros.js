@@ -191,7 +191,7 @@ async function alEntrarCentros(){
 // la directiva y los avisos ya cargados) de la anterior hasta que llegaban los
 // suyos. Silenciados, cerrados y votos se quedan: son de este dispositivo.
 function olvidarCentros(){
-  ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');
+  ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');ponerClaveLocal(CLAVE_CENTRO_INICIO,'');
   centrosCache=null;centrosCargando=null;centroInvitacion=null;
   centroDirectiva={};centroAvisos={};centroEstadisticas={};centroCarreraVista={};centroGeneracionVista={};centroGeneraciones={};
   centroAyudantias={};centroBienvenida={};centroEncuestas={};centroVerificaciones={};
@@ -1114,17 +1114,33 @@ function avisosCentroParaMi(lista){
   }).slice(0,2);
 }
 let ayudantiasCentroInicio=[];
+// Los avisos van sobre «Mis ramos»: si llegan de la red un segundo y medio
+// después de abrir, empujan los ramos justo cuando vas a tocar uno. Se guarda
+// lo último que trajo el servidor (público, de la universidad) y se pinta al
+// tiro; la respuesta nueva lo reemplaza. Pasado un día no se usa.
+const CLAVE_CENTRO_INICIO='gradehub_centro_inicio';
+function centroInicioGuardado(){
+  try{
+    const g=JSON.parse(leerClaveLocal(CLAVE_CENTRO_INICIO)||'null');
+    if(!g||!currentUser||g.cuenta!==currentUser.id||g.tenant!==S.tenant||!(Date.now()-g.at<86400000)||g.datos.length!==3)return null;
+    return g.datos.map(l=>l.filter(x=>!x.hasta||new Date(x.hasta)>new Date()));
+  }catch(e){return null;}
+}
 async function pedirAvisosCentroInicio(){
   if(avisosCentroPedidos||!sesionCentro()||!S.tenant)return;
   avisosCentroPedidos=true;avisosCentroAt=Date.now();
-  const cuenta=currentUser.id;
+  const cuenta=currentUser.id,tenant=S.tenant;
   const pedir=async(nombre)=>{
-    try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:S.tenant});return error||!Array.isArray(data)?[]:data;}
-    catch(e){return [];}
+    try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:tenant});return error||!Array.isArray(data)?null:data;}
+    catch(e){return null;}
   };
   const [avisos,ayudantias,encuestas,verificaciones]=await Promise.all([pedir('avisos_centros'),pedir('ayudantias_centros'),pedir('encuestas_centros'),pedir('verificaciones_centros')]);
   if(!sesionCentro()||currentUser.id!==cuenta)return;
-  avisosCentroInicio=avisos;ayudantiasCentroInicio=ayudantias;encuestasCentroInicio=encuestas;verificacionesCentroInicio=verificaciones;
+  // Sin red se queda lo que ya se veía: borrarlo diría que el centro lo retiró.
+  avisosCentroInicio=avisos||avisosCentroInicio||[];ayudantiasCentroInicio=ayudantias||ayudantiasCentroInicio;
+  encuestasCentroInicio=encuestas||encuestasCentroInicio;verificacionesCentroInicio=verificaciones||verificacionesCentroInicio;
+  if(avisos&&ayudantias&&encuestas)ponerClaveLocal(CLAVE_CENTRO_INICIO,avisos.length||ayudantias.length||encuestas.length
+    ?JSON.stringify({cuenta,tenant,at:Date.now(),datos:[avisos,ayudantias,encuestas]}):'');
   renderAvisosCentroInicio();pintarAyudantiasRamo();
 }
 // Encuestas en Inicio: una a la vez. El celular recuerda qué votó para
@@ -1213,7 +1229,12 @@ function pintarAyudantiasRamo(r){
 function renderAvisosCentroInicio(){
   const caja=document.getElementById('home-centro');
   if(!caja)return;
-  if(avisosCentroInicio===null){caja.hidden=true;pedirAvisosCentroInicio();return;}
+  if(avisosCentroInicio===null){
+    pedirAvisosCentroInicio();
+    const g=centroInicioGuardado();
+    if(!g){caja.hidden=true;return;}
+    [avisosCentroInicio,ayudantiasCentroInicio,encuestasCentroInicio]=g;
+  }
   if(Date.now()-avisosCentroAt>REFRESCO_AVISOS_CENTRO_MS){avisosCentroPedidos=false;pedirAvisosCentroInicio();}
   const avisos=avisosCentroParaMi(avisosCentroInicio);
   const ayudantias=ayudantiasCentroParaMi(ayudantiasCentroInicio);

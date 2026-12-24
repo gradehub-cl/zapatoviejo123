@@ -170,7 +170,7 @@ function openSettings(){
       <div id="s-canvas"><p class="settings-help">Revisando…</p></div>`
       :canvasIcsDisponible()?'<div id="s-canvas-ics"></div>':'<p class="settings-help settings-help-top">Canvas está disponible para '+new Intl.ListFormat('es',{type:'conjunction'}).format(Object.values(CANVAS_ICS_POR_TENANT).map(c=>c.universidad))+'.</p>';
     if(section==='calendario')return `
-      <p class="settings-help settings-help-top">Tus evaluaciones y tus tomas de ramos en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada pocas horas, también de un semestre a otro: no hay que volver a vincularlo.</p>
+      <p class="settings-help settings-help-top">Tus evaluaciones y tomas de ramos en Google, Apple u Outlook. Se agrega una vez y se actualiza solo cada pocas horas, también el próximo semestre.</p>
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
@@ -237,14 +237,14 @@ function openSettings(){
           <span class="toggle-label">Compartir mis ponderaciones en forma anónima</span>
           <span class="toggle"><input id="s-compartir-pautas" type="checkbox" role="switch" ${S.aportarPautasAutomaticamente===false?'':'checked'} data-al-cambiar="cambiarCompartirPautas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-pautas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-pautas-ayuda">Se comparten los nombres y porcentajes de las evaluaciones, nunca tus notas. Al apagarlo dejas de aportar nuevas ponderaciones; lo ya aportado se conserva en el consenso anónimo y agregado.</p>
+        <p class="settings-help" id="s-pautas-ayuda">Se comparten los nombres y porcentajes de las evaluaciones, nunca tus notas. Si lo apagas, lo que ya aportaste sigue en el consenso anónimo.</p>
       </div>`:''}
       ${!soloProfesor&&typeof cambiarAnunciosConNotas==='function'&&(typeof recomendacionesEnInicio!=='function'||recomendacionesEnInicio())?`<div class="settings-pautas">
         <label class="toggle-row" for="s-anuncios-notas">
           <span class="toggle-label">Usar mis notas para elegir anuncios</span>
           <span class="toggle"><input id="s-anuncios-notas" type="checkbox" role="switch" ${S.anunciosConNotas===false?'':'checked'} data-al-cambiar="cambiarAnunciosConNotas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-anuncios-notas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-anuncios-notas-ayuda">Las clases particulares recomendadas en Inicio se eligen en este dispositivo según tus ramos y notas; tus notas no se envían para eso. Si lo apagas, no verás recomendaciones en Inicio y puedes seguir buscando en Apoyo.</p>
+        <p class="settings-help" id="s-anuncios-notas-ayuda">Las clases particulares recomendadas en Inicio se eligen en este dispositivo según tus ramos y notas; tus notas no se envían para eso. Si lo apagas, no salen en Inicio y puedes seguir buscando en Apoyo.</p>
       </div>`:''}
       ${typeof enAppNativa==='function'&&enAppNativa()&&typeof cambiarAnaliticaApp==='function'?`<div class="settings-pautas">
         <label class="toggle-row" for="s-analitica">

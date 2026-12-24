@@ -311,7 +311,7 @@ function abrirImportarCalendario(){
   const portal=CALENDARIO_PORTAL_POR_TENANT[S.tenant];
   document.getElementById('modal-content').innerHTML=[
     '<div class="modal-title">Importar fechas desde un calendario</div>',
-    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 14px;">Elige un archivo <b>.ics</b> exportado desde Apple, Google'+(portal?', Outlook o '+esc(portal.donde):' u Outlook')+'. Primero revisas dónde va cada fecha: nada se guarda todavía.</p>',
+    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 14px;">Elige un archivo <b>.ics</b> exportado desde Apple, Google'+(portal?', Outlook o '+esc(portal.donde):' u Outlook')+'. Revisas dónde va cada fecha antes de guardar.</p>',
     portal?'<div class="modal-label">Desde '+esc(portal.donde)+'</div><ol class="avance-pasos">'
       +'<li>Abre <a href="'+esc(portal.url)+'" target="_blank" rel="noopener">Exportar calendario en '+esc(portal.donde)+'</a> con tu cuenta '+esc(TENANTS[S.tenant].short)+'.</li>'
       +'<li>Elige todos los eventos y los próximos 60 días, y toca «Exportar».</li>'

@@ -193,7 +193,7 @@ function confirmAddRamo(){
 function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
   const f=esc(fecha||''),h=esc(hora||'');
   const conSala=sala!==undefined&&salaEvaluacionDisponible();
-  return `<label class="modal-label">${conSala?'Fecha, hora y sala':'Fecha'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparece en la Agenda)</span></label>
+  return `<label class="modal-label">${conSala?'Fecha, hora y sala':'Fecha'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional, sale en la Agenda)</span></label>
     <div class="modal-input" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" style="flex:1 1 9.5rem;min-width:9rem;" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(idBase))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(idBase))}"/>
       <input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${fecha?'':'disabled'}/>
