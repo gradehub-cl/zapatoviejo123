@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 54 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 55 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,54,'54 carreras con malla');
+assert.equal(conMalla.length,55,'55 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
@@ -74,10 +74,14 @@ assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASI
 assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA')[10].includes('Seminario de Título II')"),'Pedagogía Básica trae su 10° del PDF');
 assert.ok(!run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA')[7].some(r=>/Menci[oó]n/.test(r))"),'Pedagogía Básica: los ramos de mención no entran');
 assert.equal(run("semestresDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA')"),11,'Pedagogía Básica dura 10 y no declara semestres: se ofrece el mínimo de 11, como las de 10–11');
+assert.ok(usach.some(c=>c.n==='Pedagogía en Educación Física'&&c.malla==='USACH-PEDAGOGIA-EN-EDUCACION-FISICA'),'Educación Física declara su malla sin cambiar de nombre');
+assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')[1].includes('Fundamentos de la Motricidad Humana')"),'Educación Física trae su 1° del PDF');
+assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')[10].includes('Ética y Desempeño Profesional Docente')"),'Educación Física trae su 10° del PDF');
+assert.equal(run("semestresDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')"),11,'Educación Física dura 10 y no declara semestres: se ofrece el mínimo de 11');
 assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
 assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 54 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 55 mallas desde los PDF oficiales, 75 carreras declarables');
