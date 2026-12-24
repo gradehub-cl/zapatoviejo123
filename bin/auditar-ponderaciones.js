@@ -274,7 +274,10 @@ function auditarProduccion({ uso, reportes, discrepancias, estado = [] }, filas 
     // Los mismos pesos con otros nombres no se cuentan como coincidencia, y sin
     // 60% de acuerdo el ramo no llega a consenso aunque la gente diga lo mismo.
     const pesos = t => pesosDe(t).sort((a, b) => a - b).join('+');
-    const iguales = r.otras.filter(o => pesos(o.texto) === pesos(r.texto)), juntos = r.n + iguales.reduce((n, o) => n + o.n, 0);
+    // Si una evaluación se llama igual y pesa distinto, no es lo mismo aunque la
+    // lista de pesos calce: «Tarea 4 8%, Tarea 6 10%» al revés es otra versión.
+    const suyo = new Map(filasDe(r.texto).map(([n, p]) => [plano(n), p]));
+    const iguales = r.otras.filter(o => pesos(o.texto) === pesos(r.texto) && filasDe(o.texto).every(([n, p]) => !suyo.has(plano(n)) || suyo.get(plano(n)) === p)), juntos = r.n + iguales.reduce((n, o) => n + o.n, 0);
     if (iguales.length && r.n / total < 0.6 && juntos >= 3)
       avisar(r, 'mismos-pesos-otros-nombres', 'mirar', r.total, `en ${r.periodo}, ${juntos} de ${r.total} reportan los mismos pesos con distintos nombres y se cuentan por separado (${r.n} y ${iguales.map(o => o.n).join(' y ')}): ${r.texto}`);
     const rival = r.otras.find(o => o.n >= 3 && o.n * 2 >= r.n && !juntando(pesosDe(r.texto), pesosDe(o.texto)) && !juntando(pesosDe(o.texto), pesosDe(r.texto)));
