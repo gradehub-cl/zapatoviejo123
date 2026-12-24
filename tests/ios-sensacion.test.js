@@ -39,6 +39,7 @@ function arnes(nativa=true){
   // La lista termina 38 pt antes que la pantalla: el campo no queda cortado por su borde.
   c.getBoundingClientRect=()=>({top:100,bottom:libre-38});c.scrollTop=0;c.scrollHeight=900;b.run('ajustarCampoNativo(document.activeElement)');assert.equal(c.scrollTop,700-(libre-38-16));
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,700-(libre-300-38-16),'y sube de una vez hasta ahí');b.eventos.keyboardDidHide();
+  b.d.documentElement.css={getPropertyValue:k=>k==='--nativa-abajo'?'34px':''};b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,700-(libre-300-4-16),'con teclado no cuenta la zona del indicador de inicio');b.eventos.keyboardDidHide();
   // La barra con «listo» solo con teclado numérico, que no tiene tecla de cierre.
   const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
   const campoDe=(modo)=>({style:{},tagName:'INPUT',type:'text',inputMode:modo,enterKeyHint:'',matches:()=>true,css:{fontSize:'16px'}});

@@ -10434,7 +10434,7 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 
 /* Interacción nativa: raíz inmóvil; el contenido, los campos y los textos
    copiables conservan su comportamiento. HIG Layout, Haptics y Motion. */
-.app-nativa{height:100%;overflow:hidden;overscroll-behavior:none;}
+.app-nativa{--nativa-abajo:env(safe-area-inset-bottom,0px);height:100%;overflow:hidden;overscroll-behavior:none;}
 .app-nativa body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background-image:none;}
 .app-nativa .app{height:100dvh;min-height:0;}
 .app-nativa .topbar{flex-shrink:0;}
