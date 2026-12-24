@@ -16,23 +16,46 @@ function avisoErrorNativo(){
   if(!enAppNativa()||Date.now()<_errorHapticoHasta)return;
   _errorHapticoHasta=Date.now()+500;vibrar('error');
 }
+// Alto del teclado que viene subiendo. iOS avisa al partir la animación, pero
+// la página recién se achica ~0,2 s después de que termina: el campo quedaba
+// tapado y saltaba al final. Con el alto anotado, sube junto con el teclado.
+let _tecladoSubiendo=0,_prestadoAlTeclado=null;
+function prestarAltoAlTeclado(cont,alto){
+  if(cont&&cont===_prestadoAlTeclado)return;
+  if(_prestadoAlTeclado){_prestadoAlTeclado.style.paddingBottom='';_prestadoAlTeclado=null;}
+  if(!cont||!alto)return;
+  // Al final del contenido no hay contra qué empujar: se le presta el alto que
+  // el teclado va a tapar, y se devuelve cuando la página ya se achicó.
+  cont.style.paddingBottom=(parseFloat(getComputedStyle(cont).paddingBottom)||0)+alto+'px';
+  _prestadoAlTeclado=cont;
+}
 function ajustarCampoNativo(el){
   // Un binario anterior conserva la compensación web hasta reinstalar.
   if(!enAppNativa()||!window.Capacitor.Plugins?.Keyboard)return false;
   const vp=window.visualViewport;
-  const abajo=Math.min(window.innerHeight,(vp?.offsetTop||0)+(vp?.height||window.innerHeight))-16;
+  const fondo=Math.min(window.innerHeight,(vp?.offsetTop||0)+(vp?.height||window.innerHeight));
   // Solo el contenedor de contenido: scrollIntoView también movía la página.
   let cont=el.parentElement;
   while(cont&&cont!==document.body){
     const css=getComputedStyle(cont);
-    if(/auto|scroll/.test(css.overflowY)&&cont.scrollHeight>cont.clientHeight)break;
+    if(/auto|scroll/.test(css.overflowY)&&(_tecladoSubiendo||cont.scrollHeight>cont.clientHeight))break;
     cont=cont.parentElement;
   }
   if(!cont||cont===document.body)return true;
-  const barra=cont.querySelector('.hoja-barra'),r=el.getBoundingClientRect();
-  const arriba=Math.max(cont.getBoundingClientRect().top,barra?.getBoundingClientRect().bottom||0)+16;
-  if(r.bottom>abajo)cont.scrollTop+=r.bottom-abajo;
-  else if(r.top<arriba)cont.scrollTop+=r.top-arriba;
+  const caja=cont.getBoundingClientRect(),barra=cont.querySelector('.hoja-barra'),r=el.getBoundingClientRect();
+  // La lista puede terminar antes que la pantalla y cortar el campo. Mientras el
+  // teclado sube, ese margen se conserva solo si la lista llega casi hasta abajo,
+  // y sin la zona del indicador de inicio, que con teclado desaparece.
+  let margen=Math.max(0,fondo-caja.bottom);
+  if(_tecladoSubiendo)margen=margen>100?0:Math.max(0,margen-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue?.('--nativa-abajo'))||0));
+  const abajo=fondo-margen-_tecladoSubiendo-16;
+  const arriba=Math.max(caja.top,barra?.getBoundingClientRect().bottom||0)+16;
+  const mover=r.bottom>abajo?r.bottom-abajo:r.top<arriba?r.top-arriba:0;
+  if(!mover)return true;
+  if(!_tecladoSubiendo){cont.scrollTop+=mover;return true;}
+  prestarAltoAlTeclado(cont,_tecladoSubiendo);
+  // Destino fijo: esto corre más de una vez mientras sube, y sumar se pasaba.
+  cont.scrollTo({top:cont.scrollTop+mover,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   return true;
 }
 function actualizarConexionNativa(){
@@ -77,17 +100,26 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
 (function prepararInteraccionNativa(){
   if(!enAppNativa()||typeof MutationObserver==='undefined'||typeof requestAnimationFrame!=='function')return;
   const alFoco=()=>{const el=document.activeElement;if(el?.matches('input,textarea,select,[contenteditable=true]'))ajustarCampoNativo(el);};
-  const alTeclado=(visible)=>{document.documentElement.classList.toggle('nativa-teclado',visible);requestAnimationFrame(alFoco);};
+  const llego=()=>{_tecladoSubiendo=0;prestarAltoAlTeclado(null);};
+  const alTeclado=(visible)=>{document.documentElement.classList.toggle('nativa-teclado',visible);if(!visible)llego();requestAnimationFrame(alFoco);};
   const k=window.Capacitor.Plugins?.Keyboard;
   try{
-    k?.addListener('keyboardWillShow',()=>alTeclado(true))?.catch(()=>{});
+    k?.addListener('keyboardWillShow',info=>{
+      // Solo si la página todavía no se achicó (cambiar de un teclado a otro).
+      if(enAppIOS()&&!document.documentElement.classList.contains('nativa-teclado'))_tecladoSubiendo=Math.max(0,Math.round(info?.keyboardHeight||0));
+      alTeclado(true);
+    })?.catch(()=>{});
     k?.addListener('keyboardDidShow',alFoco)?.catch(()=>{});
     k?.addListener('keyboardWillHide',()=>alTeclado(false))?.catch(()=>{});
     k?.addListener('keyboardDidHide',()=>alTeclado(false))?.catch(()=>{});
   }catch(e){}
   window.addEventListener('keyboardWillHide',()=>alTeclado(false));
   window.addEventListener('keyboardDidHide',()=>alTeclado(false));
-  window.visualViewport?.addEventListener('resize',alFoco);
+  // La página se entera del teclado en dos tiempos: primero lo visible y, unos
+  // 70 ms después, el alto de las hojas (100dvh). El espacio prestado se devuelve
+  // recién ahí: antes, la última nota de una lista larga caía detrás del teclado.
+  const achicada=()=>{llego();alFoco();};
+  window.visualViewport?.addEventListener('resize',()=>{_tecladoSubiendo=0;alFoco();if(_prestadoAlTeclado)setTimeout(achicada,400);});
   window.addEventListener('statusTap',subirAlInicio);
   document.addEventListener('invalid',avisoErrorNativo,true);
   // Solo un cambio de selección; pulsar un botón cualquiera no hace nada.
@@ -116,11 +148,34 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   const programar=()=>{if(!pendiente){pendiente=true;requestAnimationFrame(repasar);}};
   const obs=new MutationObserver(programar);
   obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-modo','style']});
-  const app=document.querySelector('.app');if(app)obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const app=document.querySelector('.app');
+  if(app&&typeof ResizeObserver!=='undefined')new ResizeObserver(achicada).observe(app);
+  if(app)obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('online',programar);window.addEventListener('offline',programar);
   document.addEventListener('focusin',e=>{
     if(!e.target.matches?.('input,textarea,select'))return;
     if(parseFloat(getComputedStyle(e.target).fontSize)<16)e.target.style.fontSize='16px';
+    barraNumerica(e.target);teclaDeCierre(e.target);
+  });
+  // El teclado numérico no trae ninguna tecla para cerrarlo. Con esos campos se
+  // muestra la barra de iOS (anterior, siguiente y listo); con los demás basta la
+  // tecla de abajo a la derecha. Se pide al tocar, antes de que llegue el foco.
+  const barraNumerica=el=>{
+    if(!enAppIOS()||!el?.matches?.('input,textarea'))return;
+    const si=/^(numeric|decimal|tel)$/.test(el.inputMode)||/^(number|tel)$/.test(el.type);
+    if(si!==_barraNumerica){_barraNumerica=si;try{k?.setAccessoryBarVisible({isVisible:si})?.catch(()=>{});}catch(e){}}
+  };
+  let _barraNumerica=false;
+  document.addEventListener('touchstart',e=>barraNumerica(e.target.closest?.('label')?.control||e.target),{passive:true,capture:true});
+  // Buscar u OK cierra el teclado, salvo que el campo ya haga algo con Enter.
+  const conEnterPropio=el=>!!(el.form||el.onkeydown||el.onkeyup||el.onkeypress);
+  function teclaDeCierre(el){
+    if(el.tagName==='INPUT'&&!el.enterKeyHint&&!conEnterPropio(el))el.enterKeyHint=el.type==='search'?'search':'done';
+  }
+  document.addEventListener('keydown',e=>{
+    const el=e.target;
+    if(e.key!=='Enter'||e.isComposing||el.tagName!=='INPUT'||conEnterPropio(el))return;
+    setTimeout(()=>{if(!e.defaultPrevented&&document.activeElement===el)el.blur();},0);
   });
   // Un dedo que desplaza no está eligiendo la fila que tocó: pierde el realce
   // apenas se mueve la lista. El próximo toque parte de cero.
