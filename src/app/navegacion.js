@@ -136,6 +136,7 @@ const PANTALLAS_ENCIMA=['ramo','auth','onboard','reset'];
 function pantallasFueraInertes(){
   if(typeof document==='undefined'||typeof document.querySelector!=='function')return;
   if(typeof _fondoInerteModal!=='undefined'&&_fondoInerteModal)return;
+  if(typeof _inerteTrasElCuadro!=='undefined'&&_inerteTrasElCuadro)return;
   const app=document.querySelector('.app');
   const carrusel=!!app?.classList?.contains?.('tab-mode');
   const tapada=PANTALLAS_ENCIMA.some(p=>document.getElementById('screen-'+p)?.classList?.contains?.('active'));
@@ -159,7 +160,7 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&typeof d
 // Cuenta las veces que se cambia de pestaña: con ella una animación de entrada
 // sabe si la persona recién llegó o si solo se repintó la pantalla.
 let _visitaPestana=0;
-function showTab(tab,skipAnim){
+function showTab(tab,alTocar){
   if(PESTANAS.includes(tab)&&!NAV_TABS.includes(tab)){
     // La lista puede venir atrasada (recién terminó el onboarding de profesor).
     recalcularNavTabs();
@@ -170,6 +171,9 @@ function showTab(tab,skipAnim){
     // Modo tab: snap del carrusel
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
     NAV_TABS.forEach(t=>{const el=document.getElementById('nav-'+t);if(el){el.classList.remove('active');el.removeAttribute('aria-current');}});
+    const armada=alTocar===true&&PESTANAS_YA_ARMADAS.includes(tab)&&typeof requestAnimationFrame==='function'
+      &&!(typeof _pestanasSinPintar!=='undefined'&&_pestanasSinPintar.has(tab));
+    if(armada)_inerteTrasElCuadro=true;
     const de=currentTabIdx;
     currentTab=tab;currentTabIdx=NAV_TABS.indexOf(tab);
     if(currentTabIdx!==de)_visitaPestana++;
@@ -184,26 +188,48 @@ function showTab(tab,skipAnim){
       if(dueño){if(conRiel)dueño.setAttribute('aria-expanded',String(abierto));else dueño.removeAttribute('aria-expanded');}
     });
     // Refresca la tab visible (por si cambiaron datos)
-    if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
-    if(tab==='home')renderHome();
-    else if(tab==='stats')renderStats();
-    else if(tab==='agenda')renderAgenda();
-    else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
-    else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
-    else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
-    else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
-    else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
-    else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
-    track('screen_view',{screen_name:tab});
-    if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
-    // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
-    if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();
+    if(armada){
+      const visita=_visitaPestana;
+      trasElCuadro(()=>{
+        _inerteTrasElCuadro=false;pantallasFueraInertes();
+        if(currentTab===tab&&_visitaPestana===visita)refrescarPestana(tab);
+      });
+    }
+    else refrescarPestana(tab);
   } else {
     // Modo overlay (ramo, auth, etc.)
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
     const el=document.getElementById('screen-'+tab);
     if(el)el.classList.add('active');
   }
+}
+// `alTocar`: la persona tocó la barra o deslizó. Si la pestaña ya estaba armada,
+// primero se mueve y recién en el cuadro siguiente se pone al día: en un Android
+// modesto rehacerla tomaba un cuarto de segundo y la barra no respondía hasta
+// el final. Quien llama desde el código la sigue recibiendo ya repintada.
+// Cambiar `inert` rehace los estilos de las dos pantallas: también espera.
+let _inerteTrasElCuadro=false;
+const PESTANAS_YA_ARMADAS=['home','stats','agenda'];
+function trasElCuadro(pintar){
+  let listo=false;const una=()=>{if(!listo){listo=true;pintar();}};
+  requestAnimationFrame(()=>setTimeout(una,0));
+  setTimeout(una,250); // Con la app en segundo plano no hay cuadros.
+}
+function refrescarPestana(tab){
+  if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
+  if(tab==='home')renderHome();
+  else if(tab==='stats')renderStats();
+  else if(tab==='agenda')renderAgenda();
+  else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
+  else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
+  else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
+  else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
+  else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
+  else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
+  track('screen_view',{screen_name:tab});
+  if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
+  // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
+  if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();
 }
 // Salir de un ramo vuelve a la pestaña desde donde se abrió: abierto desde
 // Agenda o Estadísticas, Volver llevaba siempre a Inicio. Todos los que llaman
@@ -296,7 +322,7 @@ function goHome(){
       if(dx<0 && currentTabIdx<NAV_TABS.length-1)next=currentTabIdx+1;
       else if(dx>0 && currentTabIdx>0)next=currentTabIdx-1;
     }
-    showTab(NAV_TABS[next]);
+    showTab(NAV_TABS[next],true);
   }
   // El sistema se quedó con el gesto: en Android, volver deslizando desde
   // cualquier borde. Antes contaba como soltar y también cambiaba de pestaña.
