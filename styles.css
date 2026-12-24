@@ -1229,8 +1229,15 @@ button,[role="button"],a{touch-action:manipulation;}
 .modal-input{margin-bottom:14px;}
 /* Sala de la prueba (web y app): su propia fila bajo la fecha y la hora, en la
    misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
-input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
-input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
+.campo-sala{flex:1 1 60%;min-width:0;}
+input[type="text"].campo-sala-evaluacion:disabled{background:var(--muted);cursor:not-allowed;}
+input[type="text"].campo-sala-evaluacion:disabled::placeholder{color:var(--fg2);opacity:1;}
+/* iPhone dibuja vacías la fecha y la hora sin llenar: sin rótulo eran dos cajas en blanco. */
+.campo-dia,.campo-hora,.campo-sala{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.8125rem;line-height:1.3;color:var(--fg2);}
+.campo-dia{flex:1 1 9.5rem;min-width:9rem;}
+.campo-hora{flex:1 1 7rem;min-width:6.5rem;}
+.campo-dia>input[type=date],.campo-hora>input[type=time]{height:2.75rem;padding-block:0;}
+.modal-input:has(>.campo-dia){background:none;}
 input#m-ramo-seccion[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
 /* La calculadora dice «corrige el dato marcado»: el campo ya llevaba aria-invalid, pero nada lo mostraba (#1376). */
 input.modal-input[id^="calc-app-"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
@@ -10321,7 +10328,7 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .suelta-lugar + .suelta-error{margin:0 0 10px;}
 
 /* La hoja de la Agenda ya es solo para la fecha: sobra «opcional». */
-.fecha-agenda .modal-label span{display:none;}
+.fecha-agenda>.modal-label{display:none;}
 .fecha-agenda .modal-desc{margin:-8px 0 18px;color:var(--fg2);font-size:.9375rem;}
 /* Todas las que faltan, por ramo: el nombre a la izquierda y la fecha al lado. */
 .fechas-agenda fieldset{min-width:0;margin:0 0 20px;padding:0;border:0;}
