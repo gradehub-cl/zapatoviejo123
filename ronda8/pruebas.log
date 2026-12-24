@@ -1,0 +1,42 @@
+=== ronda8/testArrastreSimular.log
+Test Case '-[NativeUI.NativeUI testArrastreSimular]' started.
+QA RONDA3 1798073412.32 a arrastre campo (288.0, 338.0, 76.0, 45.0)
+QA RONDA3 1798073415.43 a fin arrastre campo (288.0, 202.0, 76.0, 45.0) teclado true
+Test Case '-[NativeUI.NativeUI testArrastreSimular]' passed (31.507 seconds).
+=== ronda8b/testBorrar1.log
+Test Case '-[NativeUI.NativeUI testBorrar1]' started.
+QA RONDA3 1798073595.39 c campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+QA RONDA3 1798073595.48 c botón (56.0, 236.0, 314.0, 10.0)
+QA RONDA3 1798073597.08 c tras tocar «apa» teclado true
+Test Case '-[NativeUI.NativeUI testBorrar1]' passed (18.165 seconds).
+=== ronda8b/testBorrar2.log
+Test Case '-[NativeUI.NativeUI testBorrar2]' started.
+QA RONDA3 1798073619.30 d campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+QA RONDA3 1798073619.39 d botón (56.0, 236.0, 314.0, 10.0)
+QA RONDA3 1798073621.00 d tras tocar «apa» teclado true
+Test Case '-[NativeUI.NativeUI testBorrar2]' passed (18.367 seconds).
+=== ronda8b/testBorrar3.log
+Test Case '-[NativeUI.NativeUI testBorrar3]' started.
+QA RONDA3 1798073643.54 e campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (350.0, 240.0, 20.0, 20.0)"]
+QA RONDA3 1798073643.64 e botón (350.0, 240.0, 20.0, 20.0)
+QA RONDA3 1798073645.23 e tras tocar «Buscar» teclado true
+Test Case '-[NativeUI.NativeUI testBorrar3]' passed (18.572 seconds).
+=== ronda8b/testTeclado.log
+Test Case '-[NativeUI.NativeUI testTeclado]' started.
+QA TECLADO nota Anotar nota de Control 2 (326.0, 728.0, 44.0, 45.0)
+QA TECLADO campo (314.0, 444.0, 56.0, 45.0) teclado (0.0, 589.0, 402.0, 227.0) barra (0.0, 514.0, 402.0, 48.0)
+QA TECLADO listo «Done» (341.0, 519.0, 40.0, 38.0)
+QA TECLADO tecla «search» (300.66666666666663, 759.0, 99.00000000000006, 54.0)
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (31.727 seconds).
+=== ronda8b/testGestos.log
+Test Case '-[NativeUI.NativeUI testGestos]' started.
+Test Case '-[NativeUI.NativeUI testGestos]' passed (40.308 seconds).
+=== ronda8c/testBuscador.log
+Test Case '-[NativeUI.NativeUI testBuscador]' started.
+QA RONDA3 1798073771.63 b tocado
+QA RONDA3 1798073777.40 b campo (20.0, 228.0, 362.0, 44.0)
+QA RONDA3 1798073777.46 b arrastre
+QA RONDA3 1798073780.38 b fin arrastre
+QA RONDA3 1798073784.45 b antes de borrar
+QA RONDA3 1798073787.73 b borrado «Buscar»
+Test Case '-[NativeUI.NativeUI testBuscador]' passed (29.361 seconds).

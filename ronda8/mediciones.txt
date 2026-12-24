@@ -1,0 +1,158 @@
+## b arrastre
+   182 {'evento': 'dedo', 'tipo': 'touchstart'}
+   247 {'evento': 'mueve', 'mov': 1}
+   263 {'evento': 'mueve', 'mov': 2}
+   280 {'evento': 'mueve', 'mov': 3}
+   296 {'mov': 4, 'evento': 'mueve'}
+   313 {'mov': 5, 'evento': 'mueve'}
+   318 {'evento': 'zona', 'cual': 'scroll', 'top': 8}
+   321 {'inputType': None, 'valor': 'a', 'evento': 'campo', 'tipo': 'focusout'}
+   358 {'mov': 6, 'evento': 'mueve'}
+   359 {'cual': 'scroll', 'evento': 'zona', 'top': 17}
+   379 {'evento': 'mueve', 'mov': 7}
+   388 {'alto': 874, 'evento': 'alto'}
+   390 {'top': 21, 'cual': 'scroll', 'evento': 'zona'}
+   397 {'evento': 'mueve', 'mov': 8}
+   408 {'top': 25, 'cual': 'scroll', 'evento': 'zona'}
+   413 {'evento': 'mueve', 'mov': 9}
+   414 {'cual': 'scroll', 'top': 34, 'evento': 'zona'}
+   430 {'evento': 'mueve', 'mov': 10}
+   431 {'cual': 'scroll', 'top': 44, 'evento': 'zona'}
+   463 {'evento': 'mueve', 'mov': 11}
+   464 {'cual': 'scroll', 'top': 48, 'evento': 'zona'}
+   480 {'evento': 'mueve', 'mov': 12}
+   480 {'top': 53, 'evento': 'zona', 'cual': 'scroll'}
+   496 {'evento': 'mueve', 'mov': 13}
+   497 {'top': 58, 'evento': 'zona', 'cual': 'scroll'}
+   513 {'evento': 'mueve', 'mov': 14}
+   513 {'top': 62, 'evento': 'zona', 'cual': 'scroll'}
+   530 {'evento': 'mueve', 'mov': 15}
+   530 {'cual': 'scroll', 'top': 67, 'evento': 'zona'}
+   546 {'evento': 'mueve', 'mov': 16}
+   547 {'top': 72, 'evento': 'zona', 'cual': 'scroll'}
+   563 {'evento': 'mueve', 'mov': 17}
+   563 {'cual': 'scroll', 'top': 77, 'evento': 'zona'}
+   580 {'evento': 'mueve', 'mov': 18}
+   580 {'top': 81, 'evento': 'zona', 'cual': 'scroll'}
+   596 {'evento': 'mueve', 'mov': 19}
+   597 {'cual': 'scroll', 'top': 86, 'evento': 'zona'}
+   613 {'evento': 'mueve', 'mov': 20}
+   613 {'cual': 'scroll', 'top': 91, 'evento': 'zona'}
+   630 {'evento': 'mueve', 'mov': 21}
+   630 {'top': 96, 'evento': 'zona', 'cual': 'scroll'}
+   646 {'evento': 'mueve', 'mov': 22}
+   647 {'top': 100, 'evento': 'zona', 'cual': 'scroll'}
+   663 {'evento': 'mueve', 'mov': 23}
+   663 {'cual': 'scroll', 'top': 105, 'evento': 'zona'}
+   680 {'evento': 'mueve', 'mov': 24}
+   680 {'cual': 'scroll', 'top': 110, 'evento': 'zona'}
+   696 {'evento': 'mueve', 'mov': 25}
+   697 {'cual': 'scroll', 'top': 114, 'evento': 'zona'}
+   713 {'evento': 'mueve', 'mov': 26}
+   714 {'cual': 'scroll', 'top': 119, 'evento': 'zona'}
+   730 {'evento': 'mueve', 'mov': 27}
+   730 {'cual': 'scroll', 'top': 123, 'evento': 'zona'}
+   746 {'evento': 'mueve', 'mov': 28}
+   747 {'top': 127, 'cual': 'scroll', 'evento': 'zona'}
+   764 {'mov': 29, 'evento': 'mueve'}
+   764 {'cual': 'scroll', 'top': 131, 'evento': 'zona'}
+   780 {'mov': 30, 'evento': 'mueve'}
+   781 {'cual': 'scroll', 'top': 136, 'evento': 'zona'}
+   796 {'mov': 31, 'evento': 'mueve'}
+   797 {'cual': 'scroll', 'top': 140, 'evento': 'zona'}
+   813 {'mov': 32, 'evento': 'mueve'}
+   813 {'cual': 'scroll', 'top': 147, 'evento': 'zona'}
+   846 {'mov': 33, 'evento': 'mueve'}
+   847 {'top': 150, 'cual': 'scroll', 'evento': 'zona'}
+   863 {'mov': 34, 'evento': 'mueve'}
+   863 {'cual': 'scroll', 'top': 154, 'evento': 'zona'}
+   880 {'mov': 35, 'evento': 'mueve'}
+   880 {'cual': 'scroll', 'top': 156, 'evento': 'zona'}
+   896 {'mov': 36, 'evento': 'mueve'}
+   897 {'cual': 'scroll', 'top': 159, 'evento': 'zona'}
+   913 {'mov': 37, 'evento': 'mueve'}
+   916 {'top': 161, 'cual': 'scroll', 'evento': 'zona'}
+   1317 {'evento': 'dedo', 'tipo': 'touchend'}
+## a arrastre
+   336 {'evento': 'dedo', 'tipo': 'touchstart'}
+   380 {'evento': 'mueve', 'mov': 1}
+   397 {'evento': 'mueve', 'mov': 2}
+   416 {'mov': 3, 'evento': 'mueve'}
+   430 {'mov': 4, 'evento': 'mueve'}
+   434 {'evento': 'dedo', 'tipo': 'pointercancel'}
+   446 {'mov': 5, 'evento': 'mueve'}
+   447 {'top': 4, 'cual': 'sim-cats', 'evento': 'zona'}
+   463 {'mov': 6, 'evento': 'mueve'}
+   464 {'top': 8, 'cual': 'sim-cats', 'evento': 'zona'}
+   480 {'mov': 7, 'evento': 'mueve'}
+   481 {'top': 12, 'cual': 'sim-cats', 'evento': 'zona'}
+   497 {'evento': 'mueve', 'mov': 8}
+   498 {'evento': 'zona', 'top': 17, 'cual': 'sim-cats'}
+   533 {'evento': 'mueve', 'mov': 9}
+   534 {'evento': 'zona', 'top': 26, 'cual': 'sim-cats'}
+   547 {'evento': 'mueve', 'mov': 10}
+   549 {'evento': 'zona', 'top': 30, 'cual': 'sim-cats'}
+   581 {'evento': 'mueve', 'mov': 11}
+   583 {'evento': 'zona', 'top': 35, 'cual': 'sim-cats'}
+   585 {'evento': 'mueve', 'mov': 12}
+   587 {'evento': 'zona', 'top': 40, 'cual': 'sim-cats'}
+   597 {'evento': 'mueve', 'mov': 13}
+   613 {'evento': 'mueve', 'mov': 14}
+   630 {'evento': 'mueve', 'mov': 15}
+   631 {'evento': 'zona', 'top': 54, 'cual': 'sim-cats'}
+   647 {'evento': 'mueve', 'mov': 16}
+   647 {'evento': 'zona', 'top': 59, 'cual': 'sim-cats'}
+   663 {'evento': 'mueve', 'mov': 17}
+   664 {'evento': 'zona', 'top': 64, 'cual': 'sim-cats'}
+   680 {'evento': 'mueve', 'mov': 18}
+   681 {'evento': 'zona', 'top': 68, 'cual': 'sim-cats'}
+   697 {'evento': 'mueve', 'mov': 19}
+   697 {'evento': 'zona', 'top': 73, 'cual': 'sim-cats'}
+   713 {'evento': 'mueve', 'mov': 20}
+   714 {'evento': 'zona', 'top': 78, 'cual': 'sim-cats'}
+   730 {'evento': 'mueve', 'mov': 21}
+   731 {'evento': 'zona', 'top': 83, 'cual': 'sim-cats'}
+   747 {'evento': 'mueve', 'mov': 22}
+   748 {'evento': 'zona', 'top': 87, 'cual': 'sim-cats'}
+   763 {'evento': 'mueve', 'mov': 23}
+   764 {'evento': 'zona', 'top': 92, 'cual': 'sim-cats'}
+   780 {'evento': 'mueve', 'mov': 24}
+   781 {'evento': 'zona', 'top': 96, 'cual': 'sim-cats'}
+   797 {'evento': 'mueve', 'mov': 25}
+   798 {'evento': 'zona', 'top': 101, 'cual': 'sim-cats'}
+   831 {'evento': 'mueve', 'mov': 26}
+   832 {'evento': 'zona', 'top': 105, 'cual': 'sim-cats'}
+   833 {'evento': 'mueve', 'mov': 27}
+   834 {'evento': 'zona', 'top': 109, 'cual': 'sim-cats'}
+   847 {'evento': 'mueve', 'mov': 28}
+   847 {'evento': 'zona', 'top': 113, 'cual': 'sim-cats'}
+   863 {'evento': 'mueve', 'mov': 29}
+   864 {'evento': 'zona', 'top': 117, 'cual': 'sim-cats'}
+   883 {'evento': 'mueve', 'mov': 30}
+   884 {'evento': 'zona', 'top': 121, 'cual': 'sim-cats'}
+   897 {'evento': 'mueve', 'mov': 31}
+   898 {'evento': 'zona', 'top': 125, 'cual': 'sim-cats'}
+   913 {'evento': 'mueve', 'mov': 32}
+   914 {'evento': 'zona', 'top': 128, 'cual': 'sim-cats'}
+   933 {'evento': 'mueve', 'mov': 33}
+   933 {'evento': 'zona', 'top': 131, 'cual': 'sim-cats'}
+   947 {'evento': 'mueve', 'mov': 34}
+   947 {'evento': 'zona', 'top': 134, 'cual': 'sim-cats'}
+   963 {'evento': 'mueve', 'mov': 35}
+   964 {'evento': 'zona', 'top': 136, 'cual': 'sim-cats'}
+   1380 {'evento': 'dedo', 'tipo': 'touchend'}
+[{'boton': '', 'opacidad': '', 'evento': 'estilo', 'campo': 'auto', 'ancho': '', 'display': '', 't': 1798073458.016}, {'boton': '', 'opacidad': '', 'evento': 'estilo', 'campo': 'auto', 'ancho': '', 'display': '', 't': 1798073461.077}, {'evento': 'estilo', 'opacidad': '', 'campo': 'searchfield', 'boton': '', 't': 1798073489.424, 'display': '', 'ancho': ''}, {'evento': 'estilo', 'opacidad': '', 'campo': 'searchfield', 't': 1798073491.937, 'boton': '', 'display': '', 'ancho': ''}, {'opacidad': '', 'display': '', 'ancho': '', 't': 1798073586.742, 'boton': '', 'evento': 'estilo', 'campo': 'auto'}, {'opacidad': '', 'display': '', 'ancho': '', 't': 1798073589.257, 'boton': '', 'evento': 'estilo', 'campo': 'auto'}, {'boton': '', 'opacidad': '', 't': 1798073610.043, 'display': '', 'campo': 'searchfield', 'ancho': '', 'evento': 'estilo'}, {'boton': '', 'opacidad': '', 't': 1798073613.062, 'display': '', 'campo': 'searchfield', 'ancho': '', 'evento': 'estilo'}, {'boton': '', 'campo': 'auto', 'opacidad': '', 'evento': 'estilo', 'display': '', 't': 1798073634.266, 'ancho': ''}, {'boton': '', 'campo': 'auto', 'opacidad': '', 'evento': 'estilo', 'display': '', 't': 1798073636.776, 'ancho': ''}]
+1798073468.7 c campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+1798073470.21 c tras tocar «apa» teclado true
+1798073498.05 d campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+1798073499.56 d tras tocar «apa» teclado true
+1798073595.39 c campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+1798073595.48 c botón (56.0, 236.0, 314.0, 10.0)
+1798073597.08 c tras tocar «apa» teclado true
+1798073619.3 d campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (56.0, 236.0, 314.0, 10.0)"]
+1798073619.39 d botón (56.0, 236.0, 314.0, 10.0)
+1798073621.0 d tras tocar «apa» teclado true
+1798073643.54 e campo (20.0, 228.0, 362.0, 44.0) hijos ["48 «apa» (56.0, 239.0, 28.0, 22.0)", "9 «» (350.0, 240.0, 20.0, 20.0)"]
+1798073643.64 e botón (350.0, 240.0, 20.0, 20.0)
+1798073645.23 e tras tocar «Buscar» teclado true
+[(10.29, 'focusin', '', None), (13.16, 'input', 'a', 'insertText'), (13.18, 'input', 'ap', 'insertText'), (13.19, 'input', 'apa', 'insertText'), (40.63, 'focusin', '', None), (42.58, 'input', 'a', 'insertText'), (42.59, 'input', 'ap', 'insertText'), (42.61, 'input', 'apa', 'insertText'), (92.59, 'focusin', '', None), (96.14, 'input', 'a', 'insertText'), (98.99, 'focusout', 'a', None), (103.68, 'focusin', 'a', None), (138.0, 'focusin', '', None), (139.93, 'input', 'a', 'insertText'), (139.95, 'input', 'ap', 'insertText'), (139.97, 'input', 'apa', 'insertText'), (161.57, 'focusin', '', None), (163.86, 'input', 'a', 'insertText'), (163.87, 'input', 'ap', 'insertText'), (163.89, 'input', 'apa', 'insertText'), (185.53, 'focusin', '', None), (188.01, 'input', 'a', 'insertText'), (188.03, 'input', 'ap', 'insertText'), (188.05, 'input', 'apa', 'insertText'), (190.27, 'input', '', None), (222.32, 'focusin', '', None), (226.08, 'input', 'a', 'insertText'), (226.1, 'input', 'ap', 'insertText'), (226.12, 'input', 'apa', 'insertText'), (227.5, 'focusout', 'apa', None)]
