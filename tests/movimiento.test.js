@@ -276,6 +276,8 @@ console.log('\n=== El sheet ya no se arrastra para cerrarlo ===');
 // adentro y el gesto de recorrerla es el mismo que el de cerrar: se afinó dos
 // veces y seguía cerrándose a media edición. Un modal que se cierra solo
 // mientras alguien escribe notas le borra el trabajo.
+// Desde el 2026-12-24 (decisión de Lucas) vuelve solo en iPhone y solo desde la
+// barra de arriba, y nunca con algo escrito: tests/arrastrar-hoja.test.js.
 chk('no quedó física de arrastre en el sheet',
   !/sheetResorte|sheetGoma|sheetVelocidad/.test(app));
 chk('ni manejadores de puntero en el sheet',

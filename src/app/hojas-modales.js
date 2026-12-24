@@ -256,6 +256,62 @@ function pedirCerrarModal(){
 }
 document.addEventListener('click',e=>{if(clicEnElFondo(e))pedirCerrarModal();});
 
+// En iPhone, la hoja también se cierra bajándola con el dedo desde la barra de
+// arriba (HIG, Sheets; decisión de Lucas, 2026-12-24). El gesto anterior nacía
+// en cualquier parte, competía con recorrer la lista y cerraba a media edición;
+// este nace solo en la barra y, si ya se escribió o eligió algo, la hoja cede un
+// poco y vuelve. Cierra con la misma X, así que pregunta lo mismo que ella.
+function prepararArrastreDeHoja(){
+  if(typeof enAppIOS!=='function'||!enAppIOS())return;
+  const ov=document.getElementById('modal'),hoja=ov&&ov.querySelector('.modal-sheet');
+  if(!hoja)return;
+  let tocada=false,g=null;
+  const confirma=()=>!!hoja.querySelector('.hoja-confirmar');
+  const anotar=e=>{if(e.target.type!=='search')tocada=true;};
+  hoja.addEventListener('input',anotar);hoja.addEventListener('change',anotar);
+  // Un «+» o una opción que es botón también arma algo que se guarda después.
+  hoja.addEventListener('click',e=>{if(e.target.closest('button,[role=button]')&&!e.target.closest('.hoja-barra')&&confirma())tocada=true;});
+  new MutationObserver(()=>{if(!ov.classList.contains('open')){tocada=false;if(g)soltar(false);}}).observe(ov,{attributes:true,attributeFilter:['class']});
+  const mover=e=>{
+    const t=e.touches[0];
+    if(!g||e.touches.length>1){soltar(false);return;}
+    const dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.activo){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      if(dy<=Math.abs(dx)){soltar(false);return;}
+      g.activo=true;g.y=t.clientY;hoja.style.transition='none';
+    }
+    if(e.cancelable)e.preventDefault();
+    const baja=Math.max(0,t.clientY-g.y),ms=Math.max(1,e.timeStamp-g.t);
+    g.v=(t.clientY-g.ultimo)/ms;g.ultimo=t.clientY;g.t=e.timeStamp;
+    g.baja=tocada?Math.min(28,baja*.15):baja;
+    hoja.style.transform='translateY('+g.baja+'px)';
+  };
+  const fin=e=>{
+    if(!g)return;
+    // Un dedo que se detuvo antes de soltar ya no lleva velocidad.
+    const v=e.timeStamp-g.t>80?0:g.v;
+    soltar(e.type==='touchend'&&g.activo&&!tocada&&(g.baja>hoja.offsetHeight*.3||(v>.5&&g.baja>40)));
+  };
+  function soltar(cerrar){
+    const activo=g&&g.activo;g=null;
+    document.removeEventListener('touchmove',mover,{passive:false});
+    document.removeEventListener('touchend',fin);document.removeEventListener('touchcancel',fin);
+    if(!activo)return;
+    // Sin estilos propios, la transición de siempre sigue desde donde quedó.
+    if(cerrar){const x=hoja.querySelector('.hoja-barra .hoja-cerrar');if(x)x.click();else pedirCerrarModal();}
+    hoja.style.transition='';hoja.style.transform='';
+  }
+  hoja.addEventListener('touchstart',e=>{
+    if(g||e.touches.length>1||!e.target.closest('.hoja-barra')||!window.matchMedia('(max-width:767px)').matches)return;
+    if(document.getElementById('confirm-overlay')?.classList.contains('open'))return;
+    const t=e.touches[0];g={x:t.clientX,y:t.clientY,ultimo:t.clientY,t:e.timeStamp,v:0,baja:0,activo:false};
+    document.addEventListener('touchmove',mover,{passive:false});
+    document.addEventListener('touchend',fin);document.addEventListener('touchcancel',fin);
+  },{passive:true});
+}
+try{prepararArrastreDeHoja();}catch(e){}
+
 // Cerrar con tecla Escape (confirmación tiene prioridad sobre el modal)
 // Un <div role="button"> no responde al teclado por su cuenta: el navegador solo
 // le da comportamiento de botón a <button>. Sin esto, el elemento se enfoca con
