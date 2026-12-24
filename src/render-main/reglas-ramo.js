@@ -24,7 +24,7 @@ function textoEximicionRegla(e){
   const regla=e.regla,examen=regla.etiqueta||regla.evaluacion||(regla.evaluaciones||[]).join(' y ');
   let condicion=`Te eximes de ${examen} con ${notaRegla(regla.min)} de presentación`;
   if(Number.isInteger(regla.maxInasistencias))condicion+=regla.maxInasistencias===0?' y sin faltas':` y hasta ${regla.maxInasistencias} falta${regla.maxInasistencias===1?'':'s'}`;
-  if(Number.isFinite(regla.asistencia))condicion+=` y ${numeroRegla(regla.asistencia)} % de asistencia`;
+  if(Number.isFinite(regla.asistencia))condicion+=` y ${numeroRegla(regla.asistencia)}% de asistencia`;
   if(regla.minimos?.length)condicion+=' y cumpliendo los mínimos de cada grupo';
   let estado=e.activa?'estás eximido':e.puedeConfirmar?'puedes confirmar la eximición en la ficha'
     :e.razon==='examen_rendido'?'se conserva la nota de examen que ingresaste'
@@ -91,8 +91,8 @@ function modeloReglasRamo(r){
   (r.categorias||[]).filter(c=>c.dropLowest).forEach(c=>{
     const n=c.dropLowest.count,f=c.dropLowest.fraction,entero=Number.isInteger(n)&&n>0;
     if(!entero&&!(f>0))return;
-    const borrar=entero?`${n} nota${n===1?'':'s'}; tú eliges ${n===1?'cuál':'cuáles'}`:`el ${numeroRegla(f*100)} % de las notas; tú eliges cuáles`;
-    const descarte=!entero?`no cuenta el ${numeroRegla(f*100)} % de las notas más bajas`:n===1?'no cuenta la nota más baja':`no cuentan las ${n} notas más bajas`;
+    const borrar=entero?`${n} nota${n===1?'':'s'}; tú eliges ${n===1?'cuál':'cuáles'}`:`el ${numeroRegla(f*100)}% de las notas; tú eliges cuáles`;
+    const descarte=!entero?`no cuenta el ${numeroRegla(f*100)}% de las notas más bajas`:n===1?'no cuenta la nota más baja':`no cuentan las ${n} notas más bajas`;
     agregar(c.nombre,gh_descarteManual(r,S.tenant)?`${c.nombre}: puedes borrar ${borrar}.`:`${c.nombre}: ${descarte}; siempre queda al menos una.`,[],c.descarteOrigen==='editor'?'De tus ponderaciones':fuente);
   });
   reglasBonusVigentes(r).forEach(b=>agregar(b.pregunta||'Bonus',textoBonusRegla(b,r),b.ayuda?[b.ayuda]:[]));
@@ -127,7 +127,7 @@ function modeloReglasRamo(r){
 }
 function repartoReglasHTML(r,ex){
   const categorias=(r.categorias||[]).filter(c=>!c.fueraDePauta&&Number.isFinite(c.peso)&&c.peso>0);
-  const barra=(nombre,peso)=>barraParalelaEstHTML(esc(nombre),Math.min(1,peso/100),`${numeroRegla(r2(peso))} %`,false,2);
+  const barra=(nombre,peso)=>barraParalelaEstHTML(esc(nombre),Math.min(1,peso/100),`${numeroRegla(r2(peso))}%`,false,2);
   const fila=c=>{
     const n=Number.isInteger(c.slots)&&c.slots>1?c.slots:0;
     const pesos=n?Array.from({length:n},(_,i)=>Array.isArray(c.pesosCasillas)&&Number(c.pesosCasillas[i])>0?Number(c.pesosCasillas[i]):1):[];
@@ -140,7 +140,7 @@ function repartoReglasHTML(r,ex){
   const resto=categorias.filter(c=>!ids.has(c.nombre));
   const grupo=presentacion.length>1?`<div class="reglas-grupo">${barra('Presentación',presentacion.reduce((s,c)=>s+c.peso,0))}<div class="reglas-grupo-hijos">${presentacion.map(fila).join('')}</div></div>`:'';
   const total=categorias.reduce((s,c)=>s+c.peso,0);
-  return `<div class="reglas-reparto"><h3>Cómo se reparte <span>${numeroRegla(r2(total))} %</span></h3><p>Cuánto pesa cada evaluación en la nota final, sobre el 100 % del ramo.</p>${grupo?grupo+resto.map(fila).join(''):categorias.map(fila).join('')}${ex?.activa?'<p>La eximición se aplica al calcular; aquí se conserva el reparto declarado.</p>':''}</div>`;
+  return `<div class="reglas-reparto"><h3>Cómo se reparte <span>${numeroRegla(r2(total))}%</span></h3><p>Cuánto pesa cada evaluación en la nota final, sobre el 100% del ramo.</p>${grupo?grupo+resto.map(fila).join(''):categorias.map(fila).join('')}${ex?.activa?'<p>La eximición se aplica al calcular; aquí se conserva el reparto declarado.</p>':''}</div>`;
 }
 function reglasRamoHTML(r){
   if(!enAppNativa())return '';

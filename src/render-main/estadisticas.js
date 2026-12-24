@@ -59,7 +59,7 @@ function dibujarStats(){
       // dice qué es: se lee sola sin conocer la pantalla (pedido frecuente,
       // Lucas 2026-11-19). Si ya no alcanza, no hay cifra que presentar y la
       // frase va bajo el nombre.
-      const lectura=imposible?'':'<span class="stats-priority-lectura">En lo que te queda<br>necesitas:</span>';
+      const lectura=imposible?'':'<span class="stats-priority-lectura">En lo que te queda necesitas</span>';
       const sub=imposible
         ? `Ya no alcanza solo con lo que te queda · vas ${fmtPromedio(x.avg)}`
         : x.abierto

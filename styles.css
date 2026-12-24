@@ -1879,7 +1879,7 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .stats-priority-texto .ag-row-name{flex:0 0 100%;}
 .stats-priority-texto .ag-row-sub{flex:1 1 3.4rem;min-width:0;}
 .stats-priority-texto .ag-row-sub.es-larga{flex-basis:11rem;}
-.stats-priority-lectura{margin-left:auto;text-align:right;font-size:.75rem;line-height:1.35;color:var(--fg2);white-space:nowrap;}
+.stats-priority-lectura{flex:0 0 100%;margin-top:3px;font-size:.8125rem;line-height:1.35;color:var(--fg2);}
 .stats-priority-medidor small{margin-top:4px;font-size:.6875rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
 /* Escala de 1 a 7 con la banda posible, el 4,0 y dónde vas. */
 .escala-notas{position:relative;height:50px;margin-top:14px;}
@@ -3880,7 +3880,9 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
    Es la fila de verdad con una clase encima —no una copia— para que se entienda
    que hay más sin tener que leer un número. No se deja tocar por su cuenta:
    el botón de abajo es el que despliega. */
-.ag-event-fantasma{max-height:44px;overflow:hidden;filter:blur(2.5px);opacity:.4;pointer-events:none;
+/* La fila parte de arriba: centrada, el recorte le comía la primera línea. */
+.ag-event-fantasma,.ag-event-fantasma .ag-row{align-items:flex-start;}
+.ag-event-fantasma{max-height:52px;overflow:hidden;filter:blur(1px);opacity:.55;pointer-events:none;
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 90%);mask-image:linear-gradient(to bottom,#000 0%,transparent 90%);}
 .ag-rest-ver{display:block;width:100%;margin-top:-10px;padding:8px 0 4px;border:none;background:transparent;
   color:var(--primary);font-size:0.75rem;font-weight:600;cursor:pointer;position:relative;}
@@ -5799,7 +5801,6 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #screen-agenda .seccion-lista .ag-event-detail,#screen-agenda .seccion-lista .ag-need{border:0;border-radius:0;background:none;box-shadow:none;}
 #screen-agenda .seccion-lista .ag-event-detail{border-top:1px solid var(--border);}
 #screen-agenda .ag-rendidas-list{display:block;}
-#screen-agenda .ag-rendidas-list>.ag-event{padding:0 12px;}
 #screen-agenda .ag-alldone{padding:20px;border:1px solid var(--border);border-radius:8px;background:var(--card);}
 #screen-stats>.scroll>#stats-body>.ag-empty{border:1px solid var(--border);background:var(--card);}
 #screen-ramo #cat-list>.empty{border:1px solid var(--border);border-radius:8px;background:var(--card);margin-bottom:14px;}
@@ -10045,7 +10046,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 #cat-list{margin:0 auto;padding:0 16px;}
 #screen-ramo.ficha-v2 :is(#faltas-contador,#bonus-ramo) .faltas-card,#screen-ramo.ficha-v2 #faltas-contador.faltas-card{width:calc(100% - 32px);max-width:calc(44rem - 32px);margin:12px auto 0;}
 #screen-ramo.ficha-v2 #cat-list>.eval-group,#screen-ramo.ficha-v2 #cat-list>.eval-row{margin:0 0 12px;padding:0;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;overflow:hidden;}
-#screen-ramo.ficha-v2 .eval-group-hd{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px 10px 16px;}
+#screen-ramo.ficha-v2 .eval-group-hd{display:flex;align-items:center;gap:10px;min-height:56px;margin:0;padding:10px 12px 10px 16px;}
 #screen-ramo.ficha-v2 .eval-row-name{font-size:1rem;font-weight:600;color:var(--fg);}
 #screen-ramo.ficha-v2 .eval-row-weight{margin-top:1px;color:var(--fg3);font-size:.8125rem;}
 #screen-ramo.ficha-v2 .eval-group-hd .ramo-nota{font-weight:600;font-variant-numeric:tabular-nums;}
@@ -10721,7 +10722,8 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    lo que pasa por debajo al hacer scroll. */
 .app-nativa .modal-sheet{border-radius:34px 34px 0 0;}
 .app-nativa .hoja-barra{background:color-mix(in srgb,var(--fondo-hoja) 72%,transparent);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);}
-.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{background:var(--vidrio-boton);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
+/* Sobre la hoja blanca el vidrio no se ve: el círculo gris va en claro y oscuro. */
+.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
 
 @media (prefers-reduced-motion:reduce){
   .app-nativa .bottom-nav .nav-icon,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{transition:none;}

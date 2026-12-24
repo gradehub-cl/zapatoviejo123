@@ -124,7 +124,7 @@ function indicadorProgramaPdf(activo=false){
 // La revisión vive dentro de la bandeja existente, sin alterar los reportes de texto.
 // La propuesta vive en el servidor. Aceptarla solo rellena el borrador del editor.
 function htmlSugerenciaProgramaPdf(p){
-  const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))} % (pág. ${esc(String(e.pagina))})</li>`);
+  const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))}% (pág. ${esc(String(e.pagina))})</li>`);
   const reglas=(p.reglas||[]).map(e=>`<li>${esc(e.texto)} (pág. ${esc(String(e.pagina))})</li>`);
   const avisos=[...(p.faltantes||[]),...(p.dudas||[])].map(t=>`<li>${esc(t)}</li>`);
   return (evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
