@@ -109,3 +109,4 @@
 #2423 solo-main peso de la web: el lector del horario se baja al usarlo (la app trae sus archivos adentro)
 #2428 solo-main espera del lector del horario que main baja al usarlo (#2423); la app lo trae adentro
 #2521 solo-main calculadora pública /nota-examen
+#2663 solo-main auditor de programas: herramienta y prueba del repo, los arreglos de programas sí van a ios
