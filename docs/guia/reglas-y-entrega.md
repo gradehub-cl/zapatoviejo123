@@ -85,7 +85,7 @@ suma y rojo lo que resta (Lucas, 2026-10-26).
 **Evolución del estudiante** (maqueta aprobada por Lucas, 2026-10-30; rangos y
 avance cambiados el 2026-11-03, media el 2026-12-15): «Tu
 promedio en el tiempo» reemplaza únicamente el anillo del promedio en
-Estadísticas; la misma tarjeta va también al final de Inicio. Cifra protagonista en el acento; variación con la última nota en
+Estadísticas; desde Inicio se llega con una fila (Lucas, 2026-12-24). Cifra protagonista en el acento; variación con la última nota en
 verde/rojo; el avance es el contorno de la tarjeta, en el acento. Semana, Mes y
 Semestre (los tres rangos que hay) reconstruyen
 un paso por nota usando `gpa` con la pauta actual, ordenando por fecha de la
@@ -177,6 +177,10 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   («Marcar resuelta» sigue como acción principal, `btn-confirm`), y revisar el
   resto de Clases y de Alumnos y las hojas de Ajustes con el mismo ojo. En
   Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen (`.ramos-ver`).
+- **Inicio, en orden** (Lucas, 2026-12-24): «Promedio del semestre», una fila
+  con lo que viene, «Mis ramos», y al final lo que abre otra pantalla. Arriba de
+  «Mis ramos» va una sola tarjeta de temporada: si está la toma de ramos, el
+  cierre del semestre espera debajo de la lista (`ordenarCierreInicio`).
 - **La barra es Inicio · Agenda · Estadísticas · Perfil** (2026-11-15), con
   Clases, Alumnos y Admin antes de Perfil para quien las tiene. En la app, Amigos
   va entre Agenda y Estadísticas. Sin ramos en curso, Estadísticas pasa a ser

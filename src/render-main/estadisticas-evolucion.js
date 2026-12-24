@@ -148,21 +148,18 @@ function contenidoEvolucionStatsHTML(){
     <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" onclick="cambiarRangoEvolucionStats('${id}',this)">${texto}</button>`).join('')}</div>
     ${puntos.length?lineaTiempoEvolucionHTML(puntos):''}`;
 }
-// `lugar` separa los id de la copia de Inicio: con el mismo id, el título de
-// Estadísticas nombraba a la tarjeta de Inicio para el lector de pantalla.
-function tarjetaEvolucionStatsHTML(g,avance=null,lectura='',lugar='stats'){
-  const pre=lugar==='home'?'home':'stats';
+function tarjetaEvolucionStatsHTML(g,avance=null,lectura=''){
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';
   const notas=modeloEvolucionStats(),ultima=notas.filter(p=>p.valor!==null).at(-1);
   const delta=ultima?.delta??null;
   const color=delta===null||Math.abs(delta)<0.005?'var(--fg2)':delta>0?'var(--green)':'var(--red)';
-  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="${pre}-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
-    <section class="stats-evolucion stat-card" id="${pre}-evolucion" aria-labelledby="${pre}-evolucion-titulo">
+  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="stats-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
+    <section class="stats-evolucion stat-card" id="stats-evolucion" aria-labelledby="stats-evolucion-titulo">
     <span class="stats-evolucion-etiqueta">Semestre actual · ${esc((typeof etiquetaPeriodoRamos==='function'?etiquetaPeriodoRamos():semester()))}</span>
     <div class="stats-evolucion-valor">${g===null?'—':fmtPromedioGeneral(g)}</div>
     ${ultima?`<p class="stats-evolucion-ultimo"><strong style="color:${color}">${esc(textoDeltaEvolucion(delta))}</strong>${delta===null?'':` <span>con ${esc(ultima.nombre)} de ${esc(ultima.ramo)}</span>`}</p>`:''}
     <div class="stats-evolucion-contenido" data-evolucion-contenido>${contenidoEvolucionStatsHTML()}</div>
-    ${avance!==null?contornoAvanceStatsHTML(avance,pre):''}
+    ${avance!==null?contornoAvanceStatsHTML(avance):''}
     ${lectura?`<p class="stats-situation-reading">${lectura}</p>`:''}
   </section>`;
 }
@@ -177,22 +174,21 @@ function cambiarRangoEvolucionStats(rango,boton){
   }));
 }
 
-// ─── «Tu promedio en el tiempo» al final de Inicio (Lucas, 2026-12-17) ───
-// Desde que la pestaña Estadísticas pasó a ser «Ramos y profes», esta línea no
-// se veía en ningún lado y la pidieron de vuelta (feedback 29283603). Va al
-// final de Inicio mientras hay notas en el semestre, antes del gráfico por
-// semestre. Es la misma tarjeta de Estadísticas: no cambia el cálculo. Desde
-// el 17-12 Estadísticas vuelve en semestre y la tarjeta queda en las dos (a la
-// persona se le avisó que está en Inicio).
+// ─── «Tu promedio en el tiempo» desde Inicio (Lucas, 2026-12-24) ───
+// El gráfico vive solo en Estadísticas: repetido al final de Inicio empujaba
+// todo y decía dos veces el mismo promedio. Queda una fila que lleva hasta él,
+// porque lo buscaban en Inicio (feedback 29283603).
 function evolucionInicioDisponible(estado=S){
   if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return false;
   return (estado.ramos||[]).some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>n&&n.valor!==null&&n.valor!==undefined)));
 }
 function pintarEvolucionInicio(){
-  const caja=document.getElementById('home-evolucion');if(!caja)return;
-  if(!evolucionInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
-  const avance=typeof avanceEvaluaciones==='function'?avanceEvaluaciones(S.ramos):null;
-  caja.innerHTML=tarjetaEvolucionStatsHTML(gpa(S.ramos),avance?avance.pct:null,'','home');
-  if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
-  caja.hidden=false;
+  const fila=document.getElementById('home-evolucion');
+  if(fila)fila.hidden=!evolucionInicioDisponible();
+}
+function verEvolucionStats(){
+  if(typeof track==='function')track('inicio_ver_evolucion',{});
+  showTab('stats');
+  const scroll=document.querySelector('#screen-stats .scroll'),tarjeta=document.getElementById('stats-evolucion-titulo');
+  if(scroll&&tarjeta)scroll.scrollTop+=tarjeta.getBoundingClientRect().top-scroll.getBoundingClientRect().top-16;
 }
