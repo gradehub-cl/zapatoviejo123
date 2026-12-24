@@ -63,7 +63,7 @@ function openSettings(){
   // cambia en la misma hoja que abre Perfil, con el plazo dicho antes de escribir.
   const miUsername=typeof amigosVisible==='function'&&amigosVisible()&&amigosEstadoCache&&amigosEstadoCache.username||'';
   const sections=[
-    ['Tu cuenta','perfil','Perfil','Tu nombre y correo de acceso','cambiar nombre correo email'],
+    ['Tu cuenta','perfil','Nombre y correo','Cómo te llamas y con qué correo entras','perfil cambiar nombre apellido correo email'],
     ...(miUsername?[['Tu cuenta','username','Username','@'+esc(miUsername),'nombre de usuario arroba amigos cambiar']]:[]),
     ...(conClave?[['Tu cuenta','clave','Cambiar contraseña','Verifica tu contraseña actual','clave password seguridad']]:[]),
     ['Tu cuenta','agentes','Agentes conectados','Conectar o desconectar un agente','chatgpt claude gemini inteligencia artificial url revocar permisos'],
@@ -120,13 +120,13 @@ function openSettings(){
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-name" value="${esc(settingsName)}" maxlength="30" autocomplete="off" aria-describedby="s-name-hint s-name-error"/></div>
         <p id="s-name-error" role="alert" ${settingsNameError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsNameError)}</p>
-        <p class="settings-name-hint" id="s-name-hint">${soloProfesor?'Es el nombre que ves en tu cuenta.':'Aparece en el saludo de inicio.'}</p>
+        <p class="settings-name-hint" id="s-name-hint">${soloProfesor?'Es el nombre que ves en tu cuenta.':miUsername?'Aparece en tu Inicio y en Amigos.':'Aparece en el saludo de inicio.'}</p>
       </div>
       <label class="modal-label" for="s-apellido">Apellido</label>
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-apellido" value="${esc(settingsApellido)}" maxlength="60" autocomplete="family-name" autocapitalize="words" aria-describedby="s-apellido-hint s-apellido-error"/></div>
         <p id="s-apellido-error" role="alert" ${settingsApellidoError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsApellidoError)}</p>
-        <p class="settings-name-hint" id="s-apellido-hint">No se muestra a otros estudiantes.</p>
+        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.':'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
       </div>
       ${guardarBtn()}
       ${currentUser?`<div class="settings-account-access">
@@ -194,10 +194,9 @@ function openSettings(){
       ${avisosAmigosEnAjustes()?`<label class="amigos-ajuste" for="amigos-avisos"><span><b>Amigos y grupos</b><small>Solicitudes, invitaciones a grupos y salas nuevas. Nunca tus notas.</small></span>
         <input id="amigos-avisos" type="checkbox" role="switch"${avisosAmigosActivos()?' checked':''}></label>`:''}
       ${avisosPruebasDisponibles()?`${avisosAmigosEnAjustes()?'<div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>':''}
-      <label class="modal-label">Avisos antes de tus evaluaciones</label>
-      <p class="settings-help" style="margin-top:0;">${enAppIOS()?'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
-        :'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</p>
-      <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-avisos-pruebas" data-accion="alternarAvisosPruebas">${avisosPruebasActivos()?'Desactivar avisos':'Activar avisos'}</button></div>
+      <label class="amigos-ajuste" for="s-avisos-pruebas"><span><b>Avisos antes de tus evaluaciones</b><small id="s-avisos-detalle">${enAppIOS()?'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
+        :'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</small></span>
+        <input id="s-avisos-pruebas" type="checkbox" role="switch"${avisosPruebasActivos()?' checked':''} data-al-cambiar="alternarAvisosPruebas"></label>
       <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
@@ -227,7 +226,7 @@ function openSettings(){
       :`<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así evitamos spam y podemos entender a qué cuenta corresponde el comentario.</p></div>${contacto}`;
     }
     return `
-      <p class="settings-help settings-help-top">Guarda una copia antes de cambiar de dispositivo.</p>
+      <p class="settings-help settings-help-top">${currentUser?`${soloProfesor?'Tus datos':'Tus ramos y notas'} ya se guardan en tu cuenta. Exporta una copia si la quieres aparte.`:'Guarda una copia antes de cambiar de dispositivo.'}</p>
       <div class="settings-data-actions">
         <button type="button" data-accion="exportarDatos">Exportar mis datos</button>
         <button type="button" data-accion="abrirImportar">Importar datos</button>
@@ -365,7 +364,9 @@ function openSettings(){
       if(inp){
         inp.addEventListener('input',()=>{settingsName=inp.value;if(settingsNameError){settingsNameError='';limpiarErrorCampo('s-name','s-name-error');}checkSave();});
         inp.addEventListener('keydown',e=>{if(e.key==='Enter')window.saveSettings();});
-        enfocarEnHoja(inp,()=>inp.select());
+        // En el teléfono abría el teclado con el nombre seleccionado: una letra
+        // lo borraba, y muchas veces se entra solo a mirar el correo.
+        if(punteroDeMouse())enfocarEnHoja(inp,()=>inp.select());
       }
       const ape=document.getElementById('s-apellido');
       if(ape){

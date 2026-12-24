@@ -460,20 +460,35 @@ function panelAmigosHTML(amigos,ahora,e){
     <p class="amigos-vacio-texto amigos-sin-resultados" role="status" hidden>Ningún amigo coincide con tu búsqueda.</p>
     ${privacidadAmigosHTML(e)}`;
 }
-function privacidadAmigosHTML(e){
-  return `<section class="perfil-grupo amigos-grupo">
-      <h2>Privacidad</h2>
+// Los mismos interruptores en la pestaña y en la hoja de Perfil › Privacidad.
+// Pueden estar las dos copias en la página: la de la hoja lleva otros ids.
+function privacidadAmigosHTML(e,enHoja){
+  const html=`<section class="perfil-grupo amigos-grupo">
+      ${enHoja?'':'<h2>Privacidad</h2>'}
       <ul>
         <li><label class="amigos-ajuste" for="amigos-compartir"><span><b>Compartir mi horario</b><small>${amigosGruposDisponible?'Tus amigos y tus grupos':'Tus amigos'} ven tus ramos y tus clases.${amigosNotasDisponible?'':' Nunca tus notas.'}</small></span>
-          <input id="amigos-compartir" type="checkbox" role="switch"${e.comparte_horario!==false?' checked':''}></label></li>
+          <input id="amigos-compartir" type="checkbox" role="switch" data-compartir="horario"${e.comparte_horario!==false?' checked':''}></label></li>
         ${amigosNotasDisponible?`<li><label class="amigos-ajuste" for="amigos-notas"><span><b>Compartir notas</b><small>Solo en ramos que toman juntos y con amigos que también comparten.${amigosGruposDisponible?' Tus grupos ven solo cifras de todos.':''}</small></span>
-          <input id="amigos-notas" type="checkbox" role="switch"${amigosNotasComparte?' checked':''}></label></li>`:''}
+          <input id="amigos-notas" type="checkbox" role="switch"${amigosNotasComparte?' checked':''} data-compartir="notas"></label></li>`:''}
         ${amigosCalendarioDisponible&&amigosGruposDisponible?`<li><label class="amigos-ajuste" for="amigos-pruebas"><span><b>Compartir fechas</b><small>Con tus grupos: ramo, evaluación y fecha de lo que viene. Nunca la nota ni la ponderación.</small></span>
-          <input id="amigos-pruebas" type="checkbox" role="switch"${amigosPruebasComparte?' checked':''}></label></li>`:''}
+          <input id="amigos-pruebas" type="checkbox" role="switch" data-compartir="pruebas"${amigosPruebasComparte?' checked':''}></label></li>`:''}
         <li><button type="button" class="perfil-fila" data-amigos="bloqueados"><span class="perfil-fila-titulo">Bloqueados</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
       </ul>
     </section>`;
+  return enHoja?html.replace(/(for|id)="amigos-/g,'$1="hoja-amigos-'):html;
 }
+// Qué ven los demás, desde Perfil. Antes solo estaba al final de «Tus amigos»:
+// quien buscaba cómo dejar de compartir su horario no lo encontraba en Perfil.
+function abrirPrivacidadAmigos(){
+  const e=amigosEstadoCache||{};if(!e.username)return;
+  document.getElementById('modal-content').innerHTML=`
+    <h2 class="modal-title" id="modal-titulo">Privacidad</h2>
+    <p class="amigos-vacio-texto">Quien te busca en tu universidad ve tu nombre, tu apellido y @${esc(e.username)}. Lo demás lo decides tú.</p>
+    ${privacidadAmigosHTML(e,true)}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
+  openModal();
+}
+const interruptoresAmigos=clave=>[...document.querySelectorAll(`[data-compartir="${clave}"]`)];
 // Solicitudes a pantalla completa (maqueta #1428): invitaciones a grupos
 // primero, después amistades, y lo que enviaste al final. Con más de cinco
 // pendientes aparece un buscador.
@@ -843,7 +858,7 @@ async function verInvitacionPorEnlace(token){
     const info=await rpcAmigos('abrir_enlace_grupo',{p_enlace:token,p_unirse:false});
     if(!vigente())return;
     if(info.id){await abrir(info.id);return;}
-    showConfirm(`¿Unirte a ${info.nombre}?`,amigosEstadoCache.comparte_horario===false?'Tu horario está oculto. Puedes cambiarlo en Amigos.':'Quienes estén en el grupo podrán ver tu horario. Puedes ocultarlo en Amigos.',async()=>{
+    showConfirm(`¿Unirte a ${info.nombre}?`,amigosEstadoCache.comparte_horario===false?'Tu horario está oculto. Puedes cambiarlo en Perfil › Privacidad.':'Quienes estén en el grupo podrán ver tu horario. Puedes ocultarlo en Perfil › Privacidad.',async()=>{
       if(!vigente())return;
       try{
         const grupo=await rpcAmigos('abrir_enlace_grupo',{p_enlace:token,p_unirse:true});
@@ -904,7 +919,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
       ${comun.length?`<ul class="amigo-lista">${comun.map(r=>{
           const n=notas.find(x=>x.sigla===r.sigla);
           return `<li><span>${esc(r.nombre)}</span><span class="amigo-lista-der">${r.mismaSeccion?'<span class="amigo-chip">Misma sección</span>':''}${n?notaAmigoHTML(n,a):''}</span></li>`;
-        }).join('')}</ul>${amigo&&amigosNotasDisponible&&!amigosNotasComparte?'<p class="amigos-vacio-texto">Activa «Compartir notas» en Privacidad para comparar notas en estos ramos.</p>':''}`
+        }).join('')}</ul>${amigo&&amigosNotasDisponible&&!amigosNotasComparte?'<button type="button" class="amigos-link amigos-link-privacidad" data-amigos="privacidad">Comparar notas en estos ramos</button>':''}`
         :`<p class="amigos-vacio-texto">${vacaciones&&!ramos.length?'No tiene ramos cargados por ahora.':'No toman ramos juntos este semestre.'}</p>`}
       ${vacaciones?'<p class="amigos-vacio-texto">Cuando vuelvan las clases verás aquí cuándo están libres a la vez y qué días pueden hacer turno.</p>':`<h3 class="modal-label">Libres a la vez</h3>
       ${sinCruce||(semana.length?`<ul class="amigo-lista">${semana.map(d=>`<li><span>${esc(d.nombre)}</span><span class="amigo-horas">${d.ventanas.map(v=>`${esc(v.inicio)}–${esc(v.fin)}`).join(' · ')}</span></li>`).join('')}</ul>`
@@ -1060,8 +1075,8 @@ async function publicarPruebasAmigos(){
   try{await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos,p_activar:false});if(v===amigosVersion)_pruebasPublicadas=firma;}catch(e){}
 }
 async function cambiarCompartirPruebas(valor){
-  const sw=document.getElementById('amigos-pruebas'),v=amigosVersion;
-  if(sw)sw.disabled=true;
+  const sw=interruptoresAmigos('pruebas'),v=amigosVersion;
+  sw.forEach(x=>{x.disabled=true;x.checked=!!valor;});
   try{
     if(valor){
       const datos=resumenPruebasAmigos(S.ramos);
@@ -1073,8 +1088,8 @@ async function cambiarCompartirPruebas(valor){
       if(v!==amigosVersion)return;
       amigosPruebasComparte=false;_pruebasPublicadas=null;
     }
-  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;}}
-  finally{if(sw)sw.disabled=false;}
+  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);sw.forEach(x=>{x.checked=!valor;});}}
+  finally{sw.forEach(x=>{x.disabled=false;});}
 }
 
 // ─── Avisos push (app iOS) ───
@@ -1659,8 +1674,8 @@ function notaAmigoHTML(n,a){
   return `<span class="amigo-nota ${esc(['good','warn','bad'].includes(n.nivel)?n.nivel:'neutral')}" aria-label="${esc(quien)} lleva ${esc(txt)}">${esc(txt)}</span>`;
 }
 async function cambiarCompartirNotas(valor){
-  const sw=document.getElementById('amigos-notas'),v=amigosVersion;
-  if(sw)sw.disabled=true;
+  const sw=interruptoresAmigos('notas'),v=amigosVersion;
+  sw.forEach(x=>{x.disabled=true;x.checked=!!valor;});
   try{
     if(valor){
       const datos=resumenNotasAmigos(ramosParaCompartir());
@@ -1672,13 +1687,14 @@ async function cambiarCompartirNotas(valor){
       if(v!==amigosVersion)return;
       amigosNotasComparte=false;_notasPublicadas=null;amigosNotasCache=new Map();
     }
-  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;}return;}
-  finally{if(sw)sw.disabled=false;}
+  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);sw.forEach(x=>{x.checked=!valor;});}return;}
+  finally{sw.forEach(x=>{x.disabled=false;});}
   refrescarAmigos();
 }
 
 // ─── Grupos ───
 const ICONO_GRUPO='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.6 14.2c2.4-.3 4.4 1.2 4.9 4.3"/></svg>';
+const ICONO_ENLACE='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
 const ICONO_MAS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const FLECHA_GRUPO='<svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const personasTxt=n=>`${n} ${n===1?'persona':'personas'}`;
@@ -1801,7 +1817,7 @@ function abrirGrupoNuevo(preUser){
       <label class="grupo-etiqueta" for="amigos-grupo-nombre">Nombre <small>(opcional)</small></label>
       <input id="amigos-grupo-nombre" class="amigos-grupo-nombre" type="text" maxlength="${GRUPO_NOMBRE_MAX}" autocomplete="off" placeholder="Ej. Grupo de estudio">
       <fieldset><legend class="grupo-etiqueta">Amigos</legend>${hayAmigos?elegirAmigosHTML([]):'<p class="amigos-vacio-texto">Después de crear el grupo puedes invitar con un enlace.</p>'}</fieldset>
-      <p class="grupo-privacidad">Al entrar al grupo, cada persona comparte su horario si lo tiene activado en Amigos. Las notas quedan privadas.</p>
+      <p class="grupo-privacidad">Al entrar al grupo, cada persona comparte su horario si lo tiene activado en Privacidad. Las notas quedan privadas.</p>
     </form>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="amigos-grupo-form" class="btn-confirm" id="amigos-grupo-crear" disabled>Crear</button></div>`;
@@ -1980,7 +1996,7 @@ function pintarGrupo(id,filas,seccion){
     <section class="grupo-seccion">
     <h3 class="grupo-etiqueta">Integrantes</h3>
     <ul class="amigo-lista amigo-lista-personas grupo-celdas" role="list">
-      <li><button type="button" class="amigo-fila amigos-fila-mas" data-amigos="grupo-enlace" data-id="${esc(id)}"><span class="amigo-texto"><b>Invitar con enlace</b></span>${FLECHA_GRUPO}</button></li>
+      <li><button type="button" class="amigo-fila amigos-fila-mas" data-amigos="grupo-enlace" data-id="${esc(id)}"><span class="amigo-avatar" aria-hidden="true">${ICONO_ENLACE}</span><span class="amigo-texto"><b>Invitar con enlace</b></span>${FLECHA_GRUPO}</button></li>
       ${hayInvitables?`<li><button type="button" class="amigo-fila amigos-fila-mas" data-amigos="grupo-invitar" data-id="${esc(id)}">
         <span class="amigo-avatar" aria-hidden="true">${ICONO_MAS}</span><span class="amigo-texto"><b>Invitar amigos</b></span>${FLECHA_GRUPO}</button></li>`:''}
       ${miembros.map(filaHTML).join('')}
@@ -2101,7 +2117,7 @@ async function accionGrupo(accion,{id,user,confirmado}={}){
   try{
     if(accion==='grupo-aceptar'){
       if(!confirmado)return showConfirm(`¿Unirte a ${nombre}?`,amigosEstadoCache?.comparte_horario===false
-        ?'Tu horario está oculto. Si activas «Compartir mi horario» en Amigos, quienes estén en el grupo podrán verlo. Tus notas quedan privadas.'
+        ?'Tu horario está oculto. Si activas «Compartir mi horario» en Perfil › Privacidad, quienes estén en el grupo podrán verlo. Tus notas quedan privadas.'
         :'Las personas del grupo podrán ver tu horario, incluso si aún no son tus amigos. Tus notas quedan privadas.',()=>accionGrupo(accion,{id,confirmado:true}),{label:'Unirme',danger:false});
       await rpcAmigos('responder_grupo',{p_grupo:id,p_aceptar:true});
       if(typeof vibrar==='function')vibrar('exito');
@@ -2146,13 +2162,17 @@ async function accionAmigos(accion,{id,user,confirmado}={}){
   await refrescarAmigos();
 }
 async function cambiarCompartirHorario(valor){
+  // Bloqueados mientras responde: dos toques seguidos podían llegar cruzados y
+  // dejar el horario visible con el interruptor apagado.
+  const sw=interruptoresAmigos('horario');
+  sw.forEach(x=>{x.disabled=true;x.checked=!!valor;});
   try{
     await rpcAmigos('amigos_compartir_horario',{p_comparte:!!valor});
     amigosEstadoCache={...(amigosEstadoCache||{}),comparte_horario:!!valor};
   }catch(e){
     showToast(mensajeErrorAmigos(e),true);
-    const sw=document.getElementById('amigos-compartir');if(sw)sw.checked=!valor;
-  }
+    sw.forEach(x=>{x.checked=!valor;});
+  }finally{sw.forEach(x=>{x.disabled=false;});}
 }
 // Un solo oyente para la pestaña y sus hojas: se repintan sin re-enganchar.
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
@@ -2168,6 +2188,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(acc==='agregar')abrirAgregarAmigo();
     else if(acc==='buscar-pedir')pedirDesdeBusqueda(b,user);
     else if(acc==='invitar')invitarAmigos();
+    else if(acc==='privacidad')abrirPrivacidadAmigos();
     else if(acc==='bloqueados')abrirBloqueados();
     else if(acc==='denunciar')abrirDenunciarAmigo(user);
     else if(acc==='grupo')abrirGrupo(id);
@@ -2240,9 +2261,9 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     ev.preventDefault();cambiarPestanaAmigos(t.dataset.pestana==='grupos'?'amigos':'grupos');
   });
   document.addEventListener('change',ev=>{
-    if(ev.target&&ev.target.id==='amigos-compartir')cambiarCompartirHorario(ev.target.checked);
-    else if(ev.target&&ev.target.id==='amigos-notas')cambiarCompartirNotas(ev.target.checked);
-    else if(ev.target&&ev.target.id==='amigos-pruebas')cambiarCompartirPruebas(ev.target.checked);
+    if(ev.target?.dataset?.compartir==='horario')cambiarCompartirHorario(ev.target.checked);
+    else if(ev.target?.dataset?.compartir==='notas')cambiarCompartirNotas(ev.target.checked);
+    else if(ev.target?.dataset?.compartir==='pruebas')cambiarCompartirPruebas(ev.target.checked);
     else if(ev.target&&ev.target.id==='amigos-avisos'){
       const sw=ev.target;
       if(sw.checked)activarAvisosAmigos().then(ok=>{if(!ok)sw.checked=false;});else desactivarAvisosAmigos();
