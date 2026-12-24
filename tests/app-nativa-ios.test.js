@@ -27,7 +27,8 @@ console.log('\n=== La web no cambia ===');
 const bloque = css.slice(css.indexOf('/* ─── App iOS: aspecto nativo'));
 // Las @media (transparencia, contraste) no son selectores: se revisa lo de adentro.
 const reglas = (bloque.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g) || []).filter(r => !r.trim().startsWith('@'));
-chk('todo el bloque de la app va bajo .app-nativa', reglas.length > 10 && reglas.every(r => r.split(',').every(s => s.trim().startsWith('.app-nativa'))));
+// El recorrido al abrir un ramo también va en la web del celular: data-nav solo existe mientras dura.
+chk('todo el bloque de la app va bajo .app-nativa', reglas.length > 10 && reglas.every(r => r.split(',').every(s => /^(\.app-nativa|:root\[data-nav)/.test(s.trim()))));
 chk('la caja de cada grupo de Ajustes no existe en la web', /\.settings-nav-card\{display:contents;\}/.test(css));
 
 console.log('\n=== Menús desplegables ===');
@@ -45,24 +46,25 @@ console.log('\n=== Navegar como en iOS ===');
 // Abrir un ramo lo empuja desde la derecha y Volver lo devuelve por el mismo
 // camino (View Transitions). Solo en la app; sin soporte cambia de golpe.
 const vm = require('vm');
-const funcion = app.match(/let _navTransicion=0;\nfunction transicionNativa\([\s\S]*?\n\}/)[0];
-const probar = ({ nativa, vt, reducido }) => {
+const funcion = "const PANTALLA_ANGOSTA='(max-width:600px)';" + app.match(/let _navTransicion=0;\nfunction transicionNativa\([\s\S]*?\n\}/)[0];
+const probar = ({ nativa, vt, reducido, angosta }) => {
   const hechos = [], raiz = { dataset: {}, classList: { contains: c => c === 'app-nativa' && nativa } };
   const ctx = { document: { documentElement: raiz, startViewTransition: vt ? cb => { hechos.push('vt:' + raiz.dataset.nav); cb(); return { finished: Promise.resolve() }; } : undefined },
-    matchMedia: () => ({ matches: reducido }) };
+    matchMedia: q => ({ matches: /max-width/.test(q) ? !!angosta : reducido }) };
   vm.createContext(ctx); vm.runInContext(funcion + ';transicionNativa("push",()=>__h.push("cambio"))', Object.assign(ctx, { __h: hechos }));
   return hechos.join(',');
 };
 chk('en la app con View Transitions, el push anima', probar({ nativa: true, vt: true, reducido: false }) === 'vt:push,cambio');
 chk('con movimiento reducido es un fundido', probar({ nativa: true, vt: true, reducido: true }) === 'vt:fundido,cambio');
-chk('en la web cambia de golpe, como siempre', probar({ nativa: false, vt: true, reducido: false }) === 'cambio');
+chk('en la web del celular también anima', probar({ nativa: false, vt: true, reducido: false, angosta: true }) === 'vt:push,cambio');
+chk('en la web de un computador cambia de golpe, como siempre', probar({ nativa: false, vt: true, reducido: false }) === 'cambio');
 chk('sin View Transitions (iOS 17 o antes) también cambia', probar({ nativa: true, vt: false, reducido: false }) === 'cambio');
 chk('abrir un ramo es push y volver es pop', /transicionNativa\('push',\(\)=>\{[\s\S]{0,300}screen-ramo'\)\.classList\.add\('active'\)/.test(app)
   && /transicionNativa\('pop',\(\)=>showTab\(destino\)\)/.test(app));
 chk('Volver regresa a la pestaña desde donde se abrió el ramo', /const destino=NAV_TABS\.includes\(currentTab\)\?currentTab:'home';/.test(app));
-chk('la barra de pestañas se queda quieta', /\.app-nativa \.bottom-nav\{view-transition-name:barra-pestanas;\}/.test(css));
-chk('el ramo entra y sale por la derecha', /\.app-nativa\[data-nav="push"\]::view-transition-new\(root\)\{animation:navEntraDer/.test(css)
-  && /\.app-nativa\[data-nav="pop"\]::view-transition-old\(root\)\{z-index:1;animation:navSaleDer/.test(css));
+chk('la barra de pestañas se queda quieta', /:root\[data-nav\] \.bottom-nav\{view-transition-name:barra-pestanas;\}/.test(css));
+chk('el ramo entra y sale por la derecha', /:root\[data-nav="push"\]::view-transition-new\(root\)\{animation:navEntraDer/.test(css)
+  && /:root\[data-nav="pop"\]::view-transition-old\(root\)\{z-index:1;animation:navSaleDer/.test(css));
 chk('dentro de Ajustes el contenido entra desde el lado al que se navega',
   /entrarDesde\(document\.querySelector\('\.settings-shell'\),'push'\)/.test(app) && /entrarDesde\(document\.querySelector\('\.settings-shell'\),'pop'\)/.test(app));
 
