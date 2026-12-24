@@ -122,6 +122,28 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
   dentro del botón cuando la acción tarda; una acción principal por vista.
 - Hápticos solo para confirmar algo que pasó, no para decorar.
 
+## Movimiento
+
+Sale de [HIG Motion](https://developer.apple.com/design/human-interface-guidelines/motion),
+Material y [Emil Kowalski](https://github.com/emilkowalski/skills). `tests/movimiento.test.js`
+vigila buena parte.
+
+- **Explica un cambio o no va.** De dónde viene, a dónde se fue, qué se movió.
+  Lo que se usa muchas veces al día, lo más corto posible.
+- **Un toque siempre le gana a una animación.** Se puede tocar mientras algo se
+  mueve; nada espera a que termine (`_navEnCurso`, `deslizarCambio`).
+- **Salir toma menos que entrar.** Duraciones y curvas salen de los tokens
+  `--motion-*` y `--ease-*`; nunca un número a mano.
+- **Lo que viaja va opaco.** Una hoja o pantalla se mueve entera; se funde solo el
+  velo de atrás. Se anima `transform` y `opacity`, nunca alto ni posición.
+- **Nada se repite si nada cambió.** Repintar no vuelve a correr la entrada.
+- **Una lista que cambia se desliza** con `deslizarCambio(ancla,cambio)`: plegar,
+  descartar, ordenar. No dejes que lo de abajo salte.
+- **Lo que late para siempre descansa** cuando su pantalla tiene `inert`.
+- **Con movimiento reducido** quedan el fundido y el color; se va el recorrido.
+- Se mide en un teléfono simulado con CPU 4 veces más lenta y cuadros detenidos,
+  no a ojo en el computador.
+
 ## Calidad como proceso
 
 - Mide antes y después: una mejora de rendimiento sin número no cuenta.

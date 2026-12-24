@@ -239,7 +239,8 @@ function pintarComoLesFueFicha(r){
 }
 const ICONO_MAS_FICHA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-function renderRamo(){
+function renderRamo(){return pintarConMemoria(dibujarRamo);}
+function dibujarRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r){goHome();return;}
   document.getElementById('grade-gpa-echo')?.remove();
   document.getElementById('ramo-title').textContent=r.nombre;
@@ -441,7 +442,7 @@ function renderRamo(){
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');
   if(r.categorias.length>0 && Math.abs(tp-100)>0.05){
-    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b> — ajústalas para que sumen 100%</div>`;
+    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b>. Ajústalas para que sumen 100%</div>`;
     pw.className='ramo-warning';
   } else if(!pintarExamenQueFalta(r,pw)){pw.style.display='none';}
 

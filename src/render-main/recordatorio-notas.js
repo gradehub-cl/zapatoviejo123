@@ -51,7 +51,7 @@ function montarRecordatoriosNotasHome(caja,items){
       else{recordatoriosNotasSesion.add(item.clave);
       try{localStorage.setItem(RECORDATORIOS_NOTAS_CLAVE,JSON.stringify([...descartesRecordatoriosNotas()]));}catch(error){}}
       // No encadenar otro aviso inmediatamente después de descartarlo.
-      const foco=fila.closest('.ramo-row')?.querySelector('.ramo-name');fila.remove();foco?.focus({preventScroll:true});
+      const foco=fila.closest('.ramo-row')?.querySelector('.ramo-name');deslizarCambio(fila,()=>fila.remove());foco?.focus({preventScroll:true});
     };
   });
 }
@@ -304,7 +304,7 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   const ahoraNo=caja.querySelector('[data-nota-inicio-ahora]');
   // El toque en la X no debe guardar por blur lo que se estaba escribiendo.
   ahoraNo.onpointerdown=e=>e.preventDefault();
-  ahoraNo.onclick=()=>{cancelada=true;descartarNotaInicio(item);};
+  ahoraNo.onclick=()=>{cancelada=true;deslizarCambio(caja,()=>descartarNotaInicio(item));};
   if(propuesta)caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{
     const vigente=notasRecientesInicio().find(e=>e.clave===item.clave),p=vigente&&propuestaCanvasNotaInicio(vigente);
     if(!p)return renderNotaPendienteInicio();

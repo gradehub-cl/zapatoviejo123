@@ -83,7 +83,11 @@ function nadaQueOfrecer(suya,mia){
 async function pintarConsensoDisponible(r){
   const el=document.getElementById('consenso-disponible');
   if(!el)return;
-  el.style.display='none';el.innerHTML='';
+  // En el mismo ramo la tarjeta se queda mientras llega la respuesta: sacarla y
+  // reponerla en cada repintado hacía saltar la ficha entera.
+  const para=r&&r.categorias?.length?r.id:'';
+  if(!para||el.paraRamo!==para){el.style.display='none';el.innerHTML='';}
+  el.paraRamo=para;
   ++consultaPautaSugerida;
   if(!r)return;
   if(!r.categorias?.length)return pintarPautaSugerida(r,el);
@@ -97,6 +101,7 @@ async function pintarConsensoDisponible(r){
     // final, y se puede descartar (momentoPedirSeccion, pauta-sugerida.js).
     const momento=momentoPedirSeccion(r);
     if(momento)mostrarPedirSeccion(el,r,momento,()=>currentRamoId===r.id&&S.ramos.includes(r)&&momentoPedirSeccion(r)===momento);
+    else{el.style.display='none';el.innerHTML='';}
     return;
   }
   const n=hit.respaldos;
@@ -160,7 +165,7 @@ async function adoptarConsenso(ramoId){
   const hit=await consensoParaRamo(r);
   if(!hit||!adoptarConsensoEnRamo(r,hit))return;
   save();track('consenso_adoptado');closeModal();renderRamo();ofrecerUbicarNotas(r);
-  showToast('Ponderaciones actualizadas — tus notas se conservaron');
+  showToast('Ponderaciones actualizadas. Tus notas siguen igual');
 }
 
 // Cuántas personas distintas tienen que reportar EXACTAMENTE la misma pauta
