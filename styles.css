@@ -4092,8 +4092,12 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-wrapped .home-wrapped-badge:focus-visible{outline:3px solid #2F45C4;outline-offset:3px;}
 .home-wrapped-pila{display:flex;flex-direction:column;align-items:center;gap:6px;}
 .home-wrapped-pila i{width:22px;height:22px;border-radius:50%;border:1.5px solid #1D1D1F;box-sizing:border-box;animation:homeWrappedBurbuja 3.6s var(--ease-standard) infinite;}
-.home-wrapped-pila i:nth-child(2){animation-delay:.3s;}
-.home-wrapped-pila i:nth-child(3){animation-name:homeWrappedBurbujaAcento;animation-delay:.6s;}
+/* El relleno va en una capa propia que solo cambia de opacidad: animar
+   `background` repintaba Inicio en cada cuadro, sin que nadie la tocara. */
+.home-wrapped-pila i::before{content:'';display:block;width:22px;height:22px;margin:-1.5px;border-radius:50%;background:#1D1D1F;opacity:0;animation:homeWrappedRelleno 3.6s var(--ease-standard) infinite;}
+.home-wrapped-pila i:nth-child(3)::before{width:20px;height:20px;margin:-.5px;background:#F2F23A;}
+.home-wrapped-pila i:nth-child(2),.home-wrapped-pila i:nth-child(2)::before{animation-delay:.3s;}
+.home-wrapped-pila i:nth-child(3),.home-wrapped-pila i:nth-child(3)::before{animation-delay:.6s;}
 .home-wrapped-pila b{font-size:13px;font-variant-numeric:tabular-nums;}
 /* En pantallas angostas el botón necesita todo el ancho: las burbujas se van. */
 @media(max-width:359px){.home-wrapped{grid-template-columns:1fr;}.home-wrapped-pila{display:none;}}
@@ -4119,14 +4123,14 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .perfil-wrapped-hoja{display:block;width:100%;min-height:44px;margin:6px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .perfil-wrapped-texto{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .perfil-wrapped strong{font-size:19px;font-variant-numeric:tabular-nums;}
-@media(prefers-reduced-motion:reduce){.home-cierre.semestre-nuevo:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
+@media(prefers-reduced-motion:reduce){.home-cierre.semestre-nuevo:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n),.perfil-wrapped .home-wrapped-pila i:nth-child(n)::before{animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
 @keyframes homeWrappedEntra{from{opacity:0;transform:translateY(10px) scale(.98);}}
 @keyframes homeWrappedBrillo{0%{transform:translateX(-140%) skewX(-20deg);}45%,100%{transform:translateX(340%) skewX(-20deg);}}
 @keyframes homeWrappedFlecha{0%,60%,100%{transform:none;}30%{transform:translateX(3px);}}
-@keyframes homeWrappedBurbuja{0%,8%{background:transparent;transform:scale(1);}16%{background:#1D1D1F;transform:scale(1.18);}24%,78%{background:#1D1D1F;transform:scale(1);}90%,100%{background:transparent;}}
-@keyframes homeWrappedBurbujaAcento{0%,8%{background:transparent;transform:scale(1);}16%{background:#F2F23A;transform:scale(1.18);}24%,78%{background:#F2F23A;transform:scale(1);}90%,100%{background:transparent;}}
+@keyframes homeWrappedBurbuja{0%,8%{transform:scale(1);}16%{transform:scale(1.18);}24%,100%{transform:scale(1);}}
+@keyframes homeWrappedRelleno{0%,8%{opacity:0;}16%,78%{opacity:1;}90%,100%{opacity:0;}}
 @media(prefers-reduced-motion:reduce){
-  .home-wrapped,.home-wrapped button,.home-wrapped button::after,.home-wrapped button svg,.home-wrapped .home-wrapped-badge,.home-wrapped-pila i:nth-child(n){animation:none;transition:none;}
+  .home-wrapped,.home-wrapped button,.home-wrapped button::after,.home-wrapped button svg,.home-wrapped .home-wrapped-badge,.home-wrapped-pila i:nth-child(n),.home-wrapped-pila i:nth-child(n)::before{animation:none;transition:none;}
   .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}
   .home-wrapped-pila i:nth-child(3){background:#F2F23A;}
 }
@@ -5427,21 +5431,21 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #screen-home .sim-global-cta .chevron-r{color:var(--fg2);font-size:1.375rem;}
 /* Justo bajo la lista de ramos: tarjeta con contorno fino en el acento (Lucas, 2026-11-03). */
 #screen-home .home-clases{margin:16px 20px 4px;}
-/* El contorno es un degradado cónico detrás del relleno (dos fondos: el de la
-   tarjeta recortado al relleno y el cónico hasta el borde). Un brillo corto
-   lo recorre al girar el ángulo. Con movimiento reducido queda quieto. */
-@property --clases-brillo{syntax:'<angle>';inherits:false;initial-value:0deg;}
-#screen-home .home-clases-card{min-height:88px;padding:18px 16px;border:1px solid transparent;border-radius:8px;overflow:visible;transform:none;
-  --clases-borde:color-mix(in srgb,var(--primary) 40%,transparent);--clases-luz:var(--primary);
-  background:linear-gradient(var(--card),var(--card)) padding-box,
-    conic-gradient(from var(--clases-brillo),var(--clases-borde) 0 76%,var(--clases-luz) 88%,var(--clases-borde) 100%) border-box;
-  animation:clases-brillo 5s linear infinite;}
-@keyframes clases-brillo{to{--clases-brillo:360deg;}}
+/* El contorno es un degradado cónico que asoma 1px detrás del relleno. Un
+   brillo corto lo recorre: gira la capa entera (::before), no el ángulo del
+   degradado, porque eso repintaba Inicio en cada cuadro. Con movimiento
+   reducido queda quieto. */
+#screen-home .home-clases-card{min-height:88px;padding:19px 17px;border:0;border-radius:8px;overflow:hidden;transform:none;background:none;
+  --clases-borde:color-mix(in srgb,var(--primary) 40%,transparent);--clases-luz:var(--primary);}
+#screen-home .home-clases-card::before{left:50%;top:50%;bottom:auto;z-index:-2;width:130%;aspect-ratio:1;filter:none;box-shadow:none;transition:none;
+  background:conic-gradient(var(--clases-borde) 0 76%,var(--clases-luz) 88%,var(--clases-borde) 100%);
+  transform:translate(-50%,-50%);animation:clases-brillo 5s linear infinite;}
+#screen-home .home-clases-card::after{content:'';position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-radius:8px;background:var(--card) padding-box;}
+@keyframes clases-brillo{to{transform:translate(-50%,-50%) rotate(360deg);}}
 /* En oscuro el brillo tira a blanco; en claro, el acento pleno sobre blanco. */
 @media(prefers-color-scheme:dark){:root:not([data-modo="claro"]) #screen-home .home-clases-card{--clases-borde:color-mix(in srgb,var(--primary) 50%,transparent);--clases-luz:color-mix(in srgb,var(--primary),#fff 80%);}}
 :root[data-modo="oscuro"] #screen-home .home-clases-card{--clases-borde:color-mix(in srgb,var(--primary) 50%,transparent);--clases-luz:color-mix(in srgb,var(--primary),#fff 80%);}
-@media(prefers-reduced-motion:reduce){#screen-home .home-clases-card{animation:none;}}
-#screen-home .home-clases-card::before{display:none;}
+@media(prefers-reduced-motion:reduce){#screen-home .home-clases-card::before{animation:none;}}
 #screen-home .home-clases-copy{gap:0;}
 #screen-home .home-clases-kicker{color:var(--primary);font-size:.6875rem;font-weight:600;letter-spacing:.08em;margin-bottom:8px;}
 #screen-home .home-clases-description{color:var(--fg2);font-size:.75rem;line-height:1.5;margin-top:6px;}
@@ -5762,21 +5766,26 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
    para que se lea como algo que se completa (Lucas, 2026-11-03). `--va` es lo
    que ya avanzó, en negativo: repintar la pantalla sigue donde iba. */
 .stats-avance-contorno .stats-avance-punta{stroke:var(--primary);stroke-width:7;stroke-linecap:round;}
-.stats-avance-contorno .stats-avance-halo{stroke:var(--primary);stroke-width:12;stroke-linecap:round;opacity:.2;}
+.stats-avance-contorno .stats-avance-halo{stroke:var(--primary);stroke-width:16;stroke-linecap:round;}
+/* Late el dibujo entero (solo su opacidad): cambiar el grosor del trazo
+   repintaba la pantalla en cada cuadro. */
+.stats-avance-latido{opacity:.2;animation:avance-halo 2.4s ease-in-out calc(1s + var(--va,0s)) infinite;}
 .stats-avance-relleno{animation:avance-llenar 1s var(--ease-standard) var(--va,0s) both;}
 .stats-avance-punta{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both;}
-.stats-avance-halo{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both,avance-halo 2.4s ease-in-out calc(1s + var(--va,0s)) infinite;}
+.stats-avance-halo{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both;}
 @keyframes avance-llenar{from{stroke-dasharray:0 100;}}
 @keyframes avance-punta{from{stroke-dashoffset:0;}}
-@keyframes avance-halo{0%,100%{opacity:.08;stroke-width:9px;}50%{opacity:.3;stroke-width:16px;}}
+@keyframes avance-halo{0%,100%{opacity:.04;}50%{opacity:.3;}}
 @media(prefers-reduced-motion:reduce){.stats-avance-relleno,.stats-avance-punta,.stats-avance-halo{animation:none;}}
+@media(prefers-reduced-motion:reduce){.stats-avance-latido{animation:none;}}
 /* Con el tema cambiando no hay fundidos: cada botón traía el suyo y la pantalla
    cambiaba a pedazos. Gana a todos a propósito; dura dos cuadros. */
 .cambia-tema *,.cambia-tema *::before,.cambia-tema *::after{transition:none!important;}
 /* Lo que late sin parar descansa en las pestañas que no se ven (o que quedaron
    detrás de una hoja): seguía gastando batería y robándole cuadros al resto. */
-#screen-home[inert] .home-clases-card,
-.screen[inert] :is(.stats-avance-halo,.home-wrapped button svg,.home-wrapped-pila i,.hce-nuevo span),
+#screen-home[inert] .home-clases-card::before,
+.screen[inert] .home-wrapped-pila i::before,
+.screen[inert] :is(.stats-avance-latido,.home-wrapped button svg,.home-wrapped-pila i,.hce-nuevo span),
 .screen[inert] .home-wrapped button::after{animation-play-state:paused;}
 .stats-avance-cifra{font-size:2rem;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-avance p{font-size:.75rem;line-height:1.5;color:var(--fg2);margin:0;}
