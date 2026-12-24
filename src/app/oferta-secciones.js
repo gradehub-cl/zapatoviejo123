@@ -39,7 +39,7 @@ function ofertaSeccionesCargar(oferta){
     s.onload=()=>resolve(oferta.datos());
     // Sin red se puede reintentar: no se deja la promesa fallida guardada.
     s.onerror=()=>{delete _ofertaPendiente[oferta.tenant];s.remove();resolve(null);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _ofertaPendiente[oferta.tenant];
 }

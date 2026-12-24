@@ -280,7 +280,7 @@ function hojaPlanHTML(plan,prefs){
     <div class="horario-dias" role="group" aria-labelledby="plan-dias-lbl">${DIAS_HORARIO.map(([k,n])=>`<label><input type="checkbox" data-plan-dia="${k}"${prefs.descanso.includes(k)?'':' checked'}><span aria-hidden="true">${n.slice(0,3)}</span><span class="horario-sr">${n}</span></label>`).join('')}</div>
     ${plan?`${dias}${nota?`<p class="plan-nota">${nota}</p>`:''}
     <section class="plan-dia"><h3>Por qué este reparto</h3><ul class="plan-lista plan-razones">${plan.evals.map(({e,horas,luego})=>`<li>${puntoPlan(e)}<span><b>${esc(nombreEventoAgenda(e))}</b><small>${esc(e.ramo.nombre)} · ${cuandoTexto(e.dias).toLowerCase()}</small><small>${razonPlan(e)}${luego?` ${horas?'Después':'Parte después de estos 7 días'}: ${luego} h${horas?' más':''}.`:''}</small></span><strong>${horas} h</strong></li>`).join('')}</ul></section>`
-      :'<p class="plan-nota">No tienes evaluaciones con fecha en las próximas cuatro semanas.</p>'}
+      :'<p class="plan-nota">No tienes evaluaciones con fecha en las próximas cuatro semanas. Cuando le pongas fecha a una en la Agenda, acá sale cuándo estudiarla.</p>'}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-plan-cerrar>Cerrar</button></div></div>`;
 }
 function pintarHojaPlan(foco=null){
