@@ -55,3 +55,10 @@ Se leen con `node bin/catalogo-uc-requisitos.js --siglas …` (24-12-2026).
 - Fuera de la suite (24-12-2026), estudiantes sintéticos sobre mallas reales de
   UC, UDD, UAndes, UAI y FEN contra un solver de restricciones (OR-Tools CP-SAT)
   que relee las reglas desde cero.
+
+## Aviso en la ficha
+
+`src/render-main/ruta-ramo.js` mira si el ramo va reprobando con 20% evaluado o
+más; recién ahí baja `plan-carrera.js` y llama a `planAvisoFicha` (`aviso.js`),
+que habla solo si `planComoVa` da «mal». Dice cuánto mueve el final, que no lo
+mueve, o que falta saber quién lo pide. Sin red o sin malla no aparece.
