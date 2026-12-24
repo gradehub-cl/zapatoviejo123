@@ -59,7 +59,7 @@ chk(`60 % con 1,0 ya no alcanza (${t})`,/ya no alcanza/.test(t));
 console.log('\n=== Un ramo completo no cambia ===');
 for(const pesos of [[50,50],[33.3,33.3,33.3],[33,33,33],[14.2,14.2,14.2,14.2,14.2,14.2,14.2]]){
   const r=ramo('a','Ramo A',pesos.map((p,i)=>cat('c'+i,'Prueba '+i,p,[5])));
-  chk(`${pesos.join('+')} con todas las notas sigue terminado`,pedir('uc',[r])===null&&/completamente evaluado/.test(leer(r)));
+  chk(`${pesos.join('+')} con todas las notas sigue terminado`,pedir('uc',[r])===null&&(pesos.length===2?/^Aprobaste Ramo A con un 5,0$/:/completamente evaluado/).test(leer(r)));
 }
 {const r=ramo('a','Ramo A',[cat('x','P1',33,[3]),cat('y','P2',33,[3]),cat('z','P3',33)]);n=pedir('uc',[r]);
  chk(`33+33+33 pide ${n}: no menos que con tres tercios (5,85)`,n>=5.85-1e-6);}
