@@ -48,7 +48,7 @@ function confirmarDescartarRamosPropuestos(){
 }
 async function descartarRamosPropuestos(id){
   try{
-    await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});if(error)throw error;
     propuestasRamosAgente=propuestasRamosAgente.filter(p=>p.id!==id);
     closeModal();pintarRamosPropuestos();showToast('Propuesta descartada');
   }catch{showToast('No se pudo descartar. Intenta de nuevo.',true);}

@@ -341,9 +341,9 @@ function openCalculadoraApp(){
     <p class="modal-desc">Convierte el puntaje de una prueba a nota. Puedes calcular sin elegir un ramo.</p>
     ${puntaje}${total}
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-exigencia">Exigencia (%)</label>${exigencia}
-    <details style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>${escala}</details>
+    <details class="desplegable" style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>${escala}</details>
     <p id="calc-app-error" role="alert" style="color:var(--red);font-size:.8125rem;min-height:1.2em;"></p>
-    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:12px;">
+    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:8px;">
       <div style="font-size:.8125rem;color:var(--fg2);">Tu nota</div>
       <strong id="calc-app-nota" style="display:block;font-size:2rem;font-variant-numeric:tabular-nums;">–</strong>
       <div id="calc-app-detalle" style="font-size:.8125rem;color:var(--fg2);">Escribe tu puntaje y el total de la prueba.</div>
