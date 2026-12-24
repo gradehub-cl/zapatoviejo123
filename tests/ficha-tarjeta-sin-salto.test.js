@@ -10,7 +10,7 @@ function armar({momento='temprano',hit=null,html=''}={}){
   const r={id:'r1',nombre:'Ramo de prueba',categorias:[{}]};
   const ctx={el,r,momento,mostradas:0,deslizadas:0,soltar:null,
     document:{getElementById:()=>el},currentRamoId:'r1',S:{ramos:[r]},consultaPautaSugerida:0,
-    momentoPedirSeccion:()=>ctx.momento,argsAccion:String,jsStr:String,
+    momentoPedirSeccion:()=>ctx.momento,esc:String,
     mostrarPedirSeccion:e=>{ctx.mostradas++;e.innerHTML='seccion';},
     deslizarCambio:(e,f)=>{ctx.deslizadas++;return f();},
     consensoParaRamo:()=>new Promise(ok=>{ctx.soltar=()=>ok(hit);})};
