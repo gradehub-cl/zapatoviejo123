@@ -8254,6 +8254,9 @@ button.amigos-cifra:active{opacity:.55;}
 .amigos-perfil .amigo-ahora{margin:4px 0 0;font-size:.875rem;}
 .amigos-perfil-botones{display:flex;gap:8px;margin-top:12px;}
 .amigos-perfil-botones .amigo-boton{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border:0;background:var(--muted);font-size:.875rem;}
+@media (max-width:360px){.amigos-cifras .amigos-cifra{flex:1 1 0;min-width:0;}.amigos-cifras .amigos-cifra small{white-space:normal;text-align:center;}}
+.grupo-actividad .grupo-solo{margin:8px 16px 0;}
+.amigos-perfil-botones .amigo-boton.principal{background:var(--fg);color:var(--bg2);}
 .amigos-perfil-botones .amigo-boton .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;}
 /* 36 pt de alto a la vista, 44 de área para el dedo (HIG Buttons). */
 .amigos-perfil-botones .amigo-boton{position:relative;}
@@ -8281,6 +8284,8 @@ button.amigos-cifra:active{opacity:.55;}
 /* El código de la sala se lee de pie en la puerta: cifras parejas y seleccionable para copiarlo. */
 .cal-codigo{display:block;margin-top:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text;}
 .cal-codigo b{color:var(--fg);font-weight:600;letter-spacing:.04em;}
+#modal-content .amigos-grupo-form input+.modal-label,.cal-horas{margin-top:16px;}
+#modal-content .cal-horas+.modal-label{margin-top:16px;}
 .cal-horas{display:flex;gap:12px;}
 .cal-horas label{flex:1;display:flex;flex-direction:column;}
 .amigos-grupo-form input.amigos-grupo-nombre[type=date],.amigos-grupo-form input.amigos-grupo-nombre[type=time]{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font-size:1rem;}
