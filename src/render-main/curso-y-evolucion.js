@@ -13,7 +13,7 @@ async function pintarPosicionesCurso(){
   if(!filas.length){
     // Con menos de diez compañeros no se muestra el porcentaje, y es el caso normal al
     // principio. Se dice por qué en vez de dejar un hueco.
-    box.innerHTML=`<p class="stats-curso-vacio">Aún no hay suficientes datos para compararte con los demás.</p>`;
+    box.innerHTML=`<p class="stats-curso-vacio">Aparece cuando al menos 10 compañeros de un ramo tienen notas en GradeHub.</p>`;
     return;
   }
   box.innerHTML=filas.map(r=>{

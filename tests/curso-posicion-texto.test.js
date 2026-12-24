@@ -75,7 +75,7 @@ chk('solo se guarda la posición si total y mejor_que son números',
     ctx.totalPrueba=total;
     run(`invalidarPosicionesCurso();supabaseClient={rpc:async()=>({data:[{total:totalPrueba,mejor_que:75}],error:null})};`);
     await run('pintarPosicionesCurso()');
-    chk('render y receptor real con '+total+' participantes',total<11?!box.innerHTML.includes('%')&&box.innerHTML.includes('suficientes datos'):box.innerHTML.includes('75%')&&box.innerHTML.includes('10 compañeros'));
+    chk('render y receptor real con '+total+' participantes',total<11?!box.innerHTML.includes('%')&&box.innerHTML.includes('al menos 10 compañeros'):box.innerHTML.includes('75%')&&box.innerHTML.includes('10 compañeros'));
   }
   run(`_posCursoCache={sintetico:{total:5,mejorQue:75}}`);await run('pintarPosicionesCurso()');
   chk('una caché vieja tampoco filtra el porcentaje',!box.innerHTML.includes('%'));
