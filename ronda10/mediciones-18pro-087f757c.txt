@@ -1,0 +1,347 @@
+    3.38 pauta None None alto 874 hoja [874, 1674] ['Guardar', 885, 929, False] pag 0
+    3.45 pauta None None alto 874 hoja [522, 1322] ['Guardar', 533, 577, True] pag 0
+    3.45 pauta None None alto 874 hoja [501, 1301] ['Guardar', 512, 556, True] pag 0
+    3.46 pauta None None alto 874 hoja [404, 1204] ['Guardar', 415, 459, True] pag 0
+    3.48 pauta None None alto 874 hoja [309, 1109] ['Guardar', 320, 364, True] pag 0
+    3.5 pauta None None alto 874 hoja [251, 1051] ['Guardar', 262, 306, True] pag 0
+    3.51 pauta None None alto 874 hoja [209, 1009] ['Guardar', 220, 264, True] pag 0
+    3.53 pauta None None alto 874 hoja [182, 982] ['Guardar', 193, 237, True] pag 0
+    3.55 pauta None None alto 874 hoja [160, 960] ['Guardar', 171, 215, True] pag 0
+    3.56 pauta None None alto 874 hoja [143, 943] ['Guardar', 154, 198, True] pag 0
+    3.58 pauta None None alto 874 hoja [131, 931] ['Guardar', 142, 186, True] pag 0
+    3.6 pauta None None alto 874 hoja [120, 920] ['Guardar', 131, 175, True] pag 0
+    3.62 pauta None None alto 874 hoja [112, 912] ['Guardar', 123, 167, True] pag 0
+    3.63 pauta None None alto 874 hoja [105, 905] ['Guardar', 116, 160, True] pag 0
+    3.65 pauta None None alto 874 hoja [99, 899] ['Guardar', 110, 154, True] pag 0
+    3.66 pauta None None alto 874 hoja [94, 894] ['Guardar', 105, 149, True] pag 0
+    3.68 pauta None None alto 874 hoja [89, 889] ['Guardar', 100, 144, True] pag 0
+    3.7 pauta None None alto 874 hoja [86, 886] ['Guardar', 97, 141, True] pag 0
+    3.71 pauta None None alto 874 hoja [83, 883] ['Guardar', 94, 138, True] pag 0
+    3.73 pauta None None alto 874 hoja [81, 881] ['Guardar', 92, 136, True] pag 0
+    3.75 pauta None None alto 874 hoja [79, 879] ['Guardar', 90, 134, True] pag 0
+    3.76 pauta None None alto 874 hoja [77, 877] ['Guardar', 88, 132, True] pag 0
+    3.78 pauta None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    3.8 pauta None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    3.83 pauta None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+6.0 ## p toca nombre (33.0, 320.0, 209.0, 45.0)
+    6.4 pauta m-pauta-nombre-0 [321, 365] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    7.25 pauta m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    7.31 pauta m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+9.2 ## p con nombre texto teclado 590 barra - hoja false
+10.0 ## p toca fuera
+    10.36 pauta None None alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    10.42 pauta None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+12.0 ## p tras un toque afuera sin teclado teclado - barra - hoja false
+    12.37 pauta m-pauta-nombre-0 [321, 365] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    13.07 pauta m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    13.13 pauta m-pauta-nombre-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+14.1 ## p Enter
+    14.24 {'t': 1798075882.906, 'evento': 'enter9', 'en': 'm-pauta-nombre-0', 'hoja9': 'pauta', 'movimientoNativo': False}
+    14.26 pauta m-pauta-peso-0 [321, 365] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    15.1 pauta m-pauta-peso-0 [321, 365] alto 504 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    15.15 pauta m-pauta-peso-0 [321, 365] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+16.4 ## p en porcentaje numérico teclado 589 barra 514 hoja false
+    28.95 ramo None None alto 874 hoja None None pag 0
+    32.64 ramo None None alto 874 hoja [874, 1674] ['Guardar', 885, 929, False] pag 0
+    32.68 ramo None None alto 874 hoja [669, 1469] ['Guardar', 680, 724, True] pag 0
+    32.69 ramo None None alto 874 hoja [636, 1436] ['Guardar', 647, 691, True] pag 0
+    32.7 ramo None None alto 874 hoja [575, 1375] ['Guardar', 586, 630, True] pag 0
+    32.71 ramo None None alto 874 hoja [459, 1259] ['Guardar', 470, 514, True] pag 0
+    32.73 ramo None None alto 874 hoja [349, 1149] ['Guardar', 360, 404, True] pag 0
+    32.75 ramo None None alto 874 hoja [277, 1077] ['Guardar', 288, 332, True] pag 0
+    32.76 ramo None None alto 874 hoja [227, 1027] ['Guardar', 238, 282, True] pag 0
+    32.78 ramo None None alto 874 hoja [193, 993] ['Guardar', 204, 248, True] pag 0
+    32.8 ramo None None alto 874 hoja [170, 970] ['Guardar', 181, 225, True] pag 0
+    32.81 ramo None None alto 874 hoja [151, 951] ['Guardar', 162, 206, True] pag 0
+    32.83 ramo None None alto 874 hoja [136, 936] ['Guardar', 147, 191, True] pag 0
+    32.85 ramo None None alto 874 hoja [124, 924] ['Guardar', 135, 179, True] pag 0
+    32.87 ramo None None alto 874 hoja [115, 915] ['Guardar', 126, 170, True] pag 0
+    32.88 ramo None None alto 874 hoja [108, 908] ['Guardar', 119, 163, True] pag 0
+    32.9 ramo None None alto 874 hoja [101, 901] ['Guardar', 112, 156, True] pag 0
+    32.91 ramo None None alto 874 hoja [96, 896] ['Guardar', 107, 151, True] pag 0
+    32.93 ramo None None alto 874 hoja [91, 891] ['Guardar', 102, 146, True] pag 0
+    32.95 ramo None None alto 874 hoja [88, 888] ['Guardar', 99, 143, True] pag 0
+    32.96 ramo None None alto 874 hoja [85, 885] ['Guardar', 96, 140, True] pag 0
+    32.98 ramo None None alto 874 hoja [82, 882] ['Guardar', 93, 137, True] pag 0
+    33.0 ramo None None alto 874 hoja [80, 880] ['Guardar', 91, 135, True] pag 0
+    33.01 ramo None None alto 874 hoja [78, 878] ['Guardar', 89, 133, True] pag 0
+    33.03 ramo None None alto 874 hoja [77, 877] ['Guardar', 88, 132, True] pag 0
+    33.05 ramo None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    33.06 ramo None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    33.08 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    33.12 ramo m-ramo-name [209, 253] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    33.92 ramo m-ramo-name [209, 253] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    34.0 ramo m-ramo-name [209, 253] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    35.68 ramo None None alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    35.72 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+37.4 ## r1 toca Otra (163.0, 654.0, 85.0, 45.0)
+    37.63 ramo m-ramo-exig-otra [654, 698] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.88 ramo m-ramo-exig-otra [652, 696] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.9 ramo m-ramo-exig-otra [639, 683] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.92 ramo m-ramo-exig-otra [628, 672] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.93 ramo m-ramo-exig-otra [615, 659] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.95 ramo m-ramo-exig-otra [599, 643] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.97 ramo m-ramo-exig-otra [583, 627] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    37.98 ramo m-ramo-exig-otra [565, 609] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.0 ramo m-ramo-exig-otra [547, 591] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.02 ramo m-ramo-exig-otra [528, 572] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.05 ramo m-ramo-exig-otra [511, 555] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.06 ramo m-ramo-exig-otra [494, 538] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.08 ramo m-ramo-exig-otra [480, 524] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.1 ramo m-ramo-exig-otra [467, 511] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.12 ramo m-ramo-exig-otra [457, 501] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.13 ramo m-ramo-exig-otra [450, 494] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.15 ramo m-ramo-exig-otra [445, 489] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.16 ramo m-ramo-exig-otra [444, 488] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.43 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    38.48 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    38.5 ramo m-ramo-exig-otra [444, 488] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+40.1 ## r1 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+40.3 ## r1 cierra con barra
+    40.5 ramo None None alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    40.59 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    47.75 ramo None None alto 874 hoja None None pag 0
+    51.42 ramo None None alto 874 hoja [874, 1674] ['Guardar', 885, 929, False] pag 0
+    51.45 ramo None None alto 874 hoja [725, 1525] ['Guardar', 736, 780, True] pag 0
+    51.46 ramo None None alto 874 hoja [706, 1506] ['Guardar', 717, 761, True] pag 0
+    51.46 ramo None None alto 874 hoja [653, 1453] ['Guardar', 664, 708, True] pag 0
+    51.48 ramo None None alto 874 hoja [549, 1349] ['Guardar', 560, 604, True] pag 0
+    51.5 ramo None None alto 874 hoja [431, 1231] ['Guardar', 442, 486, True] pag 0
+    51.51 ramo None None alto 874 hoja [333, 1133] ['Guardar', 344, 388, True] pag 0
+    51.53 ramo None None alto 874 hoja [266, 1066] ['Guardar', 277, 321, True] pag 0
+    51.55 ramo None None alto 874 hoja [220, 1020] ['Guardar', 231, 275, True] pag 0
+    51.56 ramo None None alto 874 hoja [190, 990] ['Guardar', 201, 245, True] pag 0
+    51.58 ramo None None alto 874 hoja [166, 966] ['Guardar', 177, 221, True] pag 0
+    51.6 ramo None None alto 874 hoja [148, 948] ['Guardar', 159, 203, True] pag 0
+    51.62 ramo None None alto 874 hoja [135, 935] ['Guardar', 146, 190, True] pag 0
+    51.63 ramo None None alto 874 hoja [122, 922] ['Guardar', 133, 177, True] pag 0
+    51.65 ramo None None alto 874 hoja [113, 913] ['Guardar', 124, 168, True] pag 0
+    51.67 ramo None None alto 874 hoja [106, 906] ['Guardar', 117, 161, True] pag 0
+    51.68 ramo None None alto 874 hoja [100, 900] ['Guardar', 111, 155, True] pag 0
+    51.7 ramo None None alto 874 hoja [95, 895] ['Guardar', 106, 150, True] pag 0
+    51.72 ramo None None alto 874 hoja [91, 891] ['Guardar', 102, 146, True] pag 0
+    51.73 ramo None None alto 874 hoja [87, 887] ['Guardar', 98, 142, True] pag 0
+    51.75 ramo None None alto 874 hoja [84, 884] ['Guardar', 95, 139, True] pag 0
+    51.76 ramo None None alto 874 hoja [82, 882] ['Guardar', 93, 137, True] pag 0
+    51.78 ramo None None alto 874 hoja [80, 880] ['Guardar', 91, 135, True] pag 0
+    51.8 ramo None None alto 874 hoja [78, 878] ['Guardar', 89, 133, True] pag 0
+    51.81 ramo None None alto 874 hoja [77, 877] ['Guardar', 88, 132, True] pag 0
+    51.83 ramo None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    51.85 ramo None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    51.87 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    51.91 ramo m-ramo-name [209, 253] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    52.71 ramo m-ramo-name [209, 253] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    52.78 ramo m-ramo-name [209, 253] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    54.56 ramo None None alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    54.62 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+56.3 ## r2 toca Otra (163.0, 654.0, 85.0, 45.0)
+    56.47 ramo m-ramo-exig-otra [654, 698] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.7 ramo m-ramo-exig-otra [652, 696] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.71 ramo m-ramo-exig-otra [647, 691] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.73 ramo m-ramo-exig-otra [639, 683] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.75 ramo m-ramo-exig-otra [628, 672] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.76 ramo m-ramo-exig-otra [615, 659] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.78 ramo m-ramo-exig-otra [600, 644] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.8 ramo m-ramo-exig-otra [583, 627] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.81 ramo m-ramo-exig-otra [566, 610] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.83 ramo m-ramo-exig-otra [547, 591] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.85 ramo m-ramo-exig-otra [529, 573] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.87 ramo m-ramo-exig-otra [512, 556] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.88 ramo m-ramo-exig-otra [495, 539] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.9 ramo m-ramo-exig-otra [480, 524] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.91 ramo m-ramo-exig-otra [468, 512] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.93 ramo m-ramo-exig-otra [457, 501] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.95 ramo m-ramo-exig-otra [450, 494] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.96 ramo m-ramo-exig-otra [445, 489] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    56.98 ramo m-ramo-exig-otra [444, 488] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    57.25 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    57.3 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    57.31 ramo m-ramo-exig-otra [444, 488] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+59.3 ## r2 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+59.5 ## r2 cierra con barra
+    59.68 ramo None None alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    59.75 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    67.17 ramo None None alto 874 hoja None None pag 0
+    70.83 ramo None None alto 874 hoja [874, 1674] ['Guardar', 885, 929, False] pag 0
+    70.88 ramo None None alto 874 hoja [653, 1453] ['Guardar', 664, 708, True] pag 0
+    70.88 ramo None None alto 874 hoja [612, 1412] ['Guardar', 623, 667, True] pag 0
+    70.9 ramo None None alto 874 hoja [522, 1322] ['Guardar', 533, 577, True] pag 0
+    70.91 ramo None None alto 874 hoja [411, 1211] ['Guardar', 422, 466, True] pag 0
+    70.93 ramo None None alto 874 hoja [314, 1114] ['Guardar', 325, 369, True] pag 0
+    70.95 ramo None None alto 874 hoja [251, 1051] ['Guardar', 262, 306, True] pag 0
+    70.96 ramo None None alto 874 hoja [211, 1011] ['Guardar', 222, 266, True] pag 0
+    70.98 ramo None None alto 874 hoja [182, 982] ['Guardar', 193, 237, True] pag 0
+    71.0 ramo None None alto 874 hoja [160, 960] ['Guardar', 171, 215, True] pag 0
+    71.01 ramo None None alto 874 hoja [144, 944] ['Guardar', 155, 199, True] pag 0
+    71.03 ramo None None alto 874 hoja [131, 931] ['Guardar', 142, 186, True] pag 0
+    71.05 ramo None None alto 874 hoja [120, 920] ['Guardar', 131, 175, True] pag 0
+    71.07 ramo None None alto 874 hoja [112, 912] ['Guardar', 123, 167, True] pag 0
+    71.08 ramo None None alto 874 hoja [104, 904] ['Guardar', 115, 159, True] pag 0
+    71.1 ramo None None alto 874 hoja [99, 899] ['Guardar', 110, 154, True] pag 0
+    71.12 ramo None None alto 874 hoja [94, 894] ['Guardar', 105, 149, True] pag 0
+    71.13 ramo None None alto 874 hoja [90, 890] ['Guardar', 101, 145, True] pag 0
+    71.15 ramo None None alto 874 hoja [86, 886] ['Guardar', 97, 141, True] pag 0
+    71.16 ramo None None alto 874 hoja [83, 883] ['Guardar', 94, 138, True] pag 0
+    71.18 ramo None None alto 874 hoja [81, 881] ['Guardar', 92, 136, True] pag 0
+    71.2 ramo None None alto 874 hoja [79, 879] ['Guardar', 90, 134, True] pag 0
+    71.21 ramo None None alto 874 hoja [78, 878] ['Guardar', 89, 133, True] pag 0
+    71.23 ramo None None alto 874 hoja [76, 876] ['Guardar', 87, 131, True] pag 0
+    71.25 ramo None None alto 874 hoja [75, 875] ['Guardar', 86, 130, True] pag 0
+    71.28 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    71.32 ramo m-ramo-name [209, 253] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    72.12 ramo m-ramo-name [209, 253] alto 546 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    72.18 ramo m-ramo-name [209, 253] alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    73.98 ramo None None alto 546 hoja [74, 546] ['Guardar', 85, 129, True] pag 0
+    74.01 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+75.7 ## r3 toca Otra (163.0, 654.0, 85.0, 45.0)
+    75.87 ramo m-ramo-exig-otra [654, 698] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.1 ramo m-ramo-exig-otra [652, 696] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.12 ramo m-ramo-exig-otra [646, 690] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.13 ramo m-ramo-exig-otra [638, 682] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.15 ramo m-ramo-exig-otra [626, 670] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.16 ramo m-ramo-exig-otra [613, 657] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.18 ramo m-ramo-exig-otra [598, 642] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.2 ramo m-ramo-exig-otra [581, 625] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.21 ramo m-ramo-exig-otra [563, 607] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.23 ramo m-ramo-exig-otra [544, 588] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.25 ramo m-ramo-exig-otra [526, 570] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.26 ramo m-ramo-exig-otra [509, 553] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.28 ramo m-ramo-exig-otra [493, 537] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.3 ramo m-ramo-exig-otra [478, 522] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.31 ramo m-ramo-exig-otra [466, 510] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.33 ramo m-ramo-exig-otra [456, 500] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.35 ramo m-ramo-exig-otra [449, 493] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.37 ramo m-ramo-exig-otra [445, 489] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.38 ramo m-ramo-exig-otra [444, 488] alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.65 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    76.7 ramo m-ramo-exig-otra [545, 589] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    76.71 ramo m-ramo-exig-otra [444, 488] alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+78.3 ## r3 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+78.5 ## r3 cierra con barra
+    78.7 ramo None None alto 504 hoja [74, 504] ['Guardar', 85, 129, True] pag 0
+    78.77 ramo None None alto 874 hoja [74, 874] ['Guardar', 85, 129, True] pag 0
+    105.76 suger None None alto 874 hoja None None pag 0
+    109.41 suger None None alto 874 hoja [790, 1590] ['Enviar comentario', 1284, 1334, False] pag 0
+    109.47 suger None None alto 874 hoja [452, 1252] ['Enviar comentario', 947, 997, False] pag 0
+    109.48 suger None None alto 874 hoja [398, 1198] ['Enviar comentario', 892, 942, False] pag 0
+    109.5 suger None None alto 874 hoja [309, 1109] ['Enviar comentario', 804, 854, True] pag 0
+    109.51 suger None None alto 874 hoja [248, 1048] ['Enviar comentario', 742, 792, True] pag 0
+    109.53 suger None None alto 874 hoja [209, 1009] ['Enviar comentario', 704, 754, True] pag 0
+    109.55 suger None None alto 874 hoja [180, 980] ['Enviar comentario', 675, 725, True] pag 0
+    109.56 suger None None alto 874 hoja [159, 959] ['Enviar comentario', 654, 704, True] pag 0
+    109.58 suger None None alto 874 hoja [143, 943] ['Enviar comentario', 638, 688, True] pag 0
+    109.6 suger None None alto 874 hoja [130, 930] ['Enviar comentario', 625, 675, True] pag 0
+    109.62 suger None None alto 874 hoja [119, 919] ['Enviar comentario', 614, 664, True] pag 0
+    109.63 suger None None alto 874 hoja [111, 911] ['Enviar comentario', 606, 656, True] pag 0
+    109.65 suger None None alto 874 hoja [104, 904] ['Enviar comentario', 599, 649, True] pag 0
+    109.67 suger None None alto 874 hoja [98, 898] ['Enviar comentario', 593, 643, True] pag 0
+    109.68 suger None None alto 874 hoja [93, 893] ['Enviar comentario', 588, 638, True] pag 0
+    109.7 suger None None alto 874 hoja [89, 889] ['Enviar comentario', 584, 634, True] pag 0
+    109.71 suger None None alto 874 hoja [86, 886] ['Enviar comentario', 581, 631, True] pag 0
+    109.73 suger None None alto 874 hoja [83, 883] ['Enviar comentario', 578, 628, True] pag 0
+    109.75 suger None None alto 874 hoja [81, 881] ['Enviar comentario', 575, 625, True] pag 0
+    109.76 suger None None alto 874 hoja [79, 879] ['Enviar comentario', 574, 624, True] pag 0
+    109.78 suger None None alto 874 hoja [77, 877] ['Enviar comentario', 572, 622, True] pag 0
+    109.8 suger None None alto 874 hoja [76, 876] ['Enviar comentario', 571, 621, True] pag 0
+    109.81 suger None None alto 874 hoja [75, 875] ['Enviar comentario', 570, 620, True] pag 0
+    109.83 suger None None alto 874 hoja [75, 875] ['Enviar comentario', 569, 619, True] pag 0
+    109.85 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+112.1 ## s1 toca texto (21.0, 327.0, 360.0, 189.0)
+    112.24 suger s-feedback-message [328, 516] alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+    113.1 suger s-feedback-message [328, 516] alto 478 hoja [74, 874] ['Enviar comentario', 569, 619, False] pag 0
+    113.15 suger s-feedback-message [328, 516] alto 478 hoja [74, 478] ['Enviar comentario', 569, 619, False] pag 0
+    113.17 suger s-feedback-message [275, 463] alto 478 hoja [74, 478] ['Enviar comentario', 516, 566, False] pag 0
+114.8 ## s1 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+    115.25 {'evento': 'enter9', 'en': 's-feedback-message', 'hoja9': 'suger', 'movimientoNativo': False, 't': 1798075983.918}
+    115.85 {'evento': 'enter9', 'en': 's-feedback-message', 'hoja9': 'suger', 'movimientoNativo': False, 't': 1798075984.519}
+    116.4 {'evento': 'enter9', 'en': 's-feedback-message', 'hoja9': 'suger', 'movimientoNativo': False, 't': 1798075985.068}
+    116.98 {'t': 1798075985.652, 'en': 's-feedback-message', 'evento': 'enter9', 'hoja9': 'suger', 'movimientoNativo': False}
+    117.56 {'t': 1798075986.235, 'en': 's-feedback-message', 'evento': 'enter9', 'hoja9': 'suger', 'movimientoNativo': False}
+    118.15 {'t': 1798075986.818, 'en': 's-feedback-message', 'evento': 'enter9', 'hoja9': 'suger', 'movimientoNativo': False}
+    118.73 {'evento': 'enter9', 'en': 's-feedback-message', 'hoja9': 'suger', 'movimientoNativo': False, 't': 1798075987.402}
+    118.75 suger s-feedback-message [267, 455] alto 478 hoja [74, 478] ['Enviar comentario', 508, 558, False] pag 0
+120.7 ## s1 ocho lineas texto teclado 590 barra 488 hoja false
+120.9 ## s1 cierra con barra
+    121.07 suger None None alto 478 hoja [74, 478] ['Enviar comentario', 508, 558, False] pag 0
+    121.17 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+122.6 ## s1 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+    128.69 suger None None alto 874 hoja None None pag 0
+    132.36 suger None None alto 874 hoja [874, 1674] ['Enviar comentario', 1369, 1419, False] pag 0
+    132.42 suger None None alto 874 hoja [612, 1412] ['Enviar comentario', 1107, 1157, False] pag 0
+    132.42 suger None None alto 874 hoja [594, 1394] ['Enviar comentario', 1088, 1138, False] pag 0
+    132.43 suger None None alto 874 hoja [522, 1322] ['Enviar comentario', 1016, 1066, False] pag 0
+    132.45 suger None None alto 874 hoja [411, 1211] ['Enviar comentario', 905, 955, False] pag 0
+    132.46 suger None None alto 874 hoja [319, 1119] ['Enviar comentario', 813, 863, True] pag 0
+    132.48 suger None None alto 874 hoja [254, 1054] ['Enviar comentario', 748, 798, True] pag 0
+    132.5 suger None None alto 874 hoja [211, 1011] ['Enviar comentario', 706, 756, True] pag 0
+    132.51 suger None None alto 874 hoja [183, 983] ['Enviar comentario', 678, 728, True] pag 0
+    132.53 suger None None alto 874 hoja [161, 961] ['Enviar comentario', 656, 706, True] pag 0
+    132.55 suger None None alto 874 hoja [144, 944] ['Enviar comentario', 639, 689, True] pag 0
+    132.56 suger None None alto 874 hoja [132, 932] ['Enviar comentario', 626, 676, True] pag 0
+    132.58 suger None None alto 874 hoja [120, 920] ['Enviar comentario', 615, 665, True] pag 0
+    132.6 suger None None alto 874 hoja [112, 912] ['Enviar comentario', 606, 656, True] pag 0
+    132.62 suger None None alto 874 hoja [105, 905] ['Enviar comentario', 599, 649, True] pag 0
+    132.63 suger None None alto 874 hoja [99, 899] ['Enviar comentario', 593, 643, True] pag 0
+    132.65 suger None None alto 874 hoja [94, 894] ['Enviar comentario', 588, 638, True] pag 0
+    132.67 suger None None alto 874 hoja [90, 890] ['Enviar comentario', 584, 634, True] pag 0
+    132.68 suger None None alto 874 hoja [86, 886] ['Enviar comentario', 581, 631, True] pag 0
+    132.7 suger None None alto 874 hoja [83, 883] ['Enviar comentario', 578, 628, True] pag 0
+    132.71 suger None None alto 874 hoja [81, 881] ['Enviar comentario', 576, 626, True] pag 0
+    132.73 suger None None alto 874 hoja [79, 879] ['Enviar comentario', 574, 624, True] pag 0
+    132.75 suger None None alto 874 hoja [78, 878] ['Enviar comentario', 572, 622, True] pag 0
+    132.76 suger None None alto 874 hoja [76, 876] ['Enviar comentario', 571, 621, True] pag 0
+    132.78 suger None None alto 874 hoja [75, 875] ['Enviar comentario', 570, 620, True] pag 0
+    132.8 suger None None alto 874 hoja [75, 875] ['Enviar comentario', 569, 619, True] pag 0
+    132.81 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+135.1 ## s2 toca texto (21.0, 327.0, 360.0, 189.0)
+    135.22 suger s-feedback-message [328, 516] alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+    136.07 suger s-feedback-message [328, 516] alto 478 hoja [74, 874] ['Enviar comentario', 569, 619, False] pag 0
+    136.13 suger s-feedback-message [328, 516] alto 478 hoja [74, 478] ['Enviar comentario', 569, 619, False] pag 0
+    136.16 suger s-feedback-message [275, 463] alto 478 hoja [74, 478] ['Enviar comentario', 516, 566, False] pag 0
+137.7 ## s2 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+137.9 ## s2 cierra con barra
+    138.07 suger None None alto 478 hoja [74, 478] ['Enviar comentario', 516, 566, False] pag 0
+    138.14 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+139.6 ## s2 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+    145.62 suger None None alto 874 hoja None None pag 0
+    149.17 suger None None alto 874 hoja [874, 1674] ['Enviar comentario', 1369, 1419, False] pag 0
+    149.22 suger None None alto 874 hoja [636, 1436] ['Enviar comentario', 1130, 1180, False] pag 0
+    149.23 suger None None alto 874 hoja [581, 1381] ['Enviar comentario', 1076, 1126, False] pag 0
+    149.25 suger None None alto 874 hoja [473, 1273] ['Enviar comentario', 968, 1018, False] pag 0
+    149.26 suger None None alto 874 hoja [361, 1161] ['Enviar comentario', 855, 905, False] pag 0
+    149.28 suger None None alto 874 hoja [284, 1084] ['Enviar comentario', 779, 829, True] pag 0
+    149.3 suger None None alto 874 hoja [232, 1032] ['Enviar comentario', 726, 776, True] pag 0
+    149.31 suger None None alto 874 hoja [196, 996] ['Enviar comentario', 691, 741, True] pag 0
+    149.33 suger None None alto 874 hoja [172, 972] ['Enviar comentario', 667, 717, True] pag 0
+    149.35 suger None None alto 874 hoja [153, 953] ['Enviar comentario', 647, 697, True] pag 0
+    149.37 suger None None alto 874 hoja [138, 938] ['Enviar comentario', 632, 682, True] pag 0
+    149.38 suger None None alto 874 hoja [126, 926] ['Enviar comentario', 620, 670, True] pag 0
+    149.4 suger None None alto 874 hoja [116, 916] ['Enviar comentario', 611, 661, True] pag 0
+    149.42 suger None None alto 874 hoja [108, 908] ['Enviar comentario', 603, 653, True] pag 0
+    149.43 suger None None alto 874 hoja [102, 902] ['Enviar comentario', 596, 646, True] pag 0
+    149.45 suger None None alto 874 hoja [96, 896] ['Enviar comentario', 591, 641, True] pag 0
+    149.46 suger None None alto 874 hoja [92, 892] ['Enviar comentario', 586, 636, True] pag 0
+    149.48 suger None None alto 874 hoja [88, 888] ['Enviar comentario', 583, 633, True] pag 0
+    149.5 suger None None alto 874 hoja [85, 885] ['Enviar comentario', 579, 629, True] pag 0
+    149.51 suger None None alto 874 hoja [82, 882] ['Enviar comentario', 577, 627, True] pag 0
+    149.53 suger None None alto 874 hoja [80, 880] ['Enviar comentario', 575, 625, True] pag 0
+    149.55 suger None None alto 874 hoja [78, 878] ['Enviar comentario', 573, 623, True] pag 0
+    149.56 suger None None alto 874 hoja [77, 877] ['Enviar comentario', 571, 621, True] pag 0
+    149.58 suger None None alto 874 hoja [76, 876] ['Enviar comentario', 570, 620, True] pag 0
+    149.6 suger None None alto 874 hoja [75, 875] ['Enviar comentario', 570, 620, True] pag 0
+    149.62 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+152.0 ## s3 toca texto (21.0, 327.0, 360.0, 189.0)
+    152.12 suger s-feedback-message [328, 516] alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+    152.97 suger s-feedback-message [328, 516] alto 478 hoja [74, 874] ['Enviar comentario', 569, 619, False] pag 0
+    153.01 suger s-feedback-message [328, 516] alto 478 hoja [74, 478] ['Enviar comentario', 569, 619, False] pag 0
+    153.04 suger s-feedback-message [275, 463] alto 478 hoja [74, 478] ['Enviar comentario', 516, 566, False] pag 0
+154.6 ## s3 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+154.8 ## s3 cierra con barra
+    154.97 suger None None alto 478 hoja [74, 478] ['Enviar comentario', 516, 566, False] pag 0
+    155.04 suger None None alto 874 hoja [74, 874] ['Enviar comentario', 569, 619, True] pag 0
+156.5 ## s3 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+185.8 ## u antes (288.0, 754.0, 76.0, 45.0)
+186.4 ## u tocado
+190.6 ## u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+192.9 ## u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+195.4 ## u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
