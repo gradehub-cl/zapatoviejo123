@@ -301,6 +301,15 @@ enum FraseHoy {
         let f = r?.hoy?.frases.last { (Clases.instante.date(from: $0.desde) ?? .distantFuture) <= ahora }
         return f?.titulo == nil ? nil : f
     }
+    // «con un 5,2», «a las 14:00» y «3 de marzo» no se parten en dos líneas.
+    static func sinCortes(_ s: String) -> String {
+        [("(con) (un) (?=\\d)", "$1\u{00A0}$2\u{00A0}"), ("(a) (las) (?=\\d)", "$1\u{00A0}$2\u{00A0}"), ("(\\d) de (?=[a-z])", "$1\u{00A0}de\u{00A0}")]
+            .reduce(s) { $0.replacingOccurrences(of: $1.0, with: $1.1, options: [.regularExpression, .caseInsensitive]) }
+    }
+    // «Mañana a las 08:20.»: lo primero del detalle, para donde no cabe entero.
+    static func primeraParte(_ s: String) -> String {
+        s.range(of: ". ").map { String(s[..<$0.lowerBound]) + "." } ?? s
+    }
     static func cambios(_ r: Resumen?, desde ahora: Date) -> [Date] {
         guard let h = r?.hoy else { return [] }
         return (h.frases.map(\.desde) + [h.hasta]).compactMap { Clases.instante.date(from: $0) }.filter { $0 > ahora }.sorted()

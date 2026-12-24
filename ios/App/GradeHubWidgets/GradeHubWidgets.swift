@@ -1088,9 +1088,13 @@ struct HoyVista: View {
             switch familia {
             case .accessoryRectangular:
                 if let f = frase, let titulo = f.titulo {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(titulo).font(.headline).widgetAccentable().lineLimit(2).minimumScaleFactor(0.8)
-                        if let d = f.detalle { Text(d).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                    // El detalle entero si cabe; si no, su primera parte: cortado con
+                    // puntos perdía justo la nota.
+                    let corto = f.detalle.map(FraseHoy.primeraParte)
+                    ViewThatFits(in: .vertical) {
+                        bloqueo(titulo, f.detalle).fixedSize(horizontal: false, vertical: true)
+                        bloqueo(titulo, corto).fixedSize(horizontal: false, vertical: true)
+                        bloqueo(titulo, corto, lineas: 2)
                     }
                     .privacySensitive(personal(f))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1111,7 +1115,7 @@ struct HoyVista: View {
     func personal(_ f: Resumen.Hoy.Frase) -> Bool { f.tipo != "feriado" && f.tipo != "vuelta" }
 
     // La frase abajo, como el resto de los widgets. Si no cabe entera, primero
-    // baja la letra y al final se va el detalle: nunca se corta el título.
+    // baja la letra y después se va el detalle.
     func tarjeta(_ titulo: String, _ f: Resumen.Hoy.Frase) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("HOY").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
@@ -1123,6 +1127,8 @@ struct HoyVista: View {
                 texto(titulo, f.detalle, .footnote)
                 texto(titulo, nil, .headline)
                 texto(titulo, nil, .footnote)
+                // Un ramo de nombre larguísimo: se corta el nombre, no los márgenes.
+                Text(FraseHoy.sinCortes(titulo)).font(.footnote.weight(.semibold)).lineLimit(5)
             }
             .privacySensitive(personal(f))
         }
@@ -1130,11 +1136,21 @@ struct HoyVista: View {
         .accessibilityElement(children: .combine)
     }
 
+    func bloqueo(_ titulo: String, _ detalle: String?, lineas: Int? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(FraseHoy.sinCortes(titulo)).font(.headline).widgetAccentable().lineLimit(lineas).minimumScaleFactor(0.8)
+            if let detalle {
+                Text(FraseHoy.sinCortes(detalle)).font(.caption).foregroundStyle(.secondary).lineLimit(lineas == nil ? nil : 1)
+            }
+        }
+        .monospacedDigit()
+    }
+
     func texto(_ titulo: String, _ detalle: String?, _ fuente: Font) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(titulo).font(fuente.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(FraseHoy.sinCortes(titulo)).font(fuente.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
             if let detalle {
-                Text(detalle).font(familia == .systemSmall ? .caption : .subheadline).foregroundStyle(.secondary)
+                Text(FraseHoy.sinCortes(detalle)).font(familia == .systemSmall ? .caption : .subheadline).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
