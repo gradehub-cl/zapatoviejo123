@@ -9600,6 +9600,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background-image:none;}
 .app-nativa .app{height:100dvh;min-height:0;}
 .app-nativa .topbar{flex-shrink:0;}
+/* Borrar lo buscado de un toque, como todo buscador de iOS (HIG Search fields):
+   WebKit reserva el botón pero no lo dibuja. 44 pt al tacto, 20 a la vista. */
+.app-nativa input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:-12px -12px -12px 0;background:var(--fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
 /* Solo WebKit de iPhone (es el único que entiende touch-callout). HIG Scroll
    views y Gestures:
