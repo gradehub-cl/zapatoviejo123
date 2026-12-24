@@ -7,7 +7,7 @@ const raiz=path.join(__dirname,'..');
 const {minificarJs,minificarCss,quitarComentariosHtml,nombresDeNivelSuperior,archivosAMinificar}=require('../bin/minificar-dist.js');
 
 const lista=archivosAMinificar();
-assert.ok(lista.includes('app.js')&&lista.includes('styles.css')&&lista.length===14,'los trece bundles y styles.css');
+assert.ok(lista.includes('app.js')&&lista.includes('styles.css')&&lista.length===15,'los catorce bundles y styles.css');
 
 for(const f of lista){
   const original=fs.readFileSync(path.join(raiz,f),'utf8');

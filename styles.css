@@ -2999,6 +2999,18 @@ button.px-aj-ramo{min-height:44px;background:var(--card);color:var(--fg);font:in
 .px-centro-cab .px-opcion-titulo{margin:0;font-size:1.125rem;gap:12px;justify-content:flex-start;}
 .px-centro-cab .px-ver-opciones{flex:none;min-height:44px;margin:0;padding:0 18px;width:auto;}
 .px-pantalla .px-opcion{margin:0;padding:12px;border-radius:8px;}
+/* El mejor horario para la toma (src/optimizador/pantalla.js) */
+.opt-porque{margin:16px 0;color:var(--fg);font-variant-numeric:tabular-nums;}
+.opt-porque h4{margin:12px 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+.opt-porque ul{margin:0;padding:0 0 0 18px;}
+.opt-porque li,.opt-porque p{margin:0;font-size:.875rem;line-height:1.45;}
+.opt-porque li+li{margin-top:4px;}
+.opt-mueve{margin:4px 0 8px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
+.opt-topes{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:16px;font-size:.875rem;cursor:pointer;}
+.opt-destraba h3{margin:16px 0 8px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.opt-destraba ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
+.opt-destraba button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
+.opt-destraba button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .px-centro-vacio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:60%;padding:40px 24px;text-align:center;color:var(--fg2);}
 .px-centro-vacio .ic{width:40px;height:40px;color:var(--fg3);}
 .px-vacio-titulo{margin:4px 0 0;font-size:1.0625rem;font-weight:700;color:var(--fg);}

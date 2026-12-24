@@ -5,11 +5,12 @@ Los doce scripts grandes de raíz son **generados**, ignorados por git y por
 el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
 `dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
 introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
-las mismas URL, ámbito global, hoisting, orden y precache. Los otros seis se
+las mismas URL, ámbito global, hoisting, orden y precache. Los otros siete se
 piden con `cargarBundleDiferido()` (`src/app/catalogo-carga.js`), con la versión
 del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin,
 `wrapped.js` al ver la tarjeta del Wrapped y `plan-carrera.js` al abrir «Planifica
-tu carrera», `lector-horario.js` al abrir «Sube tu horario» y `hojas.js` unos
+tu carrera», `optimizador.js` (el mejor horario para la toma) al abrir el armador,
+`lector-horario.js` al abrir «Sube tu horario» y `hojas.js` unos
 segundos después de abrir la app, o al tocar algo que lo use. A `hojas.js` va una
 hoja que solo se abre con un toque y necesita red: basta mover su fuente a
 `src/hojas/` y dejar la entrada. `herramientas.js` se baja igual y trae Ajustes,
