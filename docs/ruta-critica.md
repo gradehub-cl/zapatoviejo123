@@ -32,9 +32,13 @@ de todos. Un cero inventado sería peor que no decir nada, así que:
 
 - **No consta qué pide un ramo.** Se calcula con lo que consta y con los peores
   casos (`rutaPeores`): que los ramos sin fuente pidan todo lo que la malla pone
-  antes, y que uno por semestre forme una seguidilla desde ese ramo. Si dan
+  antes, que uno por semestre forme una seguidilla desde ese ramo, y que uno
+  solo lo pida directo, aunque se salte semestres. Si dan
   distinto se muestra un rango. La persona puede decir quién lo pide
   (`S.planCarrera.piden`) y el rango se cierra.
+- **Un cero que no consta.** No se prueban todas las combinaciones, así que hay un
+  tope que sí es cierto (`rutaMaximo`). Si no se alcanza, `seguro` es falso y se
+  dice «Sin atraso a la vista» y «con lo que sabemos», nunca que no te atrasa.
 - **El catálogo UC exime a algunos programas** (relación «o» con un programa). El
   mínimo se calcula sin ese prerrequisito.
 - **No consta en qué semestre se dicta.** Se supone que siempre, y aparte se dice
@@ -51,7 +55,8 @@ Se leen con `node bin/catalogo-uc-requisitos.js --siglas …` (24-12-2026).
 
 - `tests/plan-carrera-ruta.test.js` compara cada pregunta con un segundo cálculo
   escrito aparte, que prueba todas las combinaciones, en 260 carreras al azar. El
-  rango se compara con todas las dependencias posibles entre ramos sin dato.
+  rango se compara con todas las dependencias posibles entre ramos sin dato, en
+  otras 1.300: puede quedar corto en muy pocas, pero nunca dándose por seguro.
 - Fuera de la suite (24-12-2026), estudiantes sintéticos sobre mallas reales de
   UC, UDD, UAndes, UAI y FEN contra un solver de restricciones (OR-Tools CP-SAT)
   que relee las reglas desde cero.
