@@ -4,9 +4,11 @@
 // el 10 % pasó por la Agenda: sin nota nueva, Inicio decía lo mismo que ayer.
 //
 // Es una sola frase, sin tarjeta ni ícono. Lo que tiene fecha manda, en este
-// orden: prueba hoy o mañana, feriado mañana, clases que quedan hoy, prueba de
+// orden: prueba hoy o mañana, un ramo recién aprobado, lo que pasó mientras no
+// entrabas, feriado mañana, clases que quedan hoy, prueba de
 // la semana. Sin nada de eso, rota una lectura por día: no cambia al volver a
-// dibujar. Si no hay nada cierto que decir, no sale. Nada se guarda ni se avisa, y no hay rachas.
+// dibujar. Si no hay nada cierto que decir, no sale. No avisa ni hay rachas. Solo
+// se guarda, en este dispositivo, el día de la última visita.
 const HOY_DIAS_PRUEBA=7,HOY_SEMANA_MS=7*864e5;
 const hoyMinuscula=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const hoyDiasEntre=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -33,6 +35,45 @@ function hoyEvaluacion(eventos,hoy){
   const peso=pesoEventoAgenda(e);
   if(!extra&&peso)extra=`Vale ${pesoTexto(peso)}% del ramo.`;
   return {tipo:'evaluacion',dias,titulo:`${nombreEventoAgenda(e)} de ${e.ramo.nombre}`,detalle:`${cuando}. ${extra}`.trim(),ramoId:e.ramo.id};
+}
+// Un ramo aprobado con una nota de hoy o de ayer.
+function hoyLogro(hoy){
+  const dia=t=>t?fechaHorarioChile(new Date(t)):'',lista=[];
+  for(const r of S.ramos||[]){
+    const cuando=(r.categorias||[]).flatMap(c=>c.notas||[]).filter(n=>n&&n.valor!=null).map(n=>fechaEdicionNotaValida(n.editadaEn)||'').sort().at(-1);
+    if(!cuando||hoyDiasEntre(dia(cuando),hoy)>1)continue;
+    const l=logroRamo(r);
+    if(l)lista.push({r,l,cuando});
+  }
+  const x=lista.sort((a,b)=>a.cuando<b.cuando?1:-1)[0];
+  if(!x)return null;
+  const quedan=S.ramos.filter(r=>notaRegistradaRamo(r)===null&&!ramoCompletamenteEvaluado(r)).length;
+  return {tipo:'logro',titulo:x.l.texto,ramoId:x.r.id,
+    detalle:x.l.detalle?x.l.detalle.charAt(0).toUpperCase()+x.l.detalle.slice(1)+'.':quedan?`Te ${quedan===1?'queda 1 ramo':`quedan ${quedan} ramos`} por cerrar.`:'Era el último que te quedaba por cerrar.'};
+}
+// Volver después de varios días: las evaluaciones que pasaron entremedio y
+// siguen sin nota. Con una sola ya pregunta «¿Cómo te fue?», más abajo.
+const HOY_DIAS_AUSENTE=3,CLAVE_HOY_VISITA='gradehub_ultima_visita';
+function hoyVisitaAnterior(hoy){
+  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id||'local';
+  try{
+    const v=JSON.parse(localStorage.getItem(CLAVE_HOY_VISITA)||'null');
+    return !v||v.cuenta!==cuenta?null:v.dia<hoy?v.dia:v.antes||null;
+  }catch(e){return null;}
+}
+// Se anota al salir y no al dibujar: pintar Inicio no escribe nada.
+function hoyGuardarVisita(hoy=fechaHorarioChile(new Date())){
+  if(!(S.ramos||[]).length)return;
+  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id||'local';
+  try{localStorage.setItem(CLAVE_HOY_VISITA,JSON.stringify({cuenta,dia:hoy,antes:hoyVisitaAnterior(hoy)}));}catch(e){}
+}
+function hoyRegreso(hoy,antes,ahora){
+  if(!antes||hoyDiasEntre(antes,hoy)<HOY_DIAS_AUSENTE)return null;
+  const pasaron=agendaEvents().filter(e=>e.fecha>=antes&&estadoEventoAgenda(e,undefined,ahora)==='esperando_nota'),n=pasaron.length;
+  if(n<2)return null;
+  const d=new Date(antes+'T12:00:00'),nombre=e=>`${nombreEventoAgenda(e)} de ${e.ramo.nombre}`;
+  return {tipo:'regreso',titulo:`Desde el ${d.getDate()} de ${TOMAS_MESES[d.getMonth()]} pasaron ${n} evaluaciones`,
+    detalle:`${n===2?`${nombre(pasaron[0])} y ${nombre(pasaron[1])}`:`${nombre(pasaron[0])} y ${n-1} más`}. Anota las que ya tengas.`,pestana:'agenda'};
 }
 function hoyFeriado(hoy){
   const manana=new Date(Date.parse(hoy)+864e5),iso=manana.toISOString().slice(0,10),nombre=feriadoHorario(iso);
@@ -70,7 +111,7 @@ function hoySubida(ahora){
 }
 function hoyMejorNota(){
   const puntos=modeloEvolucionStats();
-  if(puntos.length<4)return null;
+  if(!(puntos.length>3))return null;
   const m=puntos.reduce((a,b)=>b.nota>=a.nota?b:a),r=S.ramos[m.ri];
   return m.nota>escalaNotas().aprueba?{tipo:'mejor',titulo:`Tu mejor nota del semestre es un ${textoCalificacionNota({valor:m.nota})}`,detalle:`${m.nombre} de ${m.ramo}.`,ramoId:r&&r.id}:null;
 }
@@ -93,30 +134,58 @@ function hoyHistorial(){
 }
 function hoyMejorSemestre(){
   const lista=hoyHistorial();
-  if(lista.length<2)return null;
+  if(!(lista.length>1))return null;
   const m=lista.reduce((a,b)=>b.v>a.v?b:a);
   return {tipo:'mejor_semestre',titulo:m===lista[0]?`${m.label} fue tu mejor semestre`:`Tu mejor semestre sigue siendo ${m.label}`,detalle:`Promedio ${fmtPromedioGeneral(m.v)}. Llevas ${lista.length} semestres cerrados.`};
 }
 function hoyMejorRamo(){
   const u=hoyHistorial()[0];
-  if(!u||u.h.ramos.length<2)return null;
+  if(!u||!(u.h.ramos.length>1))return null;
   const m=u.h.ramos.map(r=>({r,v:notaRamoParaResumen(r,u.h.ramos)})).filter(x=>Number.isFinite(x.v)).reduce((a,b)=>!a||b.v>a.v?b:a,null);
   return m&&m.v>=escalaNotas().aprueba?{tipo:'mejor_ramo',titulo:`${m.r.nombre} fue tu mejor ramo de ${u.label}`,detalle:`Lo cerraste con un ${fmtNotaRamo(m.r,m.v)}.`}:null;
 }
-function lineaHoyInicio(ahora=new Date()){
+// El semestre terminó con todo aprobado.
+function hoyAprobados(){
+  const r=S.ramos||[],g=gpa(r);
+  return r.length>1&&g!==null&&r.every(x=>logroRamo(x)?.tipo==='aprobado')
+    ?{tipo:'aprobados',titulo:`Aprobaste tus ${r.length} ramos de ${etiquetaPeriodoRamos()}`,detalle:`Terminaste con promedio ${fmtPromedioGeneral(g)}.`,pestana:'stats'}:null;
+}
+// Solo cuando sube, como la lectura de la semana.
+function hoySubioSemestre(){
+  const [u,a]=hoyHistorial(),de=a&&fmtPromedioGeneral(a.v),al=u&&fmtPromedioGeneral(u.v);
+  return a&&u.v>a.v&&de!==al?{tipo:'subio_semestre',titulo:`Subiste de ${de} a ${al}`,detalle:`Tu promedio de ${a.label} y el de ${u.label}.`}:null;
+}
+// El año, en diciembre y enero, con sus dos semestres cerrados.
+function hoyAnio(hoy){
+  const mes=Number(hoy.slice(5,7)),anio=Number(hoy.slice(0,4))-(mes===1?1:0);
+  if(mes!==12&&mes!==1)return null;
+  const h=hoyHistorial().map(x=>({cod:codigoPeriodo(x.label),v:x.v,ramos:x.h.ramos}));
+  if((S.ramos||[]).length)h.push({cod:codigoPeriodo(etiquetaPeriodoRamos()),v:gpa(S.ramos),ramos:S.ramos});
+  const s=[1,2].map(n=>h.find(x=>x.cod===`${anio}-${n}`));
+  if(s.some(x=>!x||x.v===null))return null;
+  const n=s.flatMap(x=>x.ramos.filter(r=>{const v=notaRamoParaResumen(r,x.ramos);return Number.isFinite(v)&&notaAprobadaRamo(r,v);})).length;
+  return n>1?{tipo:'anio',titulo:`En ${anio} aprobaste ${n} ramos`,detalle:`Promedio ${fmtPromedioGeneral(s[0].v)} el primer semestre y ${fmtPromedioGeneral(s[1].v)} el segundo.`}:null;
+}
+function hoyCarrera(){
+  return typeof planCarreraDisponible==='function'&&planCarreraDisponible()
+    ?{tipo:'carrera',titulo:'¿Cuánto te queda de carrera?',detalle:'Reparte los ramos que te faltan y mira en qué semestre terminas.',hacer:abrirPlanCarrera}:null;
+}
+function lineaHoyInicio(ahora=new Date(),antes=null){
   if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return null;
   const hoy=fechaHorarioChile(ahora),dia=Math.floor(Date.parse(hoy)/864e5);
   // Entre las que aplican hoy: con dos o más, nunca sale la de ayer.
   const rotar=lecturas=>{const l=lecturas.filter(Boolean);return l[dia%l.length]||null;};
   const ramos=S.ramos||[],mes=Number(hoy.slice(5,7)),verano=enVerano(ahora);
-  if(!ramos.length)return entreSemestresDisponible()&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoyMejorSemestre(),hoyMejorRamo()]):null;
+  if(!ramos.length)return entreSemestresDisponible()&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoySubioSemestre(),hoyCarrera(),hoyMejorSemestre(),hoyAnio(hoy),hoyMejorRamo()]):null;
   const eventos=agendaEvents().filter(e=>estadoEventoAgenda(e,undefined,ahora)==='por_venir');
   const prueba=hoyEvaluacion(eventos,hoy);
   if(prueba&&prueba.dias<=1)return prueba;
+  const nuevo=hoyLogro(hoy)||hoyRegreso(hoy,antes,ahora);
+  if(nuevo)return nuevo;
   // En enero y febrero, los ramos sin archivar son de un semestre que terminó.
   // En diciembre y julio terminó para quien ya tiene todas sus notas.
   const receso=!verano&&(mes<=2||semestreDeRamosTerminado(S,ahora)||(mes===12||mes===7)&&ramos.every(r=>ramoProgress(r).pct===100));
-  if(receso)return prueba||rotar([hoyVuelta(hoy),hoyMejorNota()]);
+  if(receso)return prueba||rotar([hoyVuelta(hoy),hoyAprobados(),hoyCarrera(),hoyMejorNota(),hoyAnio(hoy)]);
   return hoyFeriado(hoy)||hoyClases(ahora)||prueba
     ||rotar([hoySubida(ahora),...ramos.map(hoyRamo),hoySemanasCargadas(eventos,hoy),hoyMejorNota()]);
 }
@@ -124,16 +193,17 @@ function renderHoyInicio(ahora=new Date()){
   const caja=document.getElementById('home-hoy');if(!caja)return;
   let x=null;
   // Es un complemento: si un dato raro lo rompe, Inicio sigue igual.
-  try{x=lineaHoyInicio(ahora);}catch(e){console.warn('hoy-inicio',e);}
+  try{x=lineaHoyInicio(ahora,hoyVisitaAnterior(fechaHorarioChile(ahora)));}catch(e){console.warn('hoy-inicio',e);}
   caja.hidden=!x;
-  const html=x?`<strong>${esc(x.titulo)}</strong><span>${esc(x.detalle)}</span>`:'',va=x&&(x.ramoId||x.pestana);
+  const html=x?`<strong>${esc(x.titulo)}</strong><span>${esc(x.detalle)}</span>`:'',va=x&&(x.ramoId||x.pestana||x.hacer);
   caja.innerHTML=!x?'':va?`<button type="button" class="home-hoy-linea">${html}</button>`:`<p class="home-hoy-linea">${html}</p>`;
-  if(va)caja.querySelector('button').onclick=()=>{track('hoy_inicio',{tipo:x.tipo});x.ramoId?openRamo(x.ramoId):showTab(x.pestana);};
+  if(va)caja.querySelector('button').onclick=()=>{track('hoy_inicio',{tipo:x.tipo});x.hacer?x.hacer():x.ramoId?openRamo(x.ramoId):showTab(x.pestana);};
   // La misma prueba no se repite más abajo como «Próxima evaluación».
   const abajo=document.getElementById('home-insights');
   if(abajo&&x&&x.tipo==='evaluacion')abajo.style.display='none';
 }
 // Al volver a la app al otro día, la frase es la de hoy.
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&typeof currentTab!=='undefined'&&currentTab==='home')renderHoyInicio();
+  if(document.visibilityState==='hidden')hoyGuardarVisita();
+  else if(typeof currentTab!=='undefined'&&currentTab==='home')renderHoyInicio();
 });
