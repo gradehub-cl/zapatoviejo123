@@ -218,7 +218,7 @@ function planDeEstudio(ahora=new Date(),prefs=planEstudioPrefs(),eventos=agendaE
 
 // ─── Lo que se ve ───────────────────────────────────────────────────────────
 const horaPlan=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
-const rangosPlan=rangos=>rangos.map(([a,b])=>`${horaPlan(a)} a ${horaPlan(b)}`).join(' y ');
+const rangosPlan=rangos=>rangos.map(([a,b])=>`${horaPlan(a)}\u00a0a\u00a0${horaPlan(b)}`).join(' y ');
 function razonPlan(e){
   const partes=[pesoEventoAgendaTexto(e)];
   if(e.peso!==null&&e.impacto>e.peso*1.3+1)partes.push('Por las reglas del ramo, mueve más que su peso');
