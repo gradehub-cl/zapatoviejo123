@@ -266,6 +266,7 @@ function prepararArrastreDeHoja(){
   const ov=document.getElementById('modal'),hoja=ov&&ov.querySelector('.modal-sheet');
   if(!hoja)return;
   let tocada=false,g=null,velo=null,claro=0,bajando=false,abierta=ov.classList.contains('open');
+  const quieto=()=>window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   const confirma=()=>!!hoja.querySelector('.hoja-confirmar');
   const anotar=e=>{if(e.target.type!=='search')tocada=true;};
   hoja.addEventListener('input',anotar);hoja.addEventListener('change',anotar);
@@ -273,24 +274,31 @@ function prepararArrastreDeHoja(){
   hoja.addEventListener('click',e=>{if(e.target.closest('button,[role=button]')&&!e.target.closest('.hoja-barra')&&confirma())tocada=true;});
   new MutationObserver(()=>{
     const antes=abierta;abierta=ov.classList.contains('open');
-    if(!abierta){tocada=false;if(g)soltar(false);}
-    else if(!antes){quitarVelo();ov.style.pointerEvents='';}
+    if(!abierta){
+      tocada=false;if(g)soltar(false);
+      // Cerrada con la X mientras el fondo todavía se oscurecía: se aclara desde ahí.
+      if(velo&&!claro){claro=1-getComputedStyle(ov,'::before').opacity;llevarVelo(1,quieto()?0:220,'cubic-bezier(.32,.72,0,1)');}
+    }
+    // Tras un cierre con el gesto el fondo sigue transparente: se oscurece desde ahí.
+    else if(!antes){oscurecer();ov.style.pointerEvents='';}
   }).observe(ov,{attributes:true,attributeFilter:['class']});
   // El fondo oscuro se aclara junto con la hoja. Va como animación del ::before y
   // no como variable CSS: una variable repintaría la hoja entera en cada paso.
-  function animarVelo(hasta,ms){
+  function animarVelo(hasta,ms,easing='linear'){
     const previo=velo;
-    try{velo=ov.animate({opacity:[1-claro,1-hasta]},{duration:ms,fill:'both',pseudoElement:'::before'});}catch(e){velo=null;}
+    try{velo=ov.animate({opacity:[1-claro,1-hasta]},{duration:ms,easing,fill:'both',pseudoElement:'::before'});}catch(e){velo=null;}
     if(previo)previo.cancel();
     claro=hasta;return velo;
   }
   function quitarVelo(){if(velo)velo.cancel();velo=null;claro=0;}
+  // De vuelta, con el tiempo y la curva con que la hoja sube.
+  const oscurecer=()=>llevarVelo(0,quieto()?0:480,'cubic-bezier(.32,.72,0,1)');
   // Al soltar parte una animación nueva desde donde quedó: reanudar la pausada con
   // otra velocidad hacía que Safari la adelantara de golpe.
-  function llevarVelo(hasta,ms){
+  function llevarVelo(hasta,ms,easing){
     if(!velo)return;
     if(!hasta&&(!ms||!claro)){quitarVelo();return;}
-    const v=animarVelo(hasta,ms);
+    const v=animarVelo(hasta,ms,easing);
     if(v&&!hasta)v.onfinish=()=>{if(velo===v)quitarVelo();};
   }
   const mover=e=>{
@@ -322,14 +330,13 @@ function prepararArrastreDeHoja(){
     document.removeEventListener('touchmove',mover,{passive:false});
     document.removeEventListener('touchend',fin);document.removeEventListener('touchcancel',fin);
     if(!previo||!previo.activo)return;
-    const quieto=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
     // Sin estilos propios, la transición de siempre la devuelve desde donde quedó.
-    if(!cerrar){hoja.style.transition='';hoja.style.transform='';llevarVelo(0,quieto?0:320);return;}
+    if(!cerrar){hoja.style.transition='';hoja.style.transform='';oscurecer();return;}
     // Primero termina de bajar, al ritmo del dedo, y recién ahí se cierra. Cerrar
     // ocupa al teléfono hasta una décima de segundo: hecho al soltar, la hoja se
     // quedaba pegada y reaparecía más abajo.
     const barra=hoja.querySelector('.hoja-barra'),falta=Math.max(0,previo.alto-previo.baja);
-    const ms=quieto?0:Math.round(Math.min(300,Math.max(180,v>0?2*falta/v:300)));
+    const ms=quieto()?0:Math.round(Math.min(300,Math.max(180,v>0?2*falta/v:300)));
     const cerrarla=()=>{
       bajando=false;
       if(ov.classList.contains('open')&&barra&&barra.isConnected){
@@ -337,7 +344,7 @@ function prepararArrastreDeHoja(){
       }
       hoja.style.transition='';hoja.style.transform='';
       // Si en vez de cerrarse preguntó algo, la hoja vuelve a subir.
-      if(ov.classList.contains('open'))llevarVelo(0,quieto?0:320);
+      if(ov.classList.contains('open'))oscurecer();
       // Ya no se ve nada, pero la capa tarda en irse y se comía el toque siguiente.
       else ov.style.pointerEvents='none';
     };
