@@ -45,6 +45,7 @@ function arnes(nativa=true){
   b.eventos.focusin({target:campoDe('decimal')});b.eventos.focusin({target:campoDe('decimal')});const texto=campoDe('');b.eventos.focusin({target:texto});
   assert.deepEqual(barra,[true,false]);assert.equal(texto.enterKeyHint,'done');
  }
+ a.eventos.scroll();assert(a.clases.has('nativa-desplazando'),'al moverse la lista la fila pierde el realce');a.eventos.touchstart();assert(!a.clases.has('nativa-desplazando'),'y el próximo toque vuelve a marcar');a.eventos.pointercancel();assert(a.clases.has('nativa-desplazando'));a.eventos.touchstart();
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
