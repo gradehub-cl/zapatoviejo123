@@ -7,7 +7,15 @@
 const AREAS_ADMIN_ANTES={profesores:'personas',estadisticas:'crecimiento',usuarios:'comunicar'};
 const areaAdminVigente=a=>AREAS_ADMIN_ANTES[a]||a;
 const plAdmin=(n,uno,varios)=>`${milesViz(n)} ${n===1?uno:varios}`;
-const ICONOS_HOY_ADMIN={profe:'👩‍🏫',centro:'🏛️',anuncio:'📣',plata:'$',comentario:'💬'};
+// Los mismos trazos del resto de la app, no emojis: cada teléfono los dibuja distinto.
+const trazoHoyAdmin=d=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const ICONOS_HOY_ADMIN={
+  profe:trazoHoyAdmin('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
+  centro:trazoHoyAdmin('<path d="M3 21h18M4 10h16M12 3 4 8v2h16V8zM6 10v8M10 10v8M14 10v8M18 10v8"/>'),
+  anuncio:trazoHoyAdmin('<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19.5 9.5a4 4 0 0 1 0 5"/>'),
+  plata:'$',
+  comentario:trazoHoyAdmin('<path d="M4 5h16v11H9l-5 4z"/>'),
+};
 
 // Una fila de la bandeja: toda la fila es el botón (44 pt o más) y lleva al
 // lugar donde se resuelve. `n` cuenta para el número de la pestaña.
