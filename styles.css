@@ -891,9 +891,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .gpa-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
 .gpa-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-size:0.75rem;font-weight:600;color:var(--fg2);background:var(--muted);letter-spacing:-.01em;}
 .gpa-tag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
-.gpa-tag-dot.good{background:var(--green);}
-.gpa-tag-dot.warn{background:var(--yellow);}
-.gpa-tag-dot.bad{background:var(--red);}
+.gpa-tag-dot.good{background:var(--grade-color,var(--green));}
+.gpa-tag-dot.warn{background:var(--grade-color,var(--yellow));}
+.gpa-tag-dot.bad{background:var(--grade-color,var(--red));}
 .gpa-tag-dot.neutral{background:var(--fg3);opacity:.5;}
 /* Delta vs semestre anterior — chip discreto alineado a la línea base del decimal */
 .gpa-delta{display:inline-flex;align-items:center;gap:3px;margin:0 0 14px 12px;padding:4px 9px;font-family:var(--font-ui);font-size:.8125rem;font-weight:700;letter-spacing:-.01em;border-radius:999px;background:var(--muted);align-self:flex-end;}
@@ -6220,6 +6220,10 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .plan-lista b,.plan-lista small{display:block;overflow-wrap:anywhere;}
 .plan-lista b{font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);}
 .plan-lista small{margin-top:2px;font-size:.8125rem;line-height:1.45;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plan-lista small{overflow:hidden;}
+.plan-lista li .plan-datos{display:flex;flex-wrap:wrap;margin-left:-.9em;}
+.plan-lista li .plan-datos>span{flex:0 1 auto;}
+.plan-datos>span::before{content:'·';display:inline-block;width:.9em;text-align:center;}
 .plan-lista li strong{flex:none;font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);font-variant-numeric:tabular-nums;}
 .plan-estudio button.plan-ver{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
 .plan-estudio button.plan-ver:focus-visible,.plan-paso button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
