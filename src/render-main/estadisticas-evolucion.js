@@ -114,7 +114,8 @@ function contornoAvanceStatsHTML(pct,lugar='stats'){
   const visita=(typeof _visitaPestana==='number'?_visitaPestana:0)+':'+valor,antes=_avanceInicio[lugar];
   if(!antes||antes.visita!==visita)_avanceInicio[lugar]={visita,desde:Date.now()};
   const va=_avanceInicio[lugar].desde-Date.now();
-  return `<div class="stats-evolucion-avance"><svg class="stats-avance-contorno"${va?` style="--va:${va}ms"`:''} aria-hidden="true"><rect class="stats-avance-pista" pathLength="100"/><rect class="stats-avance-relleno" pathLength="100" stroke-dasharray="${valor} 100"/>${valor>0&&valor<100?`<rect class="stats-avance-halo" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/><rect class="stats-avance-punta" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/>`:''}</svg><span class="stats-evolucion-etiqueta">Peso evaluado</span><strong class="stats-avance-cifra">${valor}%</strong><p>Lo que ya tiene nota en tus ramos.</p></div>`;
+  const estilo=va?` style="--va:${va}ms"`:'';
+  return `<div class="stats-evolucion-avance"><svg class="stats-avance-contorno"${estilo} aria-hidden="true"><rect class="stats-avance-pista" pathLength="100"/><rect class="stats-avance-relleno" pathLength="100" stroke-dasharray="${valor} 100"/>${valor>0&&valor<100?`<rect class="stats-avance-punta" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/>`:''}</svg>${valor>0&&valor<100?`<svg class="stats-avance-contorno stats-avance-latido"${estilo} aria-hidden="true"><rect class="stats-avance-halo" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/></svg>`:''}<span class="stats-evolucion-etiqueta">Peso evaluado</span><strong class="stats-avance-cifra">${valor}%</strong><p>Lo que ya tiene nota en tus ramos.</p></div>`;
 }
 function contenidoEvolucionStatsHTML(){
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';

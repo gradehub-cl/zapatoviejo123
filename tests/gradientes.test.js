@@ -33,7 +33,9 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // (`linear-gradient(var(--card),var(--card))`) que recorta el brillo del contorno.
 // 2026-11-17: la hoja de cuaderno del Wrapped vuelve con sus renglones (un patrón).
 // La pista sombra distingue el tramo bloqueado y el valor elegido: dos gradientes de datos.
-chk(`hay 27 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 27);
+// 2026-12-24: el brillo de la tarjeta de clases gira como capa y ya no necesita
+// el relleno liso que lo recortaba: quedan 26.
+chk(`hay 26 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 26);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
