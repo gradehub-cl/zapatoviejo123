@@ -256,8 +256,8 @@ function csvResumenAlumnosPanel(alumnos,compDe,compSeccionDe=null,ahora=new Date
   return filas.map(f=>f.map(celdaCsvPanel).join(';')).join('\r\n');
 }
 async function exportarAlumnosPanel(lista,compDe,compSeccionDe=null,formato='detalle',ejemplo=false){
-  const hoy=new Date(),dd=n=>String(n).padStart(2,'0');
-  const nombre=`gradehub-alumnos${ejemplo?'-ejemplo':''}${formato==='resumen'?'-resumen':''}-${hoy.getFullYear()}-${dd(hoy.getMonth()+1)}-${dd(hoy.getDate())}.csv`;
+  const hoy=new Date();
+  const nombre=`gradehub-alumnos${ejemplo?'-ejemplo':''}${formato==='resumen'?'-resumen':''}-${fechaHorarioChile(hoy)}.csv`;
   // La marca BOM hace que Excel lea bien las tildes.
   const csv=formato==='resumen'?csvResumenAlumnosPanel(lista,compDe,compSeccionDe,hoy):csvAlumnosPanel(lista,compDe,compSeccionDe);
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
