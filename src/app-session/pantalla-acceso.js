@@ -131,6 +131,8 @@ function prepararCargaInicial(){
 }
 function showAuthScreen(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
+  // Si la sesión se cerró con el tutorial abierto, no queda encima del login.
+  if(typeof cerrarTutorial==='function')cerrarTutorial();
   ocultarCargaInicial();
   ['home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   document.getElementById('bottom-nav').style.display='none';
