@@ -10,7 +10,7 @@ const {minificarJs,nombresDeNivelSuperior,archivosAMinificar}=require('../bin/mi
 const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 const minificados={};
 const bundles=archivosAMinificar().filter(f=>f.endsWith('.js'));
-assert.equal(bundles.length,13,'los trece bundles');
+assert.equal(bundles.length,14,'los catorce bundles');
 
 // (a) Nombres de nivel superior iguales; los locales sí se acortan.
 for(const f of bundles){

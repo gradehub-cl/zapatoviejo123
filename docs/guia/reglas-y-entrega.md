@@ -22,6 +22,7 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
 | `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
 | `plan-carrera.js` | «Planifica tu carrera»; se baja al abrirla desde Herramientas |
+| `optimizador.js` | Busca los mejores horarios para la toma y explica por qué; se baja al abrir el armador |
 | `lector-horario.js` | Lector de fotos, PDF y calendarios del horario; se baja al abrir «Sube tu horario» |
 | `hojas.js` | Hojas que se abren con un toque (subir el programa, calificar ramo y profe); se baja después de abrir la app |
 | `herramientas.js` | Ajustes, simulador del ramo, notas desde Excel y «Traer todo desde la FEN»; se baja después de abrir la app |
