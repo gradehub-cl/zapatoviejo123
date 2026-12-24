@@ -18,6 +18,15 @@ function hoyCuando(iso,dias){
   const d=new Date(iso+'T12:00:00');
   return `El ${TOMAS_DIAS[d.getDay()]} ${d.getDate()}`;
 }
+// El widget «Hoy» pide la frase de muchos días seguidos con las mismas notas: ahí
+// esta cifra, que es lo que más demora, se busca una vez por evaluación.
+let _hoyMetas=null;
+function hoyMeta(e){
+  const k=e.ramo.id+'|'+e.cat.id+'|'+(e.nota?e.nota.id:'');
+  if(!_hoyMetas)return notaParaIrConCuatro(e);
+  if(!_hoyMetas.has(k))_hoyMetas.set(k,notaParaIrConCuatro(e));
+  return _hoyMetas.get(k);
+}
 function hoyEvaluacion(eventos,hoy){
   const e=eventos[0];
   if(!e)return null;
@@ -29,7 +38,7 @@ function hoyEvaluacion(eventos,hoy){
   if(mismoDia)extra=`Ese día tienes ${mismoDia===1?'otra evaluación':`otras ${mismoDia} evaluaciones`}.`;
   else if(ramoAvg(e.ramo)!==null){
     // La misma cifra de la Agenda y los widgets, que nunca pide de menos.
-    const ir=notaParaIrConCuatro(e);
+    const ir=hoyMeta(e);
     if(ir&&ir.nota)extra=`Con un ${notaConComa(ir.nota)} quedas aprobando el ramo.`;
   }
   const peso=pesoEventoAgenda(e);
@@ -81,7 +90,7 @@ function hoyFeriado(hoy){
 }
 function hoyClases(ahora){
   if(!(S.ramos||[]).some(r=>(r.horario||[]).length)||clasesTerminadasHorario(ahora))return null;
-  const {clasesHoy}=resumenHorarioClases(S.ramos,ahora,r=>periodoDeRamo(r));
+  const {clasesHoy}=resumenHorarioClases(S.ramos,ahora,r=>periodoDeRamo(r),true);
   const quedan=clasesHoy.filter(c=>Date.parse(c.finAt)>ahora.getTime()),c=quedan[0];
   if(!c)return null;
   const despues=quedan.length-1;
@@ -176,7 +185,7 @@ function lineaHoyInicio(ahora=new Date(),antes=null){
   // Entre las que aplican hoy: con dos o más, nunca sale la de ayer.
   const rotar=lecturas=>{const l=lecturas.filter(Boolean);return l[dia%l.length]||null;};
   const ramos=S.ramos||[],mes=Number(hoy.slice(5,7)),verano=enVerano(ahora);
-  if(!ramos.length)return entreSemestresDisponible()&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoySubioSemestre(),hoyCarrera(),hoyMejorSemestre(),hoyAnio(hoy),hoyMejorRamo()]):null;
+  if(!ramos.length)return entreSemestresDisponible(S,ahora.getTime())&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoySubioSemestre(),hoyCarrera(),hoyMejorSemestre(),hoyAnio(hoy),hoyMejorRamo()]):null;
   const eventos=agendaEvents().filter(e=>estadoEventoAgenda(e,undefined,ahora)==='por_venir');
   const prueba=hoyEvaluacion(eventos,hoy);
   if(prueba&&prueba.dias<=1)return prueba;

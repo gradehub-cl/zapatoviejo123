@@ -105,6 +105,21 @@ struct Resumen: Decodable {
     // Si algún ramo tiene horario: `clasesProximas` trae solo ocho días y en un
     // receso viene vacía. Opcional: un resumen de antes no lo trae.
     let conHorario: Bool?
+    // La frase de «Hoy» de Inicio, ya escrita por la app para los días que vienen:
+    // cada una vale desde su instante hasta la siguiente. Sin `titulo`, en ese
+    // rato no hay nada cierto que decir. Opcional: un resumen de antes no lo trae.
+    struct Hoy: Decodable {
+        struct Frase: Decodable {
+            let desde: String
+            let tipo: String?
+            let titulo: String?
+            let detalle: String?
+            let enlace: String?
+        }
+        let hasta: String
+        let frases: [Frase]
+    }
+    let hoy: Hoy?
     var sinHorario: Bool { !(conHorario ?? !(clasesProximas?.lista ?? []).isEmpty) }
 }
 
@@ -271,6 +286,38 @@ enum Clases {
     static func enlace(_ c: Resumen.Clase) -> URL { c.enlace.flatMap { URL(string: $0) } ?? enlaceRamo(c.ramoId) }
     // El color no viaja con la clase: es el de su ramo.
     static func color(_ c: Resumen.Clase, _ r: Resumen?) -> String? { r?.ramos.first { $0.id == c.ramoId }?.color }
+}
+
+// MARK: - Hoy (la frase de Inicio)
+
+// Qué frase toca según la hora: es lo único que decide el widget.
+enum FraseHoy {
+    static func vencido(_ r: Resumen?, _ ahora: Date) -> Bool {
+        guard let h = r?.hoy, let fin = Clases.instante.date(from: h.hasta) else { return true }
+        return ahora >= fin
+    }
+    static func actual(_ r: Resumen?, _ ahora: Date) -> Resumen.Hoy.Frase? {
+        guard !vencido(r, ahora) else { return nil }
+        let f = r?.hoy?.frases.last { (Clases.instante.date(from: $0.desde) ?? .distantFuture) <= ahora }
+        return f?.titulo == nil ? nil : f
+    }
+    // «con un 5,2», «a las 14:00» y «3 de marzo» no se parten en dos líneas.
+    static func sinCortes(_ s: String) -> String {
+        var t = s
+        for (busca, pone) in [("(con) (un) (?=\\d)", "$1\u{00A0}$2\u{00A0}"), ("(a) (las) (?=\\d)", "$1\u{00A0}$2\u{00A0}"),
+                              ("(\\d) de (?=[a-z])", "$1\u{00A0}de\u{00A0}")] {
+            t = t.replacingOccurrences(of: busca, with: pone, options: [.regularExpression, .caseInsensitive])
+        }
+        return t
+    }
+    // «Mañana a las 08:20.»: lo primero del detalle, para donde no cabe entero.
+    static func primeraParte(_ s: String) -> String {
+        s.range(of: ". ").map { String(s[..<$0.lowerBound]) + "." } ?? s
+    }
+    static func cambios(_ r: Resumen?, desde ahora: Date) -> [Date] {
+        guard let h = r?.hoy else { return [] }
+        return (h.frases.map(\.desde) + [h.hasta]).compactMap { Clases.instante.date(from: $0) }.filter { $0 > ahora }.sorted()
+    }
 }
 
 // MARK: - Hoy en la u (Amigos)
