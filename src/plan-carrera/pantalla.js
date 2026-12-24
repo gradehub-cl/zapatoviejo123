@@ -83,7 +83,8 @@ function planRehacer(){
 function planCuantos(n,uno,muchos){return `${n} ${n===1?uno:muchos}`;}
 const planSemestres=n=>planCuantos(n,'semestre','semestres');
 // El atraso en corto. Si no lo sabemos todo, los dos extremos: nunca solo el mejor.
-function planAtrasoCorto(x){return x.max===0?'Sin atraso':x.atraso===x.max?`+${planSemestres(x.max)}`:x.atraso===0?`Hasta +${planSemestres(x.max)}`:`+${x.atraso} a +${planSemestres(x.max)}`;}
+// «Sin atraso» a secas es una promesa: solo cuando consta (x.seguro).
+function planAtrasoCorto(x){return x.max===0?(x.seguro?'Sin atraso':'Sin atraso a la vista'):x.atraso===x.max?`+${planSemestres(x.max)}`:x.atraso===0?`Hasta +${planSemestres(x.max)}`:`+${x.atraso} a +${planSemestres(x.max)}`;}
 function planNombres(p,claves){return proximoLista([...claves].map(c=>p.completa.tareas.find(t=>t.clave===c)?.nombre||'ese ramo'));}
 function planCargaTexto(plan,n){return plan.conCreditos?planCuantos(n,'crédito','créditos'):planCuantos(n,'ramo','ramos');}
 function planAvisosDatos(p){
@@ -137,7 +138,7 @@ function planFinalHTML(p){
 // notas que ya lo dicen y si la diferencia es segura.
 function planConsejo(p){
   const x=p.impacto.map(i=>({...i,va:planComoVa(planRamoEnCurso(S,i))})).filter(i=>i.va&&i.va.nivel!=='bien');
-  const cuida=x.filter(i=>i.atraso>0),otros=x.filter(i=>i.max===0);
+  const cuida=x.filter(i=>i.atraso>0),otros=x.filter(i=>i.max===0&&i.seguro);
   if(!cuida.length)return x.length&&otros.length===x.length?`Aunque ${x.length===1?`${x[0].nombre} no resulte`:'los que vas más justo no resulten'}, por prerrequisitos no se atrasa tu carrera.`:'';
   return `Cuida primero ${cuida[0].nombre}: es de los que mueven tu final.${otros.length?` ${otros[0].nombre} no lo mueve.`:''}`;
 }
@@ -228,10 +229,11 @@ function planPrincipalHTML(p){
 }
 
 // ── Si reprueba un ramo de este semestre ────────────────────────────────────
-// Lo que no sabemos del atraso, en palabras. x = {atraso,min,max,unaVez,exacto}.
+// Lo que no sabemos del atraso, en palabras. x = {atraso,min,max,unaVez,seguro,exacto}.
 function planDudas(x,exime=[]){
   const out=[];
-  if(x.max>x.atraso)out.push(`No tenemos todos los prerrequisitos de los ramos que vienen: podrías atrasarte hasta ${planSemestres(x.max)}.`);
+  if(x.max>x.atraso)out.push(`No tenemos todos los prerrequisitos de los ramos que vienen: ${x.seguro?'podrías atrasarte hasta':'en el peor caso que encontramos te atrasas'} ${planSemestres(x.max)}.`);
+  else if(!x.seguro)out.push('No tenemos todos los prerrequisitos de los ramos que vienen. No encontramos un caso peor, pero no es seguro.');
   if(x.min<x.atraso)out.push(`El catálogo no se lo exige a algunos programas${exime.length&&exime.length<4?` (${exime.join(', ')})`:''}. Si el tuyo es uno, ${x.min?`serían ${planSemestres(x.min)}`:'no te atrasas'}.`);
   if(x.unaVez>x.atraso)out.push(`Suponemos que se dicta todos los semestres. Si es una vez al año, el atraso sería de ${planSemestres(x.unaVez)}.`);
   if(!x.exacto)out.push('Es el mejor orden que encontramos: puede haber uno más corto.');
@@ -255,7 +257,7 @@ function planSiHTML(p){
   const claves=new Set([p.si,...p.ademas]),f=planFuentes(p),hoy=planArmar(S,f,new Set(),true,p.completa),con=planArmar(S,f,claves,true,p.completa),a=p.ademas.size?planAtraso(p.completa,claves):x;
   if(!con.pos||!hoy.pos){p.si=null;return planPrincipalHTML(p);}
   const mueve=con.tareas.map((t,i)=>({t,i,antes:con.antes[i]})).filter(({i,antes})=>antes===null||antes!==con.pos[i]).sort((m,n)=>(n.antes===null)-(m.antes===null)||con.pos[m.i]-con.pos[n.i]);
-  const detalle=a.atraso?`${planSemestres(a.atraso)} después que en tu plan de hoy.`:a.max?'Con lo que sabemos, igual que en tu plan de hoy.':'Igual que en tu plan de hoy: no te atrasa.';
+  const detalle=a.atraso?`${planSemestres(a.atraso)} después que en tu plan de hoy.`:a.max||!a.seguro?'Con lo que sabemos, igual que en tu plan de hoy.':'Igual que en tu plan de hoy: no te atrasa.';
   const otros=p.impacto.filter(i=>i.clave!==p.si);
   return `<div class="modal-title">${esc(x.nombre)}</div>
     <section class="plc-final" aria-live="polite"><p class="plc-final-rotulo">Si lo repruebas o lo botas${p.ademas.size?`, y también ${esc(planNombres(p,p.ademas))}`:''}, terminas en</p>
@@ -293,7 +295,7 @@ function planRamoHTML(p){
   const periodos=planPeriodos(plan.primero,Math.max(plan.semestres,t.pospuesto+1)+4),dicta=t.dicta===1||t.dicta===2?String(t.dicta):'ambos';
   if(!p.suponer.size){
     const x=rutaSiFallaEn(plan.tareas,plan.opciones,plan,i),hasta=rutaPuedeEsperar(plan.tareas,plan.opciones,plan,i);
-    if(x.atraso!==null)lineas.unshift(x.atraso?`Si lo repruebas o lo botas, terminas ${planSemestres(x.atraso)} después.`:x.max?'Con lo que sabemos, reprobarlo no te atrasa.':'Reprobarlo no te atrasa.',...planDudas(x,planEximidos(p.completa,t.clave)));
+    if(x.atraso!==null)lineas.unshift(x.atraso?`Si lo repruebas o lo botas, terminas ${planSemestres(x.atraso)} después.`:x.max||!x.seguro?'Con lo que sabemos, reprobarlo no te atrasa.':'Reprobarlo no te atrasa.',...planDudas(x,planEximidos(p.completa,t.clave)));
     if(hasta>s)lineas.push(`Puedes dejarlo hasta ${plan.periodos[hasta]} sin terminar después.`);
     else if(x.atraso)lineas.push('No tiene holgura: si lo dejas para después, terminas después.');
   }

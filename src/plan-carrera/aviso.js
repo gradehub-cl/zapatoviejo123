@@ -39,8 +39,8 @@ function planAvisoHTML(r,x){
   if(x.atraso>0){
     const cuanto=`${x.max>x.atraso?'al menos ':''}${planSemestres(x.atraso)} después`;
     frase=`${alcanza?`Conviene cuidarlo${x.esperan?`: ${planCuantos(x.esperan,'ramo lo espera','ramos lo esperan')}`:''}. `:''}${si}, ${x.exacto&&x.min>=x.atraso?'terminarías':'podrías terminar'} ${cuanto}.`;
-  }else if(x.max===0)frase=`${si}, por prerrequisitos no se atrasa tu carrera.`;
-  else if(x.respondido)frase=`${si}, con lo que sabemos no se atrasa tu carrera. Falta confirmar los prerrequisitos de más adelante.`;
+  }else if(x.max===0&&x.seguro)frase=`${si}, por prerrequisitos no se atrasa tu carrera.`;
+  else if(x.max===0||x.respondido)frase=`${si}, con lo que sabemos no se atrasa tu carrera. Falta confirmar los prerrequisitos de más adelante.`;
   else{frase='No sabemos qué ramos lo piden. Márcalos y te decimos si mueve el final de tu carrera.';boton='Marcar ramos';}
   return `<h2 class="ficha-lbl">En tu carrera</h2><p class="pron-frase">${esc(frase)}</p>
     <button type="button" class="plc-enlace" data-ruta-ramo="${esc(x.clave)}">${boton}</button>`;
