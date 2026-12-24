@@ -8445,6 +8445,8 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-archivo,.programa-pdf-privacidad,.programa-pdf-error{margin:8px 0;font-size:.875rem;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;}
 .programa-pdf-archivo:empty,.programa-pdf-error:empty{display:none;}
 .programa-pdf-error{color:var(--red);}
+/* El nombre del ramo vacío se marca en su campo, como el error de abajo (#1376). */
+.programa-pdf-form .programa-pdf-campos input[type="text"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
 .programa-pdf-progreso{--programa-duracion:380ms;}
 .programa-pdf-progreso:not([data-paso="aviso"]){display:grid;flex:1;align-content:center;justify-items:center;gap:14px;padding:18px 0;}
 .programa-pdf-progreso:not([data-paso="aviso"]) .programa-pdf-archivo{margin:0;text-align:center;color:var(--fg);font-weight:600;}
