@@ -73,6 +73,11 @@ console.log('\n=== A cada pantalla lo suyo (2026-12-22) ===');
   chk('al repetirlo, cada pantalla lo muestra sin reabrir la app',abiertos.length===1);
 }
 
+console.log('\n=== Sesión cerrada ===');
+const acceso=leer('src/app-session/pantalla-acceso.js');
+chk('el login cierra el tutorial que haya quedado abierto',/function showAuthScreen\(\)\{[\s\S]{0,400}cerrarTutorial\(\)/.test(acceso));
+chk('no parte sobre el login',/#screen-auth\.active/.test(fuente.match(/function tutorialTapado\(\)\{[\s\S]*?\n\}/)[0]));
+
 console.log('\n=== Lo que dice ===');
 const textos=Object.values(ctx.TUTORIAL_PASOS).flat();
 // Los pasos con `si` son dos textos para el mismo lugar: se muestra uno.

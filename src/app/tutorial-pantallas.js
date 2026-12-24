@@ -113,9 +113,9 @@ function tutorialBlanco(sel){
   // Algo más alto que media pantalla no se puede encerrar y explicar a la vez.
   return r.width>0&&r.height>0&&r.height<innerHeight*.55?el:null;
 }
-// Algo encima: una hoja, una confirmación, el Wrapped, la pantalla de carga.
+// Algo encima: una hoja, una confirmación, el login, el Wrapped, la pantalla de carga.
 function tutorialTapado(){
-  if(document.querySelector('#modal.open,#confirm-overlay.open,.tuto'))return true;
+  if(document.querySelector('#modal.open,#confirm-overlay.open,.tuto,#screen-auth.active'))return true;
   if(document.documentElement.classList.contains('wrapped-encima'))return true;
   const arranque=document.getElementById('arranque');
   if(arranque&&arranque.isConnected&&getComputedStyle(arranque).display!=='none'&&getComputedStyle(arranque).visibility!=='hidden')return true;
