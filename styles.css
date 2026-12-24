@@ -9588,8 +9588,12 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    sirve: Chrome la muestra igual. */
 .app-nativa input[list]::-webkit-calendar-picker-indicator{width:0;margin:0;padding:0;opacity:0;}
 .app-nativa #tenant-grid,.app-nativa #carrera-grid{max-height:clamp(168px,calc(100dvh - 454px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);}
-.app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
-.app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
+/* `con-hoja`, `con-confirmacion` y `con-calculadora` las pone reflejarCapas()
+   (hojas-modales.js). Con `body:has(#modal.open)` el navegador revisaba los
+   estilos de TODA la página en cada cambio de pestaña y en cada repintado. */
+.app-nativa body.con-hoja .app .screen>.scroll,
+.app-nativa body.con-confirmacion .app .screen>.scroll,
+.app-nativa body.con-hoja #screen-agenda.screen>.scroll.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
 /* El simulador ocupa la pantalla entera: con el tope de arriba le faltaban
    74 pt y asomaba la barra de pestañas por debajo. */
@@ -9597,8 +9601,8 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 /* Calculadora de notas a pantalla completa. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
 .app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
-.app-nativa body:has(#modal.open .calc-pantalla) .screen,
-.app-nativa body:has(#modal.open .calc-pantalla) .bottom-nav{visibility:hidden;}
+.app-nativa body.con-calculadora .screen,
+.app-nativa body.con-calculadora .bottom-nav{visibility:hidden;}
 .app-nativa #modal .modal-sheet:has(.calc-pantalla){
   height:100%;max-height:none;max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;
   --calc-turquesa:#2dd4bf;--calc-turquesa-profundo:#0d7a6b;--calc-tinta:#04231e;
