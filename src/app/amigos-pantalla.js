@@ -463,6 +463,16 @@ function panelAmigosHTML(amigos,ahora,e){
 }
 // Los mismos interruptores en la pestaña y en la hoja de Perfil › Privacidad.
 // Pueden estar las dos copias en la página: la de la hoja lleva otros ids.
+// Aparecer en búsquedas y mostrar el apellido: sin amigos_visibilidad.sql el
+// estado no trae las claves y los interruptores no existen.
+const conVisibilidadAmigos=e=>typeof e.aparece_busqueda==='boolean';
+function visibilidadAmigosHTML(e){
+  if(!conVisibilidadAmigos(e))return '';
+  const fila=(clave,titulo,detalle,si)=>`<li><label class="amigos-ajuste" for="amigos-${clave}"><span><b>${titulo}</b><small>${detalle}</small></span>
+          <input id="amigos-${clave}" type="checkbox" role="switch" data-compartir="${clave}"${si?' checked':''}></label></li>`;
+  return fila('busqueda','Aparecer en búsquedas','Si lo apagas, solo te encuentran con tu link o tu username exacto.',e.aparece_busqueda)
+    +fila('apellido','Mostrar mi apellido','En búsquedas, solicitudes y grupos. Tus amigos siempre lo ven.',e.muestra_apellido);
+}
 function privacidadAmigosHTML(e,enHoja){
   const html=`<section class="perfil-grupo amigos-grupo">
       ${enHoja?'':'<h2>Privacidad</h2>'}
@@ -473,6 +483,7 @@ function privacidadAmigosHTML(e,enHoja){
           <input id="amigos-notas" type="checkbox" role="switch"${amigosNotasComparte?' checked':''} data-compartir="notas"></label></li>`:''}
         ${amigosCalendarioDisponible&&amigosGruposDisponible?`<li><label class="amigos-ajuste" for="amigos-pruebas"><span><b>Compartir fechas</b><small>Con tus grupos: ramo, evaluación y fecha de lo que viene. Nunca la nota ni la ponderación.</small></span>
           <input id="amigos-pruebas" type="checkbox" role="switch" data-compartir="pruebas"${amigosPruebasComparte?' checked':''}></label></li>`:''}
+        ${visibilidadAmigosHTML(e)}
         <li><button type="button" class="perfil-fila" data-amigos="bloqueados"><span class="perfil-fila-titulo">Bloqueados</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
       </ul>
     </section>`;
@@ -484,7 +495,7 @@ function abrirPrivacidadAmigos(){
   const e=amigosEstadoCache||{};if(!e.username)return;
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title" id="modal-titulo">Privacidad</h2>
-    <p class="amigos-vacio-texto">Quien te busca en tu universidad ve tu nombre, tu apellido y @${esc(e.username)}. Lo demás lo decides tú.</p>
+    <p class="amigos-vacio-texto">${conVisibilidadAmigos(e)?'Tú decides qué ven los demás en tu universidad.':`Quien te busca en tu universidad ve tu nombre, tu apellido y @${esc(e.username)}. Lo demás lo decides tú.`}</p>
     ${privacidadAmigosHTML(e,true)}
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
   openModal();
@@ -2172,6 +2183,16 @@ async function cambiarCompartirHorario(valor){
     sw.forEach(x=>{x.checked=!valor;});
   }finally{sw.forEach(x=>{x.disabled=false;});}
 }
+async function cambiarVisibilidadAmigos(clave,valor){
+  const sw=interruptoresAmigos(clave),v=amigosVersion;
+  sw.forEach(x=>{x.disabled=true;x.checked=!!valor;});
+  try{
+    const r=await rpcAmigos('amigos_visibilidad',{['p_'+clave]:!!valor});
+    if(v===amigosVersion)amigosEstadoCache={...(amigosEstadoCache||{}),...r};
+  }catch(e){
+    if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);sw.forEach(x=>{x.checked=!valor;});}
+  }finally{sw.forEach(x=>{x.disabled=false;});}
+}
 // Un solo oyente para la pestaña y sus hojas: se repintan sin re-enganchar.
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   document.addEventListener('click',ev=>{
@@ -2262,6 +2283,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     if(ev.target?.dataset?.compartir==='horario')cambiarCompartirHorario(ev.target.checked);
     else if(ev.target?.dataset?.compartir==='notas')cambiarCompartirNotas(ev.target.checked);
     else if(ev.target?.dataset?.compartir==='pruebas')cambiarCompartirPruebas(ev.target.checked);
+    else if(['busqueda','apellido'].includes(ev.target?.dataset?.compartir))cambiarVisibilidadAmigos(ev.target.dataset.compartir,ev.target.checked);
     else if(ev.target&&ev.target.id==='amigos-avisos'){
       const sw=ev.target;
       if(sw.checked)activarAvisosAmigos().then(ok=>{if(!ok)sw.checked=false;});else desactivarAvisosAmigos();
