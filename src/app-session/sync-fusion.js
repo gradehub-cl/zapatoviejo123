@@ -41,7 +41,7 @@ function firmaEstructuraSync(d){
   return JSON.stringify(ramos.map(r=>[r&&r.id,(r&&Array.isArray(r.categorias)?r.categorias:[]).map(c=>[c&&c.id,c&&c.peso])]));
 }
 const objetoSync=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-function sinRevSync(x){if(!objetoSync(x))return x;const {_rev,...resto}=x;return resto;}
+function sinRevSync(x){if(!objetoSync(x))return x;const {_rev,_envios,...resto}=x;return resto;}
 function revSync(x){return objetoSync(x)&&Number.isInteger(x._rev)?x._rev:null;}
 
 // La base se guarda con su dueño: en un navegador compartido, la versión que
@@ -67,7 +67,7 @@ function leerBaseDelDisco(){
   catch(e){return null;}
 }
 function leerBaseSync(uid){
-  if(_baseSesion===undefined&&_baseDisco===undefined)_baseDisco=leerBaseDelDisco();
+  if(_baseSesion===undefined&&_baseDisco===undefined)cargarBaseDelDisco();
   const b=_baseSesion!==undefined?_baseSesion:_baseDisco;
   return b&&b.owner===uid?b.data:null;
 }
@@ -86,36 +86,114 @@ function guardarBaseSync(uid,data){
 // La llama también save(), justo después de escribir S.
 function escribirBaseEnDisco(){
   // Antes de la primera sincronización, S va con la base con que se cargó.
-  const b=_baseSesion===undefined?_baseDisco:_baseSesion;
+  let b=_baseSesion===undefined?_baseDisco:_baseSesion;
   if(_baseSesion===undefined&&!b)return;
-  try{
-    if(b)localStorage.setItem(SYNC_BASE_KEY,JSON.stringify(b));
-    else localStorage.removeItem(SYNC_BASE_KEY);
-  }catch(e){}
+  // Lo que se acaba de escribir trae lo de otra pestaña, que ya conocía una
+  // versión más nueva de la nube: esa es la base de lo que queda en el disco.
+  const deOtra=_baseAjena;_baseAjena=null;
+  if(deOtra&&b&&baseMasNueva(deOtra,b)){
+    try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify(deOtra));}catch(e){}
+    return;
+  }
+  if(!b){try{localStorage.removeItem(SYNC_BASE_KEY);}catch(e){}return;}
+  const {owner,data}=b;
+  // Los envíos sin respuesta van en la misma clave: solo valen junto a esta S y
+  // esta base. Si no caben, se va la base sola, como antes.
+  const envios=puntas(enviosDeBase(b,_enviosInciertos),2);
+  if(envios.length)try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify({owner,data,envios}));return;}catch(e){}
+  try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify({owner,data}));}catch(e){}
+}
+// S y la base se escriben juntas, así que quien integra la S de otra pestaña
+// (pestanas.js) integra también lo que esa pestaña ya sabía de la nube. Sin esto,
+// borrar acá una nota que la otra ya había subido no servía: al sincronizar
+// parecía una nota nueva de otro dispositivo y volvía.
+let _baseAjena=null;
+function baseMasNueva(a,b){return a.owner===b.owner&&revSync(a.data)!==null&&revSync(b.data)!==null&&revSync(a.data)>revSync(b.data);}
+function recordarBaseAjena(){_baseAjena=leerBaseDelDisco();}
+function adoptarBaseAjena(){
+  const suya=leerBaseDelDisco(),mia=_baseSesion===undefined?_baseDisco:_baseSesion;
+  if(!suya||!mia||suya.owner!==mia.owner)return;
+  if(baseMasNueva(suya,mia))_baseSesion={owner:suya.owner,data:suya.data};
+  else if(revSync(suya.data)!==revSync(mia.data))return;
+  const propios=new Set(_enviosInciertos.map(e=>e.data._envios?.at(-1)));
+  _enviosInciertos=enviosDeBase(suya,_enviosInciertos.concat((suya.envios||[]).filter(e=>!propios.has(e?.data?._envios?.at(-1)))));
+}
+// Si la base avanzó así mientras se leía la nube, lo leído puede ser más viejo
+// que lo que ya se integró: tomarlo por actual borraría lo nuevo.
+function nubeNoAtrasada(uid,antes,cloud){
+  const base=leerBaseSync(uid);
+  return base&&base!==antes&&cloud&&(revSync(cloud)||0)<(revSync(base)||0)?base:cloud;
+}
+// Lo de otra pestaña que espera en el disco se junta ANTES que lo de la nube: sale
+// de una versión más vieja y, juntado después, lo ya borrado parecía nuevo.
+function pestanasAntesDeNube(uid,cloud){
+  const antes=leerBaseSync(uid);
+  if(typeof adoptarPestana==='function')adoptarPestana(true);
+  return nubeNoAtrasada(uid,antes,cloud);
 }
 // Quien escribe la base directo en el disco (registro, restaurar una copia
 // apartada, cerrar sesión) hace que esta pestaña la vuelva a leer de ahí.
-function olvidarBaseSesion(){_baseSesion=_baseDisco=undefined;}
-_baseDisco=leerBaseDelDisco();
+function olvidarBaseSesion(){_baseSesion=_baseDisco=undefined;_baseAjena=null;_enviosInciertos=[];}
 
 // La base pasa por normalize() con el código de hoy, igual que la copia local y
 // la nube (como completoPestana). Si no, lo que normalize rellena tras una
 // actualización (créditos, reglas del catálogo) contaba como editado en este
 // dispositivo y un ramo borrado o archivado en otro volvía a aparecer.
 function baseNormalizadaSync(base){return base?normalize({...freshState(),...clonarSync(base)}):null;}
-// Una subida cuya respuesta no llegó (se cortó la red, el teléfono suspendió la
-// app) pudo quedar escrita igual. La base no avanzaba, el intento siguiente
-// chocaba con la copia propia como si fuera de otro dispositivo, y una nota
-// borrada entremedio volvía a aparecer. Se recuerdan los envíos sin respuesta:
-// si la nube tiene exactamente uno de ellos, esa es la base.
+// Una subida cuya respuesta no llegó (se cortó la red, el teléfono suspendió o
+// cerró la app) pudo quedar escrita igual. La base no avanzaba, el intento
+// siguiente chocaba con la copia propia como si fuera de otro dispositivo, y una
+// nota borrada entremedio volvía a aparecer.
+//
+// Cada subida lleva su identificador, y la copia de la nube la lista de los
+// últimos (`_envios`, junto a `_rev`): quien sube agrega el suyo a los de la
+// versión que conoce. Los envíos sin respuesta se recuerdan, también en el disco,
+// junto a la base. Si la nube trae uno de esos identificadores, salió de ese
+// envío, aunque otro dispositivo ya haya escrito encima: esa es la base.
+// La app publicada conserva `_envios` sin entenderlo.
+const ENVIOS_RECORDADOS=20;
 let _enviosInciertos=[];
-function anotarEnvioIncierto(uid,data){_enviosInciertos=[..._enviosInciertos.filter(e=>e.uid===uid),{uid,data}].slice(-4);}
+// Con la señal mala se juntan muchos; solo uno pudo llegar, y suele ser de los
+// primeros o de los últimos.
+function puntas(lista,n){return lista.length>2*n?lista.slice(0,n).concat(lista.slice(-n)):lista;}
+// Un envío solo puede quedar escrito sobre la versión de la que salió.
+function enviosDeBase(b,envios){
+  const rev=(revSync(b&&b.data)||0)+1;
+  return (Array.isArray(envios)?envios:[]).filter(e=>objetoSync(e)&&e.uid===(b&&b.owner)&&objetoSync(e.data)&&e.data._rev===rev);
+}
+function cargarBaseDelDisco(){
+  _baseDisco=leerBaseDelDisco();
+  _enviosInciertos=_baseDisco?enviosDeBase(_baseDisco,_baseDisco.envios):[];
+}
+cargarBaseDelDisco();
+// Lo que se va a subir. Un reintento de lo mismo sobre la misma versión es el
+// mismo envío: así una racha sin señal no desplaza al que sí pudo llegar.
+function prepararEnvio(uid,base){
+  const _rev=(revSync(base)||0)+1,datos=clonarSync(sinRevSync(S));
+  const antes=_enviosInciertos.find(e=>e.uid===uid&&e.data._rev===_rev&&igualSync(sinRevSync(e.data),datos));
+  if(antes)return antes.data;
+  const previos=base&&Array.isArray(base._envios)?base._envios:[];
+  return {...datos,_rev,_envios:[...previos,Date.now().toString(36)+Math.random().toString(36).slice(2,8)].slice(-ENVIOS_RECORDADOS)};
+}
+function anotarEnvioIncierto(uid,data){
+  // Sin red no salió del teléfono.
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  _enviosInciertos=puntas([..._enviosInciertos.filter(e=>e.uid===uid&&e.data!==data),{uid,data}],6);
+  // Al disco solo si S quedó guardada tal cual: junto a una S sin esos cambios,
+  // al reabrir se leería que se borraron acá.
+  try{if(localStorage.getItem(STORAGE_KEY)===JSON.stringify(S))escribirBaseEnDisco();}catch(e){}
+}
+// `true` si la nube es justo el envío propio: no hay nada ajeno que juntar.
 function reconocerEnvioPropio(uid,cloud){
-  const mio=_enviosInciertos.find(e=>e.uid===uid&&igualSync(e.data,cloud));
-  _enviosInciertos=[];
+  const suyos=Array.isArray(cloud&&cloud._envios)?cloud._envios:[];
+  const id=e=>e.data._envios?.[e.data._envios.length-1];
+  const mio=_enviosInciertos.find(e=>e.uid===uid&&suyos.includes(id(e)));
+  // Si la nube sigue en la versión de la que salieron, todavía pueden llegar.
+  const rev=revSync(cloud)||0;
+  _enviosInciertos=mio?[]:_enviosInciertos.filter(e=>e.uid===uid&&e.data._rev>rev);
   if(!mio)return false;
   guardarBaseSync(uid,mio.data);
-  return true;
+  return mio.data._rev===cloud._rev;
 }
 // Lo de este dispositivo también: una nota recién anotada no trae los campos que
 // normalize() completa (fecha, hora…), así que frente a la base normalizada
@@ -126,13 +204,13 @@ function localNormalizadoSync(local){return normalize({...freshState(),...clonar
 function reconciliarAlEntrar(uid,local,nube,crudo){
   const base=leerBaseSync(uid);
   const localSinRev=sinRevSync(local),nubeSinRev=sinRevSync(nube);
-  if(igualSync(localSinRev,nubeSinRev))return {estado:nube,subir:false};
+  if(igualSync(localSinRev,nubeSinRev))return {estado:nube,subir:false,sigue:true};
   // Se compara el CONTENIDO y no solo `_rev`: una pestaña con la versión
   // anterior de la app todavía abierta escribe sin subir el número.
   // La copia local quedó vacía (el navegador la borró o falló al leerla) pero
   // la base dice que hubo datos: manda la nube. Si no, la app abría el
   // onboarding y, al terminarlo, subía los ramos nuevos encima del respaldo.
-  if(base&&estadoVacioSync(local)&&!estadoVacioSync(base))return {estado:nube,subir:false};
+  if(base&&estadoVacioSync(local)&&!estadoVacioSync(base)){_enviosInciertos=[];return {estado:nube,subir:false};}
   if(base&&igualSync(nubeSinRev,sinRevSync(base))){
     // Nadie escribió desde la última vez: lo distinto es de este dispositivo.
     return {estado:local,subir:true};
@@ -229,42 +307,42 @@ function emparejarNotasSync(base,local,nube){
   const lista=v=>Array.isArray(v)?v:[];
   const conId=a=>lista(a).filter(x=>objetoSync(x)&&typeof x.id==='string');
   const porId=a=>new Map(conId(a).map(x=>[x.id,x]));
-  const cambios=[];   // [id semestre|'', id ramo, id categoría, id local, id nube]
-  const revisarRamos=(rl,rn,hid)=>{
-    const RN=porId(rn);
-    for(const r of conId(rl)){
-      const r2=RN.get(r.id);if(!r2)continue;
-      const CN=porId(r2.categorias);
-      for(const c of conId(r.categorias)){
-        const c2=CN.get(c.id);if(!c2)continue;
-        const nl=conId(c.notas),nn=conId(c2.notas);
-        const idsL=new Set(nl.map(x=>x.id)),idsN=new Set(nn.map(x=>x.id));
-        const soloL=nl.filter(x=>!idsN.has(x.id)),soloN=nn.filter(x=>!idsL.has(x.id));
-        if(!soloL.length||!soloN.length)continue;
-        const casillas=[c,c2].some(x=>Number.isInteger(x.slots)&&x.slots>1);
-        if(casillas){
-          const enCasilla=(a,s)=>a.filter(x=>x.slot===s);
-          for(const x of soloL){
-            if(!Number.isInteger(x.slot))continue;
-            const l=enCasilla(soloL,x.slot),n=enCasilla(soloN,x.slot);
-            if(l.length===1&&n.length===1)cambios.push([hid,r.id,c.id,x.id,n[0].id]);
-          }
-        }else if(c.directNota===true&&c2.directNota===true&&nl.length===1&&nn.length===1){
-          cambios.push([hid,r.id,c.id,nl[0].id,nn[0].id]);
+  // Un ramo se busca por id en los activos y en el historial: si un dispositivo
+  // archivó mientras el otro anotaba, el mismo ramo está en un lugar distinto en
+  // cada copia y sus notas también hay que emparejarlas.
+  const ramosDe=doc=>conId(doc.ramos).concat(conId(doc.historial).flatMap(h=>conId(h.ramos)));
+  const cambios=[];   // [id ramo, id categoría, id local, id nube]
+  const RN=new Map();
+  for(const r of ramosDe(nube))if(!RN.has(r.id))RN.set(r.id,r);
+  for(const r of ramosDe(local)){
+    const r2=RN.get(r.id);if(!r2)continue;
+    const CN=porId(r2.categorias);
+    for(const c of conId(r.categorias)){
+      const c2=CN.get(c.id);if(!c2)continue;
+      const nl=conId(c.notas),nn=conId(c2.notas);
+      const idsL=new Set(nl.map(x=>x.id)),idsN=new Set(nn.map(x=>x.id));
+      const soloL=nl.filter(x=>!idsN.has(x.id)),soloN=nn.filter(x=>!idsL.has(x.id));
+      if(!soloL.length||!soloN.length)continue;
+      const casillas=[c,c2].some(x=>Number.isInteger(x.slots)&&x.slots>1);
+      if(casillas){
+        const enCasilla=(a,s)=>a.filter(x=>x.slot===s);
+        for(const x of soloL){
+          if(!Number.isInteger(x.slot))continue;
+          const l=enCasilla(soloL,x.slot),n=enCasilla(soloN,x.slot);
+          if(l.length===1&&n.length===1)cambios.push([r.id,c.id,x.id,n[0].id]);
         }
+      }else if(c.directNota===true&&c2.directNota===true&&nl.length===1&&nn.length===1){
+        cambios.push([r.id,c.id,nl[0].id,nn[0].id]);
       }
     }
-  };
-  revisarRamos(local.ramos,nube.ramos,'');
-  const HN=porId(nube.historial);
-  for(const h of conId(local.historial))if(HN.has(h.id))revisarRamos(h.ramos,HN.get(h.id).ramos,h.id);
+  }
   if(!cambios.length)return {base,local};
   const renombrar=doc=>{
     if(!objetoSync(doc))return doc;
-    const copia=clonarSync(doc);
-    for(const [hid,rid,cid,de,a] of cambios){
-      const ramos=hid?(porId(copia.historial).get(hid)||{}).ramos:copia.ramos;
-      const cat=porId((porId(ramos).get(rid)||{}).categorias).get(cid);
+    const copia=clonarSync(doc),ramos=ramosDe(copia);
+    for(const [rid,cid,de,a] of cambios)for(const r of ramos){
+      if(r.id!==rid)continue;
+      const cat=porId(r.categorias).get(cid);
       if(!cat)continue;
       const notas=conId(cat.notas);
       // En la base solo si el id de la nube no estaba ya: no se crean choques.
@@ -330,6 +408,7 @@ function fusionarSync(base,local,nube){
   ({local}=emparejarNuevosSync(base,local,nube));
   if(typeof devolverSueltasEnChoque==='function')({local,nube}=devolverSueltasEnChoque(base,local,nube));
   ({base,local}=emparejarNotasSync(base,local,nube));
+  ({base,local,nube}=basePorArchivarSync(base,local,nube));
   const gana=base?'local':'nube';
   const fusion=conciliarEdicionesNotasSync(fusionarValorSync(base||undefined,local,nube,gana),base,local,nube);
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
@@ -369,7 +448,7 @@ function llevarRamosArchivadosSync(fusion,base){
   fusion.ramos=fusion.ramos.filter(activo=>{
     const lugar=objetoSync(activo)&&archivados.get(activo.id);
     if(!lugar)return true;
-    const archivado=lugar.h.ramos[lugar.i],b=enBase.get(activo.id);
+    const b=enBase.get(activo.id),archivado=comoEnBaseSync(b,lugar.h.ramos[lugar.i]);
     // Lo que trae el archivo (nota oficial, cierre) gana si los dos lados
     // cambiaron el mismo campo; las notas nuevas de cualquiera se suman.
     const junto=fusionarValorSync(b,archivado,activo,'local');
@@ -386,6 +465,41 @@ function llevarRamosArchivadosSync(fusion,base){
   }
   return fusion;
 }
+// normalize() completa los campos vacíos de las notas activas (fecha, hora…) y no
+// los de las archivadas. Comparada con la base, una nota que nadie tocó parecía
+// editada al archivar, y si en otro dispositivo la habían borrado, volvía.
+function comoEnBaseSync(b,archivado){
+  if(!objetoSync(b)||!objetoSync(archivado))return archivado;
+  const vacio=v=>v==null||v===''||v===false;
+  const lleno=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>!vacio(v)));
+  const iguales=(lb,lx)=>{
+    if(!Array.isArray(lb)||!Array.isArray(lx))return lx;
+    const B=new Map(lb.filter(objetoSync).map(x=>[x.id,x]));
+    return lx.map(x=>objetoSync(x)&&B.has(x.id)&&igualSync(lleno(x),lleno(B.get(x.id)))?clonarSync(B.get(x.id)):x);
+  };
+  const cats=new Map((Array.isArray(b.categorias)?b.categorias:[]).filter(objetoSync).map(c=>[c.id,c]));
+  const out={...archivado};
+  if('notasSueltas' in out)out.notasSueltas=iguales(b.notasSueltas,out.notasSueltas);
+  if(Array.isArray(out.categorias))out.categorias=out.categorias.map(c=>objetoSync(c)&&cats.has(c.id)?{...c,notas:iguales(cats.get(c.id).notas,c.notas)}:c);
+  return out;
+}
+// El mismo ramo archivado en los dos lados dentro de una carpeta que ya existía: la
+// base lo tiene activo, así que en la carpeta parecía nuevo en ambos y se sumaban
+// sus notas, también las borradas. Se compara con la versión activa.
+function basePorArchivarSync(base,local,nube){
+  const lista=(d,k)=>objetoSync(d)&&Array.isArray(d[k])?d[k].filter(x=>objetoSync(x)&&typeof x.id==='string'):[];
+  const activos=new Map(lista(base,'ramos').map(r=>[r.id,r])),nuevos=new Map(),ids=new Set();
+  if(!activos.size)return {base,local,nube};
+  for(const h of lista(base,'historial')){
+    const en=d=>lista(lista(d,'historial').find(x=>x.id===h.id),'ramos').map(r=>r.id),suyos=new Set(lista(h,'ramos').map(r=>r.id)),alla=new Set(en(nube));
+    const van=en(local).filter(id=>alla.has(id)&&activos.has(id)&&!suyos.has(id));
+    if(van.length)nuevos.set(h.id,van.map(id=>{ids.add(id);return activos.get(id);}));
+  }
+  if(!ids.size)return {base,local,nube};
+  const igualar=d=>({...d,historial:d.historial.map(h=>objetoSync(h)&&nuevos.has(h.id)?{...h,ramos:h.ramos.map(r=>objetoSync(r)&&ids.has(r.id)?comoEnBaseSync(activos.get(r.id),r):r)}:h)});
+  return {local:igualar(local),nube:igualar(nube),
+    base:{...base,historial:base.historial.map(h=>objetoSync(h)&&nuevos.has(h.id)?{...h,ramos:[...(h.ramos||[]),...nuevos.get(h.id)]}:h)}};
+}
 // Lo que la fusión por id deja a medias en el historial (ensayo de marzo,
 // 22-12-2026):
 //   · El mismo semestre archivado en dos dispositivos eran dos carpetas, cada
@@ -399,7 +513,9 @@ function ordenarHistorialSync(fusion,base,local,nube){
   if(!objetoSync(fusion)||!Array.isArray(fusion.historial))return fusion;
   const lista=(d,k)=>objetoSync(d)&&Array.isArray(d[k])?d[k].filter(x=>objetoSync(x)&&typeof x.id==='string'):[];
   const porId=a=>new Map(a.map(x=>[x.id,x]));
-  const enBase=porId(lista(base,'historial')),activosBase=porId(lista(base,'ramos'));
+  const enBase=porId(lista(base,'historial'));
+  // De dónde sale cada copia: la base puede tenerlo activo o ya archivado.
+  const ramosBase=porId(lista(base,'ramos').concat(...lista(base,'historial').map(h=>lista(h,'ramos'))));
   const ramosDe=h=>porId(lista(h,'ramos')),recalcular=new Set();
   const carpetas=[];
   for(const h of fusion.historial){
@@ -408,7 +524,7 @@ function ordenarHistorialSync(fusion,base,local,nube){
     if(typeof gemela!=='number'||gemela<0){carpetas.push(h);continue;}
     const c=carpetas[gemela],otros=ramosDe(h),propios=ramosDe(c);
     const junta={...h,...c,id:c.id<h.id?c.id:h.id,
-      ramos:(c.ramos||[]).map(r=>objetoSync(r)&&otros.has(r.id)?juntarArchivadosSync(activosBase.get(r.id),r,otros.get(r.id)):r)
+      ramos:(c.ramos||[]).map(r=>objetoSync(r)&&otros.has(r.id)?juntarArchivadosSync(ramosBase.get(r.id),r,otros.get(r.id)):r)
         .concat((h.ramos||[]).filter(r=>!objetoSync(r)||!propios.has(r.id)))};
     carpetas[gemela]=junta;recalcular.add(junta);
   }
@@ -425,6 +541,7 @@ function ordenarHistorialSync(fusion,base,local,nube){
   return fusion;
 }
 function juntarArchivadosSync(b,x,y){
+  x=comoEnBaseSync(b,x);y=comoEnBaseSync(b,y);
   const r=conciliarEdicionesNotasSync(fusionarValorSync(b,x,y,'local'),b,x,y);
   if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(r);
   if(typeof juntarNotasSueltas==='function')juntarNotasSueltas(r);
@@ -443,7 +560,7 @@ function fusionarValorSync(b,l,n,gana){
   return gana==='local'?l:n;
 }
 // Listas de textos donde cada elemento es una marca suelta (una ausencia
-// justificada, un ramo ya inscrito en la toma): marcar una en cada dispositivo
+// justificada, un ramo ya inscrito en la toma, una propuesta ya aplicada): marcar una en cada dispositivo
 // son dos marcas, no un choque en que gana uno. Las demás listas de textos
 // tienen orden o se eligen enteras y siguen como siempre.
 const CONJUNTOS_SYNC=new Set(['ausenciasJustificadas','inscritos','propuestasAplicadas']);

@@ -27,7 +27,9 @@ const TOPES={
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
-  'app-session.js':33*KB,
+  // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
+  // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
+  'app-session.js':34*KB,
   'marketplace.js':88*KB,
   // Diferido: se baja al abrir Clases, Alumnos o Admin (cargarPanelProfesor).
   'profesor.js':112*KB,
