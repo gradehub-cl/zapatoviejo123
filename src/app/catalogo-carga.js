@@ -197,10 +197,19 @@ function cargarBundleDiferido(archivo){
 // Una entrada a un bundle diferido es una función con el mismo nombre que la
 // de verdad: la baja, y al llegar la de verdad ya la reemplazó en el ámbito
 // global, así que se la llama con los mismos argumentos.
+// Con señal mala la descarga puede quedar colgada: a los 20 s se da por fallida
+// (si llega después, sirve para el próximo toque). Si demora se avisa, y tocar
+// de nuevo mientras baja no abre dos veces: manda el último toque.
+const _abriendoDiferido={};
 function llamarDiferido(archivo,entrada,args){
-  return cargarBundleDiferido(archivo).then(ok=>{
+  const n=entrada.name,ya=_abriendoDiferido[n];
+  if(ya){ya.args=args;return ya.fin;}
+  const pedido=_abriendoDiferido[n]={args};
+  const aviso=setTimeout(()=>showToast('Abriendo…'),400);let plazo;
+  return pedido.fin=Promise.race([cargarBundleDiferido(archivo),new Promise(f=>{plazo=setTimeout(f,20000);})]).then(ok=>{
+    clearTimeout(aviso);clearTimeout(plazo);delete _abriendoDiferido[n];
     const real=ok&&globalThis[entrada.name];
-    if(typeof real==='function'&&real!==entrada)return real(...args);
+    if(typeof real==='function'&&real!==entrada)return real(...pedido.args);
     try{showToast('No se pudo abrir. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
