@@ -126,6 +126,8 @@ function filtrarPerfil(){
     });
     sec.hidden=enGrupo===0;visibles+=enGrupo;
   });
+  // Buscando, solo quedan los resultados: «Cerrar sesión» no es uno de ellos.
+  caja.querySelectorAll('.perfil-salir,.perfil-pie').forEach(el=>{el.hidden=!!q;});
   const vacio=caja.querySelector('.perfil-buscar-vacio');if(vacio)vacio.hidden=!q||visibles>0;
   const estado=caja.querySelector('#perfil-buscar-estado');
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';

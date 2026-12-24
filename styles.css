@@ -7776,6 +7776,7 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .perfil-cabecera:focus-visible,.perfil-fila:focus-visible,.perfil-salir:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .perfil-salir{display:block;width:100%;min-height:48px;margin-top:32px;border:1px solid var(--border2);background:var(--card);color:var(--red);font:600 1rem var(--font-ui);cursor:pointer;}
 .perfil-pie{margin:24px 0 0;text-align:center;font-size:.8125rem;color:var(--fg3);}
+.perfil-salir[hidden],.perfil-pie[hidden]{display:none;}
 @container perfil (min-width:40em){
   .perfil-grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:var(--perfil-separacion);}
   #perfil-body :is(.perfil-cabecera,.perfil-buscar){max-inline-size:calc((100% - var(--perfil-separacion)) / 2);}
