@@ -97,6 +97,25 @@ run("S.planCarrera={carrera:'UDD-FICTICIA',estados:{'medio ii':'no'}}");
 chk('un requisito que no va a tomar queda por confirmar',t1('Cierre').externos[0]==='Medio 2');
 run('delete S.planCarrera;delete globalThis.REQUISITOS_UDD_EXTRA');
 
+// Lo que la persona sabe y la universidad no publica: quién pide a un ramo.
+run(`globalThis.MALLAS_UDD_EXTRA={'UDD-FICTICIA':{1:['Alfa','Beta'],2:['Delta'],3:['Gamma']}};S.historial=[];proximoSemestreObjetivo=()=>2;
+  S.ramos=[{id:'a',nombre:'Alfa',categorias:[]},{id:'b',nombre:'Beta',categorias:[]}]`);
+const si=n=>run(`(x=>x&&[x.min,x.max,x.esperan].join())(planSiRepruebas(S,{}).find(x=>x.nombre===${JSON.stringify(n)}))`);
+chk('sin prerrequisitos publicados, el atraso es un rango',si('Alfa')==='0,1,0');
+run("S.planCarrera=copiarPlanCarrera({carrera:'UDD-FICTICIA',piden:{alfa:'delta',delta:'gamma',beta:''},dura:{gamma:2,delta:7}})");
+chk('al marcar quién lo pide, queda claro',si('Alfa')==='1,1,2'&&si('Beta')==='0,0,0');
+chk('un ramo marcado como anual ocupa dos semestres',run('planArmar(S,{}).semestres')===3&&run("S.planCarrera.dura.delta")===undefined);
+const mueve=run("(p=>p.tareas.map((t,i)=>[t.nombre,p.antes[i],p.pos[i]]))(planArmar(S,{},new Set(['alfa'])))");
+chk('dice qué ramos se mueven y desde dónde',igual(mueve,[['Alfa',null,0],['Delta',0,1],['Gamma',1,2]]));
+chk('la ruta crítica sale del plan',igual(run("(p=>planCriticos(p).cadena.map(i=>p.tareas[i].nombre))(planArmar(S,{}))"),['Delta','Gamma']));
+run('delete S.planCarrera;S.ramos=[]');
+
+// Requisitos de créditos del catálogo UC.
+const cred=t=>run(`planCreditosExigidos(${JSON.stringify(t)})`);
+chk('lee «(Creditos >= 200)», solo o con el nivel de pregrado',cred('(Creditos >= 200)')===200&&cred('((Creditos >= 200) y (Nivel=Pregrado))')===200);
+chk('una opción de posgrado no sirve para pregrado',cred('(Creditos >= 300) o (Nivel=Magister) o (Nivel=Doctorado)')===300);
+chk('lo que mezcla programas no se evalúa',cred('(Creditos >= 200) o (Carrera=Ped Educacion Especial)')===null&&cred('(Programa=Lic en Fisica)')===null&&cred(null)===null);
+
 // Saneo de lo guardado y el resto de los datos intactos.
 const limpio=run(`copiarPlanCarrera({carrera:'X',modo:'<b>',carga:9999,electivos:2.5,estados:{a:'aprobado',b:'<script>'},desde:{a:'2027-1',b:'nunca'},dicta:{a:3,b:2},pausas:{'2027-1':true,'x':true},otra:1})`);
 chk('descarta lo que no calza',igual(limpio,{carrera:'X',estados:{a:'aprobado'},desde:{a:'2027-1'},dicta:{b:2},pausas:{'2027-1':true}}));
@@ -141,5 +160,22 @@ const r=run(`(()=>{S.ramos=[];S.historial=[];delete S.planCarrera;proximoSemestr
       if(!p.pos||p.tareas.length!==total||!dura||!planValido(p.tareas,p.opciones,p.pos))mal.push(t+':'+k+' '+p.semestres+'/'+p.finMalla);
     }
   }planSemestreAnunciado=anunciado;return {n,mal,lento};})()`);
+// Internados que la malla repite en dos semestres seguidos: antes contaban en el
+// primero y la carrera terminaba un semestre antes de tiempo.
+const internados=run(`['MED-UA','UA-ENFERMERIA','UA-OBSTETRICIA-Y-PUERICULTURA'].map(k=>{S.tenant='uandes';S.carrera=k;const m=mallaDeCarrera('uandes',k);return planArmar(S,{}).semestres-Math.max(...Object.keys(m).map(Number));})`);
+chk('Medicina, Enfermería y Obstetricia UAndes terminan en su último semestre',igual(internados,[0,0,0]));
+// Con un ramo en curso reprobado, en mallas de las 5 grandes: el plan es válido,
+// el rango contiene al atraso y el final es el que se prometió.
+const rep=run(`(()=>{let n=0;const mal=[];
+  for(const t of ['uc','udd','uandes','uai','fen'])for(const k of Object.keys(mallasExtraDe(t)||{}).filter((_,i)=>i%4===0)){
+    S.tenant=t;S.carrera=k;S.historial=[];proximoSemestreObjetivo=()=>4;S.ramos=[];const cursa=planRamosDeMalla(S).filter(r=>r.semestre===3).slice(0,2);if(cursa.length<2)continue;
+    S.ramos=cursa.map((r,i)=>({id:'r'+i,nombre:r.nombre,sigla:r.sigla,categorias:[],origen:{tenant:t,carrera:k}}));
+    const e=planEntradaCompleta(S,{}),base=planArmar(S,{},new Set(),true,e);
+    for(const x of planSiRepruebas(S,{},e)){
+      const p=planArmar(S,{},new Set([x.clave]),true,e);n++;
+      if(!(x.min<=x.atraso&&x.atraso<=x.max&&x.atraso<=x.unaVez)||p.semestres!==base.semestres+x.atraso||planLargo(p.pos,p.tareas)!==p.semestres||(!planValido(p.tareas,p.opciones,p.pos)&&!p.tareas.some(z=>z.creditos>p.opciones.tope)))mal.push(k+':'+x.nombre);
+    }
+  }return {n,mal};})()`);
+chk(`reprobar en ${rep.n} casos de mallas reales da un plan válido con el atraso anunciado${rep.mal.length?': '+rep.mal.slice(0,6).join(', '):''}`,rep.n>100&&!rep.mal.length);
 chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${r.lento} ms la más lenta)${r.mal.length?': '+r.mal.slice(0,8).join(', '):''}`,r.n>500&&!r.mal.length);
 armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});

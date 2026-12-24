@@ -209,6 +209,7 @@
     "src/render-main/pronostico-ramo.js",
     "src/render-main/ramos-profes.js",
     "src/plan-carrera/motor.js",
+    "src/plan-carrera/ruta.js",
     "src/plan-carrera/datos.js",
     "src/plan-carrera/pantalla.js",
     "src/render-main/fin-de-archivo.js"
