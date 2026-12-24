@@ -42,6 +42,17 @@ vm.runInContext('this.filasBuscadasPerfil=filasBuscadasPerfil;', ctx);
  chk('busca por lo que hay adentro', b('cambiar mi carrera').join()==='academico' && b('OSCURO').join()==='apariencia' && b('contraseña').length===0);
  chk('sin tildes y con varias palabras', b('foto horario').join()==='horario' && b('calculadora').join()==='calculadora' && b('ics').join()==='calendario' && b('notificaciones').join()==='avisos');
  chk('el buscador solo existe en la app', /conBuscador=typeof enAppNativa==='function'&&enAppNativa\(\)/.test(fuente));}
+// 2026-12-23: buscar «correo», «cerrar sesión» o «dejar de compartir» respondía
+// «No encontramos esa opción», aunque las tres existen.
+{const g=ctx.gruposPerfil({ ...base, conAmigos: true, conUsername: true });g[g.length-1][1].unshift(['cuenta','Nombre y correo']);
+ const b=q=>[...ctx.filasBuscadasPerfil(g,q)];
+ chk('encuentra el correo, las sesiones y qué se comparte', b('correo').join()==='cuenta' && b('cerrar sesión').includes('datos') && b('dejar de compartir').includes('privacidad') && b('ocultar mi horario').join()==='privacidad');
+ chk('Privacidad solo con username y abre su hoja', !claves(ctx.gruposPerfil({ ...base, conAmigos: true })).includes('privacidad') && typeof ctx.PERFIL_ACCIONES.privacidad==='function' && !!ctx.PERFIL_ICONOS.privacidad);
+ chk('Nombre y correo sale solo al buscar: ya está en la cabecera', /data-solo-busqueda="1" hidden/.test(fuente) && /!q\?!li\.dataset\.soloBusqueda/.test(fuente));
+ const amigos=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'),ajustes=fs.readFileSync(raiz+'src/app/ajustes.js','utf8');
+ chk('la hoja de Privacidad no repite los ids de la pestaña', /abrirPrivacidadAmigos/.test(amigos) && /\$1="hoja-amigos-/.test(amigos) && (amigos.match(/data-compartir="(horario|notas|pruebas)"/g)||[]).length===3);
+ // El servidor muestra nombre y apellido en buscar_amigos y grupo_detalle.
+ chk('no se promete que el apellido no se ve', !/No se muestra a otros estudiantes/.test(ajustes) && /las personas de tu universidad/.test(ajustes));}
 // Ajustes ofrecía «Cambiar contraseña»; la pestaña la había perdido (2026-12-07).
 {const c=claves(ctx.gruposPerfil({ ...base, conClave: true }));
  chk('con contraseña, se cambia en Tu cuenta, antes de Datos y cuenta', !est.includes('clave') && c.indexOf('clave')===c.indexOf('datos')-1 && typeof ctx.PERFIL_ACCIONES.clave==='function' && !!ctx.PERFIL_ICONOS.clave);
