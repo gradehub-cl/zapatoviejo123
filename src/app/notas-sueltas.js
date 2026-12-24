@@ -256,7 +256,15 @@ function abrirNotaSuelta(ramoId,notaId){
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="button" class="btn-confirm" data-accion="guardarNotaSuelta" data-args="${args}">${n?'Guardar cambios':'Guardar nota'}</button></div>`;
   openModal();
-  enfocarEnHoja(document.getElementById(n?'m-nota-val':'m-suelta-nombre'));
+  // Enter pasa del nombre a la nota y ahí guarda, como en las otras hojas.
+  const campoNombre=document.getElementById('m-suelta-nombre'),campoNota=document.getElementById('m-nota-val');
+  const alEnter=(campo,tecla,hacer)=>{
+    campo.enterKeyHint=tecla;
+    campo.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();hacer();}});
+  };
+  alEnter(campoNombre,'next',()=>campoNota.focus());
+  alEnter(campoNota,'done',()=>guardarNotaSuelta(r.id,n?n.id:''));
+  enfocarEnHoja(n?campoNota:campoNombre);
 }
 function usarNombreSuelta(nombre){
   document.getElementById('m-suelta-nombre').value=nombre;
