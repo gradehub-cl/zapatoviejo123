@@ -153,7 +153,9 @@ function parseCreditos(raw){
   return (!isNaN(n)&&n>=0&&n<=60)?n:null;
 }
 function confirmAddRamo(){
-  const name=document.getElementById('m-ramo-search').value.trim();
+  const escrito=document.getElementById('m-ramo-search').value.trim();
+  // Escrito a mano entra con mayúscula inicial, como el resto de la lista.
+  const name=escrito.charAt(0).toLocaleUpperCase('es')+escrito.slice(1);
   if(!name){
     mostrarErrorCampo('m-ramo-search','m-ramo-error','Escribe el nombre o la sigla del ramo para agregarlo.');
     return false;
