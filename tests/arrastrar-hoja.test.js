@@ -34,7 +34,7 @@ assert.deepEqual([a.hoja.style.transform,a.hoja.style.transition],['',''],'y dej
 a=arnes({cerrar:false});a.arrastrar(largo);assert.deepEqual(a.cerrados,['pedir'],'con «volver» en la barra, pide cerrar como Escape');
 assert.deepEqual([...a.velos[1].k.opacity],[1-300/800,0],'y al soltar sigue desde donde quedó, sin saltar');assert(a.velos[0].cancelado);
 assert.equal(a.ov.style.pointerEvents,'none','cerrada, su capa no se come el toque siguiente');
-a.cambio();a.ov.abierta=true;a.cambio();assert.equal(a.ov.style.pointerEvents,'','y al abrir otra hoja vuelve a responder');
+a.cambio();a.ov.abierta=true;a.cambio();assert.deepEqual([...a.velos[2].k.opacity],[0,1],'al reabrir, el fondo parte transparente y no negro');a.velos[2].onfinish();assert(a.velos[2].cancelado);assert.equal(a.ov.style.pointerEvents,'','y al abrir otra hoja vuelve a responder');
 a=arnes({pregunta:true});a.arrastrar(largo);assert.equal(a.hoja.style.transform,'','si en vez de cerrarse pregunta algo, la hoja vuelve');
 a=arnes();a.arrastrar(largo,{sinEsperar:true});a.barra.isConnected=false;a.esperas[0]();assert.deepEqual(a.cerrados,[],'si entre medio llegó otra hoja, no la cierra');
 a=arnes();a.arrastrar(corto);assert.deepEqual(a.cerrados,[],'un tirón corto y lento vuelve');assert.equal(a.hoja.style.transform,'');
