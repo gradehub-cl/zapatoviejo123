@@ -115,11 +115,12 @@ console.log('\n=== Evolución del promedio por semestre ===');
   contexto.renderStats=()=>{throw new Error('No se debe repintar toda la pantalla ni volver a pedir datos');};
   contexto.enlazarGraficosEvolucion=raiz=>{if(raiz!==panel)throw new Error('Solo se enlaza el gráfico actualizado');enlaces++;};
   vm.runInContext(render.match(/function cambiarPeriodoHistorial\([\s\S]*?\n\}/)[0],contexto);
-  for(const [periodo,cantidad] of [['5',5],['todo',9],['anterior',2]]){
+  for(const [periodo,cantidad] of [['todo',9],['5',5],['anterior',2]]){
     contexto.cambiarPeriodoHistorial(periodo);
     chk(`${periodo}: actualiza solo los puntos y el estado accesible del filtro`,puntos(marco.html).length===cantidad&&botones.every(b=>b['aria-pressed']===String(b.dataset.histPeriodo===periodo)));
   }
   chk('conserva los botones y el foco, sin mover el contenedor ni tocar los datos',contexto.document.activeElement===botones[1]&&body.scrollTop===1234&&JSON.stringify(contexto.S)===estado&&cambios===3&&enlaces===3);
+  chk('parte en «Últimos 5», que es lo que marca el botón al abrir',/histPeriodo\|\|'5'\)===periodo/.test(render)&&/histPeriodo\|\|'5';/.test(stats));
   contexto.cambiarPeriodoHistorial('anterior');contexto.cambiarPeriodoHistorial('invalido');
   chk('repetir la selección o recibir un período inválido no repinta nada',cambios===3&&enlaces===3);
 }

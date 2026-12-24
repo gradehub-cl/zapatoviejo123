@@ -727,7 +727,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .asp-eyebrow{margin-bottom:3px;color:var(--primary);font-size:.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
 .asp-semester{margin-bottom:14px;color:var(--fg);font-size:1rem;font-weight:600;letter-spacing:-.025em;}
 .asp-gpa-label{color:var(--fg3);font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
-.asp-gpa{margin:2px 0 15px;color:var(--yellow);font-size:2.5rem;font-weight:700;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
+.asp-gpa{margin:2px 0 15px;color:var(--primary);font-size:2.5rem;font-weight:700;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
 .asp-section-title{margin:12px 0 7px;color:var(--fg2);font-size:0.6875rem;font-weight:700;}
 .asp-progress-card{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:12px;border:1px solid color-mix(in srgb,var(--primary),transparent 72%);border-radius:8px;background:var(--muted);}
 .asp-progress-card>div{display:flex;flex-direction:column;gap:2px;}
@@ -746,7 +746,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .asp-priority strong{color:var(--fg);font-size:1rem;text-align:right;font-variant-numeric:tabular-nums;}
 .asp-priority small{display:block;color:var(--fg3);font-size:.6875rem;font-weight:600;text-transform:uppercase;}
 .asp-range{padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;}
-.asp-range span{color:var(--red);}.asp-range small{color:var(--fg3);font-size:0.75rem;}.asp-range b{color:var(--green);}
+.asp-range small{color:var(--fg3);font-size:0.75rem;}
 /* En el teléfono la muestra NO entra. Con ella el contenido medía 1135px en
    una pantalla de 812: el login quedaba pegado al borde de arriba porque ya no
    había aire que repartir. Sin ella cabe entero y `justify-content:center` lo
@@ -3657,8 +3657,21 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 #screen-stats .stats-prioridades .stats-priority-row+.stats-priority-row{border-top:1px solid var(--border);}
 #screen-stats .stats-history-module .hist-card{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;}
 #screen-stats .stats-history-module .hist-card+.hist-card{border-top:1px solid var(--border);}
+#screen-stats .stats-history-module .hist-header,#screen-stats .stats-history-module .hist-body{padding-left:0;padding-right:0;}
 #screen-stats .stats-history-module .stats-hist-comparacion{margin:0 0 16px;padding:0 0 16px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;}
 #screen-stats .stats-history-module .stats-hist-vacio{margin:0;padding:12px 0;}
+/* La hoja «Tus semestres» ya tiene título y borde propios: la lista va directo
+   sobre ella, a la misma línea que el título, y agregar uno queda al final. */
+.historial-hoja{display:flex;flex-direction:column;}
+.historial-hoja .stats-history-module{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
+.historial-hoja .stats-history-module .stats-hist-vacio{margin:0;padding:0 0 8px;}
+.historial-hoja .hist-card{margin:0;border:0;border-radius:0;background:none;}
+.historial-hoja .hist-card+.hist-card{border-top:1px solid var(--border);}
+.historial-hoja .hist-header{min-height:60px;padding:14px 0;}
+.historial-hoja .hist-body{padding:10px 0 14px;}
+.historial-hoja .stats-history-heading{order:1;margin:0;}
+.historial-hoja .stats-history-heading .section-hd-title{display:none;}
+.historial-hoja .stats-hist-add{flex:1;min-height:44px;margin-top:12px;font-size:.875rem;}
 
 /* La marca del metodo usado la vez anterior. Es una pista, no una recomendacion:
    no compite con el boton ni sugiere que ese camino sea el correcto, solo evita
