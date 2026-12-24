@@ -1,2 +1,0 @@
-DESBORDE|hoy|claro|caso 7|158x158|+0.0w +19.0h
-DESBORDE|hoy|oscuro|caso 7|158x158|+0.0w +19.0h
