@@ -1020,6 +1020,7 @@ function proximoAvisoHorario(a){
   if(a.tipo==='dia_libre')return `La ayudantía de ${a.siglas[0]} cae en tu día libre${cuando}`;
   if(a.tipo==='hora')return `La ayudantía de ${a.siglas[0]} cae fuera del horario que pediste${cuando}`;
   if(a.tipo==='bloqueo')return `La ayudantía de ${a.siglas[0]} cae en una hora que bloqueaste${cuando}`;
+  if(a.tipo==='horario_incompleto'&&a.falta)return `Falta el horario de ${a.siglas[0]} en ${proximoFuente()}: los días y las ventanas no lo cuentan`;
   if(a.tipo==='horario_incompleto')return `${proximoFuente().replace(/^./,c=>c.toUpperCase())} no tiene el horario completo de ${a.siglas[0]}`;
   if(a.llena)return `Marcaste llena la sección de ${a.siglas[0]}${a.planB?': prueba con su plan B':''}`;
   const antes=a.tipo==='sin_cupos'?proximoCuposDel(a.siglas[0]):'';

@@ -83,17 +83,26 @@ function armadorBloquesSeccion(fila,{ayudantiaFlexible=true}={}){
   // Las secciones de BuscaCursos usan los módulos de la UC; las de otra U
   // (oferta-secciones.js) traen su `tenant` y usan los de esa U.
   const modulos=armadorModulosValidos(fila&&fila.tenant||'uc'),dias=armadorDiasValidos();
-  const bloques=[];let incompleto=false;
+  const bloques=[];let incompleto=false,falta=false;
   for(const b of Array.isArray(fila&&fila.horario)?fila.horario:[]){
     const modulo=Number(b&&b.modulo);
     const ds=Array.isArray(b&&b.dias)?b.dias.filter(d=>dias.has(d)):[];
-    if(!modulos[modulo]||!ds.length){incompleto=true;continue;}
-    const tipo=String(b.tipo||'').toUpperCase();
+    const tipo=String(b&&b.tipo||'').toUpperCase();
     const fijo=!(ayudantiaFlexible&&ARMADOR_TIPOS_FLEXIBLES.has(tipo));
+    if(!modulos[modulo]||!ds.length){incompleto=true;if(fijo)falta=true;continue;}
     for(const dia of ds)if(!bloques.some(x=>x.dia===dia&&x.modulo===modulo&&x.fijo===fijo))bloques.push({dia,modulo,tipo,fijo});
   }
   bloques.sort((a,b)=>armadorOrdenDia(a.dia)-armadorOrdenDia(b.dia)||a.modulo-b.modulo||Number(b.fijo)-Number(a.fijo)||a.tipo.localeCompare(b.tipo));
-  return {bloques,incompleto};
+  // Sin ningún bloque fijo («Por fijar» llega como lista vacía) tampoco se sabe cuándo es.
+  if(!bloques.some(b=>b.fijo))incompleto=falta=true;
+  return {bloques,incompleto,falta};
+}
+// No saber cuándo es una clase no la hace más cómoda: si el ramo tiene secciones
+// con su horario, las que no lo tienen no compiten. Si ninguna lo tiene (tesis,
+// prácticas) quedan todas, con su aviso. `respeta`: NRC que la persona ya eligió.
+function armadorConHorario(filas,pref,respeta=new Set()){
+  const con=filas.filter(f=>!armadorBloquesSeccion(f,pref).falta);
+  return con.length&&con.length<filas.length?filas.filter(f=>con.includes(f)||respeta.has(Number(f.nrc))):filas;
 }
 // ¿Qué preferencia rompe este bloque? null si ninguna.
 function armadorFueraDePreferencia(b,pref){
@@ -128,11 +137,11 @@ function armadorPreferencias(p){
 function armadorGrupos(sigla,filas,pref){
   const porFirma=new Map(),descartes={dia_libre:0,hora:0,bloqueo:0};
   for(const fila of filas){
-    const {bloques,incompleto}=armadorBloquesSeccion(fila,pref);
+    const {bloques,incompleto,falta}=armadorBloquesSeccion(fila,pref);
     const rotos=bloques.filter(b=>b.fijo).map(b=>armadorFueraDePreferencia(b,pref)).filter(Boolean);
     if(rotos.length){descartes[rotos[0]]++;continue;}
-    const firma=bloques.map(b=>`${b.dia}${b.modulo}${b.fijo?'F':'f'}`).join(',')+(incompleto?'?':'');
-    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,secciones:[]});
+    const firma=bloques.map(b=>`${b.dia}${b.modulo}${b.fijo?'F':'f'}`).join(',')+(falta?'??':incompleto?'?':'');
+    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,secciones:[]});
     const preferido=!!pref.profes[sigla]&&(fila.profesores||[]).some(x=>armadorProfeCoincide(pref.profes[sigla],x));
     const libres=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
     porFirma.get(firma).secciones.push({nrc:fila.nrc,seccion:fila.seccion,profesores:(fila.profesores||[]).slice(),preferido,cupos:libres});
@@ -153,7 +162,7 @@ function armadorPuntaje(elegidos,pref){
   const fijosPorDia=new Map(),dias=new Set(),avisos=[];
   const ocupado=new Map();
   for(const g of elegidos){
-    if(g.incompleto)avisos.push({tipo:'horario_incompleto',siglas:[g.sigla]});
+    if(g.incompleto)avisos.push({tipo:'horario_incompleto',siglas:[g.sigla],...(g.falta?{falta:true}:{})});
     if(g.sinCupos)avisos.push({tipo:'sin_cupos',siglas:[g.sigla]});
     for(const b of g.bloques){
       dias.add(b.dia);
@@ -239,6 +248,7 @@ function armarHorarios(secciones,siglas,preferencias){
       filas=filas.filter(f=>armadorCumpleFija(f,pref.fijas[s]));
       if(!filas.length){resultado.sinOpciones.push({sigla:s,motivo:'fija'});continue;}
     }
+    filas=armadorConHorario(filas,pref);
     const {grupos,descartes}=armadorGrupos(s,filas,pref);
     if(!grupos.length){
       const motivo=Object.entries(descartes).sort((a,b)=>b[1]-a[1])[0][0];
