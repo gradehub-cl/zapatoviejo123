@@ -77,12 +77,34 @@ console.log('\nPor qué sirve y qué cedes');
   chk('dice cuánto cuesta un ajuste',/Bloquear esas horas te suma \d+ ventanas\./.test(porque(armar(f,"{bloqueos:new Set(['L3'])}"))));
 }
 
+console.log('\nSecciones sin horario publicado');
+{
+  // Caso de la revisión del 24-12: «Por fijar» llega vacío y ganaba por no tener horario.
+  const uno=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];
+  const vacia=sec('TST1001',2,[],2,{horario:[]}),rota=sec('TST1001',3,[],2,{horario:[{dias:['L'],modulo:2,tipo:'CLAS'},{dias:[],modulo:null,tipo:'CLAS'}]});
+  const nrcs=d=>d.resultado.combinaciones.flatMap(c=>c.ramos.flatMap(r=>r.secciones.map(s=>s.nrc)));
+  const d=armar([...uno,vacia,rota]);
+  chk('vacía o a medias no compite con la que tiene horario',d.resultado.combinaciones.length===1&&!nrcs(d).includes(vacia.nrc)&&!nrcs(d).includes(rota.nrc));
+  chk('ni entra en «lo menos posible»',d.resultado.minimos.dias===4);
+  chk('ni en el plan B',!/pasa a la secc/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1001'))&&!(run('proximoPlanBDe(proximoResultadoActual().resultado.combinaciones[0],proximoResultadoActual())').TST1001||[]).length);
+  const a=run('armarHorarios(__f,__s,{})');
+  chk('el armador de respaldo hace lo mismo',a.combinaciones.length===1&&a.combinaciones[0].ramos[0].secciones[0].nrc===uno[0].nrc);
+  const t=armar([vacia,uno[1]]),c=t.resultado.combinaciones[0];
+  chk('si ninguna lo tiene, se propone y se avisa',!!c&&/Falta el horario de TST1001/.test(ctx.proximoAvisosHorario(c).join()));
+  chk('sin prometer días libres ni ventanas',/Falta el horario de TST1001: los días y las ventanas pueden cambiar/.test(porque(t))&&!/sin clases|Sin ventanas|No se puede con menos/.test(porque(t)));
+  const f=armar([...uno,vacia],`{fijas:{TST1001:{nrc:${vacia.nrc}}}}`);
+  chk('la que fijas se respeta, con el aviso',nrcs(f).includes(vacia.nrc)&&f.resultado.combinaciones[0].avisos.some(x=>x.falta));
+  const ayu=sec('TST1001',4,['L','W'],2,{horario:[{dias:['L','W'],modulo:2,tipo:'CLAS'},{dias:[],modulo:null,tipo:'AYU'}]});
+  const y=armar([...uno,ayu]);
+  chk('si solo falta la ayudantía, sigue compitiendo y se avisa',y.resultado.combinaciones.some(x=>x.ramos[0].secciones[0].nrc===ayu.nrc&&x.avisos.some(z=>z.tipo==='horario_incompleto'&&!z.falta)));
+}
+
 console.log('\nPor dónde partir');
 {
   const f=[sec('TST1001',1,['L','W'],2,{vacantes_disponibles:40}),sec('TST1001',2,['L','W'],2,{vacantes_disponibles:40}),sec('TST1002',1,['L','W'],3,{vacantes_disponibles:2}),sec('TST1003',1,['L','W'],4,{vacantes_disponibles:40})];
   const d=armar(f),t=porque(d);
   chk('primero el de pocos cupos y sin reemplazo',/Parte por TST1002 ?: le quedan 2 cupos y no hay otra sección que calce\./.test(t));
-  chk('lo repite al lado del ramo',/ninguna otra sección con cupos calza/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1002')));
+  chk('lo repite al lado del ramo',/ninguna otra sección con cupos y horario publicado calza/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1002')));
   const c=d.resultado.combinaciones[0];
   ctx.__g={id:'g1',nombre:'Plan A',periodo:run('proximoPeriodo()'),diasFijos:2,ventanas:0,bloques:c.bloques.map(b=>({...b})),ramos:c.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre,seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,otras:[],planB:[]}))};
   chk('el plan guardado dice el mismo orden',/Parte por TST1002/.test(texto(run('optOrdenGuardadoHTML(__g)'))));
