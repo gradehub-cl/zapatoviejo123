@@ -495,6 +495,8 @@ function dibujarRamo(){
       const cuantos=cambio.cambios.length;
       pcw.style.display='flex';pcw.className='weight-setup-nudge';
       pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Las ponderaciones de este ramo cambiaron.</b><br>${cuantos} ${cuantos===1?'cambio':'cambios'} respecto de lo que tienes hoy. Tu promedio se calcula con lo que tienes ahora.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verCambioDePauta" data-args="${argsAccion(String(r.id))}">Ver qué cambia</button></div></div>`;
+    }else if(!tieneOficial&&parteDeSeccionPorConfirmar(r)){
+      pcw.style.display='flex';pcw.className='pauta-seccion-oferta';pcw.innerHTML=parteDeSeccionHTML(r);
     }else if(r.consensoRespaldos&&(!r.pautaSugerida?.aceptada||!pautaEditada(r))){
       // Esta pauta la reportaron estudiantes, no sale de un programa oficial.
       // Decirlo es la diferencia entre una pauta y una ponderación inventada.
@@ -1034,6 +1036,37 @@ function confirmarPautaSeccion(id){
     if(!S.ramos.includes(r)||r.seccion!==seccion||!ofertaPautaSeccion(r))return;
     ponerPautaDeSeccion(r,p);save();renderRamo();
   },{label:'Reemplazar evaluaciones',danger:true});
+}
+
+// Un programa común puede dejar una parte a cada sección (`parteSeccion`: en
+// Tecnología y Sistemas de Información, el 30% de Controles y Trabajo Final).
+// Se carga completo, pero la ficha pregunta si en la suya es así. Es una
+// pregunta: no cambia pesos ni notas, y se calla en cuanto la persona responde
+// o edita. La respuesta queda en el dispositivo, fuera de gradehub_v1.
+function claveParteDeSeccion(r){
+  return PREFIJO_OFERTA_PAUTA_SECCION+['parte',typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id,r.seccion,r.pautaHuella].join('|');
+}
+function parteDeSeccionPorConfirmar(r){
+  if(!r?.origen?.tenant||!r.pautaHuella||r.consensoRespaldos||r.pautaSugerida?.aceptada||pautaEditada(r))return null;
+  const def=definicionPresetDelRamo(r),nombres=!Array.isArray(def)&&def&&def.parteSeccion;
+  if(!Array.isArray(nombres))return null;
+  const evals=nombres.map(n=>catsDePauta(r.categorias).find(c=>normName(c.nombre)===normName(n)));
+  if(!evals.length||!evals.every(Boolean))return null;
+  const clave=claveParteDeSeccion(r);
+  try{if(localStorage.getItem(clave)==='confirmada')return null;}catch(e){}
+  return ofertasPautaSeccionDescartadas.has(clave)?null:evals;
+}
+function parteDeSeccionHTML(r){
+  const evals=parteDeSeccionPorConfirmar(r);if(!evals)return '';
+  const partes=evals.map(c=>`${esc(c.nombre)} ${pesoTexto(c.peso)}%`),ultima=partes.pop();
+  const total=pesoTexto(evals.reduce((s,c)=>s+(Number(c.peso)||0),0));
+  return `<p><b>El ${total}% lo reparte cada sección.</b> ¿En la tuya es ${partes.length?partes.join(', ')+' y ':''}${ultima}?</p><div><button type="button" class="btn-cancel" data-accion="confirmarParteDeSeccion" data-args="${argsAccion(String(r.id))}">Sí, es así</button><button type="button" class="btn-cancel" data-accion="openPautaManualModal">No es así</button></div>`;
+}
+function confirmarParteDeSeccion(id){
+  const r=S.ramos.find(r=>r.id===id);if(!r)return;
+  const clave=claveParteDeSeccion(r);ofertasPautaSeccionDescartadas.add(clave);
+  try{localStorage.setItem(clave,'confirmada');}catch(e){}
+  renderRamo();
 }
 
 // Invitar al grupo del ramo: el consenso de ponderaciones mejora con cada
