@@ -92,9 +92,15 @@ function usarAtajoPonderaciones(event,tipo){
   const resultado=atajoPonderaciones(base,tipo,Number(datos.get('cantidad')),peso,
     String(datos.get('nombre')||'').trim(),Number(datos.get('descarte')||0));
   if(resultado.error){
-    const error=form.querySelector('[role="alert"]');
-    error.textContent=resultado.error;
-    form.elements.namedItem(resultado.campo)?.focus();
+    // El aviso queda asociado a su campo y se borra al escribir (#1376).
+    const errorId=idAtajoPonderaciones(tipo,'error');
+    form.querySelectorAll('input').forEach(c=>c.removeAttribute('aria-invalid'));
+    if(resultado.campo&&form.elements.namedItem(resultado.campo)){
+      mostrarErrorCampo(idAtajoPonderaciones(tipo,resultado.campo),errorId,resultado.error);
+    }else{
+      const error=form.querySelector('[role="alert"]');
+      error.textContent=resultado.error;error.hidden=false;
+    }
     return;
   }
   resultado.pesos.forEach(([fila,peso])=>{fila.peso=peso;});
@@ -316,22 +322,29 @@ function pintarResumenReglas(i){
   const el=document.getElementById('pond-resumen-'+i);
   if(el)el.innerHTML=resumenReglasFila(pautaDraft[i]);
 }
+const idAtajoPonderaciones=(tipo,campo)=>'pond-atajo-'+tipo+'-'+campo;
 function atajosPonderacionesHTML(manual){
   const base=nombreAtajoPruebas();
-  return Object.entries(TIPOS_ATAJOS_PONDERACIONES).map(([tipo,a])=>`<details class="pond-atajo" name="pond-atajo" data-panel="atajo-${tipo}">
+  return Object.entries(TIPOS_ATAJOS_PONDERACIONES).map(([tipo,a])=>{
+    // Cada dato apunta al aviso de su atajo y lo borra al corregirlo.
+    const campo=nombre=>{
+      const id=idAtajoPonderaciones(tipo,nombre),error=idAtajoPonderaciones(tipo,'error');
+      return `name="${nombre}" id="${id}" aria-describedby="${error}" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion(id,error)}"`;
+    };
+    return `<details class="pond-atajo" name="pond-atajo" data-panel="atajo-${tipo}">
     <summary><span><strong>${a.titulo}</strong><small>${tipo==='pruebas'?`${esc(base)} 1, 2 y 3`:a.ejemplo}</small></span></summary>
     <form data-al-enviar="usarAtajoPonderaciones" data-args="${argsAccion('$evento',String(tipo))}">
       <div class="pond-atajo-campos">
-        ${tipo==='examen'?'':`<label class="pond-atajo-nombre">Nombre<input name="nombre" type="text" maxlength="${NOMBRE_MAX-4}" autocomplete="off" value="${esc(a.nombre||base)}"></label>`}
-        ${a.cantidad?`<label>Cantidad<input name="cantidad" type="text" inputmode="numeric" maxlength="3" value="${a.cantidad}"></label>`:''}
-        ${a.peso?`<label>${{pruebas:'Peso de cada una',controles:'Peso del grupo',examen:'Peso del examen'}[tipo]} (%)<input name="peso" type="text" inputmode="decimal" maxlength="6" placeholder="0"></label>`:''}
-        ${tipo==='controles'?`<label>${manual?'Puedes borrar':'Se borran'}<input name="descarte" type="text" inputmode="numeric" maxlength="2" value="1"></label>`:''}
+        ${tipo==='examen'?'':`<label class="pond-atajo-nombre">Nombre<input ${campo('nombre')} type="text" maxlength="${NOMBRE_MAX-4}" autocomplete="off" value="${esc(a.nombre||base)}"></label>`}
+        ${a.cantidad?`<label>Cantidad<input ${campo('cantidad')} type="text" inputmode="numeric" maxlength="3" value="${a.cantidad}"></label>`:''}
+        ${a.peso?`<label>${{pruebas:'Peso de cada una',controles:'Peso del grupo',examen:'Peso del examen'}[tipo]} (%)<input ${campo('peso')} type="text" inputmode="decimal" maxlength="6" placeholder="0"></label>`:''}
+        ${tipo==='controles'?`<label>${manual?'Puedes borrar':'Se borran'}<input ${campo('descarte')} type="text" inputmode="numeric" maxlength="2" value="1"></label>`:''}
       </div>
       ${tipo==='pruebas'?'<small>Sin peso, se reparten lo que quede del 100%.</small>':''}
       <button type="submit" class="btn-primary">Agregar</button>
-      <p role="alert"></p>
+      <p id="${idAtajoPonderaciones(tipo,'error')}" role="alert"></p>
     </form>
-  </details>`).join('');
+  </details>`;}).join('');
 }
 function reglasPonderacionesHTML(r,manual){
   const abrirRegla=pautaDraftErrorIndex!==null&&['min','tope','puntos','exigencia'].includes(pautaDraftErrorTarget);
