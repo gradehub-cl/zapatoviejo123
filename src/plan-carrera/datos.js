@@ -289,7 +289,7 @@ function planArmar(estado,fuentes,suponer=new Set(),repartir=true,completa=planE
 // rango de lo que no sabemos.
 function planAtraso(completa,claves){
   const {tareas,opciones,cursando}=completa,r=rutaSiFallan(tareas,opciones,cursando,new Set(cursando.filter(i=>claves.has(tareas[i].clave))));
-  return {atraso:r.atraso,min:r.min,max:r.max,unaVez:r.unaVez,exacto:r.exacto};
+  return {atraso:r.atraso,min:r.min,max:r.max,unaVez:r.unaVez,seguro:r.seguro,exacto:r.exacto};
 }
 // Lo mismo para cada ramo que cursa, y cuántos lo esperan. De mayor a menor atraso.
 function planSiRepruebas(estado,fuentes,completa=planEntradaCompleta(estado,fuentes),solo=null){
