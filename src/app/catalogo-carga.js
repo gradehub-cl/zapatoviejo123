@@ -150,6 +150,14 @@ function versionCargaDiferida(archivo){
     return propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'';
   }catch(e){return '';}
 }
+// Un archivo que ni llega ni falla (señal colgada) se da por fallido a los 30 s:
+// así nadie queda esperando y el próximo intento lo vuelve a pedir.
+function plazoCarga(s){
+  const reloj=setTimeout(()=>s.onerror(),30000),listo=s.onload,fallo=s.onerror;
+  s.onload=()=>{clearTimeout(reloj);listo();};
+  s.onerror=()=>{clearTimeout(reloj);fallo();};
+  document.head.appendChild(s);
+}
 function cargarMallasUC(tenant){
   tenant=tenant||'uc';
   const archivo=ARCHIVO_MALLAS[tenant];
@@ -163,7 +171,7 @@ function cargarMallasUC(tenant){
     s.src=archivo+versionCargaDiferida(archivo);
     s.onload=()=>resolve(true);
     s.onerror=()=>{_mallasPendientes[tenant]=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _mallasPendientes[tenant];
 }
@@ -266,7 +274,7 @@ function cargarCursosUC(){
       if(ok)completarCreditosUCTrasCarga();
     };
     s.onerror=()=>{_cursosUcPendiente=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _cursosUcPendiente;
 }
