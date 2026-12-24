@@ -106,9 +106,15 @@ function verMasLineaTiempoStats(boton){
 // La punta marca hasta dónde va el contorno: sin ella no se leía que la
 // tarjeta se llena (Lucas, 2026-11-03). Un trazo de largo 0 con borde redondo
 // es un punto; el desfase lo pone en el avance.
-function contornoAvanceStatsHTML(pct){
+// Se llena al entrar a la pestaña o cuando cambia el número. Repintar la misma
+// pantalla (llegó algo de la nube, se cerró una hoja) sigue donde iba.
+const _avanceInicio={};
+function contornoAvanceStatsHTML(pct,lugar='stats'){
   const valor=Math.max(0,Math.min(100,Number(pct)||0));
-  return `<div class="stats-evolucion-avance"><svg class="stats-avance-contorno" aria-hidden="true"><rect class="stats-avance-pista" pathLength="100"/><rect class="stats-avance-relleno" pathLength="100" stroke-dasharray="${valor} 100"/>${valor>0&&valor<100?`<rect class="stats-avance-halo" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/><rect class="stats-avance-punta" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/>`:''}</svg><span class="stats-evolucion-etiqueta">Peso evaluado</span><strong class="stats-avance-cifra">${valor}%</strong><p>Del peso evaluable de tus ramos.</p></div>`;
+  const visita=(typeof _visitaPestana==='number'?_visitaPestana:0)+':'+valor,antes=_avanceInicio[lugar];
+  if(!antes||antes.visita!==visita)_avanceInicio[lugar]={visita,desde:Date.now()};
+  const va=_avanceInicio[lugar].desde-Date.now();
+  return `<div class="stats-evolucion-avance"><svg class="stats-avance-contorno"${va?` style="--va:${va}ms"`:''} aria-hidden="true"><rect class="stats-avance-pista" pathLength="100"/><rect class="stats-avance-relleno" pathLength="100" stroke-dasharray="${valor} 100"/>${valor>0&&valor<100?`<rect class="stats-avance-halo" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/><rect class="stats-avance-punta" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/>`:''}</svg><span class="stats-evolucion-etiqueta">Peso evaluado</span><strong class="stats-avance-cifra">${valor}%</strong><p>Del peso evaluable de tus ramos.</p></div>`;
 }
 function contenidoEvolucionStatsHTML(){
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';
@@ -155,7 +161,7 @@ function tarjetaEvolucionStatsHTML(g,avance=null,lectura='',lugar='stats'){
     <div class="stats-evolucion-valor">${g===null?'—':fmtPromedioGeneral(g)}</div>
     ${ultima?`<p class="stats-evolucion-ultimo"><strong style="color:${color}">${esc(textoDeltaEvolucion(delta))}</strong>${delta===null?'':` <span>con ${esc(ultima.nombre)} de ${esc(ultima.ramo)}</span>`}</p>`:''}
     <div class="stats-evolucion-contenido" data-evolucion-contenido>${contenidoEvolucionStatsHTML()}</div>
-    ${avance!==null?contornoAvanceStatsHTML(avance):''}
+    ${avance!==null?contornoAvanceStatsHTML(avance,pre):''}
     ${lectura?`<p class="stats-situation-reading">${lectura}</p>`:''}
   </section>`;
 }

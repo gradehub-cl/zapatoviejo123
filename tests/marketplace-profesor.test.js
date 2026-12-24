@@ -20,7 +20,7 @@ ctx.supabaseClient={from(tabla){
   return {
     select(){return this;},eq(campo,valor){check('consulta del propio usuario',campo==='user_id'&&valor===uid);return this;},
     insert(payload){consulta.payload=payload;inserciones++;return this;},
-    async maybeSingle(){consultas++;return fallar?{data:null,error:{message:'SQL pendiente'}}:{data:perfil,error:null};},
+    async maybeSingle(){consultas++;return fallar?{data:null,error:{code:'42P01',message:'SQL pendiente'}}:{data:perfil,error:null};},
     async single(){return {data:{...consulta.payload,estado:'pendiente'},error:null};}
   };
 }};

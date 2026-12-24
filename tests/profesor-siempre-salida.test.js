@@ -14,7 +14,7 @@ let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
 function elemento(){let html='';const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},children:[],value:'',textContent:'',dataset:{},
- addEventListener(){},appendChild(h){this.children.push(h);return h},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return n},querySelectorAll(){return[]},focus(){},select(){},remove(){},click(){}};
+ addEventListener(){},appendChild(h){this.children.push(h);return h},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(q){return q==='[data-profesor-fallo]'?elemento():n},querySelectorAll(){return[]},focus(){},select(){},remove(){},click(){}};
  Object.defineProperty(n,'innerHTML',{get(){return html},set(v){html=String(v)}});return n;}
 const ids={};const porId=id=>ids[id]||(ids[id]=elemento());
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},
