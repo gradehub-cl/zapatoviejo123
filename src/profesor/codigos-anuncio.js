@@ -59,8 +59,10 @@ async function pintarDescuentosProfesor(caja){
     if(!p.error&&Array.isArray(p.data)){pedidos={};p.data.forEach(f=>{if(Number.isInteger(f.cuentas))pedidos[f.tipo]=f.cuentas;});}
   }catch(e){
     caja.dataset.listo='';
-    caja.innerHTML=(e&&typeof sqlClasesDesactualizado==='function'&&sqlClasesDesactualizado(e))?'':'<p class="clase-sin-datos" role="alert">No pudimos cargar tus descuentos. Vuelve a abrir el anuncio para intentarlo de nuevo.</p>';
-    caja.hidden=!caja.innerHTML;return;
+    // Con un servidor sin esta función no hay nada que reintentar.
+    if(e&&typeof sqlClasesDesactualizado==='function'&&sqlClasesDesactualizado(e)){caja.innerHTML='';caja.hidden=true;return;}
+    pintarFalloCarga(caja,'tus descuentos',()=>pintarDescuentosProfesor(caja));
+    caja.hidden=false;return;
   }
   if(!caja.isConnected)return;
   caja.innerHTML=descuentosProfesorHTML(id,actual,pedidos);caja.hidden=false;

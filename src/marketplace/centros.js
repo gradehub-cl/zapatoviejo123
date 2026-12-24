@@ -385,8 +385,15 @@ async function enviarPostulacionCentro(){
 async function invitarACentro(){
   const c=centroActivo();if(!c)return;
   const modal=document.getElementById('modal-content');
+  // La hoja se abre al tocar y se queda ahí: así un segundo toque no crea dos
+  // links, y si falla se reintenta en el mismo lugar.
+  modal.innerHTML='<div class="modal-title">Invita a tu directiva</div><p class="centro-ayuda" role="status" data-centro-creando>Creando el link…</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button></div>';
+  openModal();
+  const espera=modal.querySelector('[data-centro-creando]');
   let codigo='';
   try{const {data,error}=await supabaseClient.rpc('centro_invitar',{p_centro:c.id});if(!error)codigo=data||'';}catch(e){}
+  // Cerró la hoja, o abrió otra, mientras llegaba: no se le pinta encima.
+  if(!espera.isConnected||!document.getElementById('modal').classList.contains('open'))return;
   const link=codigo?`https://gradehub.cl/?centro=${codigo}`:'';
   centroInvitacion=link;
   modal.innerHTML=codigo?`
@@ -394,8 +401,7 @@ async function invitarACentro(){
     <p class="centro-ayuda">Mándale este link a una persona de la directiva. Sirve una vez y vence en 7 días; para otra persona, crea otro link.</p>
     <p class="centro-link-invitacion">${esc(link)}</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Listo</button><button type="button" class="btn-confirm" data-accion="compartirInvitacionCentro">Compartir link</button></div>`
-    :`<div class="modal-title">No pudimos crear la invitación</div><p class="centro-ayuda">Intenta de nuevo en un rato.</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
-  openModal();
+    :`<div class="modal-title">No pudimos crear la invitación</div><p class="centro-ayuda" role="alert">Revisa tu conexión o intenta en un rato.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button><button type="button" class="btn-confirm" data-accion="invitarACentro">Reintentar</button></div>`;
 }
 async function compartirLinkCentro(link,texto){
   try{
