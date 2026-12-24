@@ -81,7 +81,7 @@ function dibujarHome(){
     // presentación emoji y muchos sistemas los dibujan a color, así que
     // quedaban como emoji sueltos en una interfaz que no usa ninguno. `.ic`
     // mide 1em y ya está alineado para ir dentro de una línea de texto.
-    const labels={manual:'Manual',avg:'Por nota',name:'A-Z'};
+    const labels={manual:'Ordenar',avg:'Por nota',name:'A-Z'};
     const iconos={
       manual:'<path d="M7 6h13M7 12h13M7 18h13"/><circle cx="3.5" cy="6" r=".8" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r=".8" fill="currentColor" stroke="none"/>',
       avg:'<path d="M5 6h14M8 12h11M11 18h8"/>',
@@ -89,7 +89,7 @@ function dibujarHome(){
     };
     const label=labels[S.sortMode]||labels.manual;
     sortBtn.innerHTML=`<span>${label}</span><svg class="ic sort-mode-icon" viewBox="0 0 24 24" aria-hidden="true">${iconos[S.sortMode]||iconos.manual}</svg>`;
-    sortBtn.setAttribute('aria-label',`Ordenar ramos. Ahora: ${label}`);
+    sortBtn.setAttribute('aria-label',`Ordenar ramos. Ahora: ${S.sortMode==='avg'||S.sortMode==='name'?label:'Manual'}`);
   }
 
   const simGlobalBtn=document.getElementById('sim-global-btn');
@@ -181,11 +181,15 @@ function dibujarHome(){
         else warn++;
       }else bad++;
     });
+    // El punto lleva el mismo color que las notas de la lista: en claro, --green
+    // es casi el turquesa del acento y no se leía como el verde de un 5,5.
+    const e=escalaNotas(),tramo=(e.max-e.aprueba)/3;
+    const puntos={good:getColor(e.aprueba+tramo),warn:getColor(e.aprueba+tramo/2),bad:getColor(e.aprueba-tramo/2)};
     const parts=[];
-    if(good)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good"></span>${good} aprobado${good!==1?'s':''}</span>`);
-    if(goodEnCurso)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good"></span>${goodEnCurso} ${goodEnCurso===1?'va':'van'} aprobando</span>`);
-    if(warn)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot warn"></span>${warn} en riesgo</span>`);
-    if(bad)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot bad"></span>${bad} bajo ${notaDeAprobar()}</span>`);
+    if(good)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good" style="--grade-color:${puntos.good}"></span>${good} aprobado${good!==1?'s':''}</span>`);
+    if(goodEnCurso)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good" style="--grade-color:${puntos.good}"></span>${goodEnCurso} ${goodEnCurso===1?'va':'van'} aprobando</span>`);
+    if(warn)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot warn" style="--grade-color:${puntos.warn}"></span>${warn} al borde</span>`);
+    if(bad)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot bad" style="--grade-color:${puntos.bad}"></span>${bad} bajo ${notaDeAprobar()}</span>`);
     if(pend)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot neutral"></span>${pend} pendiente${pend!==1?'s':''}</span>`);
     tagsEl.innerHTML=parts.join('');
     tagsEl.style.display=parts.length?'flex':'none';
