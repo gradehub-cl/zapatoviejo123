@@ -435,19 +435,29 @@ function gh_crearCalculoRamo(deps){
   // ramo unas diez veces seguidas (promedio, color, cierre, compuertas) y cada
   // pregunta rehacía la cuenta entera: en un Android modesto era lo que más
   // demoraba al cambiar de pestaña. Solo recuerda los ramos que se le entregan
-  // y solo mientras corre `pintar`, que no cambia notas: las copias que arman el
-  // simulador o la proyección se calculan siempre, y al terminar se olvida todo.
+  // y solo mientras corre `pintar`: las copias que arman el simulador o la
+  // proyección se calculan siempre, y al terminar se olvida todo.
+  //
+  // Un pintado SÍ puede cambiar una nota: si borra del DOM una casilla a medio
+  // escribir, el navegador la da por terminada y se guarda ahí mismo. Por eso
+  // un ramo actual se recuerda junto a su contenido, y si cambió se recalcula.
+  // Los archivados no tienen casillas en estas pantallas: se olvidan al guardar
+  // y cuando un pintado parte dentro de otro.
   let memoriaPintado=null;
-  function conMemoriaDeCalculo(ramos,pintar){
-    if(memoriaPintado)return pintar();
-    memoriaPintado=new Map((ramos||[]).filter(r=>r&&typeof r==='object').map(r=>[r,null]));
-    try{return pintar();}finally{memoriaPintado=null;}
+  function conMemoriaDeCalculo(actuales,archivados,pintar){
+    const afuera=memoriaPintado;
+    memoriaPintado=new Map();
+    for(const r of archivados||[])if(r&&typeof r==='object')memoriaPintado.set(r,{actual:false});
+    for(const r of actuales||[])if(r&&typeof r==='object')memoriaPintado.set(r,{actual:true});
+    try{return pintar();}finally{memoriaPintado=afuera;olvidarMemoriaDeCalculo();}
   }
+  function olvidarMemoriaDeCalculo(){if(memoriaPintado)memoriaPintado.forEach(x=>{x.calculo=null;});}
   function calculoRamoConCompuertas(r){
-    if(!memoriaPintado||!memoriaPintado.has(r))return calcularRamoConCompuertas(r);
-    let calculo=memoriaPintado.get(r);
-    if(!calculo){calculo=calcularRamoConCompuertas(r);memoriaPintado.set(r,calculo);}
-    return calculo;
+    const x=memoriaPintado&&memoriaPintado.get(r);
+    if(!x)return calcularRamoConCompuertas(r);
+    const contenido=x.actual?JSON.stringify(r):'';
+    if(!x.calculo||x.contenido!==contenido){x.calculo=calcularRamoConCompuertas(r);x.contenido=contenido;}
+    return x.calculo;
   }
   function calcularRamoConCompuertas(r){
     const ausencias=estadoAusenciasJustificadas(r);
@@ -1064,7 +1074,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,conMemoriaDeCalculo,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,conMemoriaDeCalculo,olvidarMemoriaDeCalculo,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};
