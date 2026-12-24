@@ -90,18 +90,18 @@ function contexto({search='',sesion=false}={}){
   chk('quien llega sin link ve el registro normal',
     sinInvitacion.run('__avisos["auth-invitacion-profesor"].hidden&&__avisos["ob-invitacion-profesor"].hidden'));
   const sinRed=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  sinRed.run(`S.onboardingDone=true;showToast=texto=>{globalThis.__aviso=texto};
+  sinRed.run(`S.onboardingDone=true;falloInvitacionProfesor=()=>{globalThis.__aviso='reintentar'};
     supabaseClient={rpc:async()=>({data:null,error:{code:'NETWORK'}})};`);
   chk('un error de red conserva el link y dice cómo reintentar',
     (await sinRed.run('revisarInvitacionProfesor()'))===false&&
     sinRed.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG'&&
-    /Recarga GradeHub/.test(sinRed.run('__aviso')));
+    sinRed.run('__aviso')==='reintentar'&&!/Recarga GradeHub/.test(leer('src/marketplace/alumnos-compartir.js')));
   sinRed.run(`supabaseClient={rpc:async()=>({data:[{nombre_publico:'Profesora sintética'}],error:null})};
     abrirHojaInvitacionProfesor=()=>{globalThis.__abierta=true};`);
   chk('cuando vuelve la conexión se puede retomar la misma invitación',
     (await sinRed.run('revisarInvitacionProfesor()'))===true&&sinRed.run('__abierta')===true);
   const excepcion=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  excepcion.run(`S.onboardingDone=true;showToast=()=>{};supabaseClient={rpc:async()=>{throw Error('sin red')}};`);
+  excepcion.run(`S.onboardingDone=true;showToast=()=>{};falloInvitacionProfesor=()=>{};supabaseClient={rpc:async()=>{throw Error('sin red')}};`);
   chk('una excepción de red tampoco borra el link',
     (await excepcion.run('revisarInvitacionProfesor()'))===false&&
     excepcion.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
@@ -199,7 +199,7 @@ function contexto({search='',sesion=false}={}){
     (await sinSql.run('revisarInvitacionProfesor()'))===true&&
     sinSql.run('__hoja[2]')===null);
   const falloRed=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  falloRed.run(`S.onboardingDone=true;
+  falloRed.run(`S.onboardingDone=true;falloInvitacionProfesor=()=>{};
     supabaseClient={rpc:async nombre=>nombre==='profesor_por_codigo'
       ?{data:[{nombre_publico:'Academia X'}],error:null}
       :{data:null,error:{code:'NETWORK'}}};

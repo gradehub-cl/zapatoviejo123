@@ -28,5 +28,18 @@ vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);
   const uno=vm.runInContext("accionCentro('centro_retirar_aviso',{p_aviso:1},'No.')",ctx);
   assert.equal(await vm.runInContext("accionCentro('centro_retirar_aviso',{p_aviso:1},'No.')",ctx),false);
   soltar({error:null});assert.equal(await uno,true);assert.equal(hechos.length,1,'dos toques, una sola llamada');
+  // Invitar: la hoja se abre al tocar (sin segundo toque que cree otro link),
+  // el fallo trae «Reintentar» y una hoja ya cerrada no se vuelve a abrir.
+  const c=src.indexOf('async function invitarACentro'),d=src.indexOf('async function compartirLinkCentro');
+  const espera={isConnected:true},hoja={innerHTML:'',querySelector:()=>espera};let abierta=false,aperturas=0;
+  Object.assign(ctx,{esc:String,centroInvitacion:'',openModal:()=>{abierta=true;aperturas++;},
+    document:{getElementById:id=>id==='modal'?{classList:{contains:()=>abierta}}:hoja}});
+  vm.runInContext(src.slice(c,d),ctx);
+  let llega;respuesta=()=>new Promise(r=>llega=r);
+  let fin=ctx.invitarACentro();assert(abierta);assert.match(hoja.innerHTML,/Creando el link/);
+  llega({data:null,error:{message:'x'}});await fin;assert.match(hoja.innerHTML,/data-accion="invitarACentro">Reintentar/);
+  fin=ctx.invitarACentro();llega({data:'ABC',error:null});await fin;assert.match(hoja.innerHTML,/\?centro=ABC/);
+  fin=ctx.invitarACentro();abierta=false;const antes=aperturas;llega({data:'DEF',error:null});await fin;
+  assert.equal(aperturas,antes);assert.doesNotMatch(hoja.innerHTML,/DEF/);
   console.log('PASS centro-accion-fallida');
 })().catch(e=>{console.error(e);process.exit(1);});

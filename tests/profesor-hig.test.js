@@ -25,6 +25,8 @@ ctx.root=root();
  assert.match(ctx.root.innerHTML,/Corrige &lt;contacto&gt; y vuelve a enviar/);
  const amount=ctx.root.querySelector('[data-costo-campana="'+anuncio.id+'"]');assert.equal(amount.textContent,'$4.200');
  const detail=ctx.root.querySelector('[data-metricas="'+anuncio.id+'"]');assert.match(detail.innerHTML,/Presupuesto utilizado/);assert.match(detail.innerHTML,/Más estadísticas/);
+ ctx.falloCargaHTML=que=>`No pudimos cargar ${que}.`;
+ ctx.pintarFalloCarga=(caja,que,otra)=>{caja.innerHTML=`No pudimos cargar ${que}.`;ctx.reintentar=otra;};
  metricasFallan=true;await run("renderPanelProfesor(root,anuncios,{cabecera:()=>'',salida:()=>''})");
  assert.match(detail.innerHTML,/No pudimos cargar todas las estadísticas/);
  assert.match(ctx.root.querySelector('#clases-kpis').innerHTML,/Historial no disponible/);
