@@ -152,7 +152,7 @@ const {notaRegistradaRamo,promedioCalculadoRamo,modoRedondeoFinal,redondeoDelPro
 // del historial). Ver conMemoriaDeCalculo en el motor.
 function pintarConMemoria(pintar){
   const archivados=(S.historial||[]).flatMap(h=>h&&Array.isArray(h.ramos)?h.ramos:[]);
-  return calculoRamo.conMemoriaDeCalculo([...(S.ramos||[]),...archivados],pintar);
+  return calculoRamo.conMemoriaDeCalculo(S.ramos,archivados,pintar);
 }
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
