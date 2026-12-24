@@ -19,7 +19,7 @@ function avisoErrorNativo(){
 // Alto del teclado que viene subiendo. iOS avisa al partir la animación, pero
 // la página recién se achica ~0,2 s después de que termina: el campo quedaba
 // tapado y saltaba al final. Con el alto anotado, sube junto con el teclado.
-let _tecladoSubiendo=0,_prestadoAlTeclado=null,_alCambiarAlto=null;
+let _tecladoSubiendo=0,_prestadoAlTeclado=null,_alCambiarAlto=null,_altoConPrestado=0;
 function prestarAltoAlTeclado(cont,alto){
   if(cont&&cont===_prestadoAlTeclado)return;
   if(_prestadoAlTeclado){_alCambiarAlto?.unobserve(_prestadoAlTeclado);_prestadoAlTeclado.style.paddingBottom='';_prestadoAlTeclado=null;}
@@ -27,7 +27,7 @@ function prestarAltoAlTeclado(cont,alto){
   // Al final del contenido no hay contra qué empujar: se le presta el alto que
   // el teclado va a tapar, y se devuelve cuando la página ya se achicó.
   cont.style.paddingBottom=(parseFloat(getComputedStyle(cont).paddingBottom)||0)+alto+'px';
-  _prestadoAlTeclado=cont;_alCambiarAlto?.observe(cont);
+  _prestadoAlTeclado=cont;_altoConPrestado=cont.getBoundingClientRect().height;_alCambiarAlto?.observe(cont);
 }
 function ajustarCampoNativo(el){
   // Un binario anterior conserva la compensación web hasta reinstalar.
@@ -123,8 +123,10 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   // quita el piso al campo, que baja y vuelve a subir. Y observar una hoja avisa
   // una vez de inmediato, con el teclado recién partiendo: ahí tampoco.
   const alCambiarAlto=()=>{
-    const vp=window.visualViewport,c=_prestadoAlTeclado;
-    if(c&&vp&&(_tecladoSubiendo||c.getBoundingClientRect().bottom>vp.offsetTop+vp.height+1))return;
+    // Basta que haya empezado a achicarse: lo prestado puede ser más alto que lo
+    // que le queda, y entonces nunca terminaría de caber.
+    const vp=window.visualViewport,caja=_prestadoAlTeclado?.getBoundingClientRect();
+    if(caja&&vp&&(_tecladoSubiendo||(caja.height>=_altoConPrestado-1&&caja.bottom>vp.offsetTop+vp.height+1)))return;
     achicada();
   };
   window.visualViewport?.addEventListener('resize',()=>{_tecladoSubiendo=0;alFoco();if(_prestadoAlTeclado)setTimeout(achicada,400);});
