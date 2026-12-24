@@ -9964,6 +9964,12 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    estado; el avance es neutro. */
 #screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
+/* La ficha es gris y la franja de la hora y los costados del iPhone acostado
+   quedaban blancos, con un corte. La franja cuelga de la ficha: viaja con ella
+   al deslizar para volver. */
+#screen-ramo.ficha-v2.active::before{content:"";position:absolute;right:0;bottom:100%;left:0;height:env(safe-area-inset-top,0px);background:var(--ficha-fondo);}
+.app-nativa #screen-ramo.ficha-v2>.topbar{box-shadow:0 8px 12px 2px var(--ficha-fondo);}
+.app-nativa body:has(#screen-ramo.ficha-v2.active){background-color:color-mix(in srgb,var(--fg) 5%,var(--bg));}
 #screen-ramo.ficha-v2>.scroll>*>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
 #screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
 /* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
@@ -10438,11 +10444,55 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 
 /* Interacción nativa: raíz inmóvil; el contenido, los campos y los textos
    copiables conservan su comportamiento. HIG Layout, Haptics y Motion. */
-.app-nativa{height:100%;overflow:hidden;overscroll-behavior:none;}
+.app-nativa{--nativa-abajo:env(safe-area-inset-bottom,0px);height:100%;overflow:hidden;overscroll-behavior:none;}
 .app-nativa body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background-image:none;}
 .app-nativa .app{height:100dvh;min-height:0;}
 .app-nativa .topbar{flex-shrink:0;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
+/* Solo WebKit de iPhone (es el único que entiende touch-callout). HIG Scroll
+   views y Gestures:
+   · Una pantalla corta también rebota al tirarla, como en Ajustes o Notas. Sin
+     nada que desplazar, WebKit la deja clavada; un punto de más basta.
+   · Una fila no se ilumina si el dedo solo viene a desplazar la lista: el
+     realce espera lo que iOS tarda en saber si es un toque o un arrastre. */
+@supports(-webkit-touch-callout:none){
+  .app-nativa .screen>.scroll{position:relative;}
+  .app-nativa .screen>.scroll::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden;}
+  .app-nativa body:not(.ramo-drag-active) .scroll .ramo-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ramo-row:active .ramo-band,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-row:active>.ag-row-bar,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-priority-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-priority-card:active>.ag-priority-bar,
+  .app-nativa body:not(.ramo-drag-active) .scroll .insight-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .stat-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-group:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-group-hd:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .home-clases-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .home-academic-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .sim-global-cta:active{transition-delay:70ms;}
+  /* WebKit mantiene :active mientras dura el arrastre: apenas la lista se mueve,
+     la fila vuelve a su reposo. La clase la pone experiencia-nativa.js. */
+  .app-nativa.nativa-desplazando body .scroll .ag-row:active,
+  .app-nativa.nativa-desplazando body .scroll .ag-priority-card:active,
+  .app-nativa.nativa-desplazando body .scroll .insight-card:active,
+  .app-nativa.nativa-desplazando body .scroll .stat-card:active,
+  .app-nativa.nativa-desplazando body .scroll .eval-row:active,
+  .app-nativa.nativa-desplazando body .scroll .eval-group:active,
+  .app-nativa.nativa-desplazando body .scroll .home-clases-card:active,
+  .app-nativa.nativa-desplazando body .scroll .home-academic-row:active,
+  .app-nativa.nativa-desplazando body .scroll .sim-global-cta:active{transform:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ramo-row:not(.tiene-clase-apoyo):active,
+  .app-nativa.nativa-desplazando body .scroll .eval-group-hd:active{background:transparent;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ramo-row:active .ramo-band{transform:scaleY(.6);filter:none;box-shadow:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ag-row:active>.ag-row-bar,
+  .app-nativa.nativa-desplazando body .scroll .ag-priority-card:active>.ag-priority-bar{transform:scaleY(.6);filter:none;box-shadow:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body #home-insights .home-academic-row:active,
+  .app-nativa.nativa-desplazando body #screen-home .sim-global-cta:active{background:var(--card);}
+  .app-nativa.nativa-desplazando body #screen-home .home-clases-card:active{opacity:1;}
+  .app-nativa.nativa-desplazando body #screen-agenda .ag-event-priority-sec>.ag-priority-card:active{background:var(--card);}
+}
 .app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
 /* Onboarding en la app: la lista de universidades o carreras llega hasta el
    botón Continuar en vez de cortarse a un tercio de pantalla con aire vacío
@@ -10462,6 +10512,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa body.con-confirmacion .app .screen>.scroll,
 .app-nativa body.con-hoja #screen-agenda.screen>.scroll.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
+/* El simulador ocupa la pantalla entera: con el tope de arriba le faltaban
+   74 pt y asomaba la barra de pestañas por debajo. */
+@media(max-width:767px){.app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;}}
 /* Calculadora de notas a pantalla completa. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
 .app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
