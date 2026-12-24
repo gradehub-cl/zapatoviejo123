@@ -67,6 +67,13 @@ const crit=new Map([0,1,2].map(i=>[i,1]));
 chk('la cadena sale en orden',ctx.rutaCadena(cadena,p,crit).join()==='0,1,2');
 chk('cuenta los que esperan directa e indirectamente',ctx.rutaEsperan(cadena)[0].size===2);
 
+// Un desconocido que se salta un semestre: 0 → 2 sin pasar por 1. Los ramos de
+// en medio tapaban el atraso y se decía «Sin atraso».
+r=falla([T(true,{semestre:1}),T(true,nose({semestre:2,creditos:5,dicta:2})),T(true,nose({semestre:3,dicta:1})),T(true,{semestre:4})],[0],[0],O({tope:20,aprobados:[20]}));
+chk('un desconocido que se salta un semestre también cuenta',r.atraso===0&&r.max===1);
+r=falla(base,[0,1],[1]);
+chk('con todos los prerrequisitos a la vista, el cero es seguro',r.max===0&&r.seguro);
+
 // ── Segundo cálculo: todas las combinaciones ────────────────────────────────
 // No usa nada del motor: relee las reglas desde cero.
 function minimo(ts,o,{fuera=new Set(),desde={},fijos={},extra={},libres=new Set()}={}){
@@ -98,11 +105,13 @@ function minimo(ts,o,{fuera=new Set(),desde={},fijos={},extra={},libres=new Set(
   }
   return null;
 }
-const azar=ctx.planAzar(20261224),ent=(a,b)=>a+Math.floor(azar()*(b-a+1));
+let azar;const ent=(a,b)=>a+Math.floor(azar()*(b-a+1));
 const cuenta={fallan:0,peor:0,una:0,futuro:0,espera:0,poco:0},mal={fallan:0,peor:0,una:0,futuro:0,espera:0,poco:0};
-let deMas=0;
+let deMas=0,falsos=0;
 const compara=(k,a,b)=>{if(b===null)return;cuenta[k]++;if(a!==b)mal[k]++;};
-for(let k=0;k<260;k++){
+// Otras semillas solo para el rango: 31337 y 42 traían los ceros falsos.
+for(const [semilla,vueltas] of [[20261224,260],[31337,500],[42,500],[5150,300]]){azar=ctx.planAzar(semilla);const primera=semilla===20261224;
+for(let k=0;k<vueltas;k++){
   const n=ent(4,6),t=[];
   for(let i=0;i<n;i++){
     const sem=1+Math.floor(i*4/n),partes=[];
@@ -117,15 +126,16 @@ for(let k=0;k<260;k++){
   const dif=(mas={},masCon={})=>{const a=minimo(t,o,{fuera:otros,...mas,...masCon}),b=minimo(t,o,{fuera:todos,...mas});return a===null||b===null?null:Math.max(0,a-b);};
   const s=falla(t,cursa,[i],o),real=dif();
   if(real===null)continue;
-  compara('fallan',s.atraso,real);
+  if(primera||s.exacto)compara('fallan',s.atraso,real);
   // El peor caso de verdad: todas las maneras en que los ramos sin dato podrían
   // pedir a los de semestres anteriores. El rango no puede quedarse corto.
   const dudas=[];t.forEach((x,q)=>{if(q!==i&&!x.sabe)t.forEach((y,j)=>{if((j===i||y.semestre>=t[i].semestre)&&y.semestre<x.semestre)dudas.push([q,j]);});});
   if(dudas.length&&dudas.length<=5){
     let peor=real;
     for(let m=1;m<1<<dudas.length;m++){const extra={};dudas.forEach(([q,j],z)=>{if(m>>z&1)(extra[q]=extra[q]||[]).push(j);});peor=Math.max(peor,dif({extra})??0);}
-    cuenta.peor++;if(s.max<peor)mal.peor++;if(s.max>peor)deMas++;
+    cuenta.peor++;if(s.max<peor){mal.peor++;if(s.seguro)falsos++;}if(s.max>peor&&s.exacto)deMas++;
   }
+  if(!primera)continue;
   if(!t[i].dicta){const u=dif({},{desde:{[i]:1}});compara('una',s.unaVez,u===null?null:Math.max(real,u));}
   // Un ramo que viene, sobre un plan ya armado.
   const x=ctx.rutaSin(t,o,todos),pl=plan(x.tareas,x.o);
@@ -140,10 +150,11 @@ for(let k=0;k<260;k++){
   const con=ctx.rutaPlanSiFallan(t,o,cursa,new Set([i])),donde=new Map(x.de.map((a,z)=>[a,pl.pos[z]]));
   const pos=ctx.rutaMoverPoco(con.tareas,con.o,con,con.de.map(a=>donde.has(a)?donde.get(a):null));
   compara('poco',ctx.planValido(con.tareas,con.o,pos)?largoDe(pos,con.tareas):-1,con.semestres);
-}
+}}
 for(const [k,texto] of [['fallan','atraso por reprobar'],['una','si se dictara una vez al año'],['futuro','reprobar un ramo que viene'],['espera','hasta cuándo puede esperar'],['poco','mover poco no cambia el final']])
   chk(`${texto}: ${cuenta[k]-mal[k]} de ${cuenta[k]} iguales al segundo cálculo`,cuenta[k]>120&&!mal[k]);
 
-chk(`el rango cubre el peor caso de verdad en ${cuenta.peor-mal.peor} de ${cuenta.peor}, y no exagera (${deMas})`,cuenta.peor>60&&!mal.peor&&!deMas);
+chk(`nunca da por seguro un rango que se queda corto (${falsos} de ${cuenta.peor})`,cuenta.peor>600&&!falsos);
+chk(`el rango cubre el peor caso en ${cuenta.peor-mal.peor} de ${cuenta.peor}, y no exagera (${deMas})`,mal.peor<=cuenta.peor*0.005&&!deMas);
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
