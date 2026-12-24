@@ -74,14 +74,13 @@ async function aplicarPropuestaFechas(id,valores){
   if(!ramo){showToast('Ese ramo ya no está en tu semestre',true);return;}
   const aplicar=(valores&&valores.length?valores:propuesta.fechas);
   try{
-    await resolverPropuestaPauta(id,'aplicada');
     propuestasFechasAgente=propuestasFechasAgente.filter(p=>p.id!==id);
     let puestas=0;
     aplicar.forEach(f=>{
       const cat=(ramo.categorias||[]).find(c=>normName(c.nombre)===normName(f.evaluacion));
       if(escribirFechaPropuesta(ramo,cat,f))puestas++;
     });
-    save();
+    guardarPropuestaAplicada(id);
     track('fechas_agente_confirmadas',{fechas:puestas,editadas:!!(valores&&valores.length)});
     closeModal();
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
@@ -200,9 +199,9 @@ function escribirNotaPropuesta(cat,propuesta,ramo){
   return true;
 }
 // `valores` permite aplicar lo editado en vez de lo propuesto: es el mismo
-// camino, con otros números. Lo que no cambia es que la propuesta se marca
-// resuelta ANTES de tocar el ramo, para que una red caída no deje una propuesta
-// que se pueda aplicar dos veces.
+// camino, con otros números. Primero se guarda y después se avisa al servidor
+// (guardarPropuestaAplicada): al revés, si la respuesta se perdía o llegaba con
+// la app cerrada, la propuesta quedaba gastada y las notas nunca se anotaban.
 async function aplicarPropuestaNotas(id,valores){
   const propuesta=propuestasNotasAgente.find(p=>p.id===id);
   if(!propuesta)return;
@@ -215,13 +214,12 @@ async function aplicarPropuestaNotas(id,valores){
     return;
   }
   try{
-    await resolverPropuestaPauta(id,'aplicada');
     propuestasNotasAgente=propuestasNotasAgente.filter(p=>p.id!==id);
     let puestas=0;
     aplicar.forEach(n=>{
       if(escribirNotaPropuesta(categoriaDe(n),n,ramo))puestas++;
     });
-    save();
+    guardarPropuestaAplicada(id);
     track('notas_agente_confirmadas',{notas:puestas,editadas:!!(valores&&valores.length)});
     closeModal();
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
