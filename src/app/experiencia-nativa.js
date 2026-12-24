@@ -122,6 +122,12 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
     if(!e.target.matches?.('input,textarea,select'))return;
     if(parseFloat(getComputedStyle(e.target).fontSize)<16)e.target.style.fontSize='16px';
   });
+  // Un dedo que desplaza no está eligiendo la fila que tocó: pierde el realce
+  // apenas se mueve la lista. El próximo toque parte de cero.
+  const desplaza=v=>{const c=document.documentElement.classList;if(c.contains('nativa-desplazando')!==v)c.toggle('nativa-desplazando',v);};
+  document.addEventListener('touchstart',()=>desplaza(false),{capture:true,passive:true});
+  document.addEventListener('scroll',()=>desplaza(true),{capture:true,passive:true});
+  document.addEventListener('pointercancel',()=>desplaza(true),true);
   programar();
 })();
 

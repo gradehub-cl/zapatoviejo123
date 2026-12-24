@@ -115,6 +115,9 @@ chk('barra de pestañas flotante y translúcida', /\.app-nativa \.bottom-nav\{[^
 chk('opaca con Reducir transparencia y con más contraste', /prefers-reduced-transparency:reduce\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css)
   && /prefers-contrast:more\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css));
 chk('sin seleccionar texto ni menú de mantener presionado, salvo en campos', /\.app-nativa body\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;\}/.test(css) && /\.app-nativa input,\.app-nativa textarea/.test(css));
+chk('una pantalla corta también rebota y una fila no se ilumina al desplazar, solo en iPhone', /@supports\(-webkit-touch-callout:none\)\{\s*\.app-nativa \.screen>\.scroll\{position:relative;\}[\s\S]{0,400}height:calc\(100% \+ 1px\)[\s\S]{0,1800}transition-delay:70ms/.test(css)
+  && /\.app-nativa\.nativa-desplazando body \.scroll \.ramo-row:not\(\.tiene-clase-apoyo\):active,[^{]*\{background:transparent;/.test(css));
+chk('la ficha pinta también la franja de la hora y los costados', /#screen-ramo\.ficha-v2\.active::before\{[^}]*bottom:100%;[^}]*height:env\(safe-area-inset-top,0px\)/.test(css) && /\.app-nativa body:has\(#screen-ramo\.ficha-v2\.active\)\{background-color/.test(css));
 chk('Simular mis notas llena la pantalla', /@media\(max-width:767px\)\{\.app-nativa #modal \.modal-sheet:has\(\.sim-cats\)\{max-height:none;\}\}/.test(css));
 chk('sin zoom en la app (la web lo conserva)', /maximum-scale=1, user-scalable=no/.test(html) && /<meta name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"\/>/.test(html));
 chk('sin vista previa al mantener presionado un enlace', JSON.parse(leer('capacitor.config.json')).ios.allowsLinkPreview === false);
