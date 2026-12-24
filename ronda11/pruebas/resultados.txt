@@ -1,0 +1,10 @@
+Test Case '-[NativeUI.NativeUI testDiezRamo]' passed (72.832 seconds).
+Test Case '-[NativeUI.NativeUI testGestos]' passed (55.589 seconds).
+Test Case '-[NativeUI.NativeUI testPresentacion]' passed (25.300 seconds).
+Test Case '-[NativeUI.NativeUI testRebote]' passed (79.145 seconds).
+Test Case '-[NativeUI.NativeUI testRecorrido]' passed (47.332 seconds).
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (50.226 seconds).
+Test Case '-[NativeUI.NativeUI testToques]' passed (35.989 seconds).
+Test Case '-[NativeUI.NativeUI testUltima]' passed (36.734 seconds).
+Test Case '-[NativeUI.NativeUI testWidget]' passed (68.524 seconds).
+Test Case '-[NativeUI.NativeUI testPresentacion]' passed (24.107 seconds).
