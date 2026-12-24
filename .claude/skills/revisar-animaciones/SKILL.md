@@ -19,8 +19,9 @@ mano: córrelo y dedica la revisión a lo que una prueba no ve.
 
 ## Ya decidido: no lo propongas de nuevo
 
-- Las hojas se cierran **solo con su botón**. Ni arrastrando ni tocando afuera:
-  cerraban a medio editar.
+- Las hojas se cierran con su botón. En la app de iPhone también bajándolas desde
+  la barra de arriba, y nunca con algo escrito (Lucas, 24-12-2026). Ni desde el
+  contenido ni tocando afuera: cerraban a medio editar.
 - El anillo se llena al entrar a la pestaña y cuando cambia el número.
 - Tocar una pestaña desliza hasta ella.
 - El 100 % es cierre, sin celebración verde.
