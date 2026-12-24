@@ -1,0 +1,172 @@
+ajustes    corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 176→[176, 168, 160, 148]
+ajustes    de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|hoja-barra clic [] touchend
+ajustes    X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|settings-cerrar hoja-cerrar clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 176→[174, 167, 159, 148]
+ajustes    largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|hoja-barra clic [('Cerrar|settings-cerrar hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 452→[507, 694, 710, 759]
+ajustes    tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|hoja-barra clic [('Cerrar|settings-cerrar hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 44 ms; al soltar 182→[237, 469, 495, 639]
+ajustes    X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|settings-cerrar hoja-cerrar clic [('Cerrar|settings-cerrar hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[533, 741, 759, 776]
+ajustes    X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|settings-cerrar hoja-cerrar clic [('Cerrar|settings-cerrar hoja-cerrar', 'dedo')] touchend
+apariencia corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 176→[175, 169, 161, 150]
+apariencia de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil|hoja-barra clic [] touchend
+apariencia X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [('Perfil\n      \n        Ajustes\n|modal-overlay open', 'dedo')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 176→[173, 168, 161, 145]
+apariencia largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[504, 684, 710, 773]
+apariencia tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[226, 362, 369, 504]
+apariencia X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[490, 598, 645, 733]
+apariencia X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [('Volver a Perfil|settings-back hoja-volver', 'dedo')] touchend
+perfil     corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 28 ms; al soltar 176→[176, 168, 159, 148]
+perfil     de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend
+perfil     X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 176→[176, 167, 158, 147]
+perfil     G-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar|btn-primary settings-save hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 24 ms; al soltar 176→[175, 168, 159, 148]
+perfil     largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 23 ms; al soltar 452→[477, 783, 785, 823]
+perfil     tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 182→[192, 329, 342, 452]
+perfil     X-largo          cerrada  dedo  393 hoja máx 369 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [] touchend 1er cuadro +18.3; mayor hueco 27 ms; al soltar 443→[485, 618, 646, 734]
+perfil     G-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar|btn-primary settings-save hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 22 ms; al soltar 452→[480, 589, 640, 724]
+perfil     X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Volver a Perfil|settings-back hoja-volver clic [('Volver a Perfil|settings-back hoja-volver', 'dedo')] touchend
+simular    corto-lento      ABIERTA  dedo  110 hoja máx 100 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales|hoja-barra clic [] touchend 1er cuadro +2.7; mayor hueco 32 ms; al soltar 100→[99, 92, 85, 74]
+simular    de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales|hoja-barra clic [] touchend
+simular    X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|btn-cancel hoja-cerrar clic [] touchend 1er cuadro +0.0; mayor hueco 21 ms; al soltar 102→[101, 95, 89, 79]
+simular    G-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar como reales|btn-confirm hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 102→[101, 93, 85, 74]
+simular    largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales|hoja-barra clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 378→[378, 781, 795, 818]
+simular    tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales|hoja-barra clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +27.3; mayor hueco 17 ms; al soltar 108→[210, 829, 835, 840]
+simular    X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|btn-cancel hoja-cerrar clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 378→[378, 746, 762, 764]
+simular    G-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar como reales|btn-confirm hoja-confirmar clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +8.7; mayor hueco 18 ms; al soltar 378→[422, 708, 731, 767]
+simular    X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|btn-cancel hoja-cerrar clic [('Cerrar|btn-cancel hoja-cerrar', 'dedo')] touchend
+ramo       corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +2.3; mayor hueco 17 ms; al soltar 176→[176, 169, 160, 149]
+ramo       de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend
+ramo       X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde Cancelar|btn-cancel hoja-cerrar clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 176→[175, 169, 160, 150]
+ramo       G-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde Guardar|btn-confirm hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 176→[176, 167, 158, 147]
+ramo       largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[460, 499, 504, 516]
+ramo       tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[202, 318, 327, 354]
+ramo       X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[466, 516, 520, 525]
+ramo       G-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde Guardar|btn-confirm hoja-confirmar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[461, 498, 502, 515]
+ramo       X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+agregar    corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 20 ms; al soltar 176→[175, 168, 160, 150]
+agregar    de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo|hoja-barra clic [] touchend
+agregar    X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde Cancelar|btn-cancel hoja-cerrar clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 176→[176, 168, 160, 149]
+agregar    G-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde Agregar ramo|btn-confirm hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 176→[175, 168, 159, 148]
+agregar    largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde CancelarAgregar ramo|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 452→[463, 518, 523, 536]
+agregar    tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde CancelarAgregar ramo|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[203, 272, 291, 366]
+agregar    X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 452→[472, 526, 531, 547]
+agregar    G-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde Agregar ramo|btn-confirm hoja-confirmar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 452→[471, 531, 537, 547]
+agregar    X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+pauta      corto-lento      ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 176→[175, 169, 161, 151]
+pauta      de-lado          ABIERTA  dedo   60 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [] touchend
+pauta      X-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 176→[174, 168, 160, 149]
+pauta      G-corto          ABIERTA  dedo  110 hoja máx 102 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar|btn-confirm hoja-confirmar clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 176→[175, 168, 159, 148]
+pauta      largo            cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 452→[452, 629, 645, 684]
+pauta      tiron            cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[221, 444, 478, 624]
+pauta      X-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 452→[522, 745, 756, 778]
+pauta      G-largo          cerrada  dedo  393 hoja máx 378 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Guardar|btn-confirm hoja-confirmar clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 452→[518, 741, 752, 783]
+pauta      X-toque          cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+ramo       escrito-teclado  ABIERTA  dedo  109 hoja máx 28 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 102→[74, 74, 74, 74] CONTRAMARCHA [(74, 75), (75, 77), (77, 78)]
+ramo       escrito-tiron    ABIERTA  dedo  140 hoja máx 16 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +4.1; mayor hueco 17 ms; al soltar 90→[92, 90, 89, 87]
+ramo       escrito-sin-teclado ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 33 ms; al soltar 102→[102, 101, 99, 96]
+ramo       escrito-X        cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+simular    escrito-teclado  ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 504→504 conf False desde CerrarGuardar como reales|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 28→[28, 26, 24, 21]
+simular    escrito-tiron    ABIERTA  dedo  140 hoja máx 13 lista 0 cats 0 pag 0/0 alto 504→504 conf False desde CerrarGuardar como reales|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 13→[18, 16, 15, 13]
+simular    escrito-sin-teclado ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 28→[28, 26, 24, 21]
+simular    escrito-X        cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar|btn-cancel hoja-cerrar clic [('Cerrar|btn-cancel hoja-cerrar', 'dedo')] touchend
+agregar    escrito-teclado  ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 102→[102, 100, 98, 95]
+agregar    escrito-tiron    ABIERTA  dedo  140 hoja máx 16 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 90→[92, 90, 89, 87]
+agregar    escrito-sin-teclado ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 102→[102, 100, 98, 95]
+agregar    escrito-X        cerrada  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+pauta      escrito-teclado  ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 102→[102, 100, 98, 95]
+pauta      escrito-tiron    ABIERTA  dedo  140 hoja máx 16 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 90→[92, 90, 88, 86]
+pauta      escrito-sin-teclado ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 102→[102, 100, 98, 95]
+pauta      escrito-X        ABIERTA  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf True desde Cancelar|btn-cancel hoja-cerrar clic [('Cancelar|btn-cancel hoja-cerrar', 'dedo')] touchend
+perfil     escrito-teclado  ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 20 ms; al soltar 102→[102, 100, 98, 95]
+perfil     escrito-tiron    ABIERTA  dedo  140 hoja máx 16 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 90→[92, 90, 89, 87]
+perfil     escrito-sin-teclado ABIERTA  dedo  393 hoja máx 28 lista 0 cats 0 pag 0/0 alto 546→546 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 102→[102, 100, 98, 95]
+perfil     escrito-X        ABIERTA  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 546→874 conf True desde Volver a Perfil|settings-back hoja-volver clic [('Volver a Perfil|settings-back hoja-volver', 'dedo')] touchend
+ramo       teclado-largo    cerrada  dedo  367 hoja máx 352 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 426→[426, 458, 461, 478]
+ramo       teclado-tiron    cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[202, 318, 331, 349]
+simular    teclado-largo    cerrada  dedo  367 hoja máx 352 lista 0 cats 0 pag 0/0 alto 504→874 conf False desde CerrarGuardar como reales|hoja-barra clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 352→[362, 443, 450, 465]
+simular    teclado-tiron    cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 504→874 conf False desde CerrarGuardar como reales|hoja-barra clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 108→[126, 218, 230, 294]
+agregar    teclado-largo    cerrada  dedo  367 hoja máx 352 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde CancelarAgregar ramo|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 426→[439, 505, 508, 534]
+agregar    teclado-tiron    cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 573→874 conf False desde CancelarAgregar ramo|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 182→[205, 283, 291, 366]
+pauta      teclado-largo    cerrada  dedo  367 hoja máx 352 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 426→[426, 478, 487, 498]
+pauta      teclado-tiron    cerrada  dedo  140 hoja máx 108 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde CancelarGuardar|hoja-barra clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 182→[192, 295, 306, 340]
+perfil     teclado-largo    cerrada  dedo  367 hoja máx 352 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 19 ms; al soltar 426→[431, 475, 481, 498]
+perfil     teclado-tiron    cerrada  dedo  140 hoja máx 56 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde PerfilGuardar|hoja-barra clic [] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 130→[175, 256, 267, 339]
+ajustes    lista-sube       ABIERTA  dedo -554 hoja máx 0 lista 235 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar
+      
+        Ajustes
+|modal-sheet clic [] touchend
+ajustes    lista-baja       ABIERTA  dedo  554 hoja máx 0 lista 24 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar
+      
+        Ajustes
+|modal-sheet clic [] touchend
+ajustes    tope-lento       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cerrar
+      
+        Ajustes
+|modal-sheet clic [] touchend
+ajustes    tope-tiron       ABIERTA  dedo  594 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Ajustes|settings-modal-head clic [] touchend
+apariencia lista-sube       ABIERTA  dedo -554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil
+      
+        Ajustes
+|modal-sheet clic [] touchend
+apariencia lista-baja       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil
+      
+        Ajustes
+|modal-sheet clic [] touchend
+apariencia tope-lento       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Perfil
+      
+        Ajustes
+|modal-sheet clic [] touchend
+apariencia tope-tiron       ABIERTA  dedo  594 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Apariencia| clic [] touchend
+ramo       lista-sube       ABIERTA  dedo -554 hoja máx 0 lista 361 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Editar ram|modal-sheet clic [] touchend
+ramo       lista-baja       ABIERTA  dedo  554 hoja máx 0 lista 150 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Editar ram|modal-sheet clic [] touchend
+ramo       tope-lento       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Editar ram|modal-sheet clic [] touchend
+ramo       tope-tiron       ABIERTA  dedo  594 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Editar ramo|modal-title clic [] touchend
+simular    lista-sube       ABIERTA  dedo -554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales
+    |modal-sheet clic [] touchend
+simular    lista-baja       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales
+    |modal-sheet clic [] touchend
+simular    tope-lento       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CerrarGuardar como reales
+    |modal-sheet clic [] touchend
+simular    tope-tiron       ABIERTA  dedo  594 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Simulador|sim-kicker clic [] touchend
+agregar    lista-sube       ABIERTA  dedo -310 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo
+    Agreg|modal-sheet clic [] touchend
+agregar    lista-baja       ABIERTA  dedo  310 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo
+    Agreg|modal-sheet clic [] touchend
+agregar    tope-lento       ABIERTA  dedo  310 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde CancelarAgregar ramo
+    Agreg|modal-sheet clic [] touchend
+agregar    tope-tiron       ABIERTA  dedo  350 hoja máx 0 lista 0 cats 0 pag 0/0 alto 573→573 conf False desde Agregar ramo|modal-title clic [] touchend
+pauta      lista-sube       ABIERTA  dedo -554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Tus ponder|modal-sheet clic [] touchend
+pauta      lista-baja       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Tus ponder|modal-sheet clic [] touchend
+pauta      tope-lento       ABIERTA  dedo  554 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde CancelarGuardar
+    Tus ponder|modal-sheet clic [] touchend
+pauta      tope-tiron       ABIERTA  dedo  594 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Tus ponderaciones|modal-title clic [] touchend
+simularL   lista-sube       ABIERTA  dedo -324 hoja máx 0 lista 0 cats 1412 pag 0/0 alto 874→874 conf False desde Control 1
+    
+      Falté
+   |sim-fields clic [] touchend
+simularL   lista-baja       ABIERTA  dedo  314 hoja máx 0 lista 0 cats 1412 pag 0/0 alto 874→874 conf False desde Promedio proyectado
+      
+   |sim-proj clic [] touchend
+simularL   tope-lento       ABIERTA  dedo  314 hoja máx 0 lista 0 cats 1412 pag 0/0 alto 874→874 conf False desde Promedio proyectado
+      
+   |sim-proj clic [] touchend
+simularL   tope-tiron       ABIERTA  dedo  314 hoja máx 0 lista 0 cats 1412 pag 0/0 alto 874→874 conf False desde Promedio proyectado
+      
+   |sim-proj clic [] touchend
+simularL   abajo-y-barra    cerrada  dedo -324 hoja máx 365 lista 0 cats 2008 pag 0/0 alto 874→874 conf False desde Evaluación 95% del ramo
+      |sim-cat-head clic [('Cerrar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 18 ms; al soltar 365→[0, 0, 0, 0]
+pautaL     lista-sube       ABIERTA  dedo -324 hoja máx 0 lista 897 cats 0 pag 0/0 alto 874→874 conf False desde Nombre de la evaluación|pauta-nombre clic [] touchend
+pautaL     lista-baja       ABIERTA  dedo  314 hoja máx 0 lista 797 cats 0 pag 0/0 alto 874→874 conf False desde Nombre de la evaluación|pauta-nombre clic [] touchend
+pautaL     tope-lento       ABIERTA  dedo  314 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cuántas notas sonCuántas de la|pond-grupo clic [] touchend
+pautaL     tope-tiron       ABIERTA  dedo  314 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Cuántas notas sonCuántas de la|pond-grupo clic [] touchend
+pautaL     abajo-y-barra    cerrada  dedo -324 hoja máx 365 lista 714 cats 0 pag 0/0 alto 874→874 conf False desde Nombre de la evaluación|pauta-nombre clic [('Cancelar|btn-cancel hoja-cerrar', 'código')] touchend 1er cuadro +0.0; mayor hueco 17 ms; al soltar 439→[74, 74, 74, 74]
+simularL   cats-sube        ABIERTA  dedo -160 hoja máx 0 lista 0 cats 713 pag 0/0 alto 874→874 conf False desde Control 4|sim-field-row clic [] touchend
+simularL   cats-baja        ABIERTA  dedo  200 hoja máx 0 lista 0 cats 713 pag 0/0 alto 874→874 conf False desde Nota 1
+    
+      Falté|sim-field-row clic [] touchend
+simularL   cats-tope        ABIERTA  dedo  200 hoja máx 0 lista 0 cats 0 pag 0/0 alto 874→874 conf False desde Controles10% del ramo
+        |sim-cat clic [] touchend
+ramo       G-toque          cerrada  dedo  109 hoja máx 0 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde Guardar|btn-confirm hoja-confirmar clic [('Guardar|btn-confirm hoja-confirmar', 'dedo')] touchend
+pauta      G-toque          ABIERTA  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 546→874 conf False desde Guardar|btn-confirm hoja-confirmar clic [('Guardar|btn-confirm hoja-confirmar', 'dedo')] touchend
+simular    G-toque          ABIERTA  dedo    0 hoja máx 0 lista 0 cats 0 pag 0/0 alto 504→874 conf True desde Guardar como reales|btn-confirm hoja-confirmar clic [('Guardar como reales|btn-confirm hoja-confirmar', 'dedo')] touchend
