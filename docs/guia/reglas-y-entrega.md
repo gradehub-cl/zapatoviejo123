@@ -163,7 +163,7 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   | Campo que se toca | 44 px de alto, texto de 16 px, borde de 1 px `--border2`, radio 8 | `input[type=text]` |
   | Tarjeta o lista de una pantalla | `--card` sobre el fondo gris, sin borde, radio 14 | `.stat-card`, `.seccion-lista` |
   | Tarjeta o lista dentro de una hoja | borde de 1 px `--border` | |
-  | Acción principal de una hoja | relleno `--fg`, una sola | `.btn-primary`, `.btn-confirm` |
+  | Acción principal de una hoja | relleno `--primary`, una sola (Lucas, 24-12-2026) | `.btn-primary`, `.btn-confirm` |
   | La otra acción de la hoja | relleno `--muted`, al lado | `.btn-cancel` |
   | Acción suelta en el cuerpo de una hoja | borde `--border2`, 14 px, peso 600 | `.settings-data-actions button` |
   | Algo que se despliega | una flecha `›` a la derecha que gira | `details.desplegable` |

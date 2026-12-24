@@ -245,7 +245,7 @@ function dibujarRamo(){
   document.getElementById('ramo-title').textContent=r.nombre;
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('ficha',r.id);
   const subtitulo=document.getElementById('ramo-subtitulo');
-  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:''].filter(Boolean).join(' · ');
+  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
   const tieneOficial=notaRegistradaRamo(r)!==null;
   const exacto=tieneOficial?null:modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
@@ -287,7 +287,6 @@ function dibujarRamo(){
   if(soloEl)soloEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',exacto);pintarSoloCatedra();};
   const tp=r.categorias.reduce((a,c)=>a+c.peso,0);
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
-  document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
   // Enlace al curso en Canvas, si vino de Mi UC (portal-uc.js). Solo en la app.
   const canvasEl=document.getElementById('ramo-canvas');
   if(canvasEl){

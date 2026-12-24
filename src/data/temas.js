@@ -20,7 +20,7 @@
 // borde", y sigue sin teñirse por tema.
 const SEMAFORO={
   claro:{
-    green:'#0f766e',greenBg:'#e6f7f5',greenBorder:'#a7ebe1',
+    green:'#177a2b',greenBg:'#e7f6e9',greenBorder:'#b3e0ba',
     yellow:'#96590a',yellowBg:'#fdf9e7',
     red:'#c02b3f',redBg:'#fdecef',
   },
