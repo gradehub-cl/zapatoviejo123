@@ -250,7 +250,7 @@ function renderCatalogResults(q){
   if(res.length===0){
     const texto=!q||!q.trim()?'Sin ramos en el catálogo.'
       :catalogoUcEnCamino(S.tenant)?'Buscando en el catálogo de la UC…'
-      :'No está en tu malla — lo agregamos como ramo tuyo.';
+      :'No está en tu malla. Lo agregamos como ramo tuyo.';
     box.innerHTML=`<div class="cat-empty">${texto}</div>`;
     return;
   }

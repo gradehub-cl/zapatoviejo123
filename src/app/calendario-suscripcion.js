@@ -24,6 +24,7 @@ async function pedirFeedCalendario(regenerar){
 
 async function pintarFeedCalendario(regenerar){
   const inp=document.getElementById('s-cal-url');if(!inp)return;
+  document.getElementById('s-cal-fallo')?.remove();
   inp.value=regenerar?'Generando una nueva…':'Generando…';
   const usuario=currentUser,pendiente=pedirFeedCalendario(regenerar),version=_feedVersion;
   const vigente=()=>currentUser===usuario&&version===_feedVersion&&document.getElementById('s-cal-url')===inp;
@@ -32,16 +33,20 @@ async function pintarFeedCalendario(regenerar){
     if(vigente()&&url)inp.value=url;
   }catch(e){
     if(!vigente())return;
-    inp.value='';
-    showToast('No pudimos generar tu URL. Intenta de nuevo.',true);
+    inp.value='No disponible por ahora';
+    const caja=document.createElement('div');caja.id='s-cal-fallo';
+    inp.parentElement?.insertAdjacentElement('afterend',caja);
+    pintarFalloCarga(caja,'tu URL',()=>pintarFeedCalendario(regenerar));
   }
 }
 
+// Si la URL no llegó, el camino es el botón «Reintentar» que está a la vista.
+function avisoFeedSinUrl(){showToast(document.getElementById('s-cal-fallo')?'Falta tu URL: toca Reintentar':'Todavía se está generando',true);}
 function copiarFeedCalendario(){
   const inp=document.getElementById('s-cal-url');
-  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return;}
+  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return;}
   navigator.clipboard.writeText(_feedUrl)
-    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada — pégala en tu calendario');})
+    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada. Pégala en tu calendario');})
     .catch(()=>{inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
 }
 
@@ -51,7 +56,7 @@ function copiarFeedCalendario(){
 // › Cuentas. Google abre «¿Agregar este calendario?» con `cid`; Apple, con el
 // esquema webcal://, que es la misma URL. La URL no cambia: el token es el mismo.
 function feedListoParaAbrir(){
-  if(!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return null;}
+  if(!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return null;}
   return _feedUrl;
 }
 function feedWebcal(url){return String(url).replace(/^https?:\/\//i,'webcal://');}

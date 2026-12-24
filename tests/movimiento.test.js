@@ -243,6 +243,24 @@ chk('el contorno se llena con el avance real sin animar con movimiento reducido'
   // movimiento reducido queda quieta en el avance real.
   /@media\(prefers-reduced-motion:reduce\)\{\.stats-avance-relleno,\.stats-avance-punta,\.stats-avance-halo\{animation:none;\}\}/.test(cssCodigo)&&
   !/\.stats-avance[^}]*\{[^}]*transition:/.test(cssCodigo));
+// Repintar la pantalla volvía a llenar el anillo desde cero cada vez.
+chk('el contorno sigue donde iba al repintar y parte de nuevo solo al entrar o al cambiar el número',
+  /avance-llenar 1s var\(--ease-standard\) var\(--va,0s\) both/.test(cssCodigo)&&
+  /if\(currentTabIdx!==de\)_visitaPestana\+\+;/.test(app)&&
+  /antes\.visita!==visita/.test(app)&&/style="--va:\$\{va\}ms"/.test(app));
+// El primer toque sobre una evaluación que parte abierta no hacía nada: la app
+// la daba por cerrada y la volvía a abrir.
+chk('plegar mira lo que se ve y las listas se deslizan a su lugar',
+  /abierto=antes\?antes\.getAttribute\('aria-expanded'\)==='true':!!guardado/.test(app)&&
+  /plegarEnLista\(cabecera,openCats\[id\],/.test(app)&&/plegarEnLista\(cabecera,openHist\[id\],/.test(app)&&
+  /deslizarCambio\(ancla,cambio\)\{[\s\S]{0,220}movimientoReducido\(\)\)return cambio\(\);/.test(app));
+chk('el menú se apaga al cerrarse y mientras tanto no recibe toques',
+  /\.user-menu\{[^}]*pointer-events:none;[^}]*allow-discrete;\}/.test(cssCodigo));
+chk('el tema cambia de una vez, sin un fundido por cada botón',
+  /\.cambia-tema \*,\.cambia-tema \*::before,\.cambia-tema \*::after\{transition:none!important;\}/.test(cssCodigo)&&
+  /classList\.add\('cambia-tema'\)/.test(app)&&/classList\.remove\('cambia-tema'\)/.test(app));
+chk('lo que late sin parar descansa en las pestañas que no se ven',
+  /#screen-home\[inert\] \.home-clases-card,\s*\.screen\[inert\][^{]*\{animation-play-state:paused;\}/.test(cssCodigo));
 chk('el 100% del semestre no se pinta de aprobado',
   /tarjetaEvolucionStatsHTML\(g,avance\.pct\)/.test(app)&&!/\.stats-evolucion-avance[^}]*\{[^}]*(?:var\(--green|var\(--yellow|var\(--red)/.test(cssCodigo));
 // Antes `.open` solo hacía display:flex — el sheet aparecía y desaparecía de

@@ -105,6 +105,11 @@ function applyTheme(){
   const modo=dark?'oscuro':'claro';
   const fondo=FONDOS[(S&&S.fondo)||'neutro']||FONDOS.neutro;
   const surf=fondo[modo];
+  const raiz=document.documentElement;
+  // Cada botón y tarjeta traía su propio fundido de color y el tema cambiaba a
+  // pedazos. Mientras se aplica no hay fundidos: todo cambia en el mismo cuadro.
+  const cambia=!!(raiz.classList&&typeof r.getPropertyValue==='function'&&r.getPropertyValue('--bg')&&typeof getComputedStyle==='function');
+  if(cambia)raiz.classList.add('cambia-tema');
   const sem=SEMAFORO[modo];
   // Acentos: valen en ambos modos
   r.setProperty('--primary',dark?(th.darkPrimary||th.primary):th.primary);
@@ -122,6 +127,7 @@ function applyTheme(){
   SURFACE_KEYS.forEach(k=>r.setProperty('--'+k,surf[k]));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',surf.bg);
+  if(cambia)requestAnimationFrame(()=>requestAnimationFrame(()=>raiz.classList.remove('cambia-tema')));
 }
 // Si el sistema cambia de claro a oscuro, recalcular las superficies del tema
 if(window.matchMedia){

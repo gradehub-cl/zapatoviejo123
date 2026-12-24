@@ -29,7 +29,7 @@ check('la marca animada conserva la geometría y los colores del logo original',
 });
 check('registro y onboarding usan el mismo SVG, no dos copias raster antiguas',()=>{
   assert(!/data:image\/png;base64/.test(html));
-  assert.equal((html.match(/<img src="logo\.svg\?v=__ASSET_VERSION__"/g)||[]).length,2);
+  assert.equal((html.match(/<img src="logo\.svg\?v=__ASSET_VERSION__"/g)||[]).length,3);
 });
 check('el HTML y el precache piden exactamente la misma versión del icono',()=>{
   assert.match(html,/href="icon\.svg\?v=__ASSET_VERSION__"/);
@@ -38,7 +38,7 @@ check('el HTML y el precache piden exactamente la misma versión del icono',()=>
   assert.match(deploy,/for asset in [^\n]* icon\.svg/);
 });
 check('el fondo de la marca respeta el tema de la app, no solo el sistema',()=>{
-  assert.equal((html.match(/class="ob-icon ob-icon-logo ob-icon-brand"/g)||[]).length,2);
+  assert.equal((html.match(/class="ob-icon ob-icon-logo ob-icon-brand"/g)||[]).length,3);
   assert.match(read('styles.css'),/\.ob-icon-brand\{background:var\(--card\)/);
   const logo=read('logo.svg');
   assert(!/<rect[^>]+fill="#/.test(logo),'la marca no incluye una pastilla opaca');

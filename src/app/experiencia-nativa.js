@@ -33,7 +33,7 @@ function ajustarCampoNativo(el){
   // Un binario anterior conserva la compensación web hasta reinstalar.
   if(!enAppNativa()||!window.Capacitor.Plugins?.Keyboard)return false;
   const vp=window.visualViewport;
-  const abajo=Math.min(window.innerHeight,(vp?.offsetTop||0)+(vp?.height||window.innerHeight))-_tecladoSubiendo-16;
+  const fondo=Math.min(window.innerHeight,(vp?.offsetTop||0)+(vp?.height||window.innerHeight));
   // Solo el contenedor de contenido: scrollIntoView también movía la página.
   let cont=el.parentElement;
   while(cont&&cont!==document.body){
@@ -42,8 +42,12 @@ function ajustarCampoNativo(el){
     cont=cont.parentElement;
   }
   if(!cont||cont===document.body)return true;
-  const barra=cont.querySelector('.hoja-barra'),r=el.getBoundingClientRect();
-  const arriba=Math.max(cont.getBoundingClientRect().top,barra?.getBoundingClientRect().bottom||0)+16;
+  const caja=cont.getBoundingClientRect(),barra=cont.querySelector('.hoja-barra'),r=el.getBoundingClientRect();
+  // La lista puede terminar antes que la pantalla y cortar el campo. Mientras el
+  // teclado sube, ese margen se conserva solo si la lista llega casi hasta abajo.
+  const margen=Math.max(0,fondo-caja.bottom);
+  const abajo=fondo-(_tecladoSubiendo&&margen>100?0:margen)-_tecladoSubiendo-16;
+  const arriba=Math.max(caja.top,barra?.getBoundingClientRect().bottom||0)+16;
   const mover=r.bottom>abajo?r.bottom-abajo:r.top<arriba?r.top-arriba:0;
   if(!mover)return true;
   if(!_tecladoSubiendo){cont.scrollTop+=mover;return true;}

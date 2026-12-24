@@ -536,7 +536,7 @@ function mostrarPedirSeccion(el,r,modo,vigente){
   el.querySelector('[data-ahora-no-seccion]')?.addEventListener('click',()=>{
     if(!vigente())return;
     descartarPedirSeccion(r,modo);track('seccion_ahora_no',{momento:modo});
-    el.style.display='none';el.innerHTML='';
+    deslizarCambio(el,()=>{el.style.display='none';el.innerHTML='';});
   });
 }
 function enlazarPedirSeccion(el,r,vigente){
