@@ -32,6 +32,7 @@ try{const k='__fen_test__';localStorage.setItem(k,'1');localStorage.removeItem(k
 catch(e){_storageOK=false;}
 
 function save(){
+  if(typeof calculoRamo!=='undefined')calculoRamo.olvidarMemoriaDeCalculo();
   // De qué semestre son los ramos actuales (historial-periodos.js).
   sellarPeriodoRamos(S);
   // Se sella acá y no solo al cargar: un ramo agregado en esta sesión, o uno

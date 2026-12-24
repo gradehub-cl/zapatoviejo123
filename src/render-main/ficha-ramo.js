@@ -239,7 +239,8 @@ function pintarComoLesFueFicha(r){
 }
 const ICONO_MAS_FICHA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-function renderRamo(){
+function renderRamo(){return pintarConMemoria(dibujarRamo);}
+function dibujarRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r){goHome();return;}
   document.getElementById('grade-gpa-echo')?.remove();
   document.getElementById('ramo-title').textContent=r.nombre;
