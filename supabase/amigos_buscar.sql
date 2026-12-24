@@ -26,6 +26,9 @@
 --   - amigos_busquedas guarda solo el contador de esa ventana: ni qué se buscó
 --     ni a quién se encontró. RLS sin políticas ni permisos; solo la función.
 --   - user_id → auth.users ON DELETE CASCADE: borrar la cuenta se lo lleva.
+--
+-- REAPLICARLO obliga a aplicar después amigos_visibilidad.sql, que redefine
+-- funciones de este archivo.
 begin;
 
 create table if not exists public.amigos_busquedas (

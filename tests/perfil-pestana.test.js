@@ -80,7 +80,8 @@ chk('sin Canvas no se ofrece traer notas', !herr({ conHorario: true, conFicha: t
 chk('en la web, el calendario de Canvas trae las fechas', herr({ conCanvasFechas: true }).join() === 'calculadora,canvasFechas');
 chk('con el conector de la app no se ofrecen las dos', herr({ conCanvas: true, conCanvasFechas: true }).join() === 'calculadora,canvas');
 chk('conectar tu IA va al final de la llave, solo si se pide', !herr({}).includes('agente') && herr({ conHorario: true, conAgente: true }).join() === 'calculadora,horario,agente');
-chk('y en Perfil › Herramientas, con su acción e ícono', !est.includes('conectarAgente') && (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAgente: true }));return c.includes('conectarAgente')&&typeof ctx.PERFIL_ACCIONES.conectarAgente==='function'&&!!ctx.PERFIL_ICONOS.conectarAgente;})());
+// Las dos filas abrían lo mismo (decisión del 2026-12-24): en Perfil queda «Agentes conectados».
+chk('en Perfil los agentes tienen una sola fila', (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAgente: true }));return c.includes('agentes')&&!c.includes('conectarAgente');})());
 chk('el armador del próximo semestre ya no exige la app', !/enAppNativa/.test(fs.readFileSync(raiz + 'src/app/proximo-semestre.js', 'utf8').split('function proximoSemestreDisponible')[1].split('}')[0]));
 // Perfil y la llave inglesa preguntan lo mismo que Agregar ramo y el menú: si hay
 // lector para esa universidad. Antes decían «solo UC» y FEN quedaba fuera (2026-11-22).

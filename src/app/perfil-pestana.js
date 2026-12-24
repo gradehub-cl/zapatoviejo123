@@ -60,7 +60,6 @@ const PERFIL_ACCIONES={
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
-  conectarAgente:()=>openSettings('agentes',{volverA:'Perfil'}),
   sugerencias:()=>openSettings('sugerencias',{volverA:'Perfil'}),
   tutorial:()=>repetirTutorial(),
   datos:()=>openSettings('datos',{volverA:'Perfil'}),
@@ -98,8 +97,7 @@ const PERFIL_PALABRAS={
   horario:'foto horario buscacursos clases salas',
   apariencia:'tema claro oscuro modo color acento fondo',
   avisos:'notificaciones avisos push alertas amigos grupos salas evaluaciones pruebas recordatorio',
-  agentes:'chatgpt claude gemini inteligencia artificial agente conectar url',
-  conectarAgente:'chatgpt claude gemini inteligencia artificial ia agente conectar',
+  agentes:'chatgpt claude gemini inteligencia artificial tu ia agente conectar url',
   clave:'contraseña clave password seguridad',
   sugerencias:'ayuda problema error reportar falla comentario contacto contactar soporte denunciar',
   tutorial:'tutorial ayuda como funciona guia recorrido aprender empezar',
@@ -107,7 +105,7 @@ const PERFIL_PALABRAS={
   profesor:'profesor particular clases material apoyo anuncio tutor',
   username:'username usuario arroba amigos nombre',
   compartir:'compartir perfil link enlace invitar amigos',
-  privacidad:'privacidad quien ve mi horario notas fechas ocultar dejar de compartir amigos grupos bloquear bloqueados'
+  privacidad:'privacidad quien ve mi horario notas fechas apellido busquedas aparecer esconder ocultar dejar de compartir amigos grupos bloquear bloqueados'
 };
 function normPerfil(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 // Pura: qué claves calzan con la búsqueda. Todas las palabras tienen que estar.
@@ -139,7 +137,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -154,8 +152,6 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   const herramientas=[['calculadora','Calculadora de nota']];
   if(conFicha)herramientas.push(['ficha','Cargar semestres pasados']);
   if(conHorario)herramientas.push(['horario','Subir foto de tu horario']);
-  // Conectar tu IA, hasta que un agente lo use una vez (Lucas, 2026-12-15).
-  if(conAgente)herramientas.push(['conectarAgente','Conectar tu IA']);
   // Con username, compartir el perfil va al lado, como en Instagram.
   const cuenta=conAmigos?[['username','Username'],...(conUsername?[['compartir','Compartir perfil'],['privacidad','Privacidad']]:[]),['datos','Datos y cuenta']]:[['datos','Datos y cuenta']];
   if(conClave)cuenta.splice(cuenta.length-1,0,['clave','Cambiar contraseña']);
@@ -193,8 +189,7 @@ function renderPerfil(){
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
     conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),
-    conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible(),
-    conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()
+    conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible()
   });
   const username=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
   // Bajo el @: cuántos amigos y grupos, si la lista ya llegó (nunca un «0» inventado).
