@@ -34,7 +34,8 @@ const TOPES={
   // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
   'wrapped.js':26*KB,
   // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
-  'plan-carrera.js':12*KB,
+  // 12,2 KB (23-12-2026): main estaba a 11,998 de 12,0; el texto singular de los prerrequisitos suma ~20 B.
+  'plan-carrera.js':12.2*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.

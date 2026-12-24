@@ -184,7 +184,7 @@ function planConRequisitos(p){
 function planFuenteHTML(p){
   if(p.tenant!=='uc'){
     const con=planConRequisitos(p),ramos=p.plan.tareas.filter(t=>!t.electivo).length;
-    return `<p class="plc-nota">${con?`Tu universidad publica los prerrequisitos de ${con} de los ${ramos} ramos por tomar${con<ramos?'; el resto sigue el orden de tu malla':''}. Es una guía: tu escuela decide al inscribir.`:'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.'} Suponemos que todos los ramos se dictan cada semestre: si uno no, tócalo y márcalo.</p>`;
+    return `<p class="plc-nota">${con?`Tu universidad publica los prerrequisitos ${ramos===1?'del único ramo que te falta':con<ramos?`de ${con} de los ${ramos} ramos por tomar; el resto sigue el orden de tu malla`:`de los ${ramos} ramos por tomar`}. Es una guía: tu escuela decide al inscribir.`:'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.'} Suponemos que todos los ramos se dictan cada semestre: si uno no, tócalo y márcalo.</p>`;
   }
   if(p.sinRequisitos)return '<p class="plc-nota">No pudimos leer los prerrequisitos, así que por ahora el plan sigue el orden de la malla. <button type="button" class="plc-enlace" data-pc="requisitos" data-pc-id="requisitos">Reintentar</button></p>';
   return '<p class="plc-nota">Prerrequisitos del catálogo UC. Es una guía: la UC decide al inscribir y puede haber convalidaciones o exigencias que no vemos.</p>';
