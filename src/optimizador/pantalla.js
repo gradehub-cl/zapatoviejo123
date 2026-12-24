@@ -110,7 +110,10 @@ function optRazones(c,i,resultado){
   if(!m)return {gana,cede};
   const libres=optDiasSinClases(c),nombra=l=>optMayuscula(proximoLista(l));
   const otra=(campo,valor)=>todas.findIndex((x,j)=>j!==i&&x.medidas[campo]===valor);
-  if(min){
+  // Con un ramo sin horario no se sabe qué días quedan libres.
+  const sin=c.avisos.filter(a=>a.falta).map(a=>a.siglas[0]);
+  if(sin.length)cede.push(`Falta el horario de ${proximoLista(sin)}: los días y las ventanas pueden cambiar.`);
+  else if(min){
     if(m.dias===min.dias&&seguro)gana.push(libres.length?`${nombra(libres)} sin clases. No se puede con menos días.`:'Usa los cinco días: con estos ramos no hay forma de dejar uno libre.');
     else{
       if(libres.length)gana.push(`${nombra(libres)} sin clases.`);
@@ -258,7 +261,7 @@ function optOrdenGuardadoHTML(g){
 function optRespaldoTexto(c,sigla){
   const x=optSiLlena(c)[sigla];
   if(!x)return '';
-  if(x.tipo==='nada')return 'Si se llena, ninguna otra sección con cupos calza con el resto.';
+  if(x.tipo==='nada')return 'Si se llena, ninguna otra sección con cupos y horario publicado calza con el resto.';
   if(x.tipo!=='cambio'||x.ramos.length<2)return '';
   const [a,...resto]=x.ramos;
   return `Si se llena: pasa a la secc. ${a.seccion} (NRC ${a.nrc}) y mueve ${proximoLista(resto.map(r=>`${r.sigla} a la ${r.seccion} (NRC ${r.nrc})`))}.`;
