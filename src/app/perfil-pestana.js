@@ -206,7 +206,7 @@ function renderPerfil(){
   const fila=([clave,titulo])=>{
     // El logo de Claude en la app y en la web (Lucas, 2026-12-15).
     const conMarcas=clave==='agentes';
-    const icono=clave==='calendario'?iconoGoogleCalendar():`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||''}</svg>`;
+    const icono=`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||''}</svg>`;
     return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"${clave==='cuenta'?' data-solo-busqueda="1" hidden':''}><button type="button" class="perfil-fila" data-perfil="${clave}">
       <span class="perfil-icono" aria-hidden="true">${conMarcas?MARCAS_AGENTES.claude:icono}</span>
       <span class="perfil-fila-titulo">${esc(titulo)}</span>${valores[clave]?`<span class="perfil-fila-valor">${esc(valores[clave])}</span>`:''}

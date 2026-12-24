@@ -432,7 +432,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
   {const est=fs.readFileSync(raiz+'styles.css','utf8');
    // 2026-12-23: el fondo gris de los botones de la ficha tapaba el de la acción principal, con letra blanca.
-   chk('«Agregar a amigos» se lee en la ficha',est.indexOf('.amigos-perfil-botones .amigo-boton.principal{background:var(--fg)')>est.indexOf('.amigos-perfil-botones .amigo-boton{flex:1'));}
+   chk('«Agregar a amigos» se lee en la ficha',est.indexOf('.amigos-perfil-botones .amigo-boton.principal{background:var(--primary)')>est.indexOf('.amigos-perfil-botones .amigo-boton{flex:1'));}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});
