@@ -1,0 +1,54 @@
+=== ronda10i/testDiezRamo.log
+Test Case '-[NativeUI.NativeUI testDiezRamo]' started.
+QA RONDA3 1798077896.29 r1 toca Otra (163.0, 654.0, 85.0, 45.0)
+QA RONDA3 1798077899.33 r1 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798077899.48 r1 cierra con barra
+QA RONDA3 1798077915.66 r2 toca Otra (163.0, 654.0, 85.0, 45.0)
+QA RONDA3 1798077918.35 r2 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798077918.49 r2 cierra con barra
+QA RONDA3 1798077934.49 r3 toca Otra (163.0, 654.0, 85.0, 45.0)
+QA RONDA3 1798077937.54 r3 con Otra (163.0, 444.0, 85.0, 45.0) numérico teclado 589 barra 514 hoja false
+QA RONDA3 1798077937.67 r3 cierra con barra
+Test Case '-[NativeUI.NativeUI testDiezRamo]' passed (57.958 seconds).
+=== ronda10i/testDiezSuger.log
+Test Case '-[NativeUI.NativeUI testDiezSuger]' started.
+QA RONDA3 1798077957.95 s1 toca texto (21.0, 327.0, 360.0, 189.0)
+QA RONDA3 1798077960.70 s1 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+QA RONDA3 1798077966.73 s1 ocho lineas texto teclado 590 barra 488 hoja false
+QA RONDA3 1798077966.89 s1 cierra con barra
+QA RONDA3 1798077968.63 s1 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+QA RONDA3 1798077981.26 s2 toca texto (21.0, 327.0, 360.0, 189.0)
+QA RONDA3 1798077983.99 s2 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+QA RONDA3 1798077984.15 s2 cierra con barra
+QA RONDA3 1798077985.88 s2 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+QA RONDA3 1798077998.32 s3 toca texto (21.0, 327.0, 360.0, 189.0)
+QA RONDA3 1798078000.98 s3 con texto (21.0, 274.0, 360.0, 189.0) texto teclado 590 barra 488 hoja false
+QA RONDA3 1798078001.13 s3 cierra con barra
+QA RONDA3 1798078002.85 s3 enviar (21.0, 568.0, 360.0, 51.0) se toca true
+Test Case '-[NativeUI.NativeUI testDiezSuger]' passed (57.424 seconds).
+=== ronda10i/testGestos.log
+Test Case '-[NativeUI.NativeUI testGestos]' started.
+Test Case '-[NativeUI.NativeUI testGestos]' passed (40.552 seconds).
+=== ronda10i/testTeclado.log
+Test Case '-[NativeUI.NativeUI testTeclado]' started.
+QA TECLADO nota Anotar nota de Control 2 (326.0, 728.0, 44.0, 45.0)
+QA TECLADO campo (314.0, 444.0, 56.0, 45.0) teclado (0.0, 589.0, 402.0, 227.0) barra (0.0, 514.0, 402.0, 48.0)
+QA TECLADO listo «Done» (341.0, 519.0, 40.0, 38.0)
+QA TECLADO tecla «search» (300.66666666666663, 759.0, 99.00000000000006, 54.0)
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (31.963 seconds).
+=== ronda10i/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798077864.71 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798077865.84 u tocado
+QA RONDA3 1798077870.06 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798077872.38 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798077874.88 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (37.072 seconds).
+=== ronda10j/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798078118.39 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798078118.99 u tocado
+QA RONDA3 1798078123.20 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798078125.51 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798078127.99 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (33.422 seconds).
