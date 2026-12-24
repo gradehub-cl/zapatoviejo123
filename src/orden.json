@@ -14,6 +14,7 @@
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
+    "src/app/hoy-inicio.js",
     "src/app/opinar-cierre.js",
     "src/app/tomas-ramos.js",
     "src/app/persistencia-y-normalizacion.js",
@@ -189,7 +190,6 @@
   "render-main.js": [
     "src/render-main/movimiento-listas.js",
     "src/render-main/inicio.js",
-    "src/render-main/hoy-inicio.js",
     "src/render-main/recordatorio-notas.js",
     "src/render-main/recordatorio-notas-profesor.js",
     "src/render-main/reglas-ramo.js",

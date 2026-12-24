@@ -20,6 +20,18 @@ function reglaDescarteConCantidadAbierta(ramo){
 // Convierte una nota recién ingresada en una consecuencia académica concreta.
 // El cálculo habla solo de lo que queda pendiente y respeta compuertas activas.
 // `antes` es el promedio previo: si se ve distinto, el aviso dice de cuánto a cuánto.
+// Los dos momentos buenos de un ramo: lo aprobaste, o ya no hay nota pendiente
+// que te lo quite. Antes, pasar un ramo decía «ramo completamente evaluado».
+// «Asegurado» lo decide el modelo de notas sombra, que comprueba el mínimo de la
+// escala con la pauta completa y calla si hay reglas que no representa. Un ramo
+// con laboratorio vinculado queda fuera: ahí decide una de sus partes.
+function logroRamo(r){
+  const nota=ramoAvg(r);
+  if(nota===null||partesDelVinculo(r)||!notaAprobadaRamo(r,nota))return null;
+  if(notaRegistradaRamo(r)!==null||ramoCompletamenteEvaluado(r))return {tipo:'aprobado',texto:`Aprobaste ${r.nombre} con un ${fmtNotaRamo(r,nota)}`};
+  const m=modeloNotasSombra(r);
+  return m&&m.estado==='ya'?{tipo:'asegurado',texto:`Ya aprobaste ${r.nombre}`,detalle:`aunque saques ${textoNotaSombra(m.minimo)} en lo que queda`}:null;
+}
 function lecturaDespuesDeNota(ramo,antes=null){
   const desdeInicio=typeof consumirEntradaNotaInicio==='function'&&consumirEntradaNotaInicio(ramo);
   const avg=ramoAvg(ramo);
@@ -36,7 +48,8 @@ function lecturaDespuesDeNota(ramo,antes=null){
   if(delLab)return `${vas} · ubica ${nombreSueltas(delLab.notas)} en ${delLab.ramo.nombre} para saber cuánto necesitas`;
   const descarteAbierto=reglaDescarteConCantidadAbierta(ramo);
   if(descarteAbierto)return `${vas} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
-  const necesita=notaNecesaria(ramo);
+  const necesita=notaNecesaria(ramo),logro=logroRamo(ramo);
+  if(logro)return logro.detalle?`${logro.texto}, ${logro.detalle}`:logro.texto+(previo===ahora?'':` (antes ${previo})`);
   if(necesita===null)return `${vas} · ramo completamente evaluado`;
   if(necesita>escalaNotas().max)return `${vas} · ya no alcanza solo con lo pendiente`;
   // Todo lo que agregó ya tiene nota, pero al ramo le faltan ponderaciones: no

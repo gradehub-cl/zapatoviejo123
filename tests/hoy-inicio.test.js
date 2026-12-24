@@ -1,4 +1,4 @@
-// La frase de hoy bajo el saludo de Inicio (src/render-main/hoy-inicio.js).
+// La frase de hoy bajo el saludo de Inicio (src/app/hoy-inicio.js).
 require('./fijar-fecha')('2026-10-20');
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const raiz=path.join(__dirname,'..');
@@ -11,7 +11,7 @@ vm.createContext(ctx);
 for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const estado=(ramos,o={})=>{ctx.__e=JSON.stringify({tenant:'uc',ramos,historial:[],onboardingDone:true,...o});vm.runInContext('S={...S,periodoRamos:undefined,...JSON.parse(__e)};',ctx);};
-const linea=iso=>{ctx.__d=iso;return vm.runInContext('lineaHoyInicio(new Date(__d))',ctx);};
+const linea=(iso,antes=null)=>{ctx.__d=iso;ctx.__antes=antes;return vm.runInContext('lineaHoyInicio(new Date(__d),__antes)',ctx);};
 const cat=(id,nombre,peso,notas=[],o={})=>({id,nombre,peso,notas:notas.map(([valor,fecha],i)=>({id:id+i,nombre,valor,peso:1,slot:i,...(fecha?{fecha}:{})})),...(notas.length>1?{slots:notas.length}:{}),...o});
 const ramo=(id,nombre,categorias,o={})=>({id,nombre,color:'#456',creditos:10,categorias,...o});
 const A=()=>ramo('a','Ramo A',[cat('a1','Prueba',50,[[5,'2026-09-10']]),cat('a2','Examen',50)]);
@@ -69,13 +69,69 @@ chk('recién partiendo, sin notas ni fechas, no sale',linea('2026-08-20T15:00:00
 console.log('\n=== Entre semestres ===');
 const cerrado=(label,v,at)=>({id:label,label,archivedAt:Date.parse(at),gpa:v,ramos:[ramo(label+'1','Ramo Uno',[cat(label+'c','Final',100,[[v]])]),ramo(label+'2','Ramo Dos',[cat(label+'d','Final',100,[[v-1]])])]});
 estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2026-1',5,'2026-07-15')]});
-const vac=[0,1,2].map(i=>linea(new Date(Date.parse('2026-12-23T15:00:00Z')+i*864e5).toISOString()));
-chk('tres días, tres lecturas',new Set(vac.map(v=>v&&v.tipo)).size===3);
+const vac=[0,1,2,3,4].map(i=>linea(new Date(Date.parse('2026-12-23T15:00:00Z')+i*864e5).toISOString()));
+chk('cinco días, cinco lecturas',new Set(vac.map(v=>v&&v.tipo)).size===5);
+const de=(lista,tipo)=>lista.find(v=>v&&v.tipo===tipo);
+chk('si subió de un semestre a otro, lo dice',de(vac,'subio_semestre')?.titulo==='Subiste de 5,0 a 6,0');
 const vuelta=vac.find(v=>v.tipo==='vuelta'),i=vac.indexOf(vuelta);
 chk('cuenta los días hasta las clases con el calendario oficial',vuelta.titulo===`Quedan ${70-i} días de vacaciones`&&vuelta.detalle==='Las clases empiezan el miércoles 3 de marzo.');
 chk('no inventa la fecha si la universidad no la publicó',(()=>{vm.runInContext("S.tenant='uai'",ctx);return [0,1,2,3].every(k=>linea(new Date(Date.parse('2026-12-23T15:00:00Z')+k*864e5).toISOString()).tipo!=='vuelta');})());
 estado([A()],{historial:[cerrado('2026-1',5,'2026-07-15')]});
 chk('en enero, con 2026-2 sin archivar, no pide notas para aprobar',[8,9,10].every(d=>{const v=linea(`2027-01-${String(d).padStart(2,'0')}T15:00:00Z`);return !v||!['necesita','margen','clase'].includes(v.tipo);}));
+
+console.log('\n=== Fin del año ===');
+const seis=(estadoDe,desde='2026-12-23T15:00:00Z')=>{estadoDe();return [...Array(7)].map((_,k)=>linea(new Date(Date.parse(desde)+k*864e5).toISOString()));};
+const dosSem=()=>estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2026-1',5,'2026-07-15')]});
+x=de(seis(dosSem),'anio');
+chk('cuenta los ramos aprobados del año',x?.titulo==='En 2026 aprobaste 4 ramos'&&x.detalle==='Promedio 5,0 el primer semestre y 6,0 el segundo.');
+chk('en enero sigue siendo el año que terminó',de(seis(dosSem,'2027-01-08T15:00:00Z'),'anio')?.titulo==='En 2026 aprobaste 4 ramos');
+chk('en febrero ya no',!de(seis(dosSem,'2027-02-02T15:00:00Z'),'anio'));
+chk('un reprobado no se cuenta',de(seis(()=>estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2026-1',4.5,'2026-07-15')]})),'anio')?.titulo==='En 2026 aprobaste 3 ramos');
+chk('con un solo semestre del año, no resume',!de(seis(()=>estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2025-2',5,'2025-12-15')]})),'anio'));
+chk('si bajó, no lo dice',!de(seis(()=>estado([],{historial:[cerrado('2026-2',5,'2026-12-20'),cerrado('2026-1',6,'2026-07-15')]})),'subio_semestre'));
+chk('sin malla cargada no invita al plan de carrera',!de(seis(dosSem),'carrera'));
+x=de(seis(()=>estado([],{carrera:'ING',historial:[cerrado('2026-2',6,'2026-12-20')]})),'carrera');
+chk('con malla, sí, y lo abre',!!x&&typeof x.hacer==='function');
+const lleno=(id,v,en)=>{const r=ramo(id,'Ramo '+id.toUpperCase(),[cat(id+'1','Final',100,[[v,'2026-12-01']])]);if(en)r.categorias[0].notas[0].editadaEn=en;return r;};
+x=de(seis(()=>estado([lleno('a',6),lleno('b',5)],{periodoRamos:'2026-2'})),'aprobados');
+chk('todo aprobado sin archivar',x?.titulo==='Aprobaste tus 2 ramos de 2026-2'&&x.detalle==='Terminaste con promedio 5,5.');
+chk('con uno reprobado no lo dice',!de(seis(()=>estado([lleno('a',6),lleno('b',3)],{periodoRamos:'2026-2'})),'aprobados'));
+
+console.log('\n=== Un ramo aprobado ===');
+const T='2026-10-20T14:00:00.000Z';
+estado([lleno('a',5,T),B()]);
+x=linea('2026-10-20T15:00:00Z');
+chk('el día en que lo apruebas, Inicio lo dice',x.tipo==='logro'&&x.titulo==='Aprobaste Ramo A con un 5,0'&&x.detalle==='Te queda 1 ramo por cerrar.'&&x.ramoId==='a');
+chk('al día siguiente todavía, después no',linea('2026-10-21T15:00:00Z').tipo==='logro'&&linea('2026-10-22T15:00:00Z').tipo!=='logro');
+estado([lleno('a',3.5,T),B()]);
+chk('reprobado, no',linea('2026-10-20T15:00:00Z').tipo!=='logro');
+const lectura=()=>vm.runInContext('lecturaDespuesDeNota(S.ramos[0])',ctx);
+chk('y al guardar la nota tampoco',!/Aprobaste|aprobaste/.test(lectura()));
+estado([lleno('a',4)]);chk('al guardar la nota que lo cierra',lectura()==='Aprobaste Ramo A con un 4,0');
+const seguro=v=>{const r=ramo('s','Ramo S',[{...cat('s1','Prueba',80,[[v]]),directNota:true},{...cat('s2','Examen',20),directNota:true}]);r.categorias[0].notas[0].editadaEn=T;return r;};
+estado([seguro(5)]);
+chk('ya nada lo quita: lo dice con el mínimo',lectura()==='Ya aprobaste Ramo S, aunque saques 1,0 en lo que queda');
+chk('y es verdad con un 1,0 en el examen',vm.runInContext("(()=>{const r=JSON.parse(JSON.stringify(S.ramos[0]));r.categorias[1].notas=[{id:'z',nombre:'Examen',valor:1,peso:1}];return notaAprobadaRamo(r,ramoAvg(r));})()",ctx)===true);
+estado([seguro(4.6)]);
+chk('con 4,6 un 1,0 lo baja de 4,0: no lo promete',!/Ya aprobaste/.test(lectura()));
+estado([{...seguro(5),gates:[{type:'min_grade_required',catId:'s2',min:4,cap:3.9,nombre:'Examen'}]}]);
+chk('con examen mínimo pendiente, no lo promete',!/Ya aprobaste/.test(lectura()));
+
+console.log('\n=== Volver después de varios días ===');
+const paso=(id,fecha)=>ramo(id,'Ramo '+id.toUpperCase(),[cat(id+'1','Prueba',50,[[5,'2026-09-01']]),cat(id+'2','Control',50,[],{fecha})]);
+estado([paso('a','2026-10-14'),paso('b','2026-10-16')]);
+x=linea('2026-10-20T15:00:00Z','2026-10-12');
+chk('dice desde cuándo y qué pasó',x.tipo==='regreso'&&x.titulo==='Desde el 12 de octubre pasaron 2 evaluaciones'&&x.detalle==='Control de Ramo A y Control de Ramo B. Anota las que ya tengas.');
+chk('si entraste hace dos días, no',linea('2026-10-20T15:00:00Z','2026-10-18').tipo!=='regreso');
+chk('solo cuenta las de esos días',linea('2026-10-20T15:00:00Z','2026-10-15').tipo!=='regreso');
+chk('la primera vez en el teléfono, no',linea('2026-10-20T15:00:00Z').tipo!=='regreso');
+const guardado={};ctx.localStorage.getItem=k=>guardado[k]??null;ctx.localStorage.setItem=(k,v)=>{guardado[k]=v;};
+const visita=d=>{ctx.__d=d;return vm.runInContext('(()=>{const v=hoyVisitaAnterior(__d);hoyGuardarVisita(__d);return v;})()',ctx);};
+chk('recuerda la visita anterior todo el día',visita('2026-10-12')===null&&visita('2026-10-20')==='2026-10-12'&&visita('2026-10-20')==='2026-10-12'&&visita('2026-10-21')==='2026-10-20');
+guardado.gradehub_ultima_visita='{';chk('un dato dañado no rompe nada',visita('2026-10-22')===null);
+vm.runInContext("currentUser={id:'otra'}",ctx);
+chk('otra cuenta en el mismo teléfono parte de cero',visita('2026-10-25')===null);
+vm.runInContext('currentUser=null',ctx);
 
 console.log('\n=== En la pantalla ===');
 estado([ramo('a"b','<i>Ramo</i>',[cat('a1','Prueba',50,[[5,'2026-09-10']]),cat('a2','Examen',50,[],{fecha:'2026-10-21'})])]);

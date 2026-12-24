@@ -232,7 +232,7 @@ function setSlotNota(catId,slot,raw,puntos){
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
     const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r,promedioAntes);
-    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura;
+    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes,r))||lectura;
     if(deshacer)ofrecerDeshacerNotas(deshacer,aviso);else showToast(aviso);
   }
   reponerListaFicha(yLista);
@@ -272,7 +272,7 @@ function setDirectNota(catId,raw,puntos){
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
     const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r,promedioAntes);
-    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura;
+    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes,r))||lectura;
     if(deshacer)ofrecerDeshacerNotas(deshacer,aviso);else showToast(aviso);
   }
   reponerListaFicha(yLista);

@@ -83,7 +83,7 @@ cargar('fen',grupo([nota('a',4.2,{slot:0,fecha:'2026-10-18'}),nota('b',4,{slot:1
 const antesDeCorregir=JSON.stringify(run('S.ramos[0].categorias[0].notas'));
 run(`__avisos=[];setSlotNota('c1',0,'6')`);
 chk('escribir encima también se puede deshacer',run('__avisos.at(-1)?.a?.etiqueta')==='Deshacer');
-chk('y el aviso dice de cuánto a cuánto quedó el promedio',/^Vas 5,0 \(antes 4,1\)/.test(run('__avisos.at(-1).m')));
+chk('y el aviso dice de cuánto a cuánto quedó el promedio',/^Aprobaste .* con un 5,0 \(antes 4,1\)$/.test(run('__avisos.at(-1).m')));
 run('__avisos.at(-1).a.alTocar()');
 chk('deshacer repone la nota con su fecha',JSON.stringify(run('S.ramos[0].categorias[0].notas'))===antesDeCorregir);
 run(`__avisos=[];setSlotNota('c1',0,'4,2')`);
