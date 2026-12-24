@@ -405,7 +405,7 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
   const ocultos=medido&&['impresion','clic','contacto'].some(k=>eventos[k]===null)?' Los totales menores a 15 quedan ocultos.':'';
   const fecha=d=>new Date(d).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long',year:'numeric'});
   const nota=eventos?.cada_vez_desde&&!eventos.anterior?
-    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50 % visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
+    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50% visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
     :eventos?.anterior?'Esta campaña terminó antes de contar cada vez: el total cuenta una vez por persona.'+ocultos
     :medido?`Desde el ${new Date(eventos.desde).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long'})} se cuentan repeticiones limitadas; antes, una vez por persona. El total es un mínimo histórico.`+ocultos
     :'El total de veces aún no está disponible. Las cifras de personas distintas se conservan.';

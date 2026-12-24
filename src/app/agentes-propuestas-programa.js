@@ -208,22 +208,22 @@ function textosReglasPrograma(propuesta){
   propuesta.evaluaciones.forEach(e=>{
     if(e.minimo!=null)out.push(`${e.nombre}: mínimo ${fmtNota(e.minimo)}${e.minimoExacto?' sin aproximar':''}; si no, la final queda en ${tope(e.topeSiNoCumple)}.`);
     if(e.descartaPeores)out.push(`${e.nombre}: no ${e.descartaPeores===1?'cuenta la nota más baja':`cuentan las ${e.descartaPeores} notas más bajas`}.`);
-    if(e.puntajeTotal)out.push(`${e.nombre}: se anota en puntos sobre ${num(e.puntajeTotal)}${e.exigencia?` con ${num(e.exigencia)} % de exigencia`:''}.`);
+    if(e.puntajeTotal)out.push(`${e.nombre}: se anota en puntos sobre ${num(e.puntajeTotal)}${e.exigencia?` con ${num(e.exigencia)}% de exigencia`:''}.`);
     if(e.puntosPorCasilla)out.push(`${e.nombre}: cada casilla vale hasta ${num(e.puntosPorCasilla.maximo)} puntos${e.puntosPorCasilla.descontar?` y se ${e.puntosPorCasilla.descontar===1?'descuenta':'descuentan'} ${e.puntosPorCasilla.descontar} del total`:''}.`);
     if(e.pesosCasillas)out.push(`${e.nombre}: sus casillas pesan ${e.pesosCasillas.map(v=>num(v)).join(', ')}.`);
   });
   (r.grupos||[]).forEach(g=>out.push(`${g.nombre?g.nombre+' ('+y(g.evaluaciones)+')':y(g.evaluaciones)}: promedio mínimo ${fmtNota(g.minimo)}${g.exacto?' sin aproximar':''}; si no, ${g.siNoCumple==='promedio_del_grupo'?'la final es ese promedio':'la final queda en '+tope(g.tope)}.`));
   (r.reprobarPorCantidad||[]).forEach(q=>out.push(`${q.cantidad} o más de ${y(q.evaluaciones)} bajo ${fmtNota(q.minimo)} reprueban (la final queda en ${tope(q.tope)}).`));
   if(r.redondeoParcial)out.push(`Las notas parciales se calculan con ${r.redondeoParcial} ${r.redondeoParcial===1?'decimal':'decimales'}.`);
-  (r.formulasCondicionales||[]).forEach(f=>out.push(`${f.nombre}: los pesos cambian a ${f.pesos.map(p=>`${p.evaluacion} ${num(p.peso)} %`).join(', ')}.`));
-  if(r.eximicion){const x=r.eximicion;out.push(`Te eximes de ${x.examen} con ${y(x.presentacion)} desde ${fmtNota(x.minimo)}${(x.minimos||[]).length?`, ${x.minimos.map(m=>`${m.evaluacion} desde ${fmtNota(m.minimo)}`).join(', ')}`:''}${x.asistencia?` y ${num(x.asistencia)} % de asistencia`:''}.`);}
+  (r.formulasCondicionales||[]).forEach(f=>out.push(`${f.nombre}: los pesos cambian a ${f.pesos.map(p=>`${p.evaluacion} ${num(p.peso)}%`).join(', ')}.`));
+  if(r.eximicion){const x=r.eximicion;out.push(`Te eximes de ${x.examen} con ${y(x.presentacion)} desde ${fmtNota(x.minimo)}${(x.minimos||[]).length?`, ${x.minimos.map(m=>`${m.evaluacion} desde ${fmtNota(m.minimo)}`).join(', ')}`:''}${x.asistencia?` y ${num(x.asistencia)}% de asistencia`:''}.`);}
   (r.decimas||[]).forEach(d=>{
     const destino=programaEsFinal(d.destino)?'tu nota final':d.destino;
     out.push(d.tipo==='faltas'?`${d.pregunta}: ${d.hastaFaltas===0?'sin faltas':`con hasta ${d.hastaFaltas} ${d.hastaFaltas===1?'falta':'faltas'}`} sumas ${num(d.suma)} a ${destino}.`
       :`${d.pregunta}: las décimas que anotes se suman a ${destino}${d.maximo?` (máximo ${d.maximo})`:''}${d.siPromedioMayorQue?`, si ${y(d.siPromedioMayorQue.evaluaciones)} supera ${fmtNota(d.siPromedioMayorQue.nota)}`:''}.`);
   });
   if(r.faltas)out.push(`Contador de faltas${r.faltas.limite?`: máximo ${r.faltas.limite}`:''}.`);
-  if(r.exigencia)out.push(`Exigencia del ramo: ${num(r.exigencia)} %.`);
+  if(r.exigencia)out.push(`Exigencia del ramo: ${num(r.exigencia)}%.`);
   return {calculadas:out,noCalculadas:(r.noCalculadas||[]).slice()};
 }
 

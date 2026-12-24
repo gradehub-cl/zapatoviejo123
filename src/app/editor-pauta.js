@@ -147,7 +147,7 @@ function reglasEditorVigentes(gates,vigentes){
 function evalsRequisitoHTML(i){
   const q=pautaRequisitosDraft[i],filas=pautaDraft.filter(f=>f.nombre.trim());
   if(!filas.length)return '<small>Primero escribe las evaluaciones.</small>';
-  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} onchange="marcarEvalRequisito(${i},'${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('');
+  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} onchange="marcarEvalRequisito(${i},'${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join('');
 }
 function requisitosGrupoHTML(abrir=false){
   if(pautaRequisitosDraft===null)return '';
@@ -304,7 +304,7 @@ function detalleEximicionHTML(){
   return `<label class="pauta-requisito-efecto"><span>Examen</span><select id="m-exi-examen" onchange="elegirExamenEximicion(this.value)"${invalido('examen')}>${opcionesEvalsHTML(d.examen,null)}</select></label>
     <p>Tu nota de presentación es el promedio ponderado de:</p>
     <div class="pauta-requisito-evals" id="m-exi-segun" role="group" aria-label="Evaluaciones de la nota de presentación"${invalido('segun')}>${otras.length?otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} onchange="marcarSegunEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} onchange="marcarSegunEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
     ${nota('min','Presentación mínima para eximirte',d.min)}
     ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" onchange="actualizarMinimoEximicion(${i},'clave',this.value)"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
       <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" oninput="actualizarMinimoEximicion(${i},'min',this.value)"${invalido('minimo-'+i)}></label>
@@ -327,7 +327,7 @@ function repartoEximicionHTML(d,otras,invalido){
       ${delPrograma?radio('programa',`Como dice el programa: ${esc(delPrograma.map(nombreDe).filter(Boolean).join(', '))}`):''}${radio('todas','Todas las demás'+(Array.isArray(d.defecto)&&!delPrograma?' (programa)':''))}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
     </div>
     ${modo==='elegir'?`<div class="pauta-requisito-evals" role="group" aria-label="Evaluaciones que reciben el peso del examen">${otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} onchange="marcarRepartoEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} onchange="marcarRepartoEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join('')}</div>`:''}`;
 }
 function elegirRepartoEximicion(valor){
   const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();

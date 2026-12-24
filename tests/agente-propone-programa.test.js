@@ -67,7 +67,7 @@ const cifras=ev=>run(`textosReglasPrograma(${JSON.stringify(ev)}).calculadas.joi
 const cif1=cifras({evaluaciones:[{nombre:'Prueba',minimo:3.95,pesosCasillas:[25,25,50],puntajeTotal:60,exigencia:60}],reglas:{exigencia:60,eximicion:{examen:'Examen',presentacion:['Prueba'],minimo:5.45,asistencia:75}}});
 chk('un mínimo 3,95 se ve como se escribió',/mínimo 3,95/.test(cif1)&&/desde 5,45/.test(cif1));
 chk('los pesos de las casillas no ganan décimas',/sus casillas pesan 25, 25, 50\./.test(cif1));
-chk('la exigencia y la asistencia van sin décima inventada',/60 % de exigencia/.test(cif1)&&/Exigencia del ramo: 60 %/.test(cif1)&&/75 %/.test(cif1)&&!/60,0|75,0/.test(cif1));
+chk('la exigencia y la asistencia van sin décima inventada',/60% de exigencia/.test(cif1)&&/Exigencia del ramo: 60%/.test(cif1)&&/75%/.test(cif1)&&!/60,0|75,0/.test(cif1));
 const tenantAntes=run(`S.tenant`);
 run(`S.tenant='usm'`);
 const cifUsm=cifras({evaluaciones:[{nombre:'Certamen',minimo:55}],reglas:{}});
