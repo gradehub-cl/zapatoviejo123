@@ -163,10 +163,17 @@ function fechaEnPeriodoClases(fecha,periodo){
 function ramosConClasesEn(ramos,fecha,periodo){
   return (ramos||[]).filter(r=>fechaEnPeriodoClases(fecha,typeof periodo==='function'?periodo(r):periodo));
 }
-function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
-  const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[];
+// `soloHoy`: para la frase de Inicio, sin la semana ni las siglas, que se buscan
+// en el catálogo y son lo lento. Con la semana, cada ramo la busca una sola vez.
+function resumenHorarioClases(ramos,ahora=new Date(),periodo=null,soloHoy=false){
+  const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[],siglas=new Map();
+  const sigla=r=>{
+    if(soloHoy)return null;
+    if(!siglas.has(r))siglas.set(r,(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||null);
+    return siglas.get(r);
+  };
   const [a,m,d]=fechaHoy.split('-').map(Number);
-  for(let offset=0;offset<=7;offset++){
+  for(let offset=0;offset<=(soloHoy?0:7);offset++){
     const civil=new Date(Date.UTC(a,m-1,d+offset,12)),fecha=civil.toISOString().slice(0,10);
     for(const c of clasesDeFechaHorario(ramosConClasesEn(ramos,fecha,periodo),fecha)){
       // Una clase a la que no va (siempre o ese día) no sale en el widget ni en los avisos.
@@ -174,7 +181,7 @@ function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
       const r=c.ramo,inicioAt=instanteHorarioChile(fecha,c.inicio),finAt=instanteHorarioChile(fecha,c.fin);
       if(!inicioAt||!finAt)continue;
       clases.push({id:String(r.id)+':'+c.bloque.id+':'+fecha+(c.original!==fecha?':'+c.original:''),ramoId:r.id,ramo:r.nombre,
-        sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||null,
+        sigla:sigla(r),
         fecha,inicio:c.inicio,fin:c.fin,inicioAt,finAt,sala:c.sala||null,tipo:c.bloque.tipo||null,
         enlace:'cl.gradehub.app://ramo/'+encodeURIComponent(r.id)});
     }
