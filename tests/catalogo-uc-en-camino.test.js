@@ -29,7 +29,7 @@ chk('y no lo dice de una universidad que no tiene catálogo aparte',
 
 run("renderCatalogResults('BIO143M')");
 const agregar=porId('m-ramo-results').innerHTML;
-chk('buscar una sigla no concluye que el ramo no existe', !/lo agregamos como ramo tuyo/.test(agregar));
+chk('buscar una sigla no concluye que el ramo no existe', !/Lo agregamos como ramo tuyo/.test(agregar));
 chk('dice que está buscando', /Buscando en el catálogo de la UC/.test(agregar));
 
 console.log('\n=== Cuando ya llegó ===');
@@ -38,7 +38,7 @@ vm.runInContext(leer('cursos-uc.js'),ctx);
 chk('ahora la app sabe que el catálogo está', run("catalogoUcEnCamino('uc')")===false);
 run("renderCatalogResults('ZZZ999X')");
 const despues=porId('m-ramo-results').innerHTML;
-chk('una sigla inexistente sí ofrece agregarla a mano', /lo agregamos como ramo tuyo/.test(despues));
+chk('una sigla inexistente sí ofrece agregarla a mano', /Lo agregamos como ramo tuyo/.test(despues));
 run("renderCatalogResults('BIO143M')");
 chk('y la que sí existe aparece con su sigla', /BIO143M/.test(porId('m-ramo-results').innerHTML));
 

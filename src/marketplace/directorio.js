@@ -110,11 +110,11 @@ function activarBannersDirectorio(raiz,activos,alSalir=()=>{}){
   });
 }
 function cabeceraDirectorioHTML(){
-  return `<div class="catalogo-clases directorio-clases"><header class="catalogo-clases-head"><div><p class="catalogo-ceja">APOYO</p><h1 id="modal-titulo">Encuentra tu apoyo</h1><p>Profes, academias y apps para tus ramos.</p></div><button type="button" class="settings-cerrar" data-directorio-cerrar>Cerrar</button></header>
+  return `<div class="catalogo-clases directorio-clases"><header class="catalogo-clases-head"><div><h1 id="modal-titulo">Encuentra tu apoyo</h1><p>Profes, academias y apps para tus ramos.</p></div><button type="button" class="settings-cerrar" data-directorio-cerrar>Cerrar</button></header>
     <label class="directorio-busqueda" for="directorio-buscar">Buscar por ramo, sigla o perfil<input id="directorio-buscar" type="search" autocomplete="off" placeholder="Cálculo, MAT1620, clases particulares…" aria-describedby="directorio-estado"></label>
     <div class="directorio-filtros" role="group" aria-label="Tipo de apoyo">${[['','Todos'],['clases','Clases'],['material','Material'],['laboratorio','Laboratorios'],['plataforma','Plataformas y apps'],['otro','Otro']].map(([v,t])=>`<button type="button" data-directorio-categoria="${v}" aria-pressed="${v===''?'true':'false'}">${t}</button>`).join('')}</div>
     <p id="directorio-estado" class="profesor-info" role="status" aria-live="polite">Buscando perfiles…</p><div id="directorio-resultados" aria-busy="true"></div>
-    <p class="catalogo-privacidad">Ordenamos los ramos según tu carrera, en tu dispositivo. No usamos tus notas ni enviamos esta información.</p></div>`;
+    <p class="catalogo-privacidad">Ordenamos los ramos según tu carrera, en tu dispositivo. No usamos tus notas.</p></div>`;
 }
 let vistaDirectorioVersion=0,limpiarDirectorioActual=null;
 // Devuelve false solo si no está instalado el SQL: conserva el catálogo anterior.

@@ -117,7 +117,7 @@ S.tenant = 'uc';
 const controlHTML = g("controlRecorreccionHTML({valor:4.2,recorreccionPendiente:true},'')");
 const rotuloInicial = (controlHTML.match(/<span id="m-recorreccion-hasta-rotulo">([^<]*)<\/span>/) || [])[1];
 chk('sin fecha el rótulo arranca en «Hasta cuándo puedes pedirla»', rotuloInicial === 'Hasta cuándo puedes pedirla');
-chk('el «— opcional» sigue fuera del rótulo', /<\/span> <span[^>]*>— opcional<\/span><\/label>/.test(controlHTML));
+chk('el «(opcional)» sigue fuera del rótulo', /<\/span> <span[^>]*>\(opcional\)<\/span><\/label>/.test(controlHTML));
 const els = {
   'm-recorreccion-info': { replaceWith() {} },
   'm-recorreccion-hasta-rotulo': { textContent: rotuloInicial },
