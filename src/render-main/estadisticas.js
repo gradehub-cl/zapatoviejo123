@@ -4,7 +4,9 @@ function dibujarStats(){
   // En la app esta pestaña es «Ramos y profes» (ramos-profes.js).
   if(typeof ramosProfesActivo==='function'&&ramosProfesActivo()){refrescarHistorialHoja();renderRamosProfes();return;}
   const body=document.getElementById('stats-body');const g=gpa(S.ramos);
-  const periodo=body.dataset.histPeriodo||'anterior';
+  // Parte en los últimos 5: con solo el semestre pasado eran dos puntos y una
+  // recta, lo mismo que ya dice «vs. 2026-1» en Inicio.
+  const periodo=body.dataset.histPeriodo||'5';
   const heroTitle=document.getElementById('stats-hero-title');
   let totalNotas=0;
   S.ramos.forEach(r=>{
@@ -117,15 +119,15 @@ function dibujarStats(){
         </div>`;
       }
 
-      // Cómo va respecto de quienes cursan lo mismo. La sección se pinta vacía
-      // y se rellena cuando el servidor responde: bloquear Estadísticas hasta
-      // que vuelva una comparación dejaría la pantalla en blanco por algo
-      // secundario.
+      // Cómo va respecto de quienes cursan lo mismo. La sección parte escondida
+      // y aparece cuando el servidor trae con quién comparar: sin datos no ocupa
+      // lugar. Lo ya consultado se pinta altiro, para que la pantalla no salte.
+      const filasCurso=filasCursoHTML(_posCursoCache);
       piezas.curso=`
-        <div class="section-hd stats-hd-aire" id="stats-curso-titulo">
+        <div class="section-hd stats-hd-aire" id="stats-curso-titulo"${filasCurso?'':' hidden'}>
           <span class="section-hd-title">Cómo vas respecto a los demás</span>
         </div>
-        <div id="stats-curso" class="stat-card stats-section-card stats-curso"></div>`;
+        <div id="stats-curso" class="stat-card stats-section-card stats-curso"${filasCurso?'':' hidden'}>${filasCurso}</div>`;
       if(proy){
         piezas.rango=`
         <div class="section-hd stats-hd-aire">
@@ -210,7 +212,7 @@ function nombreVozHistRamo(r,avg,incompleto){
 }
 function historialStatsHTML(g,periodo,{grafico=true}={}){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
-    let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+    let hist=`<div class="section-hd stats-history-heading" style="padding:0 ${grafico?20:0}px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <span class="section-hd-title">Historial</span>
       <button type="button" class="stats-hist-add" data-accion="openSemestreAnteriorModal">+ Semestre anterior</button>
     </div><div class="stat-card stats-section-card stats-history-module">`;

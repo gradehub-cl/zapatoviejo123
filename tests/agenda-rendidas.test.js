@@ -32,7 +32,7 @@ console.log('\n=== Se puede desplegar y volver a cerrar ===');
 run('toggleRendidasAgenda()');
 html=run('agendaRendidasHTML(agendaRendidas(),[])');
 chk('abierta muestra las tres',/Prueba/.test(html)&&/Control 1/.test(html)&&/Control 2/.test(html));
-chk('el control explica cómo volver a la última',/Ver última/.test(html));
+chk('el control explica cómo volver a la última',/Ver menos/.test(html));
 run('toggleRendidasAgenda()');
 chk('al cerrar vuelve a una sola',!(/Control 1/.test(run('agendaRendidasHTML(agendaRendidas(),[])'))));
 chk('con varias, el control sigue ahí',/data-agenda-action="toggle-rendidas"/.test(run('agendaRendidasHTML(agendaRendidas(),[])'))&&/Ver todas/.test(run('agendaRendidasHTML(agendaRendidas(),[])')));

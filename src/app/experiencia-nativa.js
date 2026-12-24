@@ -19,15 +19,15 @@ function avisoErrorNativo(){
 // Alto del teclado que viene subiendo. iOS avisa al partir la animación, pero
 // la página recién se achica ~0,2 s después de que termina: el campo quedaba
 // tapado y saltaba al final. Con el alto anotado, sube junto con el teclado.
-let _tecladoSubiendo=0,_prestadoAlTeclado=null;
+let _tecladoSubiendo=0,_prestadoAlTeclado=null,_alCambiarAlto=null,_altoConPrestado=0;
 function prestarAltoAlTeclado(cont,alto){
   if(cont&&cont===_prestadoAlTeclado)return;
-  if(_prestadoAlTeclado){_prestadoAlTeclado.style.paddingBottom='';_prestadoAlTeclado=null;}
+  if(_prestadoAlTeclado){_alCambiarAlto?.unobserve(_prestadoAlTeclado);_prestadoAlTeclado.style.paddingBottom='';_prestadoAlTeclado=null;}
   if(!cont||!alto)return;
   // Al final del contenido no hay contra qué empujar: se le presta el alto que
   // el teclado va a tapar, y se devuelve cuando la página ya se achicó.
   cont.style.paddingBottom=(parseFloat(getComputedStyle(cont).paddingBottom)||0)+alto+'px';
-  _prestadoAlTeclado=cont;
+  _prestadoAlTeclado=cont;_altoConPrestado=cont.getBoundingClientRect().height;_alCambiarAlto?.observe(cont);
 }
 function ajustarCampoNativo(el){
   // Un binario anterior conserva la compensación web hasta reinstalar.
@@ -119,6 +119,16 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   // 70 ms después, el alto de las hojas (100dvh). El espacio prestado se devuelve
   // recién ahí: antes, la última nota de una lista larga caía detrás del teclado.
   const achicada=()=>{llego();alFoco();};
+  // Una hoja se achica un cuadro o dos después que `.app`. Devolverlo antes le
+  // quita el piso al campo, que baja y vuelve a subir. Y observar una hoja avisa
+  // una vez de inmediato, con el teclado recién partiendo: ahí tampoco.
+  const alCambiarAlto=()=>{
+    // Basta que haya empezado a achicarse: lo prestado puede ser más alto que lo
+    // que le queda, y entonces nunca terminaría de caber.
+    const vp=window.visualViewport,caja=_prestadoAlTeclado?.getBoundingClientRect();
+    if(caja&&vp&&(_tecladoSubiendo||(caja.height>=_altoConPrestado-1&&caja.bottom>vp.offsetTop+vp.height+1)))return;
+    achicada();
+  };
   window.visualViewport?.addEventListener('resize',()=>{_tecladoSubiendo=0;alFoco();if(_prestadoAlTeclado)setTimeout(achicada,400);});
   window.addEventListener('statusTap',subirAlInicio);
   document.addEventListener('invalid',avisoErrorNativo,true);
@@ -149,7 +159,7 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   const obs=new MutationObserver(programar);
   obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-modo','style']});
   const app=document.querySelector('.app');
-  if(app&&typeof ResizeObserver!=='undefined')new ResizeObserver(achicada).observe(app);
+  if(app&&typeof ResizeObserver!=='undefined'){_alCambiarAlto=new ResizeObserver(alCambiarAlto);_alCambiarAlto.observe(app);}
   if(app)obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('online',programar);window.addEventListener('offline',programar);
   document.addEventListener('focusin',e=>{
@@ -157,12 +167,13 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
     if(parseFloat(getComputedStyle(e.target).fontSize)<16)e.target.style.fontSize='16px';
     barraNumerica(e.target);teclaDeCierre(e.target);
   });
-  // El teclado numérico no trae ninguna tecla para cerrarlo. Con esos campos se
+  // El teclado numérico no trae ninguna tecla para cerrarlo, y en un texto largo
+  // esa tecla baja de línea y el botón de enviar queda tapado. Con esos campos se
   // muestra la barra de iOS (anterior, siguiente y listo); con los demás basta la
   // tecla de abajo a la derecha. Se pide al tocar, antes de que llegue el foco.
   const barraNumerica=el=>{
     if(!enAppIOS()||!el?.matches?.('input,textarea'))return;
-    const si=/^(numeric|decimal|tel)$/.test(el.inputMode)||/^(number|tel)$/.test(el.type);
+    const si=el.tagName==='TEXTAREA'||/^(numeric|decimal|tel)$/.test(el.inputMode)||/^(number|tel)$/.test(el.type);
     if(si!==_barraNumerica){_barraNumerica=si;try{k?.setAccessoryBarVisible({isVisible:si})?.catch(()=>{});}catch(e){}}
   };
   let _barraNumerica=false;

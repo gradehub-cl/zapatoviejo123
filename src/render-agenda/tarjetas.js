@@ -37,9 +37,11 @@ function razonDestacadaAgenda(e,conAlerta=false){
   return focoAgendaCopy(e);
 }
 
-function pesoEventoAgendaTexto(e){
+// `corto` es para las filas: el nombre de la evaluación ya va debajo, y con el
+// del grupo la etiqueta se caía a una línea propia, sola a la derecha.
+function pesoEventoAgendaTexto(e,corto=false){
   const peso=pesoEventoAgenda(e);
-  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${pesoTexto(peso)}% del ramo`;
+  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}%${corto?'':` de ${esc(e.cat.nombre)}`}`:`${pesoTexto(peso)}% del ramo`;
 }
 
 // La cifra es el promedio de TODO lo pendiente, no una meta de esta prueba.
@@ -177,7 +179,7 @@ function agendaRendidaHTML(e){
   return `<button type="button" class="ag-row done" style="--ag-course:${esc(e.ramo.color)}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
-      <div class="ag-row-top"><span class="ag-row-when done">${f?`${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}`:'Sin fecha'}</span><span class="ag-row-peso">${pesoEventoAgendaTexto(e)}</span></div>
+      <div class="ag-row-top"><span class="ag-row-when done">${f?`${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}`:'Sin fecha'}</span><span class="ag-row-peso">${pesoEventoAgendaTexto(e,true)}</span></div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
       <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}</div>
     </div>
@@ -199,7 +201,7 @@ function agendaRendidasHTML(items,pendientes){
   return `<section class="ag-rendidas">
     <button type="button" class="ag-rendidas-toggle" data-agenda-action="toggle-rendidas" aria-expanded="${agendaRendidasAbiertas?'true':'false'}">
       <span class="section-hd-title">Ya rendidas</span><span class="ag-count">${items.length}</span>
-      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver última':'Ver todas'}</span>
+      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver menos':'Ver todas'}</span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
     </button>
     ${lista(visibles)}

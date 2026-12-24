@@ -1,8 +1,8 @@
 const SECCIONES_STATS=[
   {id:'ritmo',      titulo:'Tu promedio en el tiempo'},
-  {id:'prioridades',titulo:'Qué mirar primero'},
+  {id:'prioridades',titulo:'Tus prioridades hoy'},
   {id:'mueven',     titulo:'Qué mueve tu promedio'},
-  {id:'curso',      titulo:'Cómo vas en tus ramos'},
+  {id:'curso',      titulo:'Cómo vas respecto a los demás'},
   {id:'rango',      titulo:'Rango del semestre'},
   {id:'historial',  titulo:'Historial'},
   // Sale de lo que se responde en la Actividad en Vivo: existe solo en la app.
@@ -52,7 +52,7 @@ function renderEditarSecciones(){
         <button type="button" data-accion="moverSeccionStats" data-args="${argsAccion(String(id),1)}" ${i===orden.length-1?'disabled':''} aria-label="Bajar ${esc(def.titulo)}">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
-      <span class="sec-nombre">${esc(def.titulo)}</span>
+      <span class="sec-nombre">${esc(def.titulo)}${id==='curso'&&!filasCursoHTML(_posCursoCache)?'<small>Aparece cuando al menos 10 compañeros de un ramo tienen notas en GradeHub.</small>':''}</span>
       <label class="toggle"><input type="checkbox" ${visible?'checked':''} data-al-cambiar="toggleSeccionStats" data-args="${argsAccion(String(id),'$marcado')}" aria-label="Mostrar ${esc(def.titulo)}"/><span class="toggle-slider"></span></label>
     </div>`;
   }).join('');

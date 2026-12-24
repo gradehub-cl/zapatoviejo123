@@ -141,8 +141,8 @@ function fechasCasillasHTML(r,cat,cantidad){
       const f=esc(n&&n.fecha||''),h=esc(n&&n.fecha&&n.hora||''),id='m-casilla-'+i;
       return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span style="flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:-8px;font-size:0.8125rem;color:var(--fg2);"><span>${esc(nombre)}</span>${cat.slots>1&&n&&n.fecha?`<a href="${esc(googleCalUrl(r,cat,n))}" target="_blank" rel="noopener noreferrer" aria-label="Agregar ${esc(nombre)} a Google Calendar" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--fg2);font-size:0.75rem;">${iconoGoogleCalendar()} Google Calendar</a>`:''}</span>
-        <input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" style="flex:1 1 9.5rem;min-width:9rem;" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(id))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(id))}"/>
-        <input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${f?'':'disabled'}/>
+        <label class="campo-dia">Fecha<input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(id))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(id))}"/></label>
+        <label class="campo-hora">Hora<input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" ${f?'':'disabled'}/></label>
         ${campoSalaHTML(id,n&&n.fecha,n&&n.fecha&&n.sala||'',`Sala de ${nombre} (opcional)`)}
       </div>${sugerenciaFechaHTML(id,fechaCompartida(r,cat,n?n.nombre:etiquetaCasilla(r,cat,i),n))}`;}).join('')}</div>
     <p style="margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg3);line-height:1.35;">Para pasarlas todas a tu calendario de una vez: Agenda → Calendario.</p>`;
@@ -160,7 +160,7 @@ function pintarFechasCasillas(r,cat,cantidad){
   const escritas=[];
   for(let i=0;i<CANTIDAD_VARIAS_MAX;i++){const f=document.getElementById(`m-casilla-${i}-fecha`);if(!f)break;escritas.push([f.value,document.getElementById(`m-casilla-${i}-hora`)?.value||'',document.getElementById(`m-casilla-${i}-sala`)?.value||'']);}
   caja.innerHTML=cantidad?fechasCasillasHTML(r,cat,cantidad):'';
-  escritas.forEach(([f,h,s],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`),sa=document.getElementById(`m-casilla-${i}-sala`);if(fe&&f){fe.value=f;if(ho){ho.disabled=false;ho.value=h;}if(sa){sa.disabled=false;sa.value=s;}}});
+  escritas.forEach(([f,h,s],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`),sa=document.getElementById(`m-casilla-${i}-sala`);if(fe&&f){fe.value=f;sincronizarHora('m-casilla-'+i);if(ho)ho.value=h;if(sa)sa.value=s;}});
   if(grupo)grupo.hidden=!!cantidad&&!cat.fecha;
 }
 // Solo escribe las casillas que cambiaron: una fila que sigue vacía no crea una

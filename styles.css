@@ -727,7 +727,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .asp-eyebrow{margin-bottom:3px;color:var(--primary);font-size:.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
 .asp-semester{margin-bottom:14px;color:var(--fg);font-size:1rem;font-weight:600;letter-spacing:-.025em;}
 .asp-gpa-label{color:var(--fg3);font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
-.asp-gpa{margin:2px 0 15px;color:var(--yellow);font-size:2.5rem;font-weight:700;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
+.asp-gpa{margin:2px 0 15px;color:var(--primary);font-size:2.5rem;font-weight:700;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;}
 .asp-section-title{margin:12px 0 7px;color:var(--fg2);font-size:0.6875rem;font-weight:700;}
 .asp-progress-card{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:12px;border:1px solid color-mix(in srgb,var(--primary),transparent 72%);border-radius:8px;background:var(--muted);}
 .asp-progress-card>div{display:flex;flex-direction:column;gap:2px;}
@@ -746,7 +746,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .asp-priority strong{color:var(--fg);font-size:1rem;text-align:right;font-variant-numeric:tabular-nums;}
 .asp-priority small{display:block;color:var(--fg3);font-size:.6875rem;font-weight:600;text-transform:uppercase;}
 .asp-range{padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;}
-.asp-range span{color:var(--red);}.asp-range small{color:var(--fg3);font-size:0.75rem;}.asp-range b{color:var(--green);}
+.asp-range small{color:var(--fg3);font-size:0.75rem;}
 /* En el teléfono la muestra NO entra. Con ella el contenido medía 1135px en
    una pantalla de 812: el login quedaba pegado al borde de arriba porque ya no
    había aire que repartir. Sin ella cabe entero y `justify-content:center` lo
@@ -861,9 +861,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .gpa-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
 .gpa-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-size:0.75rem;font-weight:600;color:var(--fg2);background:var(--muted);letter-spacing:-.01em;}
 .gpa-tag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
-.gpa-tag-dot.good{background:var(--green);}
-.gpa-tag-dot.warn{background:var(--yellow);}
-.gpa-tag-dot.bad{background:var(--red);}
+.gpa-tag-dot.good{background:var(--grade-color,var(--green));}
+.gpa-tag-dot.warn{background:var(--grade-color,var(--yellow));}
+.gpa-tag-dot.bad{background:var(--grade-color,var(--red));}
 .gpa-tag-dot.neutral{background:var(--fg3);opacity:.5;}
 /* Delta vs semestre anterior — chip discreto alineado a la línea base del decimal */
 .gpa-delta{display:inline-flex;align-items:center;gap:3px;margin:0 0 14px 12px;padding:4px 9px;font-family:var(--font-ui);font-size:.8125rem;font-weight:700;letter-spacing:-.01em;border-radius:999px;background:var(--muted);align-self:flex-end;}
@@ -1229,8 +1229,15 @@ button,[role="button"],a{touch-action:manipulation;}
 .modal-input{margin-bottom:14px;}
 /* Sala de la prueba (web y app): su propia fila bajo la fecha y la hora, en la
    misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
-input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
-input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
+.campo-sala{flex:1 1 60%;min-width:0;}
+input[type="text"].campo-sala-evaluacion:disabled{background:var(--muted);cursor:not-allowed;}
+input[type="text"].campo-sala-evaluacion:disabled::placeholder{color:var(--fg2);opacity:1;}
+/* iPhone dibuja vacías la fecha y la hora sin llenar: sin rótulo eran dos cajas en blanco. */
+.campo-dia,.campo-hora,.campo-sala{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.8125rem;line-height:1.3;color:var(--fg2);}
+.campo-dia{flex:1 1 9.5rem;min-width:9rem;}
+.campo-hora{flex:1 1 7rem;min-width:6.5rem;}
+.campo-dia>input[type=date],.campo-hora>input[type=time]{height:2.75rem;padding-block:0;}
+.modal-input:has(>.campo-dia){background:none;}
 input#m-ramo-seccion[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
 /* La calculadora dice «corrige el dato marcado»: el campo ya llevaba aria-invalid, pero nada lo mostraba (#1376). */
 input.modal-input[id^="calc-app-"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
@@ -3631,7 +3638,6 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 
 /* ── Cómo vas en tus ramos ───────────────────────────────────────────────── */
 .stats-curso{padding:0 20px;margin-bottom:16px;}
-.stats-curso-vacio{margin:0;font-size:.8125rem;color:var(--fg3);line-height:1.5;}
 .stats-curso-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);transition:background var(--motion-fast) var(--ease-out);}
 .stats-curso-row:last-child{border-bottom:none;}
 .stats-curso-color{width:3px;height:26px;border-radius:2px;flex-shrink:0;}
@@ -3651,8 +3657,21 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 #screen-stats .stats-prioridades .stats-priority-row+.stats-priority-row{border-top:1px solid var(--border);}
 #screen-stats .stats-history-module .hist-card{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;}
 #screen-stats .stats-history-module .hist-card+.hist-card{border-top:1px solid var(--border);}
+#screen-stats .stats-history-module .hist-header,#screen-stats .stats-history-module .hist-body{padding-left:0;padding-right:0;}
 #screen-stats .stats-history-module .stats-hist-comparacion{margin:0 0 16px;padding:0 0 16px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;}
 #screen-stats .stats-history-module .stats-hist-vacio{margin:0;padding:12px 0;}
+/* La hoja «Tus semestres» ya tiene título y borde propios: la lista va directo
+   sobre ella, a la misma línea que el título, y agregar uno queda al final. */
+.historial-hoja{display:flex;flex-direction:column;}
+.historial-hoja .stats-history-module{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
+.historial-hoja .stats-history-module .stats-hist-vacio{margin:0;padding:0 0 8px;}
+.historial-hoja .hist-card{margin:0;border:0;border-radius:0;background:none;}
+.historial-hoja .hist-card+.hist-card{border-top:1px solid var(--border);}
+.historial-hoja .hist-header{min-height:60px;padding:14px 0;}
+.historial-hoja .hist-body{padding:10px 0 14px;}
+.historial-hoja .stats-history-heading{order:1;margin:0;}
+.historial-hoja .stats-history-heading .section-hd-title{display:none;}
+.historial-hoja .stats-hist-add{flex:1;min-height:44px;margin-top:12px;font-size:.875rem;}
 
 /* La marca del metodo usado la vez anterior. Es una pista, no una recomendacion:
    no compite con el boton ni sugiere que ese camino sea el correcto, solo evita
@@ -3707,7 +3726,8 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 /* Una sección escondida se sigue leyendo, pero apagada: hay que poder
    reconocerla para volver a encenderla. */
 .sec-row.oculta .sec-nombre{color:var(--fg3);}
-.sec-nombre{flex:1;min-width:0;font-size:0.875rem;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sec-nombre{flex:1;min-width:0;font-size:0.875rem;font-weight:600;color:var(--fg);line-height:1.3;overflow-wrap:anywhere;}
+.sec-nombre small{display:block;margin-top:2px;font-size:0.75rem;font-weight:400;color:var(--fg2);}
 .sec-mover{display:flex;flex-shrink:0;}
 .sec-mover button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg2);cursor:pointer;transition:background var(--motion-fast),color var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.sec-mover button:hover:not(:disabled){background:var(--muted);color:var(--fg);}}
@@ -5731,6 +5751,9 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-evolucion-ultimo{font-size:.8125rem;line-height:1.6;color:var(--fg2);margin:0 0 28px;overflow-wrap:anywhere;}
 .stats-evolucion-ultimo strong{font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-grafico{min-height:16rem;display:grid;align-items:center;}
+/* Sin notas en el rango no van las fechas ni la media: se guarda su alto para
+   que Semana, Mes y Semestre no se corran bajo el dedo. */
+.stats-evolucion-grafico:has(>.stats-evolucion-vacio){min-height:calc(18.0625rem + 24px);}
 .stats-evolucion .evolucion-marco,.stats-hist-comparacion .evolucion-marco{grid-template-columns:1.6rem minmax(0,1fr);}
 .stats-evolucion .evolucion-trazado{height:15rem;}
 .stats-evolucion .evolucion-linea{filter:none;}
@@ -5792,7 +5815,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .screen[inert] .home-wrapped button::after{animation-play-state:paused;}
 .stats-avance-cifra{font-size:2rem;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-avance p{font-size:.75rem;line-height:1.5;color:var(--fg2);margin:0;}
-#stats-curso-titulo[hidden]{display:none;}
+#stats-curso-titulo[hidden],#stats-curso[hidden],html #stats-body>.stats-bloque:has(>#stats-curso[hidden]){display:none;}
 @media(max-width:480px){
   .stats-evolucion.stat-card{padding:16px;}
   .stats-evolucion-avance{gap:14px;padding:14px;}
@@ -5841,6 +5864,10 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .plan-lista b,.plan-lista small{display:block;overflow-wrap:anywhere;}
 .plan-lista b{font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);}
 .plan-lista small{margin-top:2px;font-size:.8125rem;line-height:1.45;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plan-lista small{overflow:hidden;}
+.plan-lista li .plan-datos{display:flex;flex-wrap:wrap;margin-left:-.9em;}
+.plan-lista li .plan-datos>span{flex:0 1 auto;}
+.plan-datos>span::before{content:'·';display:inline-block;width:.9em;text-align:center;}
 .plan-lista li strong{flex:none;font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);font-variant-numeric:tabular-nums;}
 .plan-estudio button.plan-ver{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
 .plan-estudio button.plan-ver:focus-visible,.plan-paso button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
@@ -10323,7 +10350,7 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .suelta-lugar + .suelta-error{margin:0 0 10px;}
 
 /* La hoja de la Agenda ya es solo para la fecha: sobra «opcional». */
-.fecha-agenda .modal-label span{display:none;}
+.fecha-agenda>.modal-label{display:none;}
 .fecha-agenda .modal-desc{margin:-8px 0 18px;color:var(--fg2);font-size:.9375rem;}
 /* Todas las que faltan, por ramo: el nombre a la izquierda y la fecha al lado. */
 .fechas-agenda fieldset{min-width:0;margin:0 0 20px;padding:0;border:0;}
@@ -10479,8 +10506,10 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .app{height:100dvh;min-height:0;}
 .app-nativa .topbar{flex-shrink:0;}
 /* Borrar lo buscado de un toque, como todo buscador de iOS (HIG Search fields):
-   WebKit reserva el botón pero no lo dibuja. 44 pt al tacto, 20 a la vista. */
-.app-nativa input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:-12px -12px -12px 0;background:var(--fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;}
+   WebKit reserva el botón pero no lo dibuja. 44 pt al tacto, 20 a la vista;
+   sin relleno vertical, o WebKit se lo suma al alto del campo. */
+.app-nativa input[type=search]{padding-top:0;padding-bottom:0;}
+.app-nativa input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:0 -12px 0 0;background:var(--fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
 /* Solo WebKit de iPhone (es el único que entiende touch-callout). HIG Scroll
    views y Gestures:

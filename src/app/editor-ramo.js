@@ -26,7 +26,7 @@ function camposNotaFinalRamo(r){
     <div class="modal-input"><select id="m-ramo-redondeo" aria-describedby="m-ramo-redondeo-ayuda" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:8px">${opciones.map(([v,n])=>`<option value="${v}"${v===modo?' selected':''}>${n}</option>`).join('')}</select></div>
     <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
     <label class="modal-label" for="m-ramo-nota-oficial">Nota final oficial (opcional)</label>
-    <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="decimal" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
+    <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="${inputModeNota(S.tenant)}" autocapitalize="characters" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
     <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota que publicó tu universidad.</p>
     <p class="exigencia-ayuda error" id="m-ramo-nota-oficial-error" role="alert" hidden></p>`;
 }
