@@ -1,0 +1,4 @@
+-- Notas oficiales que no calzaron con la que calculó la app, por ramo.
+-- SOLO LECTURA y solo agregados: nunca user_id, correo ni notas. Se corre con
+-- node bin/sql-produccion.js consultar (ver bin/auditar-ponderaciones.js).
+select string_agg(concat_ws('~',tenant,sigla,periodo,pauta_origen,'personas'||n,'app_mayor'||mas,'app_menor'||menos,'dif_mediana'||med,'cruza_4_0 '||cruza),chr(10) order by n desc) z from (select tenant,sigla,periodo,pauta_origen,count(distinct user_id) n,count(*) filter (where calculada>oficial) mas,count(*) filter (where calculada<oficial) menos,round((percentile_cont(0.5) within group (order by calculada-oficial))::numeric,2) med,count(*) filter (where calculada>=3.95 and oficial<3.95) cruza from public.discrepancias_nota where user_id not in (select user_id from admin.cuentas_excluidas_metricas) group by 1,2,3,4 having count(distinct user_id)>=2) q
