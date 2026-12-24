@@ -39,6 +39,14 @@ function renderRecorreccionesHome(){
       </div>
     </article>`).join('')}`;
 }
+// En diciembre salían la toma de ramos y el cierre del semestre, una sobre otra,
+// y «Mis ramos» quedaba fuera de la primera pantalla. La toma tiene fecha, así
+// que va arriba; el cierre la espera debajo de los ramos (Lucas, 2026-12-24).
+function ordenarCierreInicio(){
+  const tomas=document.getElementById('home-tomas'),ancla=document.getElementById(tomas&&!tomas.hidden?'home-clases':'home-semestre-nuevo');
+  if(!ancla||typeof ancla.before!=='function')return;
+  ['home-wrapped','home-cierre'].forEach(id=>{const caja=document.getElementById(id);if(caja&&ancla.previousElementSibling!==caja)ancla.before(caja);});
+}
 function renderHome(){return pintarConMemoria(dibujarHome);}
 function dibujarHome(){
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
@@ -114,6 +122,7 @@ function dibujarHome(){
     ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';renderHoyInicio();return;
   }
   if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
+  ordenarCierreInicio();
   emptyHint.style.display='none';gpaSub.style.display='block';ramosHd.style.display='flex';
   // El simulador global tiene sentido con 2+ ramos (con 1 es igual al del ramo)
   if(simGlobalBtn)simGlobalBtn.style.display=S.ramos.length>=2?'flex':'none';
@@ -215,45 +224,25 @@ function dibujarHome(){
     }
   }
 
-  // Bajo el listado: las dos situaciones académicas comparten jerarquía.
+  // Bajo el promedio, una fila: qué viene y cuándo. Sin próxima evaluación
+  // queda la última nota. «Ramo en riesgo» se sacó (Lucas, 2026-11-10):
+  // mostraba un solo ramo aunque hubiera varios bajo 4,0.
   const insightsEl=document.getElementById('home-insights');
   if(insightsEl){
-    const cards=[];
-    const ne=nextExam();
+    const fila=(ramo,titulo,nombre,meta,valor)=>`<button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(ramo.id)}')">
+        <span class="insight-body"><span class="sr-only">${titulo}: </span><span class="insight-title">${esc(nombre)}</span><span class="insight-meta">${esc(meta)}</span></span>
+        ${valor}<span class="chevron-r" aria-hidden="true">›</span>
+      </button>`;
+    const ne=nextExam(),lg=ne?null:latestGrade();
     if(ne){
-      const daysLabel=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`${ne.daysUntil} días`;
+      const cuando=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`En ${ne.daysUntil} días`;
       const fecha=[ne.date.getFullYear(),String(ne.date.getMonth()+1).padStart(2,'0'),String(ne.date.getDate()).padStart(2,'0')].join('-');
-      cards.push(`
-        <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Próxima evaluación</h2><button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(ne.ramo.id)}')">
-          <span class="insight-body">
-
-            <span class="insight-title">${esc(ne.nombre)}</span>
-            <span class="insight-meta">${esc(ne.ramo.nombre)}</span>
-          </span>
-          <span class="home-insight-value"><strong>${daysLabel}</strong><small>${esc(fechaCorta(fecha))}</small></span>
-          <span class="chevron-r" aria-hidden="true">›</span>
-        </button></section>`);
-    }
-    // Sin próxima evaluación queda la última nota. «Ramo en riesgo» se sacó
-    // (Lucas, 2026-11-10): mostraba un solo ramo aunque hubiera varios bajo 4,0
-    // y repetía lo que ya dicen los promedios de arriba.
-    if(cards.length===0){
-      const lg=latestGrade();
-      if(lg){
-        cards.push(`
-          <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(lg.ramo.id)}')">
-            <span class="insight-body">
-
-              <span class="insight-title">${esc(nombreNotaCasilla(lg.ramo,lg.cat,lg.nota))}</span>
-              <span class="insight-meta">${esc(lg.ramo.nombre)}</span>
-            </span>
-            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>${lg.cuando.fecha?esc(textoFechaEvolucion(lg.cuando)):'Nota'}</small></span>
-            <span class="chevron-r" aria-hidden="true">›</span>
-          </button></section>`);
-      }
-    }
-    insightsEl.innerHTML=cards.join('');
-    insightsEl.style.display=cards.length?'grid':'none';
+      insightsEl.innerHTML=fila(ne.ramo,'Próxima evaluación',ne.nombre,`${ne.ramo.nombre} · ${fechaCorta(fecha)}`,`<strong class="home-insight-value">${cuando}</strong>`);
+    }else if(lg){
+      insightsEl.innerHTML=fila(lg.ramo,'Última nota',nombreNotaCasilla(lg.ramo,lg.cat,lg.nota),`Última nota · ${lg.ramo.nombre}${lg.cuando.fecha?' · '+textoFechaEvolucion(lg.cuando):''}`,
+        `<strong class="home-insight-value nota" style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong>`);
+    }else insightsEl.innerHTML='';
+    insightsEl.style.display=ne||lg?'grid':'none';
   }
   renderHoyInicio();
 

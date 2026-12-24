@@ -1,6 +1,6 @@
-// «Tu promedio en el tiempo» vuelve al final de Inicio (Lucas, 2026-12-17;
-// feedback 29283603): se ve con notas en el semestre y no con la pestaña
-// Estadísticas antigua (profes), ni entre semestres sin ramos.
+// «Tu promedio en el tiempo» vive en Estadísticas y desde Inicio se llega con
+// una fila (Lucas, 2026-12-24; lo buscaban en Inicio, feedback 29283603). La
+// fila sale con notas en el semestre, no para profes ni entre semestres.
 const fs = require('fs'), vm = require('vm');
 const leer = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
 let ok = 0, fail = 0;
@@ -20,9 +20,9 @@ chk('entre semestres (sin ramos) no se muestra', disp([]) === false);
 chk('una cuenta de profesor no la ve', disp(conNota, false) === false);
 
 const html = leer('index.html');
-chk('el contenedor va antes del gráfico por semestre', html.indexOf('id="home-evolucion"') > 0 && html.indexOf('id="home-evolucion"') < html.indexOf('id="home-semestres"'));
+chk('es una fila que lleva a Estadísticas, junto a simular', /<button[^>]*id="home-evolucion" onclick="verEvolucionStats\(\)" hidden>/.test(html) && html.indexOf('id="home-evolucion"') < html.indexOf('id="sim-global-btn"'));
 chk('Inicio lo pinta', /pintarEvolucionInicio\(\)/.test(leer('src/render-main/inicio.js')));
-chk('reusa la tarjeta de Estadísticas y enlaza el gráfico', /tarjetaEvolucionStatsHTML\(gpa\(S\.ramos\)/.test(fuente) && /enlazarGraficosEvolucion\(caja\)/.test(fuente));
+chk('Inicio no dibuja el gráfico', !/tarjetaEvolucionStatsHTML/.test(fuente.slice(fuente.indexOf('function pintarEvolucionInicio'))));
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
