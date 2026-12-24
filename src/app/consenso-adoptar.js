@@ -91,6 +91,14 @@ async function pintarConsensoDisponible(r){
   ++consultaPautaSugerida;
   if(!r)return;
   if(!r.categorias?.length)return pintarPautaSugerida(r,el);
+  // La pregunta por la sección no depende de la red: si le toca, se muestra al
+  // tiro. Antes llegaba tarde y corría las evaluaciones con la ficha ya abierta.
+  const pedir=()=>{
+    const momento=momentoPedirSeccion(r);
+    if(momento)mostrarPedirSeccion(el,r,momento,()=>currentRamoId===r.id&&S.ramos.includes(r)&&momentoPedirSeccion(r)===momento);
+    return momento;
+  };
+  const pedida=el.innerHTML?null:pedir();
   const hit=await consensoParaRamo(r);
   // El await deja pasar tiempo: si el estudiante ya se fue a otro ramo, no se
   // le pinta el aviso del anterior encima.
@@ -99,15 +107,21 @@ async function pintarConsensoDisponible(r){
     // Ya tiene ponderaciones: su sección sirve para que sus reportes lleguen a
     // quienes están en su mismo curso. Se pide una vez al empezar y otra al
     // final, y se puede descartar (momentoPedirSeccion, pauta-sugerida.js).
+    // Si ya se mostró arriba no se redibuja: borraría lo que se esté escribiendo.
     const momento=momentoPedirSeccion(r);
-    if(momento)mostrarPedirSeccion(el,r,momento,()=>currentRamoId===r.id&&S.ramos.includes(r)&&momentoPedirSeccion(r)===momento);
-    else{el.style.display='none';el.innerHTML='';}
+    if(momento?pedida===momento:!el.innerHTML)return;
+    const cambiar=()=>{if(!pedir()){el.style.display='none';el.innerHTML='';}};
+    if(momento&&el.innerHTML)cambiar();else deslizarCambio(el,cambiar);
     return;
   }
   const n=hit.respaldos;
-  el.className='weight-setup-nudge';
-  el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>${n} estudiantes de tu universidad reportan otras ponderaciones.</b><br>Coincidieron entre ellos. No salen del programa del curso: míralas y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verConsensoDisponible" data-args="${argsAccion(String(r.id))}">Ver la que reportan</button></div></div>`;
-  el.style.display='flex';
+  const ofrecer=()=>{
+    el.className='weight-setup-nudge';
+    el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>${n} estudiantes de tu universidad reportan otras ponderaciones.</b><br>Coincidieron entre ellos. No salen del programa del curso: míralas y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verConsensoDisponible" data-args="${argsAccion(String(r.id))}">Ver la que reportan</button></div></div>`;
+    el.style.display='flex';
+  };
+  // Lo que llega después corre lo de abajo deslizándolo, no de un salto.
+  if(el.innerHTML&&!pedida)ofrecer();else deslizarCambio(el,ofrecer);
 }
 
 // Se la muestra ENTERA antes de que decida. Adoptarla le mueve el promedio, así
