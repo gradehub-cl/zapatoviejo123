@@ -60,6 +60,7 @@ guardar('variantes', [
 ]);
 guardar('reportes', [
   'uc~2026-2~DIS1~Disperso~tot20~vars9~top6 en 0s (con seccion 0) conf0 corr3 expl0 2026-10-01..2026-11-01~Examen 30 + Prueba 1 35 + Prueba 2 35~5 en 0s: Examen 30 + P1 35 + P2 35',
+  'uc~2026-2~CRU~Cruzado~tot9~vars2~top5 en 0s (con seccion 0) conf0 corr0 expl0 2026-10-01..2026-10-01~Examen 30 + Tarea 1 30 + Tarea 2 40~2 en 0s: Examen 30 + Tarea 1 40 + Tarea 2 30',
   'uc~2026-2~OTRO~Sin Programa~tot4~vars1~top4 en 1s (con seccion 4) conf0 corr0 expl0 2026-10-01..2026-10-01~Examen 30 + Prueba 60',
 ]);
 guardar('discrepancias', ['uc~TRA1~2026-2~oficial~personas3~app_mayor2~app_menor1~dif_mediana0.10~cruza_4_0 1']);
@@ -74,6 +75,7 @@ assert.deepEqual(de('Agrupado'), ['misma-escrita-distinto']);
 assert.deepEqual(de('Traspaso'), ['todos-corrigen-igual'], 'mismo nombre con otro peso sí es otra distribución');
 assert.deepEqual(de('Tranquilo'), []);
 assert.deepEqual(de('Disperso'), ['cada-uno-distinto', 'mismos-pesos-otros-nombres', 'reportan-otro-programa']);
+assert.deepEqual(de('Cruzado'), [], 'los mismos pesos repartidos al revés son otra versión');
 assert.deepEqual(de('Sin Programa'), ['consenso-de-una-seccion', 'consenso-no-suma']);
 assert.ok(lista.some(h => h.regla === 'aprobado-que-no-era' && h.gravedad === 'grave'));
 assert.deepEqual(de('Viejo'), ['programa-viejo']);
