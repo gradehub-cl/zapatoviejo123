@@ -89,7 +89,7 @@ const siguiente=run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:${eventos},sema
 chk('dos semanas más: sus fechas, sin «hoy» y con el examen del 2',/>Lun<b>30<\/b>/.test(siguiente)&&!/class="hoy"/.test(siguiente)&&/Examen<\/b><span class="horario-semana-eval-ramo">[^<]+<\/span><span>09:00/.test(siguiente));
 chk('sin clases ni evaluaciones no hay grilla',run(`horarioSemanaHTML([{id:'x',nombre:'X',horario:[]}],${AHORA},{eventos:[]})`)==='');
 chk('sin clases pero con evaluaciones, igual se ven',/horario-semana-eval/.test(run(`horarioSemanaHTML([],${AHORA},{eventos:${eventos}})`)));
-chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre');
+chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre'&&run("rangoSemanaAgenda('2026-11-16',6)")==='16 – 21 de noviembre');
 
 console.log('\n=== Mes ===');
 run("agendaMesOffset=0;agendaMesSel=null");

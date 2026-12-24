@@ -35,7 +35,7 @@ function dibujarStats(){
       :listos.length?'Acá verás tu promedio y cuánto necesitas en cada ramo.'
       :'Con las evaluaciones de tus ramos y tus notas, acá verás cuánto necesitas en cada uno.';
     const cta=!S.ramos.length?'Ir a Inicio':!unico?'Ir a mis ramos':listos.length?'Poner una nota':'Agregar evaluaciones';
-    html+=`<div class="ag-empty" style="margin:20px 20px 0;">
+    html+=`<div class="ag-empty" style="margin:20px;">
       <div class="ag-empty-icon" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 56h48"/><rect x="12" y="34" width="8" height="18" rx="1.5"/><rect x="28" y="22" width="8" height="30" rx="1.5"/><rect x="44" y="14" width="8" height="38" rx="1.5"/>
@@ -46,7 +46,8 @@ function dibujarStats(){
       ${listos.length&&porArmar?`<div class="ag-empty-desc" style="margin-top:8px;">Falta agregar las evaluaciones de ${porArmar} ${porArmar===1?'ramo':'ramos'}.</div>`:''}
       <button type="button" class="ag-empty-cta" data-accion="${unico?'openRamo':'showTab'}" data-args="${argsAccion(unico?String(unico.id):'home')}">${cta}</button>
     </div>`;
-    if((S.historial||[]).length&&!seccionOculta('ritmo'))piezas.ritmo=tarjetaEvolucionStatsHTML(g);
+    // Sin notas no va la tarjeta del promedio: era un gráfico en blanco que
+    // empujaba el historial y repetía lo que ya dice el aviso de arriba.
   } else {
     const avance=avanceEvaluaciones(S.ramos);
     // La comparación con el semestre anterior ya sale en Inicio (Lucas, 2026-11-03).
@@ -138,7 +139,7 @@ function dibujarStats(){
             <span>${fmtPromedioGeneral(proy.techo)}</span>
           </div>
           ${htmlEscalaNotas({piso:proy.piso,techo:proy.techo,actual:g})}
-          <div class="stat-sub" style="margin-top:6px;">El rango considera sacar ${rangoNotasTexto()} en todo lo pendiente, incluidas las reglas que pueden topar una nota.</div>
+          <div class="stat-sub" style="margin-top:6px;">Según si sacas ${rangoNotasTexto()} en todo lo que te queda. Incluye las reglas de cada ramo que topan la nota.</div>
         </div>`;
       }
     }

@@ -25,8 +25,9 @@ function nombreFechaAgenda(iso){
   const dia=DIAS_HORARIO.find(([k])=>k===claveDiaAgenda(iso))[1];
   return `${dia} ${Number(iso.slice(8))} de ${MESES_AGENDA[Number(iso.slice(5,7))-1]}`;
 }
-function rangoSemanaAgenda(lunes){
-  const vie=sumarDiasAgenda(lunes,4),mes=iso=>MESES_AGENDA[Number(iso.slice(5,7))-1];
+// `dias` son las columnas que se ven: con algo el sábado, la semana llega al sábado.
+function rangoSemanaAgenda(lunes,dias=5){
+  const vie=sumarDiasAgenda(lunes,Math.max(5,dias)-1),mes=iso=>MESES_AGENDA[Number(iso.slice(5,7))-1];
   return mes(lunes)===mes(vie)?`${Number(lunes.slice(8))} – ${Number(vie.slice(8))} de ${mes(vie)}`
     :`${Number(lunes.slice(8))} de ${mes(lunes)} – ${Number(vie.slice(8))} de ${mes(vie)}`;
 }
