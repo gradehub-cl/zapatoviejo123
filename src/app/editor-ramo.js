@@ -8,7 +8,7 @@ function exigenciaRamoEditorHTML(){
   if(!(typeof enAppNativa==='function'&&enAppNativa())||typeof exigenciaOpcionesHTML!=='function')return '';
   return `<span class="modal-label" id="m-ramo-exig-t">Exigencia de las pruebas</span>
     <div id="m-ramo-exigencia">${exigenciaOpcionesHTML(modalExigencia,{id:'m-ramo-exig-otra',elegir:['elegirExigenciaRamo'],etiqueta:'Exigencia de las pruebas',titulo:false})}</div>
-    <p class="exigencia-ayuda" id="m-ramo-exig-ayuda">Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.</p>`;
+    <p class="exigencia-ayuda" id="m-ramo-exig-ayuda">Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50%.</p>`;
 }
 function elegirExigenciaRamo(valor){
   const e=exigenciaValida(valor),ayuda=document.getElementById('m-ramo-exig-ayuda');
@@ -16,7 +16,7 @@ function elegirExigenciaRamo(valor){
   modalExigencia=e;
   const caja=document.getElementById('m-ramo-exigencia');
   if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:['elegirExigenciaRamo'],etiqueta:'Exigencia de las pruebas',titulo:false});
-  if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.';ayuda.classList.remove('error');}
+  if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50%.';ayuda.classList.remove('error');}
 }
 function camposNotaFinalRamo(r){
   if(esCuentaProfesor())return '';

@@ -89,7 +89,19 @@ function sinonimoDe(nombre,tenant){
 // quedaba sin créditos ni sigla y salía del PPA ponderado (21-12-2026).
 // Solo signos de escritura comunes: un nombre con otros caracteres (como
 // «Cálculo <II>») no se toma por el ramo oficial.
-function sinPuntuacion(s){return normName(s).replace(/[\s.,:;\/()*'"-]+/g,' ').trim();}
+// Se guarda el resultado, como en normName: armar el catálogo compara cada ramo
+// con cada pauta y esto trababa la hoja de «Agregar ramo» justo al subir.
+const _sinPuntuacionCache=new Map();
+function sinPuntuacion(s){
+  const n=normName(s);
+  let v=_sinPuntuacionCache.get(n);
+  if(v===undefined){
+    v=n.replace(/[\s.,:;\/()*'"-]+/g,' ').trim();
+    if(_sinPuntuacionCache.size>50000)_sinPuntuacionCache.clear();
+    _sinPuntuacionCache.set(n,v);
+  }
+  return v;
+}
 // Solo si hay UNA clave que calce: con dos, elegir sería adivinar.
 function unicaSinPuntuacion(nombre,claves){
   const p=sinPuntuacion(nombre);

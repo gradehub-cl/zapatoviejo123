@@ -45,7 +45,7 @@ const conDescarte=(drop,tenant='uc')=>{run(`S.tenant=${JSON.stringify(tenant)};g
 const d1u=conDescarte({count:1});
 chk('count 1: «no cuenta la nota más baja»',/Controles: no cuenta la nota más baja; siempre queda al menos una\./.test(d1u)&&!/las 1 nota|1 nota más bajas/.test(d1u));
 chk('count 2: «no cuentan las 2 notas más bajas»',/no cuentan las 2 notas más bajas;/.test(conDescarte({count:2})));
-chk('fracción: «el 25 % de las notas»',/no cuenta el 25 % de las notas más bajas;/.test(conDescarte({fraction:0.25})));
+chk('fracción: «el 25% de las notas»',/no cuenta el 25% de las notas más bajas;/.test(conDescarte({fraction:0.25})));
 chk('manual con 1: «tú eliges cuál.»',/puedes borrar 1 nota; tú eliges cuál\.$/.test(conDescarte({count:1},'fen')));
 chk('manual con 2: «tú eliges cuáles.»',/puedes borrar 2 notas; tú eliges cuáles\.$/.test(conDescarte({count:2},'fen')));
 run(`desc=JSON.parse(JSON.stringify(desc));desc.categorias[0].dropLowest={count:1};desc.categorias[0].descarteOrigen='canvas';

@@ -36,7 +36,7 @@ const pesado=(6*1+4*60)/61;
 chk('el promedio ponderado no cambia',cerca(antes.avg,pesado));
 chk('cada nota sale en su fila con su nombre',(antes.html.match(/<div class="eval-sub/g)||[]).length===3&&/Guía de límites/.test(antes.html)&&/Tarea 2/.test(antes.html));
 // Rediseño 2026-12: cada fila dice cuánto vale del ramo (60 de 62 = 96,77 %).
-chk('la ponderación propia se sigue viendo',/vale 96,77 % del ramo/.test(antes.html));
+chk('la ponderación propia se sigue viendo',/vale 96,77% del ramo/.test(antes.html));
 chk('la pendiente ofrece anotar la nota en la fila',/data-nota-id="c"[^>]*aria-label="Anotar nota de Tarea 3"[^>]*><svg/.test(antes.html));
 chk('ya no es la tarjeta antigua',!/cat-card|nota-row|add-nota-btn/.test(antes.html)&&/Agregar nota<\/button>/.test(antes.html));
 chk('la última tiene fecha: no se ofrece quitarla',!/Quitar la última/.test(antes.html));
