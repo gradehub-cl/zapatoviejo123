@@ -52,7 +52,7 @@ function renderEditarSecciones(){
         <button type="button" data-accion="moverSeccionStats" data-args="${argsAccion(String(id),1)}" ${i===orden.length-1?'disabled':''} aria-label="Bajar ${esc(def.titulo)}">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
-      <span class="sec-nombre">${esc(def.titulo)}</span>
+      <span class="sec-nombre">${esc(def.titulo)}${id==='curso'&&!filasCursoHTML(_posCursoCache)?'<small>Aparece cuando al menos 10 compañeros de un ramo tienen notas en GradeHub.</small>':''}</span>
       <label class="toggle"><input type="checkbox" ${visible?'checked':''} data-al-cambiar="toggleSeccionStats" data-args="${argsAccion(String(id),'$marcado')}" aria-label="Mostrar ${esc(def.titulo)}"/><span class="toggle-slider"></span></label>
     </div>`;
   }).join('');

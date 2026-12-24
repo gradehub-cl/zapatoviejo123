@@ -117,15 +117,15 @@ function dibujarStats(){
         </div>`;
       }
 
-      // Cómo va respecto de quienes cursan lo mismo. La sección se pinta vacía
-      // y se rellena cuando el servidor responde: bloquear Estadísticas hasta
-      // que vuelva una comparación dejaría la pantalla en blanco por algo
-      // secundario.
+      // Cómo va respecto de quienes cursan lo mismo. La sección parte escondida
+      // y aparece cuando el servidor trae con quién comparar: sin datos no ocupa
+      // lugar. Lo ya consultado se pinta altiro, para que la pantalla no salte.
+      const filasCurso=filasCursoHTML(_posCursoCache);
       piezas.curso=`
-        <div class="section-hd stats-hd-aire" id="stats-curso-titulo">
+        <div class="section-hd stats-hd-aire" id="stats-curso-titulo"${filasCurso?'':' hidden'}>
           <span class="section-hd-title">Cómo vas respecto a los demás</span>
         </div>
-        <div id="stats-curso" class="stat-card stats-section-card stats-curso"></div>`;
+        <div id="stats-curso" class="stat-card stats-section-card stats-curso"${filasCurso?'':' hidden'}>${filasCurso}</div>`;
       if(proy){
         piezas.rango=`
         <div class="section-hd stats-hd-aire">
