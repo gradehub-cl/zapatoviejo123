@@ -277,7 +277,8 @@ function renderHorarioSemana(body,ahora=new Date()){
   const eventos=agendaEvents();
   const base=semanaBaseAgenda(ahora,ramos,eventos),semana=base+agendaSemanaOffset;
   const lunes=sumarDiasAgenda(lunesAgenda(isoHoyAgenda(ahora)),7*semana);
-  const nav=navAgendaHTML(rangoSemanaAgenda(lunes),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
+  const visibles=conHorario.length?diasVisiblesSemana(conHorario,eventos,lunes).length:5;
+  const nav=navAgendaHTML(rangoSemanaAgenda(lunes,visibles),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
   const domingo=sumarDiasAgenda(lunes,6),hoyIso=isoHoyAgenda(ahora);
   const deLaSemana=eventos.filter(e=>e.fecha>=lunes&&e.fecha<=domingo).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.hora||'99').localeCompare(String(b.hora||'99')));
   // Sin horario no hay grilla: la lista dice qué se rinde esa semana.

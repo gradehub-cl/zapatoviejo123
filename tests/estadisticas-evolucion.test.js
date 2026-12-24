@@ -76,3 +76,6 @@ const html=zona.innerHTML;run("cambiarRangoEvolucionStats('invalido');cambiarRan
 // Cache de lectura: alternar rangos no vuelve a recorrer cientos de notas.
 calcular([ramo('Muchos',10,[cat('Pruebas',100,Array.from({length:200},(_,i)=>nota('Nota '+i,4+i%3)))])]);run('cacheEvolucionStats=null;var gpaReal=gpa,cuentasGpa=0;gpa=r=>{cuentasGpa++;return gpaReal(r)};modeloEvolucionStats()');assert.equal(run('cuentasGpa'),200);run('modeloEvolucionStats();contenidoEvolucionStatsHTML()');assert.equal(run('cuentasGpa'),200);run('S.ramos[0].categorias[0].notas[0].valor=7;modeloEvolucionStats()');assert.equal(run('cuentasGpa'),400);
 console.log('OK: evolución con motor real, fechas antiguas, SCT, vínculo, descartes, compuertas, Semana, línea de tiempo, escape, rango y caché');
+// El id se quitó de la zona del gráfico y el CSS de computador lo siguió
+// buscando: el gráfico quedaba en la columna de 240 px con el resto vacío.
+assert(!/#stats-evolucion-(contenido|hitos)\b/.test(require('fs').readFileSync(require('path').join(__dirname,'../styles.css'),'utf8')),'el CSS no depende de id que la tarjeta ya no tiene');
