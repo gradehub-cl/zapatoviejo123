@@ -32,9 +32,10 @@ async function abrirPlanCarrera(){
   document.getElementById('pc-raiz').addEventListener('click',planAlTocar);
   document.getElementById('pc-raiz').addEventListener('change',planAlCambiar);
   if(!S.carrera){p.estado='sin-malla';planPintar();return;}
-  await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]).catch(()=>{});
+  const [bajo]=await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]).catch(()=>[false]);
   if(!planCarreraVigente(p))return;
-  if(!planRamosDeMalla(S).length){p.estado='sin-malla';planPintar();return;}
+  // Una malla que existe y no bajó se reintenta; una que no tenemos, no.
+  if(!planRamosDeMalla(S).length){p.estado='sin-malla';p.falloMalla=!bajo&&ARCHIVO_MALLAS[S.tenant];planPintar();return;}
   await planTraerRequisitos(p);
   if(!planCarreraVigente(p))return;
   if(typeof track==='function')track('plan_carrera_abierto',{semestres:p.plan&&p.plan.semestres,ramos:p.plan?p.plan.tareas.length:0});
@@ -95,17 +96,17 @@ function planPintar(){
   if(!caja||!p)return;
   const foco=document.activeElement&&caja.contains(document.activeElement)?document.activeElement.dataset.pcId:null;
   const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0;
-  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML():p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
+  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML(p.falloMalla):p.estado==='cargando'||!p.plan?planCargandoHTML():p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
   if(hoja)hoja.scrollTop=antes;
   if(foco)[...caja.querySelectorAll('[data-pc-id]')].find(x=>x.dataset.pcId===foco)?.focus({preventScroll:true});
 }
 function planPieHTML(boton=''){
   return `<div class="modal-btns"><button type="button" class="btn-cancel" data-pc="cerrar">Cerrar</button>${boton}</div>`;
 }
-function planSinMallaHTML(){
+function planSinMallaHTML(fallo){
   return `<div class="modal-title">Planifica tu carrera</div>
-    <p class="modal-desc">${S.carrera?'Todavía no tenemos la malla de tu carrera, o no se pudo bajar. Sin ella no podemos armar el plan.':'Elige tu carrera en Ajustes y armamos el plan con su malla.'}</p>
-    ${planPieHTML(S.carrera?'<button type="button" class="btn-confirm" data-pc="reabrir">Reintentar</button>':'<button type="button" class="btn-confirm" data-pc="ajustes">Elegir carrera</button>')}`;
+    <p class="modal-desc">${fallo?'No pudimos bajar la malla de tu carrera. Revisa tu conexión.':S.carrera?'Todavía no tenemos la malla de tu carrera.':'Elige tu carrera en Ajustes y armamos el plan con su malla.'}</p>
+    ${planPieHTML(S.carrera?(fallo?'<button type="button" class="btn-confirm" data-pc="reabrir">Reintentar</button>':''):'<button type="button" class="btn-confirm" data-pc="ajustes">Elegir carrera</button>')}`;
 }
 function planCargandoHTML(){
   return `<div class="modal-title">Planifica tu carrera</div><p class="modal-desc" role="status">Armando tu plan…</p>
