@@ -119,7 +119,7 @@ function controlRecorreccionHTML(n,fechaEvaluacion,fechaRespaldo){
   </label>
   <div class="recorreccion-plazo" id="m-recorreccion-plazo" data-fecha-respaldo="${esc(fechaRespaldo||'')}" style="display:${marcada?'block':'none'};">
     ${avisoPlazoRecorreccionHTML(fechaEvaluacion)}
-    <label class="modal-label" for="m-recorreccion-hasta"><span id="m-recorreccion-hasta-rotulo">${rotuloPlazoRecorreccion(fechaEvaluacion)}</span> <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— opcional</span></label>
+    <label class="modal-label" for="m-recorreccion-hasta"><span id="m-recorreccion-hasta-rotulo">${rotuloPlazoRecorreccion(fechaEvaluacion)}</span> <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional)</span></label>
     <div class="modal-input"><input type="date" id="m-recorreccion-hasta" value="${esc(hasta)}"/></div>
   </div>`;
 }

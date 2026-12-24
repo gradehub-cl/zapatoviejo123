@@ -63,7 +63,7 @@ async function openMallaModal(){
   _mallaList=mallaFaltantes();
   if(!_mallaList.length){
     const hayMalla=Object.keys(mallaDeCarrera(S.tenant,S.carrera)||{}).length>0;
-    showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Aún no tenemos la malla de tu carrera — agrega tus ramos con el botón +');
+    showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Todavía no tenemos la malla de tu carrera. Agrega tus ramos con el botón +');
     return;
   }
   _mallaSel={};_mallaList.forEach(n=>_mallaSel[n]=true);

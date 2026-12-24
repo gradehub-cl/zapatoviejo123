@@ -73,6 +73,26 @@ try{
   if(contenido&&typeof MutationObserver==='function'&&document.documentElement.classList.contains('app-nativa'))
     new MutationObserver(()=>armarBarraDeHoja(contenido)).observe(contenido,{childList:true});
 }catch(e){}
+// Qué hay encima de la app, como clase de <body>, para que la página de atrás no
+// se desplace ni se vea bajo la calculadora. Antes el CSS lo preguntaba con
+// `body:has(#modal.open)`, y eso obligaba al navegador a recalcular los estilos
+// de toda la página en cada cambio de pestaña: en un Android modesto, unos
+// 50 ms por toque. Se mira la clase y no cada apertura porque hay hojas que se
+// abren sin pasar por openModal().
+function reflejarCapas(){
+  const abierta=id=>!!document.getElementById(id)?.classList.contains('open');
+  const hoja=abierta('modal'),c=document.body.classList;
+  c.toggle('con-hoja',hoja);
+  c.toggle('con-confirmacion',abierta('confirm-overlay'));
+  c.toggle('con-calculadora',hoja&&!!document.querySelector('#modal .calc-pantalla'));
+}
+try{
+  if(typeof MutationObserver==='function'&&document.documentElement.classList.contains('app-nativa')){
+    const obs=new MutationObserver(reflejarCapas);
+    ['modal','confirm-overlay'].forEach(id=>obs.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
+    obs.observe(document.getElementById('modal-content'),{childList:true});
+  }
+}catch(e){}
 let _quienAbrioModal=null;
 // Con la hoja abierta, el resto de la página queda `inert`: VoiceOver y
 // TalkBack no pueden salirse de la hoja con gestos ni el Tab llegar atrás.
