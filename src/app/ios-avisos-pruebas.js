@@ -141,6 +141,29 @@ function juntarVisperas(lista){
   });
   return lista.filter(a=>!fuera.has(a)).concat(juntas).sort((a,b)=>a.at-b.at);
 }
+// ─── TU SEMANA, LOS DOMINGOS (Lucas, 2026-12-24) ─────────────────────────────
+// Un aviso a las 19:00 con lo que se rinde o vence de lunes a domingo. Se prende
+// aparte, en Ajustes, y viene apagado. No insiste: sin evaluaciones esa semana no
+// llega, no se ofrece en otra pantalla y, si nadie abre la app en cuatro
+// domingos, se acaba. Con los otros avisos prendidos, una semana con evaluaciones
+// solo el lunes ya la dice el de la víspera, una hora después.
+const CLAVE_AVISO_SEMANA='gradehub_aviso_semana',SEMANAS_AVISO=4,HORA_AVISO_SEMANA=19;
+function avisoSemanaActivo(){try{return localStorage.getItem(CLAVE_AVISO_SEMANA)==='1';}catch(e){return false;}}
+function avisosDeSemana(ahora,conVispera){
+  ahora=ahora||new Date();
+  const iso=d=>isoOf(d.getFullYear(),d.getMonth(),d.getDate()),mas=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,HORA_AVISO_SEMANA);
+  const eventos=agendaEvents().filter(e=>e.pending),avisos=[];
+  for(let i=0,domingo=mas(ahora,(7-ahora.getDay())%7);i<SEMANAS_AVISO;i++,domingo=mas(domingo,7)){
+    if(domingo<=ahora)continue;
+    const lunes=iso(mas(domingo,1)),fin=iso(mas(domingo,7)),lista=eventos.filter(e=>e.fecha>=lunes&&e.fecha<=fin),n=lista.length;
+    if(!n||conVispera&&lista.every(e=>e.fecha===lunes))continue;
+    const frase=e=>`${nombreEventoAgenda(e)||e.cat.nombre} de ${e.ramo.nombre} el ${TOMAS_DIAS[new Date(e.fecha+'T12:00:00').getDay()]}`;
+    const partes=lista.slice(0,n>3?2:3).map(frase);if(n>3)partes.push(`${n-2} más`);
+    avisos.push({id:idAvisoPrueba('semana|'+lunes,2),fase:2,at:domingo,titulo:`Tu semana: ${n===1?'1 evaluación':n+' evaluaciones'}`,
+      cuerpo:(partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes.at(-1):partes[0])+'.',url:'cl.gradehub.app://agenda'});
+  }
+  return avisos;
+}
 // Android 12+ pide permiso aparte para alarmas a la hora exacta («Alarmas y
 // recordatorios»). Sin él, Android puede atrasar un aviso hasta una hora, y el
 // plugin abre esa pantalla del sistema cada vez que programa una alarma exacta
@@ -176,21 +199,25 @@ async function reprogramarAvisosPruebas(ahora){
     const pendientes=await ln.getPending();
     const nuestras=((pendientes&&pendientes.notifications)||[]).filter(n=>n&&n.extra&&n.extra.gradehub==='prueba');
     if(nuestras.length)await ln.cancel({notifications:nuestras.map(n=>({id:n.id}))});
-    if(!avisosPruebasActivos()||!S.onboardingDone)return 0;
+    const pruebas=avisosPruebasActivos(),semana=avisoSemanaActivo();
+    if(!pruebas&&!semana||!S.onboardingDone)return 0;
     const permiso=await ln.checkPermissions();
     if(!permiso||permiso.display!=='granted')return 0;
     // pruebasConHora viene en orden de fecha y hora, así que la víspera junta
     // las evaluaciones en el orden del día; las sin hora, al final.
     const lejos=(ahora||new Date()).getTime()+DIAS_NECESITAS_AVISO*864e5;
-    const lista=juntarVisperas(pruebasConHora(ahora,DIAS_AVISOS_PRUEBA).concat(pruebasSinHora(ahora,DIAS_AVISOS_PRUEBA))
+    const semanas=semana?avisosDeSemana(ahora,pruebas):[];
+    const lista=!pruebas?[]:juntarVisperas(pruebasConHora(ahora,DIAS_AVISOS_PRUEBA).concat(pruebasSinHora(ahora,DIAS_AVISOS_PRUEBA))
       .flatMap(p=>avisosDePrueba(p.inicio.getTime()>lejos?{...p,necesitas:null}:p,ahora)))
-      .slice(0,AVISOS_PRUEBA_MAX);
+      .slice(0,AVISOS_PRUEBA_MAX-semanas.length);
     // isExactNotification y allowWhileIdle son de Android (iOS no los lee):
     // allowWhileIdle despierta al teléfono aunque esté en reposo.
     const exacta=lista.length?await alarmaExactaPermitida(ln):true;
-    if(lista.length)await ln.schedule({notifications:lista.map(a=>({id:a.id,title:a.titulo,body:a.cuerpo,
-      schedule:{at:a.at,allowWhileIdle:true},isExactNotification:exacta,extra:{gradehub:'prueba',url:a.url}}))});
-    return lista.length;
+    // El del domingo no necesita la hora exacta: no pide ese permiso en Android.
+    const todos=lista.concat(semanas);
+    if(todos.length)await ln.schedule({notifications:todos.map(a=>({id:a.id,title:a.titulo,body:a.cuerpo,
+      schedule:{at:a.at,allowWhileIdle:true},isExactNotification:exacta&&a.fase!==2,extra:{gradehub:'prueba',url:a.url}}))});
+    return todos.length;
   }catch(e){return 0;}
 }
 // Los avisos solo se activaban desde Ajustes, donde casi nadie entra. Se
