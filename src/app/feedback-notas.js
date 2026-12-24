@@ -59,7 +59,7 @@ function mostrarEcoGpa(antes,despues){
   const fila=document.querySelector('.ramo-hero-num-row');if(!fila)return;
   const eco=document.createElement('span');
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
-  eco.textContent=`Promedio general ${a} → ${d}`;
+  eco.textContent=`Promedio del semestre ${a} → ${d}`;
   fila.appendChild(eco);
   // Va arriba a la derecha de la tarjeta, sin mover las casillas de abajo. Con
   // letra grande o un título largo no cabe: ahí toma su propia línea.

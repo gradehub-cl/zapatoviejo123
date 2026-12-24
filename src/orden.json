@@ -191,6 +191,11 @@
     "src/app/fen-docencia.js",
     "src/herramientas/fin-de-archivo.js"
   ],
+  "optimizador.js": [
+    "src/optimizador/motor.js",
+    "src/optimizador/pantalla.js",
+    "src/optimizador/fin-de-archivo.js"
+  ],
   "plan-carrera.js": [
     "src/plan-carrera/motor.js",
     "src/plan-carrera/ruta.js",

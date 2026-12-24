@@ -1,0 +1,267 @@
+// El mejor horario para la toma (src/optimizador/motor.js) contra fuerza bruta.
+//
+// La fuerza bruta de acá está escrita aparte y a propósito de otra forma: recorre
+// todas las combinaciones con listas de «día+módulo», sin máscaras ni podas, y
+// calcula el costo desde la definición escrita en el motor. Si los dos coinciden
+// en cientos de ofertas inventadas, la búsqueda no se salta ningún horario mejor.
+// Siglas, nombres y horarios INVENTADOS.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..');
+const elementos={};
+function elemento(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},contains(){return true}},
+  addEventListener(){},appendChild(){},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null}};}
+const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},
+  document:{getElementById:id=>elementos[id]||(elementos[id]=elemento()),querySelector:()=>elemento(),querySelectorAll:()=>[],
+    createElement:elemento,addEventListener(){},documentElement:elemento(),body:elemento(),head:{appendChild(){}}},
+  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},
+  location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
+  setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','optimizador.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+const PESOS=vm.runInContext('OPT_PESOS',ctx),LLENA=vm.runInContext('OPT_LLENA',ctx),MODULOS=vm.runInContext("armadorModulosValidos('uc')",ctx);
+
+// ── Oferta inventada ────────────────────────────────────────────────────────
+let semilla=1;
+const azar=()=>{semilla=(semilla*1103515245+12345)%2147483648;return semilla/2147483648;};
+const entre=(a,b)=>a+Math.floor(azar()*(b-a+1)),uno=xs=>xs[entre(0,xs.length-1)];
+let nrc=10000;
+const sec=(sigla,seccion,horario,extra={})=>({nrc:++nrc,sigla,seccion,nombre:'Ramo '+sigla,profesores:['Docente '+sigla+' '+seccion],
+  campus:'San Joaquín',vacantes_total:50,vacantes_disponibles:20,horario,vigente:true,...extra});
+const b=(dias,modulo,tipo='CLAS')=>({dias,modulo,tipo});
+const PARES=[['L','W'],['M','J'],['W','V'],['L','V'],['M','V']];
+function oferta(nRamos,maxSecciones,{campus=false,modulos=8}={}){
+  const secciones=[],opiniones={},siglas=[];
+  for(let r=0;r<nRamos;r++){
+    const sigla='TST'+(1000+r);siglas.push(sigla);opiniones[sigla]=[];
+    const n=entre(1,maxSecciones);
+    for(let s=1;s<=n;s++){
+      const h=[b(uno(PARES),entre(1,modulos))];
+      if(azar()<.3)h.push(b([uno(['L','M','W','J','V'])],entre(1,modulos),'LAB'));
+      if(azar()<.7)h.push(b([uno(['L','M','W','J','V'])],entre(1,modulos),'AYU'));
+      const f=sec(sigla,s,h,{vacantes_disponibles:azar()<.1?0:entre(1,50),campus:campus&&azar()<.3?'Casa Central':'San Joaquín'});
+      secciones.push(f);
+      if(azar()<.5)opiniones[sigla].push({nombre:f.profesores[0],valor:azar(),total:entre(1,20)});
+    }
+  }
+  return {secciones,opiniones,siglas};
+}
+
+// ── Fuerza bruta ────────────────────────────────────────────────────────────
+const minutos=h=>{const [x,y]=h.split(':').map(Number);return x*60+y;};
+// De la definición: una ventana dura desde que parte el módulo vacío hasta el siguiente.
+const horasDe=m=>((MODULOS[m+1]&&m+1!==5?minutos(MODULOS[m+1][0]):minutos(MODULOS[m][1])+10)-minutos(MODULOS[m][0]))/60;
+const opinion=o=>o?(o.total*o.valor+4*.6)/(o.total+4):.6;
+function ingenuo({secciones,siglas,opiniones},pref={}){
+  const riesgo=f=>ctx.optRiesgo({cupos:f.vacantes_disponibles,total:f.vacantes_total,...(pref.turno?pref.turno(f):{})});
+  const horas=f=>{const fijo=[],ayu=[];for(const x of f.horario)for(const d of x.dias)(x.tipo==='AYU'?ayu:fijo).push(d+x.modulo);return {fijo:[...new Set(fijo)],ayu:[...new Set(ayu)]};};
+  const prohibida=k=>(pref.diasLibres||[]).includes(k[0])||(pref.bloqueos||[]).includes(k)||(pref.moduloDesde&&+k.slice(1)<pref.moduloDesde)||(pref.moduloHasta&&+k.slice(1)>pref.moduloHasta);
+  const ramos=siglas.map(s=>{
+    const suyas=secciones.filter(f=>f.sigla===s).map(f=>({f,...horas(f),valor:opinion(opiniones[s].find(o=>o.nombre===f.profesores[0])),riesgo:riesgo(f)})).filter(x=>!x.fijo.some(prohibida));
+    const mejor=Math.max(...suyas.map(x=>x.valor)),grupos=new Map();
+    for(const x of suyas){x.profe=mejor-x.valor;const k=JSON.stringify([x.fijo.slice().sort(),x.ayu.slice().sort(),x.f.campus]);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(x);}
+    return [...grupos.values()].map(g=>{
+      const c=x=>(x.f.vacantes_disponibles===0?PESOS.sinCupos:0)+PESOS.profe*x.profe+x.riesgo;
+      g.sort((a,b)=>c(a)-c(b)||a.f.seccion-b.f.seccion);
+      return {secs:g,fijo:g[0].fijo,ayu:g[0].ayu,campus:g[0].f.campus,nrc:g[0].f.nrc};
+    });
+  });
+  const base=gs=>{
+    let c=0;
+    for(const g of gs){c+=PESOS.profe*g.secs[0].profe+PESOS.ayudantiaFuera*g.ayu.filter(prohibida).length;if(g.secs.every(x=>x.f.vacantes_disponibles===0))c+=PESOS.sinCupos;}
+    for(const d of 'LMWJVSD'){
+      const clases=gs.flatMap(g=>g.fijo.filter(k=>k[0]===d).map(k=>({m:+k.slice(1),campus:g.campus}))).sort((a,b)=>a.m-b.m);
+      const ayus=gs.flatMap(g=>g.ayu.filter(k=>k[0]===d).map(k=>+k.slice(1)));
+      if(!clases.length){if(ayus.length)c+=PESOS.ayudantiaSola;}
+      else{
+        const ms=[...new Set(clases.map(x=>x.m))];
+        c+=PESOS.dia+PESOS.tope*(clases.length-ms.length)+PESOS.cargado*Math.max(0,ms.length-5);
+        for(let m=ms[0];m<ms[ms.length-1];m++)if(!ms.includes(m))c+=PESOS.ventana*horasDe(m);
+        c+=PESOS.dosCampus*(new Set(clases.map(x=>x.campus)).size-1);
+        for(const x of clases)for(const y of clases)if(y.m===x.m+1&&x.campus!==y.campus&&y.m!==5)c+=PESOS.campusPegados;
+      }
+      const vistos=new Set();
+      for(const m of ayus){if(vistos.has(m))c+=PESOS.ayudantiaTope;vistos.add(m);}
+      for(const m of vistos)if(clases.some(x=>x.m===m))c+=PESOS.ayudantiaTope;
+    }
+    return c;
+  };
+  const choques=(g,h)=>g.fijo.filter(k=>h.fijo.includes(k)).length;
+  const total=gs=>{let n=0;gs.forEach((g,i)=>gs.forEach((h,j)=>{if(j<i)n+=choques(g,h);}));return n;};
+  const max=pref.maxTopes||0;
+  const firmeza=(gs,b0)=>gs.reduce((suma,g,i)=>{
+    const x=g.secs[0],ops=g.secs.slice(1).map(y=>[Math.max(0,PESOS.profe*(y.profe-x.profe)),y.riesgo]);
+    let otro=null;
+    for(const h of ramos[i]){
+      if(h===g)continue;
+      const nuevo=gs.map((e,j)=>j===i?h:e),r=h.secs.reduce((a,y)=>a*y.riesgo,1);
+      if(total(nuevo)<=max){ops.push([Math.max(0,base(nuevo)-b0)+LLENA.cambiar,r]);continue;}
+      const con=gs.map((e,j)=>j).filter(j=>j!==i&&choques(gs[j],h));
+      if(con.length===1&&ramos[con[0]].some(k=>k!==gs[con[0]]&&gs.every((e,j)=>j===i?!choques(k,h):j===con[0]||!choques(k,e))))otro=otro===null?r:Math.min(otro,r);
+    }
+    ops.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    if(otro!==null)ops.push([LLENA.moverOtro,otro]);
+    // Se prueban en orden hasta encontrar una con cupo.
+    const esperado=k=>k===ops.length?LLENA.perder:(1-ops[k][1])*Math.min(ops[k][0],LLENA.perder)+ops[k][1]*esperado(k+1);
+    return suma+x.riesgo*esperado(0);
+  },0);
+  const todas=[];
+  (function rec(i,gs){
+    if(i===ramos.length){if(total(gs)<=max){const b0=base(gs);todas.push({costo:b0+firmeza(gs,b0),dias:new Set(gs.flatMap(g=>g.fijo.map(k=>k[0]))).size,
+      horas:gs.length?base(gs)&&horasVentana(gs):0,gs,nrcs:gs.map(g=>g.nrc)});}return;}
+    for(const g of ramos[i])rec(i+1,[...gs,g]);
+  })(0,[]);
+  function horasVentana(gs){let c=0;for(const d of 'LMWJV'){const ms=[...new Set(gs.flatMap(g=>g.fijo.filter(k=>k[0]===d).map(k=>+k.slice(1))))].sort((a,b)=>a-b);
+    for(let m=ms[0];m<ms[ms.length-1];m++)if(!ms.includes(m))c+=horasDe(m);}return c;}
+  return {todas:todas.sort((a,b)=>a.costo-b.costo),ramos,choques,total};
+}
+const cerca=(a,b)=>Math.abs(a-b)<1e-6;
+
+console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
+{
+  let casos=0,sin=0,mal=[],minimos=0,malMinimos=0,malos5=0;
+  for(let i=0;i<400;i++){
+    const o=oferta(entre(2,5),6,{campus:i%4===0,modulos:i%3?8:5});
+    const pref={opiniones:o.opiniones,maximo:5};
+    if(i%5===1)pref.diasLibres=[uno(['L','M','W','J','V'])];
+    if(i%5===2)pref.moduloDesde=2;
+    if(i%5===3)pref.bloqueos=['L1','W5','J3'];
+    if(i%7===0)pref.maxTopes=1;
+    if(i%3===0){const antes=azar();pref.turno=()=>({antes,llevan:0});}
+    const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref),f=ingenuo(o,pref);
+    casos++;
+    if(!f.todas.length){sin++;if(r.combinaciones.length)mal.push(i);continue;}
+    if(r.incompleto||!r.combinaciones.length||!cerca(r.combinaciones[0].costo,f.todas[0].costo))mal.push(i+':'+r.combinaciones[0]?.costo+'≠'+f.todas[0].costo);
+    // Todas las que se ofrecen existen, cumplen y su costo es el que dice la definición.
+    for(const c of r.combinaciones){
+      const suya=f.todas.find(t=>c.ramos.every(x=>t.nrcs.includes(x.secciones[0].nrc)));
+      if(!suya||!cerca(suya.costo,c.costo))malos5++;
+    }
+    if(r.minimos){minimos++;if(r.minimos.dias!==Math.min(...f.todas.map(t=>t.dias))||!cerca(r.minimos.horas,Math.min(...f.todas.map(t=>t.horas))))malMinimos++;}
+  }
+  chk(`el costo del mejor coincide en ${casos} ofertas (${sin} sin solución)${mal.length?' — '+mal.slice(0,5).join(' '):''}`,!mal.length&&sin>5&&sin<200);
+  chk('todas las opciones son válidas y su costo es el de la definición',malos5===0);
+  chk(`«lo mínimo posible» de días y de ventanas es exacto (${minimos})`,minimos>150&&malMinimos===0);
+}
+
+console.log('\nSi se llena: el cambio que mueve menos ramos');
+{
+  let casos=0,mal=0,mueve=0,nada=0;
+  for(let i=0;i<150;i++){
+    const o=oferta(entre(2,4),5,{modulos:5}),pref={opiniones:o.opiniones};
+    const c=ctx.optimizarHorarios(o.secciones,o.siglas,pref).combinaciones[0];
+    if(!c)continue;
+    const plan=ctx.optimizarSiSeLlena(o.secciones,c,pref),f=ingenuo(o,pref);
+    const actual=o.siglas.map(s=>c.ramos.find(r=>r.sigla===s).secciones[0].nrc);
+    o.siglas.forEach((s,k)=>{
+      casos++;
+      const g=f.ramos[k].find(x=>x.nrc===actual[k]);
+      // Fuerza bruta: entre lo que no usa ese horario ni secciones nuevas sin cupo, cuántos cambian como mínimo.
+      const sirven=f.todas.filter(t=>t.nrcs[k]!==actual[k]&&t.gs.every((x,j)=>x.nrc===actual[j]||x.secs.some(y=>y.f.vacantes_disponibles>0)));
+      const minimo=Math.min(...sirven.map(t=>t.nrcs.filter((n,j)=>n!==actual[j]).length));
+      const p=plan[s];
+      if(g.secs.slice(1).some(x=>x.f.vacantes_disponibles>0)){if(p.tipo!=='misma')mal++;}
+      else if(!sirven.length){nada++;if(p.tipo!=='nada')mal++;}
+      else{if(p.tipo!=='cambio'||p.ramos.length!==minimo||p.ramos[0].sigla!==s)mal++;if(minimo>1)mueve++;}
+    });
+  }
+  chk(`${casos} casos: siempre el mínimo (${mueve} mueven más de un ramo, ${nada} sin salida)`,mal===0&&mueve>5&&nada>5);
+}
+
+console.log('\nCasos hechos a mano');
+{
+  // Cuatro días con nueve ventanas o cinco sin ninguna: gana lo segundo, y lo primero queda ofrecido.
+  const o=[sec('AAA1000',1,[b(['L','W'],1)]),sec('BBB1000',1,[b(['L','W'],8)]),sec('BBB1000',2,[b(['M','J'],1)])];
+  const r=ctx.optimizarHorarios(o,['AAA1000','BBB1000'],{});
+  chk('dos días más le ganan a doce módulos de ventana',r.combinaciones[0].ventanas===0&&r.combinaciones[0].diasFijos===4);
+  chk('y queda ofrecida la de menos días, con su rol',r.combinaciones.some(c=>c.rol==='dias'&&c.diasFijos===2));
+}
+{
+  const o=[sec('AAA1000',1,[b(['L'],1)],{profesores:['Pérez Ana']}),sec('AAA1000',2,[b(['M'],1)],{profesores:['Soto Luis']})];
+  const con=(ana,luis)=>ctx.optimizarHorarios(o,['AAA1000'],{opiniones:{AAA1000:[{nombre:'Ana Pérez',...ana},{nombre:'Luis Soto',...luis}]}}).combinaciones[0].ramos[0].secciones[0].seccion;
+  chk('gana el profe mejor opinado, aunque el nombre venga al revés',con({valor:.5,total:10},{valor:.9,total:10})===2);
+  chk('una sola opinión perfecta no le gana a veinte muy buenas',con({valor:.9,total:20},{valor:1,total:1})===1);
+  const evita=ctx.optimizarHorarios(o,['AAA1000'],{fijas:{AAA1000:{evita:'Soto Luis'}}});
+  chk('un profe que evitas no sale',evita.combinaciones.every(c=>c.ramos[0].secciones.every(s=>s.seccion===1)));
+  chk('evitar al único que hay deja el ramo sin opciones, y lo dice',ctx.optimizarHorarios([o[1]],['AAA1000'],{fijas:{AAA1000:{evita:'Soto Luis'}}}).sinOpciones[0]?.motivo==='evita');
+}
+{
+  // Firmeza: dos horarios iguales de cómodos; uno se apoya en una sección con 2 cupos y sin reemplazo.
+  const o=[sec('AAA1000',1,[b(['L'],1)],{vacantes_disponibles:2}),sec('AAA1000',2,[b(['M'],1)],{vacantes_disponibles:45}),sec('AAA1000',3,[b(['M'],1)],{vacantes_disponibles:45})];
+  const r=ctx.optimizarHorarios(o,['AAA1000'],{});
+  chk('a igual comodidad gana la que tiene cupos y reemplazo',r.combinaciones[0].ramos[0].secciones[0].seccion===2);
+  const dos=[...o.slice(0,1),sec('BBB1000',1,[b(['W'],1)],{vacantes_disponibles:48}),sec('BBB1000',2,[b(['W'],1)],{vacantes_disponibles:48})];
+  chk('se parte por el ramo que más duele perder',ctx.optimizarHorarios(dos,['AAA1000','BBB1000'],{}).combinaciones[0].apuro[0].sigla==='AAA1000');
+}
+{
+  const o=[sec('AAA1000',1,[b(['L'],1)]),sec('BBB1000',1,[b(['L'],2)],{campus:'Casa Central'}),sec('BBB1000',2,[b(['M'],2)])];
+  chk('no pega dos clases seguidas en campus distintos',ctx.optimizarHorarios(o,['AAA1000','BBB1000'],{}).combinaciones[0].ramos[1].secciones[0].seccion===2);
+}
+{
+  const o=[sec('AAA1000',1,[b(['L','W'],1)]),sec('BBB1000',1,[b(['L','J'],1)]),sec('CCC1000',1,[b(['V'],1)])],s=['AAA1000','BBB1000','CCC1000'];
+  chk('sin permiso, un tope de cátedra no se propone',!ctx.optimizarHorarios(o,s,{}).combinaciones.length);
+  const con=ctx.optimizarHorarios(o,s,{maxTopes:1}).combinaciones[0];
+  chk('con permiso sale y se avisa como tope de clases',con&&con.avisos.some(a=>a.tipo==='tope_clase')&&!con.avisos.some(a=>a.tipo==='tope'));
+  chk('dice qué par no cabe',JSON.stringify(ctx.optimizarParesImposibles(o,s,{}))==='[["AAA1000","BBB1000"]]');
+  const sueltas=ctx.optimizarSoltando([{id:'nada',secciones:o,siglas:s,preferencias:{}},{id:'tope',secciones:o,siglas:s,preferencias:{maxTopes:1}},{id:'sinB',secciones:o,siglas:['AAA1000','CCC1000'],preferencias:{}}]);
+  chk('dice qué soltar para que calce',sueltas.map(x=>x.id).sort().join()==='sinB,tope');
+}
+{
+  const o=[sec('AAA1000',1,[b(['L'],1)]),sec('AAA1000',2,[b(['V'],8)]),sec('BBB1000',1,[b(['L'],2)]),sec('BBB1000',2,[b(['V'],7)])];
+  const r=ctx.optimizarHorarios(o,['AAA1000','BBB1000'],{cerca:{AAA1000:[o[1].nrc],BBB1000:[o[2].nrc]}});
+  chk('al rearmar, no mover nada le gana a un horario más cómodo',r.combinaciones[0].cambia.length===0&&r.combinaciones[0].diasFijos===2);
+}
+{
+  // Riesgo: solo sirve para ordenar, así que se prueba el orden.
+  const R=x=>ctx.optRiesgo(x);
+  chk('menos cupos, más riesgo',R({cupos:2,total:50,antes:.3})>R({cupos:20,total:50,antes:.3})&&R({cupos:20,total:50,antes:.3})>R({cupos:45,total:50,antes:.3}));
+  chk('inscribir más tarde, más riesgo',R({cupos:30,total:60,antes:.9})>R({cupos:30,total:60,antes:.2}));
+  chk('sin cupos es seguro que no hay',R({cupos:0})===1);
+  chk('la que se está llenando más rápido, más riesgo',R({cupos:30,total:60,antes:.4,llevan:.25})>R({cupos:30,total:60,antes:.4,llevan:.75}));
+  const e=['2027-01-04','2027-01-05'];
+  chk('avance de la etapa: parte en 0, mitad al cerrar el primer día, 1 al final',ctx.optAvance(e,'2027-01-03','12:00')===0&&ctx.optAvance(e,'2027-01-04','18:00')===.5&&ctx.optAvance(e,'2027-01-05','08:00')===.5&&ctx.optAvance(e,'2027-01-06','09:00')===1);
+}
+
+// En ofertas enormes la búsqueda acepta quedar a lo más `margen` horas del óptimo.
+// Se mide en pasos y no en tiempo: el reloj de la máquina de pruebas no es el del
+// teléfono. Los horarios se repiten entre secciones, como en BuscaCursos.
+console.log('\nTamaño real: 5 a 8 ramos con hasta 20 secciones');
+{
+  const DIAS=['L','M','W','J','V'],PATRON=[['L','W'],['L','W','V'],['M','J'],['M','J']];
+  const real=nRamos=>{
+    const secciones=[],opiniones={},siglas=[];
+    for(let r=0;r<nRamos;r++){
+      const s='TST'+(1000+r),dias=uno(PATRON),mods=[entre(1,7),entre(1,7),entre(1,7)],ayu=[[uno(DIAS),entre(4,8)],[uno(DIAS),entre(4,8)]],lab=azar()<.3;
+      siglas.push(s);opiniones[s]=[];
+      for(let k=1,n=uno([1,3,6,10,14,20]);k<=n;k++){
+        const h=[b(dias,uno(mods))],a=uno(ayu);
+        if(azar()<.8)h.push(b([a[0]],a[1],'AYU'));
+        if(lab)h.push(b([uno(DIAS)],entre(4,7),'LAB'));
+        const f=sec(s,k,h,{vacantes_total:60,vacantes_disponibles:entre(5,60)});secciones.push(f);
+        if(azar()<.4)opiniones[s].push({nombre:f.profesores[0],valor:azar(),total:entre(1,12)});
+      }
+    }
+    return {secciones,opiniones,siglas};
+  };
+  const margenes=vm.runInContext('OPT_MARGENES',ctx),deFabrica=margenes.map(x=>[...x]);
+  const con=(ms,fn)=>{margenes.splice(0,margenes.length,...ms);try{return fn();}finally{margenes.splice(0,margenes.length,...deFabrica);}};
+  let cortados=0,nodos=0,peor=0,fuera=0,mirados=0,conMargen=0;
+  for(let i=0;i<60;i++){
+    const o=real(5+i%4),pref={opiniones:o.opiniones},t=process.hrtime.bigint(),r=ctx.optimizarHorarios(o.secciones,o.siglas,pref);
+    peor=Math.max(peor,Number(process.hrtime.bigint()-t)/1e6);nodos=Math.max(nodos,r.nodos);
+    if(r.incompleto)cortados++;
+    if(!r.margen&&!r.incompleto||!r.combinaciones.length)continue;
+    conMargen++;
+    const exacto=con([[150000,0]],()=>ctx.optimizarHorarios(o.secciones,o.siglas,{...pref,maximo:1}));
+    if(exacto.incompleto)continue;
+    mirados++;if(r.combinaciones[0].costo>exacto.combinaciones[0].costo+r.margen+1e-6)fuera++;
+  }
+  console.log(`       peor caso ${Math.round(peor)} ms y ${nodos} pasos; ${conMargen} con margen, ${mirados} comparadas con la búsqueda exacta`);
+  chk(`termina la búsqueda en casi todas (${cortados} de 60 sin terminar, y lo avisa)`,cortados<=2);
+  chk('nunca pasa de 4.500 pasos por búsqueda: el tiempo tiene techo',nodos<=4*4501);
+  chk('cuando acepta un margen o se corta, el resultado queda dentro de él',mirados>0&&fuera===0);
+}
+
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);

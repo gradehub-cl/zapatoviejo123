@@ -21,7 +21,8 @@
 // libre; una ayudantía ahí se propone con aviso. Ramo fijado: con
 // `fijas:{MAT1610:{nrc:12345}}` solo cuenta esa sección y con
 // `fijas:{MAT1610:{profe:'Pérez Juan'}}` solo las de ese profe. Si lo fijado ya
-// no está en la oferta, el ramo queda sin opciones con motivo 'fija'.
+// no está en la oferta, el ramo queda sin opciones con motivo 'fija'. Con
+// `fijas:{MAT1610:{evita:'Pérez Juan'}}` cuentan todas menos las de ese profe.
 //
 // Cupos (idea de HorarioUC, que muestra los cupos por sección; solo la idea,
 // ese repo no tiene licencia): dentro de un mismo horario va primero la
@@ -112,6 +113,7 @@ function armadorPreferencias(p){
     if(!f||typeof f!=='object')continue;
     if(Number.isInteger(Number(f.nrc))&&Number(f.nrc)>0)fijas[String(sigla).toUpperCase()]={nrc:Number(f.nrc)};
     else if(typeof f.profe==='string'&&f.profe.trim())fijas[String(sigla).toUpperCase()]={profe:f.profe};
+    else if(typeof f.evita==='string'&&f.evita.trim())fijas[String(sigla).toUpperCase()]={evita:f.evita};
   }
   return {
     diasLibres:new Set(Array.isArray(p.diasLibres)?p.diasLibres:[]),
@@ -182,7 +184,8 @@ function armadorComparar(a,b){
 function armadorCumpleFija(fila,fija){
   if(!fija)return true;
   if(fija.nrc)return Number(fila&&fila.nrc)===fija.nrc;
-  if(fija.profe){const n=armadorNombreNormal(fija.profe);return (fila&&fila.profesores||[]).some(x=>armadorNombreNormal(x)===n);}
+  const quien=fija.profe||fija.evita;
+  if(quien){const n=armadorNombreNormal(quien),esta=(fila&&fila.profesores||[]).some(x=>armadorNombreNormal(x)===n);return fija.evita?!esta:esta;}
   return true;
 }
 // Plan B por ramo (Lucas, 2026-12-20): si la sección elegida se llena, ¿qué
@@ -192,7 +195,7 @@ function armadorCumpleFija(fila,fija){
 // mismo horario ya van como «Si se llena, mismo horario». Devuelve
 // {SIGLA:[{secciones,bloques}]} con a lo más `maximo` por ramo, primero las con
 // cupos y el profe preferido. No mira lo fijado: el plan B es justamente
-// para cuando lo fijado no se pudo.
+// para cuando lo fijado no se pudo. Un profe que se evita, sí.
 function armadorAlternativas(secciones,combinacion,preferencias,maximo=2){
   const pref=armadorPreferencias(preferencias);
   const salida={};
@@ -201,7 +204,8 @@ function armadorAlternativas(secciones,combinacion,preferencias,maximo=2){
   for(const r of combinacion.ramos){
     const sigla=String(r.sigla||'').toUpperCase();
     const ya=new Set((r.secciones||[]).map(s=>s.nrc));
-    const filas=(Array.isArray(secciones)?secciones:[]).filter(f=>String(f&&f.sigla||'').toUpperCase()===sigla&&f.vigente!==false&&!ya.has(f.nrc));
+    const filas=(Array.isArray(secciones)?secciones:[]).filter(f=>String(f&&f.sigla||'').toUpperCase()===sigla&&f.vigente!==false&&!ya.has(f.nrc)
+      &&(!pref.fijas[sigla]?.evita||armadorCumpleFija(f,pref.fijas[sigla])));
     if(!filas.length)continue;
     const ocupado=fijosDe(sigla);
     const {grupos}=armadorGrupos(sigla,filas,pref);

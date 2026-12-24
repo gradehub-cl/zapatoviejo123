@@ -679,7 +679,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="asp-card">
         <div class="asp-eyebrow">Estadísticas</div>
         <div class="asp-semester">Sem. 2 · 2026</div>
-        <div class="asp-gpa-label">Promedio general</div>
+        <div class="asp-gpa-label">Promedio del semestre</div>
         <div class="asp-gpa">5,2</div>
         <div class="asp-section-title">Avance del semestre</div>
         <div class="asp-progress-card">
@@ -878,7 +878,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="scroll">
     <div class="greet-hero"><div class="greet-line" id="home-greeting">Hola</div><div id="home-hoy" class="home-hoy" hidden></div></div>
     <div class="gpa-card">
-      <div class="gpa-label">Promedio general</div>
+      <div class="gpa-label">Promedio del semestre</div>
       <div class="gpa-reading">
         <div class="gpa-num" id="home-gpa">·</div>
         <span class="promedio-exacto" id="home-gpa-exacto" hidden></span>
@@ -899,6 +899,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         </div>
       </div>
     </div>
+    <div id="home-insights" style="display:none;"></div>
     <div id="home-wrapped" class="home-wrapped" style="display:none;"></div>
     <section id="home-cierre" class="semestre-nuevo home-cierre" aria-labelledby="home-cierre-titulo" hidden></section>
     <section id="home-semestre-nuevo" class="semestre-nuevo" aria-labelledby="semestre-nuevo-titulo" hidden></section>
@@ -934,12 +935,15 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         <span class="chevron-r" aria-hidden="true">›</span>
       </button>
     </section>
-    <div id="home-insights" style="display:none;"></div>
-    <div id="home-evolucion" class="home-evolucion" hidden></div>
     <section id="home-semestres" class="home-semestres" aria-label="Tus semestres" hidden></section>
-    <button class="sim-global-cta" id="sim-global-btn" data-accion="openSimGlobalModal" style="display:none;">
-      <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
-    </button>
+    <div class="home-mas">
+      <button type="button" class="sim-global-cta" id="home-evolucion" data-accion="verEvolucionStats" hidden>
+        <span>Tu promedio en el tiempo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="sim-global-cta" id="sim-global-btn" data-accion="openSimGlobalModal" style="display:none;">
+        <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+    </div>
     <!-- Aviso de instalación. Va acá, al final de la lista, y no flotando:
          se lee cuando se llega, se va con el scroll y nunca tapa un botón.
          app.js decide si aparece (ver `pintarAvisoInstalar`). -->

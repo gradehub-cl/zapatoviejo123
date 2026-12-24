@@ -37,6 +37,8 @@ const TOPES={
   // +7 KB (24-12-2026): la ruta crítica (ruta.js) y su pantalla. No se puede
   // separar: la usa la primera vista del plan. No toca lo que baja al abrir.
   'plan-carrera.js':19*KB,
+  // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
+  'optimizador.js':16*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
