@@ -7,7 +7,7 @@ function arnes(nativa=true){
  const w={innerHeight:800,visualViewport:{height:500,offsetTop:0,addEventListener:(n,f)=>eventos['vp-'+n]=f},Capacitor:{Plugins:plugins},addEventListener:(n,f)=>eventos['window-'+n]=f};
  plugins.StatusBar={setStyle:async x=>llamadas.push(['barra',x.style])};plugins.Keyboard={hide:async()=>llamadas.push(['ocultar-teclado']),setStyle:async x=>llamadas.push(['teclado',x.style]),addListener:async(n,f)=>eventos[n]=f};
  plugins.Haptics={notification:async x=>llamadas.push(['notification',x.type]),impact:async x=>llamadas.push(['impact',x.style]),selectionStart:async()=>llamadas.push(['start']),selectionChanged:async()=>llamadas.push(['seleccion'])};
- const ctx={window:w,document:d,navigator:{onLine:true},S:{onboardingDone:true},currentUser:{id:'sintetico'},currentTab:'home',getCacheOwner:()=> 'sintetico',Date:{now:()=>ahora},enAppNativa:()=>nativa,enAppIOS:()=>nativa,prefersDark:()=>oscuro,requestAnimationFrame:f=>raf.push(f),getComputedStyle:e=>e.css||{overflowY:'visible',fontSize:'16px'},MutationObserver:class{constructor(f){eventos.mutacion=f}observe(){}},ResizeObserver:class{constructor(f){eventos.tamano=f}observe(){}},setTimeout(){},clearTimeout(){}};
+ const ctx={window:w,document:d,navigator:{onLine:true},S:{onboardingDone:true},currentUser:{id:'sintetico'},currentTab:'home',getCacheOwner:()=> 'sintetico',Date:{now:()=>ahora},enAppNativa:()=>nativa,enAppIOS:()=>nativa,prefersDark:()=>oscuro,requestAnimationFrame:f=>raf.push(f),getComputedStyle:e=>e.css||{overflowY:'visible',fontSize:'16px'},MutationObserver:class{constructor(f){eventos.mutacion=f}observe(){}},ResizeObserver:class{constructor(f){eventos.tamano=f}observe(){}unobserve(){}},setTimeout(){},clearTimeout(){}};
  vm.createContext(ctx);vm.runInContext(vib+'\n'+codigo,ctx);
  const run=s=>vm.runInContext(s,ctx);const cuadros=()=>{for(let f;f=raf.shift();)f();};
  return {ctx,eventos,llamadas,plugins,ids,d,w,clases,run,cuadros,avanzar:n=>ahora+=n,modo:v=>oscuro=v};
@@ -33,7 +33,8 @@ function arnes(nativa=true){
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
   assert.equal(pedidos[0].top,700-(libre-300-16),'sube lo que el teclado va a tapar');assert.equal(pedidos[0].behavior,'smooth');assert.equal(c.style.paddingBottom,'320px','y presta ese alto al final del contenido');
   b.eventos['vp-resize']();assert.equal(c.style.paddingBottom,'320px','la hoja todavía no se achica: lo prestado sigue');
-  b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');
+  b.eventos.tamano();assert.equal(c.style.paddingBottom,'320px','se achicó la app pero la hoja no: devolverlo acá hacía saltar el campo');
+  const entera=c.getBoundingClientRect;c.getBoundingClientRect=()=>({top:100,bottom:libre});b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');c.getBoundingClientRect=entera;
   b.eventos.keyboardDidHide();b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(c.style.paddingBottom,'320px');
   b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
   // La lista termina 38 pt antes que la pantalla: el campo no queda cortado por su borde.
@@ -44,13 +45,14 @@ function arnes(nativa=true){
   const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
   const campoDe=(modo)=>({style:{},tagName:'INPUT',type:'text',inputMode:modo,enterKeyHint:'',matches:()=>true,css:{fontSize:'16px'}});
   b.eventos.focusin({target:campoDe('decimal')});b.eventos.focusin({target:campoDe('decimal')});const texto=campoDe('');b.eventos.focusin({target:texto});
-  assert.deepEqual(barra,[true,false]);assert.equal(texto.enterKeyHint,'done');
+  assert.deepEqual(barra,[true,false]);b.eventos.focusin({target:{...campoDe(''),tagName:'TEXTAREA'}});assert.equal(barra.at(-1),true,'en un texto largo la tecla de abajo baja de línea: también lleva «listo»');assert.equal(texto.enterKeyHint,'done');
  }
  a.eventos.scroll({});assert(a.clases.has('nativa-desplazando'),'al moverse la lista la fila pierde el realce');a.eventos.touchstart();assert(!a.clases.has('nativa-desplazando'),'y el próximo toque vuelve a marcar');a.eventos.pointercancel();assert(a.clases.has('nativa-desplazando'));a.eventos.touchstart();
  {const b=arnes();b.cuadros();let cerrado=0;const buscar={type:'search',matches:()=>true,blur:()=>cerrado++};b.d.activeElement=buscar;b.eventos.scroll({target:{}});assert.equal(cerrado,0,'acomodar el campo no cierra el teclado');b.eventos.touchstart({touches:[1]});b.eventos.scroll({target:buscar});assert.equal(cerrado,0);b.eventos.scroll({target:{}});assert.equal(cerrado,1,'desplazar los resultados sí');b.eventos.touchend({touches:[]});b.eventos.touchstart({touches:[1]});b.d.activeElement={type:'text',blur:()=>cerrado++};b.eventos.scroll({target:{}});assert.equal(cerrado,1,'un campo de nota queda abierto');}
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
+ {const f=leer('src/app/instalacion-nativa.js').match(/function listaSugerencias[^\n]*/)[0],lista=ios=>vm.runInNewContext(f+";listaSugerencias('x')",{enAppIOS:()=>ios});assert.equal(lista(true),'','en iPhone la lista tapaba las filas de abajo');assert.equal(lista(false),' list="x"');}
  assert.match(leer('ios/App/App/MainViewController.swift'),/keyboardWillShowNotification[\s\S]*view\.window\?\.backgroundColor = webView\?\.underPageBackgroundColor/,'la ventana detrás del teclado toma el fondo de la página');
  const css=leer('styles.css'),bloque=css.slice(css.indexOf('/* Interacción nativa:'));
  const reglas=(bloque.replace(/\/\*[\s\S]*?\*\//g,'').match(/[^{}]+(?=\{)/g)||[]).filter(r=>!r.trim().startsWith('@'));
