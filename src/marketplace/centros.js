@@ -441,20 +441,39 @@ function entrarAlCentroDesdeModal(){
   const c=(typeof centrosCache!=='undefined'&&Array.isArray(centrosCache))?centrosCache.find(x=>x.id===id)||centrosPropios()[0]:null;
   if(c)cambiarACentro(c.id);
 }
+// Sacar, salir, retirar o responder un traspaso: si no se guardó, se dice y la
+// pantalla queda como estaba. supabase-js no lanza el error, lo devuelve: antes
+// se perdía y parecía que sí había funcionado. Un segundo toque mientras va el
+// primero no manda otro.
+const _accionesCentro=new Set();
+async function accionCentro(rpc,args,fallo){
+  const clave=rpc+JSON.stringify(args);
+  if(_accionesCentro.has(clave))return false;
+  _accionesCentro.add(clave);
+  let error=null;
+  try{error=(await supabaseClient.rpc(rpc,args)).error;}catch(e){error=e;}
+  finally{_accionesCentro.delete(clave);}
+  if(error&&typeof showToast==='function'){
+    // P0001 es una regla nuestra («traspasa el mando antes de salir»): insistir no sirve.
+    const regla=error.code==='P0001'&&String(error.message||'');
+    showToast(fallo+' '+(regla?regla[0].toUpperCase()+regla.slice(1)+'.':navigator.onLine===false?'Estás sin conexión.':'Intenta de nuevo.'),true);
+  }
+  return !error;
+}
 // Sacar o salir no tiene vuelta atrás sin un link nuevo: se confirma antes.
 function quitarMiembroCentro(userId){
   const c=centroActivo();if(!c)return;
   const m=(centroDirectiva[c.id]||[]).find(x=>x.user_id===userId);
   const quien=m&&m.username?'@'+m.username:'esta persona';
   showConfirm(`¿Sacar a ${quien} de la directiva?`,`Deja de ver la cuenta de ${c.nombre}. Para que vuelva, tendrás que mandarle un link nuevo.`,async()=>{
-    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:userId});}catch(e){}
+    if(!await accionCentro('centro_quitar_miembro',{p_centro:c.id,p_user:userId},'No pudimos sacar a '+quien+'.'))return;
     delete centroDirectiva[c.id];renderCentro();
   },{label:'Sacar',focusCancel:true});
 }
 function salirDeCentro(){
   const c=centroActivo();if(!c||!currentUser)return;
   showConfirm(`¿Salir de ${c.nombre}?`,'Dejas de ver la cuenta del centro. Para volver, la presidencia tendrá que mandarte un link nuevo.',async()=>{
-    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id});}catch(e){}
+    if(!await accionCentro('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id},'No pudimos sacarte de '+c.nombre+'.'))return;
     await cargarCentros();volverACuentaPropia();
   },{label:'Salir',focusCancel:true});
 }
@@ -488,7 +507,7 @@ async function enviarTraspasoCentro(){
 }
 async function responderTraspasoCentro(acepto){
   const t=traspasoParaMi();if(!t)return;
-  try{await supabaseClient.rpc('centro_aceptar_traspaso',{p_traspaso:t.traspaso_para_mi,p_acepto:!!acepto});}catch(e){}
+  if(!await accionCentro('centro_aceptar_traspaso',{p_traspaso:t.traspaso_para_mi,p_acepto:!!acepto},'No pudimos guardar tu respuesta.'))return;
   delete centroDirectiva[t.id];
   await cargarCentros();
   if(acepto&&centrosPropios().some(c=>c.id===t.id))cambiarACentro(t.id);
@@ -699,7 +718,7 @@ async function enviarAyudantiaCentro(){
 }
 async function retirarAyudantiaCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_ayudantia',{p_ayudantia:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_ayudantia',{p_ayudantia:id},'No pudimos retirar la ayudantía.'))return;
   delete centroAyudantias[c.id];cargarAyudantiasCentro(c.id);
 }
 
@@ -882,7 +901,7 @@ async function enviarEncuestaCentro(){
 }
 async function retirarEncuestaCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_encuesta',{p_encuesta:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_encuesta',{p_encuesta:id},'No pudimos retirar la encuesta.'))return;
   delete centroEncuestas[c.id];cargarEncuestasCentro(c.id);
 }
 
@@ -1065,7 +1084,7 @@ async function enviarAvisoCentro(){
 }
 async function retirarAvisoCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_aviso',{p_aviso:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_aviso',{p_aviso:id},'No pudimos retirar el aviso.'))return;
   delete centroAvisos[c.id];renderCentro();
 }
 
@@ -1345,7 +1364,7 @@ async function pintarCentrosAdmin(raiz){
   caja.querySelectorAll('[data-admin-centro-estado]').forEach(b=>b.addEventListener('click',async()=>{
     const art=b.closest('[data-admin-centro]');if(!art)return;
     b.disabled=true;
-    try{await supabaseClient.rpc('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado});}catch(e){}
+    if(!await accionCentro('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado},'No quedó guardado.')){b.disabled=false;return;}
     pintarCentrosAdmin(raiz);
   }));
   caja.querySelectorAll('[data-admin-centro-ver]').forEach(b=>b.addEventListener('click',()=>{
