@@ -32,6 +32,7 @@ function arnes(nativa=true){
   const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
   assert.equal(pedidos[0].top,700-(libre-300-16),'sube lo que el teclado va a tapar');assert.equal(pedidos[0].behavior,'smooth');assert.equal(c.style.paddingBottom,'320px','y presta ese alto al final del contenido');
+  const alto=b.w.visualViewport.height;b.w.visualViewport.height=800;b.eventos.tamano();assert.equal(c.style.paddingBottom,'320px','el aviso inicial de observar la hoja no cuenta: el teclado recién parte');b.w.visualViewport.height=alto;
   b.eventos['vp-resize']();assert.equal(c.style.paddingBottom,'320px','la hoja todavía no se achica: lo prestado sigue');
   b.eventos.tamano();assert.equal(c.style.paddingBottom,'320px','se achicó la app pero la hoja no: devolverlo acá hacía saltar el campo');
   const entera=c.getBoundingClientRect;c.getBoundingClientRect=()=>({top:100,bottom:libre});b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');c.getBoundingClientRect=entera;

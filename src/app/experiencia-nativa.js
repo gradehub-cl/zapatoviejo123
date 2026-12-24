@@ -120,10 +120,11 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   // recién ahí: antes, la última nota de una lista larga caía detrás del teclado.
   const achicada=()=>{llego();alFoco();};
   // Una hoja se achica un cuadro o dos después que `.app`. Devolverlo antes le
-  // quita el piso al campo, que baja y vuelve a subir.
+  // quita el piso al campo, que baja y vuelve a subir. Y observar una hoja avisa
+  // una vez de inmediato, con el teclado recién partiendo: ahí tampoco.
   const alCambiarAlto=()=>{
     const vp=window.visualViewport,c=_prestadoAlTeclado;
-    if(c&&vp&&c.getBoundingClientRect().bottom>vp.offsetTop+vp.height+1)return;
+    if(c&&vp&&(_tecladoSubiendo||c.getBoundingClientRect().bottom>vp.offsetTop+vp.height+1))return;
     achicada();
   };
   window.visualViewport?.addEventListener('resize',()=>{_tecladoSubiendo=0;alFoco();if(_prestadoAlTeclado)setTimeout(achicada,400);});
