@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
 const appPath=process.env.GRADEHUB_APP||path.join(raiz,'app.js');
-const scripts=[];
+const scripts=[],plazos=[];
 const stub=()=>({
   style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},
   addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},
@@ -18,7 +18,7 @@ const ctx={
   },
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},
   location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
-  setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){},
+  setTimeout:(f,ms)=>ms>=10000?(plazos.push(f),-plazos.length):setTimeout(f,ms),clearTimeout:n=>n<0?plazos[-n-1]=null:clearTimeout(n),requestAnimationFrame(){return 1},cancelAnimationFrame(){},
 };
 vm.createContext(ctx);
 for(const file of ['data.js','engine.js'])vm.runInContext(fs.readFileSync(path.join(raiz,file),'utf8'),ctx,{filename:file});
@@ -35,8 +35,9 @@ function chk(nombre,cond){if(cond){ok++;console.log('  OK   '+nombre);}else{fail
   chk('se agrega un solo script',scripts.length===1);
   chk('el archivo hereda el SHA de app.js',scripts[0]&&scripts[0].src==='cursos-uc.js?v=abc1234');
 
-  scripts[0].onerror();
-  chk('un error resuelve false',await primera===false);
+  // Ni llega ni falla: a los 30 s se da por fallida, así nadie queda esperando.
+  plazos[0]();
+  chk('una descarga colgada vence y resuelve false',await primera===false);
 
   console.log('\n=== Fallar conserva el catálogo pequeño ===');
   const respaldo=run("searchCatalog('TTF013','uc','ING-PC',2)");
@@ -47,7 +48,7 @@ function chk(nombre,cond){if(cond){ok++;console.log('  OK   '+nombre);}else{fail
   chk('después de fallar se puede reintentar',scripts.length===2&&reintento!==primera);
   run("CURSOS_UC_FULL=[['ZZZ9999','Curso sintético de carga diferida',12,0]];ESCUELAS_UC=['Escuela de prueba'];");
   scripts[1].onload();
-  chk('el reintento cargado resuelve true',await reintento===true);
+  chk('el reintento cargado resuelve true y suelta el plazo',await reintento===true&&plazos[1]===null);
   const ampliado=run("searchCatalog('ZZZ9999','uc','ING-PC',2)");
   chk('el catálogo cargado se busca por sigla',ampliado.length===1&&ampliado[0].creditos===12&&ampliado[0].escuela==='Escuela de prueba');
   chk('una vez cargado no vuelve a pedir el archivo',run('cargarCursosUC()')===reintento&&scripts.length===2);

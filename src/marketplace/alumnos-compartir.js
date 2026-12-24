@@ -203,6 +203,13 @@ function capturarProfeDeUrl(){
   return c;
 }
 
+// El link sigue guardado: se reintenta acá mismo, sin recargar GradeHub.
+function falloInvitacionProfesor(){
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML='<div class="modal-title">Invitación de tu profesor</div><div data-fallo-invitacion></div><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Ahora no</button></div>';
+  pintarFalloCarga(modal.querySelector('[data-fallo-invitacion]'),'la invitación',()=>{closeModal();revisarInvitacionProfesor();});
+  openModal();
+}
 let invitacionProfeAbierta=false;
 async function revisarInvitacionProfesor(){
   const codigo=profePendiente();
@@ -217,7 +224,7 @@ async function revisarInvitacionProfesor(){
   try{
     const {data,error}=await supabaseClient.rpc('profesor_por_codigo',{p_codigo:codigo});
     if(currentUser?.id!==uid)return false;
-    if(error){showToast('No pudimos abrir la invitación. Recarga GradeHub para intentarlo de nuevo.',true);return false;}
+    if(error){falloInvitacionProfesor();return false;}
     const profe=Array.isArray(data)?data[0]:null;
     if(!profe){
       olvidarProfePendiente();
@@ -231,13 +238,13 @@ async function revisarInvitacionProfesor(){
     if(currentUser?.id!==uid)return false;
     if(previo.error){
       if(!['PGRST202','42883'].includes(previo.error.code)){
-        showToast('No pudimos revisar lo que ya compartes. Intenta de nuevo.',true);
+        falloInvitacionProfesor();
         return false;
       }
     }else if(previo.data&&Array.isArray(previo.data.ramos))compartido=previo.data;
     abrirHojaInvitacionProfesor(codigo,profe,compartido);
     return true;
-  }catch(e){showToast('No pudimos abrir la invitación. Recarga GradeHub para intentarlo de nuevo.',true);return false;}
+  }catch(e){falloInvitacionProfesor();return false;}
   finally{invitacionProfeAbierta=false;}
 }
 
