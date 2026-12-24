@@ -502,12 +502,21 @@ function gh_crearCalculoRamo(deps){
     const elegidas=gh_reemplazosOptativos(estructura,notas,r.reemplazosOptativos,calcular,gradesOf(r));
     return {...calcular(elegidas.notas),reemplazosOptativosAplicados:elegidas.aplicados};
   }
+  // Una lista sin cantidad pesa entera en el promedio desde su primera nota,
+  // pero si trae una evaluación anotada sin nota (con fecha, por ejemplo) esa
+  // parte todavía no se rinde: el avance no la puede contar.
+  function listaConPendientes(c,notas){
+    return !c.partial_weight&&c.children.some(h=>h.type==='leaf'&&!Number.isFinite(notas[h.id]));
+  }
   function coberturaAvance(base){
     // Una simulación antigua sin casilla reconocible conserva su promedio,
     // pero no permite afirmar qué casilla se rindió. No se reasigna ni borra.
-    if(!base.estructura.children.some(c=>c.partial_weight&&c.children.some(h=>h.unassigned)))return base.res.coverage;
+    if(!base.estructura.children.some(c=>listaConPendientes(c,base.notas)||c.partial_weight&&c.children.some(h=>h.unassigned)))return base.res.coverage;
     const arbol=gh_clonarArbol(base.estructura);
-    arbol.children.forEach(c=>{if(c.partial_weight)c.children=c.children.filter(h=>!h.unassigned);});
+    arbol.children.forEach(c=>{
+      if(c.partial_weight)c.children=c.children.filter(h=>!h.unassigned);
+      else if(listaConPendientes(c,base.notas))c.partial_weight=true;
+    });
     return calculateFinalGrade(arbol,base.notas).coverage;
   }
   function avanceRamo(r,calculo){
@@ -523,7 +532,9 @@ function gh_crearCalculoRamo(deps){
       if(pesos)cobertura=pesos.propio+pesos.externo;
     }
     const done=declarado-vigente+vigente*cobertura;
-    return {pct:Math.round(done/total*100),pending:total-done,total};
+    // Con algo pendiente nunca se redondea a 100 %: se lee como ramo cerrado.
+    const pct=Math.round(done/total*100);
+    return {pct:pct>=100&&total-done>1e-6?99:pct,pending:total-done,total};
   }
   function ramoCompletamenteEvaluado(r,calculo){
     // Tener nota en todo lo declarado no cierra un ramo cuya pauta aún omite
@@ -543,6 +554,9 @@ function gh_crearCalculoRamo(deps){
       // Una casilla reemplazada solo está activa si no tenía nota propia.
       let reemplazadas=0;
       for(let s=0;s<objetivo;s++)if(cubiertas.has(gh_claveAusenciaCasilla(c.id,s)))reemplazadas++;
+      // En una lista sin cantidad, una evaluación anotada sin nota es algo que
+      // falta: el cierre del semestre y la nota necesaria ya la cuentan.
+      if(objetivo===1&&(c.notas||[]).some(n=>typeof n.valor!=='number'))return false;
       return (c.notas||[]).filter(n=>typeof n.valor==='number').length+reemplazadas>=objetivo;
     });
   }
@@ -607,7 +621,7 @@ function gh_crearCalculoRamo(deps){
     return lista.find(x=>(!link.sigla||!codigo(x))&&normName(x.nombre)===normName(link.ramo))||null;
   }
   function pesosRendidosVinculo(r,base,ajena,paraAvance=false){
-    const parcial=b=>b.estructura.children.some(c=>c.partial_weight&&b.res.breakdown.some(f=>f.id===c.id&&!f.complete));
+    const parcial=b=>b.estructura.children.some(c=>(paraAvance&&listaConPendientes(c,b.notas))||c.partial_weight&&b.res.breakdown.some(f=>f.id===c.id&&!f.complete));
     if(!parcial(base)&&!parcial(ajena))return null;
     const p=(r.aporta.peso||0)/100;
     const cobertura=paraAvance?coberturaAvance:b=>b.res.coverage;

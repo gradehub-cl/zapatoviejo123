@@ -183,11 +183,12 @@ function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
   }
   const av=document.getElementById('ramo-avance');
   if(av){
-    const {peso,n}=cerrado?{peso:0,n:0}:pendienteFicha(calculo);
+    const n=cerrado?0:pendientesFicha(calculo);
     if(!n||!r.categorias.length){av.hidden=true;av.innerHTML='';}
     else{
-      // Se trunca: un 99,6 % evaluado no puede decir 100 % con algo pendiente.
-      const evaluado=Math.max(0,Math.min(99,Math.floor((1-peso)*100+1e-9)));
+      // El mismo avance que muestran Inicio y Estadísticas; con algo pendiente
+      // (un bonus sin peso, por ejemplo) nunca dice 100 %.
+      const evaluado=Math.max(0,Math.min(99,calculoRamo.avanceRamo(r,calculo).pct));
       const texto=`${evaluado}% del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
       av.hidden=false;
       av.innerHTML=`<div class="ficha-avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${evaluado}" aria-label="${esc(texto)}"><i style="width:${evaluado}%"></i></div><span aria-hidden="true">${esc(texto)}</span>`;
@@ -197,19 +198,17 @@ function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
 // Lo que falta: las casillas sin nota (emptyLeaves, con su peso efectivo) más
 // las evaluaciones que todavía no tienen ni una casilla (un examen sin nota no
 // tiene hojas y emptyLeaves no lo ve). Mismo reparto que gh_effWeights.
-function pendienteFicha(calculo){
-  const vacias=(calculo.res&&calculo.res.emptyLeaves)||[];
-  let peso=vacias.reduce((s,l)=>s+(Number(l.effectiveWeight)||0),0),n=vacias.length;
+function pendientesFicha(calculo){
+  let n=((calculo.res&&calculo.res.emptyLeaves)||[]).length;
   const over=calculo.res?.weightOverrides||{};
-  const walk=(nodo,pw)=>{
-    if(!nodo||nodo.type==='leaf')return;
-    const hijos=nodo.children||[];
-    if(!hijos.length){if(pw>0){peso+=pw;n++;}return;}
-    const total=hijos.reduce((s,c)=>s+(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0),0);
-    for(const c of hijos)walk(c,total>0?pw*(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0)/total:0);
+  const contar=nodo=>{
+    for(const c of nodo.children||[]){
+      if(c.type==='leaf'||!(gh_weightOf(c,over)>0))continue;
+      if((c.children||[]).length)contar(c);else n++;
+    }
   };
-  if(calculo.estructura)(calculo.estructura.children||[]).length?walk(calculo.estructura,1):null;
-  return {peso:Math.min(1,peso),n};
+  if(calculo.estructura)contar(calculo.estructura);
+  return n;
 }
 // Cuánto vale cada casilla en el ramo entero, con las reglas vigentes (pesos
 // efectivos del motor). Solo se muestra: no cambia ningún cálculo.
