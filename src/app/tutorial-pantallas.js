@@ -23,8 +23,8 @@
 const TUTORIAL_KEY='gradehub_tutorial_visto';
 const TUTORIAL_PASOS={
   home:[
-    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.',si:()=>tutorialConNotas()},
-    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Aparece acá con tu primera nota y se calcula solo, con las reglas de tu universidad.',si:()=>tutorialConRamos()&&!tutorialConNotas()},
+    {el:'.gpa-card',titulo:'Tu promedio del semestre',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.',si:()=>tutorialConNotas()},
+    {el:'.gpa-card',titulo:'Tu promedio del semestre',texto:'Aparece acá con tu primera nota y se calcula solo, con las reglas de tu universidad.',si:()=>tutorialConRamos()&&!tutorialConNotas()},
     {el:'#home-ramos .ramo-row',titulo:'Tus ramos',texto:'Toca uno para poner notas y ver cuánto te falta. Mantenlo apretado para cambiarlo de lugar.'},
     {el:'#herramientas-boton',titulo:'Herramientas',texto:'Calculadora de nota, foto del horario y más, siempre a mano.'},
     {el:'#nav-perfil',titulo:'Conecta tu agente de IA',texto:'ChatGPT, Claude o Gemini pueden leer tus notas y proponerte fechas y notas. Tú apruebas cada cambio. Está en Perfil › Agentes conectados.',
