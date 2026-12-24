@@ -8,7 +8,7 @@ function arnes({ios=true,confirma=false,cerrar=true,pregunta=false}={}){
   const cierra=x=>{cerrados.push(x);if(!pregunta)ov.abierta=false;};
   const equis={click:()=>cierra('x')},barra={isConnected:true,querySelector:()=>cerrar?equis:null};
   const hoja={style:{},offsetHeight:800,addEventListener:(n,h)=>hs[n]=h,querySelector:s=>s==='.hoja-confirmar'?(confirma?{}:null):s==='.hoja-barra'?barra:null};
-  const ov={abierta:true,querySelector:()=>hoja,classList:{contains:()=>ov.abierta},animate(){const v={currentTime:0,pause(){},play(){},cancel(){v.cancelado=true}};velos.push(v);return v;}};
+  const ov={style:{},abierta:true,querySelector:()=>hoja,classList:{contains:()=>ov.abierta},animate(k,o){const v={k,o,currentTime:0,pause(){},play(){},cancel(){v.cancelado=true}};velos.push(v);return v;}};
   const conf={classList:{contains:()=>conf.abierta},abierta:false};
   const ctx={enAppIOS:()=>ios,window:{matchMedia:q=>({matches:!q.includes('reduce')})},MutationObserver:class{constructor(h){observar=h}observe(){}},pedirCerrarModal:()=>cierra('pedir'),setTimeout:h=>esperas.push(h),
     document:{getElementById:id=>id==='modal'?ov:id==='confirm-overlay'?conf:null,addEventListener:(n,h)=>doc[n]=h,removeEventListener:n=>delete doc[n]}};
@@ -32,6 +32,9 @@ assert.equal(a.velos[0].currentTime,1000*300/800,'el fondo se aclara junto con l
 assert.deepEqual(a.cerrados,['x'],'bajarla más de un tercio la cierra con su misma X');
 assert.deepEqual([a.hoja.style.transform,a.hoja.style.transition],['',''],'y deja la salida a la transición de siempre');
 a=arnes({cerrar:false});a.arrastrar(largo);assert.deepEqual(a.cerrados,['pedir'],'con «volver» en la barra, pide cerrar como Escape');
+assert.deepEqual([...a.velos[1].k.opacity],[1-300/800,0],'y al soltar sigue desde donde quedó, sin saltar');assert(a.velos[0].cancelado);
+assert.equal(a.ov.style.pointerEvents,'none','cerrada, su capa no se come el toque siguiente');
+a.cambio();a.ov.abierta=true;a.cambio();assert.equal(a.ov.style.pointerEvents,'','y al abrir otra hoja vuelve a responder');
 a=arnes({pregunta:true});a.arrastrar(largo);assert.equal(a.hoja.style.transform,'','si en vez de cerrarse pregunta algo, la hoja vuelve');
 a=arnes();a.arrastrar(largo,{sinEsperar:true});a.barra.isConnected=false;a.esperas[0]();assert.deepEqual(a.cerrados,[],'si entre medio llegó otra hoja, no la cierra');
 a=arnes();a.arrastrar(corto);assert.deepEqual(a.cerrados,[],'un tirón corto y lento vuelve');assert.equal(a.hoja.style.transform,'');
