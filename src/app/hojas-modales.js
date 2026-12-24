@@ -274,7 +274,11 @@ function prepararArrastreDeHoja(){
   hoja.addEventListener('click',e=>{if(e.target.closest('button,[role=button]')&&!e.target.closest('.hoja-barra')&&confirma())tocada=true;});
   new MutationObserver(()=>{
     const antes=abierta;abierta=ov.classList.contains('open');
-    if(!abierta){tocada=false;if(g)soltar(false);}
+    if(!abierta){
+      tocada=false;if(g)soltar(false);
+      // Cerrada con la X mientras el fondo todavía se oscurecía: se aclara desde ahí.
+      if(velo&&!claro){claro=1-getComputedStyle(ov,'::before').opacity;llevarVelo(1,quieto()?0:220,'cubic-bezier(.32,.72,0,1)');}
+    }
     // Tras un cierre con el gesto el fondo sigue transparente: se oscurece desde ahí.
     else if(!antes){oscurecer();ov.style.pointerEvents='';}
   }).observe(ov,{attributes:true,attributeFilter:['class']});
