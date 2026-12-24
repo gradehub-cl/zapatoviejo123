@@ -7929,6 +7929,8 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .amigos-vacio .btn-primary{max-width:280px;}
 .amigos-link{min-height:44px;padding:0 8px;border:0;background:none;color:var(--primary);font:600 .9375rem var(--font-ui);cursor:pointer;}
 .amigos-link-centro{display:block;margin:12px auto 0;}
+.amigos-link-privacidad{display:block;padding:0;margin-bottom:12px;text-align:left;}
+#modal-content .amigo-ver-semana{margin-bottom:20px;}
 .amigos-vacio-texto{margin:8px 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
 .amigos-ajuste{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:8px 0;cursor:pointer;}
 .amigos-ajuste>span{display:flex;flex-direction:column;gap:2px;min-width:0;}
