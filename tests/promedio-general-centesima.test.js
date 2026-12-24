@@ -4,8 +4,6 @@
 // tests/promedio-finales-redondeadas.test.js); los de acá están completos.
 // Desde el 2026-11-11 (Lucas) el promedio general va con UN decimal; tocarlo en
 // Inicio muestra el exacto. Las diferencias siguen con dos (fmtDiferenciaPromedio).
-// El 24-12 la línea «hoy» de Inicio trae un botón que este simulacro no tiene.
-require('./fijar-fecha')('2026-12-22');
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=process.env.GRADEHUB_ROOT||__dirname+'/..',els=new Map();
 const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false}},children:[],appendChild(){},remove(){},addEventListener(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},closest(){return null},focus(){},select(){},value:'',innerHTML:'',textContent:'',dataset:{},clientWidth:375});
@@ -15,6 +13,8 @@ vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-sessio
 const run=s=>vm.runInContext(s,ctx);
 // Prueba la Estadísticas clásica (cuentas de profesor y centro): Ramos y profes la reemplaza para estudiantes en app y web.
 run('ramosProfesActivo=()=>false');
+// La frase de hoy cambia cada día y algunos trae un botón que este simulacro no tiene: acá no se prueba.
+run('renderHoyInicio=()=>{}');
 const ramo=(id,valor,creditos=10)=>({id,nombre:'Ramo sintético '+id,color:'#888888',creditos,origen:null,gates:[],categorias:[{id:'p'+id,nombre:'Prueba',peso:100,directNota:true,notas:[{id:'n'+id,nombre:'Prueba',valor,peso:1}]}]});
 function comprobar(ramos,esperado){ctx.ramos=ramos;run(`S=normalize({...freshState(),onboardingDone:true,tenant:'uc',ramos});cacheEvolucionStats=null;`);const antes=run('JSON.stringify(S)'),bruto=ctx.gpa(ramos),promedios=ramos.map(r=>ctx.ramoAvg(r));run('renderHome();renderStats()');assert.equal(get('home-gpa').innerHTML.replace(/<[^>]+>/g,''),esperado);assert.ok(get('stats-body').innerHTML.includes('class="stats-evolucion-valor">'+esperado+'</div>'));assert.equal(run('seriePromedioNotas(S.ramos).at(-1).valor'),bruto);assert.ok(run('contenidoEvolucionStatsHTML()').includes('Promedio '+esperado));assert.equal(run('JSON.stringify(S)'),antes);assert.deepEqual(ramos.map(r=>ctx.ramoAvg(r)),promedios);return bruto;}
 const bruto=comprobar([ramo('a',5.2),ramo('b',5.2898)],'5,3');assert.ok(Math.abs(bruto-5.25)<1e-12,'promedia las finales 5,2 y 5,3, no 5,2 y 5,2898');
