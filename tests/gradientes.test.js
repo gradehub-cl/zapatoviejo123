@@ -50,7 +50,8 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // El reverso deja el plateado (dos) y sigue el diseño del frente: quedan 40.
 // 2026-12-24: el brillo de la tarjeta de clases gira como capa y ya no necesita
 // el relleno liso que lo recortaba: quedan 39.
-chk(`hay 39 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 39);
+// 2026-12-24: «84% del semestre evaluado» es una barra de datos en la portada: 40.
+chk(`hay 40 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 40);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 

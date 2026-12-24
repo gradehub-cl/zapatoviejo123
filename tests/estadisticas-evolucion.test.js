@@ -56,7 +56,7 @@ assert(detalles[0].endsWith(' · Primer promedio'),detalles[0]);
 assert(detalles[1].endsWith(' · Nota 5,00 · Sin cambio'),detalles[1]);
 assert(detalles[2].endsWith(' · +0,10 puntos'),detalles[2]);
 assert(!detalles.join('|').includes('Sin cambio puntos'));
-const contorno=run('contornoAvanceStatsHTML(36)');assert(contorno.includes('stroke-dasharray="36 100"'));assert(contorno.includes('pathLength="100"'));assert(!contorno.includes('anillo'));assert(contorno.includes('36%'));
+const barra=run('avanceSemestreHTML(36)');assert(barra.includes('width:36%')&&barra.includes('aria-valuenow="36"')&&barra.includes('36% del semestre evaluado'));
 // El rango no vuelve a pedir datos ni repinta otros bloques ni mueve el scroll.
 // La tarjeta vive en Inicio y en Estadísticas: el rango repinta las dos (antes
 // un id repetido hacía que Estadísticas cambiara la de Inicio) y el foco vuelve

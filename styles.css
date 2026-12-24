@@ -1877,17 +1877,9 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .medidor-pista{stroke:var(--muted);}
 .medidor-arco{stroke:url(#medidor-degradado);opacity:.9;}
 .medidor-raya{stroke:var(--fg);stroke-width:2;stroke-linecap:butt;}
-.stats-priority-medidor{display:flex;flex-direction:column;align-items:center;flex:none;min-width:84px;}
-.stats-priority-num{margin-top:-20px;font-size:1.25rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
-/* Nombre a todo el ancho; abajo, «Vas X» a la izquierda y la frase pegada al medidor.
-   Si no caben juntos (iPhone chico o letra grande), la frase baja: en grilla,
-   «Vas 2,3» se quedaba sin ancho y salía de a una letra por línea. */
-.stats-priority-texto{display:flex;flex-wrap:wrap;column-gap:10px;align-items:flex-end;}
-.stats-priority-texto .ag-row-name{flex:0 0 100%;}
-.stats-priority-texto .ag-row-sub{flex:1 1 3.4rem;min-width:0;}
-.stats-priority-texto .ag-row-sub.es-larga{flex-basis:11rem;}
-.stats-priority-lectura{flex:0 0 100%;margin-top:3px;font-size:.8125rem;line-height:1.35;color:var(--fg2);}
-.stats-priority-medidor small{margin-top:4px;font-size:.6875rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.stats-priority-nota{flex:none;display:grid;gap:1px;justify-items:end;text-align:right;}
+.stats-priority-nota b{font-size:1.5rem;font-weight:600;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.stats-priority-nota small{font-size:.8125rem;font-weight:600;line-height:1.3;}
 /* Escala de 1 a 7 con la banda posible, el 4,0 y dónde vas. */
 .escala-notas{position:relative;height:50px;margin-top:14px;}
 .escala-pista{position:absolute;left:0;right:0;top:18px;height:9px;border-radius:2px;background:var(--muted);}
@@ -3665,7 +3657,7 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 /* Estadísticas reutiliza stat-card; sus filas no son tarjetas anidadas. */
 #screen-stats .stats-section-card{margin:0 20px 16px;padding:16px;cursor:default;transform:none;}
 @media(hover:hover) and (pointer:fine){#screen-stats .stats-section-card:hover{background:var(--card);border-color:var(--border);}}
-#screen-stats .stats-prioridades .stats-priority-row{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;padding-top:18px;padding-bottom:18px;}
+#screen-stats .stats-prioridades .stats-priority-row{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;padding:14px 0 14px 14px;}
 #screen-stats .stats-prioridades .stats-priority-row+.stats-priority-row{border-top:1px solid var(--border);}
 #screen-stats .stats-history-module .hist-card{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;}
 #screen-stats .stats-history-module .hist-card+.hist-card{border-top:1px solid var(--border);}
@@ -5799,26 +5791,6 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-hito-promedio{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--fg2);}
 .stats-hito-promedio .es-sube{color:var(--green);}.stats-hito-promedio .es-baja{color:var(--red);}
 .stats-linea-mas{min-width:44px;min-height:44px;padding:8px 16px;margin:8px 0 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;}
-.stats-evolucion-avance{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:6px;margin-top:24px;padding:20px;border-radius:8px;background:var(--muted);}
-.stats-avance-contorno{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
-.stats-avance-contorno rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:8px;fill:none;stroke-width:3;}
-.stats-avance-pista{stroke:color-mix(in srgb,var(--primary) 22%,var(--border));}.stats-avance-relleno{stroke:var(--primary);stroke-linecap:round;}
-/* Al entrar se llena desde cero y la punta queda con un brillo suave que late,
-   para que se lea como algo que se completa (Lucas, 2026-11-03). `--va` es lo
-   que ya avanzó, en negativo: repintar la pantalla sigue donde iba. */
-.stats-avance-contorno .stats-avance-punta{stroke:var(--primary);stroke-width:7;stroke-linecap:round;}
-.stats-avance-contorno .stats-avance-halo{stroke:var(--primary);stroke-width:16;stroke-linecap:round;}
-/* Late el dibujo entero (solo su opacidad): cambiar el grosor del trazo
-   repintaba la pantalla en cada cuadro. */
-.stats-avance-latido{opacity:.2;animation:avance-halo 2.4s ease-in-out calc(1s + var(--va,0s)) infinite;}
-.stats-avance-relleno{animation:avance-llenar 1s var(--ease-standard) var(--va,0s) both;}
-.stats-avance-punta{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both;}
-.stats-avance-halo{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both;}
-@keyframes avance-llenar{from{stroke-dasharray:0 100;}}
-@keyframes avance-punta{from{stroke-dashoffset:0;}}
-@keyframes avance-halo{0%,100%{opacity:.04;}50%{opacity:.3;}}
-@media(prefers-reduced-motion:reduce){.stats-avance-relleno,.stats-avance-punta,.stats-avance-halo{animation:none;}}
-@media(prefers-reduced-motion:reduce){.stats-avance-latido{animation:none;}}
 /* Con el tema cambiando no hay fundidos: cada botón traía el suyo y la pantalla
    cambiaba a pedazos. Gana a todos a propósito; dura dos cuadros. */
 .cambia-tema *,.cambia-tema *::before,.cambia-tema *::after{transition:none!important;}
@@ -5826,14 +5798,11 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
    detrás de una hoja): seguía gastando batería y robándole cuadros al resto. */
 #screen-home[inert] .home-clases-card::before,
 .screen[inert] .home-wrapped-pila i::before,
-.screen[inert] :is(.stats-avance-latido,.home-wrapped button svg,.home-wrapped-pila i,.hce-nuevo span),
+.screen[inert] :is(.home-wrapped button svg,.home-wrapped-pila i,.hce-nuevo span),
 .screen[inert] .home-wrapped button::after{animation-play-state:paused;}
-.stats-avance-cifra{font-size:2rem;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;}
-.stats-evolucion-avance p{font-size:.75rem;line-height:1.5;color:var(--fg2);margin:0;}
 #stats-curso-titulo[hidden],#stats-curso[hidden],html #stats-body>.stats-bloque:has(>#stats-curso[hidden]){display:none;}
 @media(max-width:480px){
   .stats-evolucion.stat-card{padding:16px;}
-  .stats-evolucion-avance{gap:14px;padding:14px;}
   /* Con letra grande, «Semestre» se salía de la tarjeta. */
   .stats-evolucion-rangos button{padding-inline:4px;}
 }
@@ -9016,29 +8985,26 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 #landing .lp-sseg button{min-height:44px;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;color:var(--lp-ink2);cursor:pointer;position:relative}
 #landing .lp-sseg button[aria-pressed=true]{color:var(--lp-ink);font-weight:700}
 #landing .lp-sseg button[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:2px;border-radius:1px;background:currentColor}
-#landing .lp-speso{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:6px;margin-top:18px;padding:20px;border-radius:8px;background:var(--lp-line)}
-#landing .lp-speso b{font-size:32px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
-#landing .lp-speso small{font-size:12px;color:var(--lp-ink3)}
-#landing .lp-ve .lp-smv,#landing .lp-ve .lp-shbar,#landing .lp-ve .lp-smed,#landing .lp-ve .lp-scomp{--lp-llena:1}
+#landing .lp-speso{display:grid;gap:6px;margin-top:18px;font-size:13px;color:var(--lp-ink2)}
+#landing .lp-speso i{height:6px;border-radius:3px;background:linear-gradient(var(--lp-ink3),var(--lp-ink3)) 0/calc(var(--p)*1%*var(--lp-llena,0)) 100% no-repeat var(--lp-line);transition:background-size 1000ms var(--ease-out) 300ms}
+#landing .lp-ve .lp-speso{--lp-llena:1}
+@media (prefers-reduced-motion:reduce){#landing .lp-speso i{transition:none}}
+#landing .lp-ve .lp-smv,#landing .lp-ve .lp-shbar,#landing .lp-ve .lp-scomp{--lp-llena:1}
 #landing .lp-slista{gap:0;padding-top:6px;padding-bottom:12px}
-#landing .lp-sprio{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center;padding:12px 0 12px 14px;position:relative}
+#landing .lp-sprio{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:12px 0 12px 14px;position:relative}
 #landing .lp-sprio+.lp-sprio{border-top:1px solid var(--lp-line)}
 #landing .lp-sprio::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--rc)}
 #landing .lp-sramo{display:flex;flex-direction:column;gap:3px;min-width:0}
 #landing .lp-sramo b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
 #landing .lp-sramo small{font-size:13px;color:var(--lp-ink3)}
-#landing .lp-slee{grid-row:2;font-size:12px;color:var(--lp-ink2);text-align:right}
+#landing .lp-smed{display:grid;justify-items:end;color:var(--lp-tono)}
+#landing .lp-smed b{font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#landing .lp-smed small{font-size:13px;font-weight:600}
 /* En «Tus prioridades hoy» se queda el rojo anterior (pedido de Lucas) */
 #landing .lp-s-prior{--lp-bad:#c02b3f}
 @media (prefers-color-scheme:dark){#landing .lp-s-prior{--lp-bad:#ff5f7a}}
-#landing .lp-smed{grid-row:1/3;grid-column:2;width:82px;display:grid;justify-items:center;color:var(--lp-tono)}
-#landing .lp-smed svg{width:82px;height:auto;overflow:visible}
-#landing .lp-smed-pista{fill:none;stroke:url(#lp-smed-g);stroke-width:7;stroke-linecap:round}
 #landing .lp-g1{stop-color:var(--lp-ok)}#landing .lp-g2{stop-color:var(--lp-mid)}#landing .lp-g3{stop-color:var(--lp-bad)}
 #landing .lp-ok{--lp-tono:var(--lp-ok)}#landing .lp-bad{--lp-tono:var(--lp-bad)}
-#landing .lp-smed-aguja{stroke:var(--lp-ink);stroke-width:2.5;stroke-linecap:round;transform-origin:40px 40px;transform:rotate(calc(-90deg + 180deg*var(--n)*var(--lp-llena,0)));transition:transform 1000ms var(--ease-out) 300ms}
-#landing .lp-smed b{margin-top:-14px;font-size:22px;font-weight:700;letter-spacing:-.02em}
-#landing .lp-smed small{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 #landing .lp-scomp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 10px;padding:11px 0}
 #landing .lp-scomp+.lp-scomp{border-top:1px solid var(--lp-line)}
 #landing .lp-scomp b{font-size:15px;font-weight:700}
@@ -9182,17 +9148,6 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 
 /* Peso evaluado: igual que en la app, el contorno de la tarjeta se llena
    con el avance y una punta con halo marca dónde va. */
-#landing .lp-scont{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#landing .lp-scont rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:8px;fill:none;stroke-width:3}
-#landing .lp-scont-pista{stroke:color-mix(in srgb,var(--lp-ok) 22%,var(--lp-line))}
-#landing .lp-scont-relleno{stroke:var(--lp-ok);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc(100 - var(--p)*var(--lp-llena,0));transition:stroke-dashoffset 1000ms var(--ease-standard) 300ms}
-#landing .lp-scont-punta,#landing .lp-scont-halo{stroke:var(--lp-ok);stroke-linecap:round;stroke-dasharray:0 100;stroke-dashoffset:calc(-1*var(--p)*var(--lp-llena,0));transition:stroke-dashoffset 1000ms var(--ease-standard) 300ms}
-#landing .lp-scont .lp-scont-punta{stroke-width:7}
-#landing .lp-scont .lp-scont-halo{stroke-width:12;opacity:.2}
-#landing .lp-ve .lp-speso{--lp-llena:1}
-#landing .lp-speso{--lp-ok:#0d9488}#landing .lp-speso b{color:var(--lp-ok)}
-@media (prefers-color-scheme:dark){#landing .lp-speso{--lp-ok:#2dd4bf}}
-@media (prefers-reduced-motion:reduce){#landing .lp-scont-relleno,#landing .lp-scont-punta,#landing .lp-scont-halo{transition:none}}
 /* Revisión de tamaños (13-12): «Microeconomía» chocaba con «Mejor que el 41%»
    en columnas angostas; si no cabe, la cifra baja a su propia línea. */
 #landing .lp-scomp i{flex:0 0 100%}
@@ -10061,10 +10016,11 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-estado{padding-bottom:8px;color:var(--grade-color,var(--fg2));font-size:.9375rem;font-weight:600;}
 #screen-ramo.ficha-v2 .ramo-hero{position:relative;}
 #screen-ramo.ficha-v2 .grade-gpa-echo:not(.en-linea){position:absolute;top:13px;right:14px;}
+.stats-evolucion>.ficha-avance{margin-top:20px;}
 #screen-ramo.ficha-v2 .ficha-avance{margin-top:12px;}
-#screen-ramo.ficha-v2 .ficha-avance-barra{height:6px;overflow:hidden;border-radius:3px;background:var(--border);}
-#screen-ramo.ficha-v2 .ficha-avance-barra>i{display:block;height:100%;border-radius:3px;background:var(--fg3);}
-#screen-ramo.ficha-v2 .ficha-avance>span{display:block;margin-top:6px;color:var(--fg2);font-size:.8125rem;font-variant-numeric:tabular-nums;}
+:is(#screen-ramo,#screen-stats) .ficha-avance-barra{height:6px;overflow:hidden;border-radius:3px;background:var(--border);}
+:is(#screen-ramo,#screen-stats) .ficha-avance-barra>i{display:block;height:100%;border-radius:3px;background:var(--fg3);}
+:is(#screen-ramo,#screen-stats) .ficha-avance>span{display:block;margin-top:6px;color:var(--fg2);font-size:.8125rem;font-variant-numeric:tabular-nums;}
 #screen-ramo.ficha-v2 .ramo-chip{margin:14px 0 0;}
 #screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
@@ -10222,7 +10178,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   html:not(.app-nativa) .stats-evolucion.stat-card{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;}
   html:not(.app-nativa) .stats-evolucion>*{grid-column:1;}
   html:not(.app-nativa) .stats-evolucion>.stats-evolucion-contenido{grid-column:2;grid-row:1 / -1;}
-  html:not(.app-nativa) .stats-evolucion>.stats-evolucion-avance{align-self:end;}
+  html:not(.app-nativa) .stats-evolucion>.ficha-avance{align-self:end;margin:0;}
 
 }
 
