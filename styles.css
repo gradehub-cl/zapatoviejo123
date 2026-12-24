@@ -9460,7 +9460,7 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .suelta-lugar + .suelta-error{margin:0 0 10px;}
 
 /* La hoja de la Agenda ya es solo para la fecha: sobra «opcional». */
-.fecha-agenda .modal-label span{display:none;}
+.fecha-agenda>.modal-label{display:none;}
 .fecha-agenda .modal-desc{margin:-8px 0 18px;color:var(--fg2);font-size:.9375rem;}
 /* Todas las que faltan, por ramo: el nombre a la izquierda y la fecha al lado. */
 .fechas-agenda fieldset{min-width:0;margin:0 0 20px;padding:0;border:0;}
@@ -10023,8 +10023,15 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 
 /* Sala de la prueba (solo app): su propia fila bajo la fecha y la hora, en la
    misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
-.app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
-.app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
+.app-nativa .campo-sala{flex:1 1 60%;min-width:0;}
+.app-nativa input[type="text"].campo-sala-evaluacion:disabled{background:var(--muted);cursor:not-allowed;}
+.app-nativa input[type="text"].campo-sala-evaluacion:disabled::placeholder{color:var(--fg2);opacity:1;}
+/* iPhone dibuja vacías la fecha y la hora sin llenar: sin rótulo eran dos cajas en blanco. */
+.app-nativa .campo-dia,.app-nativa .campo-hora,.app-nativa .campo-sala{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.8125rem;line-height:1.3;color:var(--fg2);}
+.app-nativa .campo-dia{flex:1 1 9.5rem;min-width:9rem;}
+.app-nativa .campo-hora{flex:1 1 7rem;min-width:6.5rem;}
+.app-nativa .campo-dia>input[type=date],.app-nativa .campo-hora>input[type=time]{height:2.75rem;padding-block:0;}
+.app-nativa .modal-input:has(>.campo-dia){background:none;}
 
 
 
