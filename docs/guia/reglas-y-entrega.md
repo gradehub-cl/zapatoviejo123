@@ -137,8 +137,29 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   encendido en el acento). Uno nuevo se escribe como
   `<input type="checkbox" role="switch">` dentro de su `label`; no se le dan
   medidas propias (`tests/interruptor-unico.test.js`).
-- **Un solo radio: 8 px** para botones, campos y tarjetas (2026-11-15). Las
-  hojas conservan sus esquinas superiores y los círculos siguen siendo círculos.
+- **Un solo radio: 8 px** para botones, campos y tarjetas con borde (2026-11-15).
+  Las tarjetas sin borde sobre fondo gris (ficha, ponderaciones) usan 14, los
+  grupos de listas de iPhone 12, las hojas conservan sus esquinas superiores y
+  las pastillas y los círculos siguen siéndolo.
+- **Una sola escala para toda la app** (2026-12-23, `tests/escala-unica.test.js`).
+  Antes de dibujar algo nuevo, usa la pieza que ya existe:
+
+  | Pieza | Cómo se ve | De dónde sale |
+  |---|---|---|
+  | Título de una hoja | 22 px, peso 600 | `.modal-title` |
+  | Título de acceso o bienvenida | 30 px centrado, 28 px alineado a la izquierda | `.ob-title` |
+  | Título de una sección en una pestaña | 16 px, peso 600 | `.section-hd-title` |
+  | Etiqueta de un campo | mayúsculas de 11 px, peso 600, `--fg3`; la aclaración va al lado en minúsculas | `.modal-label`, `.field-label` |
+  | Campo que se toca | 44 px de alto, texto de 16 px, borde de 1 px `--border2`, radio 8 | `input[type=text]` |
+  | Tarjeta o lista que solo agrupa | borde de 1 px `--border` | |
+  | Acción principal de una hoja | relleno `--fg`, una sola | `.btn-primary`, `.btn-confirm` |
+  | La otra acción de la hoja | relleno `--muted`, al lado | `.btn-cancel` |
+  | Acción suelta en el cuerpo de una hoja | borde `--border2`, 14 px, peso 600 | `.settings-data-actions button` |
+  | Algo que se despliega | una flecha `›` a la derecha que gira | `details.desplegable` |
+
+  Tamaños de texto: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22 y 24 px; más arriba,
+  solo cifras y títulos, en píxeles enteros. Pesos: 400, 500, 600, 700 y 800.
+  Quedan fuera los dibujos con estilo propio: Wrapped, bienvenida, portada y logos.
 - **Botones de fila compactos, no toscos** (Lucas, 2026-11-20). Las acciones que
   van en una fila o una tarjeta (aceptar, rechazar, cancelar, agregar, editar)
   son como «Confirmar / Eliminar» de Instagram: al lado del texto, 32 pt a la
