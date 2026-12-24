@@ -176,7 +176,34 @@ function resumenParaWidgets(ahora){
   const esc=escalaNotas();
   return {...clases,...(terminadas?{clasesTerminadas:true}:{}),conHorario,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
     escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
-    promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
+    promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas,
+    hoy:frasesHoyWidget(ahora,clases.clasesProximas,agenda)};
+}
+// Widget «Hoy»: la misma frase que sale bajo el saludo de Inicio, ya escrita para
+// los días que vienen. La app no corre cuando el widget cambia de día, así que
+// cada frase lleva desde cuándo vale: cada medianoche de Chile y, los próximos
+// ocho días, cuando empieza o termina una clase y cuando empieza una evaluación.
+// Pasado `hasta`, el widget pide abrir la app en vez de repetir algo viejo.
+const HOY_WIDGET_DIAS=14,HOY_WIDGET_DIAS_SIN_RAMOS=45;
+function frasesHoyWidget(ahora,clases,agenda){
+  const hoy=fechaHorarioChile(ahora),ini=ahora.getTime();
+  const medianoche=n=>instanteHorarioChile(sumarDiasAgenda(hoy,n),'00:00')||instanteHorarioChile(sumarDiasAgenda(hoy,n),'01:00');
+  const dias=S.ramos.length?HOY_WIDGET_DIAS:HOY_WIDGET_DIAS_SIN_RAMOS,hasta=medianoche(dias);
+  const cambios=[...Array.from({length:dias-1},(_,i)=>medianoche(i+1)),...(clases||[]).flatMap(c=>[c.inicioAt,c.finAt]),
+    ...(agenda||[]).map(e=>e.hora&&instanteHorarioChile(e.fecha,e.hora))].filter(Boolean).map(t=>Date.parse(t)).filter(t=>t>ini&&t<Date.parse(hasta));
+  const frases=[];let anterior=null;
+  _hoyMetas=new Map();
+  try{
+    for(const t of [ini,...[...new Set(cambios)].sort((a,b)=>a-b)]){
+      let x=null;try{x=lineaHoyInicio(new Date(t));}catch(e){}
+      const f=x?{tipo:x.tipo,titulo:x.titulo,detalle:x.detalle||null,
+        enlace:'cl.gradehub.app://'+(x.ramoId?'ramo/'+x.ramoId:x.pestana==='agenda'?'agenda':x.pestana==='stats'?'estadisticas':x.hacer?'carrera':'inicio')}:{};
+      const clave=JSON.stringify(f);
+      if(clave!==anterior)frases.push({desde:new Date(t).toISOString(),...f});
+      anterior=clave;
+    }
+  }finally{_hoyMetas=null;}
+  return {hasta,frases};
 }
 let _pluginWidgets,_widgetsTimer=null,_widgetsPublicadoAt=0;
 function pluginWidgets(){
@@ -236,7 +263,7 @@ function borrarResumenWidgets(){
 // Tocar un widget abre la pantalla exacta: cl.gradehub.app://ramo/<id>,
 // ://agenda, ://estadisticas o ://inicio. Un ramo que ya no existe deja en Inicio.
 function abrirEnlaceWidget(url){
-  const m=/^cl\.gradehub\.app:\/\/(ramo|simular|agenda|estadisticas|inicio|amigos|amigo)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(String(url||''));
+  const m=/^cl\.gradehub\.app:\/\/(ramo|simular|agenda|estadisticas|carrera|inicio|amigos|amigo)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(String(url||''));
   // Una cuenta de profesor no tiene ramos ni widgets de estudiante.
   if(!m||!S.onboardingDone||esCuentaProfesor())return false;
   if(m[1]==='agenda'){showTab('agenda');return true;}
@@ -248,6 +275,7 @@ function abrirEnlaceWidget(url){
     return true;
   }
   if(m[1]==='estadisticas'){showTab(typeof ramosProfesActivo==='function'&&ramosProfesActivo()?'home':'stats');return true;}
+  if(m[1]==='carrera'){showTab('home');if(typeof abrirPlanCarrera==='function'&&planCarreraDisponible())abrirPlanCarrera();return true;}
   if((m[1]==='ramo'||m[1]==='simular')&&S.ramos.some(r=>r.id===m[2])){
     openRamo(m[2]);
     // "¿Cómo crees que te fue?" abre el simulador del ramo.
