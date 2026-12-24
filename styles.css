@@ -1206,7 +1206,9 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
    se hace esperar. */
 .modal-overlay{transition:display var(--motion-base) allow-discrete;}
 .modal-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--velo);opacity:0;transition:opacity var(--motion-base) var(--ease-standard);}
-.modal-overlay.open::before{opacity:1;}
+/* Al abrir, el fondo se oscurece con el mismo tiempo y curva que la hoja: con la
+   curva corta ya estaba casi negro cuando la hoja recién asomaba. */
+.modal-overlay.open::before{opacity:1;transition-duration:var(--motion-screen);transition-timing-function:var(--ease-navegar);}
 .modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-navegar),opacity var(--motion-fast) var(--ease-standard);}
 .modal-overlay.open .modal-sheet{transform:translateY(0);opacity:1;transition-duration:var(--motion-screen),var(--motion-fast);}
 @starting-style{
