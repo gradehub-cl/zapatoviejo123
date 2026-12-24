@@ -4,7 +4,9 @@ function dibujarStats(){
   // En la app esta pestaña es «Ramos y profes» (ramos-profes.js).
   if(typeof ramosProfesActivo==='function'&&ramosProfesActivo()){refrescarHistorialHoja();renderRamosProfes();return;}
   const body=document.getElementById('stats-body');const g=gpa(S.ramos);
-  const periodo=body.dataset.histPeriodo||'anterior';
+  // Parte en los últimos 5: con solo el semestre pasado eran dos puntos y una
+  // recta, lo mismo que ya dice «vs. 2026-1» en Inicio.
+  const periodo=body.dataset.histPeriodo||'5';
   const heroTitle=document.getElementById('stats-hero-title');
   let totalNotas=0;
   S.ramos.forEach(r=>{
@@ -209,7 +211,7 @@ function nombreVozHistRamo(r,avg,incompleto){
 }
 function historialStatsHTML(g,periodo,{grafico=true}={}){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
-    let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+    let hist=`<div class="section-hd stats-history-heading" style="padding:0 ${grafico?20:0}px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <span class="section-hd-title">Historial</span>
       <button type="button" class="stats-hist-add" onclick="openSemestreAnteriorModal()">+ Semestre anterior</button>
     </div><div class="stat-card stats-section-card stats-history-module">`;

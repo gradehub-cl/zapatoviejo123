@@ -80,7 +80,7 @@ function claveMediaHistorialHTML(serie){
 function cambiarPeriodoHistorial(periodo){
   if(!['anterior','5','todo'].includes(periodo))return;
   const body=document.getElementById('stats-body');
-  if(!body||(body.dataset.histPeriodo||'anterior')===periodo)return;
+  if(!body||(body.dataset.histPeriodo||'5')===periodo)return;
   const panel=body.querySelector('.stats-hist-comparacion');
   const marco=panel?.querySelector('.evolucion-marco');
   if(!marco)return;
