@@ -227,6 +227,7 @@ function showMainApp(){
   document.getElementById('screen-onboard').classList.remove('active');
   document.getElementById('bottom-nav').style.display='flex';
   document.querySelector('.app').classList.add('tab-mode');
+  pintarBarraSistema();
   // Al abrir, iOS tarda en dar el alto final y el rol de admin llega después.
   [800,2500,6000].forEach(ms=>setTimeout(compensarAltoPwa,ms));
   // Ya con Inicio en pantalla: así lo de hojas.js y herramientas.js abre sin espera.

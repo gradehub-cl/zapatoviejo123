@@ -293,7 +293,7 @@ vm.runInContext('S.fondo="neutro"',dark);
 console.log('\n=== Texto y semáforo legibles en ambos modos ===');
 const semaforo=vm.runInContext('SEMAFORO',dark);
 Object.entries(fondos).forEach(([fondoKey,fondo])=>[['claro',fondo.claro,semaforo.claro],['oscuro',fondo.oscuro,semaforo.oscuro]].forEach(([modo,f,s])=>{
-  ['bg','bg2','card'].forEach(superficie=>{
+  ['bg','bg2','card','agrupado'].forEach(superficie=>{
     chk(`${fondoKey} ${modo}: texto principal sobre ${superficie} ≥7`,ratio(f.fg,f[superficie])>=7);
     chk(`${fondoKey} ${modo}: texto secundario sobre ${superficie} ≥4.5`,ratio(f.fg2,f[superficie])>=4.5);
     chk(`${fondoKey} ${modo}: texto terciario sobre ${superficie} ≥4.5`,ratio(f.fg3,f[superficie])>=4.5);
@@ -388,7 +388,7 @@ for (let d = 10; d <= 70; d++) {
   if (!m) { peorNota = { r: 0, donde: `${nota}: ${c}` }; break; }
   [['claro', varsClaro], ['oscuro', varsOscuro]].forEach(([modo, v]) => {
     const color = hslRgb(Number(m[1]), Number(m[2]), luzResuelta(m[3], v));
-    Object.entries(fondos).forEach(([fk, f]) => ['bg', 'bg2', 'card'].forEach(sup => {
+    Object.entries(fondos).forEach(([fk, f]) => ['bg', 'bg2', 'card', 'agrupado'].forEach(sup => {
       const r = ratio(color, f[modo][sup]);
       if (r < peorNota.r) peorNota = { r, donde: `${nota} en ${fk} ${modo} sobre ${sup}` };
     }));
