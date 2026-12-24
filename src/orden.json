@@ -212,6 +212,8 @@
     "src/plan-carrera/ruta.js",
     "src/plan-carrera/datos.js",
     "src/plan-carrera/pantalla.js",
+    "src/optimizador/motor.js",
+    "src/optimizador/pantalla.js",
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [
