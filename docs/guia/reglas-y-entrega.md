@@ -159,7 +159,7 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   | Título de una hoja | 22 px, peso 600 | `.modal-title` |
   | Título de acceso o bienvenida | 30 px centrado, 28 px alineado a la izquierda | `.ob-title` |
   | Título de una sección en una pestaña | 16 px, peso 600 | `.section-hd-title` |
-  | Etiqueta de un campo | mayúsculas de 11 px, peso 600, `--fg3`; la aclaración va al lado en minúsculas | `.modal-label`, `.field-label` |
+  | Etiqueta de un campo | frase normal de 13 px, peso 600, `--fg3`; nunca mayúsculas espaciadas (Lucas, 24-12-2026) | `.modal-label`, `.field-label` |
   | Campo que se toca | 44 px de alto, texto de 16 px, borde de 1 px `--border2`, radio 8 | `input[type=text]` |
   | Tarjeta o lista de una pantalla | `--card` sobre el fondo gris, sin borde, radio 14 | `.stat-card`, `.seccion-lista` |
   | Tarjeta o lista dentro de una hoja | borde de 1 px `--border` | |
