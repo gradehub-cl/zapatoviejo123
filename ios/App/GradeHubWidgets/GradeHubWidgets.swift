@@ -57,8 +57,11 @@ enum Muestra {
         }
         let clases = [clase("a", "Cálculo II", "K201", 1, 10), clase("b", "Física", "B12", 1, 14),
                       clase("c", "Programación", "A3", 2, 10), clase("a", "Cálculo II", "K201", 3, 10)].joined(separator: ",")
+        let enDosDias = Clases.nombres[Clases.cal.component(.weekday, from: Clases.cal.date(byAdding: .day, value: 2, to: ahora) ?? ahora) - 1].lowercased()
         let json = """
         {"version":1,"actualizado":"","promedio":{"oficial":5.3,"nivel":"good"},"fechaHoy":"\(dia(0))","conHorario":true,"clasesProximas":[\(clases)],
+        "hoy":{"hasta":"\(Clases.instante.string(from: ahora.addingTimeInterval(86400)))","frases":[{"desde":"\(Clases.instante.string(from: ahora.addingTimeInterval(-60)))",\
+        "tipo":"evaluacion","titulo":"Prueba 2 de Cálculo II","detalle":"El \(enDosDias). Con un 3,7 quedas aprobando el ramo.","enlace":"cl.gradehub.app://ramo/a"}]},
         "ramos":[{"id":"a","nombre":"Cálculo II","color":"#7F77DD","promedio":4.6,"nivel":"good"},{"id":"b","nombre":"Física","color":"#1D9E75","promedio":4.2,"nivel":"warn"},
         {"id":"c","nombre":"Programación","color":"#D85A30","promedio":5.9,"nivel":"good"},{"id":"d","nombre":"Economía","color":"#378ADD","promedio":5.4,"nivel":"good"},
         {"id":"e","nombre":"Química","color":"#BA7517","promedio":6.1,"nivel":"good"}],
@@ -1056,6 +1059,123 @@ struct ProximaClaseWidget: Widget {
     }
 }
 
+// MARK: - Hoy (la frase de Inicio)
+
+// Una entrada por cada frase que mandó la app y una al vencer: cambia de día, o
+// al terminar una clase, sin abrir nada.
+struct ProveedorHoy: TimelineProvider {
+    func placeholder(in context: Context) -> Entrada { Entrada(date: .now, resumen: nil) }
+    func getSnapshot(in context: Context, completion: @escaping (Entrada) -> Void) {
+        completion(Entrada(date: .now, resumen: Muestra.resumen(context)))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entrada>) -> Void) {
+        let resumen = Almacen.leer(), ahora = Date()
+        // Después de la última no cambia nada hasta que la app guarde otro resumen.
+        completion(Timeline(entries: ([ahora] + FraseHoy.cambios(resumen, desde: ahora)).map { Entrada(date: $0, resumen: resumen) },
+                            policy: .never))
+    }
+}
+
+// 0.5 s: una frase, la misma que saluda en Inicio. Sin íconos, colores ni
+// semáforo: lo que importa hoy ya viene dicho en palabras.
+struct HoyVista: View {
+    @Environment(\.widgetFamily) var familia
+    let entrada: Entrada
+
+    var body: some View {
+        let frase = FraseHoy.actual(entrada.resumen, entrada.date)
+        Group {
+            switch familia {
+            case .accessoryRectangular:
+                if let f = frase, let titulo = f.titulo {
+                    // El detalle entero si cabe; si no, su primera parte: cortado con
+                    // puntos perdía justo la nota.
+                    let corto = f.detalle.map(FraseHoy.primeraParte)
+                    ViewThatFits(in: .vertical) {
+                        bloqueo(titulo, f.detalle).fixedSize(horizontal: false, vertical: true)
+                        bloqueo(titulo, corto).fixedSize(horizontal: false, vertical: true)
+                        bloqueo(titulo, corto, lineas: 2)
+                    }
+                    .privacySensitive(personal(f))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(motivo.titulo).font(.subheadline)
+                }
+            default:
+                if let f = frase, let titulo = f.titulo { tarjeta(titulo, f) }
+                else { VacioVista(etiqueta: "HOY", titulo: motivo.titulo, detalle: motivo.detalle) }
+            }
+        }
+        .letraQueQuepa(familia)
+        .widgetURL(URL(string: frase?.enlace ?? "cl.gradehub.app://inicio"))
+    }
+
+    // Un feriado o cuánto queda de vacaciones no es de nadie; el resto habla de
+    // sus ramos y sus notas, y se oculta con el iPhone bloqueado.
+    func personal(_ f: Resumen.Hoy.Frase) -> Bool { f.tipo != "feriado" && f.tipo != "vuelta" }
+
+    // La frase abajo, como el resto de los widgets. Si no cabe entera, primero
+    // baja la letra y después se va el detalle.
+    func tarjeta(_ titulo: String, _ f: Resumen.Hoy.Frase) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("HOY").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            ViewThatFits(in: .vertical) {
+                if familia != .systemSmall { texto(titulo, f.detalle, .title3) }
+                texto(titulo, f.detalle, .headline)
+                texto(titulo, f.detalle, .subheadline)
+                texto(titulo, f.detalle, .footnote)
+                texto(titulo, nil, .headline)
+                texto(titulo, nil, .footnote)
+                // Un ramo de nombre larguísimo: se corta el nombre, no los márgenes.
+                Text(FraseHoy.sinCortes(titulo)).font(.footnote.weight(.semibold)).lineLimit(5)
+            }
+            .privacySensitive(personal(f))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    func bloqueo(_ titulo: String, _ detalle: String?, lineas: Int? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(FraseHoy.sinCortes(titulo)).font(.headline).widgetAccentable().lineLimit(lineas).minimumScaleFactor(0.8)
+            if let detalle {
+                Text(FraseHoy.sinCortes(detalle)).font(.caption).foregroundStyle(.secondary).lineLimit(lineas == nil ? nil : 1)
+            }
+        }
+        .monospacedDigit()
+    }
+
+    func texto(_ titulo: String, _ detalle: String?, _ fuente: Font) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(FraseHoy.sinCortes(titulo)).font(fuente.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            if let detalle {
+                Text(FraseHoy.sinCortes(detalle)).font(familia == .systemSmall ? .caption : .subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .monospacedDigit()
+    }
+
+    var motivo: (titulo: String, detalle: String?) {
+        guard let r = entrada.resumen else { return ("Abre GradeHub", "Acá verás lo que importa cada día.") }
+        if FraseHoy.vencido(r, entrada.date) { return ("Abre GradeHub", "Para ver qué hay de nuevo.") }
+        if r.ramos.isEmpty { return ("Sin ramos por ahora", "Vuelve cuando agregues los tuyos.") }
+        return ("Nada para hoy", "Con fechas y notas, acá verás qué viene.")
+    }
+}
+
+struct HoyWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "hoy", provider: ProveedorHoy()) { entrada in
+            HoyVista(entrada: entrada).containerBackground(.background, for: .widget)
+        }
+        .configurationDisplayName("Hoy")
+        .description("Lo que importa hoy: una prueba, tu próxima clase o cómo vas.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
 // MARK: - Actividad en Vivo de una evaluación (#645)
 
 // Te acompaña las 6 horas previas y las 2 de la prueba. Nada de esto necesita
@@ -1491,6 +1611,7 @@ struct CalculadoraNotasControl: ControlWidget {
 @main
 struct GradeHubWidgets: WidgetBundle {
     var body: some Widget {
+        HoyWidget()
         ProximaEvaluacionWidget()
         PromedioGeneralWidget()
         PendientesWidget()
