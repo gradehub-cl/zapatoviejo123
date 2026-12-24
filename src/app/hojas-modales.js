@@ -265,13 +265,27 @@ function prepararArrastreDeHoja(){
   if(typeof enAppIOS!=='function'||!enAppIOS())return;
   const ov=document.getElementById('modal'),hoja=ov&&ov.querySelector('.modal-sheet');
   if(!hoja)return;
-  let tocada=false,g=null;
+  let tocada=false,g=null,velo=null,bajando=false,abierta=ov.classList.contains('open');
   const confirma=()=>!!hoja.querySelector('.hoja-confirmar');
   const anotar=e=>{if(e.target.type!=='search')tocada=true;};
   hoja.addEventListener('input',anotar);hoja.addEventListener('change',anotar);
   // Un «+» o una opción que es botón también arma algo que se guarda después.
   hoja.addEventListener('click',e=>{if(e.target.closest('button,[role=button]')&&!e.target.closest('.hoja-barra')&&confirma())tocada=true;});
-  new MutationObserver(()=>{if(!ov.classList.contains('open')){tocada=false;if(g)soltar(false);}}).observe(ov,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{
+    const antes=abierta;abierta=ov.classList.contains('open');
+    if(!abierta){tocada=false;if(g)soltar(false);}
+    else if(!antes)quitarVelo();
+  }).observe(ov,{attributes:true,attributeFilter:['class']});
+  // El fondo oscuro se aclara junto con la hoja. Va como animación del ::before y
+  // no como variable CSS: una variable repintaría la hoja entera en cada paso.
+  function quitarVelo(){if(velo)velo.cancel();velo=null;}
+  function llevarVelo(fin,ms){
+    if(!velo)return;
+    const v=velo,falta=fin-v.currentTime;
+    if(!ms||!falta){if(fin)v.currentTime=fin;else quitarVelo();return;}
+    v.playbackRate=falta/ms;v.play();
+    if(!fin)v.onfinish=()=>{v.cancel();if(velo===v)velo=null;};
+  }
   const mover=e=>{
     const t=e.touches[0];
     if(!g||e.touches.length>1){soltar(false);return;}
@@ -279,31 +293,53 @@ function prepararArrastreDeHoja(){
     if(!g.activo){
       if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
       if(dy<=Math.abs(dx)){soltar(false);return;}
-      g.activo=true;g.y=t.clientY;hoja.style.transition='none';
+      g.activo=true;g.y=t.clientY;g.alto=hoja.offsetHeight;hoja.style.transition='none';
+      quitarVelo();
+      if(!tocada&&ov.animate)try{velo=ov.animate({opacity:[1,0]},{duration:1000,fill:'both',pseudoElement:'::before'});velo.pause();}catch(e){velo=null;}
     }
     if(e.cancelable)e.preventDefault();
     const baja=Math.max(0,t.clientY-g.y),ms=Math.max(1,e.timeStamp-g.t);
     g.v=(t.clientY-g.ultimo)/ms;g.ultimo=t.clientY;g.t=e.timeStamp;
     g.baja=tocada?Math.min(28,baja*.15):baja;
     hoja.style.transform='translateY('+g.baja+'px)';
+    if(velo)velo.currentTime=Math.min(1000,1000*g.baja/g.alto);
   };
   const fin=e=>{
     if(!g)return;
     // Un dedo que se detuvo antes de soltar ya no lleva velocidad.
     const v=e.timeStamp-g.t>80?0:g.v;
-    soltar(e.type==='touchend'&&g.activo&&!tocada&&(g.baja>hoja.offsetHeight*.3||(v>.5&&g.baja>40)));
+    soltar(e.type==='touchend'&&g.activo&&!tocada&&(g.baja>g.alto*.3||(v>.5&&g.baja>40)),v);
   };
-  function soltar(cerrar){
-    const activo=g&&g.activo;g=null;
+  function soltar(cerrar,v){
+    const previo=g;g=null;
     document.removeEventListener('touchmove',mover,{passive:false});
     document.removeEventListener('touchend',fin);document.removeEventListener('touchcancel',fin);
-    if(!activo)return;
-    // Sin estilos propios, la transición de siempre sigue desde donde quedó.
-    if(cerrar){const x=hoja.querySelector('.hoja-barra .hoja-cerrar');if(x)x.click();else pedirCerrarModal();}
-    hoja.style.transition='';hoja.style.transform='';
+    if(!previo||!previo.activo)return;
+    const quieto=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // Sin estilos propios, la transición de siempre la devuelve desde donde quedó.
+    if(!cerrar){hoja.style.transition='';hoja.style.transform='';llevarVelo(0,quieto?0:320);return;}
+    // Primero termina de bajar, al ritmo del dedo, y recién ahí se cierra. Cerrar
+    // ocupa al teléfono hasta una décima de segundo: hecho al soltar, la hoja se
+    // quedaba pegada y reaparecía más abajo.
+    const barra=hoja.querySelector('.hoja-barra'),falta=Math.max(0,previo.alto-previo.baja);
+    const ms=quieto?0:Math.round(Math.min(300,Math.max(180,v>0?2*falta/v:300)));
+    const cerrarla=()=>{
+      bajando=false;
+      if(ov.classList.contains('open')&&barra&&barra.isConnected){
+        const x=barra.querySelector('.hoja-cerrar');if(x)x.click();else pedirCerrarModal();
+      }
+      hoja.style.transition='';hoja.style.transform='';
+      // Si en vez de cerrarse preguntó algo, la hoja vuelve a subir.
+      if(ov.classList.contains('open'))llevarVelo(0,quieto?0:320);
+    };
+    if(!ms){cerrarla();return;}
+    bajando=true;
+    hoja.style.transition='transform '+ms+'ms cubic-bezier(.25,.5,.5,1)';hoja.style.transform='translateY(100%)';
+    llevarVelo(1000,ms);
+    setTimeout(cerrarla,ms+20);
   }
   hoja.addEventListener('touchstart',e=>{
-    if(g||e.touches.length>1||!e.target.closest('.hoja-barra')||!window.matchMedia('(max-width:767px)').matches)return;
+    if(g||bajando||e.touches.length>1||!e.target.closest('.hoja-barra')||!window.matchMedia('(max-width:767px)').matches)return;
     if(document.getElementById('confirm-overlay')?.classList.contains('open'))return;
     const t=e.touches[0];g={x:t.clientX,y:t.clientY,ultimo:t.clientY,t:e.timeStamp,v:0,baja:0,activo:false};
     document.addEventListener('touchmove',mover,{passive:false});
