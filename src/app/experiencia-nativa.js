@@ -180,8 +180,18 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   // Un dedo que desplaza no está eligiendo la fila que tocó: pierde el realce
   // apenas se mueve la lista. El próximo toque parte de cero.
   const desplaza=v=>{const c=document.documentElement.classList;if(c.contains('nativa-desplazando')!==v)c.toggle('nativa-desplazando',v);};
-  document.addEventListener('touchstart',()=>desplaza(false),{capture:true,passive:true});
-  document.addEventListener('scroll',()=>desplaza(true),{capture:true,passive:true});
+  // Y si venía de buscar, quiere ver los resultados: el teclado se guarda, como en
+  // Ajustes o Contactos. Solo con el dedo en la pantalla, no cuando el campo se acomoda.
+  let dedo=false;
+  const soltar=e=>{dedo=e.touches.length>0;};
+  document.addEventListener('touchstart',()=>{dedo=true;desplaza(false);},{capture:true,passive:true});
+  document.addEventListener('touchend',soltar,{capture:true,passive:true});
+  document.addEventListener('touchcancel',soltar,{capture:true,passive:true});
+  document.addEventListener('scroll',e=>{
+    desplaza(true);
+    const campo=document.activeElement;
+    if(dedo&&campo?.type==='search'&&e.target!==campo)campo.blur();
+  },{capture:true,passive:true});
   document.addEventListener('pointercancel',()=>desplaza(true),true);
   programar();
 })();
