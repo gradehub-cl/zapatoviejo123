@@ -10196,11 +10196,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
      simulador; ahora todas son ventanas centradas (HIG · Sheets, form sheet). */
   :where(html:not(.app-nativa)) .modal-overlay{align-items:center;padding:24px;}
   :where(html:not(.app-nativa)) .modal-sheet{border-bottom:1px solid var(--border);border-radius:14px;}
-  /* Con la ventana topada al 82 % del alto, Guardar quedaba bajo el borde y no
-     se veía que hubiera más: la fila de acciones se queda abajo.
-     HIG · Sheets: la acción principal siempre a la vista. */
-  html:not(.app-nativa) #modal-content>.modal-btns:last-child{position:sticky;bottom:-14px;z-index:3;margin-bottom:-14px;padding:10px 0 14px;background:var(--fondo-hoja,var(--bg2));box-shadow:0 -10px 10px -2px var(--fondo-hoja,var(--bg2));}
 }
+/* En una hoja larga Guardar quedaba bajo el borde y no se veía que hubiera más:
+   la fila de acciones se queda abajo, también en el teléfono. Con el teclado
+   abierto sube con él. HIG · Sheets: la acción principal siempre a la vista. */
+html:not(.app-nativa) #modal-content>.modal-btns:last-child{
+  --pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:3;margin-bottom:calc(-1 * var(--pie));
+  padding:10px 0 var(--pie);background:var(--fondo-hoja,var(--bg2));box-shadow:0 -10px 10px -2px var(--fondo-hoja,var(--bg2));
+}
+html:not(.app-nativa) .modal-sheet:has(#modal-content>.modal-btns:last-child){scroll-padding-bottom:84px;}
 .catalogo-redisenado .catalogo-clases-busqueda input{padding-block:9.5px;}
 @media(min-width:1024px){
   /* Una sección abierta desde Perfil tapaba la pantalla entera, barra incluida,
