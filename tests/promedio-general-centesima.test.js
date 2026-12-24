@@ -4,6 +4,8 @@
 // tests/promedio-finales-redondeadas.test.js); los de acá están completos.
 // Desde el 2026-11-11 (Lucas) el promedio general va con UN decimal; tocarlo en
 // Inicio muestra el exacto. Las diferencias siguen con dos (fmtDiferenciaPromedio).
+// El 24-12 la línea «hoy» de Inicio trae un botón que este simulacro no tiene.
+require('./fijar-fecha')('2026-12-22');
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=process.env.GRADEHUB_ROOT||__dirname+'/..',els=new Map();
 const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false}},children:[],appendChild(){},remove(){},addEventListener(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},closest(){return null},focus(){},select(){},value:'',innerHTML:'',textContent:'',dataset:{},clientWidth:375});
