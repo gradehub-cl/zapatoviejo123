@@ -199,7 +199,7 @@ function agendaRendidasHTML(items,pendientes){
   return `<section class="ag-rendidas">
     <button type="button" class="ag-rendidas-toggle" data-agenda-action="toggle-rendidas" aria-expanded="${agendaRendidasAbiertas?'true':'false'}">
       <span class="section-hd-title">Ya rendidas</span><span class="ag-count">${items.length}</span>
-      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver última':'Ver todas'}</span>
+      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver menos':'Ver todas'}</span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
     </button>
     ${lista(visibles)}

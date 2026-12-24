@@ -3707,7 +3707,7 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 /* Una sección escondida se sigue leyendo, pero apagada: hay que poder
    reconocerla para volver a encenderla. */
 .sec-row.oculta .sec-nombre{color:var(--fg3);}
-.sec-nombre{flex:1;min-width:0;font-size:0.875rem;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sec-nombre{flex:1;min-width:0;font-size:0.875rem;font-weight:600;color:var(--fg);line-height:1.3;overflow-wrap:anywhere;}
 .sec-mover{display:flex;flex-shrink:0;}
 .sec-mover button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg2);cursor:pointer;transition:background var(--motion-fast),color var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.sec-mover button:hover:not(:disabled){background:var(--muted);color:var(--fg);}}
@@ -5731,6 +5731,9 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-evolucion-ultimo{font-size:.8125rem;line-height:1.6;color:var(--fg2);margin:0 0 28px;overflow-wrap:anywhere;}
 .stats-evolucion-ultimo strong{font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-grafico{min-height:16rem;display:grid;align-items:center;}
+/* Sin notas en el rango no van las fechas ni la media: se guarda su alto para
+   que Semana, Mes y Semestre no se corran bajo el dedo. */
+.stats-evolucion-grafico:has(>.stats-evolucion-vacio){min-height:calc(18.0625rem + 24px);}
 .stats-evolucion .evolucion-marco,.stats-hist-comparacion .evolucion-marco{grid-template-columns:1.6rem minmax(0,1fr);}
 .stats-evolucion .evolucion-trazado{height:15rem;}
 .stats-evolucion .evolucion-linea{filter:none;}

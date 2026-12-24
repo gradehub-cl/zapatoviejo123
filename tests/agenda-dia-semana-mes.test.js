@@ -70,7 +70,7 @@ run('S.ramos[1].categorias[1].fecha="2026-11-10"');
 chk('lo pendiente sale solo hoy',/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-18',${AHORA})`))&&!/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-20',${AHORA})`)));
 run('S.ramos[1].categorias[1].fecha="2026-11-21"');
 const sabado=run(`diaAgendaHTML('2026-11-21',${AHORA})`);
-chk('un día sin clases muestra igual su evaluación sin hora',/Tarea 4/.test(sabado)&&/Sin hora/.test(sabado));
+chk('un día sin clases muestra igual su evaluación sin hora, una sola vez',(sabado.match(/Tarea 4<\/b>/g)||[]).length===1&&/Sin hora/.test(sabado));
 const domingo=run(`diaAgendaHTML('2026-11-22',${AHORA})`);
 chk('un día vacío lo dice y ofrece lo próximo',/Nada agendado este día/.test(domingo)&&/Lo próximo: Examen · Cálculo &lt;II&gt;/.test(domingo));
 chk('bajo el Horario el día no repite lo pendiente',!/Fecha pasada sin nota|Revisar fecha|Pendientes/.test(run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`)));
