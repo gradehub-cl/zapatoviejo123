@@ -1,0 +1,88 @@
+== claro
+## u tocado
+   -310 {'campo': 798, 'nota': None, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   32 {'campo': 797, 'nota': None, 'lista': 53, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   79 {'campo': 773, 'nota': None, 'lista': 77, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   83 {'campo': 762, 'nota': None, 'lista': 88, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   116 {'campo': 745, 'nota': None, 'lista': 105, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   133 {'campo': 702, 'nota': None, 'lista': 148, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   166 {'campo': 647, 'nota': None, 'lista': 203, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   183 {'campo': 618, 'nota': None, 'lista': 232, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   215 {'campo': 589, 'nota': None, 'lista': 261, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   238 {'campo': 560, 'nota': None, 'lista': 290, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   249 {'campo': 533, 'nota': None, 'lista': 317, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   266 {'campo': 509, 'nota': None, 'lista': 341, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   282 {'campo': 487, 'nota': None, 'lista': 363, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   299 {'campo': 470, 'nota': None, 'lista': 380, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   316 {'campo': 456, 'nota': None, 'lista': 394, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   333 {'campo': 448, 'nota': None, 'lista': 402, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   349 {'campo': 444, 'nota': None, 'lista': 406, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   551 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 846, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   615 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 584, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   632 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   4961 {'campo': 462, 'nota': 462.3, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   6933 {'campo': None, 'nota': 462.3, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   7059 {'campo': None, 'nota': 798.3, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   7166 {'campo': None, 'nota': 798.4, 'lista': 350, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': False}
+## m tocado
+   -296 {'campo': 538, 'nota': None, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   16 {'campo': 536, 'nota': None, 'lista': 54, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   49 {'campo': 532, 'nota': None, 'lista': 58, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   83 {'campo': 531, 'nota': None, 'lista': 59, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   99 {'campo': 528, 'nota': None, 'lista': 62, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   116 {'campo': 524, 'nota': None, 'lista': 66, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   132 {'campo': 520, 'nota': None, 'lista': 70, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   149 {'campo': 514, 'nota': None, 'lista': 76, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   166 {'campo': 508, 'nota': None, 'lista': 82, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   182 {'campo': 502, 'nota': None, 'lista': 88, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   199 {'campo': 495, 'nota': None, 'lista': 95, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   215 {'campo': 489, 'nota': None, 'lista': 101, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   232 {'campo': 482, 'nota': None, 'lista': 108, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   249 {'campo': 476, 'nota': None, 'lista': 114, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   266 {'campo': 471, 'nota': None, 'lista': 119, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   282 {'campo': 466, 'nota': None, 'lista': 124, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   299 {'campo': 462, 'nota': None, 'lista': 128, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   315 {'campo': 459, 'nota': None, 'lista': 131, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   332 {'campo': 457, 'nota': None, 'lista': 133, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   349 {'campo': 456, 'nota': None, 'lista': 134, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   547 {'campo': 456, 'nota': None, 'lista': 134, 'listaAbajo': 846, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   615 {'campo': 456, 'nota': None, 'lista': 134, 'listaAbajo': 584, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   632 {'campo': 456, 'nota': None, 'lista': 134, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   4918 {'campo': 456, 'nota': 456.3, 'lista': 134, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   6891 {'campo': None, 'nota': 456.3, 'lista': 134, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   7019 {'campo': None, 'nota': 538.3, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   7132 {'campo': None, 'nota': 796.4, 'lista': 92, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': False}
+[{'movimientoNativo': False, 'ok': True, 't': 1798070525.077, 'evento': 'amigos'}]
+[(1422.1, True, 'Curso sintético'), (1424.2, False, 'Simular mis notas'), (1427.4, False, 'Control 2'), (1429.7, False, 'Control 4'), (1432.0, False, 'Control 6'), (1435.6, False, ''), (1462.0, True, 'Curso sintético'), (1464.2, False, 'Simular mis notas'), (1467.4, False, 'Control 2'), (1470.7, False, ''), (1494.9, True, 'Curso sintético'), (1497.1, False, 'Controles · 50 %\n              \n              0 de'), (1501.8, False, ''), (1508.2, False, 'Perfil'), (1510.7, False, ''), (1532.6, False, 'Tu próximo semestre\n    \n      ¿Cuándo es tu toma '), (1538.3, False, 'Tu próximo semestre\n    \n      ¿Cuándo es tu toma '), (1542.3, False, 'Inicio'), (1544.0, True, 'Curso sintético'), (1546.3, False, 'Abrir en Canvas ↗\n    \n      Promedio hasta ahora\n'), (1548.2, True, 'Curso sintético'), (1550.4, False, 'Evaluaciones\n      Editar'), (1552.1, True, 'Curso sintético'), (1554.4, False, 'Abrir en Canvas ↗\n    \n      Promedio hasta ahora\n'), (1556.8, False, 'Prueba · 50 %'), (1557.8, False, 'Inicio'), (1559.4, False, 'Perfil'), (1560.8, False, 'Apariencia'), (1562.2, False, 'Perfil\n      \n        Ajustes\n        Cerrar\n     '), (1597.1, False, 'Anota el día y la hora de cada toma y te avisamos '), (1599.5, False, 'Traer mis tomas desde Mi UC'), (1601.9, False, 'Cierre del semestre'), (1604.2, False, 'Ver qué falta'), (1606.6, False, 'Agregar ramo'), (1609.0, True, 'Curso sintéticoSYN10150% evaluado\n      5,2'), (1628.1, True, 'Curso sintético'), (1630.3, False, 'Simular mis notas'), (1633.4, False, 'Control 2'), (1635.7, False, 'Control 4'), (1638.0, False, 'Control 6'), (1641.6, False, ''), (1834.2, True, 'Curso sintético'), (1836.4, False, 'Simular mis notas'), (1839.5, False, 'Control 2'), (1841.8, False, 'Control 4'), (1844.1, False, 'Control 6'), (1847.7, False, ''), (1873.1, True, 'Curso sintético'), (1875.2, False, 'Simular mis notas'), (1878.4, False, 'Control 2'), (1881.7, False, ''), (1906.1, True, 'Curso sintético'), (1908.3, False, 'Controles · 50 %\n              \n              0 de'), (1913.0, False, ''), (1919.5, False, 'Perfil'), (1921.9, False, ''), (1943.7, False, 'Promedio general\n      \n        4,6\n        \n     '), (1946.1, False, 'Agenda'), (1947.5, False, 'Sin fecha\n        Examen\n        Ramo extra 1\n    '), (1949.8, False, 'Estadísticas'), (1951.3, False, 'Prueba · Ramo extra 4Promedio 4,6Sin fecha · Nota '), (1954.9, False, 'Perfil'), (1956.4, False, 'Archivar semestre'), (1959.3, False, 'Inicio'), (1959.8, True, 'Curso sintético'), (1962.2, False, 'Simular mis notas'), (1963.8, False, ''), (1966.0, False, 'Cerrar'), (1967.5, False, ''), (1969.0, False, '')]
+== oscuro
+## u tocado
+   -290 {'campo': 798, 'nota': None, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   19 {'campo': 794, 'nota': None, 'lista': 56, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   36 {'campo': 786, 'nota': None, 'lista': 64, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   69 {'campo': 771, 'nota': None, 'lista': 79, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   86 {'campo': 764, 'nota': None, 'lista': 86, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   102 {'campo': 753, 'nota': None, 'lista': 97, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   119 {'campo': 737, 'nota': None, 'lista': 113, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   136 {'campo': 717, 'nota': None, 'lista': 133, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   152 {'campo': 695, 'nota': None, 'lista': 155, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   169 {'campo': 669, 'nota': None, 'lista': 181, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   186 {'campo': 642, 'nota': None, 'lista': 208, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   202 {'campo': 614, 'nota': None, 'lista': 236, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   219 {'campo': 585, 'nota': None, 'lista': 265, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   236 {'campo': 557, 'nota': None, 'lista': 293, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   252 {'campo': 531, 'nota': None, 'lista': 319, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   269 {'campo': 508, 'nota': None, 'lista': 342, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   286 {'campo': 487, 'nota': None, 'lista': 363, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   302 {'campo': 470, 'nota': None, 'lista': 380, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   319 {'campo': 458, 'nota': None, 'lista': 392, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   336 {'campo': 450, 'nota': None, 'lista': 400, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   352 {'campo': 446, 'nota': None, 'lista': 404, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   560 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 846, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   619 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 584, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   636 {'campo': 462, 'nota': None, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   4905 {'campo': 462, 'nota': 462.3, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   6861 {'campo': None, 'nota': 462.3, 'lista': 388, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   6996 {'campo': None, 'nota': 798.3, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   7102 {'campo': None, 'nota': 798.4, 'lista': 350, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': False}
+[{'movimientoNativo': False, 'ok': True, 't': 1798070525.077, 'evento': 'amigos'}]
+[(1422.1, True, 'Curso sintético'), (1424.2, False, 'Simular mis notas'), (1427.4, False, 'Control 2'), (1429.7, False, 'Control 4'), (1432.0, False, 'Control 6'), (1435.6, False, ''), (1462.0, True, 'Curso sintético'), (1464.2, False, 'Simular mis notas'), (1467.4, False, 'Control 2'), (1470.7, False, ''), (1494.9, True, 'Curso sintético'), (1497.1, False, 'Controles · 50 %\n              \n              0 de'), (1501.8, False, ''), (1508.2, False, 'Perfil'), (1510.7, False, ''), (1532.6, False, 'Tu próximo semestre\n    \n      ¿Cuándo es tu toma '), (1538.3, False, 'Tu próximo semestre\n    \n      ¿Cuándo es tu toma '), (1542.3, False, 'Inicio'), (1544.0, True, 'Curso sintético'), (1546.3, False, 'Abrir en Canvas ↗\n    \n      Promedio hasta ahora\n'), (1548.2, True, 'Curso sintético'), (1550.4, False, 'Evaluaciones\n      Editar'), (1552.1, True, 'Curso sintético'), (1554.4, False, 'Abrir en Canvas ↗\n    \n      Promedio hasta ahora\n'), (1556.8, False, 'Prueba · 50 %'), (1557.8, False, 'Inicio'), (1559.4, False, 'Perfil'), (1560.8, False, 'Apariencia'), (1562.2, False, 'Perfil\n      \n        Ajustes\n        Cerrar\n     '), (1597.1, False, 'Anota el día y la hora de cada toma y te avisamos '), (1599.5, False, 'Traer mis tomas desde Mi UC'), (1601.9, False, 'Cierre del semestre'), (1604.2, False, 'Ver qué falta'), (1606.6, False, 'Agregar ramo'), (1609.0, True, 'Curso sintéticoSYN10150% evaluado\n      5,2'), (1628.1, True, 'Curso sintético'), (1630.3, False, 'Simular mis notas'), (1633.4, False, 'Control 2'), (1635.7, False, 'Control 4'), (1638.0, False, 'Control 6'), (1641.6, False, ''), (1834.2, True, 'Curso sintético'), (1836.4, False, 'Simular mis notas'), (1839.5, False, 'Control 2'), (1841.8, False, 'Control 4'), (1844.1, False, 'Control 6'), (1847.7, False, ''), (1873.1, True, 'Curso sintético'), (1875.2, False, 'Simular mis notas'), (1878.4, False, 'Control 2'), (1881.7, False, ''), (1906.1, True, 'Curso sintético'), (1908.3, False, 'Controles · 50 %\n              \n              0 de'), (1913.0, False, ''), (1919.5, False, 'Perfil'), (1921.9, False, ''), (1943.7, False, 'Promedio general\n      \n        4,6\n        \n     '), (1946.1, False, 'Agenda'), (1947.5, False, 'Sin fecha\n        Examen\n        Ramo extra 1\n    '), (1949.8, False, 'Estadísticas'), (1951.3, False, 'Prueba · Ramo extra 4Promedio 4,6Sin fecha · Nota '), (1954.9, False, 'Perfil'), (1956.4, False, 'Archivar semestre'), (1959.3, False, 'Inicio'), (1959.8, True, 'Curso sintético'), (1962.2, False, 'Simular mis notas'), (1963.8, False, ''), (1966.0, False, 'Cerrar'), (1967.5, False, ''), (1969.0, False, ''), (1996.6, True, 'Curso sintético'), (1999.0, False, 'Simular mis notas'), (2002.1, False, 'Control 2'), (2004.4, False, 'Control 4'), (2006.7, False, 'Control 6'), (2010.2, False, ''), (2035.2, False, 'Promedio general\n      \n        4,6\n        \n     '), (2037.6, False, 'Agenda'), (2039.1, False, 'Sin fecha\n        Examen\n        Ramo extra 1\n    '), (2041.3, False, 'Estadísticas'), (2042.8, False, 'Prueba · Ramo extra 4Promedio 4,6Sin fecha · Nota '), (2046.4, False, 'Perfil'), (2047.9, False, 'Archivar semestre'), (2050.7, False, 'Inicio'), (2051.2, True, 'Curso sintético'), (2053.6, False, 'Simular mis notas'), (2055.2, False, ''), (2057.4, False, 'Cerrar'), (2058.9, False, ''), (2060.4, False, '')]

@@ -1,0 +1,37 @@
+=== ronda6/testMedio.log
+Test Case '-[NativeUI.NativeUI testMedio]' started.
+QA RONDA3 1798071881.58 m antes (288.0, 727.0, 76.0, 45.0)
+QA RONDA3 1798071882.10 m tocado
+QA RONDA3 1798071886.34 m asentado (288.0, 412.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798071888.65 m escrito «6,5» (288.0, 412.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798071891.14 m cerrado (288.0, 752.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testMedio]' passed (28.123 seconds).
+=== ronda6/testRecorrido.log
+Test Case '-[NativeUI.NativeUI testRecorrido]' started.
+Test Case '-[NativeUI.NativeUI testRecorrido]' passed (40.339 seconds).
+=== ronda6/testTeclado.log
+Test Case '-[NativeUI.NativeUI testTeclado]' started.
+QA TECLADO nota Anotar nota de Control 2 (326.0, 720.0, 44.0, 45.0)
+QA TECLADO campo (314.0, 433.0, 56.0, 45.0) teclado (0.0, 589.0, 402.0, 227.0) barra (0.0, 514.0, 402.0, 48.0)
+QA TECLADO listo «Done» (341.0, 519.0, 40.0, 38.0)
+QA TECLADO tecla «search» (300.66666666666663, 759.0, 99.00000000000006, 54.0)
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (32.013 seconds).
+=== ronda6/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798071847.50 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798071848.05 u tocado
+QA RONDA3 1798071852.31 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798071854.63 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798071857.12 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (34.016 seconds).
+=== ronda6-oscuro/testRecorrido.log
+Test Case '-[NativeUI.NativeUI testRecorrido]' started.
+Test Case '-[NativeUI.NativeUI testRecorrido]' passed (40.793 seconds).
+=== ronda6-oscuro/testUltima.log
+Test Case '-[NativeUI.NativeUI testUltima]' started.
+QA RONDA3 1798072010.07 u antes (288.0, 754.0, 76.0, 45.0)
+QA RONDA3 1798072010.58 u tocado
+QA RONDA3 1798072014.80 u asentado (288.0, 418.0, 76.0, 45.0) techo 514.0 promedio 5,2 (38.0, 136.0, 40.0, 35.0)
+QA RONDA3 1798072017.10 u escrito «6,5» (288.0, 418.0, 76.0, 45.0) promedio 5,3
+QA RONDA3 1798072019.59 u cerrado (288.0, 754.0, 76.0, 45.0) «6,5» a la vista true
+Test Case '-[NativeUI.NativeUI testUltima]' passed (32.995 seconds).
