@@ -1,0 +1,185 @@
+== claro
+## u tocado
+   -761 {'campo': 798, 'lista': 52, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -323 {'campo': 782, 'lista': 68, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -306 {'campo': 768, 'lista': 82, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -290 {'campo': 750, 'lista': 100, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -273 {'campo': 729, 'lista': 121, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -256 {'campo': 706, 'lista': 144, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -239 {'campo': 680, 'lista': 170, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -222 {'campo': 653, 'lista': 197, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -206 {'campo': 626, 'lista': 224, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -189 {'campo': 600, 'lista': 250, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -173 {'campo': 575, 'lista': 275, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -156 {'campo': 551, 'lista': 299, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -139 {'campo': 531, 'lista': 319, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -123 {'campo': 514, 'lista': 336, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -106 {'campo': 501, 'lista': 349, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -90 {'campo': 492, 'lista': 358, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -73 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   188 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   229 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+## m tocado
+   -371 {'campo': 538, 'lista': 52, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   24 {'campo': 537, 'lista': 53, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   41 {'campo': 536, 'lista': 54, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   57 {'campo': 534, 'lista': 56, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   74 {'campo': 532, 'lista': 58, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   90 {'campo': 528, 'lista': 62, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   107 {'campo': 525, 'lista': 65, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   123 {'campo': 521, 'lista': 69, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   141 {'campo': 517, 'lista': 73, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   157 {'campo': 512, 'lista': 78, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   179 {'campo': 508, 'lista': 82, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   191 {'campo': 504, 'lista': 86, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   207 {'campo': 500, 'lista': 90, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   223 {'campo': 496, 'lista': 94, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   240 {'campo': 493, 'lista': 97, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   257 {'campo': 491, 'lista': 99, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   273 {'campo': 489, 'lista': 101, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   290 {'campo': 488, 'lista': 102, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   563 {'campo': 488, 'lista': 102, 'listaAbajo': None, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   610 {'campo': 488, 'lista': 102, 'listaAbajo': None, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+## arrastre lento y=-326.5 cuadros 0
+## arrastre normal y=-326.5 cuadros 0
+## arrastre rápido y=-326.5 cuadros 0
+## arrastre dedo apoyado 60 ms y=-330.5 cuadros 0
+## toque corto cuadros 0
+## toque sostenido 0,3 s cuadros 0
+## tirón 94 min (1.39, -134, 1) fin [(2.63, 0, 1)]
+[{'movimientoNativo': False, 'ok': True, 't': 1798070525.077, 'evento': 'amigos'}]
+== oscuro
+## u tocado
+   -826 {'campo': 798, 'lista': 52, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -346 {'campo': 797, 'lista': 53, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -326 {'campo': 783, 'lista': 67, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -310 {'campo': 769, 'lista': 81, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -293 {'campo': 752, 'lista': 98, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -276 {'campo': 731, 'lista': 119, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -260 {'campo': 707, 'lista': 143, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -243 {'campo': 655, 'lista': 195, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -210 {'campo': 602, 'lista': 248, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -177 {'campo': 576, 'lista': 274, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -160 {'campo': 553, 'lista': 297, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -144 {'campo': 532, 'lista': 318, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -127 {'campo': 515, 'lista': 335, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -110 {'campo': 502, 'lista': 348, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -94 {'campo': 493, 'lista': 357, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   -77 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   160 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   223 {'campo': 488, 'lista': 362, 'listaAbajo': None, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+## m tocado
+   -305 {'campo': 538, 'lista': 52, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   57 {'campo': 536, 'lista': 54, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   73 {'campo': 535, 'lista': 55, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   90 {'campo': 534, 'lista': 56, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   106 {'campo': 531, 'lista': 59, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   123 {'campo': 525, 'lista': 65, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   140 {'campo': 521, 'lista': 69, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   157 {'campo': 517, 'lista': 73, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   173 {'campo': 512, 'lista': 78, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   190 {'campo': 508, 'lista': 82, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   207 {'campo': 504, 'lista': 86, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   223 {'campo': 500, 'lista': 90, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   256 {'campo': 496, 'lista': 94, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   273 {'campo': 493, 'lista': 97, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   290 {'campo': 490, 'lista': 100, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   306 {'campo': 488, 'lista': 102, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   323 {'campo': 487, 'lista': 103, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   340 {'campo': 486, 'lista': 104, 'listaAbajo': None, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   564 {'campo': 486, 'lista': 104, 'listaAbajo': None, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   608 {'campo': 486, 'lista': 104, 'listaAbajo': None, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+[{'movimientoNativo': False, 'ok': True, 't': 1798070525.077, 'evento': 'amigos'}]
+== fila real y repetición de la última nota
+## arrastre lento y=536.0 cuadros 64
+  dedo [('touchstart', -9), ('pointercancel', 88), ('touchend', 722)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 585
+   n 5 73 ms ('oklab(0.951889 0.000079 -0.000268 / 0.277295)', True, False, True) top 585
+   n 6 91 ms ('oklab(0.951889 0.000079 -0.000268 / 0.626209)', True, True, True) top 585
+   n 7 107 ms ('oklab(0.951889 0.000079 -0.000268 / 0.258535)', True, True, True) top 589
+   n 8 124 ms ('oklab(0.951889 0.000079 -0.000268 / 0.0909)', True, True, True) top 593
+   n 9 140 ms ('oklab(0.951889 0.000079 -0.000268 / 0.033961)', True, True, True) top 597
+   n 10 157 ms ('oklab(0.951889 0.000079 -0.000268 / 0.011886)', True, True, True) top 606
+   n 11 174 ms ('oklab(0.951889 0.000079 -0.000268 / 0.00236)', True, True, True) top 606
+   n 12 190 ms ('oklab(0.951889 0.000079 -0.000268 / 0)', True, True, True) top 611
+   n 13 207 ms ('rgba(0, 0, 0, 0)', True, True, True) top 615
+   n 44 725 ms ('rgba(0, 0, 0, 0)', False, True, False) top 721
+   fin 1039 Counter({('rgba(0, 0, 0, 0)', True): 31, ('rgba(0, 0, 0, 0)', False): 20, ('oklab(0 0 0 / 0)', True): 5, ('oklab(0.951889 0.000079 -0.000268 / 0.277295)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.626209)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.258535)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.0909)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.033961)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.011886)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.00236)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0)', True): 1})
+## arrastre normal y=536.0 cuadros 47
+  dedo [('touchstart', -4), ('pointercancel', 77), ('touchend', 446)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 585
+   n 5 80 ms ('oklab(0.951889 0.000079 -0.000268 / 0.30188)', True, True, True) top 585
+   n 6 96 ms ('oklab(0.951889 0.000079 -0.000268 / 0.043341)', True, True, True) top 594
+   n 7 113 ms ('oklab(0.951889 0.000079 -0.000268 / 0.004753)', True, True, True) top 603
+   n 8 129 ms ('rgba(0, 0, 0, 0)', True, True, True) top 612
+   n 27 448 ms ('rgba(0, 0, 0, 0)', False, True, False) top 713
+   fin 761 Counter({('rgba(0, 0, 0, 0)', False): 20, ('rgba(0, 0, 0, 0)', True): 19, ('oklab(0 0 0 / 0)', True): 5, ('oklab(0.951889 0.000079 -0.000268 / 0.30188)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.043341)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.004753)', True): 1})
+## arrastre rápido y=536.0 cuadros 42
+  dedo [('touchstart', -3), ('pointercancel', 61), ('touchend', 361)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 585
+   n 4 63 ms ('rgba(0, 0, 0, 0)', True, True, True) top 585
+   n 22 363 ms ('rgba(0, 0, 0, 0)', False, True, False) top 713
+   fin 678 Counter({('rgba(0, 0, 0, 0)', False): 20, ('rgba(0, 0, 0, 0)', True): 18, ('oklab(0 0 0 / 0)', True): 4})
+## arrastre dedo apoyado 60 ms y=532.0 cuadros 48
+  dedo [('touchstart', -3), ('pointercancel', 95), ('touchend', 461)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 589
+   n 5 79 ms ('oklab(0.951889 0.000079 -0.000268 / 0.25246)', True, False, True) top 589
+   n 6 98 ms ('oklab(0.951889 0.000079 -0.000268 / 0.601113)', True, True, True) top 593
+   n 7 112 ms ('oklab(0.951889 0.000079 -0.000268 / 0.258535)', True, True, True) top 601
+   n 8 129 ms ('oklab(0.951889 0.000079 -0.000268 / 0.096339)', True, True, True) top 610
+   n 9 146 ms ('oklab(0.951889 0.000079 -0.000268 / 0.036045)', True, True, True) top 619
+   n 10 162 ms ('oklab(0.951889 0.000079 -0.000268 / 0.011886)', True, True, True) top 628
+   n 11 179 ms ('oklab(0.951889 0.000079 -0.000268 / 0.002677)', True, True, True) top 638
+   n 12 196 ms ('oklab(0.951889 0.000079 -0.000268 / 0.000009)', True, True, True) top 647
+   n 13 212 ms ('rgba(0, 0, 0, 0)', True, True, True) top 657
+   n 28 463 ms ('rgba(0, 0, 0, 0)', False, True, False) top 729
+   fin 778 Counter({('rgba(0, 0, 0, 0)', False): 20, ('rgba(0, 0, 0, 0)', True): 15, ('oklab(0 0 0 / 0)', True): 5, ('oklab(0.951889 0.000079 -0.000268 / 0.25246)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.601113)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.258535)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.096339)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.036045)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.011886)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.002677)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.000009)', True): 1})
+## toque corto cuadros 24
+  dedo [('touchstart', -4), ('touchend', 61)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 585
+   n 4 63 ms ('rgba(0, 0, 0, 0)', False, False, False) top 585
+   fin 394 Counter({('rgba(0, 0, 0, 0)', False): 20, ('oklab(0 0 0 / 0)', True): 4})
+## toque sostenido 0,3 s cuadros 38
+  dedo [('touchstart', -3), ('touchend', 295)]
+   n 0 0 ms ('oklab(0 0 0 / 0)', True, False, True) top 585
+   n 5 78 ms ('oklab(0.951889 0.000079 -0.000268 / 0.25246)', True, False, True) top 585
+   n 6 95 ms ('oklab(0.951889 0.000079 -0.000268 / 0.594612)', True, False, True) top 585
+   n 7 112 ms ('oklab(0.951889 0.000079 -0.000268 / 0.792339)', True, False, True) top 585
+   n 8 128 ms ('oklab(0.951889 0.000079 -0.000268 / 0.888448)', True, False, True) top 585
+   n 9 145 ms ('oklab(0.951889 0.000079 -0.000268 / 0.937447)', True, False, True) top 585
+   n 10 162 ms ('oklab(0.951889 0.000079 -0.000268 / 0.967501)', True, False, True) top 585
+   n 11 178 ms ('oklab(0.951889 0.000079 -0.000268 / 0.984777)', True, False, True) top 585
+   n 12 195 ms ('oklab(0.951889 0.000079 -0.000268 / 0.9939)', True, False, True) top 585
+   n 13 212 ms ('oklab(0.951889 0.000079 -0.000268 / 0.998669)', True, False, True) top 585
+   n 14 228 ms ('color(srgb 0.936863 0.936863 0.937686)', True, False, True) top 585
+   n 18 297 ms ('oklab(0.951889 0.000079 -0.000268 / 0.974938)', False, False, False) top 585
+   n 19 312 ms ('oklab(0.951889 0.000079 -0.000268 / 0.603306)', False, False, False) top 585
+   n 20 328 ms ('oklab(0.951889 0.000079 -0.000268 / 0.305781)', False, False, False) top 585
+   n 22 362 ms ('oklab(0.951889 0.000079 -0.000268 / 0.039968)', False, False, False) top 0
+   n 23 379 ms ('oklab(0.951889 0.000079 -0.000268 / 0.004386)', False, False, False) top 0
+   n 24 395 ms ('rgba(0, 0, 0, 0)', False, False, False) top 0
+   fin 612 Counter({('rgba(0, 0, 0, 0)', False): 14, ('oklab(0 0 0 / 0)', True): 5, ('color(srgb 0.936863 0.936863 0.937686)', True): 4, ('oklab(0.951889 0.000079 -0.000268 / 0.305781)', False): 2, ('oklab(0.951889 0.000079 -0.000268 / 0.25246)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.594612)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.792339)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.888448)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.937447)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.967501)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.984777)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.9939)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.998669)', True): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.974938)', False): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.603306)', False): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.039968)', False): 1, ('oklab(0.951889 0.000079 -0.000268 / 0.004386)', False): 1})
+## u tocado
+   -302 {'campo': 798, 'lista': 52, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   24 {'campo': 794, 'lista': 56, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   58 {'campo': 785, 'lista': 65, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   74 {'campo': 779, 'lista': 71, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   91 {'campo': 768, 'lista': 82, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   107 {'campo': 754, 'lista': 96, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   124 {'campo': 735, 'lista': 115, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   141 {'campo': 690, 'lista': 160, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   157 {'campo': 665, 'lista': 185, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   174 {'campo': 638, 'lista': 212, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   191 {'campo': 612, 'lista': 238, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   207 {'campo': 586, 'lista': 264, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   224 {'campo': 561, 'lista': 289, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   257 {'campo': 539, 'lista': 311, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   274 {'campo': 519, 'lista': 331, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   290 {'campo': 503, 'lista': 347, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   307 {'campo': 491, 'lista': 359, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   324 {'campo': 483, 'lista': 367, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   340 {'campo': 480, 'lista': 370, 'listaAbajo': 812, 'abajo': 874, 'pagina': 874, 'visible': 874, 'escribiendo': True}
+   541 {'campo': 480, 'lista': 370, 'listaAbajo': 846, 'abajo': 874, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   607 {'campo': 480, 'lista': 370, 'listaAbajo': 584, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+   624 {'campo': 480, 'lista': 370, 'listaAbajo': 476, 'abajo': 504, 'pagina': 504, 'visible': 504, 'escribiendo': True}
+[{'movimientoNativo': False, 'ok': True, 't': 1798070525.077, 'evento': 'amigos'}]
