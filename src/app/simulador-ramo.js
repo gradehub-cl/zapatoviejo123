@@ -31,6 +31,8 @@ function openSimuladorModal(){
   openModal();
   renderSimulador();
   precargarSensacion(r);
+  // En computador se parte escribiendo; en el teléfono el teclado taparía la lista.
+  if(punteroDeMouse())document.querySelector('#sim-cats [data-sim-id]')?.focus();
 }
 
 // Combina notas reales (con su peso) + hipotéticas (peso 1) de una categoría
