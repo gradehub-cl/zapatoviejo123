@@ -1,0 +1,8 @@
+Test Case '-[NativeUI.NativeUI testGestos]' failed (41.143 seconds).
+Test Case '-[NativeUI.NativeUI testNota]' passed (54.687 seconds).
+Test Case '-[NativeUI.NativeUI testTeclado]' passed (90.904 seconds).
+Test Case '-[NativeUI.NativeUI testGestos]' passed (49.099 seconds).
+Test Case '-[NativeUI.NativeUI testGestos]' passed (43.392 seconds).
+Test Case '-[NativeUI.NativeUI testGestos]' passed (43.095 seconds).
+Test Case '-[NativeUI.NativeUI testPresentacion]' passed (21.615 seconds).
+Test Case '-[NativeUI.NativeUI testPresentacion]' passed (21.378 seconds).
