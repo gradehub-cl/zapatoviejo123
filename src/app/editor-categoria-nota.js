@@ -162,6 +162,15 @@ function pintarFechasCasillas(r,cat,cantidad){
 }
 // Solo escribe las casillas que cambiaron: una fila que sigue vacía no crea una
 // nota ni marca una fecha como quitada.
+// La nota de la casilla i; si está vacía todavía no existe y se crea sin valor.
+function notaDeCasilla(r,cat,i){
+  let n=cat.notas.find(x=>x.slot===i);
+  if(!n){
+    n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
+    cat.notas.push(n);
+  }
+  return n;
+}
 function guardarFechasCasillas(r,cat){
   cat.notas=Array.isArray(cat.notas)?cat.notas:[];
   for(let i=0;i<cat.slots;i++){
@@ -171,8 +180,7 @@ function guardarFechasCasillas(r,cat){
     if(fechaHoraSinCambio(n,fecha,hora)){if(n)asignarSalaEvaluacion(n,sala);continue;}
     if(!n){
       if(!fecha)continue;
-      n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
-      cat.notas.push(n);
+      n=notaDeCasilla(r,cat,i);
     }
     marcarFechaUsuarioSiCambio(n,fecha,hora);marcarOrigenCompartido(n,'m-casilla-'+i);
     asignarSalaEvaluacion(n,sala);

@@ -153,7 +153,7 @@ function detalleEvaluacionAgendaHTML(e,pendientes){
       <strong>${esc(despues.titulo)}</strong>
       <span>${esc(despues.texto)}</span>
     </div>
-    <button type="button" class="ag-event-course" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}">Ver ramo</button>
+    <div class="ag-event-acciones">${e.estadoAgenda==='con_nota'||e.pending===false?'':`<button type="button" class="ag-event-course" data-agenda-action="cambiar-fecha" data-ramo-id="${esc(e.ramo.id)}" data-cat-id="${esc(e.cat.id)}" data-nota-id="${esc(e.nota?.id||'')}">Cambiar fecha</button>`}<button type="button" class="ag-event-course" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}">Ver ramo</button></div>
   </div>`;
 }
 
