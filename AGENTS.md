@@ -68,6 +68,7 @@ fuentes nuevas en el manifiesto. Datos en `src/data/`, comportamiento aparte.
 | auth, recuperación, persistencia y sync | `src/app-session/` |
 | Clases, alumnos, anuncios, admin y encuestas | `src/marketplace/` |
 | «Planifica tu carrera» (motor, datos y pantalla) | `src/plan-carrera/` |
+| El mejor horario para la toma (motor y explicación) | `src/optimizador/` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
