@@ -24,7 +24,8 @@ function planFuentes(p){
   return {requisitos:p.requisitos,vistos:p.vistos,dificultad:r=>dificultadBreveDe(p.tenant,claveCalificarRamo(r))};
 }
 
-async function abrirPlanCarrera(){
+// ramo: la clave de uno de este semestre, para abrir directo en «si lo repruebas».
+async function abrirPlanCarrera(ramo){
   if(esCuentaProfesor())return;
   const p=_planCarrera=planCarreraInicial();
   document.getElementById('modal-content').innerHTML='<div class="plc" id="pc-raiz"></div>';
@@ -38,6 +39,7 @@ async function abrirPlanCarrera(){
   await planTraerRequisitos(p);
   if(!planCarreraVigente(p))return;
   if(typeof track==='function')track('plan_carrera_abierto',{semestres:p.plan&&p.plan.semestres,ramos:p.plan?p.plan.tareas.length:0});
+  if(typeof ramo==='string'&&p.impacto&&p.impacto.some(x=>x.clave===ramo))PLAN_ACCIONES.si(ramo);
   planTraerDificultad(p);
 }
 async function planTraerRequisitos(p){
@@ -314,6 +316,8 @@ function planGuardar(cambiar){
   cambiar(actual);
   S.planCarrera=copiarPlanCarrera(actual);
   save();planRehacer();
+  // La ficha que quedó abajo puede tener el aviso con lo que se acaba de cambiar.
+  const r=S.ramos.find(x=>x.id===currentRamoId);if(r)pintarRutaRamo(r);
 }
 // Pone o quita (valor null) una clave de uno de los mapas del plan.
 function planPoner(mapa,clave,valor){

@@ -292,9 +292,9 @@ function planAtraso(completa,claves){
   return {atraso:r.atraso,min:r.min,max:r.max,unaVez:r.unaVez,exacto:r.exacto};
 }
 // Lo mismo para cada ramo que cursa, y cuántos lo esperan. De mayor a menor atraso.
-function planSiRepruebas(estado,fuentes,completa=planEntradaCompleta(estado,fuentes)){
+function planSiRepruebas(estado,fuentes,completa=planEntradaCompleta(estado,fuentes),solo=null){
   const {tareas,cursando}=completa,esperan=rutaEsperan(tareas);
-  return cursando.map(i=>{
+  return cursando.filter(i=>solo===null||tareas[i].clave===solo).map(i=>{
     const t=tareas[i];
     return {clave:t.clave,nombre:t.nombre,sigla:t.sigla,semestre:t.semestre,respondido:t.respondido,...planAtraso(completa,new Set([t.clave])),
       abre:tareas.filter((x,j)=>j!==i&&!cursando.includes(j)&&planNecesarias(x.req).has(i)).length,esperan:[...esperan[i]].filter(j=>!cursando.includes(j)).length};
