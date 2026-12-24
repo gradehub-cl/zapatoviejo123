@@ -41,7 +41,9 @@ function asegurarVisibleSobreTeclado(el){
   }
 }
 function soltarEspacioTeclado(){
-  document.querySelectorAll('.scroll,.modal-sheet').forEach(c=>{c.style.paddingBottom='';});
+  // En la app, el que está prestado se devuelve cuando la hoja termina de achicarse.
+  const prestado=typeof _prestadoAlTeclado==='undefined'?null:_prestadoAlTeclado;
+  document.querySelectorAll('.scroll,.modal-sheet').forEach(c=>{if(c!==prestado)c.style.paddingBottom='';});
 }
 
 // Delegado: se engancha una vez y cubre todo lo que se dibuje después, sin que
