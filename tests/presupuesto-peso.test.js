@@ -38,7 +38,8 @@ const TOPES={
   // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
   // +7 KB (24-12-2026): la ruta crítica (ruta.js) y su pantalla. No se puede
   // separar: la usa la primera vista del plan. No toca lo que baja al abrir.
-  'plan-carrera.js':19*KB,
+  // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
+  'plan-carrera.js':20*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   'optimizador.js':16*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).

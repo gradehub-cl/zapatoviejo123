@@ -887,7 +887,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .simg-hero-delta.up{background:var(--green-bg);color:var(--green);}
 .simg-hero-delta.down{background:var(--red-bg);color:var(--red);}
 .simg-hero-delta.flat{background:var(--muted);color:var(--fg3);}
-.simg-list{max-height:44vh;overflow-y:auto;margin-bottom:14px;padding-right:2px;}
+.simg-list{max-height:44vh;overflow-y:auto;margin-bottom:14px;padding:0 14px;border-radius:14px;background:var(--celda-agrupada);}
 /* App iOS: la hoja ya abre entera, así que la lista no se encierra en un 44 %
    con media hoja vacía debajo de «Reiniciar todo»: crece y la hoja hace scroll. */
 @media (max-width:767px){.app-nativa .simg-list{max-height:none;overflow-y:visible;}}
@@ -2446,7 +2446,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .sim-kicker{margin:0 0 5px;color:var(--fg3);font-size:.8125rem;font-weight:600;}
 .sim-ramo{margin-bottom:5px;overflow-wrap:anywhere;}
 .sim-intro{margin:0 0 16px;color:var(--fg2);font-size:0.875rem;line-height:1.45;}
-.sim-proj{margin-bottom:16px;padding:17px 18px;background:var(--card);border:1px solid var(--border);border-radius:8px;}
+.sim-proj{margin-bottom:16px;padding:17px 18px;background:var(--celda-agrupada);border-radius:14px;}
 .sim-proj-label,.sim-section-label{color:var(--fg3);font-size:.8125rem;font-weight:600;}
 .sim-proj-num{margin-top:4px;font-size:clamp(2.75rem,9vw,3.25rem);font-weight:700;letter-spacing:-.055em;line-height:1.08;font-variant-numeric:tabular-nums;}
 .sim-delta{display:block;margin-top:5px;color:var(--fg2);font-size:0.8125rem;line-height:1.4;font-variant-numeric:tabular-nums;}
@@ -2463,8 +2463,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .sim-meta-btn:disabled{opacity:.4;cursor:default;}
 .sim-meta+.sim-needed{margin-top:10px;padding-top:0;border-top:0;}
 .sim-section-label{margin:0 0 8px 2px;}
-.sim-cats{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px;
-  background:var(--card);border:1px solid var(--border);border-radius:8px;}
+.sim-cats{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px;
+  background:var(--celda-agrupada);border-radius:14px;}
 .sim-cat{padding:12px 16px;border-bottom:1px solid var(--border);}
 .sim-cat:last-child{border-bottom:0;}
 .sim-cat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;}
@@ -2492,7 +2492,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .sim-field-control input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 85%);}
 .sim-falta-btn:active{background:var(--muted);}
 @media(hover:hover) and (pointer:fine){.sim-falta-btn:hover{background:var(--muted);}}
-.modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:0;}
+.modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:auto;}
 .modal-sheet:has(.sim-cats) .modal-btns button{min-height:48px;}
 .modal-sheet:has(.sim-cats) #sim-commit-btn:not(:disabled){background:var(--primary);color:var(--primary-fg);}
 /* Con el teclado abierto en un teléfono bajo, el resumen fijo no dejaba alto
@@ -2873,7 +2873,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-pantalla{display:flex;flex-direction:column;height:100%;min-height:0;}
 .px-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;
   padding:calc(14px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 14px max(28px,env(safe-area-inset-left,0px));
-  border-bottom:1px solid var(--border);background:var(--bg2);}
+  border-bottom:1px solid var(--border);background:var(--fondo-hoja,var(--bg2));}
 .px-cab .modal-title{margin:0;font-size:1.375rem;}
 .px-cab-desc{margin:4px 0 0;font-size:0.875rem;line-height:1.4;color:var(--fg2);}
 .px-cerrar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;}
@@ -2882,7 +2882,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;}
 .px-col{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 28px;}
 .px-col-ramos{border-right:1px solid var(--border);}
-.px-col-detalle{border-left:1px solid var(--border);background:color-mix(in srgb,var(--fg) 2%,var(--bg2));}
+.px-col-detalle{border-left:1px solid var(--border);}
 .px-col-grilla{padding:20px 28px 28px;}
 .px-col-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--fg);}
 .px-col-titulo:not(:first-child){margin-top:24px;}
@@ -3476,10 +3476,13 @@ input[type=text],input[type=number],input[type=password],input[type=email],input
 .settings-nav-item b{font-weight:500;font-size:.9375rem;}
 .settings-nav-item small{font-size:.75rem;line-height:1.4;}
 .settings-nav-icon{background:none;color:var(--fg2);}
-.settings-nav-item[data-settings-section="calendario"] .settings-nav-icon,
-.settings-nav-item[data-settings-section="canvas"] .settings-nav-icon{background:transparent;}
-.settings-nav-item[data-settings-section="calendario"] .settings-nav-icon .ic,
-.settings-nav-item[data-settings-section="canvas"] .settings-nav-icon .ic{width:22px;height:22px;}
+/* El índice de Ajustes en el teléfono: tarjetas sobre gris, como Perfil. */
+@media(max-width:767px){
+  html:not(.app-nativa) .settings-nav-card{display:block;overflow:hidden;border-radius:14px;background:var(--celda-agrupada);}
+  html:not(.app-nativa) .settings-nav-group{margin:20px 14px 7px;}
+  html:not(.app-nativa) .settings-nav-item{min-height:60px;padding:10px 14px;border-radius:0;}
+  html:not(.app-nativa) .settings-nav-item:last-child{border-bottom:0;}
+}
 .settings-detail-heading h2{font-weight:600;}
 .carrera-opt,.sem-btn,.modo-opt{border-radius:8px;}
 .carrera-opt.sel,.sem-btn.sel{background:var(--muted);color:var(--fg);border-color:var(--primary);box-shadow:none;}
@@ -3544,7 +3547,7 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 .stat-label{font-weight:500;}
 .stat-val{font-weight:500;}
 .stats-situation-reading{font-weight:500;}
-.simg-hero{background:var(--card);box-shadow:none;border-radius:8px;}
+.simg-hero{background:var(--celda-agrupada);box-shadow:none;border:0;border-radius:14px;}
 .bottom-nav{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;}
 .nav-item{font-weight:400;}
 .nav-item.active{color:var(--fg);font-weight:600;}
@@ -5632,7 +5635,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .cierre-fila-completar:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 #cierre-error:empty{display:none}
 #cierre-error{margin:0 0 12px;color:var(--red);font-size:.875rem}
-.cierre-pie{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);border-top:1px solid var(--border)}
+.cierre-pie{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);background:var(--fondo-hoja);border-top:1px solid var(--border)}
 .cierre-pie button{min-height:48px}
 .modal-sheet:has(.cierre-form){display:flex;flex-direction:column}
 .modal-sheet:has(.cierre-form) #modal-content{display:flex;flex-direction:column;flex:1 0 auto}
@@ -5746,14 +5749,14 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #screen-ramo .sombra-lectura{margin:8px 0 0;font-size:.8125rem;line-height:1.5;color:var(--fg2);}
 #screen-ramo .sombra-soltar{min-height:44px;margin-top:4px;padding:8px 0;background:none;border:0;color:var(--primary);font:inherit;font-size:.8125rem;text-align:left;cursor:pointer;}
 #screen-ramo .sombra-panel :focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
-#screen-ramo .sombra-resumen{margin:0 0 14px;padding:16px;border-radius:8px;cursor:default;transform:none;color:var(--fg2);font-size:.8125rem;line-height:1.5;}
+#screen-ramo .sombra-resumen{margin:0 0 14px;padding:16px;border:0;border-radius:14px;cursor:default;transform:none;color:var(--fg2);font-size:.8125rem;line-height:1.5;}
 #screen-ramo .sombra-soltar[hidden],#screen-ramo .sombra-resumen[hidden]{display:none;}
 @media(prefers-reduced-motion:reduce){#screen-ramo .sombra-panel{animation:none;}}
 
 /* Evolución del estudiante: línea de datos, superficie amplia y controles contenidos. */
 .stats-evolucion.stat-card{margin:0 20px 20px;padding:16px;cursor:default;box-shadow:none;transform:none;}
 .stats-evolucion-etiqueta{display:block;font-size:.75rem;line-height:1.5;color:var(--fg2);}
-.stats-evolucion-valor{font-size:3.75rem;line-height:1.1;font-weight:500;letter-spacing:-.055em;color:color-mix(in srgb,var(--primary) 85%,var(--fg));font-variant-numeric:tabular-nums;margin:8px 0;}
+.stats-evolucion-valor{font-size:3.75rem;line-height:1.1;font-weight:500;letter-spacing:-.055em;color:var(--fg);font-variant-numeric:tabular-nums;margin:8px 0;}
 .stats-evolucion-ultimo{font-size:.8125rem;line-height:1.6;color:var(--fg2);margin:0 0 28px;overflow-wrap:anywhere;}
 .stats-evolucion-ultimo strong{font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-grafico{min-height:16rem;display:grid;align-items:center;}
@@ -7692,7 +7695,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .perfil-icono{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--fg2);}
 .perfil-icono .ic{width:21px;height:21px;}
 /* La lista entera en una sola tinta: las marcas conservan su forma, no su color. */
-.perfil-icono svg [fill]:not([fill="none"]){fill:currentColor;}
+:is(.perfil-icono,.settings-nav-icon) svg [fill]:not([fill="none"]){fill:currentColor;}
 .perfil-fila-titulo{flex:1;min-width:0;font-size:1rem;letter-spacing:-.01em;line-height:1.3;}
 .perfil-flecha{flex-shrink:0;width:18px;height:18px;color:var(--fg3);}
 .perfil-cabecera,.perfil-fila,.perfil-salir{border-radius:8px;}
@@ -10193,11 +10196,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
      simulador; ahora todas son ventanas centradas (HIG · Sheets, form sheet). */
   :where(html:not(.app-nativa)) .modal-overlay{align-items:center;padding:24px;}
   :where(html:not(.app-nativa)) .modal-sheet{border-bottom:1px solid var(--border);border-radius:14px;}
-  /* Con la ventana topada al 82 % del alto, Guardar quedaba bajo el borde y no
-     se veía que hubiera más: la fila de acciones se queda abajo.
-     HIG · Sheets: la acción principal siempre a la vista. */
-  html:not(.app-nativa) #modal-content>.modal-btns:last-child{position:sticky;bottom:-14px;z-index:3;margin-bottom:-14px;padding:10px 0 14px;background:var(--bg2);box-shadow:0 -10px 10px -2px var(--bg2);}
 }
+/* En una hoja larga Guardar quedaba bajo el borde y no se veía que hubiera más:
+   la fila de acciones se queda abajo, también en el teléfono. Con el teclado
+   abierto sube con él. HIG · Sheets: la acción principal siempre a la vista. */
+html:not(.app-nativa) #modal-content>.modal-btns:last-child{
+  --pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:3;margin-bottom:calc(-1 * var(--pie));
+  padding:10px 0 var(--pie);background:var(--fondo-hoja,var(--bg2));box-shadow:0 -10px 10px -2px var(--fondo-hoja,var(--bg2));
+}
+html:not(.app-nativa) .modal-sheet:has(#modal-content>.modal-btns:last-child){scroll-padding-bottom:84px;}
 .catalogo-redisenado .catalogo-clases-busqueda input{padding-block:9.5px;}
 @media(min-width:1024px){
   /* Una sección abierta desde Perfil tapaba la pantalla entera, barra incluida,
@@ -10329,7 +10336,7 @@ label.plc-fila{cursor:pointer;}
 .fechas-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:56px;padding:6px 0;border-top:1px solid var(--border);}
 .fechas-fila label{flex:1 1 8rem;min-width:0;color:var(--fg);font-size:.9375rem;overflow-wrap:anywhere;}
 .fechas-fila input[type=date]{flex:0 1 10rem;width:10rem;min-width:9rem;margin:0;}
-.fechas-agenda .modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:1;margin:0 0 calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--bg2);}
+.fechas-agenda .modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:1;margin:0 0 calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--fondo-hoja);}
 .ag-pendientes-lista>:not(.ag-event-fantasma)+.ag-rest-ver{margin-top:0;padding:10px 0;}
 .ag-poner-fechas{min-height:44px;margin:-14px 0 -14px auto;padding:0 2px;border:0;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;}
 .ag-poner-fechas:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px;}
@@ -10339,8 +10346,8 @@ label.plc-fila{cursor:pointer;}
    negro y tarjetas un paso más claras. Antes convivían dos sistemas: la ficha
    así, y las pestañas en blanco con cajas dibujadas a línea.
    HIG · Lists and tables: el fondo agrupado separa, no el contorno.
-   Las variables se redefinen por pantalla, no en :root: las hojas y el acceso
-   siguen con su fondo de siempre. Salen de --fondo-agrupado y --celda-agrupada,
+   Las variables se redefinen por pantalla y en las hojas, no en :root: el acceso
+   sigue con su fondo de siempre. Salen de --fondo-agrupado y --celda-agrupada,
    así que respetan el fondo que eligió cada persona. */
 .app.tab-mode,.app.tab-mode .screen>.topbar{background:var(--fondo-agrupado);}
 .app.tab-mode:has(>:is(#screen-auth,#screen-onboard,#screen-reset).active){background:var(--bg2);}
@@ -10351,6 +10358,36 @@ label.plc-fila{cursor:pointer;}
   background:var(--fondo-agrupado);
 }
 .app.tab-mode :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil)>.topbar{border-bottom-color:transparent;}
+/* Las hojas usan el mismo sistema. Lo que se pega
+   arriba o abajo de una hoja se pinta con --fondo-hoja, no con --bg2, que acá
+   es la tarjeta. */
+.modal-sheet{
+  --fondo-hoja:var(--fondo-agrupado);--bg2:var(--celda-agrupada);--card:var(--celda-agrupada);
+  --muted:color-mix(in srgb,var(--fg) 6%,var(--celda-agrupada));
+  --border:color-mix(in srgb,var(--fg) 10%,var(--celda-agrupada));
+  background:var(--fondo-hoja);
+}
+/* Botones y opciones que van directo sobre el gris: un paso más claros que él. */
+:where(.modal-sheet) :is(.btn-cancel,.btn-cancel-sm,.cat-hit,.course-picker-result,.tenant-opt,.s-tenant-btn,.sem-btn,.carrera-opt,.modo-opt,.peso-field){background:var(--card);}
+.modal-sheet :is(.cat-hit,.rep-box){border-color:transparent;border-radius:14px;}
+.modal-sheet .rep-box{background:var(--card);}
+.modal-sheet .cat-hit-fila{border-bottom:0;}
+@media(min-width:768px){
+  /* En computador el detalle de Ajustes ya es una tarjeta: sus opciones vuelven a --muted. */
+  .settings-shell:not(.settings-directo) .settings-detail :is(.btn-cancel,.tenant-opt,.s-tenant-btn,.sem-btn,.carrera-opt,.modo-opt):not(.sel,.active){background:var(--muted);}
+}
+/* Las listas de una hoja van dentro de una tarjeta. */
+.modal-sheet :is(.sec-lista,.px-ramos:not(:empty),.tu-horario-ramos,.plc-lista,.plc-ruta,.plc-plegable,.plc-final,.plan-dia .plan-lista){padding:0 14px;border:0;border-radius:14px;background:var(--card);}
+.modal-sheet .plc .plc-final{padding:14px;}
+.modal-sheet .plc-plegable :is(.plc-lista,.plc-ruta){padding:0;border-radius:0;background:none;}
+.modal-sheet :is(.plc-lista>:last-child .plc-fila,.plc-lista>.plc-fila:last-child,.px-ramo:last-child,.tu-horario-ramos li:last-child button){border-bottom:0;}
+.modal-sheet .tu-horario-ramos li:first-child button{border-top:0;}
+.modal-sheet .plan-dia .plan-lista{margin-top:8px;}
+.modal-sheet .px-opcion{border:0;border-radius:14px;}
+.modal-sheet .historial-hoja .hist-card{padding:0 14px;background:var(--card);}
+.modal-sheet .historial-hoja .hist-card:nth-child(1 of .hist-card){border-radius:14px 14px 0 0;}
+.modal-sheet .historial-hoja .hist-card:nth-last-child(1 of .hist-card){border-radius:0 0 14px 14px;}
+.modal-sheet .historial-hoja .hist-card:nth-child(1 of .hist-card):nth-last-child(1 of .hist-card){border-radius:14px;}
 :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil) :is(.stat-card,.seccion-lista,.semestre-nuevo,.home-cierre,.nota-inicio,.programa-inicio,.home-centro-aviso,.tomas-tarjeta,.cal-academico,.ag-alldone,.rp-tarjeta,.rp-lista .px-resultados,.amigos-aviso,.amigos-vacio,.grupo-celdas,.grupo-ahora-tarjeta,.grupo-franja,.grupo-destacado){
   border-color:transparent;border-width:0;border-radius:14px;background:var(--card);box-shadow:none;
 }
@@ -10393,7 +10430,7 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
    texto; la acción principal arriba a la derecha, destacada y una sola.
    HIG Lists and tables y Settings: grupos en tarjetas redondeadas.
    HIG Buttons: todo lo que se toca mide al menos 44 pt. */
-.app-nativa .modal-sheet{--fondo-hoja:var(--bg2);background:var(--fondo-hoja);}
+.app-nativa .modal-sheet{background:var(--fondo-hoja);}
 .app-nativa .hoja-barra{position:sticky;top:-16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -20px 10px;padding:10px 14px 6px;background:var(--fondo-hoja);}
 .app-nativa .hoja-barra-izq,.app-nativa .hoja-barra-der{display:flex;min-width:44px;}
 .app-nativa .hoja-barra button{flex:none;width:auto;min-width:44px;height:44px;margin:0;border:0;border-radius:22px;box-shadow:none;background-image:none;}
@@ -10409,7 +10446,6 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 
 /* Ajustes como la app Ajustes: búsqueda gris con lupa, grupos en tarjetas y
    filas sin bajada (el título basta y la búsqueda encuentra lo de adentro). */
-.app-nativa .modal-sheet:has(.settings-shell){--fondo-hoja:var(--fondo-agrupado);}
 /* Las opciones sin elegir son del mismo gris que esta hoja: sin la celda blanca
    parecían texto suelto y no botones. */
 .app-nativa .settings-shell .modo-opt:not(.sel),.app-nativa .settings-shell .accent-opt:not(.sel),.app-nativa .settings-shell .fondo-opt:not(.sel),.app-nativa .settings-shell .s-tenant-btn:not(.sel),.app-nativa .settings-shell .sem-btn:not(.sel){background:var(--celda-agrupada);}
