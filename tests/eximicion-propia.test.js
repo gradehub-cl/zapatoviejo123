@@ -63,8 +63,8 @@ val('openPautaManualModal')();
 run(`pautaEximicionDraft.min='5,5';pautaEximicionDraft.minimos=[];pautaEximicionDraft.asistencia='75';`);
 val('guardarPautaManual')();
 chk('cambiar la regla pide confirmar de nuevo',!val("'eximicionConfirmada' in S.ramos[0]")&&estado().puedeConfirmar===true);
-chk('la confirmación incluye la asistencia',/75 % de asistencia/.test(estado().regla.confirmar||''));
-chk('la regla del ramo la menciona',/75 % de asistencia/.test(val("textoEximicionRegla(estadoEximicion(S.ramos[0]))")));
+chk('la confirmación incluye la asistencia',/75% de asistencia/.test(estado().regla.confirmar||''));
+chk('la regla del ramo la menciona',/75% de asistencia/.test(val("textoEximicionRegla(estadoEximicion(S.ramos[0]))")));
 
 console.log('\n=== Errores ===');
 val('openPautaManualModal')();

@@ -153,6 +153,7 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
 
   Tamaños de texto: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22 y 24 px; más arriba,
   solo cifras y títulos, en píxeles enteros. Pesos: 400, 500, 600, 700 y 800.
+  Los porcentajes van pegados al número: «50%», no «50 %».
   Quedan fuera los dibujos con estilo propio: Wrapped, bienvenida, portada y logos.
 - **Botones de fila compactos, no toscos** (Lucas, 2026-11-20). Las acciones que
   van en una fila o una tarjeta (aceptar, rechazar, cancelar, agregar, editar)

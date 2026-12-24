@@ -188,7 +188,7 @@ function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
     else{
       // Se trunca: un 99,6 % evaluado no puede decir 100 % con algo pendiente.
       const evaluado=Math.max(0,Math.min(99,Math.floor((1-peso)*100+1e-9)));
-      const texto=`${evaluado} % del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
+      const texto=`${evaluado}% del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
       av.hidden=false;
       av.innerHTML=`<div class="ficha-avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${evaluado}" aria-label="${esc(texto)}"><i style="width:${evaluado}%"></i></div><span aria-hidden="true">${esc(texto)}</span>`;
     }
@@ -227,7 +227,7 @@ function pesosCasillasFicha(calculo){
 function pctFichaHTML(w){
   if(!Number.isFinite(w)||w<=0)return '';
   const t=pesoTexto(w*100);
-  return `<span class="ficha-pct" aria-label="vale ${esc(t)} % del ramo">${esc(t)} %</span>`;
+  return `<span class="ficha-pct" aria-label="vale ${esc(t)}% del ramo">${esc(t)}%</span>`;
 }
 // «Cómo les fue a otros» en «Sobre el ramo» (maqueta aprobada 2026-12): abre la
 // misma hoja de notas finales y opiniones de Buscar ramos y profes. Solo con
@@ -296,7 +296,7 @@ function dibujarRamo(){
     if(url)canvasEl.href=url;else canvasEl.removeAttribute('href');
   }
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
-    ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)} % ponderado`:'';
+    ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)}% ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
   renderDocenteRamo(r,opinionRamo);
   if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
@@ -759,7 +759,7 @@ function dibujarRamo(){
       const tarjeta=document.createElement('section');tarjeta.className='eval-group ficha-serie';
       const peso=resumenCategoriasCalculadas(r,calculo).filter(c=>serie.categorias.some(x=>x.id===c.id)).reduce((n,c)=>n+c.peso,0);
       // Sin barra: cuánto vale cada una ya va en su fila (rediseño 2026-12).
-      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)} · ${pesoTexto(peso)} %</h2></header>`;
+      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)} · ${pesoTexto(peso)}%</h2></header>`;
       const lista=document.createElement('div');lista.className='ficha-serie-lista';tarjeta.appendChild(lista);
       listasSeries.set(serie,lista);cl.appendChild(tarjeta);
     }
@@ -869,7 +869,7 @@ function dibujarRamo(){
         wrap.innerHTML=`
           <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" onclick="toggleCat('${cat.id}')">
             <div style="flex:1;min-width:0;">
-              <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
+              <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)}%</div>
               ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
               <div class="eval-row-weight">${notasCount} de ${cat.slots} con nota${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
               ${avisoBonus}
@@ -892,7 +892,7 @@ function dibujarRamo(){
       if(g!=null)row.style.borderLeftColor=getColor(g);
       row.innerHTML=`
         <div class="eval-row-info" role="button" tabindex="0" onclick="openEditCatModal('${cat.id}')" style="cursor:pointer;">
-          <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)} %`}</div>${derivada}
+          <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)}%`}</div>${derivada}
           ${fechaChip||exenta||recorreccion?`<div class="eval-row-weight">${fechaChip}${exenta?`${fechaChip?' · ':''}exento/a`:''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>`:''}
         </div>
         ${enSerie?pctFichaHTML((Number(cat.peso)||0)/100):''}
@@ -953,7 +953,7 @@ function dibujarRamo(){
     wrap.innerHTML=`
       <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" onclick="toggleCat('${cat.id}')">
         <div style="flex:1;min-width:0;">
-          <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
+          <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)}%</div>
           ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
           <div class="eval-row-weight">${notas.length?`${conNota} de ${notas.length} con nota`:'Sin notas todavía'}${fechaChip?' '+fechaChip:''}</div>
         </div>
