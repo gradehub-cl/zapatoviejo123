@@ -10410,6 +10410,9 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 /* Ajustes como la app Ajustes: búsqueda gris con lupa, grupos en tarjetas y
    filas sin bajada (el título basta y la búsqueda encuentra lo de adentro). */
 .app-nativa .modal-sheet:has(.settings-shell){--fondo-hoja:var(--fondo-agrupado);}
+/* Las opciones sin elegir son del mismo gris que esta hoja: sin la celda blanca
+   parecían texto suelto y no botones. */
+.app-nativa .settings-shell .modo-opt:not(.sel),.app-nativa .settings-shell .accent-opt:not(.sel),.app-nativa .settings-shell .fondo-opt:not(.sel),.app-nativa .settings-shell .s-tenant-btn:not(.sel),.app-nativa .settings-shell .sem-btn:not(.sel){background:var(--celda-agrupada);}
 .app-nativa .settings-search-label{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);}
 .app-nativa input.settings-search,.app-nativa input.universidad-buscar{min-height:44px;padding:8px 12px 8px 36px;border:0;border-radius:12px;background:var(--celda-agrupada) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 12px 50%/17px no-repeat;font-size:1.0625rem;}
 .app-nativa input.settings-search{margin-bottom:6px;}
@@ -10795,6 +10798,9 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
    («scroll edge effect» de iOS 26): una sombra del color del fondo, sin
    degradados nuevos y sin tapar toques. */
 .app-nativa .topbar{position:relative;z-index:6;border-bottom-color:transparent;box-shadow:0 8px 12px 2px var(--bg2);}
+/* En las pestañas el fondo es el gris agrupado: con el blanco de las tarjetas
+   quedaba una franja clara bajo la barra. */
+.app-nativa .app.tab-mode .screen>.topbar{box-shadow:0 8px 12px 2px var(--fondo-agrupado);}
 
 /* Botones de barra (volver, más, herramientas, Calendario, Editar): pastillas
    de vidrio de 44 pt con el mismo borde de luz. */
