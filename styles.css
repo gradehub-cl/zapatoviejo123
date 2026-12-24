@@ -2057,10 +2057,11 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .ag-event-detail-label{font-size:0.6875rem;font-weight:800;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);}
 .ag-event-detail-block strong{font-family:var(--font-ui);font-size:.875rem;font-weight:700;line-height:1.3;color:var(--fg);letter-spacing:-.015em;overflow-wrap:anywhere;}
 .ag-event-detail-block>span:last-child{font-size:0.75rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
-.ag-event-course{grid-column:1/-1;justify-self:start;min-height:40px;padding:7px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--primary);font-family:var(--font-ui);font-size:0.75rem;font-weight:700;cursor:pointer;}
+.ag-event-acciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;}
+.ag-event-course{min-height:44px;padding:7px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--primary);font-family:var(--font-ui);font-size:0.75rem;font-weight:700;cursor:pointer;}
 @media(max-width:520px){
   .ag-event-detail{grid-template-columns:1fr;gap:11px;padding:13px;}
-  .ag-event-course{grid-column:1;}
+  .ag-event-acciones{grid-column:1;}
 }
 .ag-alldone{display:flex;align-items:center;gap:14px;padding:22px 20px;background:var(--green-bg);border:1px solid color-mix(in srgb,var(--green),transparent 70%);border-radius:8px;}
 .ag-alldone .ic{width:26px;height:26px;color:var(--green);stroke-width:2.4;flex-shrink:0;}
@@ -10307,6 +10308,16 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 /* La hoja de la Agenda ya es solo para la fecha: sobra «opcional». */
 .fecha-agenda .modal-label span{display:none;}
 .fecha-agenda .modal-desc{margin:-8px 0 18px;color:var(--fg2);font-size:.9375rem;}
+/* Todas las que faltan, por ramo: el nombre a la izquierda y la fecha al lado. */
+.fechas-agenda fieldset{min-width:0;margin:0 0 20px;padding:0;border:0;}
+.fechas-agenda legend{display:flex;align-items:center;gap:8px;padding:0 0 4px;color:var(--fg2);font-size:.8125rem;font-weight:600;}
+.fechas-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:56px;padding:6px 0;border-top:1px solid var(--border);}
+.fechas-fila label{flex:1 1 8rem;min-width:0;color:var(--fg);font-size:.9375rem;overflow-wrap:anywhere;}
+.fechas-fila input[type=date]{flex:0 1 10rem;width:10rem;min-width:9rem;margin:0;}
+.fechas-agenda .modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:1;margin:0 0 calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--bg2);}
+.ag-pendientes-lista>:not(.ag-event-fantasma)+.ag-rest-ver{margin-top:0;padding:10px 0;}
+.ag-poner-fechas{min-height:44px;margin:-14px 0 -14px auto;padding:0 2px;border:0;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;}
+.ag-poner-fechas:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px;}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
