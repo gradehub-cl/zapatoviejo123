@@ -6,7 +6,7 @@ const fs=require('node:fs'),vm=require('node:vm');
 const raiz=__dirname+'/../';
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('✓ '+n);};
 const nodos={},pasos=[];let cuadros=[],relojes=[];
-const nodo=id=>nodos[id]||(nodos[id]={id,style:{},dataset:{},inert:false,hidden:false,_c:new Set(),attrs:{},
+const nodo=id=>nodos[id]||(nodos[id]={id,style:{setProperty(){},removeProperty(){}},dataset:{},inert:false,hidden:false,_c:new Set(),attrs:{},
   classList:{add(c){nodos[id]._c.add(c);},remove(c){nodos[id]._c.delete(c);},contains:c=>nodos[id]._c.has(c),toggle(){}},
   setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},getAttribute(k){return this.attrs[k]??null;},
   getBoundingClientRect:()=>({left:999}),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},appendChild(){},remove(){}});

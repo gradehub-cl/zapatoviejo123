@@ -159,33 +159,6 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&typeof d
 // Cuenta las veces que se cambia de pestaña: con ella una animación de entrada
 // sabe si la persona recién llegó o si solo se repintó la pantalla.
 let _visitaPestana=0;
-// `alTocar`: la persona tocó la barra o deslizó. Si la pestaña ya estaba armada,
-// primero se mueve y recién en el cuadro siguiente se pone al día: en un Android
-// modesto rehacerla tomaba un cuarto de segundo y la barra no respondía hasta
-// el final. Quien llama desde el código la sigue recibiendo ya repintada.
-// Cambiar `inert` rehace los estilos de las dos pantallas: también espera.
-let _inerteTrasElCuadro=false;
-const PESTANAS_YA_ARMADAS=['home','stats','agenda'];
-function trasElCuadro(pintar){
-  let listo=false;const una=()=>{if(!listo){listo=true;pintar();}};
-  requestAnimationFrame(()=>setTimeout(una,0));
-  setTimeout(una,250); // Con la app en segundo plano no hay cuadros.
-}
-function refrescarPestana(tab){
-  if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
-  if(tab==='home')renderHome();
-  else if(tab==='stats')renderStats();
-  else if(tab==='agenda')renderAgenda();
-  else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
-  else if(tab==='alumnos'&&typeof cargarPanelProfesor==='function')cargarPanelProfesor().then(ok=>ok?renderAlumnosTab():pintarPanelProfesorFallido(document.getElementById('alumnos-body'),'alumnos'));
-  else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
-  else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
-  else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
-  else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
-  else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
-  track('screen_view',{screen_name:tab});
-  if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
-}
 function showTab(tab,alTocar){
   if(PESTANAS.includes(tab)&&!NAV_TABS.includes(tab)){
     // La lista puede venir atrasada (recién terminó el onboarding de profesor).
@@ -228,6 +201,33 @@ function showTab(tab,alTocar){
     const el=document.getElementById('screen-'+tab);
     if(el)el.classList.add('active');
   }
+}
+// `alTocar`: la persona tocó la barra o deslizó. Si la pestaña ya estaba armada,
+// primero se mueve y recién en el cuadro siguiente se pone al día: en un Android
+// modesto rehacerla tomaba un cuarto de segundo y la barra no respondía hasta
+// el final. Quien llama desde el código la sigue recibiendo ya repintada.
+// Cambiar `inert` rehace los estilos de las dos pantallas: también espera.
+let _inerteTrasElCuadro=false;
+const PESTANAS_YA_ARMADAS=['home','stats','agenda'];
+function trasElCuadro(pintar){
+  let listo=false;const una=()=>{if(!listo){listo=true;pintar();}};
+  requestAnimationFrame(()=>setTimeout(una,0));
+  setTimeout(una,250); // Con la app en segundo plano no hay cuadros.
+}
+function refrescarPestana(tab){
+  if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
+  if(tab==='home')renderHome();
+  else if(tab==='stats')renderStats();
+  else if(tab==='agenda')renderAgenda();
+  else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
+  else if(tab==='alumnos'&&typeof cargarPanelProfesor==='function')cargarPanelProfesor().then(ok=>ok?renderAlumnosTab():pintarPanelProfesorFallido(document.getElementById('alumnos-body'),'alumnos'));
+  else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
+  else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
+  else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
+  else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
+  else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
+  track('screen_view',{screen_name:tab});
+  if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
 }
 // Salir de un ramo vuelve a la pestaña desde donde se abrió: abierto desde
 // Agenda o Estadísticas, Volver llevaba siempre a Inicio. Todos los que llaman
