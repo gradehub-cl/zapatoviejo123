@@ -595,7 +595,8 @@ function aplicarHorarioBuscacursos(){
   if(horarios)track(fuenteHorarioFoto().horas||fuenteHorarioFoto().generico?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];_horarioTextoPegado='';
   const despues=puestos?alAgregarRamo:null;
-  const linkEsperando=typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
+  // En los pasos de Mi UC el link espera al cierre: la hoja sigue abierta.
+  const linkEsperando=!(typeof pasoMiUC==='function'&&pasoMiUC())&&typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
   alCancelarAgregarRamo=null;
   closeModal();renderHome();
   if(horarios&&typeof renderAgenda==='function'&&typeof currentTab!=='undefined'&&currentTab==='agenda')renderAgenda();

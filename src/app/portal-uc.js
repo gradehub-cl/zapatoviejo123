@@ -181,6 +181,12 @@ async function traerTodoDePortalUC(){
     modal.innerHTML=htmlTraerTodoMiUC('No trajimos nada. Puedes volver a intentarlo.',true);
     return;
   }
+  leerTodoMiUC(r);
+  pintarResumenMiUC();
+}
+// Lee lo que trajo la UC y lo deja en _miucTodo, sin guardar nada. Devuelve
+// cuántos pasos hay por revisar.
+function leerTodoMiUC(r){
   // La primera lectura que traiga ramos: una ficha reconocida pero sin filas
   // no tapa a las otras (build 27: «ficha:si > seguimiento:si» y cero ramos).
   const lecturas=[r.ficha&&leerFichaPegada(r.ficha),r.seguimiento&&leerAvanceCurricular(r.seguimiento),r.ficha&&leerAvanceCurricular(r.ficha)].filter(Boolean);
@@ -209,7 +215,21 @@ async function traerTodoDePortalUC(){
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[],canvasSesion:r.canvasSesion};
   _miucTodo.resumen={actuales,pasados:filas.length,semestres,porque,pasos,textoTomas:planTomas.nuevas.length?textoPlanTomasUC(planTomas):''};
   _miucFlujo=null;
-  pintarResumenMiUC();
+  return pasosDeMiUC(_miucTodo).length;
+}
+// Recién creada la cuenta con Mi UC. Al cerrar la hoja, sea como sea, quien
+// quedó sin ramos este semestre ve cómo agregarlos (terminarOnboardingMiUC).
+let _miucOnboarding=false;
+function revisarMiUCOnboarding(){
+  _miucOnboarding=true;
+  pintarResumenMiUC();openModal();
+}
+function terminarOnboardingMiUC(){
+  if(!_miucOnboarding)return;
+  _miucOnboarding=false;
+  if(!S.onboardingDone)return;
+  if(!(S.ramos||[]).length)mostrarRamosCargados(0,0,0,true);
+  else if(typeof abrirAmigoPendiente==='function')abrirAmigoPendiente();
 }
 // El resumen de lo que se encontró: la portada de los pasos. Se vuelve a
 // pintar al tocar «Volver» en el primer paso.
@@ -335,9 +355,11 @@ function pintarFinMiUC(){
 function traerNotasTrasMiUC(){closeModal();openSettings('canvas',{volverA:'Perfil',accionCanvas:'notas'});}
 // La persona cerró la hoja a mitad de camino: los pasos se sueltan.
 function soltarPasosMiUC(){
+  if(!_miucFlujo&&!_miucOnboarding)return;
   const hoja=document.getElementById('modal');
-  if(!_miucFlujo||(hoja&&hoja.classList&&hoja.classList.contains('open')))return;
-  _miucFlujo=null;_miucTodo=null;_canvasMiUC=null;
+  if(hoja&&hoja.classList&&hoja.classList.contains('open'))return;
+  if(_miucFlujo){_miucFlujo=null;_miucTodo=null;_canvasMiUC=null;}
+  terminarOnboardingMiUC();
 }
 // El horario avisa al guardar (aplicarHorarioBuscacursos). Con los pasos de
 // Mi UC sigue al paso siguiente; la FEN deja acá su propia continuación.
