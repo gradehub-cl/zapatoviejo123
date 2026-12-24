@@ -94,8 +94,12 @@ const PRESETS_UAI={
       ['Examen teórico',15],
       ['Examen práctico',15],
     ],
-    noCalcula:[
-      'Tras rendir el examen, ET y EP deben ser al menos 4,0. Si no se cumple, el curso se reprueba con la menor de ET y EP; este promedio no aplica esa sustitución',
+    // Tras el examen, cada parte debe llegar a 4,0 por separado; si no, la final
+    // es la menor de las dos. 35/15 y 26,25+8,75/15 son el 0,7/0,3 del programa.
+    // Misma regla y mismos pesos que Razonamiento Cuantitativo con Datos II.
+    grupos:[
+      {nombre:'Nota teórica',evals:['Pruebas teóricas','Examen teórico'],min:4.0,cap:'self'},
+      {nombre:'Nota práctica',evals:['Controles','Trabajo aplicado','Examen práctico'],min:4.0,cap:'self'},
     ],
     reglasDelCurso:[
       'Programa MAT125 UAI 2026-2, cátedra de Macarena Larrain. Este cálculo sigue el camino con examen',

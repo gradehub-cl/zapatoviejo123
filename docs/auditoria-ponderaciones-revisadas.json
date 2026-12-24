@@ -1,9 +1,4 @@
 {
- "uai|razonamiento cuantitativo con datos i|pide-de-menos": "Error de carga: su gemelo de Datos II ya lo calcula. Se arregla en una PR aparte",
- "uai|razonamiento cuantitativo con datos i|hermanos": "Lo mismo de arriba",
- "uc|TTF073|coordinacion": "Error de carga: los teológicos no son coordinados (Lucas, 2026-11-09). Se arregla en una PR aparte",
- "uc|TTF081|coordinacion": "Error de carga: los teológicos no son coordinados (Lucas, 2026-11-09). Se arregla en una PR aparte",
- "uc|TTF100|coordinacion": "Error de carga: los teológicos no son coordinados (Lucas, 2026-11-09). Se arregla en una PR aparte",
  "fen|programacion para analitica de datos|pide-de-menos": "La regla habla de una «Solemne II» y el programa cargado tiene una sola solemne: falta el documento para saber a cuál se refiere. Modelarla a ciegas podría reprobar a alguien que aprobó",
  "fen|introduccion a la macroeconomia|pide-de-menos": "Es un promedio simple y los mínimos de grupo ponderan por peso (50 y 30). Hace falta una regla nueva en el motor",
  "fen|introduccion a la macroeconomia|una-seccion": "80% común a todas las secciones y 20% de cada profesor; la ficha lo avisa",
