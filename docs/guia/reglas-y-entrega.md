@@ -77,12 +77,12 @@ profes, centros, convenios, unirse y horario). Las notas y columnas numéricas
 conservan `tabular-nums`.
 
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de
-cómo lo hace Whoop): un anillo de 1 a 7 con el 4,0 marcado, un medidor para la
-nota necesaria, una escala con el rango posible, barras que salen del centro.
+cómo lo hace Whoop): un anillo de 1 a 7 con el 4,0 marcado, una escala con el rango posible, barras que salen del centro.
 Las piezas viven en `src/app/estadisticas-piezas.js` (`htmlAnillo`, `htmlMedidorNota`,
 `htmlEscalaNotas`, `htmlBarraCentrada`) y sirven para las Estadísticas del
 estudiante, del profesor y de administración. Llevan un brillo suave que se
-apaga con movimiento reducido. El color sigue diciendo algo: el semáforo solo
+apaga con movimiento reducido. La nota necesaria va como cifra con su palabra («4,2 Exigente») desde
+el 2026-12-24 (Lucas): el medidor queda solo en la Agenda. El color sigue diciendo algo: el semáforo solo
 donde hay riesgo de reprobar (la nota necesaria); el promedio del semestre va en
 el acento y sin palabra —un semestre no se aprueba ni se reprueba—; el avance
 va neutro; en "Qué mueve tu promedio" y en las variaciones, verde es lo que
@@ -92,7 +92,8 @@ suma y rojo lo que resta (Lucas, 2026-10-26).
 avance cambiados el 2026-11-03, media el 2026-12-15): «Tu
 promedio en el tiempo» reemplaza únicamente el anillo del promedio en
 Estadísticas; desde Inicio se llega con una fila (Lucas, 2026-12-24). Cifra protagonista en el acento; variación con la última nota en
-verde/rojo; el avance es el contorno de la tarjeta, en el acento. Semana, Mes y
+verde/rojo; el avance es una barra delgada y neutra, la misma de la ficha
+(«45% del semestre evaluado»). Semana, Mes y
 Semestre (los tres rangos que hay) reconstruyen
 un paso por nota usando `gpa` con la pauta actual, ordenando por fecha de la
 evaluación y, si falta, por `editadaEn`. Sin ambas fechas, primero y en orden
