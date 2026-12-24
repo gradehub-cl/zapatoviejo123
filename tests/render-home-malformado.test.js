@@ -53,7 +53,7 @@ vm.runInContext(`
 error=null;try{val('renderHome')();}catch(e){error=e;}
 const chips=byId('gpa-tags').innerHTML.replace(/<[^>]+>/g,'|');
 chk('cerrado con 4,8 cuenta como aprobado, igual que el cerrado con 6,0',error===null&&/2 aprobados/.test(chips));
-chk('«en riesgo» queda para el que todavía tiene algo pendiente',/\|1 en riesgo\|/.test(chips));
+chk('«al borde» queda para el que todavía tiene algo pendiente',/\|1 al borde\|/.test(chips));
 chk('el cerrado bajo 4,0 sigue «bajo 4,0»',/\|1 bajo 4,0\|/.test(chips));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
