@@ -108,7 +108,9 @@ function medirLaserAuth(){
   });
 }
 if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>{const b=document.getElementById('auth-btn');if(b&&b.classList.contains('auth-listo'))medirLaserAuth();});
-document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id))revisarAuthListo();});
+// Al corregir el campo, el aviso anterior ya no corresponde. Solo si la persona
+// escribe: el autocompletado al cargar no borra «Falta un paso: abre el enlace…».
+document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id)){if(e.target===document.activeElement)authError('');revisarAuthListo();}});
 let temporizadorCargaInicial=null;
 function ocultarCargaInicial(){
   if(temporizadorCargaInicial!==null){clearTimeout(temporizadorCargaInicial);temporizadorCargaInicial=null;}

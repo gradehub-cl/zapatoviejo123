@@ -67,7 +67,7 @@ chk('Archivar revisa las casillas vacías sin contarlas como notas', /Falta:/.te
 run('renderHome()');
 const lista=byId('home-ramos');
 const html=(lista.children||[]).map(c=>c.innerHTML||'').join('')+lista.innerHTML;
-chk('Inicio describe el ramo por sus evaluaciones, no "0% evaluado"', html.includes('1 evaluación') && !html.includes('0% evaluado'));
+chk('Inicio describe el ramo por sus evaluaciones (tres controles son tres), no "0% evaluado"', html.includes('3 evaluaciones') && !html.includes('0% evaluado'));
 
 console.log('\n=== Fecha de la evaluación legible con todos los acentos ===');
 const css=leer('styles.css');

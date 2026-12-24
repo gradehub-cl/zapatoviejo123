@@ -464,6 +464,8 @@ function dibujarRamo(){
       :publicado?programa(textoReferenciaSugerida(publicado))
       :veranoConProgramaDelSemestre(r)?`Del semestre${info&&info.periodo?' '+esc(info.periodo):''}: ${esc(enPeriodoVerano())} puede cambiar`
       :info&&info.periodo&&intacta?`✓ Programa oficial ${esc(info.periodo)}`
+      // Las que vienen cargadas sin semestre conocido no son de la persona.
+      :info&&intacta&&r.pautaHuella?'Ponderaciones cargadas por GradeHub'
       :r.categorias.length?'Tus ponderaciones':'';
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
     else{
