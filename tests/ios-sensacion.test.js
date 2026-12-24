@@ -27,7 +27,7 @@ function arnes(nativa=true){
  {
   // iOS avisa el alto del teclado antes de achicar la página: el campo sube con él.
   const b=arnes();b.cuadros();b.ctx.matchMedia=()=>({matches:false});b.ctx.parseFloat=parseFloat;const pedidos=[];
-  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800}),querySelector:()=>null,scrollBy:o=>pedidos.push(o)};
+  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800}),querySelector:()=>null,scrollTo:o=>pedidos.push(o)};
   b.d.activeElement={matches:()=>true,parentElement:c,getBoundingClientRect:()=>({top:656,bottom:700}),getClientRects:()=>[1]};
   const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
@@ -38,8 +38,8 @@ function arnes(nativa=true){
   b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
   // La lista termina 38 pt antes que la pantalla: el campo no queda cortado por su borde.
   c.getBoundingClientRect=()=>({top:100,bottom:libre-38});c.scrollTop=0;c.scrollHeight=900;b.run('ajustarCampoNativo(document.activeElement)');assert.equal(c.scrollTop,700-(libre-38-16));
-  b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,700-(libre-300-38-16),'y sube de una vez hasta ahí');b.eventos.keyboardDidHide();
-  b.d.documentElement.css={getPropertyValue:k=>k==='--nativa-abajo'?'34px':''};b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,700-(libre-300-4-16),'con teclado no cuenta la zona del indicador de inicio');b.eventos.keyboardDidHide();
+  b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,c.scrollTop+700-(libre-300-38-16),'y sube de una vez hasta ahí');b.eventos.keyboardDidHide();
+  b.d.documentElement.css={getPropertyValue:k=>k==='--nativa-abajo'?'34px':''};b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(pedidos.at(-1).top,c.scrollTop+700-(libre-300-4-16),'con teclado no cuenta la zona del indicador de inicio');b.eventos.keyboardDidHide();
   // La barra con «listo» solo con teclado numérico, que no tiene tecla de cierre.
   const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
   const campoDe=(modo)=>({style:{},tagName:'INPUT',type:'text',inputMode:modo,enterKeyHint:'',matches:()=>true,css:{fontSize:'16px'}});

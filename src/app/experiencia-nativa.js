@@ -54,7 +54,8 @@ function ajustarCampoNativo(el){
   if(!mover)return true;
   if(!_tecladoSubiendo){cont.scrollTop+=mover;return true;}
   prestarAltoAlTeclado(cont,_tecladoSubiendo);
-  cont.scrollBy({top:mover,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  // Destino fijo: esto corre más de una vez mientras sube, y sumar se pasaba.
+  cont.scrollTo({top:cont.scrollTop+mover,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   return true;
 }
 function actualizarConexionNativa(){
