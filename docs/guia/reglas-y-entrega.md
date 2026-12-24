@@ -131,8 +131,16 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   encendido en el acento). Uno nuevo se escribe como
   `<input type="checkbox" role="switch">` dentro de su `label`; no se le dan
   medidas propias (`tests/interruptor-unico.test.js`).
-- **Un solo radio: 8 px** para botones, campos y tarjetas con borde (2026-11-15).
-  Las tarjetas sin borde sobre fondo gris (ficha, ponderaciones) usan 14, los
+- **Fondo gris y tarjetas blancas sin borde en toda la app** (Lucas, 2026-12-24).
+  Es el estilo de la ficha de ramo, ahora también en Inicio, Agenda,
+  Estadísticas, Amigos y Perfil. El fondo sale de `--fondo-agrupado` y la
+  tarjeta de `--celda-agrupada`, que respetan el fondo que eligió cada persona;
+  dentro de esas pantallas basta con `var(--card)`. Nada de contornos para
+  agrupar: lo que queda directo sobre el gris (título, cuenta, filtro) va sin
+  caja. Las hojas y el acceso conservan su fondo. Lo cuida
+  `tests/estilo-agrupado.test.js`.
+- **Un solo radio: 8 px** para botones y campos (2026-11-15).
+  Las tarjetas sobre fondo gris usan 14, los
   grupos de listas de iPhone 12, las hojas conservan sus esquinas superiores y
   las pastillas y los círculos siguen siéndolo.
 - **Una sola escala para toda la app** (2026-12-23, `tests/escala-unica.test.js`).
@@ -145,7 +153,8 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   | Título de una sección en una pestaña | 16 px, peso 600 | `.section-hd-title` |
   | Etiqueta de un campo | mayúsculas de 11 px, peso 600, `--fg3`; la aclaración va al lado en minúsculas | `.modal-label`, `.field-label` |
   | Campo que se toca | 44 px de alto, texto de 16 px, borde de 1 px `--border2`, radio 8 | `input[type=text]` |
-  | Tarjeta o lista que solo agrupa | borde de 1 px `--border` | |
+  | Tarjeta o lista de una pantalla | `--card` sobre el fondo gris, sin borde, radio 14 | `.stat-card`, `.seccion-lista` |
+  | Tarjeta o lista dentro de una hoja | borde de 1 px `--border` | |
   | Acción principal de una hoja | relleno `--fg`, una sola | `.btn-primary`, `.btn-confirm` |
   | La otra acción de la hoja | relleno `--muted`, al lado | `.btn-cancel` |
   | Acción suelta en el cuerpo de una hoja | borde `--border2`, 14 px, peso 600 | `.settings-data-actions button` |

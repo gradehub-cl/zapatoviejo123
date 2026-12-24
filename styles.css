@@ -9278,14 +9278,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    casilla del ramo y la nota en un cuadrado de 44 pt (vacío: el mismo cuadrado
    con un +), y «Sobre el ramo». El semáforo tiñe solo notas y la etiqueta de
    estado; el avance es neutro. */
-#screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
+#screen-ramo.ficha-v2{--ficha-fondo:var(--fondo-agrupado);--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
 /* La ficha es gris y la franja de la hora y los costados del iPhone acostado
    quedaban blancos, con un corte. La franja cuelga de la ficha: viaja con ella
    al deslizar para volver. */
 #screen-ramo.ficha-v2.active::before{content:"";position:absolute;right:0;bottom:100%;left:0;height:env(safe-area-inset-top,0px);background:var(--ficha-fondo);}
 .app-nativa #screen-ramo.ficha-v2>.topbar{box-shadow:0 8px 12px 2px var(--ficha-fondo);}
-.app-nativa body:has(#screen-ramo.ficha-v2.active){background-color:color-mix(in srgb,var(--fg) 5%,var(--bg));}
+.app-nativa body:has(.app.tab-mode>.screen){background-color:var(--fondo-agrupado);}
 #screen-ramo.ficha-v2>.scroll>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
 #screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
 /* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
@@ -9514,6 +9514,58 @@ label.plc-fila{cursor:pointer;}
 .ag-pendientes-lista>:not(.ag-event-fantasma)+.ag-rest-ver{margin-top:0;padding:10px 0;}
 .ag-poner-fechas{min-height:44px;margin:-14px 0 -14px auto;padding:0 2px;border:0;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;}
 .ag-poner-fechas:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px;}
+
+/* ═══ TODA LA APP CON EL ESTILO DE LA FICHA (Lucas, 2026-12-24) ══════════════
+   Fondo gris y tarjetas blancas sin borde, radio 14; en oscuro, fondo casi
+   negro y tarjetas un paso más claras. Antes convivían dos sistemas: la ficha
+   así, y las pestañas en blanco con cajas dibujadas a línea.
+   HIG · Lists and tables: el fondo agrupado separa, no el contorno.
+   Las variables se redefinen por pantalla, no en :root: las hojas y el acceso
+   siguen con su fondo de siempre. Salen de --fondo-agrupado y --celda-agrupada,
+   así que respetan el fondo que eligió cada persona. */
+.app.tab-mode,.app.tab-mode .screen>.topbar{background:var(--fondo-agrupado);}
+.app.tab-mode:has(>:is(#screen-auth,#screen-onboard,#screen-reset).active){background:var(--bg2);}
+.app.tab-mode>:is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil,#screen-profesor,#screen-alumnos,#screen-admin,#screen-centro,#screen-ramo){
+  --bg:var(--fondo-agrupado);--bg2:var(--celda-agrupada);--card:var(--celda-agrupada);
+  --muted:color-mix(in srgb,var(--fg) 6%,var(--celda-agrupada));
+  --border:color-mix(in srgb,var(--fg) 10%,var(--celda-agrupada));
+  background:var(--fondo-agrupado);
+}
+.app.tab-mode :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil)>.topbar{border-bottom-color:transparent;}
+:is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil) :is(.stat-card,.seccion-lista,.semestre-nuevo,.home-cierre,.nota-inicio,.programa-inicio,.home-centro-aviso,.tomas-tarjeta,.cal-academico,.ag-alldone,.rp-tarjeta,.rp-lista .px-resultados,.amigos-aviso,.amigos-vacio,.grupo-celdas,.grupo-ahora-tarjeta,.grupo-franja,.grupo-destacado){
+  border-color:transparent;border-width:0;border-radius:14px;background:var(--card);box-shadow:none;
+}
+#screen-home .sim-global-cta,#home-insights .home-academic-row{border:0;border-radius:14px;}
+/* Los ramos van juntos en una tarjeta; la línea separa y la barra mide. */
+#screen-home #home-ramos:not(:empty){margin:0 20px;padding:4px 16px;border-radius:14px;background:var(--card);}
+#screen-home #home-ramos>.ramo-row{margin:0;padding-left:14px;padding-right:0;border-radius:0;}
+#screen-home .gpa-card{border-bottom-color:transparent;padding-bottom:4px;}
+#screen-home .home-clases-card{min-height:88px;padding:18px 16px;border-radius:14px;background:var(--card);}
+/* Sobre el gris, una cuenta o una sigla en gris no se ve: va sin caja o en blanco. */
+#screen-agenda .ag-count{background:none;padding-inline:0;}
+#agenda-body .agenda-mes{padding:4px 12px 8px;border-radius:14px;background:var(--card);}
+#agenda-body>.horario-semana{padding:4px 10px 12px;border-radius:14px;background:var(--card);}
+#agenda-body>.horario-semana>.horario-semana-cabecera{background:var(--card);}
+#agenda-body .agenda-dia-linea{padding:4px 14px;border-radius:14px;background:var(--card);}
+#screen-alumnos .al-acciones{--est-tile:var(--card);}
+#screen-stats .stats-hist-add{border-color:transparent;background:var(--card);}
+html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
+#screen-ramo.ficha-v2>.topbar{border-bottom-color:transparent;}
+#screen-ramo.ficha-v2 #cat-list>.empty{border-color:transparent;}
+.app.tab-mode .screen>.topbar .icon-btn{background:var(--card);}
+/* Perfil y la privacidad de Amigos: cada grupo es una tarjeta y su título queda
+   afuera, como en Ajustes. */
+:is(#screen-perfil,#screen-amigos) .perfil-grupo ul{padding:0 16px;border-radius:14px;background:var(--card);}
+:is(#screen-perfil,#screen-amigos) .perfil-grupo h2{margin:0 4px 8px;}
+#screen-perfil .perfil-buscar{margin-bottom:0;}
+#screen-perfil .perfil-cabecera{min-height:88px;margin:16px 0 12px;padding:14px 16px;border-radius:14px;background:var(--card);}
+#screen-perfil .perfil-salir{border:0;border-radius:14px;}
+#screen-perfil input.perfil-buscar{border-color:transparent;}
+#screen-amigos .amigos-campo{border-color:transparent;}
+@media(prefers-contrast:more){
+  :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil) :is(.stat-card,.seccion-lista,.grupo-celdas,.semestre-nuevo,.nota-inicio,.programa-inicio),
+  :is(#screen-perfil,#screen-amigos) .perfil-grupo ul,#screen-home #home-ramos{border:1px solid var(--fg3);}
+}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió

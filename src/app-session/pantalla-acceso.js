@@ -142,6 +142,7 @@ function showAuthScreen(){
   // 2026-10-06). Se sale del carrusel igual que en showAppErrorScreen.
   const app=document.querySelector('.app');
   if(app)app.classList.remove('tab-mode','dragging');
+  pintarBarraSistema();
   try{window.scrollTo(0,0);}catch(e){}
   document.getElementById('screen-auth').classList.add('active');
   marcarUltimoLogin();
