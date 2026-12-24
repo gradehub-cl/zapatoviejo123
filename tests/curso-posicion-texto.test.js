@@ -66,8 +66,8 @@ chk('solo se guarda la posición si total y mejor_que son números',
 
 // Receptor real, con el SQL anterior todavía devolviendo grupos de cinco.
 (async()=>{
-  const run=s=>vm.runInContext(s,ctx),box={innerHTML:''};
-  ctx.document.getElementById=id=>id==='stats-curso'?box:{...stub};
+  const run=s=>vm.runInContext(s,ctx),box={innerHTML:'',hidden:false},titulo={hidden:false};
+  ctx.document.getElementById=id=>id==='stats-curso'?box:id==='stats-curso-titulo'?titulo:{...stub};
   run(`S={...S,tenant:'uc',ramos:[{id:'sintetico',nombre:'Ramo sintético',sigla:'SYN100',categorias:[],gates:[]}]};
     currentUser={id:'persona-sintetica'};subirNotasCurso=async()=>{};`);
   const antes=run('JSON.stringify(S)');
@@ -75,10 +75,11 @@ chk('solo se guarda la posición si total y mejor_que son números',
     ctx.totalPrueba=total;
     run(`invalidarPosicionesCurso();supabaseClient={rpc:async()=>({data:[{total:totalPrueba,mejor_que:75}],error:null})};`);
     await run('pintarPosicionesCurso()');
-    chk('render y receptor real con '+total+' participantes',total<11?!box.innerHTML.includes('%')&&box.innerHTML.includes('al menos 10 compañeros'):box.innerHTML.includes('75%')&&box.innerHTML.includes('10 compañeros'));
+    chk('render y receptor real con '+total+' participantes',total<11?box.innerHTML===''&&box.hidden&&titulo.hidden:!box.hidden&&!titulo.hidden&&box.innerHTML.includes('75%')&&box.innerHTML.includes('10 compañeros'));
   }
   run(`_posCursoCache={sintetico:{total:5,mejorQue:75}}`);await run('pintarPosicionesCurso()');
-  chk('una caché vieja tampoco filtra el porcentaje',!box.innerHTML.includes('%'));
+  chk('una caché vieja tampoco filtra el porcentaje',!box.innerHTML.includes('%')&&box.hidden&&titulo.hidden);
+  chk('«Editar Estadísticas» explica cuándo aparece',/id==='curso'&&!filasCursoHTML\(_posCursoCache\)\?'<small>Aparece cuando al menos 10 compañeros/.test(leer('src/app/estadisticas-secciones.js')));
   chk('cuenta existente conserva exactamente su JSON',run('JSON.stringify(S)')===antes);
   console.log('\nPASS: '+ok+'   FAIL: '+fail);process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
