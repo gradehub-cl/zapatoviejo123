@@ -83,7 +83,7 @@ console.log('\n=== Quien no quiera verla, no la ve ===');
 // la pantalla que configura. Esconder esta sección es lo mismo que esconder
 // cualquier otra y no merece un lugar aparte.
 chk('la sección se puede esconder como cualquier otra',
-  /\{id:'curso',\s*titulo:'Cómo vas en tus ramos'\}/.test(app) && /function toggleSeccionStats/.test(app));
+  /\{id:'curso',\s*titulo:'Cómo vas respecto a los demás'\}/.test(app) && /function toggleSeccionStats/.test(app));
 chk('y escondida no se consulta al servidor',
   /if\(!seccionOculta\('curso'\)\)pintarPosicionesCurso\(\)/.test(render));
 // La cuenta va en la misma frase que el porcentaje: con cinco participantes

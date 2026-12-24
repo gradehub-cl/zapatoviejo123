@@ -1,8 +1,8 @@
 const SECCIONES_STATS=[
   {id:'ritmo',      titulo:'Tu promedio en el tiempo'},
-  {id:'prioridades',titulo:'Qué mirar primero'},
+  {id:'prioridades',titulo:'Tus prioridades hoy'},
   {id:'mueven',     titulo:'Qué mueve tu promedio'},
-  {id:'curso',      titulo:'Cómo vas en tus ramos'},
+  {id:'curso',      titulo:'Cómo vas respecto a los demás'},
   {id:'rango',      titulo:'Rango del semestre'},
   {id:'historial',  titulo:'Historial'},
   // Sale de lo que se responde en la Actividad en Vivo: existe solo en la app.
