@@ -2439,8 +2439,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 @media(hover:hover) and (pointer:fine){.hist-accion-del:hover{border-color:var(--red);background:var(--red-bg);color:var(--red);}}
 .hist-gpa{font-family:var(--font-ui);font-size:1.375rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;}
 /* SIMULADOR: superficies neutras; el semáforo queda en los promedios académicos. */
-/* Los dos simuladores: tarjetas sin borde sobre gris, como «Tus ponderaciones». */
-#modal .modal-sheet:is(:has(.sim-cats),:has(.simg-hero)){--fondo-hoja:var(--fondo-agrupado);background:var(--fondo-agrupado);}
 .modal-overlay:has(.sim-cats){align-items:stretch;}
 .modal-sheet:has(.sim-cats){display:flex;flex-direction:column;height:100dvh;max-height:none;overflow:hidden;border-radius:0;
   padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
@@ -2875,7 +2873,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-pantalla{display:flex;flex-direction:column;height:100%;min-height:0;}
 .px-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;
   padding:calc(14px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 14px max(28px,env(safe-area-inset-left,0px));
-  border-bottom:1px solid var(--border);background:var(--bg2);}
+  border-bottom:1px solid var(--border);background:var(--fondo-hoja,var(--bg2));}
 .px-cab .modal-title{margin:0;font-size:1.375rem;}
 .px-cab-desc{margin:4px 0 0;font-size:0.875rem;line-height:1.4;color:var(--fg2);}
 .px-cerrar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;}
@@ -2884,7 +2882,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;}
 .px-col{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 28px;}
 .px-col-ramos{border-right:1px solid var(--border);}
-.px-col-detalle{border-left:1px solid var(--border);background:color-mix(in srgb,var(--fg) 2%,var(--bg2));}
+.px-col-detalle{border-left:1px solid var(--border);}
 .px-col-grilla{padding:20px 28px 28px;}
 .px-col-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--fg);}
 .px-col-titulo:not(:first-child){margin-top:24px;}
@@ -3480,7 +3478,6 @@ input[type=text],input[type=number],input[type=password],input[type=email],input
 .settings-nav-icon{background:none;color:var(--fg2);}
 /* El índice de Ajustes en el teléfono: tarjetas sobre gris, como Perfil. */
 @media(max-width:767px){
-  html:not(.app-nativa) .modal-sheet:has(.settings-shell){--fondo-hoja:var(--fondo-agrupado);background:var(--fondo-agrupado);}
   html:not(.app-nativa) .settings-nav-card{display:block;overflow:hidden;border-radius:14px;background:var(--celda-agrupada);}
   html:not(.app-nativa) .settings-nav-group{margin:20px 14px 7px;}
   html:not(.app-nativa) .settings-nav-item{min-height:60px;padding:10px 14px;border-radius:0;}
@@ -5638,7 +5635,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .cierre-fila-completar:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 #cierre-error:empty{display:none}
 #cierre-error{margin:0 0 12px;color:var(--red);font-size:.875rem}
-.cierre-pie{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);border-top:1px solid var(--border)}
+.cierre-pie{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);background:var(--fondo-hoja);border-top:1px solid var(--border)}
 .cierre-pie button{min-height:48px}
 .modal-sheet:has(.cierre-form){display:flex;flex-direction:column}
 .modal-sheet:has(.cierre-form) #modal-content{display:flex;flex-direction:column;flex:1 0 auto}
@@ -10335,7 +10332,7 @@ label.plc-fila{cursor:pointer;}
 .fechas-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:56px;padding:6px 0;border-top:1px solid var(--border);}
 .fechas-fila label{flex:1 1 8rem;min-width:0;color:var(--fg);font-size:.9375rem;overflow-wrap:anywhere;}
 .fechas-fila input[type=date]{flex:0 1 10rem;width:10rem;min-width:9rem;margin:0;}
-.fechas-agenda .modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:1;margin:0 0 calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--bg2);}
+.fechas-agenda .modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:1;margin:0 0 calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--fondo-hoja);}
 .ag-pendientes-lista>:not(.ag-event-fantasma)+.ag-rest-ver{margin-top:0;padding:10px 0;}
 .ag-poner-fechas{min-height:44px;margin:-14px 0 -14px auto;padding:0 2px;border:0;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;}
 .ag-poner-fechas:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px;}
@@ -10345,8 +10342,8 @@ label.plc-fila{cursor:pointer;}
    negro y tarjetas un paso más claras. Antes convivían dos sistemas: la ficha
    así, y las pestañas en blanco con cajas dibujadas a línea.
    HIG · Lists and tables: el fondo agrupado separa, no el contorno.
-   Las variables se redefinen por pantalla, no en :root: las hojas y el acceso
-   siguen con su fondo de siempre. Salen de --fondo-agrupado y --celda-agrupada,
+   Las variables se redefinen por pantalla y en las hojas, no en :root: el acceso
+   sigue con su fondo de siempre. Salen de --fondo-agrupado y --celda-agrupada,
    así que respetan el fondo que eligió cada persona. */
 .app.tab-mode,.app.tab-mode .screen>.topbar{background:var(--fondo-agrupado);}
 .app.tab-mode:has(>:is(#screen-auth,#screen-onboard,#screen-reset).active){background:var(--bg2);}
@@ -10357,6 +10354,36 @@ label.plc-fila{cursor:pointer;}
   background:var(--fondo-agrupado);
 }
 .app.tab-mode :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil)>.topbar{border-bottom-color:transparent;}
+/* Las hojas usan el mismo sistema. Lo que se pega
+   arriba o abajo de una hoja se pinta con --fondo-hoja, no con --bg2, que acá
+   es la tarjeta. */
+.modal-sheet{
+  --fondo-hoja:var(--fondo-agrupado);--bg2:var(--celda-agrupada);--card:var(--celda-agrupada);
+  --muted:color-mix(in srgb,var(--fg) 6%,var(--celda-agrupada));
+  --border:color-mix(in srgb,var(--fg) 10%,var(--celda-agrupada));
+  background:var(--fondo-hoja);
+}
+/* Botones y opciones que van directo sobre el gris: un paso más claros que él. */
+:where(.modal-sheet) :is(.btn-cancel,.btn-cancel-sm,.cat-hit,.course-picker-result,.tenant-opt,.s-tenant-btn,.sem-btn,.carrera-opt,.modo-opt,.peso-field){background:var(--card);}
+.modal-sheet :is(.cat-hit,.rep-box){border-color:transparent;border-radius:14px;}
+.modal-sheet .rep-box{background:var(--card);}
+.modal-sheet .cat-hit-fila{border-bottom:0;}
+@media(min-width:768px){
+  /* En computador el detalle de Ajustes ya es una tarjeta: sus opciones vuelven a --muted. */
+  .settings-shell:not(.settings-directo) .settings-detail :is(.btn-cancel,.tenant-opt,.s-tenant-btn,.sem-btn,.carrera-opt,.modo-opt):not(.sel,.active){background:var(--muted);}
+}
+/* Las listas de una hoja van dentro de una tarjeta. */
+.modal-sheet :is(.sec-lista,.px-ramos:not(:empty),.tu-horario-ramos,.plc-lista,.plc-ruta,.plc-plegable,.plc-final,.plan-dia .plan-lista){padding:0 14px;border:0;border-radius:14px;background:var(--card);}
+.modal-sheet .plc .plc-final{padding:14px;}
+.modal-sheet .plc-plegable :is(.plc-lista,.plc-ruta){padding:0;border-radius:0;background:none;}
+.modal-sheet :is(.plc-lista>:last-child .plc-fila,.plc-lista>.plc-fila:last-child,.px-ramo:last-child,.tu-horario-ramos li:last-child button){border-bottom:0;}
+.modal-sheet .tu-horario-ramos li:first-child button{border-top:0;}
+.modal-sheet .plan-dia .plan-lista{margin-top:8px;}
+.modal-sheet .px-opcion{border:0;border-radius:14px;}
+.modal-sheet .historial-hoja .hist-card{padding:0 14px;background:var(--card);}
+.modal-sheet .historial-hoja .hist-card:nth-child(1 of .hist-card){border-radius:14px 14px 0 0;}
+.modal-sheet .historial-hoja .hist-card:nth-last-child(1 of .hist-card){border-radius:0 0 14px 14px;}
+.modal-sheet .historial-hoja .hist-card:nth-child(1 of .hist-card):nth-last-child(1 of .hist-card){border-radius:14px;}
 :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil) :is(.stat-card,.seccion-lista,.semestre-nuevo,.home-cierre,.nota-inicio,.programa-inicio,.home-centro-aviso,.tomas-tarjeta,.cal-academico,.ag-alldone,.rp-tarjeta,.rp-lista .px-resultados,.amigos-aviso,.amigos-vacio,.grupo-celdas,.grupo-ahora-tarjeta,.grupo-franja,.grupo-destacado){
   border-color:transparent;border-width:0;border-radius:14px;background:var(--card);box-shadow:none;
 }
@@ -10399,7 +10426,7 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
    texto; la acción principal arriba a la derecha, destacada y una sola.
    HIG Lists and tables y Settings: grupos en tarjetas redondeadas.
    HIG Buttons: todo lo que se toca mide al menos 44 pt. */
-.app-nativa .modal-sheet{--fondo-hoja:var(--bg2);background:var(--fondo-hoja);}
+.app-nativa .modal-sheet{background:var(--fondo-hoja);}
 .app-nativa .hoja-barra{position:sticky;top:-16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -20px 10px;padding:10px 14px 6px;background:var(--fondo-hoja);}
 .app-nativa .hoja-barra-izq,.app-nativa .hoja-barra-der{display:flex;min-width:44px;}
 .app-nativa .hoja-barra button{flex:none;width:auto;min-width:44px;height:44px;margin:0;border:0;border-radius:22px;box-shadow:none;background-image:none;}
@@ -10415,7 +10442,6 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 
 /* Ajustes como la app Ajustes: búsqueda gris con lupa, grupos en tarjetas y
    filas sin bajada (el título basta y la búsqueda encuentra lo de adentro). */
-.app-nativa .modal-sheet:has(.settings-shell){--fondo-hoja:var(--fondo-agrupado);}
 /* Las opciones sin elegir son del mismo gris que esta hoja: sin la celda blanca
    parecían texto suelto y no botones. */
 .app-nativa .settings-shell .modo-opt:not(.sel),.app-nativa .settings-shell .accent-opt:not(.sel),.app-nativa .settings-shell .fondo-opt:not(.sel),.app-nativa .settings-shell .s-tenant-btn:not(.sel),.app-nativa .settings-shell .sem-btn:not(.sel){background:var(--celda-agrupada);}
