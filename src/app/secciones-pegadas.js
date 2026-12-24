@@ -126,14 +126,15 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   const fijas={...p.fijas};
   if(fijas[sigla]&&Number(fijas[sigla].nrc)===n)delete fijas[sigla];
   // Lo inscrito no se mueve; del resto se conserva el horario, no la sección.
-  const conserva={},soloInscritos={};
+  // `original`: el horario de antes, para mover lo menos posible (src/optimizador/).
+  const conserva={},soloInscritos={},original=Object.fromEntries(c.ramos.map(r=>[r.sigla,r.secciones.map(s=>Number(s.nrc))]));
   for(const r of c.ramos){
     if(r.sigla===sigla)continue;
     if(inscritos.includes(r.sigla))conserva[r.sigla]=soloInscritos[r.sigla]=[Number(r.secciones[0].nrc)];
     else conserva[r.sigla]=r.secciones.map(s=>Number(s.nrc));
   }
   Object.assign(p,{guardado:null,opcion:0,fijas});
-  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,movidos:false,plan:g?g.id:p.rearme?.plan||null};
+  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,movidos:false,plan:g?g.id:p.rearme?.plan||null};
   // Mover otros ramos solo si sin eso no queda nada, o nada con cupos.
   const mejor=()=>{const c=proximoResultadoActual().resultado.combinaciones[0];return !c?0:armadorSinCupos(c)?1:2;};
   const quieto=mejor();
