@@ -82,6 +82,9 @@ const sinRed=()=>({message:'TypeError: Failed to fetch'});
   chk('ni dice que están libres juntos',run(`libresJuntosAhora(__personas,${viernesSanto})`)===null&&run(`libresAhoraYProximo(__personas,${viernesSanto}).ahora.length`)===0);
   chk('en vacaciones de verano no hay clases aunque no hayas archivado',run(`sinClasesAmigos(${enero})`)===true&&run(`sinClasesAmigos(${navidad})`)===true);
   chk('en marzo, abril y noviembre sí',!run(`sinClasesAmigos(new Date('2027-03-03T14:30:00Z'))`)&&!run(`sinClasesAmigos(${enClases})`)&&!run(`sinClasesAmigos(new Date('2027-11-10T14:30:00Z'))`));
+  // Tu Agenda y Amigos usan el mismo calendario: en Navidad una decía «hoy» y la otra que ya terminaron.
+  chk('tu Agenda tampoco muestra clases en Navidad, y en noviembre sí',run(`clasesTerminadasHorario(${navidad})`)===true&&!run(`clasesTerminadasHorario(new Date('2026-11-10T14:30:00Z'))`)&&
+    run(`(()=>{const r=[{id:'h',nombre:'Ramo sintético',categorias:[],horario:[{id:'b',dias:['J'],inicio:'08:20',fin:'09:30'}]}],dias=(lunes,f)=>[...bloquesSemanaHorario(r,lunes,f).keys()].join();return dias('2026-12-21',new Date('2026-12-24T11:00:00Z'))===''&&dias('2026-11-09',new Date('2026-11-10T14:30:00Z'))==='J';})()`));
   run(`S.verano={hasta:'2027-03-01'}`);
   chk('quien está en TAV sigue viendo a los demás',run(`sinClasesAmigos(${enero})`)===false);run('S.verano=null');
   run('sinClasesAmigos=()=>true');

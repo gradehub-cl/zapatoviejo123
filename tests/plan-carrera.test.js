@@ -181,13 +181,14 @@ chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${
 // Aviso en la ficha (aviso.js y render-main/ruta-ramo.js): solo si va mal, y solo lo que se sabe.
 {
   run(`globalThis.__va=(notas,peso=60)=>({id:'v',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[{id:'x',nombre:'Prueba',peso,notas:notas.map((v,i)=>({id:'n'+i,nombre:'P'+i,valor:v,peso:1}))},{id:'y',nombre:'Examen',peso:100-peso,notas:[]}]});
-    globalThis.__x=(o={})=>({clave:'zeta dos',atraso:0,min:0,max:0,exacto:true,esperan:0,respondido:false,...o});
+    globalThis.__x=(o={})=>({clave:'zeta dos',atraso:0,min:0,max:0,seguro:true,exacto:true,esperan:0,respondido:false,...o});
     globalThis.__sin=h=>h.replace(/<button[\\s\\S]*/,'').replace(/<[^>]+>/g,' ');`);
   const nivel=n=>run(`(planComoVa(__va(${JSON.stringify(n)}))||{}).nivel`),frase=(o,n='[3.4]',p=60)=>run(`__sin(planAvisoHTML(__va(${n},${p}),__x(${JSON.stringify(o)})))`);
   chk('cómo va: mal, bien, y nada sin notas o con poco evaluado',nivel([3.2])==='mal'&&nivel([5.5])==='bien'&&nivel([])===undefined&&run('planComoVa(__va([2],10))')===null);
   chk('aviso: con atraso seguro dice cuánto y cuántos lo esperan',/Conviene cuidarlo: 4 ramos lo esperan\. Si no resulta, terminarías 1 semestre después\./.test(frase({atraso:1,min:1,max:1,esperan:4})));
   chk('aviso: si a algunos no se lo exigen, «podrías»; si puede ser más, «al menos»',/podrías terminar 1 semestre después/.test(frase({atraso:1,min:0,max:1}))&&/al menos 1 semestre/.test(frase({atraso:1,min:1,max:2})));
   chk('aviso: sin atraso, tranquiliza',/por prerrequisitos no se atrasa/.test(frase({}))&&!/cuidarlo/.test(frase({})));
+  chk('aviso y lista: un cero que no consta no se promete',/con lo que sabemos no se atrasa/.test(frase({seguro:false}))&&!/por prerrequisitos/.test(frase({seguro:false}))&&run("planAtrasoCorto(__x({seguro:false}))")==='Sin atraso a la vista'&&run('planAtrasoCorto(__x())')==='Sin atraso'&&/no es seguro/.test(run('planDudas(__x({seguro:false,unaVez:0})).join()'))&&run('planDudas(__x({unaVez:0})).length')===0);
   chk('aviso: si falta el dato lo dice y no promete',/No sabemos qué ramos lo piden/.test(frase({max:1}))&&/con lo que sabemos/.test(frase({max:1,respondido:true})));
   chk('aviso: si ya no alcanza la nota o cerró, no pide cuidarlo',!/cuidarlo/.test(frase({atraso:1,min:1,max:1},'[1.2]',90))&&/Si lo repites/.test(frase({atraso:1,min:1,max:1},'[3]',100)));
   chk('ficha: el plan solo se baja si el ramo va reprobando con 20% evaluado',run(`(()=>{const d=planCarreraDisponible;planCarreraDisponible=()=>true;const v=[__va([3]),__va([5]),__va([]),__va([3],10)].map(rutaRamoAplica);planCarreraDisponible=d;return JSON.stringify(v);})()`)==='[true,false,false,false]');
