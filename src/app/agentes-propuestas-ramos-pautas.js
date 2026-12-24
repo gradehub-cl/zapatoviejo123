@@ -95,7 +95,11 @@ async function cargarPropuestasPautaAgente(opts){
     if(!currentUser||currentUser.id!==usuarioId)return [];
     // `tipo` nace con default 'pauta' en la base, así que una propuesta vieja
     // sin la columna se sigue leyendo como lo que es.
-    const filas=Array.isArray(data)?data:[];
+    const filas=(Array.isArray(data)?data:[]).filter(f=>{
+      if(!f||!propuestaYaAplicada(f.id))return true;
+      avisarPropuestaAplicada(f.id);
+      return false;
+    });
     // Un programa con reglas se revisa en la misma tarjeta que las
     // ponderaciones: es lo mismo, más las reglas que lo acompañan.
     propuestasPautaAgente=[
@@ -182,6 +186,20 @@ function confirmarAplicarPropuestaPauta(id){
   }
   showConfirm(`¿Aplicar las ponderaciones de ${ramo.nombre}?`,'Cambiarán los nombres y porcentajes de las evaluaciones. Las notas que ya ingresaste se conservan cuando coinciden por nombre.',()=>aplicarPropuestaPauta(id),{label:'Aplicar ponderaciones',danger:false,focusCancel:true});
 }
+// Una propuesta aceptada se guarda en el ramo y recién después se marca en el
+// servidor. Su id queda en la misma copia que las notas (`propuestasAplicadas`,
+// viaja con la sincronización): si el aviso al servidor no llega, la propuesta
+// no se vuelve a ofrecer en ningún dispositivo y el aviso se repite al cargar.
+const PROPUESTAS_APLICADAS_MAX=60;
+function propuestaYaAplicada(id){return Array.isArray(S.propuestasAplicadas)&&S.propuestasAplicadas.includes(id);}
+function guardarPropuestaAplicada(id){
+  S.propuestasAplicadas=[...(Array.isArray(S.propuestasAplicadas)?S.propuestasAplicadas:[]).filter(x=>x!==id),id].slice(-PROPUESTAS_APLICADAS_MAX);
+  save();
+  avisarPropuestaAplicada(id);
+}
+function avisarPropuestaAplicada(id){
+  try{Promise.resolve(supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'aplicada'})).catch(()=>{});}catch(e){}
+}
 async function resolverPropuestaPauta(id,accion){
   const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:accion});
   if(error)throw error;
@@ -204,12 +222,12 @@ async function aportarPropuestaAlCatalogo(r,origen='automatico'){
 }
 async function aplicarPropuestaPauta(id){
   const propuesta=propuestasPautaAgente.find(p=>p.id===id);
-  const ramo=ramoDePropuestaPauta(propuesta);
+  let ramo=ramoDePropuestaPauta(propuesta);
   if(!propuesta||!ramo||!currentUser||!supabaseClient)return;
+  const ramoId=ramo.id,cuenta=currentUser.id;
   try{
-    // Primero se marca resuelta en el servidor: si la red cae, no alteramos la
-    // pauta local y no dejamos una propuesta que se pueda aplicar dos veces.
-    await resolverPropuestaPauta(id,'aplicada');
+    propuestasPautaAgente=propuestasPautaAgente.filter(p=>p.id!==id);
+    renderPropuestasPautaHome();
     _suspenderAportePautas=true;
     clearTimeout(_aportePautasTimer);
     const nuevas=propuesta.evaluaciones.map(e=>{
@@ -225,9 +243,14 @@ async function aplicarPropuestaPauta(id){
     if(propuesta.programa)aplicarReglasPrograma(ramo,propuesta);
     ramo.pautaHuella=null;
     delete ramo.consensoRespaldos;
-    save();track('pauta_agente_confirmada',{evaluaciones:propuesta.evaluaciones.length,programa:!!propuesta.programa});
+    guardarPropuestaAplicada(id);track('pauta_agente_confirmada',{evaluaciones:propuesta.evaluaciones.length,programa:!!propuesta.programa});
     if(_aportePautasEnCurso)await _aportePautasEnCurso;
     const reportada=await aportarPropuestaAlCatalogo(ramo);
+    // Mientras se esperaba la red, la sincronización pudo reemplazar S entera:
+    // el ramo de antes ya no es el que se guarda.
+    if(!currentUser||currentUser.id!==cuenta)return;
+    ramo=(S.ramos||[]).find(r=>r.id===ramoId);
+    if(!ramo){closeModal();return;}
     if(reportada){
       ramo.consensoAportado=huellaEstructura(estructuraParaConsenso(estructuraDe(ramo)));
       save();
