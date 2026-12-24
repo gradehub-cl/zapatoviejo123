@@ -104,7 +104,7 @@ function gh_crearCalculoRamo(deps){
     const repartirEn=repartir&&repartir.length&&repartir.every(n=>n&&n!==examen)?repartir:null;
     return {origen:'editor',evaluacion:examen,segun,min:p.min,minimos,ignoraDescartes:false,comparaNotaOficial:true,requiereConfirmacion:true,
       ...(repartirEn?{repartirEn}:{}),
-      ...(asistencia?{confirmar:`cumples con ${String(asistencia).replace('.',',')} % de asistencia`,asistencia}:{})};
+      ...(asistencia?{confirmar:`cumples con ${String(asistencia).replace('.',',')}% de asistencia`,asistencia}:{})};
   }
   function reglaDeEximicion(r){
     const def=definicionPresetDelRamo(r),regla=def?.eximicion;
