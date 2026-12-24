@@ -321,8 +321,8 @@ Al volver a la app después de diez minutos el resumen se manda de nuevo
   reloj se omite, sin mover la clase; una hora repetida usa su primera ocurrencia.
 
 No se sube `WIDGETS_VERSION`: el decodificador Swift existente exige `version==1`
-y sus `Decodable` ignoran las claves nuevas. Hay cinco widgets en
-`ios/App/GradeHubWidgets/`: Próxima evaluación, Promedio general, Pendientes,
+y sus `Decodable` ignoran las claves nuevas. Hay seis widgets en
+`ios/App/GradeHubWidgets/`: Hoy, Próxima evaluación, Promedio general, Pendientes,
 Próxima clase y Hoy en la u; más el control «Calculadora de notas» de iOS 18 y la
 Actividad en Vivo de las evaluaciones. El timeline de «Próxima clase» lleva entradas en los inicios, fines y
 cambios de fecha. Para avanzar sin abrir la app debe consumir `clasesProximas`,
@@ -330,6 +330,10 @@ no quedarse mostrando `proximaClase` de la instantánea. Al agotar el horizonte,
 mostrar sin datos recientes y pedir una recarga; no repetir una semana
 indefinidamente. Las horas no son eventos de Canvas y no incorporan vacaciones ni
 suspensiones que la persona no haya anotado.
+
+«Hoy» muestra la frase de Inicio (`lineaHoyInicio`). Va ya escrita en `hoy.frases`,
+cada una con el instante `desde` el que vale; pasado `hoy.hasta` (14 días, 45 sin
+ramos) pide abrir la app. Nunca se arma una frase en Swift.
 
 El enlace ya lo abre `abrirEnlaceWidget`; si se borró el ramo lleva a Inicio.
 Aplicar privacidad a nombres de ramos y salas en pantalla bloqueada como a las
