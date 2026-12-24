@@ -48,7 +48,9 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // Las láminas se rediseñan: el foil holo pasa a un conic-gradient (las rarezas
 // prisma y legendaria también usan conic y radial), así que baja uno.
 // El reverso deja el plateado (dos) y sigue el diseño del frente: quedan 40.
-chk(`hay 40 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 40);
+// 2026-12-24: el brillo de la tarjeta de clases gira como capa y ya no necesita
+// el relleno liso que lo recortaba: quedan 39.
+chk(`hay 39 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 39);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
