@@ -207,10 +207,15 @@
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
     "src/render-main/pronostico-ramo.js",
+    "src/render-main/ruta-ramo.js",
     "src/render-main/ramos-profes.js",
     "src/plan-carrera/motor.js",
+    "src/plan-carrera/ruta.js",
     "src/plan-carrera/datos.js",
     "src/plan-carrera/pantalla.js",
+    "src/plan-carrera/aviso.js",
+    "src/optimizador/motor.js",
+    "src/optimizador/pantalla.js",
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [

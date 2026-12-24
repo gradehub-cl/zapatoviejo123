@@ -59,7 +59,7 @@ function mostrarEcoGpa(antes,despues){
   const fila=document.querySelector('.ramo-hero-num-row');if(!fila)return;
   const eco=document.createElement('span');
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
-  eco.textContent=`Promedio general ${a} → ${d}`;
+  eco.textContent=`Promedio del semestre ${a} → ${d}`;
   fila.appendChild(eco);
   // Va arriba a la derecha de la tarjeta, sin mover las casillas de abajo. Con
   // letra grande o un título largo no cabe: ahí toma su propia línea.
@@ -91,9 +91,16 @@ function fechaEdicionNotaValida(valor){
   if(new Date(dia+'T00:00:00Z').toISOString().slice(0,10)!==dia)return null;
   return new Date(tiempo).toISOString();
 }
+// Siempre después de la edición anterior: si la nota la anotó un dispositivo con
+// el reloj adelantado, corregirla en otro parecía más vieja y, al sincronizar,
+// volvía la de antes.
+function horaEdicionNota(n){
+  const ahora=new Date(),antes=Date.parse(fechaEdicionNotaValida(n&&n.editadaEn)||'')||0;
+  return (antes>ahora.getTime()?new Date(antes+1):ahora).toISOString();
+}
 function asignarValorNota(n,valor){
   if(n.valor!==valor){
-    n.editadaEn=new Date().toISOString();
+    n.editadaEn=horaEdicionNota(n);
     delete n.puntos;
   }
   n.valor=valor;
@@ -106,7 +113,7 @@ function asignarCalificacionNota(n,raw,valor,tenant){
   if(conceptual&&conceptual.valor===valor)n.calificacionConceptual=conceptual.concepto;
   else delete n.calificacionConceptual;
   if(conceptoAnterior!==calificacionConceptualGuardada(n,tenant)){
-    n.editadaEn=new Date().toISOString();
+    n.editadaEn=horaEdicionNota(n);
     delete n.puntos;
   }
   return n;
@@ -198,7 +205,7 @@ function asignarPuntosNota(n,puntos){
   const anterior=n.puntos;
   const cambio=puntos?(!anterior||puntos.obtenido!==anterior.obtenido||
     puntos.total!==anterior.total||puntos.exigencia!==anterior.exigencia):!!anterior;
-  if(cambio)n.editadaEn=new Date().toISOString();
+  if(cambio)n.editadaEn=horaEdicionNota(n);
   if(puntos)n.puntos={...puntos};else delete n.puntos;
   return n;
 }

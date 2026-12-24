@@ -200,6 +200,9 @@ function calcularNotaApp(){
     campo('medidor').style.setProperty('--calc-progreso',`${porcentaje}%`);
     campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)}%`:'–';
     const accion=notaAnterior==null?'Guardar nota':'Reemplazar por';
+    // Con otra nota de aprobación, el color de la universidad mentiría: queda neutra.
+    const escala=escalaNotas();
+    campo('nota').style.color=resultado&&escala.max<=10&&naprob===escala.aprueba?getColor(resultado.nota,true):'';
     guardar.textContent=resultado?`${accion} ${formatoCalculadoraApp(resultado.nota,1)}`:'Guardar nota';
   }
   const tabla=campo('tabla-det');

@@ -131,6 +131,8 @@ function prepararCargaInicial(){
 }
 function showAuthScreen(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
+  // Si la sesión se cerró con el tutorial abierto, no queda encima del login.
+  if(typeof cerrarTutorial==='function')cerrarTutorial();
   ocultarCargaInicial();
   ['home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   document.getElementById('bottom-nav').style.display='none';
@@ -140,6 +142,7 @@ function showAuthScreen(){
   // 2026-10-06). Se sale del carrusel igual que en showAppErrorScreen.
   const app=document.querySelector('.app');
   if(app)app.classList.remove('tab-mode','dragging');
+  pintarBarraSistema();
   try{window.scrollTo(0,0);}catch(e){}
   document.getElementById('screen-auth').classList.add('active');
   marcarUltimoLogin();

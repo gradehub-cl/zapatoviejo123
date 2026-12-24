@@ -76,7 +76,7 @@ function openSettings(){
     ['La app','apariencia','Apariencia','Modo, acento y fondo','tema claro oscuro sistema color cambiar fondo'],
     // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y se juntan
     // acá con los de evaluaciones. Solo en la app: en la web no hay avisos.
-    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio']]:[]),
+    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio semana domingo']]:[]),
     ['La app','sugerencias','Sugerencias y comentarios','Cuéntanos qué mejorar','ayuda problema reportar falla comentario enviar contactar soporte denunciar abuso']
   ].filter(([,id])=>!soloProfesor||seccionesProfesor.includes(id));
 
@@ -198,7 +198,11 @@ function openSettings(){
       <label class="amigos-ajuste" for="s-avisos-pruebas"><span><b>Avisos antes de tus evaluaciones</b><small id="s-avisos-detalle">${enAppIOS()?'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
         :'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</small></span>
         <input id="s-avisos-pruebas" type="checkbox" role="switch"${avisosPruebasActivos()?' checked':''} onchange="alternarAvisosPruebas()"></label>
-      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
+      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>
+      <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
+      <label class="amigos-ajuste" for="s-aviso-semana"><span><b>Tu semana, los domingos</b><small>A las 19:00, las evaluaciones que vienen de lunes a domingo. Si no tienes, no llega nada. Solo en este ${enAppIOS()?'iPhone':'teléfono'}.</small></span>
+        <input id="s-aviso-semana" type="checkbox" role="switch"${avisoSemanaActivo()?' checked':''} onchange="alternarAvisoSemana()"></label>
+      <p class="settings-help" id="s-semana-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
       <div class="modo-grid" id="s-modo-grid"></div>
@@ -604,4 +608,21 @@ function abrirCambioClaveCuenta(){
   };
   openModal();
   document.getElementById('modal-titulo').focus();
+}
+// El aviso de los domingos (ios-avisos-pruebas.js): se prende y se apaga solo acá.
+async function alternarAvisoSemana(){
+  const ln=pluginNotificaciones(),estado=document.getElementById('s-semana-estado'),caja=document.getElementById('s-aviso-semana');
+  if(!ln)return false;
+  const prender=!avisoSemanaActivo();
+  let permiso=null;
+  if(prender)try{permiso=await ln.requestPermissions();}catch(e){}
+  const listo=prender&&!!permiso&&permiso.display==='granted';
+  try{if(listo)localStorage.setItem(CLAVE_AVISO_SEMANA,'1');else localStorage.removeItem(CLAVE_AVISO_SEMANA);}catch(e){}
+  await programarAvisosPruebas();
+  if(caja)caja.checked=avisoSemanaActivo();
+  if(estado)estado.textContent=listo?'Listo. Llega el domingo antes de cada semana con evaluaciones.'
+    :!prender?'Aviso de los domingos desactivado.'
+    :`Para recibirlo, permite las notificaciones de GradeHub en ${enAppIOS()?'la app Ajustes del iPhone':'los ajustes del teléfono'}.`;
+  if(listo||!prender)track(listo?'aviso_semana_activado':'aviso_semana_desactivado');
+  return listo;
 }

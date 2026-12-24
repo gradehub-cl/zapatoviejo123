@@ -9,6 +9,8 @@
 //   en sus programas (requisitosExtraDe). Un ramo sin fuente respeta el orden de
 //   la malla y las series («Inglés II» después de «Inglés I»); nada más se deduce.
 // - Electivos: las mallas no los nombran. Los pone la persona.
+// - Quién pide a un ramo sin fuente: si la persona lo sabe, lo marca
+//   (S.planCarrera.piden) y vale como si constara.
 // - En qué semestre se dicta: lo anunciado por la UC, lo visto en BuscaCursos
 //   (ramos_uc_periodos) o lo que marque la persona. Sin dato, ambos.
 
@@ -37,18 +39,25 @@ function planSigla(nombre,tenant,carrera){
   return unica?unica[0]:null;
 }
 
-// Los ramos de la malla, una vez cada uno, en el primer semestre en que salen.
+// Los ramos de la malla, una vez cada uno, en el primer semestre en que salen. Si
+// la malla lo repite en semestres seguidos (internados), ocupa todos: `dura`.
+// Buscar la sigla de cada ramo es lo más lento del plan: se hace una vez por malla.
+let _planMalla={};
 function planRamosDeMalla(estado){
-  const malla=mallaDeCarrera(estado.tenant,estado.carrera)||{},vistos=new Map();
+  const malla=mallaDeCarrera(estado.tenant,estado.carrera)||{},extra=cursosUcExtra(),k=_planMalla;
+  if(k.malla===malla&&k.extra===extra&&k.tenant===estado.tenant&&k.carrera===estado.carrera)return k.ramos;
+  const vistos=new Map();
   for(const sem of Object.keys(malla).map(Number).filter(n=>n>0).sort((a,b)=>a-b))
     for(const nombre of malla[sem]||[]){
-      const clave=planClave(nombre);
-      if(vistos.has(clave))continue;
+      const clave=planClave(nombre),ya=vistos.get(clave);
+      if(ya){if(sem===ya.semestre+ya.dura)ya.dura++;continue;}
       const sigla=planSigla(nombre,estado.tenant,estado.carrera);
-      vistos.set(clave,{clave,nombre:proximoNombreLimpio(nombre),sigla,semestre:sem,
+      vistos.set(clave,{clave,nombre:proximoNombreLimpio(nombre),sigla,semestre:sem,dura:1,
         creditos:creditosDe(nombre,estado.tenant,null,sigla,estado.carrera)});
     }
-  return [...vistos.values()];
+  const ramos=[...vistos.values()];
+  _planMalla={malla,extra,tenant:estado.tenant,carrera:estado.carrera,ramos};
+  return ramos;
 }
 
 // Lo cursado, por nombre y por sigla. Un ramo reprobado y después aprobado
@@ -100,6 +109,10 @@ function planEstados(estado,equivalencias=new Map()){
     else if(r.semestre>=objetivo||completo)e='falta';
     else if(r.semestre===objetivo-1&&(estado.ramos||[]).length)e='falta';
     else{e='aprobado';supuesto=true;}
+    // A mitad de un ramo de varios semestres: falta lo que sigue.
+    const resta=r.semestre+r.dura-objetivo;
+    if(!marca&&(e==='cursando'||e==='aprobado')&&r.dura>1&&objetivo>r.semestre&&resta>0)
+      return {...r,estado:'falta',supuesto:false,reprobado:false,atrasado:false,sigue:true,enCurso:e==='cursando',semestre:objetivo,dura:resta,duraTotal:r.dura};
     return {...r,estado:e,supuesto,reprobado:e==='falta'&&esta(h.reprobados,r),atrasado:e==='falta'&&r.semestre<objetivo};
   });
 }
@@ -139,6 +152,15 @@ function planRequisitosMalla(estado){
   }));
 }
 
+// «(Creditos >= 200)», solo o con el nivel de pregrado, que se cumple; una opción
+// de magíster o doctorado no sirve. Cualquier otra cosa se muestra y no se evalúa.
+function planCreditosExigidos(texto){
+  const ramas=requisitosTextoLimpio(texto).replace(/[()]/g,' ').split(/ o /i).map(x=>x.replace(/\by\s+Nivel\s*=\s*Pregrado/i,'').trim())
+    .filter(x=>!/^Nivel\s*=\s*(Mag[ií]ster|Doctorado|Postgrado|Post[ií]tulo)$/i.test(x));
+  const m=ramas.length===1?/^Cr[eé]ditos\s*>=\s*(\d+)$/i.exec(ramas[0]):null;
+  return m?Number(m[1]):null;
+}
+
 // Período de cada semestre del plan: 0 → 2027-1, 1 → 2027-2…
 function planPeriodos(primero,n){
   const out=[primero];
@@ -147,19 +169,18 @@ function planPeriodos(primero,n){
 }
 
 // fuentes: {requisitos:Map<sigla,fila>, vistos, dificultad:ramo→{aprueban}}
-// suponer: Set de claves en curso que se tratan como reprobadas.
-function planEntrada(estado,fuentes={},suponer=new Set()){
+// conCursando: lo que cursa entra también como pendiente.
+function planEntrada(estado,fuentes={},conCursando=false){
   const guardado=planGuardado(estado),objetivo=proximoSemestreObjetivo(estado)||1,primero=proximoPeriodo();
   const filas=[...(fuentes.requisitos||new Map()).values()].filter(Boolean),equivalencias=requisitosEquivalencias(filas);
   const todos=planEstados(estado,equivalencias),rapido=guardado.modo==='rapido';
-  const pendientes=todos.filter(r=>r.estado==='falta'||(r.estado==='cursando'&&suponer.has(r.clave)));
+  const pendientes=todos.filter(r=>r.estado==='falta'||(conCursando&&r.estado==='cursando'));
   const indice=new Map(pendientes.map((r,i)=>[r.clave,i]));
-  const aprobadas=new Set(todos.filter(r=>(r.estado==='aprobado'||r.estado==='cursando')&&r.sigla&&!suponer.has(r.clave)).map(r=>r.sigla));
+  const aprobadas=new Set(todos.filter(r=>(r.estado==='aprobado'||(r.estado==='cursando'&&!conCursando))&&r.sigla).map(r=>r.sigla));
   if(estado.tenant==='uc'){
     // Lo aprobado o en curso fuera de la malla también cuenta (convalidaciones, otra carrera).
-    const u=requisitosDesdeEstado(estado),supuestas=new Set(todos.filter(r=>suponer.has(r.clave)).map(r=>r.sigla));
-    const quedan=new Set(pendientes.map(r=>r.sigla).filter(Boolean));
-    for(const s of [...u.aprobadas,...u.cursando])if(!supuestas.has(s)&&!quedan.has(s))aprobadas.add(s);
+    const u=requisitosDesdeEstado(estado),quedan=new Set(pendientes.map(r=>r.sigla).filter(Boolean));
+    for(const s of [...u.aprobadas,...u.cursando])if(!quedan.has(s))aprobadas.add(s);
   }
   const resolver=sigla=>{
     const directo=pendientes.findIndex(r=>r.sigla===sigla);
@@ -175,9 +196,10 @@ function planEntrada(estado,fuentes={},suponer=new Set()){
   const electivo=PLAN_CREDITOS_ELECTIVO[estado.tenant]||6;
   const peso=r=>conCreditos?(typeof r.creditos==='number'?r.creditos:electivo):1;
   const porSemestre={};
-  todos.forEach(r=>{if(r.estado!=='no')porSemestre[r.semestre]=(porSemestre[r.semestre]||0)+peso(r);});
+  todos.forEach(r=>{if(r.estado!=='no')for(let s=r.semestre;s<r.semestre+r.dura;s++)porSemestre[s]=(porSemestre[s]||0)+peso(r);});
   const base=conCreditos?(PLAN_CARGA_BASE[estado.tenant]||30):PLAN_RAMOS_BASE;
   const topeNormal=Math.max(base,...Object.values(porSemestre)),tope=guardado.carga&&!!guardado.porCreditos===conCreditos?guardado.carga:topeNormal;
+  const pedidos=new Map(Object.entries(guardado.piden||{}).map(([c,texto])=>[c,new Set(texto.split(';').filter(Boolean))]));
   const tareas=pendientes.map(r=>{
     const ideal=Math.max(0,r.semestre-objetivo),fila=r.sigla&&(fuentes.requisitos||new Map()).get(r.sigla);
     const propio=deMalla.get(r.clave),exige=propio?propio.exige:[];
@@ -186,51 +208,144 @@ function planEntrada(estado,fuentes={},suponer=new Set()){
     const i=indice.get(r.clave);
     // Un catálogo que se cita a sí mismo por una equivalencia no frena.
     if(planMencionadas(req).includes(i))req=true;
+    const propios=!leido?pendientes.map((x,j)=>j).filter(j=>j!==i&&pedidos.get(pendientes[j].clave)?.has(r.clave)):[];
+    // Créditos aprobados, con «y» o en vez de los prerrequisitos.
+    const pideCreditos=fila?planCreditosExigidos(fila.restricciones):null,relacion=fila?requisitosTextoLimpio(fila.relacion).toLowerCase():'';
+    if(pideCreditos&&relacion!=='o')req=req===true?{cred:pideCreditos}:{tipo:'y',partes:[req,{cred:pideCreditos}]};
+    else if(pideCreditos&&req!==true)req={tipo:'o',partes:[req,{cred:pideCreditos}]};
     let porSerie=false;
     if(!leido){
       const antes=planSerieAnterior(r,todos),dep=antes===null?undefined:indice.get(todos[antes].clave);
       if(dep!==undefined&&dep!==i){req={dep,co:false};porSerie=true;}
     }
+    req=rutaY(req,propios.filter(j=>!planMencionadas(req).includes(j)));
     const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),visto=planSemestreVisto(r.sigla,fuentes.vistos);
+    const duraMarcada=r.sigue?0:(guardado.dura||{})[r.clave];
     const pospuesto=guardado.desde&&guardado.desde[r.clave]?planDistancia(primero,guardado.desde[r.clave]):0;
     const x=typeof fuentes.dificultad==='function'?fuentes.dificultad(r):null;
-    return {...r,reprobado:r.reprobado||suponer.has(r.clave),creditosReales:r.creditos,creditos:peso(r),req,externos,exige,porSerie,conRequisitos:!!leido,
+    return {...r,creditosReales:r.creditos,creditos:peso(r),valor:typeof r.creditos==='number'?r.creditos:electivo,
+      dura:duraMarcada||r.dura,req,externos,exige,porSerie,conRequisitos:!!leido,sabe:!!leido,respondido:pedidos.has(r.clave),pideCreditos,
+      condicional:relacion==='o'&&!pideCreditos&&/Programa|Carrera|Escuela/i.test(fila.restricciones||'')&&planNecesarias(req).size>0,
       restriccion:fila?requisitosTextoLimpio(fila.restricciones):'',ideal,pospuesto,
       // Sin prerrequisitos conocidos no se adelanta un ramo: no sabemos si puede.
       // Tampoco si además exige algo que no vemos, como un nivel de inglés.
       desde:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
       dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto,
-      dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':null,
+      dictaSabida:!!(marcada||anunciado||visto),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':null,
       aprueban:x&&Number.isFinite(x.aprueban)?x.aprueban:null,dificil:!!(x&&Number.isFinite(x.aprueban)&&x.aprueban<PLAN_APRUEBAN_DIFICIL)};
   });
   const nElectivos=Number.isInteger(guardado.electivos)?guardado.electivos:0;
-  for(let k=0;k<nElectivos;k++)tareas.push({clave:`electivo#${k+1}`,nombre:'Electivo',electivo:true,sigla:null,creditos:conCreditos?electivo:1,req:true,externos:[],desde:0,dicta:null});
+  for(let k=0;k<nElectivos;k++)tareas.push({clave:`electivo#${k+1}`,nombre:'Electivo',electivo:true,sigla:null,creditos:conCreditos?electivo:1,valor:electivo,req:true,externos:[],desde:0,dicta:null});
   const pausas=new Set(Object.keys(guardado.pausas||{}).map(p=>planDistancia(primero,p)).filter(n=>n>=0));
   return {tareas,todos,objetivo,primero,conCreditos,topeNormal,
-    opciones:{tope,inicio:Number(primero.slice(-1)),pausas},
-    finMalla:Math.max(0,...pendientes.map(r=>r.semestre-objetivo+1))};
+    opciones:{tope,inicio:Number(primero.slice(-1)),pausas,aprobados:planCreditosDeBase(estado,todos,objetivo,Number.isInteger(guardado.electivos))},
+    finMalla:Math.max(0,...pendientes.map(r=>r.semestre-objetivo+r.dura))};
+}
+// Créditos que tendrá en cada semestre del plan sin contar los ramos por tomar.
+// La malla no nombra los electivos: se supone que los lleva al día, y cada
+// semestre suma lo que le falta para la carga normal. Los que la persona ya
+// agregó al plan cuentan como ramos y no dos veces.
+function planCreditosDeBase(estado,todos,objetivo,conElectivos){
+  const carga=PLAN_CARGA_BASE[estado.tenant];
+  if(estado.tenant!=='uc')return null;
+  const en={};let base=0;
+  for(const r of todos){
+    const c=typeof r.creditos==='number'?r.creditos:PLAN_CREDITOS_ELECTIVO.uc;
+    en[r.semestre]=(en[r.semestre]||0)+c;
+    if(r.estado==='aprobado')base+=c;
+  }
+  const hueco=s=>en[s]===undefined?0:Math.max(0,carga-en[s]),ultimo=Math.max(...Object.keys(en).map(Number)),out=[];
+  for(let s=1;s<objetivo;s++)base+=hueco(s);
+  for(let s=objetivo;s<=Math.max(ultimo,objetivo)+1;s++){out.push(base);if(!conElectivos)base+=hueco(s);}
+  return out;
 }
 function planDistancia(desde,hasta){
   const n=p=>{const m=/^(\d{4})-([12])$/.exec(p||'');return m?Number(m[1])*2+Number(m[2]):NaN;};
   return n(hasta)-n(desde);
 }
 
-function planArmar(estado,fuentes,suponer=new Set(),repartir=true){
-  const entrada=planEntrada(estado,fuentes,suponer),r=planCalcular(entrada.tareas,entrada.opciones,{repartir});
-  return {...entrada,...r,periodos:r.semestres?planPeriodos(entrada.primero,r.semestres):[]};
+// Todo lo pendiente más lo que cursa, para poder suponer que lo reprueba.
+function planEntradaCompleta(estado,fuentes){
+  const e=planEntrada(estado,fuentes,true);
+  return {...e,cursando:e.tareas.map((_,i)=>i).filter(i=>e.tareas[i].estado==='cursando'||e.tareas[i].enCurso)};
+}
+// suponer: Set de claves en curso que reprueba o bota. Con alguna, el plan mueve
+// lo menos posible respecto del normal; `antes[i]` dice dónde estaba cada ramo.
+function planArmar(estado,fuentes,suponer=new Set(),repartir=true,completa=planEntradaCompleta(estado,fuentes)){
+  const {cursando,...entrada}=completa,falla=new Set(cursando.filter(i=>suponer.has(entrada.tareas[i].clave)));
+  const x=rutaSin(entrada.tareas,entrada.opciones,new Set(cursando.filter(i=>!entrada.tareas[i].sigue)));
+  const normal=planCalcular(x.tareas,x.o,{repartir});
+  const listo=(r,o,mas)=>({...entrada,...r,opciones:o,periodos:r.semestres?planPeriodos(entrada.primero,r.semestres):[],
+    finMalla:Math.max(0,...r.tareas.filter(t=>!t.electivo).map(t=>t.semestre-entrada.objetivo+planDura(t))),...mas});
+  if(!falla.size||!normal.pos)return listo(normal,x.o,{});
+  const con=rutaPlanSiFallan(entrada.tareas,entrada.opciones,cursando,falla),donde=new Map(x.de.map((i,k)=>[i,normal.pos[k]]));
+  if(!con.pos)return listo(con,con.o,{});
+  const antes=con.de.map(i=>donde.has(i)?donde.get(i):null);
+  const tareas=con.tareas.map((t,k)=>falla.has(con.de[k])?{...t,reprobado:true}:t);
+  return listo({...con,tareas,pos:rutaMoverPoco(tareas,con.o,con,antes)},con.o,{antes});
 }
 
-// Cuánto se alarga la carrera si reprueba cada ramo que cursa, y qué ramos se
-// corren. De mayor a menor atraso.
-function planSiRepruebas(estado,fuentes){
-  const base=planArmar(estado,fuentes,new Set(),false);
-  if(!base.pos)return [];
-  return base.todos.filter(r=>r.estado==='cursando').map(r=>{
-    const con=planArmar(estado,fuentes,new Set([r.clave]),false);
-    const abre=con.tareas.filter(t=>planNecesarias(t.req).has(con.tareas.findIndex(x=>x.clave===r.clave))).length;
-    return {clave:r.clave,nombre:r.nombre,sigla:r.sigla,abre,
-      atraso:con.pos?Math.max(0,con.semestres-base.semestres):null};
-  }).sort((a,b)=>(b.atraso||0)-(a.atraso||0)||b.abre-a.abre||a.nombre.localeCompare(b.nombre,'es'));
+// Cuánto se alarga la carrera si reprueba o bota esos ramos en curso, con el
+// rango de lo que no sabemos.
+function planAtraso(completa,claves){
+  const {tareas,opciones,cursando}=completa,r=rutaSiFallan(tareas,opciones,cursando,new Set(cursando.filter(i=>claves.has(tareas[i].clave))));
+  return {atraso:r.atraso,min:r.min,max:r.max,unaVez:r.unaVez,exacto:r.exacto};
+}
+// Lo mismo para cada ramo que cursa, y cuántos lo esperan. De mayor a menor atraso.
+function planSiRepruebas(estado,fuentes,completa=planEntradaCompleta(estado,fuentes),solo=null){
+  const {tareas,cursando}=completa,esperan=rutaEsperan(tareas);
+  return cursando.filter(i=>solo===null||tareas[i].clave===solo).map(i=>{
+    const t=tareas[i];
+    return {clave:t.clave,nombre:t.nombre,sigla:t.sigla,semestre:t.semestre,respondido:t.respondido,...planAtraso(completa,new Set([t.clave])),
+      abre:tareas.filter((x,j)=>j!==i&&!cursando.includes(j)&&planNecesarias(x.req).has(i)).length,esperan:[...esperan[i]].filter(j=>!cursando.includes(j)).length};
+  }).filter(x=>x.atraso!==null).sort((a,b)=>b.atraso-a.atraso||b.max-a.max||b.esperan-a.esperan||a.nombre.localeCompare(b.nombre,'es'));
+}
+
+// Cómo va hoy un ramo en curso: null si todavía no se puede decir algo cierto.
+// 'mal' = le falta nota, o necesita bastante más de lo que lleva; 'justo' = tiene
+// que subir un poco; 'bien' = le alcanza con lo mismo.
+const PLAN_AVANCE_MINIMO=20;
+function planComoVa(r){
+  const avg=r?ramoAvg(r):null,e=escalaNotas(),pct=avg===null?0:ramoProgress(r).pct;
+  if(avg===null||!(pct>=PLAN_AVANCE_MINIMO)||calculoRamo.pesoSinDeclarar(r)||partesDelVinculo(r)||notaNecesariaCondicional(r)||reglaDescarteConCantidadAbierta(r))return null;
+  const vas=`Vas ${fmtNotaRamo(r,avg)}`;
+  if(pct>=100)return notaAprobadaRamo(r,avg)?{nivel:'bien',texto:`Cerró en ${fmtNotaRamo(r,avg)}`}:{nivel:'mal',texto:`Cerró en ${fmtNotaRamo(r,avg)}`};
+  const n=notaNecesaria(r);
+  if(n===null)return null;
+  if(n>e.max)return {nivel:'mal',texto:vas};
+  if(n<=avg)return {nivel:'bien',texto:vas};
+  return {nivel:n>avg+0.5&&n>=e.aprueba+0.5?'mal':'justo',texto:`${vas} y necesitas ${nfNecesaria(n)} en lo que queda`};
+}
+function planRamoEnCurso(estado,t){return (estado.ramos||[]).find(r=>r&&(planClave(r.nombre)===t.clave||(!!t.sigla&&r.sigla===t.sigla)));}
+
+// Los programas a los que el catálogo no les exige el ramo, si lo dice.
+function planEximidos(completa,clave){
+  const i=completa.tareas.findIndex(t=>t.clave===clave);
+  return [...new Set(completa.tareas.filter(t=>t.condicional&&planNecesarias(t.req).has(i)).flatMap(t=>[...t.restriccion.matchAll(/(?:Programa|Carrera|Escuela)\s*=\s*([^()]+)/g)].map(m=>m[1].trim())))];
+}
+
+// A quién preguntar «¿lo pide este ramo?»: los de semestres siguientes que no
+// tienen prerrequisitos publicados.
+function planPodrianPedir(completa,clave){
+  // Los de la misma serie («Práctica IV» tras «Práctica III») ya lo esperan.
+  const i=completa.tareas.findIndex(x=>x.clave===clave),t=completa.tareas[i];
+  return !t?[]:completa.tareas.filter(x=>!x.sabe&&!x.electivo&&x.semestre>t.semestre&&!(x.porSerie&&planNecesarias(x.req).has(i))).sort((a,b)=>a.semestre-b.semestre);
+}
+
+// La ruta crítica del plan: qué ramos por tomar atrasan el final si se
+// reprueban, y la cadena más larga entre ellos.
+function planCriticos(plan){
+  if(!plan.pos)return {criticos:new Map(),cadena:[],claves:new Set()};
+  const criticos=new Map();
+  plan.tareas.forEach((t,i)=>{
+    if(t.electivo)return;
+    const n=rutaSiFallaEn(plan.tareas,plan.opciones,plan,i,{completo:false}).atraso;
+    if(n)criticos.set(i,n);
+  });
+  const cadena=rutaCadena(plan.tareas,plan,criticos),enCadena=new Set(cadena);
+  // Todo lo del último semestre atrasa si falla, en cualquier carrera: no es dato.
+  const claves=new Set([...criticos.keys()].filter(i=>enCadena.has(i)||plan.pos[i]+planDura(plan.tareas[i])<plan.semestres));
+  return {criticos,cadena,claves};
 }
 
 // Por qué el ramo quedó en ese semestre y no antes.

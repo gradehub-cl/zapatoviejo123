@@ -28,8 +28,8 @@ async function subirConVersion(uid){
         console.warn('Subida omitida: la copia local está vacía y la nube tiene datos');
         return false;
       }
-      // Las ediciones durante el envío deben seguir pendientes frente a esta copia.
-      const enviado={...clonarSync(S),_rev:(revSync(base)||0)+1};
+      // Copia aparte: las ediciones durante el envío siguen pendientes frente a ella.
+      const enviado=prepararEnvio(uid,base);
       let escrito;
       // Queda anotado hasta saber qué pasó con él (reconocerEnvioPropio).
       anotarEnvioIncierto(uid,enviado);
@@ -48,8 +48,9 @@ async function subirConVersion(uid){
         if(error)throw error;
         escrito=Array.isArray(filas)&&filas.length>0;
       }
+      // Si no entró, puede ser porque un intento anterior del mismo envío ya había
+      // llegado: se resuelve al leer la nube.
       if(escrito)_enviosInciertos=[];
-      else _enviosInciertos=_enviosInciertos.filter(e=>e.data!==enviado);
       if(escrito){
         // Si entretanto se cambió de cuenta, S y el disco ya son de la otra:
         // la subida quedó hecha, pero no se le anota esta base ni este dueño.
@@ -66,11 +67,11 @@ async function subirConVersion(uid){
       // Otro dispositivo escribió desde la última vez: se fusiona y se reintenta.
       // Nunca sobre la cuenta que entró después: loadFromCloud lee la sesión actual.
       if(otraSesion())return false;
-      const cloud=await loadFromCloud();
+      const antes=leerBaseSync(uid),cloud=nubeNoAtrasada(uid,antes,await loadFromCloud());
       if(otraSesion())return false;
       if(cloud===null){guardarBaseSync(uid,null);continue;}
       if(reconocerEnvioPropio(uid,cloud))continue;
-      if(!fusionarConNube(uid,base,cloud))return false;
+      if(!fusionarConNube(uid,leerBaseSync(uid),cloud))return false;
     }
     return false;
   }catch(e){
@@ -101,6 +102,7 @@ function seguirRamoAbiertoSync(ids){
 }
 function fusionarConNube(uid,base,cloud){
   if(modalAbiertoSync()||cambiaRamoEnUsoSync(base,cloud)){setTimeout(syncToCloud,1500);return false;}
+  cloud=pestanasAntesDeNube(uid,cloud);base=leerBaseSync(uid);
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const anterior=S;
   seguirRamoAbiertoSync(emparejarNuevosSync(base,S,nube).ids);

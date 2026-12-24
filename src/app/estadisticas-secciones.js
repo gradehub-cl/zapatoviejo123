@@ -1,6 +1,6 @@
 const SECCIONES_STATS=[
   {id:'ritmo',      titulo:'Tu promedio en el tiempo'},
-  {id:'prioridades',titulo:'Tus prioridades hoy'},
+  {id:'prioridades',titulo:'Lo que necesitas para aprobar'},
   {id:'mueven',     titulo:'Qué mueve tu promedio'},
   {id:'curso',      titulo:'Cómo vas respecto a los demás'},
   {id:'rango',      titulo:'Rango del semestre'},
