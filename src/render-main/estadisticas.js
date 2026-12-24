@@ -57,28 +57,22 @@ function dibujarStats(){
     const filaNecesidad=x=>{
       const imposible=x.necesita>escalaNotas().max;
       const ex=exigenciaNotaNecesaria(x.necesita)||{palabra:'',color:'var(--fg2)'};
-      const valor=imposible?'—':nfNecesaria(Math.max(1,x.necesita));
-      // La cifra va del color que marca el medidor y una frase a su izquierda
-      // dice qué es: se lee sola sin conocer la pantalla (pedido frecuente,
-      // Lucas 2026-11-19). Si ya no alcanza, no hay cifra que presentar y la
-      // frase va bajo el nombre.
-      const lectura=imposible?'':'<span class="stats-priority-lectura">En lo que te queda necesitas</span>';
       const sub=imposible
         ? `Ya no alcanza solo con lo que te queda · vas ${fmtPromedio(x.avg)}`
         : x.abierto
           ? `Vas ${fmtPromedio(x.avg)} · puede bajar según cuántas notas te tomen`
           : `Vas ${fmtPromedio(x.avg)}`;
+      // El título de la sección ya dice qué es la cifra; la palabra dice cuánto
+      // exige sin depender del color. Si no alcanza, no hay cifra que mostrar.
       return `<button class="ag-row stats-priority-row" onclick="openRamo('${esc(x.ramo.id)}')">
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
-        <div class="ag-row-main stats-priority-texto">
+        <div class="ag-row-main">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
-          <div class="ag-row-sub${x.abierto&&!imposible?' es-larga':''}">${sub}</div>
-          ${lectura}
+          <div class="ag-row-sub">${sub}</div>
         </div>
-        <div class="stats-priority-medidor">${htmlMedidorNota(imposible?escalaNotas().max:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
+        <div class="stats-priority-nota" style="color:${ex.color}">${imposible?'':`<span class="sr-solo">Necesitas </span><b>${nfNecesaria(Math.max(1,x.necesita))}</b>`}<small>${ex.palabra}</small></div>
       </button>`;
     };
-    // La evolución reutiliza el motor; el contorno muestra el mismo avance.
     if(!seccionOculta('ritmo'))piezas.ritmo=tarjetaEvolucionStatsHTML(g,avance.pct);
     // Qué mueve el promedio: cada ramo suma o resta según cuánto se aleja del
     // promedio y cuánto pesa. Verde lo que suma y rojo lo que resta (Lucas,
@@ -108,11 +102,11 @@ function dibujarStats(){
       const proy=proyeccionSemestre(S.ramos);
       // Se muestran solo 3, ordenados por lo que exigen: una lista de ocho ramos
       // deja de ser una prioridad. El texto que lo explicaba se sacó el
-      // 2026-10-26 (Lucas): el medidor de cada ramo ya dice cuánto exige.
+      // 2026-10-26 (Lucas): la palabra de cada ramo ya dice cuánto exige.
       if(falta.length){
         piezas.prioridades=`
         <div class="section-hd" style="padding:0 20px 8px;">
-          <span class="section-hd-title">Tus prioridades hoy</span>
+          <span class="section-hd-title">Lo que necesitas para aprobar</span>
         </div>
         <div class="stat-card stats-section-card stats-prioridades">
           ${falta.slice(0,3).map(filaNecesidad).join('')}
