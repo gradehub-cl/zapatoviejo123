@@ -446,7 +446,7 @@ function fusionarValorSync(b,l,n,gana){
 // justificada, un ramo ya inscrito en la toma): marcar una en cada dispositivo
 // son dos marcas, no un choque en que gana uno. Las demás listas de textos
 // tienen orden o se eligen enteras y siguen como siempre.
-const CONJUNTOS_SYNC=new Set(['ausenciasJustificadas','inscritos']);
+const CONJUNTOS_SYNC=new Set(['ausenciasJustificadas','inscritos','propuestasAplicadas']);
 function fusionarConjuntoSync(b,l,n){
   const B=new Set(Array.isArray(b)?b:[]),L=new Set(l),N=new Set(n);
   return [...new Set([...l,...n])].filter(x=>B.has(x)?L.has(x)&&N.has(x):true);
