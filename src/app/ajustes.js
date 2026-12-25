@@ -174,6 +174,7 @@ function openSettings(){
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
+      <div class="settings-data-actions"><button type="button" id="s-cal-ver" aria-controls="s-cal-url" data-accion="alternarFeedVisible" disabled>Mostrar URL</button></div>
       <div class="settings-data-actions">
         <button type="button" data-accion="abrirFeedEnGoogle">Agregar a Google Calendar</button>
         ${feedAppleDisponible()?'<button type="button" data-accion="abrirFeedEnApple">Agregar a Calendario de Apple</button>':''}
