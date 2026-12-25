@@ -80,3 +80,68 @@ console.log('✓ Atajos, descarte, centésimas exactas y reparto de porcentajes'
   assert.equal(probar([fila('A',50),fila('B',20)],1),'agregar');
   assert.equal(probar([fila('A',50),fila('B',50)],1),'cerrar');
 }
+
+// Error de un atajo: el aviso tiene id, cada dato apunta a él y lo borra al
+// escribir, y el dato con error queda aria-invalid (#1376). Solo datos sintéticos.
+{
+  const leer=f=>fs.readFileSync(new URL('../src/app/'+f,`file://${__filename}`),'utf8');
+  const tramo=(codigo,desde,hasta)=>codigo.slice(codigo.indexOf(desde),codigo.indexOf(hasta));
+  const estado=leer('estado-y-notas.js'),pesos=leer('editor-pesos-y-categorias.js');
+  const elementos=new Map();
+  const el=id=>{
+    if(!elementos.has(id))elementos.set(id,{id,value:'',hidden:false,textContent:'',focus(){contextoDom.enfocado=id;},
+      setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];}});
+    return elementos.get(id);
+  };
+  const contextoDom=vm.createContext({
+    normName:nombre=>nombre.trim().toLowerCase(),r2:n=>Math.round(n*100)/100,NOMBRE_MAX:60,
+    S:{tenant:'demo'},sugerenciasEvaluacion:()=>['Prueba 1'],pautaDraft:[],
+    document:{getElementById:el},
+    FormData:class{constructor(form){this.form=form;}get(k){return this.form.valores[k]??null;}}
+  });
+  vm.runInContext(leer('editor-ponderaciones.js'),contextoDom);
+  vm.runInContext(estado.match(/^function esc\(.*$/m)[0]+tramo(estado,'function argsAccion(','// Redondea'),contextoDom);
+  vm.runInContext(tramo(pesos,'function mostrarErrorCampo(','function openAddCatModal('),contextoDom);
+  const html=vm.runInContext('atajosPonderacionesHTML(false)',contextoDom);
+  for(const tipo of ['pruebas','controles','examen'])
+    assert.match(html,new RegExp(`<p id="pond-atajo-${tipo}-error" role="alert"></p>`),'aviso con id en '+tipo);
+  const inputs=html.match(/<input [^>]*>/g);
+  assert.equal(inputs.length,8,"pruebas 3, controles 4, examen 1");
+  for(const input of inputs){
+    const [,tipo,campo]=input.match(/id="pond-atajo-(\w+)-(\w+)"/);
+    assert.match(input,new RegExp(`name="${campo}"`));
+    assert.match(input,new RegExp(`aria-describedby="pond-atajo-${tipo}-error"`));
+    assert.match(input,new RegExp(`data-al-escribir="limpiarErrorCampo" data-args-al-escribir="\\[&quot;pond-atajo-${tipo}-${campo}&quot;,&quot;pond-atajo-${tipo}-error&quot;\\]"`));
+  }
+  assert.doesNotMatch(html,/oninput/);
+
+  // «Controles» con cantidad 1: el error de hoy, en su aviso y marcando el dato.
+  const campos=['nombre','cantidad','peso','descarte'].map(c=>el('pond-atajo-controles-'+c));
+  const form={valores:{nombre:'Controles',cantidad:'1',peso:'30',descarte:'1'},
+    elements:{namedItem:n=>campos.find(c=>c.id.endsWith('-'+n))||null},
+    querySelectorAll:()=>campos,querySelector:()=>el('pond-atajo-controles-error')};
+  const usar=()=>contextoDom.usarAtajoPonderaciones({preventDefault(){},target:{closest:()=>form}},'controles');
+  usar();
+  const aviso=el('pond-atajo-controles-error'),cantidad=el('pond-atajo-controles-cantidad');
+  assert.equal(aviso.textContent,'Escribe una cantidad entre 2 y 100.');
+  assert.equal(aviso.hidden,false);
+  assert.equal(cantidad['aria-invalid'],'true');
+  assert.equal(contextoDom.enfocado,'pond-atajo-controles-cantidad');
+  assert.deepEqual(contextoDom.pautaDraft,[],'con error no se agrega nada');
+  vm.runInContext("limpiarErrorCampo('pond-atajo-controles-cantidad','pond-atajo-controles-error')",contextoDom);
+  assert.equal(aviso.textContent,'');
+  assert.equal(cantidad['aria-invalid'],undefined);
+  // Otro error en otro dato no deja marcado el anterior.
+  cantidad.setAttribute('aria-invalid','true');
+  form.valores={nombre:'Controles',cantidad:'3',peso:'30',descarte:'3'};
+  usar();
+  assert.equal(cantidad['aria-invalid'],undefined);
+  assert.equal(el('pond-atajo-controles-descarte')['aria-invalid'],'true');
+  assert.equal(aviso.textContent,'Deja al menos una nota que cuente.');
+  // Sin campo («Elige un atajo.») va solo al aviso.
+  contextoDom.usarAtajoPonderaciones({preventDefault(){},target:{closest:()=>form}},'otro');
+  assert.equal(aviso.textContent,'Elige un atajo.');
+  assert.equal(aviso.hidden,false);
+  assert.ok(campos.every(c=>c['aria-invalid']===undefined));
+  console.log('✓ Error de un atajo: marca su dato, se lee al enfocarlo y se borra al corregir');
+}
