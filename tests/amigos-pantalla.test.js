@@ -24,7 +24,7 @@ run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{
 run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
-const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
+const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n,a)=>(${resp})(n,a)};`);
 
 (async()=>{
   console.log('\n=== Aparece solo cuando el SQL está aplicado ===');
@@ -430,6 +430,22 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
   chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
+  {const est=fs.readFileSync(raiz+'styles.css','utf8');
+   // 2026-12-23: el fondo gris de los botones de la ficha tapaba el de la acción principal, con letra blanca.
+   chk('«Agregar a amigos» se lee en la ficha',est.indexOf('.amigos-perfil-botones .amigo-boton.principal{background:var(--primary)')>est.indexOf('.amigos-perfil-botones .amigo-boton{flex:1'));}
+  // 2026-12-24: aparecer en búsquedas y mostrar el apellido (supabase/amigos_visibilidad.sql).
+  {const html=e=>run(`privacidadAmigosHTML(${JSON.stringify(e)})`);
+   const con=html({aparece_busqueda:true,muestra_apellido:false});
+   chk('sin el SQL aplicado no se ofrecen',!/amigos-(busqueda|apellido)/.test(html({username:'ana_s'})));
+   chk('con el SQL, cada interruptor dice cómo está',/id="amigos-busqueda"[^>]* checked/.test(con)&&/id="amigos-apellido"/.test(con)&&!/id="amigos-apellido"[^>]* checked/.test(con));
+   cliente(`(n,a)=>{globalThis.__vis=[n,a];return {data:{aparece_busqueda:false,muestra_apellido:true},error:null}}`);
+   run(`globalThis.__qsa=document.querySelectorAll;document.querySelectorAll=()=>[]`);
+   await run(`amigosEstadoCache={username:'ana_s',aparece_busqueda:true,muestra_apellido:true};cambiarVisibilidadAmigos('busqueda',false)`);
+   chk('apagar manda solo ese ajuste y guarda la respuesta',run('JSON.stringify(__vis)')==='["amigos_visibilidad",{"p_busqueda":false}]'&&run('amigosEstadoCache.aparece_busqueda===false&&amigosEstadoCache.muestra_apellido===true'));
+   cliente(`()=>({data:null,error:{message:'Failed to fetch'}})`);
+   await run(`cambiarVisibilidadAmigos('apellido',false)`);
+   chk('si falla, el estado queda como estaba',run('amigosEstadoCache.muestra_apellido===true'));
+   run(`document.querySelectorAll=globalThis.__qsa`);}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});

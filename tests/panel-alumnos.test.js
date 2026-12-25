@@ -297,6 +297,9 @@ function contexto({search='',sesion=false}={}){
   chk('con un 1,0 que pesa 70%, con esta sola no alcanza',prox(1.0,70).inalcanzable===true);
   chk('una evaluación que ya pasó no es la próxima',prox(3.0,50,'2026-10-01')===null);
   chk('hoy sí cuenta',prox(3.0,50,'2026-10-12')?.fecha==='2026-10-12');
+  // 02:00 UTC del 15 son las 23:00 del 14 en Chile: la I2 del 14 todavía es la próxima.
+  chk('la próxima se busca desde el día de Chile, no el del dispositivo',
+    a.run(`proximaEvaluacionPanel(ramoParaPanel(__conI2(3.0,50,'2026-10-14')),new Date('2026-10-15T02:00:00Z'))`)?.fecha==='2026-10-14');
   const hp=a.run(`ramoPanelHTML(__conI2(3.0),null,__hoy)`);
   chk('la ficha del alumno lo dice: evaluación, fecha y nota necesaria',
     /Próxima: <b>Interrogación 2<\/b> · 15 oct<\/span><span>necesita <b>4,9<\/b> para ir con 4/.test(hp));

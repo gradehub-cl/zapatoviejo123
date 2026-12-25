@@ -42,7 +42,19 @@ assert.equal(v({primera:{pct:'',codigo:'X15'},vuelve:{pct:'',codigo:''}}).campo,
 assert.equal(v({primera:{pct:'60',codigo:''},vuelve:{pct:'',codigo:''}}).ok,false);
 assert.equal(v({primera:{pct:'15',codigo:'MISMO'},vuelve:{pct:'10',codigo:'mismo'}}).campo,'vuelve-codigo','cada tipo con su código');
 assert.equal(v({primera:{pct:'15',codigo:'a b'},vuelve:{pct:'',codigo:''}}).campo,'primera-codigo');
+// El porcentaje mal escrito avisa en vez de leerse como «sin descuento» y
+// borrar el que había (antes type=number lo entregaba vacío).
+const coma=v({primera:{pct:'15,5',codigo:''},vuelve:{pct:'',codigo:''}});
+assert.equal(coma.ok,false,'«15,5» no se guarda como null');assert.equal(coma.campo,'primera-pct');assert.match(coma.error,/de 1% a 50%/);
+assert.equal(v({primera:{pct:'15,5',codigo:'X15'},vuelve:{pct:'',codigo:''}}).error,coma.error,'con código, el aviso es el del rango, no el de «pon también el porcentaje»');
+assert.equal(v({primera:{pct:'1e',codigo:''},vuelve:{pct:'',codigo:''}}).ok,false);
+assert.equal(v({primera:{pct:'15',codigo:''},vuelve:{pct:'',codigo:''}}).datos.primera.pct,15);
+assert.equal(v({primera:{pct:'15%',codigo:''},vuelve:{pct:' 10 % ',codigo:''}}).datos.primera.pct,15,'«15%» vale como 15');
+assert.equal(v({primera:{pct:'',codigo:''},vuelve:{pct:'  ',codigo:''}}).datos.vuelve.pct,null,'vacío sigue siendo sin descuento');
+assert.equal(v({primera:{pct:'%',codigo:''},vuelve:{pct:'',codigo:''}}).datos.primera.pct,null);
 const panel=run(`descuentosProfesorHTML('a1',{primera_pct:15,primera_codigo:'PRIMERA15',vuelve_pct:null,vuelve_codigo:null},{primera:2,vuelve:0})`);
+assert.doesNotMatch(panel,/data-cd="(primera|vuelve)-pct" type="number"/,'el porcentaje es texto con teclado numérico');
+assert.match(panel,/data-cd="primera-pct" type="text" inputmode="numeric" maxlength="3"/);
 assert.match(panel,/<b>2<\/b> personas pidieron este código/);assert.match(panel,/placeholder="10"/,'10% sugerido para quien vuelve');
 // Embudo: el paso del código aparece solo si el anuncio tiene ese descuento.
 const embudo=run(`cifrasClase({a:{descuento_gradehub_pct:15},campana:{vistas:186,aperturas:24,contactos:3},codigos:{primera:2,vuelve:0}},n=>'$'+n)`);

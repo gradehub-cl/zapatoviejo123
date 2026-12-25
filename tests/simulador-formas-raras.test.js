@@ -82,8 +82,8 @@ const css=leer('styles.css');
 chk('la ventana del simulador se estira a la pantalla completa',
   /\.modal-overlay:has\(\.sim-cats\)\{align-items:stretch;\}/.test(css) &&
   /\.modal-sheet:has\(\.sim-cats\)[^{]*\{[^}]*height:100dvh;[^}]*overflow:hidden/.test(css));
-chk('la lista ocupa el espacio que sobra, sin alto fijo',
-  /\.sim-cats\{[^}]*flex:1;min-height:0;overflow-y:auto/.test(css));
+chk('la lista crece con sus evaluaciones y hace scroll al llenar la hoja, sin alto fijo',
+  /\.sim-cats\{[^}]*flex:0 1 auto;min-height:0;overflow-y:auto/.test(css));
 chk('los botones quedan fuera de esa lista desplazable',
   cabecera.indexOf('id="sim-cats"')<cabecera.indexOf('class="modal-btns"') &&
   /\.modal-sheet:has\(\.sim-cats\) \.modal-btns\{flex:none/.test(css));

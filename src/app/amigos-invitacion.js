@@ -8,7 +8,7 @@
 // solicitud o el grupo ya están ahí.
 // HIG: Onboarding (llegar rápido a lo que la persona vino a hacer) y Sheets.
 
-const TITULO_ACCESO='Mejor que tu <span class="ob-title-accent">Excel.</span>';
+const TITULO_ACCESO='Tu semestre, <span class="ob-title-accent">más claro.</span>';
 // La invitación que espera: el grupo primero, igual que abrirAmigoPendiente.
 function invitacionPendiente(){
   const grupo=leerInvitacionPendiente(CLAVE_GRUPO_PENDIENTE);

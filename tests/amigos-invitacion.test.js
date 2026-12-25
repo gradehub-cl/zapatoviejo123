@@ -37,8 +37,8 @@ const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',ANDROID='M
   chk('nombra a quien invita y qué pasa al crear la cuenta',/@cata\.r<\/span> te invitó/.test(n.ids['auth-titulo'].innerHTML)&&/^Crea tu cuenta gratis/.test(n.ids['auth-sub'].textContent));
   chk('en el iPhone ofrece el App Store y avisa que hay que volver al link',n.ids['auth-invitacion-app'].hidden===false&&/apps\.apple\.com/.test(n.ids['auth-invitacion-app'].innerHTML)&&/vuelve a tocar el link/.test(n.ids['auth-invitacion-app'].innerHTML));
   n.run("ponerModoAuth('login')");chk('al cambiar a iniciar sesión sigue la invitación',/^Inicia sesión/.test(n.ids['auth-sub'].textContent));
-  n.run("ponerModoAuth('signup');guardarEntradaProfesor(true);pintarSubtituloAuth()");chk('la entrada de profesor no la muestra',/Excel/.test(n.ids['auth-titulo'].innerHTML)&&n.ids['auth-invitacion-app'].hidden===true);
-  n=navegador();n.run("ponerModoAuth('signup')");chk('sin invitación, el acceso de siempre',/Mejor que tu/.test(n.ids['auth-titulo'].innerHTML)&&n.ids['auth-invitacion-app'].hidden===true);
+  n.run("ponerModoAuth('signup');guardarEntradaProfesor(true);pintarSubtituloAuth()");chk('la entrada de profesor no la muestra',/Tu semestre, /.test(n.ids['auth-titulo'].innerHTML)&&n.ids['auth-invitacion-app'].hidden===true);
+  n=navegador();n.run("ponerModoAuth('signup')");chk('sin invitación, el acceso de siempre',/Tu semestre, /.test(n.ids['auth-titulo'].innerHTML)&&n.ids['auth-invitacion-app'].hidden===true);
   chk('el título del HTML y el del código son el mismo',leer('index.html').includes('id="auth-titulo">'+n.run('TITULO_ACCESO')+'</h1>'));
   n=navegador({search:'?amigo=cata',ua:ANDROID});n.run("ponerModoAuth('signup')");
   const link=n.run("linkAbrirAppAndroid('cata')");

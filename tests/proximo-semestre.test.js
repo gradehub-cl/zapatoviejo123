@@ -466,6 +466,15 @@ console.log('\nSin oferta, a mano es el camino principal (23-12)');
   run('[S.tenant,S.horariosGuardados]=__antes;_proximo=proximoEstadoInicial(proximoDueno());_manual=armadorManualEstado();_proximoLectura={hora:0,hasta:0};_proximoHayOferta={periodo:"",falta:false,hasta:0}');
 }
 
+console.log('\nRamo que no está en nuestra lectura (25-12)');
+{
+  run("_proximo.desde=null;_proximo.hasta=null;_proximo.campus=new Set();_proximo.formato=new Set()");
+  ctx.__m=sinSecciones=>({periodo:'2027-1',siglas:['TST7001','TST7002'],filas:[{}],resultado:{sinSecciones,sinOpciones:[],combinaciones:[]}});
+  const msg=a=>run(`proximoMensajeHorarios(__m(${JSON.stringify(a)}))`);
+  chk('no dice que no se dicta: «No tenemos secciones»',/No tenemos secciones de TST7001 en 2027-1\. Quítalo para/.test(msg(['TST7001'])));
+  chk('dos ramos: «Quítalos»',/No tenemos secciones de TST7001 y TST7002 en 2027-1\. Quítalos para/.test(msg(['TST7001','TST7002'])));
+}
+
 console.log('\nPlan guardado el día de la toma (revisión 21-12)');
 {
   const periodo=run('proximoPeriodo()');

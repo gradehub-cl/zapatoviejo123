@@ -200,7 +200,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="ob-wrap">
     <div class="ob-icon ob-icon-logo ob-icon-brand"><img src="logo.svg?v=__ASSET_VERSION__" alt="GradeHub" width="72" height="72" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;"/></div>
     <div class="ob-brand">GradeHub</div>
-    <h1 class="ob-title" id="auth-titulo">Mejor que tu <span class="ob-title-accent">Excel.</span></h1>
+    <h1 class="ob-title" id="auth-titulo">Tu semestre, <span class="ob-title-accent">más claro.</span></h1>
     <div class="ob-sub" id="auth-sub">Tus notas, tu promedio y cuánto te falta para aprobar.</div>
     <p class="invitacion-amigo-app" id="auth-invitacion-app" hidden></p>
     <p class="invitacion-profesor-contexto" id="auth-invitacion-profesor" hidden>Te invitaron a compartir notas con un profesor. Al entrar, tú elegirás los ramos; no verá tus otros ramos ni tu correo.</p>
@@ -280,7 +280,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="asp-card">
         <div class="asp-eyebrow">Estadísticas</div>
         <div class="asp-semester">Sem. 2 · 2026</div>
-        <div class="asp-gpa-label">Promedio general</div>
+        <div class="asp-gpa-label">Promedio del semestre</div>
         <div class="asp-gpa">5,2</div>
         <div class="asp-section-title">Avance del semestre</div>
         <div class="asp-progress-card">
@@ -409,7 +409,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <h1 class="ob-title ob-title-left" tabindex="-1" id="ob-titulo-universidad">¿Cuál es tu universidad?</h1>
       <div class="universidad-busqueda">
         <input type="search" class="universidad-buscar" id="ob-tenant-buscar" aria-label="Buscar universidad" aria-controls="tenant-grid" placeholder="Universidad o instituto" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="renderTenantPick(true)"/>
-        <p class="universidad-busqueda-ayuda">Podrás agregar tus ramos a mano.</p>
+        <p class="universidad-busqueda-ayuda">Si te falta algún ramo, lo agregas a mano.</p>
         <p class="universidad-busqueda-estado" id="ob-tenant-estado" role="status"></p>
       </div>
       <div id="tenant-grid" class="ob-options"></div>
@@ -479,7 +479,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="scroll">
     <div class="greet-hero"><div class="greet-line" id="home-greeting">Hola</div><div id="home-hoy" class="home-hoy" hidden></div></div>
     <div class="gpa-card">
-      <div class="gpa-label">Promedio general</div>
+      <div class="gpa-label">Promedio del semestre</div>
       <div class="gpa-reading">
         <div class="gpa-num" id="home-gpa">·</div>
         <span class="promedio-exacto" id="home-gpa-exacto" hidden></span>
@@ -500,6 +500,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         </div>
       </div>
     </div>
+    <div id="home-insights" style="display:none;"></div>
     <div id="home-wrapped" class="home-wrapped" style="display:none;"></div>
     <section id="home-cierre" class="semestre-nuevo home-cierre" aria-labelledby="home-cierre-titulo" hidden></section>
     <section id="home-semestre-nuevo" class="semestre-nuevo" aria-labelledby="semestre-nuevo-titulo" hidden></section>
@@ -535,12 +536,15 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         <span class="chevron-r" aria-hidden="true">›</span>
       </button>
     </section>
-    <div id="home-insights" style="display:none;"></div>
-    <div id="home-evolucion" class="home-evolucion" hidden></div>
     <section id="home-semestres" class="home-semestres" aria-label="Tus semestres" hidden></section>
-    <button class="sim-global-cta" id="sim-global-btn" onclick="openSimGlobalModal()" style="display:none;">
-      <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
-    </button>
+    <div class="home-mas">
+      <button type="button" class="sim-global-cta" id="home-evolucion" onclick="verEvolucionStats()" hidden>
+        <span>Tu promedio en el tiempo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="sim-global-cta" id="sim-global-btn" onclick="openSimGlobalModal()" style="display:none;">
+        <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+    </div>
     <!-- Aviso de instalación. Va acá, al final de la lista, y no flotando:
          se lee cuando se llega, se va con el scroll y nunca tapa un botón.
          app.js decide si aparece (ver `pintarAvisoInstalar`). -->
@@ -563,7 +567,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <!-- Ficha de ramo (rediseño 2026-12): sección y profe bajo el título, el
          resumen en una tarjeta, lo que pide atención en «Para revisar», las
          evaluaciones como listas agrupadas y «Sobre el ramo» al final. -->
-    <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-seccion"></span><span id="ramo-profe" class="ramo-profe"></span></div>
+    <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-profe" class="ramo-profe"></span></div>
     <a id="ramo-canvas" class="ramo-canvas-enlace" hidden target="_blank" rel="noopener noreferrer">Abrir en Canvas<span aria-hidden="true"> ↗</span></a>
     <div class="ramo-hero">
       <div class="ficha-lbl" id="ramo-hero-lbl">Promedio hasta ahora</div>
@@ -576,6 +580,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="ficha-avance" id="ramo-avance" hidden></div>
       <div id="ramo-min-chip" class="ramo-chip" style="display:none;"></div>
       <section id="ramo-pronostico" class="ficha-pronostico" hidden></section>
+      <section id="ramo-ruta" class="ficha-pronostico" hidden></section>
       <div class="ramo-actions">
         <button id="sim-btn" onclick="openSimuladorModal()" class="ramo-action" style="display:none;">Simular mis notas<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="ramo-action calif-accion" id="calif-accion" hidden><span aria-hidden="true">★</span><span>Calificar profesor</span></button>

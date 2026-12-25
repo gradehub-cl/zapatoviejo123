@@ -67,7 +67,7 @@ chk('la evolución tiene el mismo título en la tarjeta y al editar las seccione
 chk('la tarjeta no repite el título de avance',
   !/class="stat-label">Avance del semestre<\/div>/.test(render));
 chk('las prioridades se presentan como una ayuda para hoy',
-  /piezas\.prioridades=`[\s\S]*?section-hd-title">Tus prioridades hoy<\/span>/.test(render));
+  /piezas\.prioridades=`[\s\S]*?section-hd-title">Lo que necesitas para aprobar<\/span>/.test(render));
 chk('la comparación dice explícitamente que es respecto a los demás',
   /piezas\.curso=`[\s\S]*?section-hd-title">Cómo vas respecto a los demás<\/span>/.test(render));
 chk('el rango conserva su título',
