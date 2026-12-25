@@ -86,13 +86,9 @@ async function pedirCalendarioCanvas(url){
   const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
   const token=sesion&&sesion.session&&sesion.session.access_token;
   if(!token)throw new Error('Inicia sesión para traer tu calendario de Canvas.');
-  let r,texto;
-  // Sin señal, fetch rechaza con un TypeError en inglés («Load failed»): aviso propio.
-  try{
-    r=await fetch(urlFuncionCanvasIcs(),{method:'POST',
-      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});
-    texto=await r.text();
-  }catch(e){throw new Error('No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.');}
+  const r=await fetch(urlFuncionCanvasIcs(),{method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});
+  const texto=await r.text();
   if(!r.ok){let m='No pudimos leer tu calendario de Canvas.';try{m=JSON.parse(texto).error||m;}catch(e){}throw new Error(m);}
   return texto;
 }

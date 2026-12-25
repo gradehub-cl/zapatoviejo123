@@ -191,25 +191,6 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
   await run('actualizarDesdeCanvasIcs()');
   chk('actualizar un calendario vacío mantiene el aviso',/no tiene fechas próximas/.test(estadoVisible.textContent));
 
-  // Sin señal: fetch rechaza con un TypeError en inglés; el aviso sale en español.
-  {
-    const SIN_RED='No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.';
-    const nodo=()=>{const clases=new Set();return {...stub,textContent:'',clases,classList:{add:c=>clases.add(c),remove:c=>clases.delete(c),contains:c=>clases.has(c),toggle:(c,f)=>{if(f)clases.add(c);else clases.delete(c);return !!f;}}};};
-    const est=nodo(),gid=ctx.document.getElementById;
-    ctx.document.getElementById=id=>id==='s-canvas-ics-estado'?est:stub;
-    ctx.fetch=async()=>{throw new TypeError('Load failed');};
-    run('olvidarUrlCanvasIcs()');
-    stub.value=URL_OK;
-    await run('conectarCanvasIcs()');
-    chk('sin señal, conectar avisa en español, con es-error y sin «Load failed»',est.textContent===SIN_RED&&est.clases.has('es-error')&&!/Load failed/.test(est.textContent));
-    chk('y la URL no se guarda',run('urlCanvasIcsGuardada()')===null);
-    run(`guardarUrlCanvasIcs(${JSON.stringify(URL_OK)})`);est.textContent='';est.clases.delete('es-error');
-    await run('actualizarDesdeCanvasIcs()');
-    chk('sin señal, actualizar avisa lo mismo, con es-error',est.textContent===SIN_RED&&est.clases.has('es-error')&&!/Load failed/.test(est.textContent));
-    chk('y la URL guardada se mantiene',run('urlCanvasIcsGuardada()')===URL_OK);
-    ctx.document.getElementById=gid;stub.value='';
-  }
-
   console.log('\n=== Un feed real: cientos de eventos pasados y alguno roto ===');
   // Canvas trae todos los cursos y semestres. Lo próximo va al final del
   // archivo: un corte por cantidad antes de quitar lo pasado lo perdería.
