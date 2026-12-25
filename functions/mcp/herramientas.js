@@ -786,7 +786,7 @@ const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
 // AAAA-MM-DD de un día que existe. Date.parse no sirve para esto: en V8 el 30
 // de febrero no da NaN, se corre al 2 de marzo. Se arma la fecha y se compara
 // de vuelta.
-function fechaExiste(fecha) {
+export function fechaExiste(fecha) {
   if (typeof fecha !== 'string' || !FECHA_RE.test(fecha)) return false;
   const d = new Date(fecha + 'T00:00:00Z');
   return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === fecha;

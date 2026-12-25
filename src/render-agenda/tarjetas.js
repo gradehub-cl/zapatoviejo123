@@ -37,9 +37,11 @@ function razonDestacadaAgenda(e,conAlerta=false){
   return focoAgendaCopy(e);
 }
 
-function pesoEventoAgendaTexto(e){
+// `corto` es para las filas: el nombre de la evaluación ya va debajo, y con el
+// del grupo la etiqueta se caía a una línea propia, sola a la derecha.
+function pesoEventoAgendaTexto(e,corto=false){
   const peso=pesoEventoAgenda(e);
-  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${pesoTexto(peso)}% del ramo`;
+  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}%${corto?'':` de ${esc(e.cat.nombre)}`}`:`${pesoTexto(peso)}% del ramo`;
 }
 
 // La cifra es el promedio de TODO lo pendiente, no una meta de esta prueba.
@@ -140,7 +142,11 @@ function detalleEvaluacionAgendaHTML(e,pendientes){
     texto:`${cuandoTexto(siguiente.dias)} · ${siguiente.ramo.nombre}`,
   }:{
     titulo:'Nada más agendado',
-    texto:'Es la última evaluación pendiente con fecha.',
+    // Con nota ya no es pendiente: decir «la última pendiente» se contradice.
+    // El texto de las rendidas sigue siendo cierto aunque haya pendientes antes.
+    texto:e.estadoAgenda==='con_nota'||e.pending===false
+      ?'No hay evaluaciones pendientes con fecha después de esta.'
+      :'Es la última evaluación pendiente con fecha.',
   };
   return `<div class="ag-event-detail" id="ag-detail-${key}" role="region" aria-labelledby="ag-trigger-${key}" hidden>
     <div class="ag-event-detail-block">
@@ -153,7 +159,7 @@ function detalleEvaluacionAgendaHTML(e,pendientes){
       <strong>${esc(despues.titulo)}</strong>
       <span>${esc(despues.texto)}</span>
     </div>
-    <button type="button" class="ag-event-course" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}">Ver ramo</button>
+    <div class="ag-event-acciones">${e.estadoAgenda==='con_nota'||e.pending===false?'':`<button type="button" class="ag-event-course" data-agenda-action="cambiar-fecha" data-ramo-id="${esc(e.ramo.id)}" data-cat-id="${esc(e.cat.id)}" data-nota-id="${esc(e.nota?.id||'')}">Cambiar fecha</button>`}<button type="button" class="ag-event-course" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}">Ver ramo</button></div>
   </div>`;
 }
 
@@ -173,7 +179,7 @@ function agendaRendidaHTML(e){
   return `<button type="button" class="ag-row done" style="--ag-course:${esc(e.ramo.color)}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
-      <div class="ag-row-top"><span class="ag-row-when done">${f?`${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}`:'Sin fecha'}</span><span class="ag-row-peso">${pesoEventoAgendaTexto(e)}</span></div>
+      <div class="ag-row-top"><span class="ag-row-when done">${f?`${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}`:'Sin fecha'}</span><span class="ag-row-peso">${pesoEventoAgendaTexto(e,true)}</span></div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
       <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}</div>
     </div>
@@ -184,13 +190,20 @@ function agendaRendidaHTML(e){
 
 function agendaRendidasHTML(items,pendientes){
   if(!items.length)return '';
+  const lista=visibles=>`<div class="seccion-lista ag-rendidas-list">${visibles.map(e=>agendaEventoHTML(e,agendaRendidaHTML(e),pendientes,'done')).join('')}</div>`;
+  // Con una sola no hay nada que desplegar: un control que no cambia nada
+  // confunde (HIG, Disclosure controls). Igual que «Después» y «Pendientes».
+  if(items.length===1)return `<section class="ag-rendidas">
+    <div class="ag-list-hd"><span class="section-hd-title">Ya rendidas</span><span class="ag-count">1</span></div>
+    ${lista(items)}
+  </section>`;
   const visibles=agendaRendidasAbiertas?items:items.slice(0,1);
   return `<section class="ag-rendidas">
     <button type="button" class="ag-rendidas-toggle" data-agenda-action="toggle-rendidas" aria-expanded="${agendaRendidasAbiertas?'true':'false'}">
       <span class="section-hd-title">Ya rendidas</span><span class="ag-count">${items.length}</span>
-      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver última':'Ver todas'}</span>
+      <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver menos':'Ver todas'}</span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
     </button>
-    <div class="seccion-lista ag-rendidas-list">${visibles.map(e=>agendaEventoHTML(e,agendaRendidaHTML(e),pendientes,'done')).join('')}</div>
+    ${lista(visibles)}
   </section>`;
 }

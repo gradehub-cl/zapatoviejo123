@@ -54,7 +54,7 @@ buscar. Usa `rg` o el buscador; no leas bundles completos. `--tests` incluye pru
 
 ## Fuentes y arquitectura
 
-**Edita `src/`, no los diez JS generados.** `src/orden.json` concatena bytes,
+**Edita `src/`, no los catorce JS generados.** `src/orden.json` concatena bytes,
 conservando ámbito global y hoisting, en este orden:
 `data.js` → `engine.js` → `app.js` → `app-session.js` → `marketplace.js` → `render-main.js` → `render-agenda.js`.
 `profesor.js` (paneles de profes y admin: alumnos, anuncios, gráficos) no va en el HTML:
@@ -68,12 +68,16 @@ Datos en `src/data/`, comportamiento aparte.
 |---|---|
 | Mallas, pautas, carreras, créditos, temas y docentes | `src/data/` |
 | Motor, compuertas y nota necesaria | `src/engine/` |
-| Estado, catálogo, navegación, editores, ajustes, historial, OCR | `src/app/` |
+| Estado, catálogo, navegación, editores, ajustes, historial | `src/app/` |
 | auth, recuperación, persistencia y sync | `src/app-session/` |
 | Clases, anuncios, encuestas y entrada al admin | `src/marketplace/` |
 | Paneles de profes y admin (alumnos, editor, gráficos), carga diferida | `src/profesor/` |
 | Presentación, música y compartir del Wrapped, carga diferida | `src/wrapped/` |
 | «Planifica tu carrera» (motor, datos y pantalla), carga diferida | `src/plan-carrera/` |
+| El mejor horario para la toma (motor y explicación), carga diferida | `src/optimizador/` |
+| Lector de fotos, PDF y calendarios del horario, carga diferida | `src/lector-horario/` |
+| Hojas que se abren con un toque (subir programa, calificar), carga diferida | `src/hojas/` |
+| Ajustes, simulador, notas desde Excel y FEN, carga diferida (`herramientas.js`) | `src/app/`; entradas en `entradas-herramientas.js` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
@@ -161,8 +165,9 @@ Lee solo la guía que toca tu tarea:
 - UI/tests: [reglas-y-entrega](docs/guia/reglas-y-entrega.md); fuentes/build/buscador: [fuentes-js](docs/guia/fuentes-js.md).
 - Colaboración/conflictos: [colaboración](docs/guia/colaboracion.md); deploy: [desplegar](docs/guia/desplegar.md); iOS: [ios](docs/guia/ios.md).
 - Carga, service worker, sync visible, CSP, gestos o modales: [web-buenas-practicas](docs/guia/web-buenas-practicas.md).
-- Pasos guardados para aplicar SQL, revisar una PR o preparar un build iOS:
-  `.claude/skills/` (cualquier agente puede leerlos).
+- Pasos guardados en `.claude/skills/` (cualquier agente puede leerlos): escribir y
+  aplicar SQL, revisar una PR, preparar un build iOS, probar y romper pantallas,
+  revisar animaciones, manejar el simulador, cargar programas y guion de reel.
 - Supabase, seguridad, producto, marketplace, reportes o reglas pendientes:
   [contexto por tema](docs/contexto.md). Es un índice; no leas todas sus ramas.
 

@@ -218,7 +218,7 @@ function planDeEstudio(ahora=new Date(),prefs=planEstudioPrefs(),eventos=agendaE
 
 // ─── Lo que se ve ───────────────────────────────────────────────────────────
 const horaPlan=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
-const rangosPlan=rangos=>rangos.map(([a,b])=>`${horaPlan(a)} a ${horaPlan(b)}`).join(' y ');
+const rangosPlan=rangos=>rangos.map(([a,b])=>`${horaPlan(a)}\u00a0a\u00a0${horaPlan(b)}`).join(' y ');
 function razonPlan(e){
   const partes=[pesoEventoAgendaTexto(e)];
   if(e.peso!==null&&e.impacto>e.peso*1.3+1)partes.push('Por las reglas del ramo, mueve más que su peso');
@@ -233,7 +233,8 @@ function razonPlan(e){
 function puntoPlan(e){return `<span class="ag-ramo-dot" style="background:${esc(e.ramo.color||'var(--fg3)')}" aria-hidden="true"></span>`;}
 function planEstudioHTML(plan){
   if(!plan)return '';
-  const conHoras=plan.evals.filter(x=>x.horas),hoy=plan.dias[0].bloques;
+  // Acá van por fecha, como el resto de la Agenda; el reparto por horas está en la hoja.
+  const conHoras=plan.evals.filter(x=>x.horas).sort((a,b)=>a.e.dias-b.e.dias),hoy=plan.dias[0].bloques;
   const titulo='<div class="ag-list-hd plan-titulo"><span class="section-hd-title">Tu plan de estudio</span></div>';
   if(!conHoras.length)return `${titulo}<section class="seccion-lista plan-estudio" aria-label="Tu plan de estudio"><p class="plan-hoy">No quedan horas libres antes de tus evaluaciones. Revisa los días y las horas del plan.</p>
     <button type="button" class="plan-ver" data-agenda-action="ver-plan">Ajustar mi plan</button></section>`;
@@ -243,7 +244,7 @@ function planEstudioHTML(plan){
   return `${titulo}<section class="seccion-lista plan-estudio" aria-label="Tu plan de estudio">
     <p class="plan-total"><strong>${plan.total} h</strong> en los próximos 7 días</p>
     <div class="plan-barra" aria-hidden="true">${conHoras.map(x=>`<i style="flex-grow:${x.horas};background:${esc(x.e.ramo.color||'var(--fg3)')}"></i>`).join('')}</div>
-    <ul class="plan-lista">${conHoras.slice(0,3).map(x=>`<li>${puntoPlan(x.e)}<span><b>${esc(nombreEventoAgenda(x.e))}</b><small>${esc(x.e.ramo.nombre)} · ${cuandoTexto(x.e.dias).toLowerCase()}</small></span><strong>${x.horas} h</strong></li>`).join('')}</ul>
+    <ul class="plan-lista">${conHoras.slice(0,3).map(x=>`<li>${puntoPlan(x.e)}<span><b>${esc(nombreEventoAgenda(x.e))}</b>${datosPlanHTML(x.e)}</span><strong>${x.horas} h</strong></li>`).join('')}</ul>
     <p class="plan-hoy">${textoHoy}.</p>
     <button type="button" class="plan-ver" data-agenda-action="ver-plan">Ver mi semana</button></section>`;
 }
@@ -258,7 +259,7 @@ function tarjetaPlanEstudio(ahora=new Date(),eventos=agendaEvents()){
 
 function hojaPlanAbierta(){return !!document.querySelector('#modal.open #modal-content .plan-hoja');}
 function filaPlanHTML(b,{marcable=false,hecha=false}={}){
-  const cuerpo=`${puntoPlan(b.e)}<span><b>${esc(nombreEventoAgenda(b.e))}</b><small>${esc(b.e.ramo.nombre)}${b.rangos?.length?` · ${rangosPlan(b.rangos)}`:''}</small></span><strong>${b.horas} h</strong>`;
+  const cuerpo=`${puntoPlan(b.e)}<span><b>${esc(nombreEventoAgenda(b.e))}</b>${datosPlanHTML(b.e,b.rangos?.length?rangosPlan(b.rangos):'')}</span><strong>${b.horas} h</strong>`;
   return marcable?`<li><label class="plan-marca"><input type="checkbox" data-plan-hecha="${esc(b.e.clave)}" data-horas="${b.horas}"${hecha?' checked':''} aria-label="Ya estudié ${b.horas} h de ${esc(nombreEventoAgenda(b.e))}, ${esc(b.e.ramo.nombre)}">${cuerpo}</label></li>`:`<li>${cuerpo}</li>`;
 }
 function hojaPlanHTML(plan,prefs){
@@ -279,8 +280,8 @@ function hojaPlanHTML(plan,prefs){
     <p class="plan-lbl" id="plan-dias-lbl">Días en que estudias</p>
     <div class="horario-dias" role="group" aria-labelledby="plan-dias-lbl">${DIAS_HORARIO.map(([k,n])=>`<label><input type="checkbox" data-plan-dia="${k}"${prefs.descanso.includes(k)?'':' checked'}><span aria-hidden="true">${n.slice(0,3)}</span><span class="horario-sr">${n}</span></label>`).join('')}</div>
     ${plan?`${dias}${nota?`<p class="plan-nota">${nota}</p>`:''}
-    <section class="plan-dia"><h3>Por qué este reparto</h3><ul class="plan-lista plan-razones">${plan.evals.map(({e,horas,luego})=>`<li>${puntoPlan(e)}<span><b>${esc(nombreEventoAgenda(e))}</b><small>${esc(e.ramo.nombre)} · ${cuandoTexto(e.dias).toLowerCase()}</small><small>${razonPlan(e)}${luego?` ${horas?'Después':'Parte después de estos 7 días'}: ${luego} h${horas?' más':''}.`:''}</small></span><strong>${horas} h</strong></li>`).join('')}</ul></section>`
-      :'<p class="plan-nota">No tienes evaluaciones con fecha en las próximas cuatro semanas.</p>'}
+    <section class="plan-dia"><h3>Por qué este reparto</h3><ul class="plan-lista plan-razones">${plan.evals.map(({e,horas,luego})=>`<li>${puntoPlan(e)}<span><b>${esc(nombreEventoAgenda(e))}</b>${datosPlanHTML(e)}<small>${razonPlan(e)}${luego?` ${horas?'Después':'Parte después de estos 7 días'}: ${luego} h${horas?' más':''}.`:''}</small></span><strong>${horas} h</strong></li>`).join('')}</ul></section>`
+      :'<p class="plan-nota">No tienes evaluaciones con fecha en las próximas cuatro semanas. Cuando le pongas fecha a una en la Agenda, acá sale cuándo estudiarla.</p>'}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-plan-cerrar>Cerrar</button></div></div>`;
 }
 function pintarHojaPlan(foco=null){

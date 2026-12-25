@@ -64,7 +64,7 @@ function resumenOlfato(){
 }
 function pintarAvisosPruebas(){
   const b=document.getElementById('s-avisos-pruebas');
-  if(b)b.textContent=avisosPruebasActivos()?'Desactivar avisos':'Activar avisos';
+  if(b)b.checked=avisosPruebasActivos();
 }
 async function alternarAvisosPruebas(){
   const ln=pluginNotificaciones();
@@ -80,6 +80,7 @@ async function alternarAvisosPruebas(){
   let permiso=null;
   try{permiso=await ln.requestPermissions();}catch(e){}
   if(!permiso||permiso.display!=='granted'){
+    pintarAvisosPruebas();
     if(estado)estado.textContent=enAppIOS()?'Para recibirlos, permite las notificaciones de GradeHub en la app Ajustes del iPhone.'
       :'Para recibirlos, permite las notificaciones de GradeHub en los ajustes del teléfono.';
     return false;

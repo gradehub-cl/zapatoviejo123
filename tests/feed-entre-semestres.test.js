@@ -42,7 +42,7 @@ const viejo = buildICS([{ ramo: 'Progra', evaluacion: 'I1', peso: 25, fecha: '20
 chk('sin columna tipo (SQL de antes) todo es evaluación', /SUMMARY:I1 — Progra/.test(viejo) && !/PT15M/.test(viejo));
 
 console.log('\n=== Ajustes lo dice ===');
-chk('Ajustes › Calendario avisa que sigue entre semestres', /no hay que volver a vincularlo/.test(leer('src/app/ajustes.js')));
+chk('Ajustes › Calendario avisa que sigue entre semestres', /se actualiza solo cada pocas horas, también el próximo semestre/.test(leer('src/app/ajustes.js')));
 chk('Inicio avisa que la toma también sale en el calendario', /Si suscribiste tu calendario, también sale ahí/.test(leer('src/app/tomas-ramos.js')));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);

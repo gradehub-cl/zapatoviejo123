@@ -22,7 +22,7 @@ const TENANTS={
   uai:{name:'U. Adolfo Ibáñez', nombreCompleto:'Universidad Adolfo Ibáñez', colores:{fondo:'#1D1E20',texto:'#FFFFFF'}, short:'UAI', conArticulo:'la UAI', mono:'UAI', sub:'Todas las carreras'},
   // Las mallas de la UAndes viven en mallas-uandes.js. Pautas todavía no hay:
   // no se inventan ponderaciones.
-  uandes:{name:'U. de los Andes', nombreCompleto:'Universidad de los Andes', colores:{fondo:'#E00034',texto:'#FFFFFF'}, short:'UANDES', conArticulo:'la U. de los Andes', mono:'UA', sub:'Todas las carreras'},
+  uandes:{name:'U. de los Andes', nombreCompleto:'Universidad de los Andes', colores:{fondo:'#E00034',texto:'#FFFFFF'}, short:'UANDES', conArticulo:'la U. de los Andes', mono:'UANDES', sub:'Todas las carreras'},
   // Las mallas de la UDD viven en mallas-udd.js; sus pautas, en udd-pautas.js,
   // solo de los programas que publican ponderaciones.
   udd:{name:'U. del Desarrollo', nombreCompleto:'Universidad del Desarrollo', colores:{fondo:'#005293',texto:'#FFFFFF'}, short:'UDD', conArticulo:'la UDD', mono:'UDD', sub:'Todas las carreras'},

@@ -7,7 +7,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GradeHubCanvas.class);
+        registerPlugin(GradeHubPortalUC.class);
+        registerPlugin(GradeHubFEN.class);
         registerPlugin(GradeHubCompartir.class);
+        registerPlugin(GradeHubResena.class);
         super.onCreate(savedInstanceState);
     }
 }

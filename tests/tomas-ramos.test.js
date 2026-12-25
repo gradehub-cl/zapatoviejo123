@@ -10,12 +10,17 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 const fuente = leer('src/app/tomas-ramos.js');
 const persist = leer('src/app/persistencia-y-normalizacion.js');
 const copiar = persist.match(/function copiarTomasRamos[\s\S]*?\n\}/)[0];
-const ctx = { entre: true };
+const ctx = { entre: true, esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') };
 vm.createContext(ctx);
+// «Hoy» sale de fechaHorarioChile (src/app/horario-clases.js): se carga la de verdad, no una copia.
+const horario = leer('src/app/horario-clases.js');
+const trozo = re => horario.match(re)[0];
+vm.runInContext([trozo(/^const ZONA_HORARIO=.*$/m), trozo(/^const FORMATO_HORARIO_CHILE=[\s\S]*?\);$/m),
+  trozo(/^function partesHorarioChile\([\s\S]*?^\}$/m), trozo(/^function fechaHorarioChile\([\s\S]*?^\}$/m)].join('\n'), ctx);
 vm.runInContext(`var S={ramos:[]};var enVerano=()=>false,proximoPeriodo;function esCuentaProfesor(){return false;}
   function entreSemestresDisponible(e){return entre&&!(e.ramos||[]).length;}
   function periodoParaRamosNuevos(){return '2027-1';}
-  ${copiar}\n${fuente}`, ctx);
+  ${copiar}\n${leer('src/app/proximo-semestre.js').match(/function proximoLista[\s\S]*?\n\}/)[0]}\n${fuente}`, ctx);
 const run = c => vm.runInContext(c, ctx);
 
 // Saneo
@@ -58,6 +63,13 @@ chk('ids distintos y fuera del rango de los avisos de pruebas', new Set(avisos.m
 ctx.tarde = new Date(2027, 0, 4, 9, 50).getTime();
 chk('no programa avisos que ya pasaron', run('avisosDeTomas(estado,tarde).length') === 2);
 chk('menciona el Plan A si hay uno con NRC', run(`avisosDeTomas({...estado,horariosGuardados:[{id:'p',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]},antes)[0].cuerpo`).includes('NRC de tu Plan A'));
+ctx.aMedias = { ...estado, horariosGuardados: [
+  { id: 'p', nombre: 'Plan A', periodo: '2027-1', ramos: [{ sigla: 'MAT1', nombre: 'Uno', nrc: 1 }], bloques: [] },
+  { id: 'q', nombre: 'Plan B', periodo: '2027-1', inscritos: ['MAT1'], ramos: [{ sigla: 'MAT1', nombre: 'Uno', nrc: 1 }, { sigla: 'MAT2', nombre: 'Dos', nrc: 2 }], bloques: [] }] };
+chk('a mitad de la toma, Inicio muestra el plan que se está inscribiendo', run('planParaTomas(aMedias).nombre') === 'Plan B');
+chk('y el aviso nombra lo que falta', run('avisosDeTomas(aMedias,antes)[0].cuerpo').includes('Te falta Dos.'));
+ctx.aMedias.horariosGuardados[1].inscritos.push('MAT2');
+chk('con todo inscrito el aviso lo dice', run('avisosDeTomas(aMedias,antes)[0].cuerpo').includes('Ya tienes inscrito todo tu Plan B.'));
 
 // Cuándo se muestra (regla cambiada el 21-12: con ramos sin archivar o en
 // TAV también, en temporada de toma; antes se escondía justo el 4 de enero).
@@ -85,6 +97,36 @@ chk('con seis de un semestre anterior se puede anotar otra, y las viejas se suel
   S.tomasRamos=viejas.tomasRamos.map(t=>({...t,fecha:t.fecha.replace('2027','2020')}));
   guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:manana},hora:{value:'09:00'}});
   return S.tomasRamos.length===1&&S.tomasRamos[0].fecha===manana})()`) === true);
+// Avisos propios: sin fecha, ayer en Chile y sin hora no guardan; el form no usa la burbuja.
+const intento = (f, h) => run(`(()=>{const av=[],enf=[];save=()=>{};showToast=(m,e)=>av.push([m,e]);pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=()=>{};
+  S.tomasRamos=[];guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:${JSON.stringify(f)},focus:()=>enf.push('fecha')},hora:{value:${JSON.stringify(h)},focus:()=>enf.push('hora')}});
+  return JSON.stringify({n:S.tomasRamos.length,av,enf})})()`);
+const sinFecha = JSON.parse(intento('', '09:00'));
+chk('sin día no guarda y avisa el día', sinFecha.n === 0 && sinFecha.av[0][0] === 'Elige el día de tu toma' && sinFecha.av[0][1] === true && sinFecha.enf[0] === 'fecha');
+const ayer = JSON.parse(intento(run(`(d=>{d.setUTCDate(d.getUTCDate()-1);return fechaHorarioChile(d)})(new Date())`), '09:00'));
+chk('ayer en Chile no guarda', ayer.n === 0 && ayer.av[0][0] === 'Elige un día desde hoy' && ayer.enf[0] === 'fecha');
+const sinHora = JSON.parse(intento(ctx.manana, ''));
+chk('sin hora no guarda y avisa la hora', sinHora.n === 0 && sinHora.av[0][0] === 'Elige la hora de tu toma' && sinHora.enf[0] === 'hora');
+chk('mañana a las 09:00 guarda', JSON.parse(intento(ctx.manana, '09:00')).n === 1);
+chk('el formulario trae novalidate', /<form[^>]*\bnovalidate\b/.test(run('tomasFormHTML(null)')));
+// Las tomas que asigna la UC (23-12-2026). Texto sintético con la forma de la
+// página de Inscripción de cursos: tabla, y alrededor nombre y RUT que no se usan.
+ctx.pagina = ['Fechas de Inscripción de Cursos', '2026 TAV', '2027 Primer Semestre', 'Desde\tHasta\tHora Inicial\tHora Final',
+  '12-ENE-2027\t12-ENE-2027\t9:20\t10:20', '05-ENE-2027\t05-ENE-2027\t14:40\t15:40', '05-ENE-2027\t05-ENE-2027\t14:40\t15:40',
+  '40-ENE-2027\t40-ENE-2027\t10:00\t11:00', '06-XXX-2027\t06-XXX-2027\t10:00\t11:00', 'Nombre: Persona Sintética', 'Rut: 11.111.111-1', 'Fecha: 23/12/2026 00:06:03'].join('\n');
+chk('UC: lee fecha y hora de inicio, en orden y sin repetir ni inventar', JSON.stringify(run('leerTomasUC(pagina)')) === JSON.stringify([{ fecha: '2027-01-05', hora: '14:40' }, { fecha: '2027-01-12', hora: '09:20' }]));
+chk('UC: una celda por línea (copiado en el celular) da lo mismo', run(`leerTomasUC(pagina.replace(/\\t/g,'\\n')).length`) === 2);
+chk('UC: sin tabla no hay tomas', run(`leerTomasUC('Inscripción de cursos 05-ENE-2027').length`) === 0 && run('leerTomasUC(null).length') === 0);
+ctx.mias = { tomasRamos: [{ id: 'mia', fecha: '2027-01-05', hora: '10:00' }, { id: 'otra', fecha: '2027-01-08', hora: '10:00' }] };
+ctx.p1 = run('planTomasUC(leerTomasUC(pagina),mias,antes)');
+chk('UC: el mismo día conserva el id y corrige la hora', ctx.p1.tomas[0].id === 'mia' && ctx.p1.tomas[0].hora === '14:40' && ctx.p1.tomas.length === 2);
+chk('UC: dice cuáles anotadas a mano reemplaza', ctx.p1.quitadas.map(t => t.id).join() === 'mia,otra' && /Reemplazan 2 que habías anotado/.test(run('textoPlanTomasUC(p1)')));
+chk('UC: traer dos veces lo mismo no cambia nada', run(`planTomasUC(leerTomasUC(pagina),{tomasRamos:p1.tomas},antes).igual`) === true);
+chk('UC: si ya pasaron todas, no toca las anotadas', run(`planTomasUC(leerTomasUC(pagina),mias,new Date(2027,0,20).getTime()).tomas`) === null);
+chk('UC: la que ya pasó se queda y sigue contando como primera', run(`planTomasUC(leerTomasUC(pagina),{tomasRamos:p1.tomas},new Date(2027,0,6).getTime()).tomas.length`) === 2);
+chk('UC: el resultado pasa el saneo sin perder nada', run('copiarTomasRamos(p1.tomas).length') === 2);
+chk('UC: nunca más de seis', run(`planTomasUC(Array.from({length:9},(_,i)=>({fecha:'2027-01-0'+(i+1),hora:'10:00'})),{tomasRamos:[]},antes).tomas.length`) === 6);
+chk('UC: otra universidad no guarda', run(`(()=>{S.tenant='uai';const antesT=JSON.stringify(S.tomasRamos);return guardarTomasUC(leerTomasUC(pagina),'x')===0&&JSON.stringify(S.tomasRamos)===antesT})()`) === true);
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 

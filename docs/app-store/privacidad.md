@@ -130,7 +130,7 @@ confirmar Tracking: No. No se revisó esa configuración de producción.
   Browsing History, Search History (la búsqueda del catálogo no se guarda,
   según `privacidad.html`), Sensitive Info, Audio, Gameplay, Emails/Text Messages.
 - **Fotos del horario**: el OCR corre en el dispositivo con Tesseract
-  empaquetado (`ocr/`, `src/app/horario-ocr.js`, sin subida) → no se declara.
+  empaquetado (`ocr/`, `src/lector-horario/foto.js`, sin subida) → no se declara.
 - Fotos guardadas en la galería (Wrapped): solo escritura local
   (`NSPhotoLibraryAddUsageDescription`) → no se declara.
 - Avisos y Actividad en Vivo: locales (`src/app/ios-avisos-pruebas.js`) → no se declaran.

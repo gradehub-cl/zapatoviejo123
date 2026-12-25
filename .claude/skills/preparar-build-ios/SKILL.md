@@ -18,7 +18,7 @@ npm test -- --resumen
 - Con tests rojos no hay build.
 - Sube `CURRENT_PROJECT_VERSION` (número de build) en
   `ios/App/App.xcodeproj/project.pbxproj`, en todas sus apariciones, por PR a
-  `ios`. Mira el número en `ios`, no en `main` (ahí está atrasado), y confirma en
+  `ios`. Mira el número en `ios` (la copia de `main` puede ir un paso atrás), y confirma en
   App Store Connect que el siguiente esté libre: un número ya subido se rechaza.
 - `MARKETING_VERSION` cambia cuando el equipo decide una versión nueva para la
   tienda. Una versión ya aprobada no recibe más builds: lo siguiente necesita una

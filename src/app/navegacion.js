@@ -104,6 +104,26 @@ function setTabTransforms(idx, dragPx){
   });
   if(!drag)pantallasFueraInertes();
 }
+// De Inicio a Perfil pasaban de largo, a toda velocidad, las pestañas del medio.
+// Solo se mueven la que sale y la que entra, un ancho de pantalla; el resto
+// salta a su lugar sin que se vea. Entre vecinas ya era así.
+function saltarPestanas(de,a){
+  const lado=a>de?100:-100,w=window.innerWidth,quietas=[];
+  NAV_TABS.forEach((t,i)=>{
+    const el=document.getElementById('screen-'+t);
+    if(!el||i===de||typeof el.getBoundingClientRect!=='function')return;
+    // Si la que entra todavía va saliendo, vuelve desde donde está.
+    if(i===a&&Math.abs(el.getBoundingClientRect().left)<w)return;
+    quietas.push(el);el.style.transition='none';
+    el.style.transform=`translate3d(${i===a?lado:(i-a)*100}%, 0, 0)`;
+  });
+  if(quietas[0])quietas[0].getBoundingClientRect();
+  quietas.forEach(el=>{el.style.transition='';});
+  const sale=document.getElementById('screen-'+NAV_TABS[de]),entra=document.getElementById('screen-'+NAV_TABS[a]);
+  if(sale)sale.style.transform=`translate3d(${-lado}%, 0, 0)`;
+  if(entra)entra.style.transform='translate3d(0%, 0, 0)';
+  pantallasFueraInertes();
+}
 // En el carrusel las pestañas vecinas siguen dibujadas, solo corridas fuera de
 // la pantalla. Sin `inert`, VoiceOver y TalkBack pasaban de Inicio a
 // Estadísticas deslizando el dedo, y el Tab del teclado se perdía en botones
@@ -115,6 +135,7 @@ const PANTALLAS_ENCIMA=['ramo','auth','onboard','reset'];
 function pantallasFueraInertes(){
   if(typeof document==='undefined'||typeof document.querySelector!=='function')return;
   if(typeof _fondoInerteModal!=='undefined'&&_fondoInerteModal)return;
+  if(typeof _inerteTrasElCuadro!=='undefined'&&_inerteTrasElCuadro)return;
   const app=document.querySelector('.app');
   const carrusel=!!app?.classList?.contains?.('tab-mode');
   const tapada=PANTALLAS_ENCIMA.some(p=>document.getElementById('screen-'+p)?.classList?.contains?.('active'));
@@ -135,7 +156,10 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&typeof d
   });
 }
 
-function showTab(tab,skipAnim){
+// Cuenta las veces que se cambia de pestaña: con ella una animación de entrada
+// sabe si la persona recién llegó o si solo se repintó la pantalla.
+let _visitaPestana=0;
+function showTab(tab,alTocar){
   if(PESTANAS.includes(tab)&&!NAV_TABS.includes(tab)){
     // La lista puede venir atrasada (recién terminó el onboarding de profesor).
     recalcularNavTabs();
@@ -146,8 +170,14 @@ function showTab(tab,skipAnim){
     // Modo tab: snap del carrusel
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
     NAV_TABS.forEach(t=>{const el=document.getElementById('nav-'+t);if(el){el.classList.remove('active');el.removeAttribute('aria-current');}});
+    const armada=alTocar===true&&PESTANAS_YA_ARMADAS.includes(tab)&&typeof requestAnimationFrame==='function'
+      &&!(typeof _pestanasSinPintar!=='undefined'&&_pestanasSinPintar.has(tab));
+    if(armada)_inerteTrasElCuadro=true;
+    const de=currentTabIdx;
     currentTab=tab;currentTabIdx=NAV_TABS.indexOf(tab);
-    setTabTransforms(currentTabIdx,0);
+    if(currentTabIdx!==de)_visitaPestana++;
+    if(Math.abs(currentTabIdx-de)>1&&NAV_TABS[de])saltarPestanas(de,currentTabIdx);
+    else setTabTransforms(currentTabIdx,0);
     const nb=document.getElementById('nav-'+tab);if(nb){nb.classList.add('active');nb.setAttribute('aria-current','page');}
     // aria-expanded solo con barra lateral: abajo no hay nada que desplegar.
     const conRiel=typeof matchMedia==='function'&&matchMedia('(min-width:1024px)').matches;
@@ -157,25 +187,47 @@ function showTab(tab,skipAnim){
       if(dueño){if(conRiel)dueño.setAttribute('aria-expanded',String(abierto));else dueño.removeAttribute('aria-expanded');}
     });
     // Refresca la tab visible (por si cambiaron datos)
-    if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
-    if(tab==='home')renderHome();
-    else if(tab==='stats')renderStats();
-    else if(tab==='agenda')renderAgenda();
-    else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
-    else if(tab==='alumnos'&&typeof cargarPanelProfesor==='function')cargarPanelProfesor().then(ok=>ok?renderAlumnosTab():pintarPanelProfesorFallido(document.getElementById('alumnos-body'),'alumnos'));
-    else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
-    else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
-    else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
-    else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
-    else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
-    track('screen_view',{screen_name:tab});
-    if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
+    if(armada){
+      const visita=_visitaPestana;
+      trasElCuadro(()=>{
+        _inerteTrasElCuadro=false;pantallasFueraInertes();
+        if(currentTab===tab&&_visitaPestana===visita)refrescarPestana(tab);
+      });
+    }
+    else refrescarPestana(tab);
   } else {
     // Modo overlay (ramo, auth, etc.)
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
     const el=document.getElementById('screen-'+tab);
     if(el)el.classList.add('active');
   }
+}
+// `alTocar`: la persona tocó la barra o deslizó. Si la pestaña ya estaba armada,
+// primero se mueve y recién en el cuadro siguiente se pone al día: en un Android
+// modesto rehacerla tomaba un cuarto de segundo y la barra no respondía hasta
+// el final. Quien llama desde el código la sigue recibiendo ya repintada.
+// Cambiar `inert` rehace los estilos de las dos pantallas: también espera.
+let _inerteTrasElCuadro=false;
+const PESTANAS_YA_ARMADAS=['home','stats','agenda'];
+function trasElCuadro(pintar){
+  let listo=false;const una=()=>{if(!listo){listo=true;pintar();}};
+  requestAnimationFrame(()=>setTimeout(una,0));
+  setTimeout(una,250); // Con la app en segundo plano no hay cuadros.
+}
+function refrescarPestana(tab){
+  if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
+  if(tab==='home')renderHome();
+  else if(tab==='stats')renderStats();
+  else if(tab==='agenda')renderAgenda();
+  else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
+  else if(tab==='alumnos'&&typeof cargarPanelProfesor==='function')cargarPanelProfesor().then(ok=>ok?renderAlumnosTab():pintarPanelProfesorFallido(document.getElementById('alumnos-body'),'alumnos'));
+  else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
+  else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
+  else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
+  else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
+  else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
+  track('screen_view',{screen_name:tab});
+  if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
 }
 // Salir de un ramo vuelve a la pestaña desde donde se abrió: abierto desde
 // Agenda o Estadísticas, Volver llevaba siempre a Inicio. Todos los que llaman
@@ -300,6 +352,8 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
     const t=(e.touches&&e.touches[0])||e;
     const el=e.target;
     if(el.closest && el.closest('input,textarea,button,select,.modal-sheet,[role="slider"],input[type=range],.sim-cats,.hist-body'))return;
+    // Dentro de un grupo, deslizar es volver a Amigos, no cambiar de pestaña.
+    if(typeof pasoAtrasDeslizable==='function'&&enAppIOS()&&pasoAtrasDeslizable())return;
     sx=t.clientX;sy=t.clientY;st=Date.now();
     tracking=true;decided=false;horizontal=false;dragging=false;
     escucharMovimiento(true);
@@ -362,7 +416,7 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
       if(dx<0 && currentTabIdx<NAV_TABS.length-1)next=currentTabIdx+1;
       else if(dx>0 && currentTabIdx>0)next=currentTabIdx-1;
     }
-    showTab(NAV_TABS[next]);
+    showTab(NAV_TABS[next],true);
   }
   // El sistema se quedó con el gesto: en Android, volver deslizando desde
   // cualquier borde. Antes contaba como soltar y también cambiaba de pestaña.
@@ -379,85 +433,133 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
   document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
 
-// Deslizar desde el borde izquierdo para salir de un ramo (solo en la app),
-// como en cualquier app de iOS. La ficha sigue al dedo 1:1 y la pestaña de
-// atrás asoma desde un tercio, oscurecida: el mismo dibujo que el pop animado.
+// Volver deslizando (solo en el iPhone; en Android ese gesto es del sistema),
+// como en cualquier app de iOS. Sirve donde hay un paso atrás: la ficha de un
+// ramo, un grupo o las solicitudes de Amigos, y una hoja con «Volver» (una
+// sección de Ajustes). La ficha sigue al dedo 1:1 y la pestaña de atrás asoma
+// desde un tercio, oscurecida: el mismo dibujo que el pop animado. En los demás
+// se corre el contenido y al soltar se aprieta su propio botón Volver, con sus
+// avisos de cambios sin guardar.
 // Al soltar decide por la velocidad y por cuánto se corrió; si sale, termina el
 // recorrido desde donde quedó el dedo y recién ahí cambia de pantalla (sin la
 // transición, que ya se vio); si no, vuelve a su lugar.
+function pasoAtrasDeslizable(){
+  if(document.documentElement.dataset.nav||document.querySelector('.confirm-overlay.open,#menu-flotante,.tuto,.wrapped,dialog[open]'))return null;
+  if(document.querySelector('.modal-overlay.open')){
+    const boton=document.querySelector('#modal.open #modal-content .hoja-volver');
+    return boton?{frente:document.getElementById('modal-content'),caja:document.querySelector('#modal .modal-sheet'),boton}:null;
+  }
+  if(document.getElementById('screen-ramo')?.classList.contains('active')){
+    const destino=NAV_TABS.includes(currentTab)?currentTab:'home',atras=document.getElementById('screen-'+destino);
+    return atras?{frente:document.getElementById('screen-ramo'),atras,destino}:null;
+  }
+  const boton=currentTab==='amigos'&&!PANTALLAS_ENCIMA.some(p=>document.getElementById('screen-'+p)?.classList.contains('active'))&&document.querySelector('#screen-amigos .amigos-volver');
+  return boton?{frente:document.getElementById('amigos-body'),caja:document.querySelector('#screen-amigos .scroll'),boton}:null;
+}
+// Desde iOS 26 se vuelve deslizando desde cualquier parte del contenido, no solo
+// desde el borde. Cede ante lo que ya usa ese gesto: un campo, un control
+// deslizante, un gráfico que se recorre o una fila que se desplaza de lado.
+function usaGestoHorizontal(el){
+  if(el?.closest?.('input,textarea,select,[role=slider],[contenteditable],.evolucion-trazado,.pe-plot,.ramo-drag-handle,canvas'))return true;
+  for(let n=el;n&&n!==document.body;n=n.parentElement){
+    if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true;
+  }
+  return false;
+}
 (function initVolverDeslizando(){
   if(typeof document==='undefined'||typeof document.addEventListener!=='function')return;
-  const BORDE=24;      // px desde el borde donde parte el gesto
+  const BORDE=24;      // px desde el borde donde el gesto manda sobre el contenido
   const BLOQUEO=10;    // px para decidir si es horizontal o un scroll
   let g=null,animando=false;
   const ancho=()=>window.innerWidth||document.documentElement.clientWidth||390;
   function pintar(dx){
     const w=ancho(),p=Math.min(Math.max(dx/w,0),1);
-    g.ramo.style.transform=`translate3d(${dx}px,0,0)`;
+    g.frente.style.transform=`translate3d(${dx}px,0,0)`;
+    if(!g.atras)return;
     g.atras.style.transform=`translate3d(${-0.3*w*(1-p)}px,0,0)`;
     g.atras.style.filter=`brightness(${0.9+0.1*p})`;
   }
-  function limpiar(ramo,atras){
-    [['transform',ramo],['transition',ramo],['boxShadow',ramo],['transition',atras],['filter',atras]].forEach(([k,el])=>{if(el)el.style[k]='';});
+  function limpiar({frente,atras,caja}){
+    [['transform',frente],['transition',frente],['boxShadow',frente],['transition',atras],['filter',atras],['overflowX',caja]].forEach(([k,el])=>{if(el)el.style[k]='';});
   }
+  // El touchmove que puede frenar el scroll vive solo mientras dura el gesto,
+  // igual que en el deslizar entre pestañas: puesto siempre en `document`, cada
+  // scroll de la app esperaba al JS.
+  const escuchar=si=>document[si?'addEventListener':'removeEventListener']('touchmove',mover,{passive:false});
+  function soltarGesto(){g=null;escuchar(false);}
   document.addEventListener('touchstart',e=>{
-    if(animando||!enAppIOS()||!e.touches||e.touches.length!==1)return;
-    const ramo=document.getElementById('screen-ramo');
-    if(!ramo||!ramo.classList.contains('active')||document.documentElement.dataset.nav)return;
-    if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return;
+    if(g&&!g.decidido)soltarGesto();
+    if(animando||g||!enAppIOS()||!e.touches||e.touches.length!==1)return;
+    const paso=pasoAtrasDeslizable();if(!paso)return;
     // Con la barra lateral del iPad el borde de donde se vuelve es el del
-    // contenido, no el de la pantalla (ahí está la barra).
+    // contenido, no el de la pantalla (ahí está la barra). En una hoja, el suyo.
     const nav=document.getElementById('bottom-nav'),rn=nav&&nav.getBoundingClientRect();
-    const desde=rn&&rn.height>rn.width&&rn.left<BORDE?rn.right:0;
-    const t=e.touches[0];if(t.clientX<desde||t.clientX>desde+BORDE)return;
-    const destino=NAV_TABS.includes(currentTab)?currentTab:'home';
-    const atras=document.getElementById('screen-'+destino);if(!atras)return;
-    g={ramo,atras,destino,x0:t.clientX,y0:t.clientY,dx:0,decidido:false,hist:[[t.clientX,Date.now()]]};
+    const hoja=paso.caja?.closest('#modal');
+    const desde=hoja?paso.caja.getBoundingClientRect().left:rn&&rn.height>rn.width&&rn.left<BORDE?rn.right:0;
+    const t=e.touches[0];if(t.clientX<desde)return;
+    const alBorde=t.clientX<=desde+BORDE;
+    // Una hoja está llena de campos: ahí, solo desde el borde.
+    if(!alBorde&&(hoja||usaGestoHorizontal(e.target)))return;
+    g={...paso,alBorde,x0:t.clientX,y0:t.clientY,dx:0,decidido:false,hist:[[t.clientX,Date.now()]]};
+    escuchar(true);
   },{passive:true});
-  document.addEventListener('touchmove',e=>{
+  function mover(e){
     if(!g)return;
     const t=e.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;
     if(!g.decidido){
       if(Math.abs(dx)<BLOQUEO&&Math.abs(dy)<BLOQUEO)return;
-      if(dx<=0||Math.abs(dy)>=Math.abs(dx)){g=null;return;}
-      g.decidido=true;
+      // Lejos del borde, un scroll un poco chueco no puede sacar de la pantalla.
+      if(dx<=0||Math.abs(dy)>=Math.abs(dx)*(g.alBorde?1:0.6)){soltarGesto();return;}
+      g.decidido=true;g.x0=t.clientX;g.hist=[];
       document.querySelector('.app').classList.add('dragging');
-      g.ramo.style.transition='none';g.atras.style.transition='none';
-      g.ramo.style.boxShadow='-12px 0 32px rgba(0,0,0,.18)';
+      g.frente.style.transition='none';if(g.atras)g.atras.style.transition='none';
+      if(g.atras)g.frente.style.boxShadow='-12px 0 32px rgba(0,0,0,.18)';
+      if(g.caja)g.caja.style.overflowX='hidden';
     }
     if(e.cancelable)e.preventDefault();
-    g.dx=Math.max(0,dx);pintar(g.dx);
-    g.hist.push([t.clientX,Date.now()]);if(g.hist.length>5)g.hist.shift();
-  },{passive:false});
-  function soltar(){
+    g.dx=Math.max(0,t.clientX-g.x0);pintar(g.dx);
+    g.hist.push([t.clientX,Date.now()]);if(g.hist.length>12)g.hist.shift();
+  }
+  function soltar(e){
     if(!g)return;
-    const s=g;g=null;
+    const s=g;soltarGesto();
     if(!s.decidido)return;
-    const [x1,t1]=s.hist[0],[x2,t2]=s.hist[s.hist.length-1];
-    const v=(x2-x1)/Math.max(t2-t1,1); // px/ms; positivo = hacia la derecha
+    // Solo cuentan los últimos 120 ms: un tirón se nota al final, y con el dedo
+    // quieto antes de soltar no hay tirón.
+    const ahora=Date.now(),x2=s.hist[s.hist.length-1][0];
+    const [x1,t1]=s.hist.find(h=>ahora-h[1]<=120)||[x2,ahora-1];
+    const v=(x2-x1)/Math.max(ahora-t1,1); // px/ms; positivo = hacia la derecha
     const w=ancho();
     // Un tirón hacia la derecha sale aunque haya corrido poco; uno de vuelta se
-    // queda aunque haya corrido mucho. Si no hubo tirón, manda la mitad.
-    const sale=v>0.35||(v>-0.2&&s.dx>w/2);
+    // queda aunque haya corrido mucho. Si no hubo tirón, manda la mitad. Si el
+    // sistema se quedó con el gesto (una llamada), no se sale.
+    const sale=e?.type!=='touchcancel'&&(v>0.35||(v>-0.2&&s.dx>w/2));
     const fin=sale?w+60:0,falta=Math.abs(fin-s.dx);
     // Termina a la velocidad del dedo: más rápido si venía rápido.
-    const ms=Math.round(Math.min(380,Math.max(160,falta/Math.max(Math.abs(v),0.9))));
+    const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const ms=quieto?0:Math.round(Math.min(380,Math.max(160,falta/Math.max(Math.abs(v),0.9))));
     animando=true;
     const curva=`transform ${ms}ms cubic-bezier(.2,.8,.2,1)`;
-    s.ramo.style.transition=curva;
-    s.atras.style.transition=`${curva},filter ${ms}ms linear`;
+    s.frente.style.transition=curva;
+    if(s.atras)s.atras.style.transition=`${curva},filter ${ms}ms linear`;
     requestAnimationFrame(()=>{
-      s.ramo.style.transform=`translate3d(${fin}px,0,0)`;
+      s.frente.style.transform=`translate3d(${fin}px,0,0)`;
+      if(!s.atras)return;
       s.atras.style.transform=`translate3d(${sale?0:-0.3*w}px,0,0)`;
       s.atras.style.filter=`brightness(${sale?1:0.9})`;
     });
     setTimeout(()=>{
-      if(sale)showTab(s.destino);
-      limpiar(s.ramo,s.atras);
-      if(sale)setTabTransforms(currentTabIdx,0);
-      requestAnimationFrame(()=>{document.querySelector('.app').classList.remove('dragging');animando=false;});
+      try{if(sale){if(s.atras)showTab(s.destino);else if(s.boton.isConnected)s.boton.click();}}
+      finally{
+        limpiar(s);
+        if(sale&&s.atras)setTabTransforms(currentTabIdx,0);
+        // Lo de antes entra desde la izquierda. Ajustes ya trae su animación.
+        else if(sale&&!quieto&&!s.frente.querySelector('.nav-pop'))s.frente.animate?.([{transform:'translateX(-30%)',opacity:0},{}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+        requestAnimationFrame(()=>{document.querySelector('.app').classList.remove('dragging');animando=false;});
+      }
     },ms+30);
   }
   document.addEventListener('touchend',soltar,{passive:true});
   document.addEventListener('touchcancel',soltar,{passive:true});
 })();
+

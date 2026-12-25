@@ -93,7 +93,9 @@ function planesProximoSemestre(estado=S){
 }
 function planParaTomas(estado=S){
   const del=planesProximoSemestre(estado);
-  return del.find(g=>g.nombre==='Plan A')||del[0]||null;
+  // En plena toma, el que ya se está inscribiendo: puede ser el Plan B.
+  const n=g=>(g.inscritos||[]).length,enCurso=del.filter(n).sort((a,b)=>n(b)-n(a))[0];
+  return enCurso||del.find(g=>g.nombre==='Plan A')||del[0]||null;
 }
 // Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
 function miniPlanHTML(g){
@@ -111,9 +113,8 @@ function miniPlanHTML(g){
   return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
 }
 function tomasFormHTML(t){
-  const hoy=new Date(),pad=n=>String(n).padStart(2,'0');
-  const min=`${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
-  return `<form class="tomas-form" data-tomas-form="${esc(t?t.id:'nueva')}">
+  const min=fechaHorarioChile(new Date());
+  return `<form class="tomas-form" novalidate data-tomas-form="${esc(t?t.id:'nueva')}">
     <div class="tomas-form-campos">
       <label>Día<input type="date" name="fecha" required min="${min}" value="${esc(t?t.fecha:'')}"></label>
       <label>Hora<input type="time" name="hora" required step="300" value="${esc(t?t.hora:'09:00')}"></label>
@@ -128,7 +129,8 @@ function tomasCaja(){
   const pasos=document.getElementById('home-pasos');
   const ancla=pasos&&typeof pasos.closest==='function'?pasos.closest('.gpa-card'):null;
   if(!caja&&ancla&&typeof ancla.insertAdjacentHTML==='function'){
-    ancla.insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
+    // Bajo la próxima evaluación, que va pegada al promedio.
+    (document.getElementById('home-insights')||ancla).insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
     caja=document.getElementById('home-tomas');
   }
   return caja;
@@ -157,6 +159,9 @@ function pintarTomasInicio(ver=tomasDisponible()){
         <span class="tomas-nombre">${esc(t.nombre)}</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta(t))}</span><span class="chevron-r" aria-hidden="true">›</span></button></li>`).join('');
   const agregar=tomasEditando==='nueva'?`<div class="tomas-item editando">${tomasFormHTML(null)}</div>`
     :(tomas.length<TOMAS_MAX?`<button type="button" class="tomas-agregar${prox?'':' principal'}" data-tomas-agregar>${prox?'+ Agregar otra toma':'Agregar mi toma'}</button>`:'');
+  // La UC asigna las ventanas a cada uno: mejor traerlas que copiarlas a mano.
+  const deUC=tomasUCDisponible()&&tomasEditando===null&&!futuras[2]
+    ?`<button type="button" class="tomas-agregar" data-tomas-uc>${typeof portalUCDisponible==='function'&&portalUCDisponible()?'Traer mis tomas desde Mi UC':'Pegar mis tomas desde Mi UC'}</button>`:'';
   // El calendario suscrito (Ajustes › Calendario) trae las tomas solo: el feed
   // las lee de S.tomasRamos (calendar_feed.sql, 2026-12-20).
   const nota=futuras.length?`<p class="tomas-nota">${app?'Te avisamos la noche anterior y 15 minutos antes.':'Te avisamos en el celular si tienes la app GradeHub.'} Si suscribiste tu calendario, también sale ahí.</p>`:'';
@@ -167,21 +172,28 @@ function pintarTomasInicio(ver=tomasDisponible()){
     plan=`<button type="button" class="tomas-plan" data-tomas-plan>
       ${miniPlanHTML(g)}
       <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
-      <span class="chevron-r" aria-hidden="true">›</span></button>`;
-  }
+      <span class="chevron-r" aria-hidden="true">›</span></button>
+      <button type="button" class="tomas-agregar" data-tomas-compartir>Compartir con mi grupo</button>`;
+  // Con ramos sin archivar o en TAV no están los pasos ni la pestaña «Arma tu
+  // horario»: sin esto no había cómo llegar al armador para la toma.
+  }else if(!entre&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible())
+    plan=`<button type="button" class="tomas-agregar" data-tomas-armar>Arma tu horario de ${esc(proximoPeriodo())}</button>`;
   caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
     <div class="tomas-tarjeta">
       <div class="tomas-destacado" role="status">${destacado}</div>
       ${lista?`<ul class="tomas-lista" aria-label="Tus tomas de ramos">${lista}</ul>`:''}
-      ${agregar}${nota}
+      ${agregar}${deUC}${nota}
       ${plan}
     </div>`;
   caja.querySelectorAll('[data-tomas-editar]').forEach(b=>b.addEventListener('click',()=>{tomasEditando=b.dataset.tomasEditar;pintarTomasInicio();enfocarFormTomas();}));
   caja.querySelector('[data-tomas-agregar]')?.addEventListener('click',()=>{tomasEditando='nueva';pintarTomasInicio();enfocarFormTomas();});
+  caja.querySelector('[data-tomas-uc]')?.addEventListener('click',()=>void traerTomasUC());
   caja.querySelector('[data-tomas-cancelar]')?.addEventListener('click',()=>{tomasEditando=null;pintarTomasInicio();});
   caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
   caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
   caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
+  caja.querySelector('[data-tomas-armar]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_armar',{});abrirPlanDeToma();});
+  caja.querySelector('[data-tomas-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'inicio'));
   caja.hidden=false;
   return true;
 }
@@ -192,7 +204,10 @@ function abrirPlanDeToma(){
   const g=planParaTomas();
   if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()){
     if(g&&typeof armaHorarioSel!=='undefined')armaHorarioSel=g.id;
-    showTab('agenda');return;
+    showTab('agenda');
+    // En computador la pestaña es el armador: queda en el plan, no en la última búsqueda.
+    if(g&&typeof proximoEsAncho==='function'&&proximoEsAncho()&&proximoGuardadoVisto()?.id!==g.id)proximoAbrirGuardado(g.id);
+    return;
   }
   if(g&&typeof armaHorarioCambiar==='function'){armaHorarioCambiar(g.id);return;}
   if(typeof abrirProximoSemestre==='function'&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()){abrirProximoSemestre();return;}
@@ -208,6 +223,11 @@ function nuevoIdToma(){
 function guardarToma(form){
   const fecha=form.fecha&&form.fecha.value,hora=form.hora&&form.hora.value;
   const t={fecha,hora:typeof hora==='string'?hora.slice(0,5):''};
+  // Avisos propios en español (sin la burbuja del navegador): el form lleva novalidate.
+  const avisa=(campo,msg)=>{if(campo&&typeof campo.focus==='function')campo.focus();showToast(msg,true);};
+  if(typeof fecha!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){avisa(form.fecha,'Elige el día de tu toma');return;}
+  if(fecha<fechaHorarioChile(new Date())){avisa(form.fecha,'Elige un día desde hoy');return;}
+  if(!t.hora){avisa(form.hora,'Elige la hora de tu toma');return;}
   if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
   const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
   if(id==='nueva'){
@@ -232,6 +252,108 @@ function quitarToma(id){
   showToast('Toma quitada');
 }
 
+// ─── LAS TOMAS QUE ASIGNA LA UC (Lucas, 2026-12-23) ───
+// La UC le da a cada estudiante sus ventanas de inscripción en «Fechas de
+// Inscripción de Cursos» (portal.uc.cl): Desde, Hasta, Hora Inicial y Hora
+// Final. En la app llegan con Mi UC (portal-uc.js); en la web, o si no se puede, se
+// pega la página. Del texto solo se usan esas fechas y horas: la página
+// también trae nombre y RUT, que no se leen ni se guardan.
+const TOMAS_UC_URL='https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos';
+const TOMAS_UC_MESES={ENE:1,FEB:2,MAR:3,ABR:4,MAY:5,JUN:6,JUL:7,AGO:8,SEP:9,OCT:10,NOV:11,DIC:12};
+// Función pura: [{fecha,hora}] en orden, sin repetir.
+function leerTomasUC(texto){
+  const pad=n=>String(n).padStart(2,'0'),vistas=new Map();
+  for(const m of String(texto||'').slice(0,200000).matchAll(/\b(\d{1,2})-([A-Z]{3})-(\d{4})\s+\d{1,2}-[A-Z]{3}-\d{4}\s+(\d{1,2}):(\d{2})\s+\d{1,2}:\d{2}\b/gi)){
+    const mes=TOMAS_UC_MESES[m[2].toUpperCase()];
+    if(!mes||+m[4]>23||+m[5]>59)continue;
+    const t={fecha:`${m[3]}-${pad(mes)}-${pad(m[1])}`,hora:`${pad(m[4])}:${m[5]}`},d=tomaInicio(t);
+    if(d&&d.getMonth()===mes-1&&d.getDate()===+m[1])vistas.set(t.fecha+t.hora,t);
+  }
+  return [...vistas.values()].sort((a,b)=>tomaInicio(a)-tomaInicio(b));
+}
+// Cómo quedan las tomas con lo que dice la UC. Manda la UC para lo que viene;
+// lo que ya pasó no se toca. Una toma del mismo día conserva su id (y con él
+// su aviso). `quitadas` son las anotadas a mano que la UC no tiene. Función pura.
+function planTomasUC(leidas,estado=S,ahora=Date.now()){
+  const pendiente=t=>t.inicio.getTime()+36e5>ahora;
+  const actuales=tomasOrdenadas(estado,ahora),pasadas=actuales.filter(t=>!pendiente(t)),vienen=actuales.filter(pendiente);
+  const nuevas=(leidas||[]).filter(t=>{const inicio=tomaInicio(t);return inicio&&pendiente({inicio});}).slice(0,TOMAS_MAX);
+  if(!nuevas.length)return {tomas:null,nuevas:[],quitadas:[],igual:false};
+  const libres=[...vienen];
+  const quedan=nuevas.map(t=>{
+    let i=libres.findIndex(v=>v.fecha===t.fecha&&v.hora===t.hora);
+    if(i<0)i=libres.findIndex(v=>v.fecha===t.fecha);
+    const antes=i<0?null:libres.splice(i,1)[0];
+    return {id:antes?antes.id:nuevoIdToma(),fecha:t.fecha,hora:t.hora};
+  });
+  const quitadas=vienen.filter(v=>!nuevas.some(t=>t.fecha===v.fecha&&t.hora===v.hora));
+  const igual=!quitadas.length&&vienen.length===nuevas.length;
+  const espacio=TOMAS_MAX-quedan.length;
+  return {tomas:[...(espacio?pasadas.slice(-espacio):[]).map(({id,fecha,hora})=>({id,fecha,hora})),...quedan],nuevas:quedan,quitadas,igual};
+}
+// «5 tomas; la primera es el martes 5 de enero, 14:40», y qué reemplaza.
+function textoPlanTomasUC(plan){
+  if(!plan||!plan.nuevas.length)return '';
+  const n=plan.nuevas.length,primera=textoFechaToma({...plan.nuevas[0],inicio:tomaInicio(plan.nuevas[0])});
+  const base=n===1?`1 toma: ${primera}`:`${n} tomas; la primera es el ${primera}`;
+  const q=plan.quitadas.length;
+  return base+(plan.igual?'. Son las mismas que ya tenías anotadas.':q?`. ${q===1?'Reemplaza una que habías anotado y no calza':`Reemplazan ${q} que habías anotado y no calzan`} con la UC.`:'.');
+}
+function guardarTomasUC(leidas,origen){
+  if(S.tenant!=='uc')return 0;
+  const plan=planTomasUC(leidas);
+  if(!plan.tomas)return 0;
+  if(!plan.igual){S.tomasRamos=plan.tomas;save();}
+  tomasEditando=null;
+  if(typeof track==='function')track('tomas_uc_guardadas',{origen,total:plan.nuevas.length});
+  pintarTomasInicio();
+  void pedirPermisoAvisosTomas();
+  return plan.nuevas.length;
+}
+function tomasUCDisponible(){return S.tenant==='uc';}
+// En la app, con Mi UC; si no se puede o se cancela, queda pegar la página.
+async function traerTomasUC(){
+  if(typeof portalUCDisponible!=='function'||!portalUCDisponible()){abrirPegarTomasUC();return;}
+  const r=await traerDePortalUC('tomas');
+  const leidas=r&&r.tipo==='texto'?leerTomasUC(r.texto):[];
+  if(!leidas.length){abrirPegarTomasUC(r?'La UC todavía no muestra tus horarios de toma. Si ya los ves en su página, pégalos acá.':'No trajimos tus tomas. También puedes pegarlas.');return;}
+  abrirPegarTomasUC('',leidas);
+}
+function abrirPegarTomasUC(aviso='',traidas=null){
+  const caja=document.getElementById('modal-content');if(!caja)return;
+  const pegar=!traidas;
+  caja.innerHTML=`<div class="modal-title">${pegar?'Pega tus horarios de toma':'Tus horarios de toma'}</div>
+    ${pegar?`<p class="modal-desc tomas-uc-intro">Abre <a href="${TOMAS_UC_URL}" target="_blank" rel="noopener noreferrer">Inscripción de cursos en Mi UC</a>, selecciona toda la página, cópiala y pégala acá. Solo usamos las fechas y horas de tus tomas.</p>
+    <label class="sr-only" for="m-tomas-uc">Texto copiado de Mi UC</label>
+    <textarea id="m-tomas-uc" class="tomas-uc-texto" rows="4" placeholder="05-ENE-2027  05-ENE-2027  09:00  10:00" autocomplete="off" spellcheck="false"></textarea>`:''}
+    <p class="tomas-uc-estado" role="status" aria-live="polite">${esc(aviso)}</p>
+    <ul class="tomas-lista tomas-uc-lista" aria-label="Tomas que encontramos" hidden></ul>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-tomas-uc-cerrar>Cerrar</button><button type="button" class="btn-confirm" data-tomas-uc-guardar disabled>Guardar</button></div>`;
+  const campo=caja.querySelector('#m-tomas-uc'),estado=caja.querySelector('.tomas-uc-estado'),lista=caja.querySelector('.tomas-uc-lista');
+  const guardar=caja.querySelector('[data-tomas-uc-guardar]');
+  let leidas=traidas||[];
+  const revisar=()=>{
+    if(campo)leidas=leerTomasUC(campo.value);
+    const plan=planTomasUC(leidas);
+    guardar.disabled=!plan.nuevas.length;
+    lista.hidden=!plan.nuevas.length;
+    lista.innerHTML=plan.nuevas.map((t,i)=>`<li class="tomas-item tomas-uc-fila"><span class="tomas-nombre">${TOMAS_ORDINALES[i]} toma</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta({...t,inicio:tomaInicio(t)}))}</span></li>`).join('');
+    estado.textContent=plan.nuevas.length?`Encontramos ${textoPlanTomasUC(plan)}`
+      :campo&&!campo.value.trim()?aviso
+      :leidas.length?'Esas tomas ya pasaron. En la página de la UC elige el semestre que viene y toca «Consultar».'
+      :'No encontramos fechas de toma en ese texto. Copia la página completa, con el cuadro «Se debe inscribir durante las siguientes horas».';
+  };
+  if(campo)campo.addEventListener('input',revisar);
+  caja.querySelector('[data-tomas-uc-cerrar]').addEventListener('click',()=>closeModal());
+  guardar.addEventListener('click',()=>{
+    const n=guardarTomasUC(leidas,pegar?'pegado':'miuc');
+    closeModal();
+    if(n)showToast(n===1?'Toma guardada':`${n} tomas guardadas`);
+  });
+  if(traidas)revisar();
+  openModal();
+}
+
 // ─── Avisos en el celular (solo app) ───
 function idAvisoToma(id,fase){
   let h=5381;for(const c of String(id))h=((h*33)^c.charCodeAt(0))>>>0;
@@ -239,7 +361,10 @@ function idAvisoToma(id,fase){
 }
 // La noche anterior a las 20:00 y 15 minutos antes. Función pura.
 function avisosDeTomas(estado=S,ahora=Date.now()){
-  const plan=planParaTomas(estado),nrc=plan&&(!plan.manual||plan.ramos.some(r=>r.nrc))?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+  const plan=planParaTomas(estado),listos=new Set(plan?.inscritos||[]),faltan=plan?plan.ramos.filter(r=>!listos.has(r.sigla)):[];
+  const nombres=faltan.length<=3?proximoLista(faltan.map(r=>r.nombre||r.sigla)):`${faltan.length} ramos`;
+  const nrc=!plan?'':plan.ramos.length&&!faltan.length?` Ya tienes inscrito todo tu ${plan.nombre}.`:listos.size?` Te ${faltan.length===1?'falta':'faltan'} ${nombres}.`
+    :!plan.manual||plan.ramos.some(r=>r.nrc)?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
   return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();

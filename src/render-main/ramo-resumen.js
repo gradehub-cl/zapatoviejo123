@@ -286,15 +286,15 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
  const sinNada=!resumenRamoDisponible(opiniones?.d)&&!dificultadDisponible(notas?.d);
  if(encabezado&&sinNada&&(!notas||!opiniones)){
   const cuerpo=caja.querySelector('[data-rr-body]');
-  cuerpo.innerHTML='<div class="rr-vacio" role="alert"><h3>No pudimos cargar este ramo</h3><p>Revisa tu conexión.</p><button type="button" class="docente-link" data-rr-reintentar>Reintentar</button></div>';
-  cuerpo.querySelector('[data-rr-reintentar]').onclick=()=>hojaResumenRamoActual?.reabrir();
+  pintarFalloCarga(cuerpo,'este ramo',()=>hojaResumenRamoActual?.reabrir());
   return;
  }
  const cab=typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'';
  if(cab&&typeof cab==='object'&&cab.solo){caja.querySelector('[data-rr-body]').innerHTML=cab.html;return;}
  caja.querySelector('[data-rr-body]').innerHTML=(typeof cab==='string'?cab:'')
   +(encabezado||!dificultadDisponible(notas?.d)?notasArribaHTML:columnasResumenRamoHTML)(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
-   opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
+   opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):`<div data-rr-fallo></div>${alAgregar?'<p>Puedes agregar el ramo igual.</p>':''}`);
+ if(!opiniones)pintarFalloCarga(caja.querySelector('[data-rr-fallo]'),'las opiniones',()=>hojaResumenRamoActual?.reabrir());
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
 // el estudiante ya eligió el ramo, no tiene nada que hacer con esa información
@@ -314,10 +314,10 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
   const invitacion=elegibleAvisoCalificarRamo(r,c,estado),mia=!!estado?.mia;
   if(!invitacion&&!mia)return;
   const linea=document.createElement('div');linea.id='ramo-opinion';linea.className='ramo-opinion';
-  linea.innerHTML=`${invitacion?`<div class="ramo-opinion-invitacion"><span>¿Cómo ha sido ${esc(r.nombre)}?</span><button type="button" data-rc-calificar>Dar mi opinión</button><button type="button" data-rc-descartar>Ahora no</button></div>`:mia?'<button type="button" class="ramo-opinion-resumen" data-rc-calificar>Tu opinión del ramo · Editar</button>':''}`;
+  linea.innerHTML=`${invitacion?`<div class="ramo-opinion-invitacion"><span>${avisoSegunAvanceRamo(r,c).cierre?'¿Cómo fue':'¿Cómo ha sido'} ${esc(r.nombre)}?</span><button type="button" data-rc-calificar>Dar mi opinión</button><button type="button" data-rc-descartar>Ahora no</button></div>`:mia?'<button type="button" class="ramo-opinion-resumen" data-rc-calificar>Tu opinión del ramo · Editar</button>':''}`;
   linea.querySelector('[data-rc-calificar]')?.addEventListener('click',()=>abrirCalificarRamo(r));
   linea.querySelector('[data-rc-descartar]')?.addEventListener('click',()=>linea.querySelector('.ramo-opinion-invitacion')?.remove());
-  hero.appendChild(linea);if(invitacion)marcarAvisoCalificarRamo(c);
+  hero.appendChild(linea);if(invitacion)marcarAvisoCalificarRamo(avisoSegunAvanceRamo(r,c));
  }catch(e){} // Sin SQL/red, la ficha y el cálculo siguen funcionando igual.
 }
 

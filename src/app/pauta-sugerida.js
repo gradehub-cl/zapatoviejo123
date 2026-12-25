@@ -21,10 +21,13 @@ function copiarPautaSugerida(d){
 
 // De dónde salió una sugerencia que no es un reporte cualquiera: el programa
 // de unas secciones, el catálogo (distribuciones-pauta.js) o, cargada sola,
-// los estudiantes de tu sección o tu profe (distribucionDeMiCurso). Campo
+// los estudiantes de tu sección o tu profe (distribucionDeMiCurso); o el enlace
+// que mandó un compañero (ramo-compartir.js). Campo
 // opcional: sin él, la pauta es reportada, como siempre.
 function copiarFuenteSugerida(a){
   if(a?.fuente==='catalogo'||a?.fuente==='seccion'||a?.fuente==='profe')return {fuente:a.fuente};
+  if(a?.fuente==='compartida')
+    return {fuente:'compartida',...(/^\d{4}-[12v]$/.test(a.periodoReportado||'')?{periodoReportado:a.periodoReportado}:{})};
   if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))
     return {fuente:'anterior',periodoReportado:a.periodoReportado,...(a.deTuProfe===true?{deTuProfe:true}:{})};
   const secciones=Array.isArray(a?.secciones)?a.secciones.filter(n=>Number.isInteger(n)&&n>=1&&n<=999).slice(0,20):[];
@@ -34,6 +37,7 @@ function textoReferenciaSugerida(o){
   if(o?.fuente==='catalogo')return 'Ponderaciones publicadas para este ramo; pueden no ser las de tu sección';
   if(o?.fuente==='programa')return `Programa oficial de la${o.secciones.length>1?'s secciones':' sección'} ${listaY(o.secciones.map(String))}`;
   if(o?.fuente==='seccion'||o?.fuente==='profe')return `Ponderaciones según ${o.respaldos} estudiantes de tu ${o.fuente==='profe'?'profe':'sección'}`;
+  if(o?.fuente==='compartida')return `Ponderaciones${o.periodoReportado?' de '+o.periodoReportado:''} compartidas con un enlace, sin confirmar`;
   if(o?.fuente==='anterior'&&o.periodoReportado)
     return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}${o.deTuProfe?' de tu profe':''}, sin confirmar`;
   return '';
@@ -447,7 +451,7 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
   const ayuda=noCoordinado?'Este ramo cambia según profesor o sección. Elige la que calce con el programa de tu curso.'
     :'Compárala con el programa de tu curso antes de usarla.';
   // Saber la sección de más estudiantes es lo que permite sugerir la correcta.
-  // En la app se pide ahí mismo, sin abrir el editor del ramo (pedirSeccion).
+  // Se pide ahí mismo, sin abrir el editor del ramo (pedirSeccion).
   const pista=pedirSeccion?htmlPedirSeccion('sugerencia'):noCoordinado&&sinSeccion?`<p class="pauta-sugerida-pista">Si agregas tu sección, te mostramos primero la de tu curso. <button type="button" class="docente-link" data-agregar-seccion>Agregar sección</button></p>`:'';
   const preelegida=varias&&opciones[0].tuya;
   return `<fieldset>
@@ -466,8 +470,8 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
 // que calza: ni el programa de su sección ni lo que reportan sus compañeros.
 // Hasta el 2026-11-25 solo había un enlace dentro de la sugerencia que abría
 // el editor completo del ramo; casi nadie la ponía. Ahora se pide ahí mismo,
-// en la ficha, mientras el ramo no tenga sección. Solo en la app (lo nuevo va
-// a la app hasta el lanzamiento); la web conserva el enlace.
+// en la ficha, mientras el ramo no tenga sección. Primero fue solo en la app;
+// desde el 2026-12-22 va igual en la web (lo nuevo va a las dos, Martín).
 //
 // Pedirla pronto sin molestar (Lucas, 2026-12-07). Con el ramo vacío la
 // sección es el camino a sus ponderaciones y se pide sin más. Con ponderaciones
@@ -478,7 +482,7 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
 const AVANCE_PEDIR_SECCION_FINAL=75;
 const PREFIJO_PEDIR_SECCION='gradehub_pedir_seccion|';
 function pideSeccionRamo(r){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!!r&&
+  return !esCuentaProfesor()&&!!r&&
     !Number.isInteger(r.seccion)&&!r.cierre&&!Number.isFinite(r.avgOverride)&&ramoNoCoordinado(r);
 }
 function clavePedirSeccion(r){
@@ -532,7 +536,7 @@ function mostrarPedirSeccion(el,r,modo,vigente){
   el.querySelector('[data-ahora-no-seccion]')?.addEventListener('click',()=>{
     if(!vigente())return;
     descartarPedirSeccion(r,modo);track('seccion_ahora_no',{momento:modo});
-    el.style.display='none';el.innerHTML='';
+    deslizarCambio(el,()=>{el.style.display='none';el.innerHTML='';});
   });
 }
 function enlazarPedirSeccion(el,r,vigente){
@@ -631,7 +635,7 @@ async function pintarPautaSugerida(r,el){
     if(!actual||!aceptarPautaSugeridaEnRamo(r,actual,ctx)){
       renderRamo();showToast('La sugerencia cambió. Revisa la ficha para seguir.',true);return;
     }
-    terminar('pauta_sugerida_aceptada');
+    terminar('pauta_sugerida_aceptada');ofrecerUbicarNotas(r);
   });
 }
 

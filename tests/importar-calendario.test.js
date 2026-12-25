@@ -153,5 +153,24 @@ const cancel=parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','ST
 chk('una evaluación cancelada no se propone',cancel.length===1&&cancel[0].titulo==='I3 Ramo');
 chk('solo canceladas: avisa que no hay eventos',falla(()=>parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','STATUS:CANCELLED','END:VEVENT'))));
 chk('«\\\\n» es una barra y una n, no un salto',parsear(cal('BEGIN:VEVENT','SUMMARY:a\\\\nb\\, c','DTSTART:20270410','END:VEVENT'))[0].titulo==='a\\nb, c');
-console.log('\nPASS: '+ok+'   FAIL: '+fail);
-process.exit(fail?1:0);
+
+console.log('\n=== Botón propio para elegir el archivo (#1376) ===');
+(async()=>{
+  const html=modal('uc');
+  chk('el botón en español apunta al campo',/<label class="btn-confirm horario-foto-btn" for="ics-file">Elegir archivo \.ics<\/label>/.test(html));
+  chk('el campo del navegador queda oculto tras el botón',/<input type="file" id="ics-file" class="horario-foto-input"[^>]*aria-describedby="ics-file-help"/.test(html));
+  chk('una sola etiqueta para el campo',(html.match(/for="ics-file"/g)||[]).length===1);
+  chk('hay una línea de estado que se anuncia',/<p id="ics-file-estado"[^>]*role="status"[^>]*aria-live="polite"/.test(html));
+  const leer=val('leerArchivoIcs');
+  const campo={value:'C:\\fakepath\\clases.ics',files:[{name:'clases.ics',size:100,text:async()=>'BEGIN:VCALENDAR\nEND:VCALENDAR'}]};
+  stub.textContent='';
+  await leer({target:campo});
+  chk('el estado nombra el archivo elegido',/clases\.ics/.test(stub.textContent));
+  chk('y dice por qué no sirvió, sin toast',/no trae|eventos|calendario/i.test(stub.textContent));
+  chk('limpia el campo para poder elegir el mismo archivo otra vez',campo.value==='');
+  const grande={value:'x',files:[{name:'enorme.ics',size:600*1024,text:async()=>''}]};
+  await leer({target:grande});
+  chk('un archivo muy pesado se avisa en el estado',/enorme\.ics: supera el límite de 500 KB/.test(stub.textContent)&&grande.value==='');
+  console.log('\nPASS: '+ok+'   FAIL: '+fail);
+  process.exit(fail?1:0);
+})();

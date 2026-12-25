@@ -1,0 +1,18 @@
+-- Por ramo con programa: cuántas personas lo tienen, cuántas le cambiaron los pesos y qué pusieron 3 o más.
+-- SOLO LECTURA y solo agregados: nunca user_id, correo ni notas. Se corre con
+-- node bin/auditar-ponderaciones.js --consultar.
+with c as materialized (select u.user_id uid,coalesce(u.dato_tenant,'?') t,u.data d from public.user_ramos u where u.updated_at>now()-interval '150 days' and u.data->>'tipoCuenta' is distinct from 'profesor' and u.user_id not in (select user_id from admin.cuentas_excluidas_metricas)),
+x0 as (select uid,t,r,1 o from c cross join lateral jsonb_array_elements(case when jsonb_typeof(d->'ramos')='array' then d->'ramos' else '[]'::jsonb end) r where coalesce(r->>'periodo',d->>'periodoRamos','2026-2')='2026-2'
+union all select uid,t,r,2 from c cross join lateral jsonb_array_elements(case when jsonb_typeof(d->'historial')='array' then d->'historial' else '[]'::jsonb end) h cross join lateral jsonb_array_elements(case when jsonb_typeof(h->'ramos')='array' then h->'ramos' else '[]'::jsonb end) r where coalesce(h->>'periodo',h->>'label')='2026-2'),
+x as (select uid,coalesce(r->'origen'->>'tenant',t) t,coalesce(nullif(upper(r->>'sigla'),''),nullif(r->'origen'->>'ramoKey',''),lower(r->>'nombre')) k,r,o from x0 where jsonb_typeof(r->'categorias')='array' and jsonb_array_length(r->'categorias')>0),
+m as materialized (select distinct on (uid,t,k) uid,t,k,r->>'nombre' nombre,r->>'seccion' sec,r->>'pautaHuella' ph,
+case when r->'pautaSugerida'->'aceptada' is not null then 'sug' when jsonb_typeof(r->'consensoRespaldos')='number' then 'cons' when nullif(r->>'pautaHuella','') is not null then 'prog' else 'mano' end cl,
+(select string_agg(tot::text,'/' order by tot desc) from (select round(sum(p)) tot from (select regexp_replace(lower(trim(q->>'nombre')),'[ .:#-]*([0-9]+|i|ii|iii|iv|v|vi)$','') st,case when jsonb_typeof(q->'peso')='number' then (q->>'peso')::numeric else 0 end p from jsonb_array_elements(r->'categorias') q where coalesce(q->>'fueraDePauta','false')<>'true') a where p>0 group by st) b) v,
+(select string_agg(trim(q->>'nombre')||' '||coalesce(q->>'peso','?')||case when jsonb_typeof(q->'slots')='number' then 'x'||(q->>'slots') else '' end,' + ' order by q->>'nombre') from jsonb_array_elements(r->'categorias') q where coalesce(q->>'fueraDePauta','false')<>'true' and coalesce(q->>'peso','0')<>'0') e,
+(select string_agg(tot::text,'/' order by tot desc) from (select round(sum(p)) tot from (select regexp_replace(lower(trim(regexp_replace(i,':[0-9.]+$',''))),'[ .:#-]*([0-9]+|i|ii|iii|iv|v|vi)$','') st,coalesce(substring(i from ':([0-9.]+)$')::numeric,0) p from string_to_table(r->>'pautaHuella','|') i) a where p>0 group by st) b) vp,
+(select count(*) from jsonb_array_elements(case when jsonb_typeof(r->'gates')='array' then r->'gates' else '[]'::jsonb end)) g
+from x order by uid,t,k,o)
+,p as (select t,k,mode() within group (order by nombre) nombre,count(*) n,count(*) filter (where v is distinct from vp) ed,count(distinct sec) secs from m where cl='prog' group by 1,2),
+w as (select t,k,v,count(*) n,count(distinct sec) secs,mode() within group (order by e) ej,row_number() over (partition by t,k order by count(*) desc,v) rn from m where cl='prog' and v is distinct from vp group by 1,2,3 having count(*)>=3),
+mm as (select t,k,count(*) mano from m where cl='mano' group by 1,2)
+select string_agg(concat_ws('~',p.t,p.k,left(p.nombre,45),'n'||p.n,'ed'||p.ed,'s'||p.secs,'mano'||coalesce(mm.mano,0),case when p.ed*5>=p.n then (select string_agg(w.n||' en '||w.secs||'s: '||left(w.ej,260),' || ' order by w.rn) from w where w.t=p.t and w.k=p.k and w.rn<=3) end),chr(10) order by p.n desc) z from p left join mm using(t,k) where p.n>=3

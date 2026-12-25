@@ -17,7 +17,7 @@ function elemento() {
 }
 function arnes() {
   const src = ['data.js', 'engine.js'].map(f => fs.readFileSync(raiz + f, 'utf8'))
-    .concat(fs.readFileSync(appPath, 'utf8'), fs.readFileSync(raiz + 'app-session.js', 'utf8'), fs.readFileSync(raiz + 'render-main.js', 'utf8'), fs.readFileSync(raiz + 'render-agenda.js', 'utf8')).join('\n');
+    .concat(fs.readFileSync(appPath, 'utf8'), fs.readFileSync(raiz + 'lector-horario.js', 'utf8'), fs.readFileSync(raiz + 'app-session.js', 'utf8'), fs.readFileSync(raiz + 'render-main.js', 'utf8'), fs.readFileSync(raiz + 'render-agenda.js', 'utf8')).join('\n');
   const ids = {}; const get = id => ids[id] || (ids[id] = elemento());
   const stub = elemento();
   const ctx = {
@@ -58,11 +58,11 @@ console.log('\n=== Lo que se escribe ===');
   chk('letras, cero o decimales no son una sección', ['3A', '0', '2.5', 'uno', '-1'].every(t => val(`parseSeccion(${JSON.stringify(t)})`) === undefined));
 }
 
-function editar(valor, seccionPrevia) {
+function editar(valor, seccionPrevia, creditos = '10') {
   const k = arnes();
   k.val(`S=normalize({ramos:[${JSON.stringify({ ...RAMO, seccion: seccionPrevia })}]});currentRamoId='r1';modalColor='#2563eb';`);
   k.el('m-ramo-name').value = 'Nombre nuevo';
-  k.el('m-ramo-creditos').value = '10';
+  k.el('m-ramo-creditos').value = creditos;
   k.el('m-ramo-seccion').value = valor;
   const resultado = k.val('confirmEditRamo()');
   return { k, r: k.val('S.ramos[0]'), resultado };
@@ -92,6 +92,15 @@ console.log('\n=== Editar el ramo ===');
   chk('editar normalmente conserva el foco en el nombre y no marca la sección',
     k.el('m-ramo-name').focused && !/id="m-ramo-seccion"[^>]*aria-invalid/.test(html));
 }
+
+for (const malo of ['100', '61', 'diez']) {
+  const { k, r, resultado } = editar('3', null, malo);
+  chk(`créditos «${malo}» no guardan nada`, resultado === false && r.creditos === 10 && r.nombre === RAMO.nombre);
+  chk(`y avisan en el campo («${malo}»)`, k.el('m-ramo-creditos-error').hidden === false && /entre 0 y 60/.test(k.el('m-ramo-creditos-error').textContent));
+}
+chk('créditos vacíos quedan sin créditos', editar('3', null, '').r.creditos === null);
+chk('créditos «0» se guardan: hay laboratorios sin créditos', editar('3', null, '0').r.creditos === 0);
+chk('créditos «8» se guardan', editar('3', null, '8').r.creditos === 8);
 
 console.log('\n=== Ficha ===');
 const render = fs.readFileSync(raiz + 'render-main.js', 'utf8');

@@ -99,19 +99,27 @@ run('save()');
 const guardado=JSON.parse(disco.get('gradehub_v1'));
 assert.deepEqual(run('normalize')(guardado).ramos[0].horario[0].cambios,guardado.ramos[0].horario[0].cambios);
 
-// La pantalla: la clase movida lleva su fecha original y su marca; fuera de la app no hay «solo este día».
+// La pantalla: la clase movida lleva su fecha original y su marca; y la hoja de la clase trae «solo este día».
 const html=run("horarioSemanaHTML(S.ramos,new Date('2026-12-03T15:00:00Z'))");
 assert.match(html,/horario-semana-clase no-voy" data-horario-ramo="a" data-horario-bloque="[^"]+" data-horario-fecha="2026-12-03"/);
 run(`cambiarDiaHorario('a','${id}','2026-12-03',{fecha:'2026-12-04',inicio:'12:00',fin:'13:20'})`);
 assert.match(run("horarioSemanaHTML(S.ramos,new Date('2026-12-03T15:00:00Z'))"),/horario-semana-clase cambiada" data-horario-ramo="a" data-horario-bloque="[^"]+" data-horario-fecha="2026-12-03"[^>]*aria-label="[^"]*Viernes de 12:00 a 13:20[^"]*cambiada solo este día"/);
 assert.match(run("diaAgendaHTML('2026-12-04',new Date('2026-12-03T15:00:00Z'))"),/12:00–13:20 · K201 · Solo este día/);
 ctx.document.querySelector=()=>nodo();
+// Regla nueva (Martín, 2026-12-22): «solo este día» va a la web y a la app por igual.
+const hojaSoloEsteDia=/Solo el vie 4 de diciembre[\s\S]*Voy este día[\s\S]*Volver al horario de siempre[\s\S]*Todas las semanas/;
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
-assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'en la web la hoja de la clase queda como estaba');
+assert.match(porId('modal-content').innerHTML,hojaSoloEsteDia,'en la web la hoja también trae «solo este día»');
+porId('modal-content').innerHTML='';
+run(`abrirClaseHorario('a','${id}',null)`);
+assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'sin fecha queda solo lo de siempre');
 assert.match(porId('modal-content').innerHTML,/Voy a esta clase/);
+porId('modal-content').innerHTML='';
+run("S.tipoCuenta='profesor'");run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);run("delete S.tipoCuenta");
+assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'una cuenta de profesor no recibe «solo este día»');
 ctx.window.Capacitor={isNativePlatform:()=>true};
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
-assert.match(porId('modal-content').innerHTML,/Solo el vie 4 de diciembre[\s\S]*Voy este día[\s\S]*Volver al horario de siempre[\s\S]*Todas las semanas/);
+assert.match(porId('modal-content').innerHTML,hojaSoloEsteDia);
 // Feriado (2026-12-21): el viernes 25 de diciembre no hay clase de siempre,
 // ni en el widget ni en la semana; una que la persona cambió ese día sí sale.
 ctx.__f=estado([ramo('f',[{dias:['V'],inicio:'08:20',fin:'09:30',sala:'A1',tipo:'Cátedra'}])]);run('S=__f');

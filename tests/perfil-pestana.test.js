@@ -41,7 +41,30 @@ vm.runInContext('this.filasBuscadasPerfil=filasBuscadasPerfil;', ctx);
 {const g=ctx.gruposPerfil({ ...base, conHorario: true, conAmigos: true, conAvisos: true });const b=q=>[...ctx.filasBuscadasPerfil(g,q)];
  chk('busca por lo que hay adentro', b('cambiar mi carrera').join()==='academico' && b('OSCURO').join()==='apariencia' && b('contraseña').length===0);
  chk('sin tildes y con varias palabras', b('foto horario').join()==='horario' && b('calculadora').join()==='calculadora' && b('ics').join()==='calendario' && b('notificaciones').join()==='avisos');
- chk('el buscador solo existe en la app', /conBuscador=typeof enAppNativa==='function'&&enAppNativa\(\)/.test(fuente));}
+ // Martín, 2026-12-22: lo nuevo va a la web y a la app por igual (antes, solo en la app).
+ chk('el buscador no depende de enAppNativa()', !/enAppNativa/.test(fuente.split('function renderPerfil')[1]) && !/conBuscador/.test(fuente));}
+// 2026-12-23: buscar «correo», «cerrar sesión» o «dejar de compartir» respondía
+// «No encontramos esa opción», aunque las tres existen.
+{const g=ctx.gruposPerfil({ ...base, conAmigos: true, conUsername: true });g[g.length-1][1].unshift(['cuenta','Nombre y correo']);
+ const b=q=>[...ctx.filasBuscadasPerfil(g,q)];
+ chk('encuentra el correo, las sesiones y qué se comparte', b('correo').join()==='cuenta' && b('cerrar sesión').includes('datos') && b('dejar de compartir').includes('privacidad') && b('ocultar mi horario').join()==='privacidad');
+ chk('Privacidad solo con username y abre su hoja', !claves(ctx.gruposPerfil({ ...base, conAmigos: true })).includes('privacidad') && typeof ctx.PERFIL_ACCIONES.privacidad==='function' && !!ctx.PERFIL_ICONOS.privacidad);
+ chk('Nombre y correo sale solo al buscar: ya está en la cabecera', /data-solo-busqueda="1" hidden/.test(fuente) && /!q\?!li\.dataset\.soloBusqueda/.test(fuente));
+ const amigos=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'),ajustes=fs.readFileSync(raiz+'src/app/ajustes.js','utf8');
+ chk('la hoja de Privacidad no repite los ids de la pestaña', /abrirPrivacidadAmigos/.test(amigos) && /\$1="hoja-amigos-/.test(amigos) && (amigos.match(/data-compartir="(horario|notas|pruebas)"/g)||[]).length===3);
+ // El servidor muestra nombre y apellido en buscar_amigos y grupo_detalle.
+ chk('no se promete que el apellido no se ve', !/No se muestra a otros estudiantes/.test(ajustes) && /las personas de tu universidad/.test(ajustes));}
+// En la web (enAppNativa()=false), con y sin sesión, Perfil trae el buscador.
+for (const conSesion of [true, false]) {
+  const caja = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  const web = { document: { addEventListener() {}, getElementById: id => id === 'perfil-body' ? caja : null, activeElement: null },
+    enAppNativa: () => false, esc: t => String(t), esCuentaProfesor: () => false, userInitial: () => 'A',
+    iconoGoogleCalendar: () => '', MARCAS_AGENTES: { claude: '', chatgpt: '' }, TENANTS: {},
+    S: { ramos: [], userName: 'Ana', tenant: 'uc' }, currentUser: conSesion ? { email: 'ana@ejemplo.cl' } : null };
+  vm.createContext(web);
+  vm.runInContext(fuente + '\n;renderPerfil();', web);
+  chk('en la web ' + (conSesion ? 'con' : 'sin') + ' sesión, Perfil pinta #perfil-buscar', /id="perfil-buscar"/.test(caja.innerHTML) && /Buscar en Perfil y Ajustes/.test(caja.innerHTML));
+}
 // Ajustes ofrecía «Cambiar contraseña»; la pestaña la había perdido (2026-12-07).
 {const c=claves(ctx.gruposPerfil({ ...base, conClave: true }));
  chk('con contraseña, se cambia en Tu cuenta, antes de Datos y cuenta', !est.includes('clave') && c.indexOf('clave')===c.indexOf('datos')-1 && typeof ctx.PERFIL_ACCIONES.clave==='function' && !!ctx.PERFIL_ICONOS.clave);
@@ -57,7 +80,8 @@ chk('sin Canvas no se ofrece traer notas', !herr({ conHorario: true, conFicha: t
 chk('en la web, el calendario de Canvas trae las fechas', herr({ conCanvasFechas: true }).join() === 'calculadora,canvasFechas');
 chk('con el conector de la app no se ofrecen las dos', herr({ conCanvas: true, conCanvasFechas: true }).join() === 'calculadora,canvas');
 chk('conectar tu IA va al final de la llave, solo si se pide', !herr({}).includes('agente') && herr({ conHorario: true, conAgente: true }).join() === 'calculadora,horario,agente');
-chk('y en Perfil › Herramientas, con su acción e ícono', !est.includes('conectarAgente') && (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAgente: true }));return c.includes('conectarAgente')&&typeof ctx.PERFIL_ACCIONES.conectarAgente==='function'&&!!ctx.PERFIL_ICONOS.conectarAgente;})());
+// Las dos filas abrían lo mismo (decisión del 2026-12-24): en Perfil queda «Agentes conectados».
+chk('en Perfil los agentes tienen una sola fila', (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAgente: true }));return c.includes('agentes')&&!c.includes('conectarAgente');})());
 chk('el armador del próximo semestre ya no exige la app', !/enAppNativa/.test(fs.readFileSync(raiz + 'src/app/proximo-semestre.js', 'utf8').split('function proximoSemestreDisponible')[1].split('}')[0]));
 // Perfil y la llave inglesa preguntan lo mismo que Agregar ramo y el menú: si hay
 // lector para esa universidad. Antes decían «solo UC» y FEN quedaba fuera (2026-11-22).

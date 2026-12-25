@@ -173,7 +173,8 @@ const g=run('gruposPanelClases(__lista,__ahora)');
 chk('un publicado vencido cuenta como terminado',run("vigenciaAnuncio(__lista[1],__ahora)")==='expirado'&&g.cerrados.some(x=>x.id==='vencido'));
 chk('y no entra al resumen de activas',g.activos.length===1&&g.activos[0].id==='publicado');
 chk('cada estado va a su sección',g.revision.length===1&&g.borradores.length===1&&g.cerrados.length===2);
-chk('quedan 15 días de campaña',run("diasRestantesAnuncio(__lista[0],__ahora)")===15);
+// 09:00 del 25-09 en Chile → vence 21:00 del 09-10 en Chile: 14 días de calendario.
+chk('quedan 14 días de campaña',run("diasRestantesAnuncio(__lista[0],__ahora)")===14);
 const html=run("tarjetaPanelClase(__lista[1],n=>'$'+n,__ahora)");
 chk('el vencido se ofrece volver a publicar, no pausar',/data-retomar="vencido"/.test(html)&&!/data-pausar/.test(html)&&/Terminado/.test(html));
 chk('un borrador se puede seguir editando',/data-editar="borrador"/.test(run("tarjetaPanelClase(__lista[3],n=>'$'+n,__ahora)")));

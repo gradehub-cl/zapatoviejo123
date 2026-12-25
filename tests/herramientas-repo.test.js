@@ -58,7 +58,7 @@ try{
   assert.equal(cli(['--archivo','styles.css','--desde','99999']).status,1);
   const mapa=cli(['--mapa']);
   assert.equal(mapa.status,0,mapa.stderr);
-  assert.ok(mapa.stdout.trim().split('\n').length<=11);
+  assert.ok(mapa.stdout.trim().split('\n').length<=15);
   const filtrado=cli(['--mapa','--archivo','render-agenda','--json']);
   assert.deepEqual(Object.keys(JSON.parse(filtrado.stdout)),['render-agenda.js']);
   const ambiguo=cli(['--archivo','src/app/','--limite','2']);

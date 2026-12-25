@@ -126,6 +126,22 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
   const nuevo={...f,nrc:11,sigla:'TST200',nombre:'Ramo nuevo III'},alta=await preparar([...diez.slice(0,7),nuevo]);r=(await q('select catalogo_uc_secciones_consolidar($1,$2,8) as r',[alta,'2026-2']))[0].r;assert.equal(r.cursos_nuevos,1);assert.equal((await q("select busqueda from catalogo_uc where sigla='TST200'"))[0].busqueda,busquedaDe(nuevo.nombre));
   await db.exec('reset role');await db.exec(sql);await db.exec('set role anon');assert.equal((await q("select count(*)::int as n from catalogo_uc_secciones_publicas('2026-2')"))[0].n,8,'reaplicar conserva datos y filtrado');
  }finally{await db.close();}
+ // En pausa ninguna lectura programada consulta a la UC, ni siquiera a GitHub.
+ {
+  const cfg=require('../bin/buscacursos-uc-config'),enToma=new Date('2027-01-04T12:10Z');
+  assert.equal(correspondeProgramado(enToma,null,{...cfg,pausa:null}),true,'sin pausa, la toma se lee');
+  assert.equal(correspondeProgramado(enToma,null,{...cfg,pausa:'Motivo'}),false,'con pausa, no');
+  if(cfg.pausa){
+   const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'gh-buscacursos-pausa-'));
+   try{
+    const stub=path.join(dir,'red.cjs'),salida=path.join(dir,'salida');
+    fs.writeFileSync(stub,"global.fetch=async()=>{console.log('HUBO_RED');throw Error('sin red');};");
+    const r=require('node:child_process').spawnSync(process.execPath,['--require',stub,path.join(__dirname,'../bin/buscacursos-uc.js'),'--programado'],{encoding:'utf8',env:{...process.env,GITHUB_OUTPUT:salida,GITHUB_REPOSITORY:'x/y',GITHUB_TOKEN:'sintetico'}});
+    assert.equal(r.status,0);assert.match(r.stdout,/en pausa/);assert(!r.stdout.includes('HUBO_RED'));
+    assert.match(fs.readFileSync(salida,'utf8'),/^ejecutar=false$/m);
+   }finally{fs.rmSync(dir,{recursive:true,force:true});}
+  }
+ }
  const wf=read('.github/workflows/buscacursos-uc.yml');assert(/environment: supabase/.test(wf)&&/contents: read/.test(wf)&&/cancel-in-progress: false/.test(wf));assert(wf.includes("github.ref == 'refs/heads/main'"));
  const config=require('../bin/buscacursos-uc-config'),crons=[...wf.matchAll(/cron: '([^']+)'/g)].map(m=>m[1].split(' '));
  assert(wf.includes('periodo: ${{ steps.horario.outputs.periodo }}')&&wf.includes('PERIODO: ${{ inputs.periodo || needs.horario.outputs.periodo }}'),'la toma pasa su período al lector');

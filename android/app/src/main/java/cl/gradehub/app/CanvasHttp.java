@@ -37,7 +37,7 @@ final class CanvasHttp {
 
         String mensaje() {
             switch (codigo) {
-                case 401: return "Canvas no aceptó el token. Puede que haya vencido o lo hayas borrado.";
+                case 401: return "Canvas no aceptó la conexión. Puede que haya vencido o la hayas borrado.";
                 case 403: return "Canvas no permite esa consulta con tu cuenta.";
                 case 0: return "No pudimos conectar con Canvas. Revisa tu conexión.";
                 default: return "Canvas respondió con un error (" + codigo + ").";
@@ -97,13 +97,14 @@ final class CanvasHttp {
                 || !CanvasPolitica.paginaAnunciosValida(siguiente, ruta)) {
                 throw new Fallo(0);
             }
+            String[] credencial = CanvasPolitica.encabezado(token);
             Request pedido = new Request.Builder().url(siguiente.toString()).get()
-                .header("Authorization", "Bearer " + token).header("Accept", "application/json").build();
+                .header(credencial[0], credencial[1]).header("Accept", "application/json").build();
             try (Response respuesta = api.newCall(pedido).execute()) {
                 byte[] datos = bytes(respuesta.body(), CanvasPolitica.BYTES - leidos);
                 leidos += datos.length;
                 if (!respuesta.isSuccessful()) throw new Fallo(respuesta.code());
-                JSONTokener json = new JSONTokener(new String(datos, StandardCharsets.UTF_8));
+                JSONTokener json = new JSONTokener(CanvasPolitica.sinPrefijo(new String(datos, StandardCharsets.UTF_8)));
                 Object resultado = json.nextValue();
                 if (json.nextClean() != 0) throw new Fallo(0);
                 if (!(resultado instanceof JSONArray)) return resultado;
@@ -137,7 +138,10 @@ final class CanvasHttp {
         URI destino = url;
         for (int salto = 0; salto <= 10; salto++) {
             Request.Builder pedido = new Request.Builder().url(destino.toString()).get();
-            if (salto == 0) pedido.header("Authorization", "Bearer " + token);
+            if (salto == 0) {
+                String[] credencial = CanvasPolitica.encabezado(token);
+                pedido.header(credencial[0], credencial[1]);
+            }
             try (Response respuesta = archivos.newCall(pedido.build()).execute()) {
                 if (respuesta.isSuccessful()) return bytes(respuesta.body(), limite);
                 String location = respuesta.header("Location");

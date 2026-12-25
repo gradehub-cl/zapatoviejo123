@@ -19,7 +19,8 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
   if(currentTab==='agenda'&&document.visibilityState==='visible')renderAgenda();
 });
 
-function renderAgenda(){
+function renderAgenda(){return pintarConMemoria(dibujarAgenda);}
+function dibujarAgenda(){
   // Entre semestres, en la app, esta pestaña es «Arma tu horario» (arma-tu-horario.js).
   if(typeof pintarArmaHorario==='function'&&pintarArmaHorario())return;
   const body=document.getElementById("agenda-body");if(!body)return;
@@ -44,7 +45,7 @@ function renderAgenda(){
 function resumenAgendaTexto(ahora=new Date(),events=agendaEvents()){
   const listaPendientes=pendientesDeAgenda(ahora),rendidas=agendaRendidas();
   if(events.length===0&&listaPendientes.length===0&&rendidas.length===0)return '';
-  if(events.length===0)return listaPendientes.length?`${listaPendientes.length} pendiente${listaPendientes.length!==1?'s':''}`:'Todo al día';
+  if(events.length===0&&!listaPendientes.length)return 'Todo al día';
   const pendientesEv=events.map(e=>({...e,estadoAgenda:estadoEventoAgenda(e,undefined,ahora)})).filter(e=>e.estadoAgenda!=='con_nota');
   const porVenir=pendientesEv.filter(e=>e.estadoAgenda==='por_venir');
   const fechasPasadas=pendientesEv.filter(e=>e.estadoAgenda==='esperando_nota'||e.estadoAgenda==='requiere_revision');

@@ -60,7 +60,9 @@ function clasesTerminadasHorario(ahora=new Date()){
   // sin archivar en marzo ya terminaron.
   const ramos=ordenPeriodo(S.periodoRamos),hoy=ordenPeriodo(codigoPeriodo(semester()));
   if(ramos!==null&&ramos!==hoy)return ramos<hoy;
-  try{return typeof clasesTerminadas==='function'&&clasesTerminadas(ahora);}catch(e){return false;}
+  // Sin cierre propio manda el calendario, el mismo que usa Amigos: el 24 de
+  // diciembre la Agenda mostraba clases «hoy» y Amigos decía que ya terminaron.
+  try{return typeof sinClasesAmigos==='function'&&sinClasesAmigos(ahora);}catch(e){return false;}
 }
 function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
   const porDia=new Map(),desde=clasesTerminadasHorario(ahora)?isoHoyAgenda(ahora):null;
@@ -95,13 +97,14 @@ function etiquetaClaseSemana(x,nombreDia){
 // Tocar una clase abre su hoja, como un evento de Calendario: arriba lo que
 // vale solo para ese día y abajo lo de todas las semanas. Los interruptores se
 // aplican al tiro (HIG Toggles, en filas de lista). `fecha` es el día en que
-// tocaba la clase; sin fecha (o fuera de la app) queda solo lo de siempre.
+// tocaba la clase; sin fecha queda solo lo de siempre. Igual en la web y en la
+// app: la web ya muestra los cambios de un día, así que también los deshace.
 function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
   const ramo=(S.ramos||[]).find(r=>r.id===ramoId);
   const bloque=ramo&&copiarHorario(ramo.horario).find(b=>b.id===bloqueId);
   if(!bloque||esCuentaProfesor())return;
   const caja=document.getElementById('modal-content');
-  const porDia=enAppNativa()&&fechaHorarioValida(fecha)&&bloque.dias.includes(diaDeFechaHorario(fecha));
+  const porDia=fechaHorarioValida(fecha)&&bloque.dias.includes(diaDeFechaHorario(fecha));
   const corta=f=>{const [d,...r]=nombreFechaAgenda(f).toLowerCase().split(' ');return [d.slice(0,3),...r].join(' ');};
   const pintar=()=>{
     const r=(S.ramos||[]).find(x=>x.id===ramoId),b=r&&copiarHorario(r.horario).find(x=>x.id===bloqueId);
@@ -114,7 +117,7 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const cabeza=`<h2 class="modal-title" id="modal-titulo">${esc(r.nombre)}</h2><p class="modal-desc">${esc(detalle)}</p>`;
     const ayuda='<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana y no sale en el widget ni en los avisos.</p>';
     const textoAyudantias=todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía',hayAyudantias=esAyudantiaHorario(b)&&ayudantias.length>1;
-    // Fuera de la app la hoja queda como estaba: «solo este día» es de la app.
+    // Sin fecha válida (o si la clase no toca ese día) la hoja trae solo lo de siempre.
     caja.innerHTML=porDia?`<div class="horario-clase-hoja">${cabeza}
       ${b.noVoy?'':`<h3 class="horario-clase-grupo">Solo el ${esc(corta(movida&&c.fecha||fecha))}</h3>
       <div class="horario-clase-filas">
@@ -160,7 +163,7 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
   if(!b)return;
   const c=(b.cambios||{})[fecha],v=c&&!c.noVoy?c:{};
   const caja=document.getElementById('modal-content');
-  caja.innerHTML=`<form class="horario-editor horario-cambio-dia"><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
+  caja.innerHTML=`<form class="horario-editor horario-cambio-dia" novalidate><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
     <p class="modal-desc">${esc(r.nombre)} · ${esc(nombreFechaAgenda(fecha).toLowerCase())}. Las demás semanas no cambian.</p>
     <div class="horario-campos">
       <label class="horario-campo-ancho">Día<input type="date" name="fecha" required value="${esc(v.fecha||fecha)}"></label>
@@ -272,11 +275,12 @@ function semanaBaseAgenda(ahora=new Date(),ramos=S.ramos||[],eventos=agendaEvent
 function renderHorarioSemana(body,ahora=new Date()){
   const ramos=(S.ramos||[]);
   const conHorario=ramos.filter(r=>copiarHorario(r.horario).length);
-  const fotoUC=S.tenant==='uc';
+  const foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const eventos=agendaEvents();
   const base=semanaBaseAgenda(ahora,ramos,eventos),semana=base+agendaSemanaOffset;
   const lunes=sumarDiasAgenda(lunesAgenda(isoHoyAgenda(ahora)),7*semana);
-  const nav=navAgendaHTML(rangoSemanaAgenda(lunes),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
+  const visibles=conHorario.length?diasVisiblesSemana(conHorario,eventos,lunes).length:5;
+  const nav=navAgendaHTML(rangoSemanaAgenda(lunes,visibles),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
   const domingo=sumarDiasAgenda(lunes,6),hoyIso=isoHoyAgenda(ahora);
   const deLaSemana=eventos.filter(e=>e.fecha>=lunes&&e.fecha<=domingo).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.hora||'99').localeCompare(String(b.hora||'99')));
   // Sin horario no hay grilla: la lista dice qué se rinde esa semana.
@@ -289,10 +293,10 @@ function renderHorarioSemana(body,ahora=new Date()){
     body.innerHTML=`${nav}<div class="ag-empty">
       <div class="ag-empty-title">${hayRamos?'Arma tu horario':'Agrega tu primer ramo'}</div>
       <div class="ag-empty-desc">${hayRamos
-        ?(fotoUC?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':'Agrega los días y las horas de tus clases.')
+        ?(S.tenant==='uc'?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':foto?`Sube un pantallazo de ${esc(foto.donde)}, un PDF o tu calendario y armamos tu semana. Antes de guardar, lo revisas.`:'Agrega los días y las horas de tus clases.')
         :'Después podrás armar tu horario de clases.'}</div>
-      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(fotoUC?'foto':'agregar'):'ramo'}">${hayRamos?(fotoUC?'Subir foto del horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
-      ${hayRamos&&fotoUC?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
+      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(foto?'foto':'agregar'):'ramo'}">${hayRamos?(foto?'Subir mi horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
+      ${hayRamos&&foto?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
     </div>${lista}`;
   }else{
     // Ver y editar van separados: la semana se lee; el horario se arma en
@@ -350,7 +354,7 @@ function resumenClasesSemana(ramos){
 // «Tu horario»: todo lo que arma o corrige el horario, en una hoja aparte.
 // Guardar sigue en abrirHorarioRamo; al volver se reabre esta hoja.
 function tuHorarioHTML(){
-  const ramos=S.ramos||[],fotoUC=S.tenant==='uc';
+  const ramos=S.ramos||[],foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const ayudantias=ramos.flatMap(x=>copiarHorario(x.horario)).filter(esAyudantiaHorario);
   const todasNoVoy=ayudantias.length>0&&ayudantias.every(x=>x.noVoy);
   const fila=r=>{
@@ -362,7 +366,7 @@ function tuHorarioHTML(){
     <p class="modal-desc">${esc(resumenClasesSemana(ramos))}</p>
     <ul class="tu-horario-ramos">${ramos.map(fila).join('')}</ul>
     <div class="tu-horario-acciones">
-      ${fotoUC?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir foto del horario</button>':''}
+      ${foto?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir mi horario</button>':''}
       <button type="button" class="horario-accion" data-tu-horario="agregar">Agregar clase</button>
       ${ayudantias.length>1?`<button type="button" class="horario-accion" data-tu-horario="${todasNoVoy?'voy':'no-voy'}">${todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía'}</button>`:''}
     </div>

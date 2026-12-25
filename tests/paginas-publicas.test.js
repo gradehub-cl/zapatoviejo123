@@ -21,6 +21,10 @@ r=G.examen({presentacion:6,peso:30,u:'udd'});
 chk('UDD (art. 37): con 6,0 igual necesita 3,0, y con 2,0 la final es 2,0',r.necesaria===3&&r.final(2)===2);
 r=G.examen({presentacion:2.9,peso:50,u:'uandes'});
 chk('UAndes (art. 27): con 2,9 de presentación no da examen',r.sinDerecho&&!r.alcanza);
+{ // La suma de abajo llega como 2,9999999999999996: es un 3,0 justo.
+  const justo=(2.3*6+3.3*14)/20,x=G.examen({presentacion:justo,peso:34,u:'uandes'});
+  chk('UAndes (art. 27): un 3,0 justo que llega con error de punto flotante sí da examen',justo<3&&!x.sinDerecho&&x.alcanza&&x.necesaria===5.8,JSON.stringify([justo,x.sinDerecho,x.necesaria]));
+}
 r=G.examen({presentacion:3,peso:50,u:'uandes'});
 chk('UAndes (art. 22): 3,945 ya es 4,0',!r.sinDerecho&&r.necesaria===4.9&&r.final(4.9)===4);
 r=G.examen({presentacion:5.5,peso:30,minimo:4});

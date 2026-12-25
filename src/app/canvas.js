@@ -21,6 +21,7 @@ function pluginCanvas(){
 // No espera a Canvas ni falla: es solo borrar del llavero de este iPhone.
 async function olvidarCanvasCuenta(){
   if(typeof limpiarAvisosCanvas==='function')limpiarAvisosCanvas(true);
+  if(typeof olvidarNotasVistasCanvas==='function')olvidarNotasVistasCanvas();
   try{const p=pluginCanvas();if(p)await p.desconectar();}catch(e){}
   if(typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   if(typeof entradaNotaInicio!=='undefined')entradaNotaInicio=null;
@@ -74,8 +75,46 @@ const ACCIONES_CANVAS={
   fechas:{titulo:'Traer fechas',detalle:'Tareas, eventos y anuncios',icono:'calendario',importar:traerFechasCanvas},
   notas:{titulo:'Traer notas',detalle:'Calificaciones publicadas',icono:'ficha',importar:traerNotasCanvas}
 };
+// Los builds desde el 1.0.5 conectan Canvas con la cuenta UC, sin token: la
+// sesión queda en la memoria del teléfono hasta que se cierra la app. Un build
+// anterior no manda `cuentaUC` y sigue con el token.
+let _canvasConCuentaUC=false;
+function canvasConCuentaUC(){return _canvasConCuentaUC&&typeof portalUCDisponible==='function'&&portalUCDisponible();}
 const AVISO_AJUSTES_CANVAS='<p class="canvas-aviso" id="s-canvas-estado" role="status" aria-atomic="true"></p>';
-function formularioConexionCanvas(caja,accion){
+function conexionCanvasConCuentaUC(caja,accion){
+  caja.innerHTML=`<div class="canvas-token">
+    <h3 id="s-canvas-titulo" tabindex="-1">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
+    <p>Entra con tu cuenta UC, la misma de siempre. No necesitas un token.</p>
+    ${AVISO_AJUSTES_CANVAS}
+    <button type="button" class="btn-confirm canvas-conectar" id="s-canvas-uc">Entrar con mi cuenta UC</button>
+    <p id="s-canvas-privacidad">Tu clave va solo a la UC. GradeHub lee Canvas desde este teléfono y no cambia nada ahí. La conexión dura hasta que cierres la app.</p>
+    <button type="button" class="btn-cancel" id="s-canvas-con-token">Usar un token, que queda guardado</button>
+    <button type="button" class="btn-cancel" id="s-canvas-volver">Volver</button>
+  </div>`;
+  const entrar=caja.querySelector('#s-canvas-uc');
+  entrar.onclick=()=>conectarCanvasConCuentaUC(caja,entrar,accion);
+  caja.querySelector('#s-canvas-con-token').onclick=()=>formularioConexionCanvas(caja,accion,true);
+  caja.querySelector('#s-canvas-volver').onclick=()=>pintarCanvasAjustes({enfocar:true});
+  caja.querySelector('#s-canvas-titulo').focus({preventScroll:true});
+}
+async function conectarCanvasConCuentaUC(caja,boton,accion){
+  if(boton.disabled)return;
+  const cuenta=currentUser?.id,estado=S;
+  const vigente=()=>!!boton.closest('#modal.open')&&currentUser?.id===cuenta&&S===estado;
+  boton.disabled=true;boton.textContent='Abriendo la UC…';avisoCanvas('');
+  const r=await traerDePortalUC('canvas');
+  if(r&&typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
+  if(r)track('canvas_conectado',{con:'cuenta_uc'});
+  if(!vigente())return;
+  if(!r){
+    boton.disabled=false;boton.textContent='Entrar con mi cuenta UC';
+    avisoCanvas('No quedó conectado. Puedes volver a intentarlo.',true);
+    return;
+  }
+  await pintarCanvasAjustes({enfocar:true,accion});
+}
+function formularioConexionCanvas(caja,accion,conToken=false){
+  if(!conToken&&canvasConCuentaUC()){conexionCanvasConCuentaUC(caja,accion);return;}
   caja.innerHTML=`<form class="canvas-token" data-al-enviar="enviarTokenCanvas" data-args="[&quot;$evento&quot;]">
     <h3 id="s-canvas-titulo">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
     <p id="s-canvas-ayuda">Para continuar, pega tu token de Canvas UC autorizado para GradeHub.</p>
@@ -96,8 +135,8 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
   if(!caja||!plugin)return;
   const cuenta=currentUser.id,estado=S;
   const vigente=()=>!!caja.closest('#modal.open')&&currentUser?.id===cuenta&&S===estado;
-  let conectado;
-  try{conectado=(await plugin.estado()).conectado;}
+  let conectado,sesion;
+  try{({conectado,sesion}=leerEstadoCanvas(await plugin.estado()));}
   catch(e){
     if(!vigente())return;
     caja.innerHTML=`<div class="canvas-aviso es-error" role="status">No pudimos revisar la conexión en este dispositivo.</div>
@@ -111,7 +150,7 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
   caja.innerHTML=`<div class="canvas-cabecera">
     <span class="canvas-marca">${iconoAjustesCanvas(ICONO_CANVAS)}</span>
     <div><h3 id="s-canvas-titulo" tabindex="-1">${conectado?'Canvas conectado':'Canvas UC'}</h3>
-      <p>${conectado?'Acceso guardado en este dispositivo.':'Elige qué quieres traer. Te pediremos el token para conectar Canvas.'}</p></div>
+      <p>${sesion?'Con tu cuenta UC, hasta que cierres la app.':conectado?'Acceso guardado en este dispositivo.':canvasConCuentaUC()?'Elige qué quieres traer. Entras con tu cuenta UC, sin token.':'Elige qué quieres traer. Te pediremos el token para conectar Canvas.'}</p></div>
     </div>
     <section class="canvas-importar" aria-labelledby="s-canvas-importar">
       <h4 id="s-canvas-importar">Importar a GradeHub</h4>
@@ -150,8 +189,12 @@ async function ejecutarImportacionCanvas(boton,importar){
     acciones.forEach(b=>b.removeAttribute('aria-disabled'));
   }
 }
+function leerEstadoCanvas(e){
+  _canvasConCuentaUC=e?.cuentaUC===true;
+  return {conectado:e?.conectado,sesion:e?.conectado===true&&e.sesion===true};
+}
 async function estadoConexionCanvas(){
-  try{return (await pluginCanvas()?.estado())?.conectado;}
+  try{return leerEstadoCanvas(await pluginCanvas()?.estado()).conectado;}
   catch(e){return undefined;}
 }
 async function avisarErrorLecturaCanvas(error,mensaje){
@@ -165,7 +208,7 @@ async function avisarErrorLecturaCanvas(error,mensaje){
   if(caja&&!caja.closest?.('#modal.open'))return;
   if(conectado!==false){avisoCanvas(conectado?'Canvas no dio acceso a esos datos.':mensaje,true);return;}
   if(caja)formularioConexionCanvas(caja,caja.querySelector('[data-canvas-buscando]')?.dataset.canvasImportar);
-  if(!caja||caja.closest?.('#modal.open'))avisoCanvas('El acceso de Canvas venció o fue revocado. Si tienes un acceso autorizado vigente, vuelve a conectar Canvas.',true);
+  if(!caja||caja.closest?.('#modal.open'))avisoCanvas('El acceso de Canvas venció o fue revocado. Vuelve a conectar Canvas para seguir.',true);
 }
 async function falloLecturaOpcionalCanvas(error){
   const codigo=Number(error?.code);
@@ -223,7 +266,7 @@ function desconectarCanvas(){
   if(!canvasDisponible())return;
   const plugin=pluginCanvas(),estado=S,cuenta=currentUser.id;
   const vigente=()=>S===estado&&currentUser?.id===cuenta;
-  showConfirm('Desconectar Canvas','Borraremos el token de este teléfono. Tus ramos y fechas no cambian.',async()=>{
+  showConfirm('Desconectar Canvas','Borraremos el acceso de este teléfono. Tus ramos y fechas no cambian.',async()=>{
     if(!vigente())return;
     try{
       await plugin.desconectar();

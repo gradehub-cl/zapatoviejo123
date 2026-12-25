@@ -88,8 +88,8 @@ function pesoEventoAgenda(e){
 // Sin argumento, los ramos de la persona. El panel del profesor le pasa los
 // ramos que un alumno le compartió, para usar exactamente la misma regla.
 // Cómo se dice la sala de una prueba en una línea con «·»: «Sala B12», o tal
-// cual si ya dice qué es («Aula Magna», «Lab. C-11»). Vacío si no hay sala o
-// si no estamos en la app (lo nuevo va solo a la app hasta el lanzamiento).
+// cual si ya dice qué es («Aula Magna», «Lab. C-11»). Vacío si no hay sala.
+// Se ve igual en la web y en la app.
 function textoSalaEvaluacion(sala){
   const s=typeof sala==='string'?sala.trim():'';
   if(!s)return '';

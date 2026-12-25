@@ -19,7 +19,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:false,a
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://gradehub.cl',href:'https://gradehub.cl/',pathname:'/',search:'',hash:''},
   history:{replaceState(){}},setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){},URL,Intl,Date};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','lector-horario.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 const json=x=>JSON.stringify(x);
 let ok=0,fail=0;
@@ -299,7 +299,7 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   chk('dos clases que se topan van lado a lado',/left:calc\(0\*100%\/2\);width:calc\(100%\/2\)/.test(tope)&&/left:calc\(1\*100%\/2\)/.test(tope));
   chk('sin horario no hay grilla',run(`horarioSemanaHTML([{id:'x',nombre:'X',horario:[]}])`)==='');
   run(`S.ramos.forEach(r=>{r.horario=[]});renderHorarioSemana(document.getElementById('agenda-body'))`);
-  chk('sin clases invita a subir la foto, con una sola acción principal',/Arma tu horario/.test(get('agenda-body').innerHTML)&&(get('agenda-body').innerHTML.match(/ag-empty-cta/g)||[]).length===1&&/Subir foto del horario/.test(get('agenda-body').innerHTML));
+  chk('sin clases invita a subir la foto, con una sola acción principal',/Arma tu horario/.test(get('agenda-body').innerHTML)&&(get('agenda-body').innerHTML.match(/ag-empty-cta/g)||[]).length===1&&/Subir mi horario/.test(get('agenda-body').innerHTML));
   chk('la vista no guarda nada al pintarse',run('__g')===1);
 
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

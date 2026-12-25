@@ -45,7 +45,7 @@ cualquier archivo, sea motor, datos de cualquier universidad, estilos,
 infraestructura o iOS. Para evitar conflictos, antes de empezar revisa las PRs y
 ramas abiertas que tocan lo mismo y coordina con quien las lleva.
 
-Los diez JS de raíz son generados: cada uno sale de su carpeta
+Los doce JS de raíz son generados: cada uno sale de su carpeta
 `src/<nombre>/`. No edites ni resuelvas conflictos en el generado; cambia la
 fuente y corre `npm run build`. Para adaptar ramas anteriores, ver
 [fuentes-js.md](fuentes-js.md#ramas-anteriores-a-la-separacion).

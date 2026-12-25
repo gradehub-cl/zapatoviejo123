@@ -51,7 +51,7 @@ function montarRecordatoriosNotasHome(caja,items){
       else{recordatoriosNotasSesion.add(item.clave);
       try{localStorage.setItem(RECORDATORIOS_NOTAS_CLAVE,JSON.stringify([...descartesRecordatoriosNotas()]));}catch(error){}}
       // No encadenar otro aviso inmediatamente después de descartarlo.
-      const foco=fila.closest('.ramo-row')?.querySelector('.ramo-name');fila.remove();foco?.focus({preventScroll:true});
+      const foco=fila.closest('.ramo-row')?.querySelector('.ramo-name');deslizarCambio(fila,()=>fila.remove());foco?.focus({preventScroll:true});
     };
   });
 }
@@ -78,15 +78,16 @@ function abrirRecordatorioNota(item){
   enfocar();
 }
 
-// Recordatorio reciente de la app: fecha pasada no significa nota publicada.
-// Usa los eventos de Agenda y el ingreso existente. Nada nuevo entra a S.
+// Recordatorio reciente, en la web y en la app: fecha pasada no significa nota
+// publicada. Usa los eventos de Agenda y el ingreso existente. Nada nuevo entra a S.
+// Canvas (solo app, canvasDisponible), vibrar y momentoResena no hacen nada en la web.
 let entradaNotaInicio=null,lecturaCanvasInicio=null;
 function claveNotaInicio(e){
   return JSON.stringify([ambitoRecordatoriosNotas(),S.tenant,semester(),e.ramo.id,e.cat.id,
     Number.isInteger(e.slot)?'casilla:'+e.slot:e.nota?'nota:'+e.nota.id:'categoria']);
 }
 function notasRecientesInicio(ahora=new Date()){
-  if(!enAppNativa()||esCuentaProfesor())return [];
+  if(esCuentaProfesor())return [];
   const hoy=fechaChileCanvas(ahora),ventana=RECORDATORIO_NOTAS_POR_TENANT[S.tenant]||RECORDATORIO_NOTAS_POR_TENANT.defecto;
   const descartes=descartesRecordatoriosNotas(),salida=[];
   for(const e of agendaEvents()){
@@ -115,7 +116,7 @@ function notaInicioYaGuardada(e){
   return !!n&&Number.isFinite(n.valor);
 }
 function consumirEntradaNotaInicio(ramo){
-  if(!enAppNativa()||entradaNotaInicio?.ramo!==ramo||!notaInicioYaGuardada(entradaNotaInicio))return false;
+  if(entradaNotaInicio?.ramo!==ramo||!notaInicioYaGuardada(entradaNotaInicio))return false;
   entradaNotaInicio=null;return true;
 }
 function lecturaCanvasGuardadaInicio(){
@@ -131,7 +132,7 @@ function notaInicioPausada(ahora=new Date()){
   try{return localStorage.getItem(NOTA_INICIO_PAUSA_CLAVE)===ambitoRecordatoriosNotas()+'|'+hoy;}catch(e){return false;}
 }
 function descartarNotaInicio(item){
-  if(!enAppNativa()||item.ambito!==ambitoRecordatoriosNotas())return;
+  if(item.ambito!==ambitoRecordatoriosNotas())return;
   // Se busca por clave en el estado actual: una sincronización puede haber
   // reemplazado S desde que se pintó la tarjeta.
   const vigente=notasRecientesInicio().find(e=>e.clave===item.clave);
@@ -139,9 +140,12 @@ function descartarNotaInicio(item){
     recordatoriosNotasSesion.add(vigente.clave);
     try{localStorage.setItem(RECORDATORIOS_NOTAS_CLAVE,JSON.stringify([...descartesRecordatoriosNotas()]));}catch(e){}
   }
+  pausarNotaInicio();
+  renderNotaPendienteInicio();
+}
+function pausarNotaInicio(){
   const hoy=fechaChileCanvas(new Date());notaInicioPausadaHoy=hoy;
   try{localStorage.setItem(NOTA_INICIO_PAUSA_CLAVE,ambitoRecordatoriosNotas()+'|'+hoy);}catch(e){}
-  renderNotaPendienteInicio();
 }
 function contextoCanvasInicioVigente(d){return !!d&&lecturaCanvasInicio===d&&d.estado===S&&d.cuenta===currentUser?.id&&d.tenant===S.tenant&&d.periodo===semester()&&canvasDisponible();}
 function propuestaCanvasNotaInicio(item){
@@ -151,37 +155,114 @@ function propuestaCanvasNotaInicio(item){
   const target=claveNotaCanvas({ramo:item.ramo,cat:item.cat,casilla:Number.isInteger(item.slot)?item.slot+1:null});
   return (d.propuestas||[]).find(p=>p.target===target&&p.seccionInicio===(item.ramo.seccion??null))||null;
 }
-async function consultarCanvasNotasInicio(items){
-  if(!items.length||!canvasDisponible())return;
-  const firma=JSON.stringify([...new Set(items.map(e=>JSON.stringify([e.ramo.id,e.ramo.seccion??null])))].sort());
+// ─── Notas publicadas en Canvas que faltan en GradeHub ──────────────────────
+// Con Canvas conectado, Inicio lee solo las notas de los ramos abiertos y junta
+// lo que falta anotar en UNA tarjeta, sin mostrar las notas: «Revisar» abre la
+// revisión de siempre, de a una y con «Omitir». Nada se escribe solo. Las tareas
+// quedan en memoria; lo omitido se recuerda en este teléfono por el id de su
+// tarea, sin nota ni nombre. «Traer notas» en Ajustes las sigue mostrando todas.
+const claveNotasVistasCanvas=uid=>'gradehub_canvas_notas_vistas_'+uid;
+const NOTAS_VISTAS_CANVAS_MAX=500;
+function notasVistasCanvas(){
+  try{const ids=JSON.parse(localStorage.getItem(claveNotasVistasCanvas(currentUser?.id))||'[]');return new Set(Array.isArray(ids)?ids:[]);}catch(e){return new Set();}
+}
+function marcarNotasVistasCanvas(ids){
+  if(!currentUser?.id||!ids.length)return;
+  const vistas=[...new Set([...notasVistasCanvas(),...ids])].slice(-NOTAS_VISTAS_CANVAS_MAX);
+  try{localStorage.setItem(claveNotasVistasCanvas(currentUser.id),JSON.stringify(vistas));}catch(e){}
+}
+function olvidarNotasVistasCanvas(){
+  if(currentUser?.id)try{localStorage.removeItem(claveNotasVistasCanvas(currentUser.id));}catch(e){}
+}
+function ramoAbiertoCanvas(r){return !r.cierre&&!notaPortalValida(r.notaOficial)&&!Number.isFinite(r.avgOverride);}
+// Lo que se puede ofrecer sin que la persona lo haya pedido: una nota completa
+// y con alguna casilla vacía donde ir. Una sola parte publicada («I1 - Parte 1»)
+// no se sabe si es la evaluación entera, así que espera a las demás.
+function notaCanvasOfrecible(p){return !!p.canvasId&&p.valor!=null&&!p.incompleta&&p.partes!==1&&!!(p.target||p.elegir);}
+function novedadesCanvasInicio(){
+  const d=lecturaCanvasInicio;if(!contextoCanvasInicioVigente(d))return [];
+  const vistas=notasVistasCanvas();
+  return (d.cursos||[]).filter(c=>S.ramos.includes(c.ramo)&&(c.ramo.seccion??null)===c.seccion&&ramoAbiertoCanvas(c.ramo))
+    .flatMap(c=>resumenNotasCanvas(c.tareas,c.ramo).propuestas.filter(p=>notaCanvasOfrecible(p)&&!vistas.has(p.canvasId)));
+}
+async function consultarCanvasNotasInicio(){
+  if(!canvasDisponible())return;
+  const ramos=S.ramos.filter(r=>siglaRamoCanvas(r)&&ramoAbiertoCanvas(r));if(!ramos.length)return;
+  const firma=JSON.stringify(ramos.map(r=>JSON.stringify([r.id,r.seccion??null])).sort());
   if(contextoCanvasInicioVigente(lecturaCanvasInicio)&&lecturaCanvasInicio.firma===firma&&Date.now()-lecturaCanvasInicio.cuando<300000)return;
-  const d={firma,cuando:Date.now(),estado:S,cuenta:currentUser.id,tenant:S.tenant,periodo:semester(),propuestas:[]};lecturaCanvasInicio=d;
+  const d={firma,cuando:Date.now(),estado:S,cuenta:currentUser.id,tenant:S.tenant,periodo:semester(),propuestas:[],cursos:[]};lecturaCanvasInicio=d;
   try{
     if(!(await pluginCanvas().estado())?.conectado||!contextoCanvasInicioVigente(d))return;
     const cursos=await cursosCanvas();
     if(!contextoCanvasInicioVigente(d))return;
-    for(const r of [...new Set(items.map(e=>e.ramo))]){
+    for(const r of ramos){
       const candidatos=cursos.filter(c=>c.sigla===siglaRamoCanvas(r)&&(!r.seccion||c.seccion===Number(r.seccion)));
       if(candidatos.length!==1)continue;
       const curso=candidatos[0],seccionInicio=r.seccion??null;
       // No atribuye notas de otro período al semestre activo.
       const [anio,parte]=d.periodo.split('-');if(!curso.periodo.includes(anio)||!curso.periodo.includes(parte==='1'?'primer':'segundo'))continue;
-      const respuesta=await pluginCanvas().get({path:`courses/${curso.id}/assignments`,params:{'include[]':['submission'],order_by:'due_at',per_page:100}});
+      let respuesta;
+      try{respuesta=await pluginCanvas().get({path:`courses/${curso.id}/assignments`,params:{'include[]':['submission'],order_by:'due_at',per_page:100}});}
+      catch(e){
+        // Un curso puede esconder sus tareas: los demás se leen igual.
+        if(contextoCanvasInicioVigente(d)&&[401,403,404].includes(Number(e?.code)))continue;
+        throw e;
+      }
       if(!contextoCanvasInicioVigente(d)||!S.ramos.includes(r)||(r.seccion??null)!==seccionInicio)return;
+      d.cursos.push({ramo:r,seccion:seccionInicio,tareas:respuesta?.data});
       const destinos=destinosNotaCanvas(r);
       // La tarjeta afirma que es ESTA nota: un parecido solo por tipo no basta.
       d.propuestas.push(...resumenNotasCanvas(respuesta?.data,r).propuestas.filter(p=>{
         const destino=destinos.find(d=>claveNotaCanvas(d)===p.target);
-        return destino&&puntajeCanvas(destino.nombres,p.titulo,'')===3;
+        return destino&&p.partes!==1&&puntajeCanvas(destino.nombres,p.titulo,'')===3;
       }).map(p=>({...p,seccionInicio})));
     }
   }catch(e){
     // Sin conexión o puente antiguo: sigue disponible el ingreso manual.
   }
-  if(contextoCanvasInicioVigente(d))renderNotaPendienteInicio(new Date(),false);
+  if(!contextoCanvasInicioVigente(d))return;
+  const caja=document.getElementById('home-nota-pendiente'),oculta=caja?.hidden;
+  renderNotaPendienteInicio(new Date(),false);
+  // Una pregunta a la vez: si apareció esta tarjeta, el programa espera.
+  if(oculta&&!caja.hidden){
+    track('canvas_notas_inicio',{notas:novedadesCanvasInicio().length});
+    void renderProgramaInicio();
+  }
+}
+// Volver a la app después del aviso de Canvas: se mira de nuevo, sin esperar
+// los cinco minutos, si la última lectura tiene más de uno.
+function revisarNotasCanvasAlVolver(){
+  if(document.visibilityState!=='visible'||!lecturaCanvasInicio||Date.now()-lecturaCanvasInicio.cuando<60000)return;
+  lecturaCanvasInicio.cuando=0;
+  if(document.getElementById('screen-home')?.classList.contains('active'))void consultarCanvasNotasInicio();
+}
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',revisarNotasCanvasAlVolver);
+function textoNovedadesCanvas(notas){
+  const nombreRamo=id=>S.ramos.find(r=>r.id===id)?.nombre||'';
+  if(notas.length===1)return {titulo:'Tienes una nota en Canvas sin anotar',detalle:notas[0].titulo+' · '+nombreRamo(notas[0].ramoId)};
+  const ramos=[...new Set(notas.map(p=>nombreRamo(p.ramoId)))];
+  return {titulo:'Tienes '+notas.length+' notas en Canvas sin anotar',
+    detalle:ramos.length>2?ramos[0]+' y '+(ramos.length-1)+' ramos más':ramos.join(' y ')};
+}
+function pintarNovedadesCanvas(caja,notas,items){
+  const {titulo,detalle}=textoNovedadesCanvas(notas);
+  caja.hidden=false;caja.dataset.clave='canvas';
+  caja.innerHTML=`<div class="nota-inicio-fila"><div class="nota-inicio-texto"><h2 id="nota-inicio-titulo">${esc(titulo)}</h2><p class="nota-inicio-ramo">${esc(detalle)}</p></div>
+    <div class="nota-inicio-acciones"><button type="button" data-nota-inicio-canvas>Revisar</button></div></div><button type="button" class="nota-inicio-cerrar" data-nota-inicio-ahora aria-label="Ahora no: notas de Canvas"></button>`;
+  caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{
+    const vigentes=novedadesCanvasInicio();if(!vigentes.length)return renderNotaPendienteInicio();
+    // Con una sola, si es la que Inicio preguntaba, al guardar se dice cuánto necesita ahora.
+    entradaNotaInicio=vigentes.length===1&&items.find(e=>claveNotaCanvas({ramo:e.ramo,cat:e.cat,casilla:Number.isInteger(e.slot)?e.slot+1:null})===vigentes[0].target)||null;
+    abrirRevisionNotasCanvas(vigentes,0);openModal();
+  };
+  caja.querySelector('[data-nota-inicio-ahora]').onclick=()=>{
+    marcarNotasVistasCanvas(novedadesCanvasInicio().map(p=>p.canvasId));
+    pausarNotaInicio();renderNotaPendienteInicio(new Date(),false);
+    showToast('Quedan en Ajustes › Canvas, en «Traer notas»');
+  };
 }
 function guardarNotaInicio(item,raw){
-  if(!enAppNativa()||item.estado!==S||item.clave!==claveNotaInicio(item))return false;
+  if(item.estado!==S||item.clave!==claveNotaInicio(item))return false;
   const vigente=notasRecientesInicio().find(e=>e.clave===item.clave);
   if(!vigente){renderNotaPendienteInicio();return false;}
   const valor=parseNota(raw),error=document.getElementById('nota-inicio-error'),campo=document.getElementById('nota-inicio-valor');
@@ -201,7 +282,7 @@ function guardarNotaInicio(item,raw){
   const lectura=lecturaDespuesDeNota(r);
   renderHome();
   if(typeof renderAgenda==='function')renderAgenda();
-  vibrar('nota');showToast(lectura);
+  vibrar('nota');momentoResena('nota');showToast(lectura);
   return true;
 }
 function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
@@ -209,6 +290,9 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   const items=notaInicioPausada(ahora)?[]:notasRecientesInicio(ahora),item=items[0],campo=caja.querySelector('#nota-inicio-valor');
   // Una lectura de Canvas no borra lo que la persona ya empezó a escribir.
   if(item&&caja.dataset.clave===item.clave&&(campo?.value||campo&&document.activeElement===campo))return;
+  if(consultar)void consultarCanvasNotasInicio();
+  const novedades=novedadesCanvasInicio();
+  if(novedades.length){pintarNovedadesCanvas(caja,novedades,items);return;}
   caja.hidden=!item;caja.innerHTML='';if(!item)return;
   caja.dataset.clave=item.clave;
   const propuesta=propuestaCanvasNotaInicio(item),nombre=nombreNotaInicio(item);
@@ -220,7 +304,7 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   const ahoraNo=caja.querySelector('[data-nota-inicio-ahora]');
   // El toque en la X no debe guardar por blur lo que se estaba escribiendo.
   ahoraNo.onpointerdown=e=>e.preventDefault();
-  ahoraNo.onclick=()=>{cancelada=true;descartarNotaInicio(item);};
+  ahoraNo.onclick=()=>{cancelada=true;deslizarCambio(caja,()=>descartarNotaInicio(item));};
   if(propuesta)caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{
     const vigente=notasRecientesInicio().find(e=>e.clave===item.clave),p=vigente&&propuestaCanvasNotaInicio(vigente);
     if(!p)return renderNotaPendienteInicio();
@@ -230,5 +314,4 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
     abrirNotaEnFila(e.currentTarget,{idCampo:'nota-inicio-valor',alGuardar:raw=>cancelada?false:guardarNotaInicio(item,raw)});
   };
   caja.querySelector('form').onsubmit=e=>{e.preventDefault();document.getElementById('nota-inicio-valor')?.blur();};
-  if(consultar)void consultarCanvasNotasInicio(items);
 }

@@ -21,10 +21,85 @@ function agendaSinFecha(){
   return out;
 }
 
-function abrirFechaAgenda(item){
+// Una hoja solo para la fecha, sobre la Agenda. Antes llevaba a la ficha y abría
+// «Editar evaluación» con el nombre seleccionado: poner 10 fechas eran 10 idas
+// y vueltas (HIG Sheets: una tarea corta, y al terminar sigues donde estabas).
+function abrirFechaAgenda(item,casilla=0){
   if(!item)return;
-  openRamo(item.ramo.id);
-  setTimeout(()=>openEditCatModal(item.cat.id),320);
+  const {ramo:r,cat}=item,caja=document.getElementById('modal-content');
+  // Un grupo entero con una sola fecha se cambia como una sola.
+  const casillas=cat.slots>1&&!cat.fecha;
+  caja.innerHTML=`<form class="fecha-agenda" novalidate><h2 class="modal-title" id="modal-titulo">${esc(cat.nombre)}</h2>
+    <p class="modal-desc">${esc(r.nombre)}</p>
+    ${casillas?fechasCasillasHTML(r,cat,cat.slots):campoFechaHoraHTML('m-cat',cat.fecha,cat.hora,true,cat.sala||'')+sugerenciaFechaHTML('m-cat',fechaCompartida(r,cat,null,cat))}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-fecha-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
+  caja.querySelector('[data-fecha-cancelar]').addEventListener('click',()=>closeModal());
+  caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarFechaAgenda(r.id,cat.id);});
+  openModal();
+  // En un grupo largo, la que se tocó queda a la vista.
+  if(casilla>1)document.getElementById(`m-casilla-${casilla}-fecha`)?.scrollIntoView({block:'center'});
+}
+function guardarFechaAgenda(ramoId,catId){
+  // Se busca de nuevo: al sincronizar, el ramo puede haber cambiado de objeto.
+  const r=(S.ramos||[]).find(x=>x.id===ramoId),cat=r&&(r.categorias||[]).find(c=>c.id===catId);
+  if(!cat){closeModal();return;}
+  const antes=JSON.stringify(cat);
+  if(cat.slots>1&&!cat.fecha)guardarFechasCasillas(r,cat);
+  else{
+    marcarFechaUsuarioSiCambio(cat,document.getElementById('m-cat-fecha').value||null,leerHora('m-cat'));
+    marcarOrigenCompartido(cat,'m-cat');asignarSalaEvaluacion(cat,leerSala('m-cat'));
+  }
+  closeModal();
+  if(JSON.stringify(cat)===antes)return;
+  save();track('edit_categoria',{tiene_fecha:true,desde:'agenda'});
+  renderAgenda();if(typeof renderHome==='function')renderHome();
+  showToast('Fecha guardada');
+}
+
+// Todas las que faltan en una sola hoja: al partir el semestre son 15 o 20, y de
+// a una eran 15 hojas (HIG Entering data). Las que no se sepan quedan vacías.
+function filasSinFechaAgenda(){
+  return agendaSinFecha().flatMap(({ramo:r,cat})=>{
+    if(!(cat.slots>1))return [{ramo:r,cat,slot:null,nombre:cat.nombre,compartida:fechaCompartida(r,cat,null,cat)}];
+    const vacias=new Set(calculoRamoConCompuertas(r).res.emptyLeaves.map(n=>n.id));
+    return notasPorFilaCasillas(cat,cat.slots).flatMap((n,i)=>{
+      if(n&&(n.fecha||!vacias.has(n.id)))return [];
+      const nombre=n?nombreNotaCasilla(r,cat,n):etiquetaCasilla(r,cat,i);
+      return [{ramo:r,cat,slot:i,nombre,compartida:fechaCompartida(r,cat,n?n.nombre:nombre,n)}];
+    });
+  });
+}
+function abrirFechasPendientes(){
+  const filas=filasSinFechaAgenda().map(({ramo,cat,...f},i)=>({...f,ramoId:ramo.id,catId:cat.id,ramo,id:'fp-'+i}));
+  if(!filas.length)return;
+  const ramos=[...new Set(filas.map(f=>f.ramo))],caja=document.getElementById('modal-content');
+  caja.innerHTML=`<form class="fecha-agenda fechas-agenda" novalidate><h2 class="modal-title" id="modal-titulo">Poner fechas</h2>
+    <p class="modal-desc">Llena las que sepas. Las demás quedan en Pendientes.</p>
+    ${ramos.map(r=>`<fieldset><legend><span class="ag-ramo-dot" style="background:${esc(r.color||'var(--primary)')}" aria-hidden="true"></span>${esc(r.nombre)}</legend>${filas.filter(f=>f.ramo===r).map(f=>`<div class="fechas-fila"><label for="${f.id}-fecha">${esc(f.nombre)}</label><input type="date" id="${f.id}-fecha" autocomplete="off"/><input type="time" id="${f.id}-hora" hidden disabled/></div>${sugerenciaFechaHTML(f.id,f.compartida)}`).join('')}</fieldset>`).join('')}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-fecha-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
+  // La hora solo llega con «Usar»: si después se cambia el día, ya no corresponde.
+  filas.forEach(f=>document.getElementById(f.id+'-fecha').addEventListener('input',e=>{
+    if(e.target.value!==e.target.dataset.compartida)document.getElementById(f.id+'-hora').value='';
+  }));
+  caja.querySelector('[data-fecha-cancelar]').addEventListener('click',()=>closeModal());
+  caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarFechasPendientes(filas);});
+  openModal();
+}
+function guardarFechasPendientes(filas){
+  let puestas=0;
+  filas.forEach(f=>{
+    const fecha=document.getElementById(f.id+'-fecha')?.value;if(!fecha)return;
+    const r=(S.ramos||[]).find(x=>x.id===f.ramoId),cat=r&&(r.categorias||[]).find(c=>c.id===f.catId);if(!cat)return;
+    if(f.slot!==null&&!Array.isArray(cat.notas))cat.notas=[];
+    const item=f.slot===null?cat:notaDeCasilla(r,cat,f.slot);
+    if(!marcarFechaUsuarioSiCambio(item,fecha,leerHora(f.id)))return;
+    marcarOrigenCompartido(item,f.id);puestas++;
+  });
+  closeModal();
+  if(!puestas)return;
+  save();track('edit_categoria',{tiene_fecha:true,desde:'agenda_varias'});
+  renderAgenda();if(typeof renderHome==='function')renderHome();
+  showToast(puestas===1?'Fecha guardada':`${puestas} fechas guardadas`);
 }
 
 function resolverRecorreccionAgenda(ramoId,catId,notaId){
