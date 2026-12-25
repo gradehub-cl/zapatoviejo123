@@ -472,14 +472,16 @@ const US={
   uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
   uch:{t:'la U. de Chile',m:'UCH',a:['#1f7ae0','#56e2e8'],h:['Todas las carreras de la FEN, con malla','Tu correo @ug.uchile.cl para entrar','Programas y ponderaciones de tu sección']},
   uai:{t:'la UAI',m:'UAI',a:['#8b93a3','#2dd4bf'],h:['Las 26 carreras, con su malla','Programas oficiales de tus ramos','Las reglas de nota de la UAI']},
-  uandes:{t:'la U. de los Andes',m:'UA',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
+  uandes:{t:'la U. de los Andes',m:'UANDES',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
   udd:{t:'la UDD',m:'UDD',a:['#1a7fd6','#2dd4bf'],h:['Más de 40 carreras con malla','Los bachilleratos de un año','Las siglas de los ramos de tu carrera']}};
 const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
+/* Una sigla larga (UANDES, USACH) se achica para caber en el cuadro. */
+function ponerMono(m){mono.textContent=m;mono.style.fontSize=m.length>3?'calc(clamp(28px,4vw,40px)*'+(3.2/m.length).toFixed(2)+')':'';}
 lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   const u=US[b.dataset.lpU];if(!u)return;
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+u.t;
-  mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
+  ponerMono(u.m);mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   hechos.innerHTML=u.h.map(x=>'<li>'+x+'</li>').join('');
   lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
@@ -500,7 +502,7 @@ function unis(){if(listaU)return listaU;
 function elegirOtra(u,b){
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+(u.art||u.n);
-  mono.textContent=u.m;mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
+  ponerMono(u.m);mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
     :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];

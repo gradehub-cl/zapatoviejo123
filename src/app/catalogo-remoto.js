@@ -152,15 +152,24 @@ function repintarAlCargarCursosUC(tenant,repintar,q,carrera){
   if(!String(q||'').trim())pedirFrecuentesUc(carrera||S.carrera,repintar);
   buscarCatalogoUcServidor(q,repintar);
 }
-// Al abrir el buscador, primero lo que más toma la gente de tu carrera, sin
-// repetir lo que ya tienes. Solo reordena: no agrega ni quita resultados.
-function priorizarFrecuentesUc(res,yaTengo){
-  if(!_frecuentesUc.length)return res;
-  const lugar=new Map(_frecuentesUc.map((s,i)=>[s,i]));
-  const frec=res.filter(r=>r.sigla&&lugar.has(r.sigla)&&!yaTengo.has(normName(r.nombre)))
-    .sort((a,b)=>lugar.get(a.sigla)-lugar.get(b.sigla));
-  const usados=new Set(frec);
-  return frec.concat(res.filter(r=>!usados.has(r)));
+// Lo que se ve al abrir el buscador, antes de escribir: los ramos de tu malla
+// en tu semestre; después, en la UC, lo que más toma la gente de tu carrera, y
+// los semestres que vienen. Salían los de 1.er semestre (o de otra carrera) a
+// quien va en 4.º. Lo que ya tienes o ya cursaste va al final: se repite
+// buscándolo. Solo reordena: no agrega ni quita resultados.
+function ordenarAlAbrirBuscador(res,yaTengo){
+  const lugar=new Map((S.tenant==='uc'?_frecuentesUc:[]).map((s,i)=>[s,i]));
+  const cursados=new Set((S.historial||[]).flatMap(h=>h.ramos||[]).map(r=>normName(r.nombre)));
+  const sem=Number(S.careerSemestre)||1;
+  const orden=r=>{
+    const n=normName(r.nombre),suSem=r.propio&&Number(r.semestre)||0;
+    if(yaTengo.has(n)||cursados.has(n))return 9000;
+    if(suSem===sem)return 0;
+    if(r.sigla&&lugar.has(r.sigla))return 1+lugar.get(r.sigla);
+    if(suSem)return suSem>sem?1000+suSem:2000-suSem;
+    return r.propio?3000:4000;
+  };
+  return res.map((r,i)=>[orden(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 }
 // El buscador cubre toda la universidad, no solo tu carrera: se piden las
 // mallas diferidas aunque la tuya venga en el archivo base (Ingeniería UC).

@@ -20,6 +20,6 @@ const CONOCIDAS=new Set(['auth-laser','lp-laser','lp-brillo','hojaHuella']);
 const LIBRES=new Set(['transform','opacity','translate','scale','rotate','animation-timing-function']);
 const malas=[...infinitas].filter(n=>!CONOCIDAS.has(n)&&cuadros.get(n).some(p=>!LIBRES.has(p)));
 assert.ok(infinitas.size>=5,'encuentra las animaciones que se repiten');
-for(const n of ['clases-brillo','homeWrappedBurbuja','homeWrappedRelleno','avance-halo'])assert.ok(infinitas.has(n),`${n} sigue animando Inicio`);
+for(const n of ['clases-brillo','homeWrappedBurbuja','homeWrappedRelleno'])assert.ok(infinitas.has(n),`${n} sigue animando Inicio`);
 assert.deepEqual(malas.map(n=>`${n}: ${cuadros.get(n).join(', ')}`),[],'animaciones sin fin que obligan a repintar');
 console.log(`Animaciones sin repintar: ${infinitas.size} revisadas, OK`);

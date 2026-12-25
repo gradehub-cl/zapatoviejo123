@@ -27,15 +27,21 @@ const TOPES={
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
-  'app-session.js':33*KB,
+  // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
+  // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
+  'app-session.js':34*KB,
   'marketplace.js':88*KB,
   // Diferido: se baja al abrir Clases, Alumnos o Admin (cargarPanelProfesor).
   'profesor.js':112*KB,
   // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
   'wrapped.js':26*KB,
   // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
-  // 12,2 KB (23-12-2026): main estaba a 11,998 de 12,0; el texto singular de los prerrequisitos suma ~20 B.
-  'plan-carrera.js':12.2*KB,
+  // +7 KB (24-12-2026): la ruta crítica (ruta.js) y su pantalla. No se puede
+  // separar: la usa la primera vista del plan. No toca lo que baja al abrir.
+  // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
+  'plan-carrera.js':20*KB,
+  // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
+  'optimizador.js':16*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.

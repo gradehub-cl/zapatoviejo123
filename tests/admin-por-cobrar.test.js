@@ -89,6 +89,22 @@ opciones[1].listeners.click();monto.value='$500';monto.listeners.input();
   monto.value='$9.999';await confirmar.listeners.click();
   assert.equal(llamadas.length,1,'no deja pagar más de lo que debe');
   assert.match(error.textContent,/entre \$1 y \$1\.000/);
+  // Sin señal supabase-js no lanza: devuelve el error del fetch, que no llega crudo a la hoja.
+  ctx.marcarCobroAdmin=async()=>({error:{message:'TypeError: Load failed',details:'',hint:'',code:''}});
+  monto.value='$500';await confirmar.listeners.click();
+  assert.equal(error.textContent,'No se guardó el pago. Actualiza e intenta de nuevo.');
+  assert.doesNotMatch(error.textContent,/TypeError/);
+  assert.equal(repintado,1,'un pago fallido no repinta');
+  // mensajeErrorAdmin (admin-hoy.js) también es el de Denuncias: solo pasa un P0001 corto o un Error propio.
+  const msj=(e)=>{ctx.__e=e;return run("mensajeErrorAdmin(__e,'Respaldo.')");};
+  assert.equal(msj({message:'TypeError: Failed to fetch',code:''}),'Respaldo.');
+  assert.equal(msj({message:'permission denied for function admin_resolver_denuncia',code:'42501'}),'Respaldo.');
+  assert.equal(msj({message:'column "x" does not exist',code:'P0001'}),'Respaldo.','P0001 con texto de Postgres tampoco');
+  assert.equal(msj({message:'la denuncia ya fue resuelta',code:'P0001'}),'La denuncia ya fue resuelta');
+  assert.equal(msj(run("new TypeError('Load failed')")),'Respaldo.');
+  assert.equal(msj(run("new TypeError('Cannot read properties of null')")),'Respaldo.','un TypeError de código no se muestra');
+  assert.equal(msj(run("Error('Elige un PDF de hasta 10 MB.')")),'Elige un PDF de hasta 10 MB.');
+  assert.equal(msj(null),'Respaldo.');assert.equal(msj(undefined),'Respaldo.');
   // Hoy, Personas y «Cobrado por mes» dicen lo mismo que Por cobrar (21-12-2026).
   assert.equal(r.deudas.reduce((t,x)=>t+x.monto,0),r.debe,'cada peso de «Te deben» tiene su fecha');
   ctx.vistaAdmin=ctx.vistaAdmin||{};

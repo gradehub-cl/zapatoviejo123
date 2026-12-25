@@ -245,6 +245,12 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  ctx.dos=[{user_id:'p-dos',nombre:'Docente sintético',estado:'aprobado',anuncios:[{...anuncio,id:'d1'},{...anuncio,id:'d2'}]}];
  assert.match(run('panelAdminHigHTML(uno,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>1 anuncio</);
  assert.match(run('panelAdminHigHTML(dos,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>2 anuncios</);
+ // Alcance: singular con una sola cuenta (datos sintéticos).
+ ctx.alcUno=[{dia:'2026-09-01',vieron:1,abrieron:0,contactaron:0}];
+ ctx.alcTres=[{dia:'2026-09-01',vieron:3,abrieron:0,contactaron:0}];
+ const alcUno=run('clasesEstadisticasAdminHTML([],alcUno,new Date("2026-09-02T00:00:00Z").getTime())'),alcTres=run('clasesEstadisticasAdminHTML([],alcTres,new Date("2026-09-02T00:00:00Z").getTime())');
+ assert.match(alcUno,/1 cuenta por campaña/);assert.doesNotMatch(alcUno,/1 cuentas/);
+ assert.match(alcTres,/3 cuentas por campaña/);
  // Segmentados de Admin a 44 pt de alto (HIG Buttons y Accessibility): ninguna regla los deja más bajos.
  const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
  for(const sel of ['.adm .pe-periodos button','.adm-lista .adm-seg button']){

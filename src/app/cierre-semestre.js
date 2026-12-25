@@ -17,7 +17,7 @@ function revisionCierreSemestre(base){
     // Un examen eximido que el programa reemplaza (p. ej. por la máxima nota)
     // conserva su peso, pero no tiene casillas: no es una evaluación faltante.
     for(const c of estructura.children||[]){if(c.weight>0&&!c.children.length&&!categoriaEximida(r,c))faltantes.push(c.name||'Evaluaciones sin registrar');}
-    if(!Number.isFinite(ramoAvg(r,undefined,base.ramos)))faltantes.push('Revisa las ponderaciones y las notas de este ramo');
+    if(!Number.isFinite(ramoAvg(r,undefined,base.ramos)))faltantes.push('revisar las ponderaciones y las notas');
     if(faltantes.length)pendientes.push({id:r.id,nombre:r.nombre,evaluaciones:[...new Set(faltantes)]});
   }
   // Un ramo que incorpora un laboratorio pendiente tampoco tiene final cerrada.

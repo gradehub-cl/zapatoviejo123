@@ -129,7 +129,8 @@ function tomasCaja(){
   const pasos=document.getElementById('home-pasos');
   const ancla=pasos&&typeof pasos.closest==='function'?pasos.closest('.gpa-card'):null;
   if(!caja&&ancla&&typeof ancla.insertAdjacentHTML==='function'){
-    ancla.insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
+    // Bajo la próxima evaluación, que va pegada al promedio.
+    (document.getElementById('home-insights')||ancla).insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
     caja=document.getElementById('home-tomas');
   }
   return caja;

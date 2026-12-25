@@ -24,7 +24,7 @@ run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{
 run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
-const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
+const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n,a)=>(${resp})(n,a)};`);
 
 (async()=>{
   console.log('\n=== Aparece solo cuando el SQL está aplicado ===');
@@ -462,6 +462,41 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
   chk('elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html:root \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html:root \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
+  {const est=fs.readFileSync(raiz+'styles.css','utf8');
+   // 2026-12-23: el fondo gris de los botones de la ficha tapaba el de la acción principal, con letra blanca.
+   chk('«Agregar a amigos» se lee en la ficha',est.indexOf('.amigos-perfil-botones .amigo-boton.principal{background:var(--primary)')>est.indexOf('.amigos-perfil-botones .amigo-boton{flex:1'));}
+  // 2026-12-24: aparecer en búsquedas y mostrar el apellido (supabase/amigos_visibilidad.sql).
+  {const html=e=>run(`privacidadAmigosHTML(${JSON.stringify(e)})`);
+   const con=html({aparece_busqueda:true,muestra_apellido:false});
+   chk('sin el SQL aplicado no se ofrecen',!/amigos-(busqueda|apellido)/.test(html({username:'ana_s'})));
+   chk('con el SQL, cada interruptor dice cómo está',/id="amigos-busqueda"[^>]* checked/.test(con)&&/id="amigos-apellido"/.test(con)&&!/id="amigos-apellido"[^>]* checked/.test(con));
+   cliente(`(n,a)=>{globalThis.__vis=[n,a];return {data:{aparece_busqueda:false,muestra_apellido:true},error:null}}`);
+   run(`globalThis.__qsa=document.querySelectorAll;document.querySelectorAll=()=>[]`);
+   await run(`amigosEstadoCache={username:'ana_s',aparece_busqueda:true,muestra_apellido:true};cambiarVisibilidadAmigos('busqueda',false)`);
+  chk('apagar manda solo ese ajuste y guarda la respuesta',run('JSON.stringify(__vis)')==='["amigos_visibilidad",{"p_busqueda":false}]'&&run('amigosEstadoCache.aparece_busqueda===false&&amigosEstadoCache.muestra_apellido===true'));
+   cliente(`()=>({data:null,error:{message:'Failed to fetch'}})`);
+   await run(`cambiarVisibilidadAmigos('apellido',false)`);
+   chk('si falla, el estado queda como estaba',run('amigosEstadoCache.muestra_apellido===true'));
+   run(`document.querySelectorAll=globalThis.__qsa`);}
+  // Denunciar: dos toques seguidos no mandan dos denuncias y, si falla, el botón vuelve.
+  {run(`globalThis.__r=[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector];
+     globalThis.__llamadas=0;globalThis.__soltar=null;globalThis.__fallar=false;globalThis.__cerrado=0;globalThis.__avisoD=null;globalThis.__confirmado=0;
+     globalThis.__boton={disabled:false,textContent:'Enviar denuncia'};globalThis.__manejador=null;globalThis.__busy=false;
+     openModal=()=>{};closeModal=()=>{__cerrado++;};showToast=m=>{__avisoD=m;};showConfirm=()=>{__confirmado++;};
+     document.querySelector=s=>s==='[form="amigos-denuncia"]'?__boton:null;
+     document.getElementById('amigos-denuncia').addEventListener=(t,fn)=>{if(t==='submit')__manejador=fn;};
+     rpcAmigos=()=>{__llamadas++;return new Promise((res,rej)=>{__soltar=()=>__fallar?rej(new Error('Failed to fetch')):res(null);});};
+     globalThis.__ev={preventDefault(){},target:{motivo:{value:'spam'},querySelector:()=>({value:''}),setAttribute(){__busy=true;},removeAttribute(){__busy=false;}}};
+     abrirDenunciarAmigo('usuario_ej');`);
+   const a=run(`__manejador(__ev)`),b=run(`__manejador(__ev)`);
+   chk('dos toques seguidos mandan una sola denuncia',run('__llamadas')===1);
+   chk('mientras espera el botón dice «Enviando…», está deshabilitado y el formulario ocupado',run(`__boton.disabled&&__boton.textContent==='Enviando…'&&__busy`));
+   run('__soltar()');await a;await b;
+   chk('si sale bien, cierra y ofrece bloquear',run('__cerrado===1&&__confirmado===1'));
+   run(`__boton.disabled=false;__boton.textContent='Enviar denuncia';__fallar=true;__llamadas=0;__cerrado=0;__confirmado=0;`);
+   const c=run(`__manejador(__ev)`);run('__soltar()');await c;
+   chk('si falla, el botón vuelve a «Enviar denuncia», se quita el ocupado y se avisa',run(`!__boton.disabled&&__boton.textContent==='Enviar denuncia'&&!__busy&&__avisoD!==null&&__cerrado===0&&__confirmado===0`));
+   run(`[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector]=__r;`);}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});

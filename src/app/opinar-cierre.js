@@ -67,20 +67,21 @@ function pedirSeccionArchivado(r,periodo,{alVolver,seguir}){
   <form class="calif-nombre" novalidate><label class="modal-label" for="rc-seccion">¿En qué sección estabas?</label>
   <div class="modal-input"><input type="text" inputmode="numeric" id="rc-seccion" maxlength="3" autocomplete="off" enterkeyhint="go" placeholder="Ej.: 3" aria-describedby="rc-seccion-ayuda rc-seccion-error"></div>
   <p id="rc-seccion-ayuda" class="calif-opcional">Sale en tu horario o en tu portal. Así tu opinión queda con el profesor que tuviste.</p>
-  <p id="rc-seccion-error" class="calif-error" role="alert"></p>
+  <p id="rc-seccion-error" class="calif-error" role="alert" hidden></p>
   <div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cancelar>Volver</button><button type="submit" class="btn-confirm">Continuar</button></div></form>`;
  const form=caja.querySelector('form'),input=form.querySelector('input'),mensaje=form.querySelector('[role=alert]'),boton=form.querySelector('[type=submit]');
  form.querySelector('[data-rc-cancelar]').onclick=()=>alVolver();
+ input.addEventListener('input',()=>limpiarErrorCampo('rc-seccion','rc-seccion-error'));
  form.onsubmit=async e=>{
   e.preventDefault();if(boton.disabled||currentUser?.id!==cuenta)return;
   const seccion=parseSeccion(input.value);
-  if(seccion==null){mensaje.textContent='Escribe tu sección como un número entre 1 y 999.';input.focus();return;}
-  boton.disabled=true;mensaje.textContent='';
+  if(seccion==null){mostrarErrorCampo('rc-seccion','rc-seccion-error','Escribe tu sección como un número entre 1 y 999.');input.focus();return;}
+  boton.disabled=true;mensaje.textContent='';mensaje.hidden=true;
   const actual=ramoArchivadoVigente(r,periodo);actual.seccion=seccion;save();
   let guardada=false;try{guardada=await respaldoAlDia();}catch(e){}
   if(currentUser?.id!==cuenta||!form.isConnected||!document.getElementById('modal').classList.contains('open'))return;
   boton.disabled=false;
-  if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Revisa tu conexión e intenta de nuevo.';return;}
+  if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Revisa tu conexión e intenta de nuevo.';mensaje.hidden=false;return;}
   seguir(ramoArchivadoVigente(r,periodo));
  };
  openModal();enfocarEnHoja(input);

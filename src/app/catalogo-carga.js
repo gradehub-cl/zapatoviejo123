@@ -183,6 +183,7 @@ function cargarMallasUC(tenant){
 //   notas; se baja al abrir Profesor, Alumnos o Admin.
 // - wrapped.js (la presentación del cierre): se baja al ver su tarjeta en Inicio.
 // - plan-carrera.js («Planifica tu carrera»): se baja al abrirlo en Herramientas.
+// - optimizador.js (el mejor horario para la toma): se baja al abrir el armador.
 // - lector-horario.js (lee fotos, PDF y calendarios): se baja al abrir «Sube tu
 //   horario».
 // - hojas.js (subir el programa, calificar ramo y profe): se baja unos segundos

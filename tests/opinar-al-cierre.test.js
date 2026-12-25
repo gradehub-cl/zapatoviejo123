@@ -68,5 +68,25 @@ const pendientes=async()=>JSON.parse(await run("ramosPorOpinar(S.historial[0].ra
   assert.equal(await profe('2026-1'),null,'los semestres pasados no');
   calif={data:[{puede_calificar:true,mi_estrellas:4}]};assert.equal(await profe(),null,'ya calificado');
   calif={error:{message:'ramo o sección no sincronizados en tu semestre actual'}};assert.equal(await profe(),null,'sin el SQL no se ofrece');
+
+  // Ramo archivado sin sección: el error marca el campo y se borra al corregir.
+  {
+    const campo=el('rc-seccion'),aviso=el('rc-seccion-error'),atrib={},oyentes={};
+    campo.setAttribute=(k,v)=>{atrib[k]=v};campo.removeAttribute=k=>{delete atrib[k]};campo.addEventListener=(e,f)=>{oyentes[e]=f};
+    aviso.hidden=true;campo.value='abc';
+    const boton={disabled:false},formu={isConnected:true,querySelector:q=>q==='input'?campo:q==='[role=alert]'?aviso:q==='[type=submit]'?boton:{}};
+    el('modal-content').querySelector=q=>q==='form'?formu:null;el('modal').classList.contains=()=>true;
+    cuenta([]);ctx.__seg=()=>{};ctx.__r=ramo('a','TST100',null);
+    run('openModal=()=>{};enfocarEnHoja=()=>{};var syncToCloud=()=>{}');
+    run("pedirSeccionArchivado(__r,'2026-2',{alVolver(){},seguir:__seg})");
+    const enviar=()=>formu.onsubmit({preventDefault(){}});
+    await enviar();assert.equal(atrib['aria-invalid'],'true','el campo queda marcado');
+    assert.equal(aviso.hidden,false);assert.match(aviso.textContent,/entre 1 y 999/);
+    campo.value='3';oyentes.input();assert.equal(aviso.hidden,true,'el error se oculta al corregir');assert.equal(atrib['aria-invalid'],undefined);
+    // Sin conexión: el aviso se ve, sin marcar el campo.
+    run('respaldoAlDia=async()=>false');await enviar();await espera();
+    assert.equal(aviso.hidden,false);assert.match(aviso.textContent,/No pudimos guardar tu sección/);assert.equal(atrib['aria-invalid'],undefined);
+    run('respaldoAlDia=async()=>true');
+  }
   console.log('OK: opinar al cierre');
 })().catch(e=>{console.error(e);process.exit(1);});
