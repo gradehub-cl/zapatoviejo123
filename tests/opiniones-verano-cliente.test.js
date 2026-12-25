@@ -35,6 +35,9 @@ cuenta(archivo('2026-2'));assert.equal(cerrado('2026-2').p_periodo,'2026-2');
 for(const l of ['TAV 2028','2027-1','primero 2026','']){cuenta(archivo(l));assert.equal(cerrado(l),null,l);}
 
 hoy('2026-12-20T15:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027').p_periodo,'2027-v');
+// El 1-12 empieza en hora de Chile, no en la del teléfono (UTC-3 en verano).
+hoy('2026-12-01T02:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027'),null,'30-11 23:00 en Chile: aún no empieza el verano');
+hoy('2026-12-01T04:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027').p_periodo,'2027-v','1-12 01:00 en Chile: ya empezó');
 hoy('2027-04-10T15:00:00Z');
 cuenta({verano:null,periodoRamos:'2027-v',ramos:[nuevo]});
 assert.equal(profe(),null,'en abril, un TAV sin archivar no se informa');assert.equal(opinion(),null);
