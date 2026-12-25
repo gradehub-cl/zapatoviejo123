@@ -435,6 +435,7 @@ function filtrarListaAmigos(input){
   const q=textoBuscableAmigos(input.value.trim());let visibles=0;
   for(const li of raiz.querySelectorAll('[data-buscar]')){const ok=!q||li.dataset.buscar.includes(q);li.hidden=!ok;if(ok)visibles++;}
   for(const sec of raiz.querySelectorAll('[data-filtrable]'))sec.hidden=!!q&&!sec.querySelector('[data-buscar]:not([hidden])');
+  for(const ul of raiz.querySelectorAll('.amigos-lista-amigos,.amigos-grupos'))ul.hidden=!!q&&!visibles;
   const nada=raiz.querySelector('.amigos-sin-resultados');if(nada)nada.hidden=!q||visibles>0;
 }
 function panelGruposHTML(){
@@ -462,6 +463,16 @@ function panelAmigosHTML(amigos,ahora,e){
 }
 // Los mismos interruptores en la pestaña y en la hoja de Perfil › Privacidad.
 // Pueden estar las dos copias en la página: la de la hoja lleva otros ids.
+// Aparecer en búsquedas y mostrar el apellido: sin amigos_visibilidad.sql el
+// estado no trae las claves y los interruptores no existen.
+const conVisibilidadAmigos=e=>typeof e.aparece_busqueda==='boolean';
+function visibilidadAmigosHTML(e){
+  if(!conVisibilidadAmigos(e))return '';
+  const fila=(clave,titulo,detalle,si)=>`<li><label class="amigos-ajuste" for="amigos-${clave}"><span><b>${titulo}</b><small>${detalle}</small></span>
+          <input id="amigos-${clave}" type="checkbox" role="switch" data-compartir="${clave}"${si?' checked':''}></label></li>`;
+  return fila('busqueda','Aparecer en búsquedas','Si lo apagas, solo te encuentran con tu link o tu username exacto.',e.aparece_busqueda)
+    +fila('apellido','Mostrar mi apellido','En búsquedas, solicitudes y grupos. Tus amigos siempre lo ven.',e.muestra_apellido);
+}
 function privacidadAmigosHTML(e,enHoja){
   const html=`<section class="perfil-grupo amigos-grupo">
       ${enHoja?'':'<h2>Privacidad</h2>'}
@@ -472,6 +483,7 @@ function privacidadAmigosHTML(e,enHoja){
           <input id="amigos-notas" type="checkbox" role="switch"${amigosNotasComparte?' checked':''} data-compartir="notas"></label></li>`:''}
         ${amigosCalendarioDisponible&&amigosGruposDisponible?`<li><label class="amigos-ajuste" for="amigos-pruebas"><span><b>Compartir fechas</b><small>Con tus grupos: ramo, evaluación y fecha de lo que viene. Nunca la nota ni la ponderación.</small></span>
           <input id="amigos-pruebas" type="checkbox" role="switch" data-compartir="pruebas"${amigosPruebasComparte?' checked':''}></label></li>`:''}
+        ${visibilidadAmigosHTML(e)}
         <li><button type="button" class="perfil-fila" data-amigos="bloqueados"><span class="perfil-fila-titulo">Bloqueados</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
       </ul>
     </section>`;
@@ -483,7 +495,7 @@ function abrirPrivacidadAmigos(){
   const e=amigosEstadoCache||{};if(!e.username)return;
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title" id="modal-titulo">Privacidad</h2>
-    <p class="amigos-vacio-texto">Quien te busca en tu universidad ve tu nombre, tu apellido y @${esc(e.username)}. Lo demás lo decides tú.</p>
+    <p class="amigos-vacio-texto">${conVisibilidadAmigos(e)?'Tú decides qué ven los demás en tu universidad.':`Quien te busca en tu universidad ve tu nombre, tu apellido y @${esc(e.username)}. Lo demás lo decides tú.`}</p>
     ${privacidadAmigosHTML(e,true)}
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
   openModal();
@@ -558,7 +570,7 @@ function pintarElegirUsername(caja){
   // La primera vez: qué se gana, en tres líneas, y recién ahí el username
   // (como al empezar en Instagram o BeReal). Solo lo que esta cuenta tendrá.
   const beneficios=[
-    ['Quién está en la u','Y quién está libre ahora para juntarse.'],
+    ['Quién está en la U','Y quién está libre ahora para juntarse.'],
     ['Libres a la vez y turno','Cuándo coinciden y con quién llegas y te vas.'],
     ...(amigosGruposDisponible?[['Grupos de estudio',amigosCalendarioDisponible?'Salas reservadas y pruebas de todos en un calendario.':'Cuándo están todos libres.']]:[])
   ];
@@ -573,7 +585,7 @@ function pintarElegirUsername(caja){
       <input id="amigos-username" type="text" inputmode="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="21" value="" aria-describedby="amigos-username-estado"></label>
     <p class="amigos-username-estado" id="amigos-username-estado" role="status" aria-live="polite"></p>
     <button type="submit" class="btn-primary" id="amigos-username-ok" disabled>Continuar</button>
-    <p class="amigos-vacio-texto amigos-letra-chica">Solo te encuentran compañeros de tu universidad. Nadie ve tu horario hasta que aceptes una amistad, y nunca tus notas.</p>
+    <p class="amigos-vacio-texto amigos-letra-chica">Te encuentran por tu nombre o username solo personas de tu universidad. Tu horario lo ven tus amigos y tus grupos. Tus notas no se comparten, salvo que lo actives.</p>
   </form>`;
   const input=caja.querySelector('#amigos-username');
   input.addEventListener('input',()=>revisarUsername(input.value));
@@ -935,11 +947,11 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
       <h2 class="modal-title amigos-ficha-nombre" id="amigos-ficha-nombre">${esc(nombreAmigo(a))}</h2>
       <div class="amigos-perfil-fila">
         <span class="historia-anillo grande ${anillo}"><span class="amigo-avatar perfil-grande" aria-hidden="true">${inicialAmigo(a)}</span></span>
-        <div class="amigos-cifras">
+        ${ramos?`<div class="amigos-cifras">
           <div class="amigos-cifra"><b>${esc(cifras.comun)}</b><small>${vacaciones?(cifras.comun==='1'?'ramo en común':'ramos en común'):'en común'}</small></div>
           ${vacaciones?'':`<div class="amigos-cifra"><b>${esc(cifras.libres)}</b><small>libres juntos</small></div>
           <div class="amigos-cifra"><b>${esc(cifras.turno)}</b><small>días de turno</small></div>`}
-        </div>
+        </div>`:''}
       </div>
       <span class="amigos-perfil-user">${esc(['@'+a.username,uni,a.carrera].filter(Boolean).join(' · '))}</span>
       ${estado?`<span class="amigo-ahora${estado.estado==='clase'?' en-clase':''}">${esc(textoEstadoAmigo(estado))}</span>`:''}
@@ -1308,7 +1320,7 @@ function cierreGrupoHTML(d){
   }else if(!(n.comparten>=(n.minimo||3))){
     const faltan=Math.max(1,(n.minimo||3)-(n.comparten||0));
     frase=`${faltan===1?'Falta 1 persona':`Faltan ${faltan} personas`} para el resumen`;
-    detalle=`${n.comparten===1?'Solo tú compartes':`${n.comparten||0} de ${n.miembros||quienes} comparten`} sus notas. Con menos de ${n.minimo||3} se podría deducir la nota de alguien.`;
+    detalle=`${n.comparten===1?'Solo tú compartes tus notas':`${n.comparten||0} de ${n.miembros||quienes} comparten sus notas`}. Con menos de ${n.minimo||3} se podría deducir la nota de alguien.`;
   }else{
     frase='Así les fue este semestre';
     const cifras=[];
@@ -1912,12 +1924,13 @@ function pintarActividadGrupo(d){
   const id=esc(d.id);
   const acceso=(accion,texto)=>`<button type="button" class="amigos-link" data-amigos="${accion}" data-id="${id}">${texto}</button>`;
   const nombre=esc(g?.nombre||'Grupo');
+  const solo=cabecera?.miembros===1;
   const nuevas=(d.nov||[]).filter(e=>esNovedadNueva(d,e)&&novedadVigente(e)).length;
   let actividad;
   if(!amigosCalendarioDisponible)actividad='<p>El calendario del grupo aún no está disponible.</p>';
   else if(d.cal===null)actividad=`<p>No se pudo actualizar el calendario.</p>${acceso('grupo','Reintentar')}`;
   else if(d.cal?.length)actividad=calendarioGrupoHTML(d.id,d.cal);
-  else if(pendientes&&cabecera?.miembros===1)actividad='<p>Por ahora solo estás tú. Cuando tus amigos se unan, verán aquí las salas y las pruebas que compartan.</p>';
+  else if(pendientes&&solo)actividad='<p>Por ahora solo estás tú. Cuando tus amigos se unan, verán aquí las salas y las pruebas que compartan.</p>';
   else actividad=`<p>Aún no hay pruebas compartidas ni salas anotadas para los próximos ${DIAS_CALENDARIO_GRUPO} días.</p>`;
   // Maqueta #1428: título grande y, a la derecha, un botón que dice «Ajustes»
   // (con las caras del grupo) para que se entienda que ahí están los
@@ -1937,8 +1950,8 @@ function pintarActividadGrupo(d){
         ${avatarGrupoHTML(cabecera?.nombres)}<span>Ajustes</span></button>
     </div>
     ${d.cargando?espera:d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
-    ${cabecera?.miembros===1&&!pendientes?acceso('grupo-enlace','Invitar con enlace'):''}
-    ${sinClasesAmigos()?cierreGrupoHTML(d):ahoraGrupoHTML(d)}
+    ${solo?`<section class="amigos-vacio grupo-solo"><h2>${pendientes?'Falta que se unan':'Invita a tu grupo'}</h2><p>${pendientes?(pendientes===1?'Tu invitación sigue pendiente.':'Tus invitaciones siguen pendientes.')+' También puedes mandar un enlace.':'Manda el enlace y se unen con un toque.'}</p>
+      <button type="button" class="btn-primary" data-amigos="grupo-enlace" data-id="${id}">Invitar con enlace</button></section>`:sinClasesAmigos()?cierreGrupoHTML(d):ahoraGrupoHTML(d)}
     ${proximoDestacadoHTML(d)}
     ${sinClasesAmigos()?'':franjaGrupoHTML(d)}
     <div class="grupo-actividad-titulo grupo-seccion-titulo"><h2>${d.nov?'Novedades':'Lo que viene'}${d.nov&&nuevas?` <span class="grupo-nuevas">${nuevas===1?'1 nueva':nuevas+' nuevas'}</span>`:''}</h2>${amigosCalendarioDisponible?acceso('reserva-nueva','Anotar sala'):''}</div>
@@ -2148,7 +2161,7 @@ async function accionAmigos(accion,{id,user,confirmado}={}){
       const r=await rpcAmigos('solicitar_amistad',{p_username:user});
       showToast(r==='amigos'?`Ahora son amigos con @${user}`:'Solicitud enviada');closeModal();
     }else if(accion==='eliminar'){
-      if(!confirmado)return showConfirm(`¿Eliminar a ${nombre}?`,'Dejarán de ver sus horarios. No le avisaremos.',()=>accionAmigos('eliminar',{id,confirmado:true}),{label:'Eliminar'});
+      if(!confirmado)return showConfirm(`¿Eliminar a ${nombre}?`,'Dejarán de ver sus horarios, salvo en los grupos que tengan en común. No le avisaremos.',()=>accionAmigos('eliminar',{id,confirmado:true}),{label:'Eliminar'});
       await rpcAmigos('eliminar_amistad',{p_id:id});closeModal();
     }else if(accion==='bloquear'){
       if(!confirmado)return showConfirm(`¿Bloquear a @${user}?`,'Dejarán de ser amigos y no podrán encontrarse ni volver a agregarse. No le avisaremos.',()=>accionAmigos('bloquear',{user,confirmado:true}),{label:'Bloquear'});
@@ -2168,6 +2181,16 @@ async function cambiarCompartirHorario(valor){
   }catch(e){
     showToast(mensajeErrorAmigos(e),true);
     sw.forEach(x=>{x.checked=!valor;});
+  }finally{sw.forEach(x=>{x.disabled=false;});}
+}
+async function cambiarVisibilidadAmigos(clave,valor){
+  const sw=interruptoresAmigos(clave),v=amigosVersion;
+  sw.forEach(x=>{x.disabled=true;x.checked=!!valor;});
+  try{
+    const r=await rpcAmigos('amigos_visibilidad',{['p_'+clave]:!!valor});
+    if(v===amigosVersion)amigosEstadoCache={...(amigosEstadoCache||{}),...r};
+  }catch(e){
+    if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);sw.forEach(x=>{x.checked=!valor;});}
   }finally{sw.forEach(x=>{x.disabled=false;});}
 }
 // Un solo oyente para la pestaña y sus hojas: se repintan sin re-enganchar.
@@ -2260,6 +2283,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     if(ev.target?.dataset?.compartir==='horario')cambiarCompartirHorario(ev.target.checked);
     else if(ev.target?.dataset?.compartir==='notas')cambiarCompartirNotas(ev.target.checked);
     else if(ev.target?.dataset?.compartir==='pruebas')cambiarCompartirPruebas(ev.target.checked);
+    else if(['busqueda','apellido'].includes(ev.target?.dataset?.compartir))cambiarVisibilidadAmigos(ev.target.dataset.compartir,ev.target.checked);
     else if(ev.target&&ev.target.id==='amigos-avisos'){
       const sw=ev.target;
       if(sw.checked)activarAvisosAmigos().then(ok=>{if(!ok)sw.checked=false;});else desactivarAvisosAmigos();

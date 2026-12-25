@@ -856,7 +856,10 @@ function copiarPlanCarrera(v){
   if(entero(v.electivos,0,40))out.electivos=v.electivos;
   const estados=mapa(v.estados,ramo,x=>x==='aprobado'||x==='falta'||x==='no'),desde=mapa(v.desde,ramo,periodo);
   const dicta=mapa(v.dicta,ramo,x=>x===1||x===2||x==='ambos'),pausas=mapa(v.pausas,periodo,x=>x===true);
+  // Quién pide a un ramo, según la persona: claves separadas por «;» ('' = nadie).
+  const piden=mapa(v.piden,ramo,x=>typeof x==='string'&&x.length<=4000),dura=mapa(v.dura,ramo,x=>x===2);
   if(estados)out.estados=estados;if(desde)out.desde=desde;if(dicta)out.dicta=dicta;if(pausas)out.pausas=pausas;
+  if(piden)out.piden=piden;if(dura)out.dura=dura;
   return out;
 }
 // Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.

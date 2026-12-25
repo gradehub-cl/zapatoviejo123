@@ -287,7 +287,13 @@ escala es que cada estudiante se los pase a su agente.
 ## Plan de la carrera (`S.planCarrera`)
 
 Campo opcional con los ajustes de «Planifica tu carrera»: `{carrera, modo, carga,
-porCreditos, electivos, estados, desde, dicta, pausas}`. Lo sanea
+porCreditos, electivos, estados, desde, dicta, pausas, piden, dura}`. Lo sanea
 `copiarPlanCarrera`. El plan no se guarda, se calcula cada vez con la malla, el
 historial y estos ajustes, y nunca cambia ramos, notas ni historial. Si la
 persona cambia de carrera, los ajustes de la anterior no se usan.
+
+`piden` es quién pide a un ramo cuando la universidad no lo publica
+(`{'calculo ii':'calculo iii;fisica ii'}`, `''` = nadie) y `dura` marca los que
+ocupan todo el año. Cuánto atrasa reprobar y qué ramos no tienen holgura se
+calcula en `src/plan-carrera/ruta.js`; el modelo está en
+[ruta-critica](../ruta-critica.md).

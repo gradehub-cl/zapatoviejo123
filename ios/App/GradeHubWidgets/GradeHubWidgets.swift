@@ -94,7 +94,7 @@ struct Semaforo {
     static func color(_ nivel: String?, _ esquema: ColorScheme) -> Color {
         let oscuro = esquema == .dark
         switch nivel {
-        case "good": return Color(hexRamo: oscuro ? "#2ecc40" : "#0f766e")
+        case "good": return Color(hexRamo: oscuro ? "#2ecc40" : "#177a2b")
         case "warn": return Color(hexRamo: oscuro ? "#ffc94d" : "#96590a")
         case "bad": return Color(hexRamo: oscuro ? "#ff5f7a" : "#c02b3f")
         default: return .secondary

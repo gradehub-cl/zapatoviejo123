@@ -26,7 +26,7 @@ const ctx={
   // oficial, aunque la corrección guardada tenga dos decimales.
   histRamoAvg:r=>typeof r.avgOverride==='number'?(escala.max>10?Math.round(r.avgOverride):Math.round(r.avgOverride*10)/10):(promedios[r.id]??null),
   notaPortalValida:()=>false,abrirNotaOficialHistorial:()=>{},
-  esc:v=>String(v),argsAccion:(...a)=>JSON.stringify(a),rangoNotasEtiqueta:()=>'',ejemploNotaEntrada:()=>'',
+  esc:v=>String(v),argsAccion:(...a)=>JSON.stringify(a),rangoNotasEtiqueta:()=>'',ejemploNotaEntrada:()=>'',inputModeNota:()=>'decimal',
   selectorExclusionPromedio:()=>'',openModal:()=>{},setTimeout:()=>{},
   avisoErrorNativo:()=>{},recomputeHistGpa:()=>{},save:()=>{},track:()=>{},closeModal:()=>{},renderStats:()=>{},showToast:()=>{}
 };

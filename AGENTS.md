@@ -68,6 +68,7 @@ fuentes nuevas en el manifiesto. Datos en `src/data/`, comportamiento aparte.
 | auth, recuperación, persistencia y sync | `src/app-session/` |
 | Clases, alumnos, anuncios, admin y encuestas | `src/marketplace/` |
 | «Planifica tu carrera» (motor, datos y pantalla) | `src/plan-carrera/` |
+| El mejor horario para la toma (motor y explicación) | `src/optimizador/` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
@@ -154,8 +155,9 @@ Lee solo la guía que toca tu tarea:
 - Modelo, cálculo, cuentas profesor y datos: [datos-y-motor](docs/guia/datos-y-motor.md).
 - UI/tests: [reglas-y-entrega](docs/guia/reglas-y-entrega.md); fuentes/build/buscador: [fuentes-js](docs/guia/fuentes-js.md).
 - Colaboración/conflictos: [colaboración](docs/guia/colaboracion.md); deploy: [desplegar](docs/guia/desplegar.md); iOS: [ios](docs/guia/ios.md).
-- Pasos guardados para aplicar SQL, revisar una PR o preparar un build iOS:
-  `.claude/skills/` (cualquier agente puede leerlos).
+- Pasos guardados en `.claude/skills/` (cualquier agente puede leerlos): escribir y
+  aplicar SQL, revisar una PR, preparar un build iOS, probar y romper pantallas,
+  revisar animaciones, manejar el simulador, cargar programas y guion de reel.
 - Supabase, seguridad, producto, marketplace, reportes o reglas pendientes:
   [contexto por tema](docs/contexto.md). Es un índice; no leas todas sus ramas.
 

@@ -48,7 +48,7 @@ function openSettings(){
     perfil:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.4 3.5-5.3 7.5-5.3s6.7 1.9 7.5 5.3"/></svg>',
     profesor:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/></svg>',
     academico:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    calendario:iconoGoogleCalendar(),
+    calendario:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PERFIL_ICONOS.calendario+'</svg>',
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     // El logo de Claude también en la web (Lucas, 2026-12-15): antes solo en la app.
@@ -76,7 +76,7 @@ function openSettings(){
     ['La app','apariencia','Apariencia','Modo, acento y fondo','tema claro oscuro sistema color cambiar fondo'],
     // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y se juntan
     // acá con los de evaluaciones. Solo en la app: en la web no hay avisos.
-    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio']]:[]),
+    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio semana domingo']]:[]),
     ['La app','sugerencias','Sugerencias y comentarios','Cuéntanos qué mejorar','ayuda problema reportar falla comentario enviar contactar soporte denunciar abuso']
   ].filter(([,id])=>!soloProfesor||seccionesProfesor.includes(id));
 
@@ -127,7 +127,7 @@ function openSettings(){
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-apellido" value="${esc(settingsApellido)}" maxlength="60" autocomplete="family-name" autocapitalize="words" aria-describedby="s-apellido-hint s-apellido-error"/></div>
         <p id="s-apellido-error" role="alert" ${settingsApellidoError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsApellidoError)}</p>
-        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.':'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
+        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?(amigosEstadoCache.muestra_apellido===false?'En Amigos lo ven solo tus amigos. Lo cambias en Perfil › Privacidad.':'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.'):'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
       </div>
       ${guardarBtn()}
       ${currentUser?`<div class="settings-account-access">
@@ -198,7 +198,11 @@ function openSettings(){
       <label class="amigos-ajuste" for="s-avisos-pruebas"><span><b>Avisos antes de tus evaluaciones</b><small id="s-avisos-detalle">${enAppIOS()?'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
         :'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</small></span>
         <input id="s-avisos-pruebas" type="checkbox" role="switch"${avisosPruebasActivos()?' checked':''} onchange="alternarAvisosPruebas()"></label>
-      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
+      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>
+      <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
+      <label class="amigos-ajuste" for="s-aviso-semana"><span><b>Tu semana, los domingos</b><small>A las 19:00, las evaluaciones que vienen de lunes a domingo. Si no tienes, no llega nada. Solo en este ${enAppIOS()?'iPhone':'teléfono'}.</small></span>
+        <input id="s-aviso-semana" type="checkbox" role="switch"${avisoSemanaActivo()?' checked':''} onchange="alternarAvisoSemana()"></label>
+      <p class="settings-help" id="s-semana-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
       <div class="modo-grid" id="s-modo-grid"></div>
@@ -604,4 +608,21 @@ function abrirCambioClaveCuenta(){
   };
   openModal();
   document.getElementById('modal-titulo').focus();
+}
+// El aviso de los domingos (ios-avisos-pruebas.js): se prende y se apaga solo acá.
+async function alternarAvisoSemana(){
+  const ln=pluginNotificaciones(),estado=document.getElementById('s-semana-estado'),caja=document.getElementById('s-aviso-semana');
+  if(!ln)return false;
+  const prender=!avisoSemanaActivo();
+  let permiso=null;
+  if(prender)try{permiso=await ln.requestPermissions();}catch(e){}
+  const listo=prender&&!!permiso&&permiso.display==='granted';
+  try{if(listo)localStorage.setItem(CLAVE_AVISO_SEMANA,'1');else localStorage.removeItem(CLAVE_AVISO_SEMANA);}catch(e){}
+  await programarAvisosPruebas();
+  if(caja)caja.checked=avisoSemanaActivo();
+  if(estado)estado.textContent=listo?'Listo. Llega el domingo antes de cada semana con evaluaciones.'
+    :!prender?'Aviso de los domingos desactivado.'
+    :`Para recibirlo, permite las notificaciones de GradeHub en ${enAppIOS()?'la app Ajustes del iPhone':'los ajustes del teléfono'}.`;
+  if(listo||!prender)track(listo?'aviso_semana_activado':'aviso_semana_desactivado');
+  return listo;
 }

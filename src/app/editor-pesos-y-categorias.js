@@ -153,7 +153,9 @@ function parseCreditos(raw){
   return (!isNaN(n)&&n>=0&&n<=60)?n:null;
 }
 function confirmAddRamo(){
-  const name=document.getElementById('m-ramo-search').value.trim();
+  const escrito=document.getElementById('m-ramo-search').value.trim();
+  // Escrito a mano entra con mayúscula inicial, como el resto de la lista.
+  const name=escrito.charAt(0).toLocaleUpperCase('es')+escrito.slice(1);
   if(!name){
     mostrarErrorCampo('m-ramo-search','m-ramo-error','Escribe el nombre o la sigla del ramo para agregarlo.');
     return false;
@@ -194,17 +196,19 @@ function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
   const f=esc(fecha||''),h=esc(hora||'');
   const conSala=sala!==undefined&&salaEvaluacionDisponible();
   return `<label class="modal-label">${conSala?'Fecha, hora y sala':'Fecha'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional, sale en la Agenda)</span></label>
-    <div class="modal-input" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" style="flex:1 1 9.5rem;min-width:9rem;" oninput="sincronizarHora('${idBase}')" onfocus="sembrarFechaHoy('${idBase}')"/>
-      <input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${fecha?'':'disabled'}/>
-      ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar</button>`:''}
+    <div class="modal-input" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+      <label class="campo-dia">Fecha<input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" oninput="sincronizarHora('${idBase}')" onfocus="sembrarFechaHoy('${idBase}')"/></label>
+      <label class="campo-hora">Hora<input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" ${fecha?'':'disabled'}/></label>
       ${campoSalaHTML(idBase,fecha,sala,'Sala (opcional)')}
+      ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar fecha</button>`:''}
     </div>`;
 }
 function salaEvaluacionDisponible(){return typeof enAppNativa==='function'&&enAppNativa();}
+// Apagada, dice qué falta para poder escribirla.
+function ayudaSala(fecha){return fecha?'Opcional':'Primero pon la fecha';}
 function campoSalaHTML(idBase,fecha,sala,etiqueta){
   if(sala===undefined||!salaEvaluacionDisponible())return '';
-  return `<input type="text" id="${idBase}-sala" class="campo-sala-evaluacion" value="${esc(sala||'')}" maxlength="${SALA_EVALUACION_MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Sala (opcional)" aria-label="${esc(etiqueta)}" ${fecha?'':'disabled'}/>`;
+  return `<label class="campo-sala">Sala<input type="text" id="${idBase}-sala" class="campo-sala-evaluacion" value="${esc(sala||'')}" maxlength="${SALA_EVALUACION_MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${ayudaSala(fecha)}" aria-label="${esc(etiqueta)}" ${fecha?'':'disabled'}/></label>`;
 }
 // undefined: la hoja no tiene el campo y la sala guardada no se toca.
 function leerSala(idBase){
@@ -226,7 +230,7 @@ function asignarSalaEvaluacion(item,sala){
 // el día y el mes.
 //
 // Se hace al enfocar y no al abrir el modal a propósito: quien no toca la fecha
-// no se lleva una puesta sin querer, y el botón Quitar sigue estando para
+// no se lleva una puesta sin querer, y el botón «Quitar fecha» sigue estando para
 // borrarla. Tampoco pisa una fecha que ya existía.
 function sembrarFechaHoy(idBase){
   const f=document.getElementById(idBase+'-fecha');
@@ -241,7 +245,7 @@ function sincronizarHora(idBase){
   h.disabled=!f.value;
   if(!f.value)h.value='';
   const s=document.getElementById(idBase+'-sala');
-  if(s){s.disabled=!f.value;if(!f.value)s.value='';}
+  if(s){s.disabled=!f.value;s.placeholder=ayudaSala(f.value);if(!f.value)s.value='';}
   if(idBase==='m-cat'||idBase==='m-nota')actualizarAvisoPlazoRecorreccion(idBase);
 }
 function limpiarFechaHora(idBase){

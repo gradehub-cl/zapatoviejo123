@@ -103,19 +103,11 @@ function verMasLineaTiempoStats(boton){
     if(foco){if(foco.tagName==='LI')foco.tabIndex=-1;foco.focus({preventScroll:true});}
   }));
 }
-// La punta marca hasta dónde va el contorno: sin ella no se leía que la
-// tarjeta se llena (Lucas, 2026-11-03). Un trazo de largo 0 con borde redondo
-// es un punto; el desfase lo pone en el avance.
-// Se llena al entrar a la pestaña o cuando cambia el número. Repintar la misma
-// pantalla (llegó algo de la nube, se cerró una hoja) sigue donde iba.
-const _avanceInicio={};
-function contornoAvanceStatsHTML(pct,lugar='stats'){
-  const valor=Math.max(0,Math.min(100,Number(pct)||0));
-  const visita=(typeof _visitaPestana==='number'?_visitaPestana:0)+':'+valor,antes=_avanceInicio[lugar];
-  if(!antes||antes.visita!==visita)_avanceInicio[lugar]={visita,desde:Date.now()};
-  const va=_avanceInicio[lugar].desde-Date.now();
-  const estilo=va?` style="--va:${va}ms"`:'';
-  return `<div class="stats-evolucion-avance"><svg class="stats-avance-contorno"${estilo} aria-hidden="true"><rect class="stats-avance-pista" pathLength="100"/><rect class="stats-avance-relleno" pathLength="100" stroke-dasharray="${valor} 100"/>${valor>0&&valor<100?`<rect class="stats-avance-punta" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/>`:''}</svg>${valor>0&&valor<100?`<svg class="stats-avance-contorno stats-avance-latido"${estilo} aria-hidden="true"><rect class="stats-avance-halo" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="${-valor}"/></svg>`:''}<span class="stats-evolucion-etiqueta">Peso evaluado</span><strong class="stats-avance-cifra">${valor}%</strong><p>Lo que ya tiene nota en tus ramos.</p></div>`;
+// Cuánto del semestre ya tiene nota: la misma barra delgada y neutra de la
+// ficha. El 100% es cierre, no un logro ni un aprobado.
+function avanceSemestreHTML(pct){
+  const valor=Math.max(0,Math.min(100,Number(pct)||0)),texto=`${valor}% del semestre evaluado`;
+  return `<div class="ficha-avance"><div class="ficha-avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${valor}" aria-label="${texto}"><i style="width:${valor}%"></i></div><span aria-hidden="true">${texto}</span></div>`;
 }
 function contenidoEvolucionStatsHTML(){
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';
@@ -148,21 +140,18 @@ function contenidoEvolucionStatsHTML(){
     <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" onclick="cambiarRangoEvolucionStats('${id}',this)">${texto}</button>`).join('')}</div>
     ${puntos.length?lineaTiempoEvolucionHTML(puntos):''}`;
 }
-// `lugar` separa los id de la copia de Inicio: con el mismo id, el título de
-// Estadísticas nombraba a la tarjeta de Inicio para el lector de pantalla.
-function tarjetaEvolucionStatsHTML(g,avance=null,lectura='',lugar='stats'){
-  const pre=lugar==='home'?'home':'stats';
+function tarjetaEvolucionStatsHTML(g,avance=null,lectura=''){
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';
   const notas=modeloEvolucionStats(),ultima=notas.filter(p=>p.valor!==null).at(-1);
   const delta=ultima?.delta??null;
   const color=delta===null||Math.abs(delta)<0.005?'var(--fg2)':delta>0?'var(--green)':'var(--red)';
-  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="${pre}-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
-    <section class="stats-evolucion stat-card" id="${pre}-evolucion" aria-labelledby="${pre}-evolucion-titulo">
+  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="stats-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
+    <section class="stats-evolucion stat-card" id="stats-evolucion" aria-labelledby="stats-evolucion-titulo">
     <span class="stats-evolucion-etiqueta">Semestre actual · ${esc((typeof etiquetaPeriodoRamos==='function'?etiquetaPeriodoRamos():semester()))}</span>
-    <div class="stats-evolucion-valor">${g===null?'—':fmtPromedioGeneral(g)}</div>
+    <div class="stats-evolucion-valor"${g===null?'':` style="color:${getColor(g)}"`}>${g===null?'—':fmtPromedioGeneral(g)}</div>
     ${ultima?`<p class="stats-evolucion-ultimo"><strong style="color:${color}">${esc(textoDeltaEvolucion(delta))}</strong>${delta===null?'':` <span>con ${esc(ultima.nombre)} de ${esc(ultima.ramo)}</span>`}</p>`:''}
     <div class="stats-evolucion-contenido" data-evolucion-contenido>${contenidoEvolucionStatsHTML()}</div>
-    ${avance!==null?contornoAvanceStatsHTML(avance,pre):''}
+    ${avance!==null?avanceSemestreHTML(avance):''}
     ${lectura?`<p class="stats-situation-reading">${lectura}</p>`:''}
   </section>`;
 }
@@ -177,22 +166,21 @@ function cambiarRangoEvolucionStats(rango,boton){
   }));
 }
 
-// ─── «Tu promedio en el tiempo» al final de Inicio (Lucas, 2026-12-17) ───
-// Desde que la pestaña Estadísticas pasó a ser «Ramos y profes», esta línea no
-// se veía en ningún lado y la pidieron de vuelta (feedback 29283603). Va al
-// final de Inicio mientras hay notas en el semestre, antes del gráfico por
-// semestre. Es la misma tarjeta de Estadísticas: no cambia el cálculo. Desde
-// el 17-12 Estadísticas vuelve en semestre y la tarjeta queda en las dos (a la
-// persona se le avisó que está en Inicio).
+// ─── «Tu promedio en el tiempo» desde Inicio (Lucas, 2026-12-24) ───
+// El gráfico vive solo en Estadísticas: repetido al final de Inicio empujaba
+// todo y decía dos veces el mismo promedio. Queda una fila que lleva hasta él,
+// porque lo buscaban en Inicio (feedback 29283603).
 function evolucionInicioDisponible(estado=S){
   if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return false;
   return (estado.ramos||[]).some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>n&&n.valor!==null&&n.valor!==undefined)));
 }
 function pintarEvolucionInicio(){
-  const caja=document.getElementById('home-evolucion');if(!caja)return;
-  if(!evolucionInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
-  const avance=typeof avanceEvaluaciones==='function'?avanceEvaluaciones(S.ramos):null;
-  caja.innerHTML=tarjetaEvolucionStatsHTML(gpa(S.ramos),avance?avance.pct:null,'','home');
-  if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
-  caja.hidden=false;
+  const fila=document.getElementById('home-evolucion');
+  if(fila)fila.hidden=!evolucionInicioDisponible();
+}
+function verEvolucionStats(){
+  if(typeof track==='function')track('inicio_ver_evolucion',{});
+  showTab('stats');
+  const scroll=document.querySelector('#screen-stats .scroll'),tarjeta=document.getElementById('stats-evolucion-titulo');
+  if(scroll&&tarjeta)scroll.scrollTop+=tarjeta.getBoundingClientRect().top-scroll.getBoundingClientRect().top-16;
 }
