@@ -1,0 +1,77 @@
+// Las mallas de la UdeC: Enfermería y Derecho del Campus Concepción, de los PDF
+// que enlazan sus fichas de admisión (mallas-udec.js). Lo que no puede
+// pasar: que la carrera prometa una malla que no está, que el archivo no se pida
+// o no se publique, que entren los casilleros «Complementario» o un ramo
+// repetido, o que Chillán, Los Ángeles u otra carrera hereden esta malla.
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const raiz=__dirname+'/../';
+const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},
+  addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},
+  querySelector(){return null},querySelectorAll(){return []},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}});
+const scripts=[];
+const ctx={console,setTimeout(){return 1},clearTimeout(){},
+  window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},
+  document:{getElementById:el,createElement:el,addEventListener(){},documentElement:el(),body:el(),
+    head:{appendChild:s=>scripts.push(s)},querySelector(){return null},querySelectorAll(){return []}},
+  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{hash:'',pathname:'/'},history:{replaceState(){}}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+
+// El archivo se pide al elegir la UdeC, antes de tener la malla en memoria.
+run("cargarMallasUC('udec')");
+assert.equal(scripts.length,1,'pide la malla diferida');
+assert.match(scripts[0].src,/^mallas-udec\.js/);
+vm.runInContext(fs.readFileSync(raiz+'mallas-udec.js','utf8'),ctx);
+const MU=run('MALLAS_UDEC_EXTRA'),udec=run('CARRERAS_DECLARABLES.udec');
+
+// Dos carreras con malla (antes una: entró Derecho, #1445), ambas de Concepción.
+const conMalla=udec.filter(c=>'malla' in c);
+assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería'],'las de Campus Concepción, sin sufijo de sede');
+assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA']);
+assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas son las que declaran las carreras');
+for(const c of conMalla)assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
+for(const n of ['Enfermería – Chillán','Enfermería – Los Ángeles','Derecho – Chillán'])
+  assert.ok(!('malla' in udec.find(c=>c.n===n)),n+' tiene su propia ficha y sigue sin malla');
+
+const m=MU['UDEC-ENFERMERIA'],todos=Object.values(m).flat();
+assert.equal(Object.keys(m).join(),'1,2,3,4,5,6,7,8,9,10','diez semestres, como el PDF');
+assert.equal(todos.length,43,'45 casilleros menos los 2 «Complementario»');
+assert.equal(new Set(todos.map(r=>r.toLowerCase())).size,todos.length,'sin repetidos');
+for(const r of todos){
+  assert.doesNotMatch(r,/^(complementario|electivo|optativo|pr[aá]ctica|actividad de titulaci|tesis|seminario de t[ií]tulo)/i,'no es un ramo: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+}
+
+// Casos puntuales contra el PDF.
+assert.equal(m[1][0],'Biología Celular Básica Enfermería','1.° parte con Biología Celular');
+assert.ok(m[1].includes('Inglés Comunicativo I Nivel Principiante'));
+assert.ok(m[3].includes('Enfermería en Salud Familiar y Comunitaria I'));
+assert.ok(m[7].includes('Enfermería en Salud Familiar y Comunitaria II'));
+assert.deepEqual([...m[9]],['Internado Extramural'],'9.° es solo el internado extramural');
+assert.deepEqual([...m[10]],['Internado Intramural'],'10.° es solo el internado intramural');
+
+// El cargador la encuentra y solo en la UdeC.
+assert.ok(run("mallaDeCarrera('udec','UDEC-ENFERMERIA')[4].includes('Farmacología Enfermería')"));
+assert.equal(run("mallaDeCarrera('uss','UDEC-ENFERMERIA')"),null,'no se cruza con otra universidad');
+assert.equal(run("mallaDeCarrera('udec','USS-ENFERMERIA')"),null,'ni recibe la Enfermería de otra');
+
+// Derecho (Concepción), del PDF «DERECHO · Facultad de Ciencias Jurídicas y Sociales».
+const d=MU['UDEC-DERECHO'],todosD=Object.values(d).flat();
+assert.equal(Object.keys(d).join(),'1,2,3,4,5,6,7,8,9,10','diez semestres, como el PDF');
+assert.equal(todosD.length,54,'60 casilleros menos «Complementario», cuatro «Electivo» y «Memoria de Prueba»');
+assert.equal(new Set(todosD.map(r=>r.toLowerCase())).size,todosD.length,'sin repetidos');
+for(const r of todosD){
+  assert.doesNotMatch(r,/complementario|electivo|memoria de prueba/i,'no es un ramo fijo: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]|Il\b/,'resto del PDF: '+r);
+}
+assert.ok(d[1].includes('Instituciones Políticas'),'1.° trae Instituciones Políticas');
+assert.ok(d[10].includes('Filosofía del Derecho'),'10.° trae Filosofía del Derecho');
+for(const [s,r] of [[2,'Derecho Romano II'],[2,'Introducción al Derecho II'],[4,'Fundamentos de Derecho Constitucional II'],[7,'Derecho Administrativo II'],[8,'Expresión Jurídica II']])
+  assert.ok(d[s].includes(r),'«Il» del PDF va como II: '+r);
+assert.ok(run("mallaDeCarrera('udec','UDEC-DERECHO')[6].includes('Contratos Civiles')"),'el cargador encuentra Derecho');
+assert.equal(run("mallaDeCarrera('uach','UDEC-DERECHO')"),null,'no se cruza con otra universidad');
+
+// El deploy publica el archivo.
+assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/\smallas-udec\.js\s/,'deploy.yml publica mallas-udec.js');
+console.log('OK UdeC: Enfermería ('+todos.length+') y Derecho ('+todosD.length+') de Concepción en 10 semestres, carga diferida y sin cruces');
