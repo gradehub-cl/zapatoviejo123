@@ -550,34 +550,42 @@ language sql stable security definer set search_path=public as $$
  -- Mismo resultado que antes, con menos trabajo (2026-11-26). Si una cuenta
  -- terminó el onboarding y de qué universidad es se lee de columnas propias,
  -- sin descomprimir su JSON (2026-12-11). El registro de pautas del período se
- -- lee una vez, no por reporte. La subconsulta escalar es a propósito: con un
- -- join el planificador prefiere recorrer user_ramos entero.
+ -- lee una vez, no por reporte (con dos `not in` se busca por hash; con un `or`
+ -- se recorría entero por cada reporte, 2026-12-25). La subconsulta escalar es
+ -- a propósito: con un join el planificador prefiere recorrer user_ramos entero.
  with usuarios as materialized (
  select r.user_id from (select distinct cr.user_id from public.catalog_reports cr where cr.tenant=p_tenant and cr.periodo=p_periodo) r
  where (select u.dato_onboarding_done and u.dato_tenant=p_tenant from public.user_ramos u where u.user_id=r.user_id)
  ), registro as materialized (
  select p.clave,p.nombre_norm from public.pautas_catalogo_registro p where p.tenant=p_tenant and p.periodo in ('',p_periodo)
- ), vigentes as (
- select distinct on(cr.user_id,coalesce(nullif(cr.ramo_sigla,''),cr.ramo_norm)) cr.*,
+ ), vigentes as materialized (
+ select distinct on(cr.user_id,coalesce(nullif(cr.ramo_sigla,''),cr.ramo_norm)) cr.user_id,cr.ramo,cr.seccion,cr.huella,cr.estructura,cr.updated_at,
  coalesce(nullif(cr.ramo_sigla,''),cr.ramo_norm) as clave
  from public.catalog_reports cr join usuarios u on u.user_id=cr.user_id
  where cr.tenant=p_tenant and cr.periodo=p_periodo
  and (cr.origen='explicito' or (jsonb_array_length(cr.estructura)>=2 and not exists(select 1 from jsonb_array_elements(cr.estructura) e where nullif(trim(e->>'nombre'),'') is null or coalesce((e->>'peso')::numeric,0)<=0)))
  -- En un ramo con programa cuentan el reporte explícito, la corrección hecha en
  -- el editor y la confirmación de quien lo mantuvo hasta el 75% (2026-12-07).
- and (cr.origen in ('explicito','correccion','confirmacion') or not exists(select 1 from registro p where p.clave=cr.ramo_sigla or p.nombre_norm=cr.ramo_norm))
+ and (cr.origen in ('explicito','correccion','confirmacion') or ((cr.ramo_sigla is null or cr.ramo_sigla not in (select p.clave from registro p)) and cr.ramo_norm not in (select p.nombre_norm from registro p)))
  and (p_seccion is null or cr.seccion is null or cr.seccion=p_seccion)
  order by cr.user_id,coalesce(nullif(cr.ramo_sigla,''),cr.ramo_norm),cr.updated_at desc,cr.id desc
  ), ambiguos as (
  select clave from vigentes where seccion is not null group by clave having count(distinct seccion)>1 and count(distinct huella)>1
  ), totales as (select clave,count(distinct user_id) n from vigentes group by clave),
- grupos as(select clave,huella,min(ramo) ramo,count(distinct user_id)::int n from vigentes group by clave,huella)
- select g.ramo,g.clave,
- (select v.estructura from vigentes v where v.clave=g.clave and v.huella=g.huella group by v.estructura order by count(*) desc,max(v.updated_at) desc,v.estructura::text limit 1),
- g.huella,g.n,p_periodo,p_seccion
- from grupos g join totales t using(clave)
- where g.n>=3 and g.n::numeric/t.n>=0.60
+ grupos as(select clave,huella,min(ramo) ramo,count(distinct user_id)::int n from vigentes group by clave,huella having count(distinct user_id)>=3),
+ ganan as materialized (
+ select g.* from grupos g join totales t using(clave)
+ where g.n::numeric/t.n>=0.60
  and (p_seccion is not null or not exists(select 1 from ambiguos a where a.clave=g.clave))
+ ), textos as (
+ -- La estructura más repetida de cada grupo ganador, en una sola pasada.
+ select distinct on(x.clave,x.huella) x.clave,x.huella,x.estructura
+ from (select v.clave,v.huella,v.estructura,count(*) veces,max(v.updated_at) ultima
+ from vigentes v join ganan g on g.clave=v.clave and g.huella=v.huella group by v.clave,v.huella,v.estructura) x
+ order by x.clave,x.huella,x.veces desc,x.ultima desc,x.estructura::text
+ )
+ select g.ramo,g.clave,e.estructura,g.huella,g.n,p_periodo,p_seccion
+ from ganan g join textos e on e.clave=g.clave and e.huella=g.huella
  order by g.n desc,g.clave;
 $$;
 -- Compuerta (programas_proteccion.sql, 15-12-2026): solo cuentas de estudiante
