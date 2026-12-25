@@ -31,7 +31,7 @@ ctx.__a=anuncio;ctx.__t=t('2026-12-24T13:00:00Z');
 const tarjeta=()=>vm.runInContext("tarjetaPanelClase(__a,n=>'$'+n,__t)",ctx);
 const plazo=()=>vm.runInContext("anilloCampanaClase(__a,__t)",ctx);
 chk('el día que vence la tarjeta dice «Termina hoy»',/Termina hoy/.test(tarjeta()));
-chk('y «Plazo de campaña» muestra 0 días',/<b>0<\/b><span>días restantes/.test(plazo()));
+chk('y «Plazo de campaña» también dice «Termina hoy», no «0 días»',/<b>Termina hoy<\/b>/.test(plazo())&&!/<b>0<\/b>/.test(plazo()));
 ctx.__t=t('2026-12-24T01:30:00Z');
 chk('la noche anterior la tarjeta dice «Queda 1 día»',/Queda 1 día/.test(tarjeta()));
 chk('y «Plazo de campaña» muestra 1 día',/<b>1<\/b><span>día restante/.test(plazo()));
