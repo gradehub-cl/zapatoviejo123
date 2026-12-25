@@ -132,3 +132,61 @@
 #2374 solo-main /profes
 #2251 solo-main landing
 #2232 ya-esta ios lo tiene como #2330; lo que difiere es el puente data-accion de main (como #1784)
+
+# Revisión 25-12 (turno nocturno)
+
+# Lo que era solo de la app y main abrió a la web (ios ya lo tenía detrás de enAppNativa / html.app-nativa)
+#2329 solo-main Amigos y grupos completos en la web; ios ya los tiene
+#2352 solo-main pedir la sección en la web; ios ya lo hace en la app
+#2355 solo-main sala de la prueba en la web; ios ya la tiene
+#2360 solo-main requisitos del simulador en la web; ios ya los tiene
+#2362 solo-main buscador de Perfil en la web; ios ya lo tiene
+#2367 solo-main tutorial por pantalla en la web; ios ya lo tiene
+#2492 solo-main «De tu agente» en la web; ios ya lo tiene
+#2357 solo-main anuncio del equipo en la web; ios ya lo tiene (el panel admin de main vive en src/profesor)
+#2449 solo-main «¿Cómo te fue en…?» en la web; ios ya lo tiene
+#2454 solo-main «solo este día» del horario en la web; ios ya lo tiene
+#2440 solo-main «Subir programa» en la web; ios ya lo tiene
+#2571 solo-main transición de la ficha en la web del celular; ios ya la tiene en la app
+#2704 solo-main Guardar pegado abajo en la web del teléfono (html:not(.app-nativa))
+#2402 solo-main riel del computador reservado al cargar (web)
+#2353 solo-main esqueletos de Clases, Apoyo y centros abiertos a la web; lo que le falta a ios son los esqueletos mismos (#2072, #2106, #2107)
+#2359 solo-main esqueleto de Próximo semestre abierto a la web; a ios le falta el esqueleto (#2075)
+#2361 solo-main esqueleto de Ajustes › Datos abierto a la web; a ios le falta el esqueleto (#2070)
+#2365 solo-main esqueleto de la ficha del profe abierto a la web; a ios le falta el esqueleto (#2124)
+
+# Peso de la web: carga diferida y limpieza (ios no tiene src/profesor, src/hojas, src/wrapped ni src/herramientas)
+#2042 solo-main Wrapped en carga diferida (wrapped.js)
+#2044 solo-main panel de anuncios del profesor a profesor.js
+#2045 solo-main encuestas y comunicados del admin a profesor.js
+#2051 solo-main denuncias del admin a profesor.js
+#2053 solo-main perfil del profesor y editor de anuncios a profesor.js
+#2052 solo-main script de la landing a landing.js
+#2499 solo-main hojas.js en carga diferida
+#2552 solo-main herramientas.js en carga diferida
+#2563 solo-main aviso al abrir un bundle diferido (llamarDiferido no existe en ios); «Inicio no salta» ya está en ios con #2564
+#2047 solo-main limpieza de reglas de styles.css; en ios los paneles viejos pueden usarlas
+#2177 solo-main limpieza de reglas de styles.css; en ios los paneles viejos pueden usarlas
+
+# Panel de profes y admin (web)
+#1976 solo-main rediseño del panel de profes (#1971)
+#1977 solo-main rediseño del panel de profes (#1971)
+#1978 solo-main rediseño del panel de profes (#1971)
+#1979 solo-main rediseño del panel de profes (#1971)
+#2211 solo-main Admin › Hoy no existe en ios
+#2212 solo-main «terminó hoy/ayer» de Admin › Clases y Por cobrar no existe en ios
+
+# Deploy, bin/ y functions/
+#2404 solo-main cron de Buscacursos (bin/)
+#2501 solo-main bin/divergencia.js (herramienta del repo)
+#2644 solo-main functions/mcp
+
+# Mismo cambio con otra PR en ios
+#2268 ya-esta ios lo tiene como #2269 (sync; pestanas.js no existe en ios)
+#2494 ya-esta ios lo tiene como #2493 (Mi UC por pasos)
+#2506 ya-esta ios lo tiene como #2505 (Canvas con la cuenta UC)
+#2553 ya-esta ios lo tiene como #2554 (aviso con «Reintentar»)
+#2561 ya-esta ios lo tiene como #2547 (ponderaciones)
+#2595 ya-esta ios lo tiene como #2594 (Agenda y Estadísticas); lo que difiere es una regla html:not(.app-nativa)
+#2596 ya-esta ios lo tiene como #2597 (buscador de Perfil)
+#2509 no-aplica main recibió lo que ya existía en ios (src/wrapped no existe en ios)
