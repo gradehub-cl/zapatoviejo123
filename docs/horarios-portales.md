@@ -14,6 +14,9 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
 | UAndes | miUANDES (Banner) | Supuesto: calendario semanal con horas en punto a la izquierda y la hora dentro del bloque | Genérico | Supuesto |
 | UNAB | Portal de alumnos (Banner) | Supuesto: «horario detallado», un curso `Nombre - SIGLA - sección` y una tabla Tipo/Hora/Días (LU MI)/Lugar | Genérico | Supuesto |
 | UDP | Portal de alumnos | Supuesto: grilla `LUN…VIE` con la hora de inicio a la izquierda y el rango dentro de la celda | Genérico | Supuesto |
+| Duoc UC | Portal de alumnos | Supuesto: lista con `PGY1121-003D` (la letra es la jornada: sección 3), nombre, `Lunes 08:31 - 09:50` y `Sala L-201` | Genérico | Supuesto |
+| USM | Portal de alumnos | Supuesto: lista con «Paralelo 3» (la sección), `FIS110`, nombre y una línea por clase (`Ma-Ju 10:00 - 11:20`) | Genérico | Supuesto |
+| PUCV | Portal de alumnos | Supuesto: lista con el nombre, «Paralelo 2» y una línea por clase con días cortos y «hrs.» (`Mié 08:30 hrs. a 09:50 hrs.`) | Genérico | Supuesto |
 
 ## El lector genérico (`src/lector-horario/generico.js`)
 
@@ -22,7 +25,8 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
   su fila; con solo el inicio (`08:00`), la hora sale del rango escrito dentro
   de la celda. Sin hora legible, el ramo se propone sin horario.
 - **Lista**: una línea con días y rango es una clase del último ramo leído
-  arriba; «Sección N» es la sección de ese ramo.
+  arriba; «Sección N» o «Paralelo N» es la sección de ese ramo. El NRC (o CRN)
+  de Banner se descarta: no es un código de ramo.
 - **Nunca** usa una tabla de módulos supuesta: las horas salen de la foto.
 - Lo que está en el catálogo de la U (por código o por un único nombre
   parecido) entra como ese ramo, con su programa. Lo demás entra como ramo
