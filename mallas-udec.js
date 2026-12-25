@@ -2,7 +2,7 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Hoy trae una carrera, Enfermería del Campus Concepción. Sale del PDF «Malla
+// Trae dos carreras del Campus Concepción. Enfermería sale del PDF «Malla
 // Enfermería 2023» que enlaza su ficha de admisión (admision.udec.cl/enfermeria,
 // pestaña «Malla Curricular», «Descarga la malla aquí»), leído el 2026-12-23.
 // Enfermería de Chillán y de Los Ángeles tienen su propia ficha y no se cargan
@@ -35,4 +35,27 @@ MALLAS_UDEC_EXTRA['UDEC-ENFERMERIA']={
   8:['Gestión del Cuidado de Enfermería en Urgencias y Desastres','Calidad y Seguridad en Salud','Gestión del Cuidado Enfermería en Salud Familiar y Comunitaria'],
   9:['Internado Extramural'],
   10:['Internado Intramural'],
+};
+
+// ─── Facultad de Ciencias Jurídicas y Sociales ────────────────────────────────
+// Derecho del Campus Concepción. Sale del PDF «DERECHO · Facultad de Ciencias
+// Jurídicas y Sociales» que enlaza su ficha de admisión (admision.udec.cl/derecho,
+// «Descarga la malla aquí»), leído como imagen el 2026-12-25. «Derecho – Chillán»
+// tiene su propia ficha y no se carga acá.
+//
+// Fuera «Complementario» (1.°) y los cuatro «Electivo» (10.°), que no nombran un
+// curso. Fuera también «Memoria de Prueba»: según la nota al pie reemplaza a tres
+// de esos electivos, es la titulación optativa y no un ramo fijo del semestre.
+// El PDF escribe «Il» con ele en varios ramos; aquí va «II». El resto, tal cual.
+MALLAS_UDEC_EXTRA['UDEC-DERECHO']={
+  1:['Instituciones Políticas','Economía y Contabilidad','Introducción al Derecho I','Derecho Romano I'],
+  2:['Fundamentos del Derecho Internacional Público','Persona y Acto Jurídico','Fundamentos del Derecho Procesal','Introducción al Derecho II','Derecho Romano II','Historia Constitucional de Chile'],
+  3:['Fundamentos de Derecho Constitucional I','Derechos Reales','Derecho Procesal Orgánico','Régimen Económico','Teoría General del Derecho del Trabajo','Historia del Derecho'],
+  4:['Fundamentos de Derecho Constitucional II','Teoría General de las Obligaciones','Normas Comunes a Todo Procedimiento','Introducción al Derecho Penal','Contrato de Trabajo','Expresión Jurídica I'],
+  5:['Teoría General de los Derechos Fundamentales','Responsabilidad Civil y Prueba','Procedimientos Declarativos Comunes','Teoría del Delito','Derecho Colectivo del Trabajo','Negocios Jurídicos Mercantiles'],
+  6:['Derecho Administrativo I','Contratos Civiles','Medios de Impugnación','Iter Crimen, Participación Criminal y Determinación de la Sanción Penal','Derecho Procesal del Trabajo','Derecho Societario'],
+  7:['Derecho Administrativo II','Derecho de Familia','Ejecución y Procedimientos Especiales','Delitos Contra la Vida, la Integridad Corporal y la Libertad','Seguridad Social','Títulos de Crédito'],
+  8:['Derecho Tributario I','Derecho Sucesorio','Proceso Penal','Delitos Contra la Propiedad','Expresión Jurídica II','Derecho Concursal'],
+  9:['Derecho Tributario II','Derecho Internacional Privado y Comparado','Litigación','Derecho Ambiental','Investigación Jurídica','Derecho Urbano'],
+  10:['Resolución Alternativa de Conflictos','Filosofía del Derecho'],
 };
