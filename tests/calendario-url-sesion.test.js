@@ -24,7 +24,8 @@ function arnes(){
   h.pendientes[0].reject(Error('red'));await p;assert.deepEqual(h.avisos,[],'no muestra errores de otra cuenta');
   const r=arnes(),primera=r.run('pintarFeedCalendario()'),segunda=r.run('pintarFeedCalendario()');
   r.pendientes[1].resolve({data:'c'.repeat(64)});await segunda;r.pendientes[0].resolve({data:'d'.repeat(64)});await primera;
-  assert.equal(r.campo().value,'https://gradehub.test/cal/'+'c'.repeat(64),'la respuesta más vieja no pisa la última solicitud');
+  assert.equal(r.campo().value,'gradehub.test/cal/••••••••','la respuesta más vieja no pisa la última solicitud');
+  r.run('alternarFeedVisible()');assert.equal(r.campo().value,'https://gradehub.test/cal/'+'c'.repeat(64),'la URL que se destapa es la de la última solicitud');
   r.ctx.currentUser={id:'b'};r.run('copiarFeedCalendario()');assert.deepEqual(r.copias,[],'una URL en memoria conserva dueño');
   // Suscribirse de un toque: Google con cid y Apple con webcal://, misma URL y mismo dueño.
   const t=arnes(),abiertas=[];t.ctx.window={open:u=>abiertas.push(u)};t.ctx.location.href='';
