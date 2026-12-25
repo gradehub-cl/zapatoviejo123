@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 54 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 55 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -47,7 +47,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino,
   Ingeniería de Ejecución en Metalurgia, Licenciatura en Historia,
-  Licenciatura en Lingüística Aplicada a la Traducción, Pedagogía en Educación Física,
+  Licenciatura en Lingüística Aplicada a la Traducción,
   Pedagogía en Química y Biología.
 - PDF vacío de ramos: Plan Común de Informática y Comercial.
 - Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
@@ -58,7 +58,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 21 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 20 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -73,6 +73,7 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
 | Gestión de Personas | `2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf` (Plan de estudios 7186 año 2024) | 2026-12-21 | `6887eaa3f0cd409c` | 9 |
 | Medicina | `2026-09/16091_MEDICINA_.pdf` (Resolución en tramitación) | 2026-12-21 | `b5090c0767daf16b` | 14 |
 | Pedagogía en Educación General Básica | `2026-09/16056_PEDAGOGÍA GRAL. BÁSICA_500.pdf` (Resolución en tramitación) | 2026-12-22 | `bdbc2cde6ab2824e` | 10 |
+| Pedagogía en Educación Física | `2026-09/16095_PEDAGOGÍA EN EDUCACIÓN FÍSICA_500.pdf` (Resolución N° 538 año 2024) | 2026-12-23 | `8f689507a1d4a388` | 10 |
 
 - Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
   «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
@@ -134,6 +135,14 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   corregidas: «Enfoque Sociocognitivos…» → «Enfoques Sociocognitivos…»,
   «Fenómenos Biólogicos» → «Fenómenos Biológicos». Mayúsculas como en el PDF
   («Escuela básica», «La oralidad», «Infancia y formación…»).
+- Pedagogía en Educación Física: la página 1 es la portada (10 semestres,
+  diurno); la malla está en la 2. No se parte por mención. Fuera «Electivo
+  I–VI» y la línea de prácticas sin nombre de curso: Práctica Inicial I–II,
+  Intermedia I–II, Avanzada I–II y Profesional I–II (mismo criterio que
+  Pedagogía Básica). Quedan «Diseño de Proyecto de Investigación de Grado»
+  (7.°) y «Seminario de Proyecto de Investigación de Grado» (8.°). El PDF dice
+  10 semestres y la malla llega al 10: no declara `semestres`. Errata
+  corregida: «Danzas Folcloricas» → «Danzas Folclóricas».
 
 ## Notas de la revisión
 
