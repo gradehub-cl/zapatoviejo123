@@ -167,18 +167,23 @@ function agendaRendidas(){
   });
 }
 
+// El botón tocado desaparece al pintar: el foco pasa al nuevo sin desplazar la vista.
+function repintarAgenda(valor,atributo='action'){
+  renderAgenda();
+  document.querySelector(`[data-agenda-${atributo}="${valor}"]`)?.focus({preventScroll:true});
+}
 function toggleRendidasAgenda(){
   agendaRendidasAbiertas=!agendaRendidasAbiertas;
-  renderAgenda();
+  repintarAgenda('toggle-rendidas');
 }
 
 function toggleRestantesAgenda(){
   agendaRestantesAbiertas=!agendaRestantesAbiertas;
-  renderAgenda();
+  repintarAgenda('toggle-restantes');
 }
 function togglePendientesAgenda(){
   agendaPendientesAbiertas=!agendaPendientesAbiertas;
-  renderAgenda();
+  repintarAgenda('toggle-pendientes');
 }
 
 function ordenarAgenda(pendientes,orden='recomendado'){
@@ -213,9 +218,7 @@ function destacadasAgenda(pendientes,orden='recomendado'){
 function cambiarOrdenAgenda(orden){
   if(!AGENDA_ORDENES.includes(orden)||orden===agendaOrdenActual)return;
   agendaOrdenActual=orden;
-  renderAgenda();
-  // El botón anterior desapareció al pintar: conserva el foco sin desplazar la vista.
-  document.querySelector(`[data-agenda-orden="${orden}"]`)?.focus({preventScroll:true});
+  repintarAgenda(orden,'orden');
 }
 
 // El control de orden permanece visible siempre que haya evaluaciones por venir,
