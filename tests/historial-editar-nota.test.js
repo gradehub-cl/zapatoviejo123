@@ -15,7 +15,8 @@ const saca=n=>{
 };
 
 let html='',escala={min:1,max:7},promedios={};
-const campos={'m-hist-avg':{value:'',addEventListener(){},focus(){},select(){}},'m-hist-err':{style:{}},'m-hist-promedio':{value:''}};
+const attrs={};
+const campos={'m-hist-avg':{value:'',addEventListener(){},focus(){},select(){},setAttribute:(k,v)=>{attrs[k]=v;},removeAttribute:k=>{delete attrs[k];}},'m-hist-err':{hidden:true,textContent:''},'m-hist-promedio':{value:''}};
 const ctx={
   S:{tenant:'uc',historial:[]},
   document:{getElementById:id=>id==='modal-content'?{set innerHTML(v){html=v;}}:campos[id]||null},
@@ -27,11 +28,11 @@ const ctx={
   notaPortalValida:()=>false,abrirNotaOficialHistorial:()=>{},
   esc:v=>String(v),argsAccion:(...a)=>JSON.stringify(a),rangoNotasEtiqueta:()=>'',ejemploNotaEntrada:()=>'',inputModeNota:()=>'decimal',
   selectorExclusionPromedio:()=>'',openModal:()=>{},setTimeout:()=>{},
-  recomputeHistGpa:()=>{},save:()=>{},track:()=>{},closeModal:()=>{},renderStats:()=>{},showToast:()=>{}
+  avisoErrorNativo:()=>{},recomputeHistGpa:()=>{},save:()=>{},track:()=>{},closeModal:()=>{},renderStats:()=>{},showToast:()=>{}
 };
 vm.createContext(ctx);
 ['notaConComa','nfDato','nf','fmtNota','escalaNotas','parseNota','guardarExclusionPromedio',
- 'openEditHistRamoModal','confirmEditHistRamo'].forEach(n=>{
+ 'rangoNotasTexto','notaDeEscala','mostrarErrorCampo','limpiarErrorCampo','openEditHistRamoModal','confirmEditHistRamo'].forEach(n=>{
   const src=saca(n);
   if(!src){console.log('  FAIL falta la función '+n);fail++;return;}
   vm.runInContext(src,ctx);
@@ -62,6 +63,16 @@ r={id:'x',nombre:'Física'};
 abrir(r);campos['m-hist-avg'].value='5,5';guardar();
 chk('«5,5» crea el override',r.avgOverride===5.5);
 delete promedios.x;
+
+console.log('\n=== Una nota inválida se anuncia y no guarda ===');
+r={id:'x',nombre:'Física',avgOverride:5};
+abrir(r);campos['m-hist-avg'].value='9';guardar();
+chk('no cambia avgOverride',r.avgOverride===5);
+chk('muestra el error',campos['m-hist-err'].hidden===false&&/entre/.test(campos['m-hist-err'].textContent));
+chk('marca aria-invalid',attrs['aria-invalid']==='true');
+chk('el aviso es role="alert" y el campo lo describe',/id="m-hist-err" role="alert"/.test(html)&&/aria-describedby="m-hist-err"/.test(html));
+campos['m-hist-avg'].value='5,5';guardar();
+chk('corregir a 5,5 guarda',r.avgOverride===5.5);
 
 console.log('\n=== «Restaurar» solo si hay algo que restaurar ===');
 r={id:'x',nombre:'Cargado a mano',avgOverride:5.5,categorias:[],origen:{manual:true}};
