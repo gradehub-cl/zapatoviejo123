@@ -1,0 +1,537 @@
+{
+  "generado": "2026-12-25",
+  "fuente": "catalogo.uc.cl · programa institucional · sección Evaluación, tal como quedó guardada en docs/catalogo-uc-inventory.json",
+  "alcance": "15 pautas de Ingeniería Comercial en PRESETS_UC tomadas del catálogo. Programa registrado del curso: sin semestre, sección ni NRC.",
+  "limitaciones": "No se volvió a consultar el catálogo: «leido» es la fecha de la copia del inventario; las pautas se transcribieron el 2026-09-17, unos días antes. El texto cubre solo la sección Evaluación. Los nombres del preset agregan las tildes que faltan en el catálogo y ajustan mayúsculas; todo otro agregado va en faltantes_y_ambiguedades. Una sección puede usar otras ponderaciones.",
+  "programas": [
+    {
+      "nombre_catalogo": "Comportamiento Organizacional",
+      "sigla": "EAA1110",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA1110",
+      "leido": "2026-09-21T14:52:46.096Z",
+      "evaluationHash": "494e30c62e6c337c26acd3c9c817bd51d9d166b61395ae986064d3e1ba317b37",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 50%\n-Trabajo en grupo y presentacion oral en clases: 20%\n-Examen final escrito: 30%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          50,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo en grupo y presentación oral en clases",
+          20
+        ],
+        [
+          "Examen final escrito",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas». El preset la deja como lista abierta."
+      ]
+    },
+    {
+      "nombre_catalogo": "Contabilidad",
+      "sigla": "EAA1210",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA1210",
+      "leido": "2026-09-21T14:52:48.659Z",
+      "evaluationHash": "142dd15d58a2ec75420912b07971ba7829e7532e6eaf3e95d78fc8f3686dc666",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Controles: 30%\n-Pruebas: 40%\n-Examen: 30%",
+      "evaluaciones": [
+        [
+          "Controles",
+          30,
+          {
+            "slots": 3,
+            "nombresCasillas": [
+              "Control 1",
+              "Control 2",
+              "Controles sorpresa y tarea"
+            ]
+          }
+        ],
+        [
+          "Pruebas",
+          40,
+          {
+            "slots": 2,
+            "slotLabel": "Interrogación"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "media",
+      "faltantes_y_ambiguedades": [
+        "El catálogo solo dice «Controles: 30%» y «Pruebas: 40%». Que «Controles» tenga tres casillas (Control 1, Control 2, y Controles sorpresa y tarea) y «Pruebas» dos, llamadas Interrogación, sale de un reporte de estudiante del 2026-10-13 con los mismos totales, no del catálogo. Otra sección puede tener otras.",
+        "El catálogo no dice cómo se reparte el peso dentro de «Controles» ni de «Pruebas»; el preset lo divide en partes iguales (10% y 20% por casilla), como en ese reporte."
+      ]
+    },
+    {
+      "nombre_catalogo": "Fundamentos de Finanzas",
+      "sigla": "EAA1220",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA1220",
+      "leido": "2026-09-21T14:52:49.805Z",
+      "evaluationHash": "c3e83b3f246f1a80a52f508db1e3a162d82da3faca5c5a042907e61d1e9c7af9",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas y controles: 60%\n-Tareas en Excel: 10%\n-Examen final escrito: 30%",
+      "evaluaciones": [
+        [
+          "Pruebas y controles",
+          60,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Tareas en Excel",
+          10,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas y controles», «Tareas en Excel». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Dirección de Personas",
+      "sigla": "EAA2110",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA2110",
+      "leido": "2026-09-21T14:53:46.907Z",
+      "evaluationHash": "208866864eb61184eabf6287e8a4f9d7a7b0ee032674fc2740f0afbf97786485",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Controles (5 en total):40%\n-Prueba 1:20%\n-Prueba 2:20%\n-Examen:20%",
+      "evaluaciones": [
+        [
+          "Controles",
+          40,
+          {
+            "slots": 5
+          }
+        ],
+        [
+          "Prueba 1",
+          20
+        ],
+        [
+          "Prueba 2",
+          20
+        ],
+        [
+          "Examen",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo dice que «Controles» son 5 en total, pero no cuánto pesa cada uno; el preset los divide en partes iguales (8% cada uno)."
+      ]
+    },
+    {
+      "nombre_catalogo": "Contabilidad de Costos",
+      "sigla": "EAA2220",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA2220",
+      "leido": "2026-09-21T14:53:54.171Z",
+      "evaluationHash": "40b8fe31a449f5b1d1edb07883db4a4249c185cc0727df1ce03b96c5eb7b0106",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas y controles: 70%\n-Examen final escrito: 30%\n-Si bien las estrategias de evaluacion y su ponderacion deben indicarse en el programa oficial del curso, ellas podran ser modificadas por el docente a cargo e informadas a los estudiantes al inicio del curso.",
+      "evaluaciones": [
+        [
+          "Pruebas y controles",
+          70,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas y controles». El preset la deja como lista abierta.",
+        "El catálogo advierte que el docente puede modificar las evaluaciones y su ponderación, e informarlo al inicio del curso. El preset no muestra ese aviso."
+      ]
+    },
+    {
+      "nombre_catalogo": "Fundamentos de Marketing",
+      "sigla": "EAA2310",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA2310",
+      "leido": "2026-09-21T14:54:16.210Z",
+      "evaluationHash": "a30c1925f3192adbb01717f2f32daa41f6d7183b353ea0485af7a46acc2b561b",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas:25%\n-Controles:25%\n-Trabajos Grupales:20%\n-Examen final escrito:30%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajos grupales",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Controles», «Trabajos grupales». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Estrategia de la Organización",
+      "sigla": "EAA2410",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAA2410",
+      "leido": "2026-09-21T14:54:44.440Z",
+      "evaluationHash": "0db4537e42bbd7e8801726d8322f6b932ec5baa9bb8e36a0dd2c1b4de2e34a0a",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 40%\n-Controles de lectura: 20%\n-Examen final escrito: 40%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          40,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles de lectura",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Controles de lectura». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Análisis Económico: La Experiencia Chilena",
+      "sigla": "EAE1220",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE1220",
+      "leido": "2026-09-21T14:56:51.314Z",
+      "evaluationHash": "fdbe1f2ce6b7b284589ea3d4175ac3bafa14ad91c4b6c0bac46bf3bfa0d764ab",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-2 Pruebas: 25%\n-Trabajo grupal: 20%\n-Email cortos: 10%\n-Controles de lectura: 15%\n-Control de repaso: 5%\n-Examen final: 25%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          25,
+          {
+            "slots": 2
+          }
+        ],
+        [
+          "Trabajo grupal",
+          20
+        ],
+        [
+          "Email cortos",
+          10,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles de lectura",
+          15,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Control de repaso",
+          5
+        ],
+        [
+          "Examen final",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "media",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Email cortos», «Controles de lectura». El preset las deja como listas abiertas.",
+        "«2 Pruebas: 25%» no aclara si es el total o cada una. Se lee como total porque es lo único que suma 100% con el resto; el preset divide «Pruebas» en partes iguales (12,5% cada una), y eso el catálogo no lo dice."
+      ]
+    },
+    {
+      "nombre_catalogo": "Microeconomía I",
+      "sigla": "EAE2110",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE2110",
+      "leido": "2026-09-21T14:57:00.803Z",
+      "evaluationHash": "e1a6ec623917779b2c50eb162ea4a60aaae6900bdb8cec4c5140cf7400be0c29",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Tareas/controles: 20%\n-Pruebas escritas: 48%\n-Examen final escrito: 32%",
+      "evaluaciones": [
+        [
+          "Tareas y controles",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Pruebas escritas",
+          48,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          32
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Tareas y controles», «Pruebas escritas». El preset las deja como listas abiertas.",
+        "El catálogo escribe «Tareas/controles»; el preset lo llama «Tareas y controles». La barra podría significar una cosa o la otra."
+      ]
+    },
+    {
+      "nombre_catalogo": "Microeconomía II",
+      "sigla": "EAE2120",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE2120",
+      "leido": "2026-09-21T14:57:04.047Z",
+      "evaluationHash": "4667849890f292cc940b31dd81487766db96c2f0a6733058b4e9643910bb3f2a",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 48%\n-Tareas: 20%\n-Examen final escrito: 32%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          48,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Tareas",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          32
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Tareas». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Competencia y Mercado",
+      "sigla": "EAE2130",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE2130",
+      "leido": "2026-09-21T14:57:05.001Z",
+      "evaluationHash": "242abccd1901eba995d442327c816d34e2c6545c87112613edc9111b9ea27581",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 40%\n-Controles: 25%\n-Examen final escrito: 35%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          40,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Controles». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Macroeconomía I",
+      "sigla": "EAE2210",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE2210",
+      "leido": "2026-09-21T14:57:16.283Z",
+      "evaluationHash": "6e91de128016a4a742d37d69f20d7f96c30b8b828cbb99c61451e85a8c5f7702",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 48%\n-Controles y tareas: 20%\n-Examen final escrito: 32%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          48,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles y tareas",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          32
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Controles y tareas». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Macroeconomía II",
+      "sigla": "EAE2220",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAE2220",
+      "leido": "2026-09-21T14:57:20.781Z",
+      "evaluationHash": "4a54fa40ffa43f1af063cafb7db1752bb0514a39095aaa66d2a8a2d6f144d782",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas: 50%\n-Controles: 20%\n-Examen final escrito: 30%",
+      "evaluaciones": [
+        [
+          "Pruebas",
+          50,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final escrito",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas», «Controles». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Aplicaciones Matemáticas para Economía y Negocios",
+      "sigla": "EAF2010",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAF2010",
+      "leido": "2026-09-21T15:22:38.476Z",
+      "evaluationHash": "95e58afdad8911656174b1c342ee4423aa9220131f4e3b605e5e813246a98a16",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Pruebas escritas: 50%\n-Examen final: 30%\n-Tareas grupales: 20%",
+      "evaluaciones": [
+        [
+          "Pruebas escritas",
+          50,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen final",
+          30
+        ],
+        [
+          "Tareas grupales",
+          20,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": [
+        "El catálogo no dice cuántas evaluaciones hay ni cuánto pesa cada una en: «Pruebas escritas», «Tareas grupales». El preset las deja como listas abiertas."
+      ]
+    },
+    {
+      "nombre_catalogo": "Práctica Social",
+      "sigla": "EAF2500",
+      "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EAF2500",
+      "leido": "2026-09-21T15:22:39.335Z",
+      "evaluationHash": "97f845bbb585456417df2045f9b0241ea20f1ad3fe5b5571ee752c8f77cff108",
+      "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Evaluacion Socio comunitario: 30%\n-Co-evaluacion de estudiantes: 20%\n-Registro de portafolio: 30%\n-Presentacion final Feria de proyectos: 20%",
+      "evaluaciones": [
+        [
+          "Evaluación socio comunitario",
+          30
+        ],
+        [
+          "Co-evaluación de estudiantes",
+          20
+        ],
+        [
+          "Registro de portafolio",
+          30
+        ],
+        [
+          "Presentación final Feria de proyectos",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "estado": "calza",
+      "confianza": "alta",
+      "faltantes_y_ambiguedades": []
+    }
+  ]
+}
