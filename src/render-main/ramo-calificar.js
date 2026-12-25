@@ -25,10 +25,9 @@ function contextoCalificarRamo(r,periodo=periodoOpinionDe(r),seccion=r?.seccion)
  return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
 }
 // El verano de un año ya pasó o es el que se está cursando (diciembre a febrero),
-// igual que opiniones_verano_actual() en SQL.
+// igual que opiniones_verano_actual() en SQL, que cuenta el mes en hora de Chile.
 function veranoEmpezado(codigo){
- const hoy=new Date();
- return Number(codigo.slice(0,4))<=hoy.getFullYear()+(hoy.getMonth()===11?1:0);
+ const [anio,mes]=fechaHorarioChile(new Date()).split('-').map(Number);return Number(codigo.slice(0,4))<=anio+(mes===12?1:0);
 }
 function argumentosCalificarRamo(c){return {p_ramo_id:c.p_ramo_id,p_seccion:c.p_seccion,p_periodo:c.p_periodo};}
 // Una promesa por dibujo de ficha, compartida por el botón y su resumen. La
