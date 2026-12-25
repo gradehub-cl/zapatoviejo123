@@ -85,10 +85,12 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
     enlazarSoloRamo();
     const form=contenido.querySelector('form'),input=form.querySelector('input');
     form.querySelector('[data-cancelar]').onclick=cancelar;
+    const aviso=form.querySelector('[role=alert]');
+    input.addEventListener('input',()=>{aviso.textContent='';input.removeAttribute('aria-invalid');});
     form.onsubmit=e=>{
       e.preventDefault();
       const limpio=limpiarTextoProfesor(input.value,100);
-      if(limpio.length<3){form.querySelector('[role=alert]').textContent='Escribe el nombre completo del profesor.';input.focus();return;}
+      if(limpio.length<3){aviso.textContent='Escribe el nombre completo del profesor.';input.setAttribute('aria-invalid','true');input.focus();return;}
       pasoCalificar(limpio);
     };
     enfocarEnHoja(input);
