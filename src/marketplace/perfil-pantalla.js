@@ -26,20 +26,24 @@ async function renderLogoProfesor(caja){
   const avisarLogo=url=>{try{document.dispatchEvent(new CustomEvent('gradehub:logo-profesor',{detail:url||''}));}catch(e){}};
   if(ruta)urlFlyerClase(ruta).then(url=>{const img=caja.querySelector('.profesor-logo-img');if(url&&img&&img.isConnected)img.innerHTML=imgLogoClase(url);avisarLogo(url);});
   else avisarLogo('');
+  const quitar=caja.querySelector('.profesor-logo-quitar');
+  let subiendo=false;
   caja.querySelector('input[type=file]').addEventListener('change',async e=>{
-    const file=e.target.files&&e.target.files[0];if(!file)return;
+    const file=e.target.files&&e.target.files[0];if(!file||subiendo||(quitar&&quitar.disabled))return;
+    subiendo=true;if(quitar)quitar.disabled=true;
     aviso.textContent='Subiendo logo…';
     const r=await subirLogoProfesor(file);
     if(!caja.isConnected)return;
-    if(!r.ok){aviso.textContent=r.error;e.target.value='';return;}
+    if(!r.ok){subiendo=false;if(quitar)quitar.disabled=false;aviso.textContent=r.error;e.target.value='';return;}
     renderLogoProfesor(caja);
   });
-  const quitar=caja.querySelector('.profesor-logo-quitar');
   if(quitar)quitar.addEventListener('click',async()=>{
+    if(quitar.disabled||subiendo)return;
+    quitar.disabled=true;quitar.setAttribute('aria-busy','true');
     aviso.textContent='Quitando logo…';
     const r=await quitarLogoProfesor();
     if(!caja.isConnected)return;
-    if(!r.ok){aviso.textContent=r.error;return;}
+    if(!r.ok){quitar.disabled=false;quitar.removeAttribute('aria-busy');aviso.textContent=r.error;return;}
     renderLogoProfesor(caja);
   });
 }
