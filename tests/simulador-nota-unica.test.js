@@ -4,7 +4,7 @@
 // casilla. Con casillas (Controles ×3) o lista abierta sí se agregan varias.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
-const src=['data.js','engine.js','app.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','herramientas.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
 const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false;}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(){return stub;},clientWidth:400,dataset:{},click(){}};
 const inputs={};
 const toasts=[];

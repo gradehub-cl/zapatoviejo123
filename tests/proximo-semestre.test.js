@@ -248,7 +248,7 @@ console.log('\nPantalla con Supabase de mentira');
   chk('en la app, vista ancha: la variante de la grilla grande',/class="esqueleto px-esqueleto px-esqueleto-grande" role="status" aria-label="Buscando secciones en /.test(run('proximoBuscandoHTML(true)')));
   ctx.__enAppAntes=enAppAntes;run('enAppNativa=__enAppAntes');
   run('proximoPintarHorarios()');
-  chk('en la web: el texto de siempre, byte a byte',elementos['px-horarios'].innerHTML==='<p class="px-nota">Buscando secciones en BuscaCursos…</p>');
+  chk('en la web: también el esqueleto con role="status" y etiqueta, sin el párrafo',/class="esqueleto px-esqueleto" role="status" aria-label="Buscando secciones en BuscaCursos"/.test(elementos['px-horarios'].innerHTML)&&!/px-nota/.test(elementos['px-horarios'].innerHTML));
   resolverOferta({data:[],error:null});
   await pausa();
   chk('el mensaje de oferta vacía aparece solo después de la respuesta',/Todavía no tenemos la oferta/.test(elementos['px-horarios'].innerHTML));
@@ -389,10 +389,10 @@ console.log('\nMensajes de horarios: singular y plural');
   ctx.__m=(sinSecciones,sinOpciones)=>({periodo:'2027-1',siglas:['TST7001','TST7002'],filas:[{}],resultado:{sinSecciones,sinOpciones:sinOpciones.map(sigla=>({sigla})),combinaciones:[]}});
   const msg=(a,b)=>run(`proximoMensajeHorarios(__m(${JSON.stringify(a)},${JSON.stringify(b)}))`);
   const uno=msg(['TST7001'],['TST7002']);
-  chk('un ramo sin secciones: «Quítalo»',/TST7001 no tiene secciones en 2027-1\. Quítalo para/.test(uno));
+  chk('un ramo sin secciones: «Quítalo»',/No tenemos secciones de TST7001 en 2027-1\. Quítalo para/.test(uno));
   chk('un ramo sin opciones: «se queda»',/TST7002 se queda sin secciones/.test(uno));
   const dos=msg(['TST7001','TST7002'],['TST7003','TST7004']);
-  chk('dos ramos sin secciones: «Quítalos»',/TST7001 y TST7002 no tienen secciones en 2027-1\. Quítalos para/.test(dos));
+  chk('dos ramos sin secciones: «Quítalos»',/No tenemos secciones de TST7001 y TST7002 en 2027-1\. Quítalos para/.test(dos));
   chk('dos ramos sin opciones: «se quedan»',/TST7003 y TST7004 se quedan sin secciones/.test(dos));
 }
 

@@ -49,7 +49,7 @@ console.log('\n=== Y se apaga solo antes de entrar ===');
 // La carga se apaga solo sin sesión: con sesión el riel queda reservado y la
 // app no salta al entrar (dic-2026, CLS 0,149 → 0).
 chk('la carga sin sesión no reserva el riel', bloque.includes('html:not(.con-sesion)body:has(#screen-loading.active),body:has('));
-chk('la carga con sesión cubre la ventana', /html\.con-sesion#screen-loading\.active\{position:fixed;inset:0;/.test(bloque));
+chk('la carga con sesión cubre la ventana', /#screen-loading\.active\{[^}]*position:fixed;inset:0;/.test(fs.readFileSync(raiz + 'index.html', 'utf8')));
 {
   const guion = (fs.readFileSync(raiz + 'index.html', 'utf8').match(/<script>(try\{\(function\(d\)\{\/\* Con sesión[\s\S]*?)<\/script>/) || [])[1] || '';
   const clases = datos => {

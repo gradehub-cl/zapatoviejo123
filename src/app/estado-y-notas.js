@@ -19,6 +19,8 @@ function showToast(msg,isError=false,accion=null){
     b.addEventListener('click',()=>{clearTimeout(_toastTimer);t.classList.remove('show','con-accion');accion.alTocar();},{once:true});
     t.appendChild(b);t.classList.add('con-accion');
   }
+  // Con el teclado abierto, abajo queda tapado: el aviso sube con él.
+  t.style.marginBottom=typeof espacioTeclado==='function'?espacioTeclado()+'px':'';
   t.classList.add('show');
   clearTimeout(_toastTimer);
   // Con un botón hay que alcanzar a leerlo y tocarlo: más tiempo en pantalla.
@@ -30,6 +32,7 @@ try{const k='__fen_test__';localStorage.setItem(k,'1');localStorage.removeItem(k
 catch(e){_storageOK=false;}
 
 function save(){
+  if(typeof calculoRamo!=='undefined')calculoRamo.olvidarMemoriaDeCalculo();
   // De qué semestre son los ramos actuales (historial-periodos.js).
   sellarPeriodoRamos(S);
   // Se sella acá y no solo al cargar: un ramo agregado en esta sesión, o uno
@@ -101,6 +104,20 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 // llama) quedan ocultas para ellos. `clase` pone las medidas de la pantalla.
 function esqueletoHTML(etiqueta,formas,clase=''){
   return `<div class="esqueleto${clase?' '+esc(clase):''}" role="status" aria-label="${esc(etiqueta)}"><div aria-hidden="true">${formas}</div></div>`;
+}
+// Lo que se ve cuando algo no cargó, igual en toda la app (HIG: Feedback): qué
+// faltó, por qué y cómo seguir. `que` completa «No pudimos cargar…». Nunca un
+// «Vuelve a abrir esta sección»: el botón repite la carga ahí mismo.
+function falloCargaHTML(que){
+  const motivo=typeof navigator!=='undefined'&&navigator.onLine===false?'Estás sin conexión.':'Revisa tu conexión o intenta en un rato.';
+  return `<div class="fallo-carga" role="alert"><p><b>No pudimos cargar ${esc(que)}.</b> ${motivo}</p><button type="button" class="clase-accion" data-fallo-reintentar>Reintentar</button></div>`;
+}
+function pintarFalloCarga(caja,que,reintentar){
+  if(!caja)return;
+  caja.innerHTML=falloCargaHTML(que);
+  const boton=caja.querySelector('[data-fallo-reintentar]');
+  // Se apaga al tocarlo: la respuesta puede tardar y un segundo toque la pediría dos veces.
+  if(boton)boton.onclick=()=>{boton.disabled=true;boton.textContent='Cargando…';reintentar();};
 }
 // data-args="${argsAccion(a,b)}": JSON escapado para ir dentro de un atributo entre comillas dobles.
 function argsAccion(...valores){
@@ -225,7 +242,7 @@ function luzNotaLegible(h){
   const lum=rgb=>0.2126*lin(rgb[0])+0.7152*lin(rgb[1])+0.0722*lin(rgb[2]);
   const rgbHsl=l=>{const s=0.84,L=l/100,a=s*Math.min(L,1-L),k=m=>(m+h/30)%12;
     return [0,8,4].map(m=>Math.round(255*(L-a*Math.max(-1,Math.min(k(m)-3,9-k(m),1)))));};
-  const superficies=modo=>Object.values(FONDOS).flatMap(f=>['bg','bg2','card'].map(s=>{const c=f[modo][s];return lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));}));
+  const superficies=modo=>Object.values(FONDOS).flatMap(f=>['bg','bg2','card','agrupado'].map(s=>{const c=f[modo][s];return lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));}));
   const legible=(l,modo)=>{const y=lum(rgbHsl(l));return superficies(modo).every(z=>(Math.max(y,z)+0.05)/(Math.min(y,z)+0.05)>=4.55);};
   let claro=30,oscuro=62;
   while(claro>0&&!legible(claro,'claro'))claro=Math.round((claro-0.5)*10)/10;

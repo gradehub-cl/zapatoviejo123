@@ -15,27 +15,27 @@ console.log('\n=== Estadísticas guía decisiones, no cuenta tarjetas ===');
 // Desde 2026-12-22 no cuenta lo configurado: dice qué falta y lleva ahí.
 chk('el estado temprano distingue si faltan las evaluaciones o la primera nota, y tiene qué tocar',
   stats.includes('Parte con tu primera nota')&&stats.includes("'Agrega tus evaluaciones'")&&/class="ag-empty-cta"[\s\S]{0,60}openRamo/.test(stats));
-// El avance conserva su dato y lectura; el contorno reemplaza el círculo.
+// El avance conserva su dato y lectura en una barra delgada.
 chk('la situación conserva el peso evaluado y su lectura para VoiceOver',
-  stats.includes('tarjetaEvolucionStatsHTML(g,avance.pct)')&&render.includes('Peso evaluado')&&render.includes('stats-avance-cifra'));
+  stats.includes('tarjetaEvolucionStatsHTML(g,avance.pct)')&&render.includes('% del semestre evaluado')&&render.includes('role="progressbar"'));
 chk('el promedio del semestre usa el gráfico, sin etiquetar al semestre como aprobado',
   render.includes('Tu promedio en el tiempo')&&render.includes('stats-evolucion-valor')&&
   !stats.includes('anilloPromedio='));
 chk('la prioridad usa la misma cuenta de nota necesaria',
-  stats.includes('const falta=loQueFaltaPorRamo(S.ramos);')&&stats.includes('Tus prioridades hoy')&&
+  stats.includes('const falta=loQueFaltaPorRamo(S.ramos);')&&stats.includes('Lo que necesitas para aprobar')&&
   /falta\.slice\(0,3\)/.test(stats));
 // El "Mapa de tus ramos" listaba los ramos otra vez, con su color, su avance y
 // su promedio: lo mismo que "Mis ramos" en Inicio, en la pantalla de al lado.
 // Se retiró para dejarle el espacio a algo que Inicio no puede mostrar.
 //
 // Lo que sí era propio del mapa —el estado por ramo, "Necesitas 5,2 en lo que
-// queda"— se conserva en "Tus prioridades hoy", que lo muestra para los tres que
+// queda"— se conserva en "Lo que necesitas para aprobar", que lo muestra para los tres que
 // más exigen. Para el resto deja de estar a la vista en Estadísticas; se ve
 // entrando al ramo.
 chk('el mapa ya no duplica la lista de ramos de Inicio',
   !stats.includes('Mapa de tus ramos')&&!stats.includes('stats-ramo-row'));
 chk('y el estado por ramo sigue disponible en las prioridades',
-  stats.includes('stats-priority-row')&&stats.includes('htmlMedidorNota(')&&stats.includes('exigenciaNotaNecesaria('));
+  stats.includes('stats-priority-row')&&stats.includes('nfNecesaria(')&&stats.includes('exigenciaNotaNecesaria(')&&!stats.includes('htmlMedidorNota('));
 chk('la barra frente al curso marca la mitad del curso',
   /<b class="stats-curso-mitad"><\/b>/.test(render)&&/\.stats-curso-mitad\{[^}]*left:50%/.test(require('fs').readFileSync(require('path').join(__dirname,'..','styles.css'),'utf8')));
 chk('las prioridades van sin texto explicativo (Lucas, 2026-10-26)',
@@ -115,11 +115,12 @@ console.log('\n=== Evolución del promedio por semestre ===');
   contexto.renderStats=()=>{throw new Error('No se debe repintar toda la pantalla ni volver a pedir datos');};
   contexto.enlazarGraficosEvolucion=raiz=>{if(raiz!==panel)throw new Error('Solo se enlaza el gráfico actualizado');enlaces++;};
   vm.runInContext(render.match(/function cambiarPeriodoHistorial\([\s\S]*?\n\}/)[0],contexto);
-  for(const [periodo,cantidad] of [['5',5],['todo',9],['anterior',2]]){
+  for(const [periodo,cantidad] of [['todo',9],['5',5],['anterior',2]]){
     contexto.cambiarPeriodoHistorial(periodo);
     chk(`${periodo}: actualiza solo los puntos y el estado accesible del filtro`,puntos(marco.html).length===cantidad&&botones.every(b=>b['aria-pressed']===String(b.dataset.histPeriodo===periodo)));
   }
   chk('conserva los botones y el foco, sin mover el contenedor ni tocar los datos',contexto.document.activeElement===botones[1]&&body.scrollTop===1234&&JSON.stringify(contexto.S)===estado&&cambios===3&&enlaces===3);
+  chk('parte en «Últimos 5», que es lo que marca el botón al abrir',/histPeriodo\|\|'5'\)===periodo/.test(render)&&/histPeriodo\|\|'5';/.test(stats));
   contexto.cambiarPeriodoHistorial('anterior');contexto.cambiarPeriodoHistorial('invalido');
   chk('repetir la selección o recibir un período inválido no repinta nada',cambios===3&&enlaces===3);
 }

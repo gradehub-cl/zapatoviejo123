@@ -4,7 +4,7 @@
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
 const sesion=fs.readFileSync(raiz+'app-session.js','utf8');
-const app=fs.readFileSync(raiz+'app.js','utf8');
+const app=(fs.readFileSync(raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8'));
 let ok=0,fail=0;
 const chk=(nombre,condicion)=>{console.log(`  ${condicion?'OK  ':'FAIL'} ${nombre}`);if(condicion)ok++;else fail++;};
 

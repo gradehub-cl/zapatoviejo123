@@ -13,17 +13,22 @@ chk('abrir un ramo lo pide para la ficha',/tutorialPantalla\('ramo'\)/.test(leer
 chk('tiene pasos para Inicio, ficha, Agenda y Estadísticas',['home:','ramo:','agenda:','estadisticas:','stats:'].every(k=>fuente.includes(k)));
 chk('Estadísticas tiene el botón Editar con id para encerrarlo',/id="stats-editar"[^>]*openEditarSeccionesModal/.test(leer('index.html')));
 
-// Con un DOM mínimo: solo en la app, con onboarding listo y no para profesores.
+// Con un DOM mínimo: web y app por igual (Martín, 2026-12-22), con el
+// onboarding listo, no para profesores ni en modo centro.
 const almacen={};
 const ctx={S:{onboardingDone:true},localStorage:{getItem:k=>k in almacen?almacen[k]:null,setItem:(k,v)=>{almacen[k]=String(v);},removeItem:k=>{delete almacen[k];}},
   document:{querySelector:()=>null},window:{},setTimeout:()=>0,clearTimeout(){}};
 vm.createContext(ctx);vm.runInContext(fuente+';this.tutorialDisponible=tutorialDisponible;this.marcarTutorialVisto=marcarTutorialVisto;this.tutorialVistos=tutorialVistos;this.TUTORIAL_PASOS=TUTORIAL_PASOS;',ctx);
 ctx.enAppNativa=()=>false;ctx.esCuentaProfesor=()=>false;
-chk('en la web no aparece (lo nuevo va solo a la app)',!ctx.tutorialDisponible());
+chk('en la web, con el onboarding listo, aparece',ctx.tutorialDisponible());
 ctx.enAppNativa=()=>true;
-chk('en la app, con el onboarding listo, sí',ctx.tutorialDisponible());
-ctx.S.onboardingDone=false;chk('no tapa el onboarding',!ctx.tutorialDisponible());ctx.S.onboardingDone=true;
-ctx.esCuentaProfesor=()=>true;chk('una cuenta de profesor no lo ve',!ctx.tutorialDisponible());ctx.esCuentaProfesor=()=>false;
+chk('en la app, con el onboarding listo, también',ctx.tutorialDisponible());
+for(const nativa of [false,true]){
+  const donde=nativa?'la app':'la web';ctx.enAppNativa=()=>nativa;
+  ctx.S.onboardingDone=false;chk('no tapa el onboarding en '+donde,!ctx.tutorialDisponible());ctx.S.onboardingDone=true;
+  ctx.esCuentaProfesor=()=>true;chk('una cuenta de profesor no lo ve en '+donde,!ctx.tutorialDisponible());ctx.esCuentaProfesor=()=>false;
+  ctx.modoCentro=()=>true;chk('en modo centro no sale en '+donde,!ctx.tutorialDisponible());delete ctx.modoCentro;
+}
 ctx.marcarTutorialVisto('home');
 chk('lo visto se guarda en su propia clave, nunca en gradehub_v1',Object.keys(almacen).join()==='gradehub_tutorial_visto'&&!!ctx.tutorialVistos().home);
 
@@ -63,7 +68,7 @@ console.log('\n=== A cada pantalla lo suyo (2026-12-22) ===');
   chk('sin notas, Estadísticas espera',ir('stats',sinNotas)===null);
   chk('sin ramos, Inicio espera y no queda visto',ir('home',[])===null&&!JSON.parse(guardado.gradehub_tutorial_visto).home);
   chk('sin evaluaciones, la ficha espera',ir('ramo',vacio)===null&&!!ir('ramo',sinNotas));
-  const inicio=t=>ir('home',t)[1].filter(x=>x==='Tu promedio general').length;
+  const inicio=t=>ir('home',t)[1].filter(x=>x==='Tu promedio del semestre').length;
   chk('el promedio se explica una sola vez, con o sin notas',inicio(con)===1&&inicio(sinNotas)===1);
   const viejo={home:1000,ramo:1000,agenda:1001,stats:1001};
   chk('quien ya había saltado el tutorial no ve el de Estadísticas',ir('stats',con,{vistos:viejo})===null);
@@ -72,6 +77,11 @@ console.log('\n=== A cada pantalla lo suyo (2026-12-22) ===');
   vm.runInContext("_tutorialSesion=true;_tutorialRepetido=true",c);abiertos.length=0;c.S.ramos=con;c.currentTab='agenda';vm.runInContext("tutorialPantalla('agenda')",c);
   chk('al repetirlo, cada pantalla lo muestra sin reabrir la app',abiertos.length===1);
 }
+
+console.log('\n=== Sesión cerrada ===');
+const acceso=leer('src/app-session/pantalla-acceso.js');
+chk('el login cierra el tutorial que haya quedado abierto',/function showAuthScreen\(\)\{[\s\S]{0,400}cerrarTutorial\(\)/.test(acceso));
+chk('no parte sobre el login',/#screen-auth\.active/.test(fuente.match(/function tutorialTapado\(\)\{[\s\S]*?\n\}/)[0]));
 
 console.log('\n=== Lo que dice ===');
 const textos=Object.values(ctx.TUTORIAL_PASOS).flat();
@@ -83,8 +93,10 @@ chk('enseña a conectar un agente',textos.some(p=>/agente/i.test(p.titulo)&&p.ac
 chk('enseña Ramos y profes y el GradeHub Score',textos.some(p=>p.el==='#rp-buscar'&&/ramo/i.test(p.texto))&&textos.some(p=>/GradeHub Score/.test(p.titulo)));
 
 console.log('\n=== HIG ===');
-chk('botones de 44 pt',/\.app-nativa \.tuto-botones button\{[^}]*min-height:44px;min-width:44px/.test(css));
-chk('respeta reducir movimiento',/prefers-reduced-motion:reduce\)\{\s*\.app-nativa \.tuto-foco,\.app-nativa \.tuto-burbuja\{animation:none;\}/.test(css));
+// Web y app: «:root X» pesa lo mismo que el «.app-nativa X» de antes.
+chk('botones de 44 pt',/:root \.tuto-botones button\{[^}]*min-height:44px;min-width:44px/.test(css));
+chk('sus estilos no dependen de la app',!/\.app-nativa \.tuto/.test(css));
+chk('respeta reducir movimiento',/prefers-reduced-motion:reduce\)\{\s*:root \.tuto-foco,:root \.tuto-burbuja\{animation:none;\}/.test(css));
 chk('es un diálogo modal con título',/role="dialog" aria-modal="true" aria-labelledby="tuto-titulo"/.test(fuente));
 chk('Escape lo cierra',/e\.key==='Escape'/.test(fuente));
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

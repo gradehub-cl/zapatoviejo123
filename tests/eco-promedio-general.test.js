@@ -1,4 +1,4 @@
-// El aviso «Promedio general A → B» usa el mismo redondeo que Inicio y no sale
+// El aviso «Promedio del semestre A → B» usa el mismo redondeo que Inicio y no sale
 // cuando las dos cifras se ven iguales (5,2 → 5,2). Todo sintético.
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
@@ -29,6 +29,6 @@ const chk=(n,c,d)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}${c||!d?'':' → '+d}`
 chk('5,2 → 5,2 no agrega aviso',eco('31/6','31.1/6').length===0);
 const r=eco(5.1667,5.36);
 chk('5,2 → 5,4 agrega un aviso',r.length===1);
-chk('texto con coma y redondeo de Inicio',r[0]&&r[0].textContent==='Promedio general 5,2 → 5,4',r[0]&&r[0].textContent);
+chk('texto con coma y redondeo de Inicio',r[0]&&r[0].textContent==='Promedio del semestre 5,2 → 5,4',r[0]&&r[0].textContent);
 console.log(`${ok} OK, ${fail} FAIL`);
 process.exit(fail?1:0);

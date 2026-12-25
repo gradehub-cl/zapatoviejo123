@@ -171,8 +171,8 @@ chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
   chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
-  // Ficha del profe mientras llegan sus ramos: en la app, el esqueleto con la
-  // forma de lo que viene (HIG: Loading); en la web, el texto de siempre.
+  // Ficha del profe mientras llegan sus ramos: en la web y en la app, el esqueleto
+  // con la forma de lo que viene (HIG: Loading); el texto solo de respaldo.
   {
     const caja={_h:'',cuerpo:null,sub:{textContent:''},volver:{},titulo:nuevoStub(),
       set innerHTML(v){this._h=v;const m=v.match(/data-fp-body>([\s\S]*)<\/div>\s*<div class="modal-btns">/);this.cuerpo={innerHTML:m?m[1]:null,querySelectorAll:()=>[]};},
@@ -194,12 +194,16 @@ chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
     abrir(true);
     const vacioApp=await llegar([]);
     chk('app: sin ramos sale el vacío de siempre',vacioApp==='<div class="rr-vacio" role="status"><h3>Todavía no hay datos de este profe</h3><p>Aparecen cuando sus estudiantes lo nombran en GradeHub.</p></div>');
-    chk('web: el texto de hoy, byte a byte',abrir(false)==='<p role="status">Cargando sus ramos…</p>');
+    chk('web: el mismo esqueleto que la app',abrir(false)===cargandoApp);
+    vm.runInContext('var __esq=esqueletoHTML;esqueletoHTML=undefined;',ctx);
+    chk('sin esqueletoHTML sale el texto de respaldo',abrir(false)==='<p role="status">Cargando sus ramos…</p>'&&abrir(true)==='<p role="status">Cargando sus ramos…</p>');
+    vm.runInContext('esqueletoHTML=__esq;',ctx);
+    abrir(false);
     const vacioWeb=await llegar([]);
     chk('web: mismo vacío',vacioWeb===vacioApp);
-    chk('misma consulta, una por apertura',vm.runInContext('__llamadas.length===3&&__llamadas.every(l=>l[0]==="profesor_buscar_ramos"&&l[1].p_q==="Ana Rojas")',ctx));
+    chk('misma consulta, una por apertura',vm.runInContext('__llamadas.length===6&&__llamadas.every(l=>l[0]==="profesor_buscar_ramos"&&l[1].p_q==="Ana Rojas")',ctx));
     const fuente=fs.readFileSync(path.join(raiz,'src/render-main/ramos-profes.js'),'utf8'),css=fs.readFileSync(path.join(raiz,'styles.css'),'utf8');
-    chk('el esqueleto no se pinta sin preguntar por la app',fuente.includes(`if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';`));
+    chk('el esqueleto ya no depende de la app, solo de que exista esqueletoHTML',fuente.includes(`if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';`));
     const reglas=css.split('\n').filter(l=>l.includes('.fp-esqueleto '));
     chk('el CSS va junto a .fp-hero, sin !important ni grises fijos',reglas.length>0&&css.indexOf('.fp-esqueleto ')>css.indexOf(':root .fp-hero-vacio p:last-child{')&&css.indexOf('.fp-esqueleto ')<css.indexOf(':root .fp-estrellas{')&&!reglas.some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
     vm.runInContext('currentUser=null;supabaseClient=null;',ctx);

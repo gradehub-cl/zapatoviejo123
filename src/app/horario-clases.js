@@ -76,6 +76,20 @@ function periodoBuscacursosUc(codigo){
   if(!m)return null;
   return m[2]==='v'?`${Number(m[1])-1}-3`:codigo;
 }
+// Los bloques de una sección de BuscaCursos, venga del catálogo o pegada.
+function celdasDeSeccionUC(fila){
+  const celdas=[];
+  (Array.isArray(fila.horario)?fila.horario:[]).forEach(b=>{
+    const mod=Number(b&&b.modulo);
+    if(!b||!Array.isArray(b.dias)||!MODULOS_HORARIO_POR_TENANT.uc[mod])return;
+    const tipo=TIPOS_BUSCACURSOS[String(b.tipo||'').toUpperCase()]||'';
+    // BuscaCursos escribe «SIN SALA» cuando todavía no hay sala asignada (la
+    // mitad de los bloques de 2026-2): eso no es una sala.
+    const sala=typeof b.sala==='string'&&!/^(sin sala|por asignar|sin asignar|por definir|-+)$/i.test(b.sala.trim())?b.sala.trim().slice(0,100):'';
+    b.dias.filter(d=>DIAS_HORARIO.some(([k])=>k===d)).forEach(dia=>celdas.push({dia,mod,tipo,sala}));
+  });
+  return celdas;
+}
 async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
   if(tenant!=='uc'||!sigla||seccion==null||_buscacursosNoDisponible)return null;
   const cliente=typeof supabaseClient!=='undefined'?supabaseClient:null;
@@ -90,16 +104,7 @@ async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
     }
     const fila=(Array.isArray(data)?data:[]).find(f=>f&&String(f.sigla||'').toUpperCase()===String(sigla).toUpperCase()&&Number(f.seccion)===Number(seccion));
     if(!fila)return null;
-    const celdas=[];
-    (Array.isArray(fila.horario)?fila.horario:[]).forEach(b=>{
-      const mod=Number(b&&b.modulo);
-      if(!b||!Array.isArray(b.dias)||!MODULOS_HORARIO_POR_TENANT.uc[mod])return;
-      const tipo=TIPOS_BUSCACURSOS[String(b.tipo||'').toUpperCase()]||'';
-      // BuscaCursos escribe «SIN SALA» cuando todavía no hay sala asignada (la
-      // mitad de los bloques de 2026-2): eso no es una sala.
-      const sala=typeof b.sala==='string'&&!/^(sin sala|por asignar|sin asignar|por definir|-+)$/i.test(b.sala.trim())?b.sala.trim().slice(0,100):'';
-      b.dias.filter(d=>DIAS_HORARIO.some(([k])=>k===d)).forEach(dia=>celdas.push({dia,mod,tipo,sala}));
-    });
+    const celdas=celdasDeSeccionUC(fila);
     const profesores=(Array.isArray(fila.profesores)?fila.profesores:[]).filter(x=>typeof x==='string'&&x.trim()&&!/^sin informar$/i.test(x.trim())).map(x=>x.trim().slice(0,100));
     return {celdas,profesores};
   }catch(e){return null;}
@@ -158,10 +163,17 @@ function fechaEnPeriodoClases(fecha,periodo){
 function ramosConClasesEn(ramos,fecha,periodo){
   return (ramos||[]).filter(r=>fechaEnPeriodoClases(fecha,typeof periodo==='function'?periodo(r):periodo));
 }
-function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
-  const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[];
+// `soloHoy`: para la frase de Inicio, sin la semana ni las siglas, que se buscan
+// en el catálogo y son lo lento. Con la semana, cada ramo la busca una sola vez.
+function resumenHorarioClases(ramos,ahora=new Date(),periodo=null,soloHoy=false){
+  const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[],siglas=new Map();
+  const sigla=r=>{
+    if(soloHoy)return null;
+    if(!siglas.has(r))siglas.set(r,(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||null);
+    return siglas.get(r);
+  };
   const [a,m,d]=fechaHoy.split('-').map(Number);
-  for(let offset=0;offset<=7;offset++){
+  for(let offset=0;offset<=(soloHoy?0:7);offset++){
     const civil=new Date(Date.UTC(a,m-1,d+offset,12)),fecha=civil.toISOString().slice(0,10);
     for(const c of clasesDeFechaHorario(ramosConClasesEn(ramos,fecha,periodo),fecha)){
       // Una clase a la que no va (siempre o ese día) no sale en el widget ni en los avisos.
@@ -169,7 +181,7 @@ function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
       const r=c.ramo,inicioAt=instanteHorarioChile(fecha,c.inicio),finAt=instanteHorarioChile(fecha,c.fin);
       if(!inicioAt||!finAt)continue;
       clases.push({id:String(r.id)+':'+c.bloque.id+':'+fecha+(c.original!==fecha?':'+c.original:''),ramoId:r.id,ramo:r.nombre,
-        sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||null,
+        sigla:sigla(r),
         fecha,inicio:c.inicio,fin:c.fin,inicioAt,finAt,sala:c.sala||null,tipo:c.bloque.tipo||null,
         enlace:'cl.gradehub.app://ramo/'+encodeURIComponent(r.id)});
     }
@@ -250,8 +262,7 @@ function cancelarEditorHorario(){
 }
 function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,alCancelar=closeModal,textoGuardar='Guardar horario'}){
   let bloques=copiarHorario(iniciales);
-  // Solo en la app por ahora (lo nuevo va a la app hasta el lanzamiento).
-  const opcionesModulo=typeof enAppNativa==='function'&&enAppNativa()?opcionesBloquesEditor(S.tenant,S.carrera):null;
+  const opcionesModulo=opcionesBloquesEditor(S.tenant,S.carrera);
   const nuevo=()=>({id:uid(),dias:[],inicio:'',fin:'',sala:'',tipo:''});
   if(!bloques.length||agregar)bloques.push(nuevo());
   const caja=document.getElementById('modal-content');
@@ -266,13 +277,13 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
     ...((voy?!voy.checked:noVoy.has(row.dataset.horarioBloque))?{noVoy:true}:{}),
     ...(cambios.has(row.dataset.horarioBloque)?{cambios:cambios.get(row.dataset.horarioBloque)}:{})};});};
   const pintar=()=>{
-    caja.innerHTML=`<form class="horario-editor"><h2 class="modal-title">${esc(titulo)}</h2>
+    caja.innerHTML=`<form class="horario-editor" novalidate><h2 class="modal-title">${esc(titulo)}</h2>
       <p class="modal-desc">Se repite cada semana. Horas de Chile.</p><div class="horario-bloques">${bloques.map((b,i)=>`
       <fieldset data-horario-bloque="${esc(b.id)}"><legend>Bloque ${i+1}</legend>
         <div class="horario-dias" role="group" aria-label="Días del bloque ${i+1}">${DIAS_HORARIO.map(([k,n])=>`<label><input type="checkbox" name="dia" value="${k}"${b.dias.includes(k)?' checked':''}><span aria-hidden="true">${esc(n.slice(0,3))}</span><span class="horario-sr">${esc(n)}</span></label>`).join('')}</div>
         <div class="horario-campos">${selectBloquesEditor(opcionesModulo,b,i)}<label>Inicio<input type="time" name="inicio" step="60" required value="${esc(b.inicio)}"></label><label>Fin<input type="time" name="fin" step="60" required value="${esc(b.fin)}"></label>
         <label>Sala <small>(opcional)</small><input type="text" name="sala" maxlength="100" value="${esc(b.sala)}" placeholder="Ej.: K201"></label>
-        <label>Tipo <small>(opcional)</small><input type="text" name="tipo" maxlength="${NOMBRE_MAX}" value="${esc(b.tipo)}" placeholder="Cátedra, ayudantía…" list="horario-tipos"></label></div>
+        <label>Tipo <small>(opcional)</small><input type="text" name="tipo" maxlength="${NOMBRE_MAX}" value="${esc(b.tipo)}" placeholder="Cátedra, ayudantía…"${listaSugerencias('horario-tipos')}></label></div>
         <label class="horario-voy"><span>Voy a esta clase</span><input type="checkbox" role="switch" name="voy"${b.noVoy?'':' checked'}></label>
         <div class="horario-bloque-acciones"><button type="button" data-copiar="${i}" class="horario-accion">Copiar bloque</button><button type="button" data-quitar="${i}" class="horario-accion">Quitar</button></div>
       </fieldset>`).join('')}</div>

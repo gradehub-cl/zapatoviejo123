@@ -1,4 +1,6 @@
 // El aviso de Inicio se alimenta de la bandeja real y desaparece al resolver.
+// Desde el 2026-12-22 la propuesta sale en «De tu agente» (#1444) también en la
+// web; la caja vieja #home-pautas-propuestas queda oculta.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
 const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
@@ -22,8 +24,9 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso de prueba',origen:{ra
 
 (async()=>{
   await run('cargarPropuestasPautaAgente()');
-  const aviso=get('home-pautas-propuestas');
-  check('la bandeja muestra aviso en Inicio',aviso.style.display==='block'&&/Curso de prueba/.test(aviso.innerHTML));
+  const aviso=get('home-agente');
+  check('la bandeja muestra aviso en Inicio, en «De tu agente»',aviso.hidden===false&&/Curso de prueba/.test(aviso.innerHTML));
+  check('la caja vieja no la duplica',get('home-pautas-propuestas').style.display==='none'&&get('home-pautas-propuestas').innerHTML==='');
   check('el aviso abre la revisión sin aplicar',/data-accion="abrirPropuestasPautaAgente"/.test(aviso.innerHTML)
     &&run('S.ramos[0].categorias.length')===0);
   check('las propuestas no se abren como modal al iniciar',get('modal-content').innerHTML==='');
@@ -31,7 +34,7 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso de prueba',origen:{ra
   await run('cargarPropuestasPautaAgente({mostrar:true})');
   check('el botón de Ajustes sigue abriendo la revisión completa',/Ponderaciones por revisar/.test(get('modal-content').innerHTML));
   await run(`resolverPropuestaPauta('${id}','descartada')`);
-  check('resolver quita el aviso',aviso.style.display==='none'&&aviso.innerHTML==='');
+  check('resolver quita el aviso',aviso.hidden===true&&aviso.innerHTML==='');
   // La misma propuesta, ahora aceptada: solo entonces se manda al consenso.
   llamadas.length=0;
   ctx.track=()=>{};ctx.closeModal=()=>{};ctx.renderHome=()=>{};ctx.showToast=()=>{};
@@ -41,7 +44,7 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso de prueba',origen:{ra
   check('al aceptar se guarda la pauta',run('S.ramos[0].categorias.length')===2);
   check('al aceptar se suma al consenso una vez',llamadas.filter(x=>x.nombre==='submit_catalog_report_periodo').length===1
     &&!!run('S.ramos[0].consensoAportado'));
-  check('el aviso desaparece tras aceptarla',aviso.style.display==='none');
+  check('el aviso desaparece tras aceptarla',aviso.hidden===true&&!/Curso de prueba/.test(aviso.innerHTML));
   check('el HTML monta el aviso sobre los ramos',/id="home-pautas-propuestas"[^>]*aria-live="polite"[\s\S]*id="home-ramos"/.test(leer('index.html')));
   check('botón alcanzable y foco visible',/\.home-propuesta-row\{[^}]*min-height:44px/.test(leer('styles.css'))
     &&/\.home-propuesta-row:focus-visible/.test(leer('styles.css')));
@@ -55,6 +58,6 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso de prueba',origen:{ra
   // El stub de arriba asignó `terminar` en ese mismo contexto.
   run('terminar({data:filas,error:null})');
   await pendiente;
-  check('una respuesta tardía no muestra datos de otra cuenta',aviso.style.display==='none');
+  check('una respuesta tardía no muestra datos de otra cuenta',!/Curso de prueba/.test(aviso.innerHTML));
   console.log('PASS: aviso de pautas de agente');
 })().catch(e=>{console.error(e);process.exitCode=1});

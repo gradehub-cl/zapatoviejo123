@@ -110,6 +110,12 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(tope('2027-03-10T12:00:00',con('2026-2')),'2026-2');
   // Ya cargó los de 2027-1: 2026-2 se puede traer, 2027 todavía no.
   assert.equal(tope('2027-01-10T12:00:00',con('2027-1')),'TAV 2027');
+  // El corte va con el día de Chile, aunque el teléfono tenga otra zona.
+  assert.equal(tope('2026-12-15T01:30:00Z'),'2026-2','22:30 del 14-12 en Chile');
+  assert.equal(tope('2026-12-15T04:00:00Z'),'TAV 2027','01:00 del 15-12 en Chile');
+  assert.equal(tope('2027-07-15T03:30:00Z'),'2027-1','23:30 del 14-07 en Chile');
+  assert.equal(tope('2027-07-15T04:30:00Z'),'2027-2','00:30 del 15-07 en Chile');
+  assert.equal(tope('2027-03-01T02:00:00Z'),'TAV 2027','23:00 del 28-02 en Chile');
 }
 
 // Lo viejo no queda arriba de lo nuevo, y lo existente sigue intacto.

@@ -44,7 +44,7 @@ function openRenombrarHistModal(histId){
       <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="m-hist-ren-buscar" type="text" placeholder="Nombre o sigla" maxlength="${NOMBRE_MAX}" autocomplete="off" spellcheck="false" data-al-escribir="renderBusquedaSemestreAnterior" data-args="[&quot;$valor&quot;,{&quot;editar&quot;:true}]"/></div>
       <div id="m-hist-ren-resultados"></div>
     </div>
-    <div id="m-hist-ren-err" role="alert" style="display:none;font-size:0.75rem;color:var(--red);margin:8px 0 0;"></div>
+    <p id="m-hist-ren-err" role="alert" hidden style="font-size:0.75rem;color:var(--red);margin:8px 0 0;"></p>
     <div class="modal-btns">
       <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button class="btn-confirm" data-accion="confirmRenombrarHist" data-args="${argsAccion(String(histId))}">Guardar</button>
@@ -62,8 +62,8 @@ function alternarBuscadorHistRename(){
 }
 
 function limpiarErrorHistRename(){
-  const err=document.getElementById('m-hist-ren-err');
-  if(err){err.textContent='';err.style.display='none';}
+  limpiarErrorCampo(null,'m-hist-ren-err');
+  document.querySelectorAll('#m-hist-ren-ramos input[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
 }
 
 function agregarRamoHistRename(cod,siglaCod){
@@ -143,9 +143,7 @@ function confirmRenombrarHist(histId,confirmado=false){
     const v=parseNota(txt,S.tenant);
     const r=(h.ramos||[]).find(x=>x&&x.id===orig.id);
     if(isNaN(v)){
-      const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=`Revisa ${r?r.nombre:'una nota'}: va ${rangoNotasTexto()}.`;err.style.display='block';}
-      if(el)el.focus();
+      mostrarErrorCampo('m-hist-ren-nota-'+i,'m-hist-ren-err',`Revisa ${r?r.nombre:'una nota'}: va ${rangoNotasTexto()}.`);
       return;
     }
     if(r)cambios.push([r,v]);
@@ -156,9 +154,8 @@ function confirmRenombrarHist(histId,confirmado=false){
     const txt=String(el?el.value:'').trim(),v=parseNota(txt,S.tenant);
     const duplicado=(h.ramos||[]).some(x=>x&&normName(x.nombre)===normName(r.nombre));
     if(!txt||isNaN(v)||duplicado){
-      const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va ${rangoNotasTexto()}.`;err.style.display='block';}
-      if(el)el.focus();return;
+      mostrarErrorCampo('m-hist-ren-nueva-'+r.id,'m-hist-ren-err',duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va ${rangoNotasTexto()}.`);
+      return;
     }
     nuevos.push({...r,avgOverride:v});
   }

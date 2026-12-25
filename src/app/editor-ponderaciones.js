@@ -92,20 +92,48 @@ function usarAtajoPonderaciones(event,tipo){
   const resultado=atajoPonderaciones(base,tipo,Number(datos.get('cantidad')),peso,
     String(datos.get('nombre')||'').trim(),Number(datos.get('descarte')||0));
   if(resultado.error){
-    const error=form.querySelector('[role="alert"]');
-    error.textContent=resultado.error;
-    form.elements.namedItem(resultado.campo)?.focus();
+    // El aviso queda asociado a su campo y se borra al escribir (#1376).
+    const errorId=idAtajoPonderaciones(tipo,'error');
+    form.querySelectorAll('input').forEach(c=>c.removeAttribute('aria-invalid'));
+    if(resultado.campo&&form.elements.namedItem(resultado.campo)){
+      mostrarErrorCampo(idAtajoPonderaciones(tipo,resultado.campo),errorId,resultado.error);
+    }else{
+      const error=form.querySelector('[role="alert"]');
+      error.textContent=resultado.error;error.hidden=false;
+    }
     return;
   }
   resultado.pesos.forEach(([fila,peso])=>{fila.peso=peso;});
   pautaDraft=[...base,...resultado.nuevas.map(filaPonderaciones)];
-  document.getElementById('pond-atajos').open=false;
+  // Mientras falte porcentaje, los atajos siguen a la vista: después de las
+  // pruebas casi siempre viene el examen.
+  const falta=centesimasPonderaciones(pautaDraft.filter(f=>f.nombre.trim()))<10000;
+  document.getElementById('pond-atajos').open=falta;
+  form.closest('details').open=false;
   limpiarErrorPauta();
   renderPautaManualModal();
-  enfocarPonderaciones('pond-atajos-titulo');
+  enfocarPonderaciones(falta?'pond-atajos-titulo':'m-pauta-total');
   anunciarPonderaciones(resultado.nuevas.length===1
     ?resultado.nuevas[0].nombre+' agregado'
     :resultado.nuevas.length+' evaluaciones agregadas');
+}
+// Abrir un atajo deja escribiendo en su primer dato (dentro del toque, o el
+// iPhone no muestra el teclado). Enter pasa por los datos y en el último agrega.
+function prepararAtajoPonderaciones(atajo){
+  const campos=[...atajo.querySelectorAll('input')];
+  campos.forEach((c,i)=>{c.enterKeyHint=i<campos.length-1?'next':'done';});
+  atajo.querySelector('summary').addEventListener('click',e=>{
+    if(atajo.open)return;
+    e.preventDefault();
+    atajo.open=true;
+    campos.find(c=>c.name!=='nombre')?.focus();
+  });
+  atajo.addEventListener('keydown',e=>{
+    const i=campos.indexOf(e.target);
+    if(e.key!=='Enter'||e.isComposing||i<0||i===campos.length-1)return;
+    e.preventDefault();
+    campos[i+1].focus();
+  });
 }
 // Las que se reparten lo que queda siguen haciéndolo mientras la persona
 // escribe el peso de las otras; en cuanto edita una de ellas, quedan fijas.
@@ -276,8 +304,8 @@ function filaPonderacionesHTML(fila,i,ejemplo,manual){
     <div class="pond-quitar-fondo" aria-hidden="true">Quitar</div>
     <div class="pond-fila-contenido">
       <div class="pond-fila-cabeza">
-        <input type="text" class="pauta-nombre" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="${fila.varias?'Ej. Controles':'Ej. '+ejemplo}" maxlength="${NOMBRE_MAX}" list="m-pauta-sugerencias" autocomplete="off" aria-label="${fila.varias?'Nombre del grupo':'Nombre de la evaluación'}"${invalido('nombre')} data-al-escribir="actualizarPautaNombre" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'nombre')}">
-        <label class="pond-peso"><input type="text" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?String(r2(fila.peso)).replace('.',','):''}" placeholder="0" maxlength="6" aria-label="${fila.varias?'Peso del grupo':'Peso'} de ${nombre} en porcentaje"${invalido('peso')} data-al-escribir="actualizarPautaPeso" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'peso')}"><span aria-hidden="true">%</span></label>
+        <input type="text" class="pauta-nombre" enterkeyhint="next" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="${fila.varias?'Ej. Controles':'Ej. '+ejemplo}" maxlength="${NOMBRE_MAX}"${listaSugerencias('m-pauta-sugerencias')} autocomplete="off" aria-label="${fila.varias?'Nombre del grupo':'Nombre de la evaluación'}"${invalido('nombre')} data-al-escribir="actualizarPautaNombre" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'nombre')}">
+        <label class="pond-peso"><input type="text" enterkeyhint="next" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?String(r2(fila.peso)).replace('.',','):''}" placeholder="0" maxlength="6" aria-label="${fila.varias?'Peso del grupo':'Peso'} de ${nombre} en porcentaje"${invalido('peso')} data-al-escribir="actualizarPautaPeso" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'peso')}"><span aria-hidden="true">%</span></label>
         <button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" aria-label="Mover u otras opciones de ${nombre}" aria-haspopup="menu" aria-expanded="false" data-accion="abrirOpcionesPonderaciones" data-args="${argsAccion('$this',i)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h10" stroke-linecap="round"/></svg></button>
       </div>
       <p class="pond-resumen" id="pond-resumen-${i}">${resumenReglasFila(fila)}</p>${grupo}
@@ -294,22 +322,29 @@ function pintarResumenReglas(i){
   const el=document.getElementById('pond-resumen-'+i);
   if(el)el.innerHTML=resumenReglasFila(pautaDraft[i]);
 }
+const idAtajoPonderaciones=(tipo,campo)=>'pond-atajo-'+tipo+'-'+campo;
 function atajosPonderacionesHTML(manual){
   const base=nombreAtajoPruebas();
-  return Object.entries(TIPOS_ATAJOS_PONDERACIONES).map(([tipo,a])=>`<details class="pond-atajo" name="pond-atajo" data-panel="atajo-${tipo}">
+  return Object.entries(TIPOS_ATAJOS_PONDERACIONES).map(([tipo,a])=>{
+    // Cada dato apunta al aviso de su atajo y lo borra al corregirlo.
+    const campo=nombre=>{
+      const id=idAtajoPonderaciones(tipo,nombre),error=idAtajoPonderaciones(tipo,'error');
+      return `name="${nombre}" id="${id}" aria-describedby="${error}" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion(id,error)}"`;
+    };
+    return `<details class="pond-atajo" name="pond-atajo" data-panel="atajo-${tipo}">
     <summary><span><strong>${a.titulo}</strong><small>${tipo==='pruebas'?`${esc(base)} 1, 2 y 3`:a.ejemplo}</small></span></summary>
     <form data-al-enviar="usarAtajoPonderaciones" data-args="${argsAccion('$evento',String(tipo))}">
       <div class="pond-atajo-campos">
-        ${tipo==='examen'?'':`<label class="pond-atajo-nombre">Nombre<input name="nombre" type="text" maxlength="${NOMBRE_MAX-4}" autocomplete="off" value="${esc(a.nombre||base)}"></label>`}
-        ${a.cantidad?`<label>Cantidad<input name="cantidad" type="text" inputmode="numeric" maxlength="3" value="${a.cantidad}"></label>`:''}
-        ${a.peso?`<label>${{pruebas:'Peso de cada una',controles:'Peso del grupo',examen:'Peso del examen'}[tipo]} (%)<input name="peso" type="text" inputmode="decimal" maxlength="6" placeholder="0"></label>`:''}
-        ${tipo==='controles'?`<label>${manual?'Puedes borrar':'Se borran'}<input name="descarte" type="text" inputmode="numeric" maxlength="2" value="1"></label>`:''}
+        ${tipo==='examen'?'':`<label class="pond-atajo-nombre">Nombre<input ${campo('nombre')} type="text" maxlength="${NOMBRE_MAX-4}" autocomplete="off" value="${esc(a.nombre||base)}"></label>`}
+        ${a.cantidad?`<label>Cantidad<input ${campo('cantidad')} type="text" inputmode="numeric" maxlength="3" value="${a.cantidad}"></label>`:''}
+        ${a.peso?`<label>${{pruebas:'Peso de cada una',controles:'Peso del grupo',examen:'Peso del examen'}[tipo]} (%)<input ${campo('peso')} type="text" inputmode="decimal" maxlength="6" placeholder="0"></label>`:''}
+        ${tipo==='controles'?`<label>${manual?'Puedes borrar':'Se borran'}<input ${campo('descarte')} type="text" inputmode="numeric" maxlength="2" value="1"></label>`:''}
       </div>
       ${tipo==='pruebas'?'<small>Sin peso, se reparten lo que quede del 100%.</small>':''}
       <button type="submit" class="btn-primary">Agregar</button>
-      <p role="alert"></p>
+      <p id="${idAtajoPonderaciones(tipo,'error')}" role="alert"></p>
     </form>
-  </details>`).join('');
+  </details>`;}).join('');
 }
 function reglasPonderacionesHTML(r,manual){
   const abrirRegla=pautaDraftErrorIndex!==null&&['min','tope','puntos','exigencia'].includes(pautaDraftErrorTarget);
@@ -391,6 +426,7 @@ function renderPautaManualModal(alAbrir=false){
   cont.querySelectorAll('details[data-panel]').forEach(el=>{
     if(!el.hasAttribute('data-abrir')&&paneles.has(el.dataset.panel))el.open=paneles.get(el.dataset.panel);
   });
+  cont.querySelectorAll('.pond-atajo').forEach(prepararAtajoPonderaciones);
   pintarTotalPonderaciones();
   const lista=cont.querySelector('.pond-lista');
   if(lista)gestosPonderaciones(lista);

@@ -5,7 +5,7 @@ function el(){return {value:'',innerHTML:'',textContent:'',dataset:{},style:{set
 const Reloj=class extends Date{constructor(...a){super(...(a.length?a:[Reloj.ahora]));}static now(){return Reloj.ahora;}};
 const hoy=t=>{Reloj.ahora=Date.parse(t);};hoy('2027-01-20T15:00:00Z');
 const ids={},store=new Map(),ctx={console,Date:Reloj,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(){},querySelector(){return el()},querySelectorAll(){return []},documentElement:el(),body:el()},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){}};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js','hojas.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx),js=x=>x&&JSON.parse(JSON.stringify(x));
 const id=t=>Date.parse(t).toString(36)+'abcde';
 const ramo=(t,extra)=>({id:id(t),nombre:'Ramo sintético',sigla:'SYN900',seccion:3,creditos:10,categorias:[],gates:[],origen:{tenant:'uc',ramoKey:'SYN900'},...extra});
@@ -35,6 +35,9 @@ cuenta(archivo('2026-2'));assert.equal(cerrado('2026-2').p_periodo,'2026-2');
 for(const l of ['TAV 2028','2027-1','primero 2026','']){cuenta(archivo(l));assert.equal(cerrado(l),null,l);}
 
 hoy('2026-12-20T15:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027').p_periodo,'2027-v');
+// El 1-12 empieza en hora de Chile, no en la del teléfono (UTC-3 en verano).
+hoy('2026-12-01T02:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027'),null,'30-11 23:00 en Chile: aún no empieza el verano');
+hoy('2026-12-01T04:00:00Z');cuenta(archivo('TAV 2027'));assert.equal(cerrado('TAV 2027').p_periodo,'2027-v','1-12 01:00 en Chile: ya empezó');
 hoy('2027-04-10T15:00:00Z');
 cuenta({verano:null,periodoRamos:'2027-v',ramos:[nuevo]});
 assert.equal(profe(),null,'en abril, un TAV sin archivar no se informa');assert.equal(opinion(),null);

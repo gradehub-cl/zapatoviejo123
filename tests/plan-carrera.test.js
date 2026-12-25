@@ -83,6 +83,41 @@ chk('la serie se respeta: Idioma III después de repetir Idioma II',d['Idioma II
 chk('lo de semestres pasados que no consta se da por aprobado y se dice',run("planEstados(S).find(r=>r.nombre==='Alfa').supuesto")===true);
 chk('sin prerrequisitos no se adelanta un ramo',d.Delta==='2027-2');
 
+// Con prerrequisitos publicados por la universidad, por nombre de ramo.
+run(`globalThis.MALLAS_UDD_EXTRA={'UDD-FICTICIA':{1:['Base','Suelto'],2:['Medio 1'],3:['Medio 2','Tarde'],4:['Cierre','Taller Libre','Con Idioma']}};
+  globalThis.REQUISITOS_UDD_EXTRA={'UDD-FICTICIA':{'Medio 1':'Base','Cierre':'Medio 2;Suelto','Tarde':'','Con Idioma':'*Inglés nivel B1'}};
+  S.historial=[{id:'x',label:'2026-2',careerSemestre:1,ramos:[__final('b','Base',undefined,3.0),__final('s','Suelto',undefined,5.0)]}];proximoSemestreObjetivo=()=>2;`);
+d=run('__donde(planArmar(S,{}))');
+const t1=n=>run(`planArmar(S,{}).tareas.find(t=>t.nombre===${JSON.stringify(n)})`);
+chk('un prerrequisito publicado corre el ramo cuando se reprueba',d.Base==='2027-1'&&d['Medio 1']==='2027-2');
+chk('sin fuente sigue la serie y se dice',t1('Medio 2').porSerie===true&&t1('Medio 2').conRequisitos===false&&d['Medio 2']==='2028-1');
+chk('espera a todos los requisitos publicados y lo aprobado cuenta',d.Cierre==='2028-2'&&t1('Cierre').externos.length===0);
+chk('lo que no es un ramo se muestra y no frena',t1('Con Idioma').exige[0]==='Inglés nivel B1'&&t1('Con Idioma').req===true);
+run("S.planCarrera={carrera:'UDD-FICTICIA',modo:'rapido'}");
+chk('«Lo antes posible» adelanta solo lo que se sabe que puede tomar',t1('Tarde').desde===0&&t1('Taller Libre').desde===2&&t1('Con Idioma').desde===2);
+run("S.planCarrera={carrera:'UDD-FICTICIA',estados:{'medio ii':'no'}}");
+chk('un requisito que no va a tomar queda por confirmar',t1('Cierre').externos[0]==='Medio 2');
+run('delete S.planCarrera;delete globalThis.REQUISITOS_UDD_EXTRA');
+
+// Lo que la persona sabe y la universidad no publica: quién pide a un ramo.
+run(`globalThis.MALLAS_UDD_EXTRA={'UDD-FICTICIA':{1:['Alfa','Beta'],2:['Delta'],3:['Gamma']}};S.historial=[];proximoSemestreObjetivo=()=>2;
+  S.ramos=[{id:'a',nombre:'Alfa',categorias:[]},{id:'b',nombre:'Beta',categorias:[]}]`);
+const si=n=>run(`(x=>x&&[x.min,x.max,x.esperan].join())(planSiRepruebas(S,{}).find(x=>x.nombre===${JSON.stringify(n)}))`);
+chk('sin prerrequisitos publicados, el atraso es un rango',si('Alfa')==='0,1,0');
+run("S.planCarrera=copiarPlanCarrera({carrera:'UDD-FICTICIA',piden:{alfa:'delta',delta:'gamma',beta:''},dura:{gamma:2,delta:7}})");
+chk('al marcar quién lo pide, queda claro',si('Alfa')==='1,1,2'&&si('Beta')==='0,0,0');
+chk('un ramo marcado como anual ocupa dos semestres',run('planArmar(S,{}).semestres')===3&&run("S.planCarrera.dura.delta")===undefined);
+const mueve=run("(p=>p.tareas.map((t,i)=>[t.nombre,p.antes[i],p.pos[i]]))(planArmar(S,{},new Set(['alfa'])))");
+chk('dice qué ramos se mueven y desde dónde',igual(mueve,[['Alfa',null,0],['Delta',0,1],['Gamma',1,2]]));
+chk('la ruta crítica sale del plan',igual(run("(p=>planCriticos(p).cadena.map(i=>p.tareas[i].nombre))(planArmar(S,{}))"),['Delta','Gamma']));
+run('delete S.planCarrera;S.ramos=[]');
+
+// Requisitos de créditos del catálogo UC.
+const cred=t=>run(`planCreditosExigidos(${JSON.stringify(t)})`);
+chk('lee «(Creditos >= 200)», solo o con el nivel de pregrado',cred('(Creditos >= 200)')===200&&cred('((Creditos >= 200) y (Nivel=Pregrado))')===200);
+chk('una opción de posgrado no sirve para pregrado',cred('(Creditos >= 300) o (Nivel=Magister) o (Nivel=Doctorado)')===300);
+chk('lo que mezcla programas no se evalúa',cred('(Creditos >= 200) o (Carrera=Ped Educacion Especial)')===null&&cred('(Programa=Lic en Fisica)')===null&&cred(null)===null);
+
 // Saneo de lo guardado y el resto de los datos intactos.
 const limpio=run(`copiarPlanCarrera({carrera:'X',modo:'<b>',carga:9999,electivos:2.5,estados:{a:'aprobado',b:'<script>'},desde:{a:'2027-1',b:'nunca'},dicta:{a:3,b:2},pausas:{'2027-1':true,'x':true},otra:1})`);
 chk('descarta lo que no calza',igual(limpio,{carrera:'X',estados:{a:'aprobado'},desde:{a:'2027-1'},dicta:{b:2},pausas:{'2027-1':true}}));
@@ -127,5 +162,50 @@ const r=run(`(()=>{S.ramos=[];S.historial=[];delete S.planCarrera;proximoSemestr
       if(!p.pos||p.tareas.length!==total||!dura||!planValido(p.tareas,p.opciones,p.pos))mal.push(t+':'+k+' '+p.semestres+'/'+p.finMalla);
     }
   }planSemestreAnunciado=anunciado;return {n,mal,lento};})()`);
+// Internados que la malla repite en dos semestres seguidos: antes contaban en el
+// primero y la carrera terminaba un semestre antes de tiempo.
+const internados=run(`['MED-UA','UA-ENFERMERIA','UA-OBSTETRICIA-Y-PUERICULTURA'].map(k=>{S.tenant='uandes';S.carrera=k;const m=mallaDeCarrera('uandes',k);return planArmar(S,{}).semestres-Math.max(...Object.keys(m).map(Number));})`);
+chk('Medicina, Enfermería y Obstetricia UAndes terminan en su último semestre',igual(internados,[0,0,0]));
+// Con un ramo en curso reprobado, en mallas de las 5 grandes: el plan es válido,
+// el rango contiene al atraso y el final es el que se prometió.
+const rep=run(`(()=>{let n=0;const mal=[];
+  for(const t of ['uc','udd','uandes','uai','fen'])for(const k of Object.keys(mallasExtraDe(t)||{}).filter((_,i)=>i%4===0)){
+    S.tenant=t;S.carrera=k;S.historial=[];proximoSemestreObjetivo=()=>4;S.ramos=[];const cursa=planRamosDeMalla(S).filter(r=>r.semestre===3).slice(0,2);if(cursa.length<2)continue;
+    S.ramos=cursa.map((r,i)=>({id:'r'+i,nombre:r.nombre,sigla:r.sigla,categorias:[],origen:{tenant:t,carrera:k}}));
+    const e=planEntradaCompleta(S,{}),base=planArmar(S,{},new Set(),true,e);
+    for(const x of planSiRepruebas(S,{},e)){
+      const p=planArmar(S,{},new Set([x.clave]),true,e);n++;
+      if(!(x.min<=x.atraso&&x.atraso<=x.max&&x.atraso<=x.unaVez)||p.semestres!==base.semestres+x.atraso||planLargo(p.pos,p.tareas)!==p.semestres||(!planValido(p.tareas,p.opciones,p.pos)&&!p.tareas.some(z=>z.creditos>p.opciones.tope)))mal.push(k+':'+x.nombre);
+    }
+  }return {n,mal};})()`);
+chk(`reprobar en ${rep.n} casos de mallas reales da un plan válido con el atraso anunciado${rep.mal.length?': '+rep.mal.slice(0,6).join(', '):''}`,rep.n>100&&!rep.mal.length);
 chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${r.lento} ms la más lenta)${r.mal.length?': '+r.mal.slice(0,8).join(', '):''}`,r.n>500&&!r.mal.length);
+// Aviso en la ficha (aviso.js y render-main/ruta-ramo.js): solo si va mal, y solo lo que se sabe.
+{
+  run(`globalThis.__va=(notas,peso=60)=>({id:'v',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[{id:'x',nombre:'Prueba',peso,notas:notas.map((v,i)=>({id:'n'+i,nombre:'P'+i,valor:v,peso:1}))},{id:'y',nombre:'Examen',peso:100-peso,notas:[]}]});
+    globalThis.__x=(o={})=>({clave:'zeta dos',atraso:0,min:0,max:0,seguro:true,exacto:true,esperan:0,respondido:false,...o});
+    globalThis.__sin=h=>h.replace(/<button[\\s\\S]*/,'').replace(/<[^>]+>/g,' ');`);
+  const nivel=n=>run(`(planComoVa(__va(${JSON.stringify(n)}))||{}).nivel`),frase=(o,n='[3.4]',p=60)=>run(`__sin(planAvisoHTML(__va(${n},${p}),__x(${JSON.stringify(o)})))`);
+  chk('cómo va: mal, bien, y nada sin notas o con poco evaluado',nivel([3.2])==='mal'&&nivel([5.5])==='bien'&&nivel([])===undefined&&run('planComoVa(__va([2],10))')===null);
+  chk('aviso: con atraso seguro dice cuánto y cuántos lo esperan',/Conviene cuidarlo: 4 ramos lo esperan\. Si no resulta, terminarías 1 semestre después\./.test(frase({atraso:1,min:1,max:1,esperan:4})));
+  chk('aviso: si a algunos no se lo exigen, «podrías»; si puede ser más, «al menos»',/podrías terminar 1 semestre después/.test(frase({atraso:1,min:0,max:1}))&&/al menos 1 semestre/.test(frase({atraso:1,min:1,max:2})));
+  chk('aviso: sin atraso, tranquiliza',/por prerrequisitos no se atrasa/.test(frase({}))&&!/cuidarlo/.test(frase({})));
+  chk('aviso y lista: un cero que no consta no se promete',/con lo que sabemos no se atrasa/.test(frase({seguro:false}))&&!/por prerrequisitos/.test(frase({seguro:false}))&&run("planAtrasoCorto(__x({seguro:false}))")==='Sin atraso a la vista'&&run('planAtrasoCorto(__x())')==='Sin atraso'&&/no es seguro/.test(run('planDudas(__x({seguro:false,unaVez:0})).join()'))&&run('planDudas(__x({unaVez:0})).length')===0);
+  chk('aviso: si falta el dato lo dice y no promete',/No sabemos qué ramos lo piden/.test(frase({max:1}))&&/con lo que sabemos/.test(frase({max:1,respondido:true})));
+  chk('aviso: si ya no alcanza la nota o cerró, no pide cuidarlo',!/cuidarlo/.test(frase({atraso:1,min:1,max:1},'[1.2]',90))&&/Si lo repites/.test(frase({atraso:1,min:1,max:1},'[3]',100)));
+  chk('ficha: el plan solo se baja si el ramo va reprobando con 20% evaluado',run(`(()=>{const d=planCarreraDisponible;planCarreraDisponible=()=>true;const v=[__va([3]),__va([5]),__va([]),__va([3],10)].map(rutaRamoAplica);planCarreraDisponible=d;return JSON.stringify(v);})()`)==='[true,false,false,false]');
+}
+// Texto de la fuente de prerrequisitos (no UC): singular y sin «de 4 de los 4».
+{
+  const fuente=(con,ramos)=>run(`planFuenteHTML({tenant:'udd',plan:{tareas:[${Array.from({length:ramos},(_,i)=>`{conRequisitos:${i<con}}`).join(',')}]}})`);
+  const casos=[[1,1,'Tu universidad publica los prerrequisitos del único ramo que te falta. Es una guía'],
+    [4,4,'Tu universidad publica los prerrequisitos de los 4 ramos por tomar. Es una guía'],
+    [1,5,'Tu universidad publica los prerrequisitos de 1 de los 5 ramos por tomar; el resto sigue el orden de tu malla. Es una guía'],
+    [3,5,'Tu universidad publica los prerrequisitos de 3 de los 5 ramos por tomar; el resto sigue el orden de tu malla. Es una guía'],
+    [0,3,'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.']];
+  for(const [con,ramos,texto] of casos){
+    const h=fuente(con,ramos);
+    chk(`fuente de prerrequisitos ${con}/${ramos}: «${texto.slice(0,60)}…»`,h.includes(texto)&&!/de 1 de los 1|1 ramos/.test(h));
+  }
+}
 armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});

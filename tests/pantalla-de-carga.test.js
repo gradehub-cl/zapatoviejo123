@@ -82,5 +82,24 @@ chk('las tres escalas del logo existen', imgs.length === 3 && imgs.every(i => fs
 const splash = JSON.parse(leer('capacitor.config.json')).plugins.SplashScreen;
 chk('el splash nativo se va solo si la web no lo oculta', splash.launchAutoHide === true && splash.launchShowDuration <= 3000);
 
+// La web quedaba en blanco hasta que bajaba styles.css (4,3 s con red lenta), y
+// en una carga normal el logo no alcanzaba a armarse (Lucas, 2026-12-23).
+console.log('\n=== En la web se ve apenas llega el HTML ===');
+const iWeb = html.indexOf('<div id="screen-loading"'), estiloWeb = head.slice(head.lastIndexOf('<style>'));
+chk('ninguna hoja de estilos antes de la pantalla de carga', iWeb > 0 && !/<link rel="stylesheet"/.test(html.slice(0, iWeb)));
+chk('styles.css llega antes que la portada y la app', html.indexOf('href="styles.css') < html.indexOf('<div id="landing"') && html.indexOf('href="styles.css') < html.indexOf('<div class="app">'));
+chk('sus estilos van en línea y cubre la ventana', /#screen-loading\.active\{[^}]*position:fixed;inset:0;[^}]*background:var\(--bg2,var\(--ci-bg\)\)/.test(estiloWeb));
+const vars = s => ['--ci-bg', '--ci-fg', '--ci-fg2'].map(k => (s.match(new RegExp(k + ':(#[0-9a-f]{6})')) || [])[1]).join();
+const tema = s => ['--bg2', '--fg', '--fg2'].map(k => (s.match(new RegExp(k + ':(#[0-9a-f]{6})')) || [])[1]).join();
+chk('claro igual al tema', vars(estiloWeb) === tema(css.slice(css.indexOf(':root{'))));
+chk('oscuro igual al tema, por sistema y forzado', [/@media\(prefers-color-scheme:dark\)/, /:root\[data-modo="oscuro"\]/].every(r => vars(estiloWeb.slice(estiloWeb.search(r))) === tema(css.slice(css.search(r)))));
+const guionModo = (head.match(/<script>(try\{var m=[\s\S]*?)<\/script>/) || [])[1] || '';
+const modoPuesto = guardado => { let v = null; vm.runInNewContext(guionModo, { localStorage: { getItem: () => guardado }, document: { documentElement: { setAttribute: (k, x) => { v = k + '=' + x; } } } }); return v; };
+chk('el modo forzado en Ajustes rige desde el primer cuadro', modoPuesto('{"modo":"oscuro"}') === 'data-modo=oscuro' && modoPuesto('{"modo":"claro"}') === 'data-modo=claro');
+chk('sin modo, sin datos o con datos rotos sigue al sistema', [null, 'null', '{', '{"modo":"sistema"}'].every(x => modoPuesto(x) === null));
+const vuelta = +(estiloWeb.match(/animation-duration:(\d+)ms/) || [])[1], retraso = +(estiloWeb.match(/animation-delay:(-\d+)ms/) || [])[1];
+chk('el primer cuadro trae el logo armado', -retraso / vuelta >= .42 && -retraso / vuelta <= .72);
+chk('sin JavaScript no tapa el aviso', /<noscript><style>#screen-loading\.active\{display:none;\}/.test(html));
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if (fail) process.exit(1);

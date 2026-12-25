@@ -93,6 +93,7 @@ function mallasExtraDe(tenant){
   if(tenant==='usm'&&typeof MALLAS_USM_EXTRA!=='undefined')return MALLAS_USM_EXTRA;
   if(tenant==='duoc'&&typeof MALLAS_DUOC_EXTRA!=='undefined')return MALLAS_DUOC_EXTRA;
   if(tenant==='uss'&&typeof MALLAS_USS_EXTRA!=='undefined')return MALLAS_USS_EXTRA;
+  if(tenant==='udec'&&typeof MALLAS_UDEC_EXTRA!=='undefined')return MALLAS_UDEC_EXTRA;
   return null;
 }
 // Siglas por malla, para universidades cuyos planes comparten nombres con
@@ -106,9 +107,15 @@ function siglasExtraDe(tenant){
   if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   return null;
 }
+// Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica
+// en sus programas (los de la UC vienen por sigla del catálogo). Sin fuente, null.
+function requisitosExtraDe(tenant){
+  if(tenant==='udd'&&typeof REQUISITOS_UDD_EXTRA!=='undefined')return REQUISITOS_UDD_EXTRA;
+  return null;
+}
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js',udec:'mallas-udec.js'};
 
 // Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
 function usaMallaUchile(tenant,carrera){
@@ -144,6 +151,14 @@ function versionCargaDiferida(archivo){
     return propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'';
   }catch(e){return '';}
 }
+// Un archivo que ni llega ni falla (señal colgada) se da por fallido a los 30 s:
+// así nadie queda esperando y el próximo intento lo vuelve a pedir.
+function plazoCarga(s){
+  const reloj=setTimeout(()=>s.onerror(),30000),listo=s.onload,fallo=s.onerror;
+  s.onload=()=>{clearTimeout(reloj);listo();};
+  s.onerror=()=>{clearTimeout(reloj);fallo();};
+  document.head.appendChild(s);
+}
 function cargarMallasUC(tenant){
   tenant=tenant||'uc';
   const archivo=ARCHIVO_MALLAS[tenant];
@@ -157,7 +172,7 @@ function cargarMallasUC(tenant){
     s.src=archivo+versionCargaDiferida(archivo);
     s.onload=()=>resolve(true);
     s.onerror=()=>{_mallasPendientes[tenant]=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _mallasPendientes[tenant];
 }
@@ -169,8 +184,13 @@ function cargarMallasUC(tenant){
 //   notas; se baja al abrir Profesor, Alumnos o Admin.
 // - wrapped.js (la presentación del cierre): se baja al ver su tarjeta en Inicio.
 // - plan-carrera.js («Planifica tu carrera»): se baja al abrirlo en Herramientas.
+// - optimizador.js (el mejor horario para la toma): se baja al abrir el armador.
 // - lector-horario.js (lee fotos, PDF y calendarios): se baja al abrir «Sube tu
 //   horario».
+// - hojas.js (subir el programa, calificar ramo y profe): se baja unos segundos
+//   después de abrir la app (showMainApp), o al tiro si la persona toca antes.
+// - herramientas.js (Ajustes, simulador, notas desde Excel, FEN): igual que
+//   hojas.js; sus entradas están en entradas-herramientas.js.
 const _diferidosPendientes={};
 function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
 function cargarBundleDiferido(archivo){
@@ -187,10 +207,19 @@ function cargarBundleDiferido(archivo){
 // Una entrada a un bundle diferido es una función con el mismo nombre que la
 // de verdad: la baja, y al llegar la de verdad ya la reemplazó en el ámbito
 // global, así que se la llama con los mismos argumentos.
+// Con señal mala la descarga puede quedar colgada: a los 20 s se da por fallida
+// (si llega después, sirve para el próximo toque). Si demora se avisa, y tocar
+// de nuevo mientras baja no abre dos veces: manda el último toque.
+const _abriendoDiferido={};
 function llamarDiferido(archivo,entrada,args){
-  return cargarBundleDiferido(archivo).then(ok=>{
+  const n=entrada.name,ya=_abriendoDiferido[n];
+  if(ya){ya.args=args;return ya.fin;}
+  const pedido=_abriendoDiferido[n]={args};
+  const aviso=setTimeout(()=>showToast('Abriendo…'),400);let plazo;
+  return pedido.fin=Promise.race([cargarBundleDiferido(archivo),new Promise(f=>{plazo=setTimeout(f,20000);})]).then(ok=>{
+    clearTimeout(aviso);clearTimeout(plazo);delete _abriendoDiferido[n];
     const real=ok&&globalThis[entrada.name];
-    if(typeof real==='function'&&real!==entrada)return real(...args);
+    if(typeof real==='function'&&real!==entrada)return real(...pedido.args);
     try{showToast('No se pudo abrir. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
@@ -247,7 +276,7 @@ function cargarCursosUC(){
       if(ok)completarCreditosUCTrasCarga();
     };
     s.onerror=()=>{_cursosUcPendiente=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _cursosUcPendiente;
 }

@@ -509,6 +509,8 @@ function normalize(data) {
     // Décimas o talleres que el estudiante anotó para una regla de `bonus`.
     // Sin ellas (cuentas anteriores) queda en null y no se suma nada.
     bonusIngresado: copiarBonusIngresado(r.bonusIngresado),
+    // Notas sin porcentaje (notas-sueltas.js). Solo si el ramo ya las tiene.
+    ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,data.tenant)}:{}),
     ...(r.bonusConfirmado!==undefined?{bonusConfirmado:copiarBonusConfirmado(r.bonusConfirmado)}:{}),
     // De qué catálogo (universidad + carrera) salió este ramo. null = creado a mano.
     origen: (r.origen && r.origen.tenant) ? {tenant:r.origen.tenant, carrera:r.origen.carrera||null, ramoKey:claveCanonica(typeof r.origen.ramoKey==='string'&&r.origen.ramoKey.trim()?r.origen.ramoKey.trim():ramoKey(r.nombre,r.origen.tenant,r.origen.carrera),r.origen.tenant,r.origen.carrera)} : null,
@@ -639,6 +641,7 @@ function normalize(data) {
       c.notas=(c.notas||[]).filter(n=>!Number.isInteger(n.slot)||vistas.get(n.slot)===n);
     }
   }));
+  data.ramos.forEach(juntarNotasSueltas);
   // Las pautas oficiales llegan DESPUÉS de que el estudiante agregó el ramo.
   // Hasta acá el preset solo se aplicaba al crearlo, así que quien tenía
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
@@ -697,6 +700,10 @@ function normalize(data) {
     const eximicionOficial=definicionPresetDelRamo(r)?.eximicion;
     if(eximicionOficial)r.eximicion=eximicionParaGuardar(definicionPresetDelRamo(r));
     else if(!eximicionGuardadaCanvas(r))delete r.eximicion;
+    // El redondeo del programa, igual: el conector no tiene el catálogo.
+    const conRedondeo=definicionPresetDelRamo(r);
+    if(conRedondeo?.redondeo)r.redondeoPrograma=JSON.parse(JSON.stringify({...conRedondeo.redondeo,pauta:conRedondeo.evals.map(([nombre,peso])=>[nombre,peso])}));
+    else delete r.redondeoPrograma;
     // Las décimas del programa (#631), igual: la regla llega también a los
     // ramos ya creados y se renueva en cada carga para seguir al catálogo. No
     // suma nada hasta que la persona anota lo que ganó (bonusIngresado).
@@ -782,6 +789,7 @@ function normalize(data) {
       ...r,
       id: idSeguro(r.id),
       ...(r.horario!==undefined?{horario:copiarHorario(r.horario)}:{}),
+      ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,h.tenant||data.tenant)}:{}),
     ...(r.programaCanvas!==undefined?{programaCanvas:copiarProgramaCanvas(r.programaCanvas)}:{}),
       categorias: comoLista(r.categorias).map(c => ({
         ...c,
@@ -848,7 +856,10 @@ function copiarPlanCarrera(v){
   if(entero(v.electivos,0,40))out.electivos=v.electivos;
   const estados=mapa(v.estados,ramo,x=>x==='aprobado'||x==='falta'||x==='no'),desde=mapa(v.desde,ramo,periodo);
   const dicta=mapa(v.dicta,ramo,x=>x===1||x===2||x==='ambos'),pausas=mapa(v.pausas,periodo,x=>x===true);
+  // Quién pide a un ramo, según la persona: claves separadas por «;» ('' = nadie).
+  const piden=mapa(v.piden,ramo,x=>typeof x==='string'&&x.length<=4000),dura=mapa(v.dura,ramo,x=>x===2);
   if(estados)out.estados=estados;if(desde)out.desde=desde;if(dicta)out.dicta=dicta;if(pausas)out.pausas=pausas;
+  if(piden)out.piden=piden;if(dura)out.dura=dura;
   return out;
 }
 // Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.

@@ -31,7 +31,8 @@ const sumarHabiles = g('sumarDiasHabilesRecorreccionUC');
 const plazo = g('plazoRecorreccion'), dias = g('diasParaRecorreccion'), urgente = g('recorreccionUrgente');
 const normalize = g('normalize'), pendientes = g('recorreccionesPendientes');
 const S = g('S');
-const iso = d => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+// Hoy en Chile, como la app: con el día del equipo (UTC en GitHub) fallaba entre las 21:00 y la medianoche.
+const iso = d => { const x = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' }) + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
 const nota = (extra) => Object.assign({ id: 'n1', nombre: 'I1', valor: 4.2, peso: 1 }, extra);
 
 console.log('\n=== Quince días hábiles UC ===');
@@ -116,7 +117,7 @@ S.tenant = 'uc';
 const controlHTML = g("controlRecorreccionHTML({valor:4.2,recorreccionPendiente:true},'')");
 const rotuloInicial = (controlHTML.match(/<span id="m-recorreccion-hasta-rotulo">([^<]*)<\/span>/) || [])[1];
 chk('sin fecha el rótulo arranca en «Hasta cuándo puedes pedirla»', rotuloInicial === 'Hasta cuándo puedes pedirla');
-chk('el «— opcional» sigue fuera del rótulo', /<\/span> <span[^>]*>— opcional<\/span><\/label>/.test(controlHTML));
+chk('el «(opcional)» sigue fuera del rótulo', /<\/span> <span[^>]*>\(opcional\)<\/span><\/label>/.test(controlHTML));
 const els = {
   'm-recorreccion-info': { replaceWith() {} },
   'm-recorreccion-hasta-rotulo': { textContent: rotuloInicial },

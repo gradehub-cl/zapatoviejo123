@@ -216,11 +216,11 @@ function programasAgrupadosHTML(filas,pdfsDe,sueltos){
 async function renderAdminPautas(caja){
   if(!caja||caja.dataset.pautasLista)return;
   caja.dataset.pautasLista='1';
-  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros"><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
+  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros" novalidate><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input id="pautas-banco-periodo" name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required aria-describedby="pautas-banco-periodo-error"></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="calif-error" role="alert" id="pautas-banco-periodo-error" hidden></p><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
   const filtros=caja.querySelector('form'),resultados=caja.querySelector('[data-pautas-resultados]');
   let peticion=0;
   async function cargar(){
-    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value;
+    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value.trim();
     resultados.textContent='Cargando programas…';
     // Los usos sin cambios y los PDFs no dependen de la búsqueda del banco: se
     // piden al mismo tiempo (antes eran tres esperas, una detrás de otra).
@@ -296,7 +296,7 @@ async function renderAdminPautas(caja){
             }
           }
           aviso.textContent='Revisión guardada';
-        }catch(error){aviso.textContent=error.message||'No pudimos guardar. Intenta de nuevo.';}finally{boton.disabled=false;}
+        }catch(error){aviso.textContent=mensajeErrorAdmin(error,'No pudimos guardar. Intenta de nuevo.');}finally{boton.disabled=false;}
       }));
       resultados.querySelectorAll('[data-pauta-documento]').forEach(b=>b.addEventListener('click',async()=>{
         const f=filas[Number(b.dataset.pautaDocumento)];
@@ -304,5 +304,9 @@ async function renderAdminPautas(caja){
       }));
     }catch(error){resultados.textContent=sqlClasesDesactualizado(error)?'Aplica pautas_banco.sql para consultar el banco.':'No pudimos cargar los programas. Revisa tu sesión con segundo factor e intenta de nuevo.';}
   }
-  filtros.addEventListener('submit',e=>{e.preventDefault();cargar();});await cargar();
+  filtros.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!/^\d{4}-[12v]$/.test(filtros.elements.periodo.value.trim())){mostrarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error','Escribe el período como 2026-1, 2026-2 o 2026-v (verano).');return;}
+    limpiarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error');cargar();
+  });await cargar();
 }

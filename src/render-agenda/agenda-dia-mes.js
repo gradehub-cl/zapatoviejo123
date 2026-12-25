@@ -25,8 +25,9 @@ function nombreFechaAgenda(iso){
   const dia=DIAS_HORARIO.find(([k])=>k===claveDiaAgenda(iso))[1];
   return `${dia} ${Number(iso.slice(8))} de ${MESES_AGENDA[Number(iso.slice(5,7))-1]}`;
 }
-function rangoSemanaAgenda(lunes){
-  const vie=sumarDiasAgenda(lunes,4),mes=iso=>MESES_AGENDA[Number(iso.slice(5,7))-1];
+// `dias` son las columnas que se ven: con algo el sábado, la semana llega al sábado.
+function rangoSemanaAgenda(lunes,dias=5){
+  const vie=sumarDiasAgenda(lunes,Math.max(5,dias)-1),mes=iso=>MESES_AGENDA[Number(iso.slice(5,7))-1];
   return mes(lunes)===mes(vie)?`${Number(lunes.slice(8))} – ${Number(vie.slice(8))} de ${mes(vie)}`
     :`${Number(lunes.slice(8))} de ${mes(lunes)} – ${Number(vie.slice(8))} de ${mes(vie)}`;
 }
@@ -104,7 +105,7 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   if(porRendir.length){
     html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${porRendir.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
       <i aria-hidden="true"></i>
-      <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'',esc(salaVisible(e)),pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
+      <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'Sin hora',esc(salaVisible(e)),pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
       ${necesitaAgendaHTML(e)}</button>`).join('')}</div>`;
   }
   // El día en orden: clases y evaluaciones con hora juntas; sin hora, al final.
@@ -114,7 +115,8 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
     ...evs.filter(e=>horaValidaAgenda(e.hora)).map(e=>({min:minutosHorario(e.hora),eval:true,html:filaEvaluacionDiaHTML(e,e.hora)})),
   ].sort((a,b)=>a.min-b.min||(a.eval?1:0)-(b.eval?1:0));
   const sinHora=evs.filter(e=>!horaValidaAgenda(e.hora));
-  if(filas.length||sinHora.length){
+  // Sin clases, «Tu día» repetía la misma evaluación que ya está arriba.
+  if(clases.length||evs.length>porRendir.length){
     let linea=esHoy?`<span class="agenda-dia-ahora" role="img" aria-label="Ahora, ${p.hour}:${p.minute}"></span>`:'';
     const partes=filas.map(f=>{
       if(linea&&f.min>minutoAhora){const l=linea;linea='';return l+f.html;}
@@ -122,7 +124,7 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
     });
     if(linea&&filas.length)partes.push(linea);
     html+=`<h2 class="section-hd-title agenda-dia-seccion">Tu día</h2><div class="agenda-dia-linea">${partes.join('')}${sinHora.map(e=>filaEvaluacionDiaHTML(e,'Sin hora')).join('')}</div>`;
-  }else{
+  }else if(!porRendir.length){
     const proxima=todos.find(e=>e.fecha>fecha&&estadoEventoAgenda(e,undefined,ahora)==='por_venir');
     html+=`<div class="agenda-dia-vacio">${feriado?'':`<p>Nada agendado ${esHoy?'para hoy':'este día'}.</p>`}${proxima?`<button type="button" class="agenda-dia-proxima" data-agenda-ir-dia="${esc(proxima.fecha)}">Lo próximo: ${esc(nombreEventoAgenda(proxima))} · ${esc(proxima.ramo.nombre)}, ${esc(nombreFechaAgenda(proxima.fecha).toLowerCase())}${horaValidaAgenda(proxima.hora)?' a las '+esc(proxima.hora):''}</button>`:''}</div>`;
   }

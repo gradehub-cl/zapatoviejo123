@@ -2,11 +2,13 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 53 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 55 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
 // (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
 // Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18; Gestión
-// de Personas, el 2026-12-21; Medicina, el 2026-12-21), que viene sin siglas ni créditos. El resto de la oferta se declara por su
+// de Personas, el 2026-12-21; Medicina, el 2026-12-21; Pedagogía en Educación
+// General Básica, el 2026-12-22; Pedagogía en Educación Física, el
+// 2026-12-23), que viene sin siglas ni créditos. El resto de la oferta se declara por su
 // nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
@@ -741,4 +743,47 @@ MALLAS_USACH_EXTRA['USACH-MEDICINA']={
   12:['Internado de Pediatría'],
   13:['Internado Cirugía','Internado Salud Comunitaria'],
   14:['Internado Ginecología y Obstetricia'],
+};
+
+// Pedagogía en Educación General Básica · 2026-09/16056_PEDAGOGÍA GRAL. BÁSICA_500.pdf
+// («PROGRAMA DE ESTUDIOS Resolución en tramitación. El plan de estudio sujeto a
+// confirmación.»). Leído el 2026-12-22 mirando la página 2: el PDF no trae texto.
+// Solo lo común: fuera los casilleros de mención (Mención I, II y III. A y B,
+// Proyecto de Integración A y B), que se parten entre «Lenguaje y
+// Comunicación/Historia y Ciencias Sociales» y «Matemáticas/Ciencias Naturales».
+// Fuera también: Electivo I–IV, Formación Integral II y Curso Cultural de
+// Formación Integral (electivos de formación integral) y la línea de prácticas
+// sin nombre de curso (Práctica Inicial, Intermedia I–II, Avanzada I–II,
+// Profesional I–II). El 1.er semestre repite «Filosofía y Ética de la Educación
+// y las Infancias» en dos casilleros: va una vez.
+MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA']={
+  1:['Abordajes Interseccionales de las Infancias','Fundamentos de la Educación para la Justicia Social','Fundamentos de la Enseñanza de la Matemática en la Escuela básica','Fundamentos de la Enseñanza de la Lengua en la Escuela básica','Filosofía y Ética de la Educación y las Infancias','Inglés I'],
+  2:['Enfoques Sociocognitivos y Socioconstructivistas del Aprendizaje en la Infancia','Sistema Educativo Chileno','Números, Operaciones y su Enseñanza','Lectura y Escritura Inicial y su Enseñanza','Fundamentos de la Enseñanza de la Historia, la Geografía y las Ciencias Sociales en la Escuela básica','Ciencia y Sociedad: Enfoques para la Enseñanza de las Ciencias Naturales en la Escuela básica','Inglés II'],
+  3:['Teorías y Perspectivas en Pedagogía','Fundamentos de la Educación Intercultural e Inclusiva','Álgebra y Funciones y su Enseñanza','Lectura Comprensiva y Literatura y su Enseñanza','Tiempo Histórico, Procesos Sociales y su Enseñanza','Fenómenos Biológicos y su Enseñanza','Inglés III'],
+  4:['Fundamentos del Diseño y Desarrollo Curricular','Geometría y su Enseñanza','La Escritura y su Enseñanza','Espacio Geográfico, Problemas Socioambientales y su Enseñanza','Fenómenos Químicos y su Enseñanza','Sexualidad, Género y Afectividad en Educación','Inglés IV'],
+  5:['Evaluación para el Aprendizaje','Probabilidades y Estadística y su Enseñanza','La oralidad y su Enseñanza','Infancia y formación para la Ciudadanía en Escuela básica','Fenómenos Físicos de la Tierra y el Universo y su Enseñanza','Liderazgo Pedagógico y Clima de Aula'],
+  6:['Investigación Educativa','Diseño Didáctico y Evaluación para el Aprendizaje de las Matemáticas','Diseño Didáctico y Evaluación para el Aprendizaje de la Lengua','Diseño Didáctico y Evaluación para el Aprendizaje de la Historia, la Geografía y las Cs. Sociales','Diseño Didáctico y Evaluación para el Aprendizaje de las Cs. Experimentales'],
+  7:['Innovación Educativa','Pedagogías Inclusivas e Interculturales','Competencia Digital Docente','Educación Física, Salud y su Enseñanza'],
+  8:['Seminario de Grado','Las Artes Visuales y su Enseñanza','Profesor Jefe y Comunidad Educativa'],
+  9:['Seminario de Título I','Las Artes Musicales, Escénicas y su Enseñanza','Educación Tecnológica y su Enseñanza'],
+  10:['Seminario de Título II'],
+};
+
+// Pedagogía en Educación Física · 2026-09/16095_PEDAGOGÍA EN EDUCACIÓN FÍSICA_500.pdf
+// («PROGRAMA DE ESTUDIOS Resolución N° 538 año 2024»). Leído el 2026-12-23
+// mirando la página 2: el PDF no trae texto. Fuera Electivo I–VI y la línea de
+// prácticas sin nombre de curso (Práctica Inicial I–II, Intermedia I–II,
+// Avanzada I–II, Profesional I–II). Errata corregida: «Danzas Folcloricas» →
+// «Danzas Folclóricas».
+MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-EDUCACION-FISICA']={
+  1:['Anatomía I','Fundamentos Químicos y Biológicos de la Actividad Física','Fundamentos de la Motricidad Humana','Bases y Principios del Juego','Fundamentos de Educación y de la Educación Física','Alfabetización de la Escritura y la Oralidad','Expresión Corporal','Inglés I'],
+  2:['Anatomía II','Bases de la Bioenergética y Metabolismo para la Actividad Física','Bases Neurobiológicas del Movimiento','Recreación Escolar','Formación Ciudadana en la Educación Física','Alfabetización Académica','Iniciación Deportiva','Inglés II'],
+  3:['Introducción a la Biomecánica','Fisiología General y de Sistemas','Aprendizaje y Desarrollo Motriz I','Metodología para una Gimnasia Formativa','Psicología Aplicada a la Actividad Física','Desarrollo de la Actividad Física Infantil y Juvenil','Deportes Atléticos I','Inglés III'],
+  4:['Biomecánica Aplicada a la Técnica en la Actividad Física','Fisiología del Ejercicio I','Aprendizaje y Desarrollo Motriz II','Actividades Gimnásticas para el Contexto Escolar','Psicología del Aprendizaje','Metodología de la Investigación','Deportes Atléticos II','Inglés IV'],
+  5:['Nutrición Humana','Fisiología del Ejercicio II','Ambientación e Iniciación a Deportes Acuáticos','Actividad Física en la Naturaleza I','Diseño, Planificación y Evaluación de la Educación Física para la Educación Básica','Metodología de la Investigación Cualitativa para la Educación'],
+  6:['Nutrición en el Ciclo Vital','Bases del Entrenamiento Humano','Metodología para los Deportes Acuáticos','Actividad Física en la Naturaleza II','Diseño, Planificación y Evaluación de la Educación Física para la Educación Media','Actividad Física Adaptada para la Diversidad Escolar','Metodología de la Investigación Cuantitativa para la Educación'],
+  7:['Danzas Folclóricas y Educativas','Metodología de la Enseñanza del Fútbol','Didáctica General y de la Educación Física','Políticas Públicas Asociadas a la Actividad Física','Promoción de la Salud en el Ámbito Escolar','Enfoque de Género en Educación Física','Diseño de Proyecto de Investigación de Grado'],
+  8:['Procesos de Inclusión Escolar y Social','Metodología de la Enseñanza del Voleibol','Didáctica de la Educación Física','Política y Normativas Educativas','Tecnología Aplicada a la Actividad Física','Seminario de Proyecto de Investigación de Grado'],
+  9:['Metodología de la Enseñanza del Básquetbol','Evaluación en Educación Física','Liderazgo y Gestión Educativa','Mediación y Convivencia Escolar','Diseño y Gestión de Proyectos de Investigación Pedagógica'],
+  10:['Creatividad y Manifestaciones Artístico-Culturales en la Educación Física','Ética y Desempeño Profesional Docente','Proyectos de Innovación Pedagógica'],
 };

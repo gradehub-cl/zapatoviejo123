@@ -1,3 +1,14 @@
+// Un error de Supabase o del navegador no se muestra crudo («TypeError: Load
+// failed», «permission denied for function …»). Pasa solo el aviso P0001 corto
+// que escribe una RPC y los Error('…') propios del handler (sin code ni otro
+// nombre); lo demás cae al texto en español de cada pantalla. Mismo criterio
+// que mensajeErrorAmigos, que vive en el bundle del estudiante.
+function mensajeErrorAdmin(error,respaldo){
+  const code=String(error&&error.code||'');
+  if(code?code!=='P0001':!(error instanceof Error&&error.name==='Error'))return respaldo;
+  const m=String(error.message||'').replace(/^.*?exception:\s*/i,'').trim();
+  return m&&m.length<=139&&!/function|relation|permission|column|syntax|constraint|violates|fetch|network|load failed/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):respaldo;
+}
 // ─── Admin rediseñado (Lucas, 2026-12-14) ───────────────────────────────────
 // Hoy: todo lo que espera una decisión, en una sola lista y con su salida al
 // lado. Personas: profesores y centros. Crecimiento: total, por universidad y
@@ -7,7 +18,15 @@
 const AREAS_ADMIN_ANTES={profesores:'personas',estadisticas:'crecimiento',usuarios:'comunicar'};
 const areaAdminVigente=a=>AREAS_ADMIN_ANTES[a]||a;
 const plAdmin=(n,uno,varios)=>`${milesViz(n)} ${n===1?uno:varios}`;
-const ICONOS_HOY_ADMIN={profe:'👩‍🏫',centro:'🏛️',anuncio:'📣',plata:'$',comentario:'💬'};
+// Los mismos trazos del resto de la app, no emojis: cada teléfono los dibuja distinto.
+const trazoHoyAdmin=d=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const ICONOS_HOY_ADMIN={
+  profe:trazoHoyAdmin('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
+  centro:trazoHoyAdmin('<path d="M3 21h18M4 10h16M12 3 4 8v2h16V8zM6 10v8M10 10v8M14 10v8M18 10v8"/>'),
+  anuncio:trazoHoyAdmin('<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19.5 9.5a4 4 0 0 1 0 5"/>'),
+  plata:'$',
+  comentario:trazoHoyAdmin('<path d="M4 5h16v11H9l-5 4z"/>'),
+};
 
 // Una fila de la bandeja: toda la fila es el botón (44 pt o más) y lleva al
 // lugar donde se resuelve. `n` cuenta para el número de la pestaña.
@@ -260,6 +279,11 @@ function gruposDenunciasAdmin(filas){
   }
   return [...grupos.values()];
 }
+// Fecha de una denuncia con hora de Chile en 24 h (no la zona del teléfono).
+function fechaHoraDenunciaAdmin(iso){
+  const d=new Date(iso);if(!iso||isNaN(d))return '';
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d);
+}
 function denunciaAdminHTML(g){
   const o=g.opinion||{};
   const titulo=g.tipo==='anuncio'?(g.anuncio_titulo||'Anuncio sin título'):g.tipo==='perfil'?(g.autor_nombre||'Perfil'):(o.docente||'Docente');
@@ -274,7 +298,7 @@ function denunciaAdminHTML(g){
   ].join('');
   return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
     <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(fechaHoraDenunciaAdmin(g.creada))}</p>
     ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}
@@ -305,7 +329,7 @@ async function pintarDenunciasAdmin(raiz){
       const {data,error}=await supabaseClient.rpc(rpc,args);
       if(error||data===false||data===0)throw error||Error('sin cambios');
       showToast(ok);return true;
-    }catch(e){showToast(e&&e.message&&e.message!=='sin cambios'?e.message:'No se guardó. Actualiza e intenta de nuevo.',true);if(boton.isConnected)boton.disabled=false;return false;}
+    }catch(e){showToast(e&&e.message==='sin cambios'?'No se guardó. Actualiza e intenta de nuevo.':mensajeErrorAdmin(e,'No se guardó. Actualiza e intenta de nuevo.'),true);if(boton.isConnected)boton.disabled=false;return false;}
   };
   // La acción ya se hizo: si cerrar la denuncia falla, queda en la lista y se cierra a mano.
   const resolverSinAviso=async id=>{try{await supabaseClient.rpc('admin_resolver_denuncia',{p_id:Number(id),p_estado:'resuelta'});}catch(e){}};
@@ -347,7 +371,7 @@ function denunciaUsuarioHTML(g){
   const cambio=g.actual&&g.actual!==g.username;
   return `<article class="admin-revision denuncia-admin" aria-label="Usuario @${esc(g.actual||g.username)}">
     <h4>@${esc(g.actual||g.username)}${cambio?` <small>(denunciado como @${esc(g.username)})</small>`:''}${!g.actual?' <small>(ya sin username)</small>':''}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(new Date(g.desde).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(fechaHoraDenunciaAdmin(g.desde))}</p>
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     <div class="admin-revision-acciones">
       ${g.actual?`<button type="button" class="btn-confirm" data-denuncia-usuario="${esc(g.id)}" data-estado="resuelta" data-user="${esc(g.actual)}">Quitar username</button>`:''}

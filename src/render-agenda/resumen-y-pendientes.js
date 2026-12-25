@@ -55,9 +55,10 @@ function agendaPendientesHTML(items,ahora=new Date()){
   const fantasma=html=>html.replace(/^<(article|button)( type="button")? class="/,'<$1$2 inert aria-hidden="true" class="ag-event-fantasma ');
   return `<section aria-label="Pendientes" class="ag-pendientes">
     <div class="ag-list-hd"><span class="section-hd-title">Pendientes</span><span class="ag-count">${items.length}</span>${
-      agendaPendientesAbiertas&&ocultas>0?`<button type="button" class="ag-rest-toggle" data-agenda-action="toggle-pendientes">Ver menos</button>`:''}</div>
+      items.filter(p=>p.tipo==='sin-fecha').length>1?'<button type="button" class="ag-poner-fechas" data-agenda-action="poner-fechas">Poner fechas</button>':''}</div>
     <div class="seccion-lista ag-pendientes-lista">${visibles.map((p,i)=>{const fila=filaPendiente(p);return plegada&&i===AGENDA_RESTANTES_VISIBLES?fantasma(fila):fila;}).join('')}
-    ${plegada?`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes">Ver ${ocultas} más</button>`:''}
+    ${plegada?`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes">Ver ${ocultas} más</button>`
+      :ocultas>0?'<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes">Ver menos</button>':''}
     </div>
   </section>`;
   function filaPendiente(p){return p.tipo==='recorregir'?`<article class="ag-recorreccion-row">

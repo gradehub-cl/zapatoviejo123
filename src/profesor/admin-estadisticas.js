@@ -128,7 +128,7 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now(),inicios
     const puntos=clave=>alcance.map(d=>({eje:fechaCortaAdmin(d.dia),valor:n(d[clave]),lectura:lectura(d)}));
     const tabla={columnas:['Día','Vieron','Abrieron','Contactaron'],filas:alcance.slice().reverse().map(d=>[fechaLargaAdmin(d.dia),milesViz(n(d.vieron)),milesViz(n(d.abrieron)),milesViz(n(d.contactaron))])};
     const vista=(id,titulo,vacio,elegida,conTabla)=>vistaAdminHTML(id,elegida,columnasAdminHTML({titulo,vacio,puntos:puntos(id),sinCabeza:true,
-      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} cuentas por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
+      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} ${vieron===1?'cuenta':'cuentas'} por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
     alcanceHTML=`<div class="adm-dos"><section class="adm-tarjeta" data-adm-grupo aria-label="Alcance de los anuncios, últimos 30 días">
       <div class="adm-metricas adm-metricas-tres" role="group" aria-label="Elegir qué muestra el gráfico">
         ${metricaAdminHTML({id:'vieron',titulo:'Vieron un anuncio',valor:milesViz(vieron),pie:'30 días',elegida:true})}
@@ -809,13 +809,13 @@ async function renderAdminComunicado(raiz){
         if(!vigente())return;
         if(error)throw error;
         if(!data)showToast('El anuncio ya había cambiado.');
-        if(typeof enAppNativa==='function'&&enAppNativa())consultarComunicadoInicio();
+        if(typeof consultarComunicadoInicio==='function')consultarComunicadoInicio();
         await renderAdminComunicado(raiz);
       }catch(e){if(vigente())estado.textContent='No se pudo guardar el cambio. Revisa tu conexión e intenta de nuevo.';}
       finally{botones.forEach(b=>b.disabled=false);}
     };
     raiz.querySelector('[data-quitar-imagen]')?.addEventListener('click',()=>cambiar(true));
-    raiz.querySelector('[data-retirar]').addEventListener('click',()=>showConfirm('¿Retirar el anuncio?','Dejará de aparecer al entrar a la app.',()=>cambiar(false),{label:'Retirar',focusCancel:true}));
+    raiz.querySelector('[data-retirar]').addEventListener('click',()=>showConfirm('¿Retirar el anuncio?','Dejará de aparecer en Inicio.',()=>cambiar(false),{label:'Retirar',focusCancel:true}));
     return;
   }
   raiz.innerHTML=`<details class="encuesta-crear"><summary>Crear anuncio</summary><form>
@@ -827,7 +827,7 @@ async function renderAdminComunicado(raiz){
     <button type="button" data-quitar-imagen hidden>Quitar imagen</button>
     <div data-vista-comunicado hidden></div><p role="status"></p>
     <button type="button" data-preview>Vista previa del anuncio</button>
-    <button type="submit" class="encuesta-enviar">Publicar en la app</button></form></details>`;
+    <button type="submit" class="encuesta-enviar">Publicar en Inicio</button></form></details>`;
   const form=raiz.querySelector('form'),f=form.elements,estado=form.querySelector('[role=status]'),preview=form.querySelector('[data-vista-comunicado]');
   const quitar=form.querySelector('[data-quitar-imagen]');
   let revision=0,enviando=false;
@@ -848,7 +848,7 @@ async function renderAdminComunicado(raiz){
       const {data,error}=await supabaseClient.rpc('admin_publicar_comunicado',{p_titulo:titulo,p_mensaje:mensaje,p_imagen:imagen});
       if(!vigente()||!form.isConnected)return;
       if(error||!data){estado.textContent=error?.message?.includes('Ya hay un anuncio')?'Ya hay un anuncio publicado. Actualiza el panel.':'No se pudo publicar. Revisa tu acceso y conexión.';return;}
-      if(typeof enAppNativa==='function'&&enAppNativa())consultarComunicadoInicio();
+      if(typeof consultarComunicadoInicio==='function')consultarComunicadoInicio();
       showToast('Anuncio publicado');await renderAdminComunicado(raiz);
     }catch(e){if(vigente()&&turno===revision)estado.textContent=e instanceof TypeError?'No se pudo completar. Intenta de nuevo.':e.message;}
     finally{if(publicar){enviando=false;controles.forEach(c=>c.disabled=false);}}

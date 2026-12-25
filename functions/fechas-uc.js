@@ -4,7 +4,8 @@
 //  · solo se lee cuando una persona toca el botón, y solo sus secciones;
 //  · cada sección se lee a lo más una vez al día por centro de datos, sirva
 //    para una persona o para doscientas;
-//  · hay un tope por hora, y se pide de a una con una pausa;
+//  · hay un tope por hora para todos y otro por persona, y se pide de a una con
+//    una pausa;
 //  · si la UC responde un bloqueo, se deja de leer 12 horas. No se reintenta
 //    ni se evade.
 // A la UC solo le llegan el período y el NRC: nunca quién pregunta.
@@ -13,8 +14,11 @@ const SUPABASE_ANON_KEY='sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
 const FUENTE='https://registration9.uc.cl/StudentRegistrationSsb/ssb/searchResults/getFacultyMeetingTimes';
 const UA='GradeHubBot/1.0 (+https://gradehub.cl)';
 const MAX_NRC=10,MAX_CUERPO=500,MAX_BYTES=256*1024,ESPERA_MS=6000,PLAZO_MS=20000,PAUSA_MS=400;
-const TOPE_HORA=150,DIA=86400,BLOQUEO=12*3600;
+const TOPE_HORA=150,TOPE_PERSONA=30,DIA=86400,BLOQUEO=12*3600;
 const LLAVE='https://gradehub.cl/_fechas-uc/v2/';
+// La cuenta de la hora vive en el caché del centro de datos y también acá: el
+// caché es lento y dos pedidos a la vez leerían el mismo número.
+const cuentas=new Map();let horaCuentas='';
 const respuesta=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const error=(mensaje,status)=>respuesta({error:mensaje},status);
 // «2026-2» → 202622. La UC numera 20 el primer semestre, 22 el segundo y 24 el
@@ -80,8 +84,10 @@ async function leer(request,{pedir,cache,pausa,ahora}){
   let sesion;
   try{sesion=await pedir(SUPABASE_URL+'/auth/v1/user',{redirect:'manual',signal:AbortSignal.timeout(ESPERA_MS),headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+auth[1]}});}
   catch{return error('No pudimos comprobar tu sesión. Intenta de nuevo.',504);}
-  if(sesion.body)await sesion.body.cancel();
-  if(sesion.status!==200)return error('Inicia sesión en GradeHub.',401);
+  if(sesion.status!==200){if(sesion.body)await sesion.body.cancel();return error('Inicia sesión en GradeHub.',401);}
+  let persona;try{persona=(await sesion.json()).id;}catch{persona=null;}
+  if(!/^[0-9a-f-]{36}$/i.test(persona||''))return error('Inicia sesión en GradeHub.',401);
+  if(Number(request.headers.get('Content-Length'))>MAX_CUERPO)return error('Pedido inválido.',400);
   let pedido;try{const crudo=await request.text();pedido=crudo.length<=MAX_CUERPO?JSON.parse(crudo):null;}catch{pedido=null;}
   const termino=terminoUC(pedido&&pedido.periodo),nrcs=pedido&&Array.isArray(pedido.nrcs)?[...new Set(pedido.nrcs)]:[];
   if(!termino||!nrcs.length||nrcs.length>MAX_NRC||nrcs.some(n=>!Number.isInteger(n)||n<1000||n>99999))return error('Pedido inválido.',400);
@@ -89,14 +95,28 @@ async function leer(request,{pedir,cache,pausa,ahora}){
   const leerGuardado=async k=>{const g=await cache.match(LLAVE+k);return g?g.json():null;};
   const guardar=(k,v,segundos)=>cache.put(LLAVE+k,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age='+segundos}}));
   const inicio=ahora(),fechas={},faltan=[];
-  const hora='hora/'+Math.floor(inicio/36e5);
-  let bloqueado=!!(await leerGuardado('bloqueo')),leidas=bloqueado?0:Number(await leerGuardado(hora))||0,primera=true;
+  let bloqueado=false,topado=false,primera=true;
+  // Se pregunta antes de cada lectura, no una vez por pedido: otro pedido puede
+  // haber llegado al tope o encontrado el bloqueo mientras tanto.
+  const reservar=async()=>{
+    const hora='hora/'+Math.floor(ahora()/36e5),suya=hora+'/'+persona;
+    const [freno,total,propias]=await Promise.all([leerGuardado('bloqueo'),leerGuardado(hora),leerGuardado(suya)]);
+    // Desde acá y hasta anotar no hay esperas: nadie se cuela entremedio.
+    if(freno){bloqueado=true;return false;}
+    if(horaCuentas!==hora){cuentas.clear();horaCuentas=hora;}
+    const n=Math.max(Number(total)||0,cuentas.get(hora)||0),m=Math.max(Number(propias)||0,cuentas.get(suya)||0);
+    if(n>=TOPE_HORA||m>=TOPE_PERSONA){topado=true;return false;}
+    cuentas.set(hora,n+1);cuentas.set(suya,m+1);
+    await Promise.all([guardar(hora,n+1,3600),guardar(suya,m+1,3600)]);
+    return true;
+  };
   for(const nrc of nrcs){
     const guardado=await leerGuardado(termino+'/'+nrc);
     if(guardado){fechas[nrc]=guardado;continue;}
-    if(bloqueado||leidas>=TOPE_HORA||ahora()-inicio>PLAZO_MS){faltan.push(nrc);continue;}
+    if(bloqueado||topado||ahora()-inicio>PLAZO_MS){faltan.push(nrc);continue;}
     if(!primera)await pausa(PAUSA_MS);
-    primera=false;leidas++;await guardar(hora,leidas,3600);
+    if(!await reservar()){faltan.push(nrc);continue;}
+    primera=false;
     let lista=null;
     try{
       const r=await pedir(`${FUENTE}?term=${termino}&courseReferenceNumber=${nrc}`,{redirect:'manual',signal:AbortSignal.timeout(ESPERA_MS),headers:{Accept:'application/json','Accept-Language':'es-CL,es;q=0.9','User-Agent':UA}});
@@ -109,6 +129,7 @@ async function leer(request,{pedir,cache,pausa,ahora}){
     if(lista){fechas[nrc]=lista;await guardar(termino+'/'+nrc,lista,DIA);}
     else faltan.push(nrc);
   }
+  if(!Object.keys(fechas).length&&topado)return error('Ya se pidieron muchas fechas en esta hora. Prueba más tarde.',429);
   if(!Object.keys(fechas).length)return error(bloqueado?'La UC no nos deja leer las fechas por ahora. Prueba mañana.':'La UC no respondió. Intenta más tarde.',503);
   return respuesta({fechas,faltan},200);
 }

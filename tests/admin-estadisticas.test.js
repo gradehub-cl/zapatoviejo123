@@ -152,6 +152,20 @@ assert.match(unDia,/aria-label="[^"]*; queda 1 día"/,'VoiceOver lee «queda 1 d
 assert.doesNotMatch(unDia,/1 días/);
 assert.match(tiempo,/aria-label="[^"]*; quedan 3 días"/);assert.match(tiempo,/Inicio ·/);assert.match(tiempo,/Fin ·/);
 assert.equal(run('anilloCampanaClase({},__ahora)'),'');
+// Días del calendario de Chile, como «Campaña por vencer» (#2233), no bloques de 24 h.
+// 18:00Z del 22-12 son las 15:00 en Chile; 13:00Z, las 10:00 del mismo día.
+ctx.__hoy={id:'hoy',estado:'publicado',titulo:'Clase',ramos_siglas:['MAT1620'],publicado_at:'2026-12-15T12:00:00Z',vence_at:'2026-12-22T18:00:00Z'};
+const terminaHoy=run("anilloCampanaClase(__hoy,Date.parse('2026-12-22T13:00:00Z'))");
+assert.match(terminaHoy,/<b>Termina hoy<\/b>/,'el día en que vence no dice «0 días restantes»');
+assert.doesNotMatch(terminaHoy,/días? restantes?/);
+assert.match(terminaHoy,/aria-label="[^"]*; termina hoy"/,'VoiceOver lee «termina hoy»');
+assert.match(run("tarjetaPanelClase(__hoy,n=>'$'+n,Date.parse('2026-12-22T13:00:00Z'))"),/<span>Termina hoy<\/span>/,'la tarjeta dice «Termina hoy»');
+// 04:00Z del 23-12 son las 01:00 del 23 en Chile; 02:00Z, las 23:00 del 22: falta un día.
+ctx.__manana={...ctx.__hoy,id:'manana',vence_at:'2026-12-23T04:00:00Z'};
+const queda1=run("anilloCampanaClase(__manana,Date.parse('2026-12-23T02:00:00Z'))");
+assert.match(queda1,/>1<\/b><span>día restante/);assert.match(queda1,/aria-label="[^"]*; queda 1 día"/);
+assert.match(run("tarjetaPanelClase(__manana,n=>'$'+n,Date.parse('2026-12-23T02:00:00Z'))"),/<span>Queda 1 día<\/span>/);
+assert.equal(run("anilloCampanaClase({...__hoy,vence_at:'no es fecha'},Date.parse('2026-12-22T13:00:00Z'))"),'','sin fecha válida no hay anillo');
 ctx.__agregados={dias:{'2026-10-01':{impresion:20},'2026-10-03':{impresion:40,contacto:15}},ramos:{MAT1620:{impresion:60}}};
 const agregadosAntes=JSON.stringify(ctx.__agregados);
 const diario=run("barrasDiasClase(__anuncio,__agregados,Date.parse('2026-10-03T12:00:00Z'))");

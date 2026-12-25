@@ -47,8 +47,10 @@ function moverRamoConTeclado(id,delta){
   const filas=[...cont.querySelectorAll('.ramo-row')];
   const desde=filas.findIndex(el=>el.dataset.ramoId===id),hasta=desde+delta;
   if(desde<0||hasta<0||hasta>=filas.length)return;
-  if(delta>0)cont.insertBefore(filas[hasta],filas[desde]);
-  else cont.insertBefore(filas[desde],filas[hasta]);
+  deslizarCambio(cont,()=>{
+    if(delta>0)cont.insertBefore(filas[hasta],filas[desde]);
+    else cont.insertBefore(filas[desde],filas[hasta]);
+  });
   if(!guardarOrdenRamos([...cont.querySelectorAll('.ramo-row')].map(el=>el.dataset.ramoId))){
     renderHome();return;
   }
@@ -82,11 +84,10 @@ function activarReordenRamos(container){
       }
       const hit=document.elementFromPoint(x,y);
       const target=hit&&hit.closest&&hit.closest('#home-ramos .ramo-row');
-      if(!target||target===row||target.parentElement!==container)return;
+      if(!target||target===row||target.parentElement!==container||moviendoseDeLugar(target))return;
       const filas=[...container.querySelectorAll('.ramo-row')];
       const desde=filas.indexOf(row),hasta=filas.indexOf(target);
-      if(desde<hasta)container.insertBefore(row,target.nextSibling);
-      else container.insertBefore(row,target);
+      deslizarCambio(container,()=>container.insertBefore(row,desde<hasta?target.nextSibling:target));
     }
 
     function iniciar(x,y){
@@ -109,8 +110,7 @@ function activarReordenRamos(container){
     function terminar(){
       clearTimeout(timer);timer=null;
       if(!drag)return;
-      drag.ghost.remove();drag=null;
-      row.classList.remove('ramo-drag-source');
+      soltarEnLugar(drag.ghost,row,()=>{if(!drag)row.classList.remove('ramo-drag-source');});drag=null;
       container.classList.remove('ramo-reordering');
       document.body.classList.remove('ramo-drag-active');
       guardarOrdenRamos([...container.querySelectorAll('.ramo-row')].map(el=>el.dataset.ramoId));

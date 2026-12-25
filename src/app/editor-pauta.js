@@ -147,7 +147,7 @@ function reglasEditorVigentes(gates,vigentes){
 function evalsRequisitoHTML(i){
   const q=pautaRequisitosDraft[i],filas=pautaDraft.filter(f=>f.nombre.trim());
   if(!filas.length)return '<small>Primero escribe las evaluaciones.</small>';
-  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} data-al-cambiar="marcarEvalRequisito" data-args="${argsAccion(i,String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('');
+  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} data-al-cambiar="marcarEvalRequisito" data-args="${argsAccion(i,String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join('');
 }
 function requisitosGrupoHTML(abrir=false){
   if(pautaRequisitosDraft===null)return '';
@@ -304,7 +304,7 @@ function detalleEximicionHTML(){
   return `<label class="pauta-requisito-efecto"><span>Examen</span><select id="m-exi-examen" data-al-cambiar="elegirExamenEximicion" data-args="[&quot;$valor&quot;]"${invalido('examen')}>${opcionesEvalsHTML(d.examen,null)}</select></label>
     <p>Tu nota de presentación es el promedio ponderado de:</p>
     <div class="pauta-requisito-evals" id="m-exi-segun" role="group" aria-label="Evaluaciones de la nota de presentación"${invalido('segun')}>${otras.length?otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} data-al-cambiar="marcarSegunEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} data-al-cambiar="marcarSegunEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
     ${nota('min','Presentación mínima para eximirte',d.min)}
     ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" data-al-cambiar="actualizarMinimoEximicion" data-args="${argsAccion(i,'clave','$valor')}"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
       <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" data-al-escribir="actualizarMinimoEximicion" data-args="${argsAccion(i,'min','$valor')}"${invalido('minimo-'+i)}></label>
@@ -327,7 +327,7 @@ function repartoEximicionHTML(d,otras,invalido){
       ${delPrograma?radio('programa',`Como dice el programa: ${esc(delPrograma.map(nombreDe).filter(Boolean).join(', '))}`):''}${radio('todas','Todas las demás'+(Array.isArray(d.defecto)&&!delPrograma?' (programa)':''))}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
     </div>
     ${modo==='elegir'?`<div class="pauta-requisito-evals" role="group" aria-label="Evaluaciones que reciben el peso del examen">${otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} data-al-cambiar="marcarRepartoEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} data-al-cambiar="marcarRepartoEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)}%`:''}</span></label>`;}).join('')}</div>`:''}`;
 }
 function elegirRepartoEximicion(valor){
   const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();
@@ -565,13 +565,19 @@ function actualizarPautaPeso(i,valor){
 function pautaTecla(e,i,campo){
   if(e.key!=='Enter')return;e.preventDefault();
   if(campo==='nombre'){const p=document.getElementById('m-pauta-peso-'+i);if(p)p.focus();return;}
-  const siguiente=document.getElementById('m-pauta-nombre-'+(i+1));
-  if(siguiente)siguiente.focus();else agregarPonderaciones(false);
+  // Al corregir porcentajes se baja por los porcentajes; el nombre solo si falta.
+  const sigue=pautaDraft[i+1];
+  if(sigue){document.getElementById((sigue.nombre.trim()?'m-pauta-peso-':'m-pauta-nombre-')+(i+1))?.focus();return;}
+  // Con la suma completa no queda nada que agregar: se cierra el teclado.
+  if(centesimasPonderaciones(pautaDraft.filter(f=>f.nombre.trim()))>=10000)e.target.blur();
+  else agregarPonderaciones(false);
 }
 function informarAportePauta(){
   if(S.avisoAportePautaVisto===true||S.aportarPautasAutomaticamente===false||esCuentaProfesor())return;
   // Se recuerda al mostrar, también si se cierra con Escape o fuera de la hoja.
   S.avisoAportePautaVisto=true;save();
+  // «Listo, ya suma 100%» quedaba encima del texto de esta hoja.
+  document.getElementById('toast')?.classList.remove('show');
   // El aporte espera la respuesta: «No compartir» no puede llegar tarde (#1376).
   // Cerrar sin responder lo deja como estaba: se envía en el próximo guardado.
   clearTimeout(_aportePautasTimer);_aportePautasTimer=null;
@@ -735,7 +741,10 @@ function guardarPautaManual(sobreCienConfirmado){
   // Aviso informativo de una sola vez por cuenta, sin pedir una decisión ni
   // interrumpir cada edición. También informa si todavía faltan porcentajes:
   // el aporte esperará a que la pauta cumpla sus filtros de siempre.
+  // Primero se ubican las notas que esperaban porcentaje: el aviso queda para
+  // el próximo guardado.
   if(filas.length){
+    if(ofrecerUbicarNotas(r))return;
     const estadoAviso=S;
     setTimeout(()=>{if(S===estadoAviso)informarAportePauta();},160);
   }

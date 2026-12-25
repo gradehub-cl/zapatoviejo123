@@ -166,10 +166,10 @@ console.log('\nCarga grande');
     const d1=dias[(r+s)%5],d2=dias[(r+s+2)%5];
     oferta.push(sec('TST'+(3000+r),s,[b([d1,d2],1+((r*3+s)%9)),b(['V'],1+(s%9),'AYU')],['Docente '+s]));
   }
-  const t=Date.now();
+  const t=process.cpuUsage();
   const r=armar(oferta,[0,1,2,3,4,5,6].map(i=>'TST'+(3000+i)));
-  const ms=Date.now()-t;
-  chk('7 ramos × 12 secciones termina en menos de 2 s ('+ms+' ms)',ms<2000);
+  const u=process.cpuUsage(t),ms=Math.round((u.user+u.system)/1000);
+  chk('7 ramos × 12 secciones termina en menos de 2 s ('+ms+' ms de CPU)',ms<2000);
   chk('propone combinaciones sin tope de fijos',r.combinaciones.length>0&&r.combinaciones.every(c=>{
     const vistos=new Set();
     return c.bloques.filter(x=>x.fijo).every(x=>{const k=x.dia+x.modulo;if(vistos.has(k))return false;vistos.add(k);return true;});

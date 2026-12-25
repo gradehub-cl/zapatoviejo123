@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores, fechaExiste } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 import { consultarCanvas } from './canvas-lecturas.js';
 import { CuerpoDemasiadoGrande, leerJson } from '../canvas-conexion.js';
@@ -313,7 +313,8 @@ function calculoPara(ramos, tenant) {
   return motorCompartido.gh_crearCalculoRamo({
     normName: norm,
     copiarRecuperativo,
-    definicionPresetDelRamo: ramo => ramo && ramo.eximicion ? { eximicion: ramo.eximicion } : null,
+    definicionPresetDelRamo: ramo => ramo && (ramo.eximicion || ramo.redondeoPrograma)
+      ? { ...(ramo.eximicion ? { eximicion: ramo.eximicion } : {}), ...(ramo.redondeoPrograma ? { redondeo: ramo.redondeoPrograma } : {}) } : null,
     ramos: () => ramos,
     // Cada universidad redondea su nota oficial a su manera (ver
     // GH_REGLAS_NOTA_POR_TENANT en engine.js). Sin tenant, la regla común.
@@ -473,14 +474,29 @@ function necesitaEnEvaluacion(ramosGuardados, ramoGuardado, args, meta, tenant) 
     notaNecesaria: necesaria,
     notaNecesariaRedondeada: necesariaRedondeada(necesaria, tenant),
     estado,
-    ...(estado === 'no_calculable' ? { motivo: 'El motor no puede proyectar esta evaluación (por ejemplo, una ausencia justificada sin resolver o una eximición ya cerrada).' } : {}),
+    ...(estado === 'no_calculable' ? { motivo: [ramo, vinculado].some(r => r && calculoBase.notasPorUbicar(r).length) ? AVISO_SIN_PORCENTAJE : 'El motor no puede proyectar esta evaluación (por ejemplo, una ausencia justificada sin resolver o una eximición ya cerrada).' } : {}),
     ...(comprobacion || {}),
     supuestos: fijas.map(f => ({ evaluacion: f.cat.nombre, ...(f.casilla != null ? { casilla: f.casilla } : {}), ...(f.r !== ramo ? { ramo: f.r.nombre } : {}), valor: f.valor, origen: f.origen })),
     ...((calculoBase.reglasCalculoVigentes?.(ramo) || []).some(g => g.type === 'conditional_weights')
       ? { advertencia: 'Este ramo cambia de fórmula según las notas: con otros supuestos la respuesta puede cambiar más de lo esperado.' } : {}),
+    ...sinPorcentaje(ramo, calculoBase),
     nota: 'Cálculo con el resto fijo en los supuestos. No se guardó nada.',
   };
 }
+
+// Notas que la persona anotó sin saber cuánto valen (`notasSueltas`). No entran
+// al promedio, y mientras falte ubicar una el motor no da nota necesaria. Va
+// con su aviso para que el agente no la calcule por su cuenta.
+function sinPorcentaje(ramo, calculo) {
+  const notas = (Array.isArray(ramo.notasSueltas) ? ramo.notasSueltas : []).filter(n => n && Number.isFinite(n.valor));
+  if (!notas.length) return {};
+  const porUbicar = calculo.notasPorUbicar(ramo).length;
+  return {
+    notasSinPorcentaje: notas.map(n => ({ nombre: n.nombre, valor: n.valor, ...(n.noCuenta === true ? { noCuenta: true } : {}) })),
+    ...(porUbicar ? { avisoSinPorcentaje: AVISO_SIN_PORCENTAJE } : {}),
+  };
+}
+const AVISO_SIN_PORCENTAJE = 'Estas notas no están en el promedio porque falta saber cuánto valen. No digas cuánto necesita para aprobar ni la estimes: podría ser menos de lo real. Pídele que las ubique en la ficha del ramo, en la app.';
 
 function queNecesitoParaAprobar(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
@@ -510,6 +526,9 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
   else if (promedioNecesario < escala.min) estado = 'con_cualquier_nota';
 
   if(motivosPendientes.length)estado='requiere_confirmacion_curso';
+  const vinculado = calculo.ramoVinculado(ramo, ramos);
+  const porUbicar = [ramo, vinculado].some(r => r && calculo.notasPorUbicar(r).length);
+  if (porUbicar) estado = 'faltan_notas_por_ubicar';
   return {
     ramo: ramo.nombre,
     meta,
@@ -528,11 +547,13 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
       necesariaEnPrevias:calculo.notaNecesariaEximicion(ramo),requiereAsistencia:true,
     }}:{}),
     ...(escalaComun(escala) ? {} : { escala: { min: escala.min, max: escala.max, aprueba: escala.aprueba } }),
-    factibleEnEscala: promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) : promedioNecesario <= escala.max,
+    factibleEnEscala: porUbicar ? null : promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) : promedioNecesario <= escala.max,
     estado,
     // No se esconden detrás del promedio: una compuerta puede impedir aprobar
     // aunque la exigencia ponderada sí quepa dentro de la escala.
     compuertasIncumplidas,
+    ...sinPorcentaje(ramo, calculo),
+    ...(porUbicar ? { avisoSinPorcentaje: AVISO_SIN_PORCENTAJE } : {}),
   };
 }
 
@@ -868,7 +889,7 @@ async function guardarPropuestaMarca(token, estado, args, tipo) {
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el dato.' };
   if (!textoCorto(args.evaluacion, 120)) return { error: 'Propuesta inválida: indica la evaluación como sale en ver_ramo.' };
   if (args.casilla != null && !(Number.isInteger(args.casilla) && args.casilla >= 1 && args.casilla <= 100)) return { error: 'Propuesta inválida: la casilla es un entero desde 1.' };
-  if (tipo === 'recorreccion' && args.hasta != null && (typeof args.hasta !== 'string' || !FECHA_OK.test(args.hasta) || Number.isNaN(Date.parse(args.hasta + 'T12:00:00Z')))) return { error: 'Propuesta inválida: «hasta» va como AAAA-MM-DD.' };
+  if (tipo === 'recorreccion' && args.hasta != null && (typeof args.hasta !== 'string' || !fechaExiste(args.hasta))) return { error: 'Propuesta inválida: «hasta» va como AAAA-MM-DD.' };
   const sinCalce = validarEvaluacionesDePropuesta(ramo, [{ evaluacion: args.evaluacion, casilla: args.casilla ?? null }]);
   if (sinCalce) return { error: sinCalce };
   const cat = (ramo.categorias || []).find(c => norm(c.nombre) === norm(args.evaluacion));
@@ -1331,6 +1352,8 @@ function detalleCasillasDeCategoria(cat) {
 }
 
 function impactoPendientes(ramosGuardados, ramoGuardado, meta, tenant) {
+  // Con una nota sin ubicar no se sabe qué decide aprobar.
+  if (calculoPara(ramosGuardados, tenant).notasPorUbicar(ramoGuardado).length) return [];
   const escala = escalaDe(tenant);
   // El porcentaje que falta agregar también queda por rendir: entra en los dos
   // escenarios, pero no se lista porque no es una evaluación que se pueda preparar.
@@ -1416,6 +1439,7 @@ function simular(ramos, args, tenant) {
     return {
       ramo: ramo.nombre, meta, promedioActual: actual,
       impacto: impactoPendientes(ramos, ramo, meta, tenant),
+      ...sinPorcentaje(ramo, calculoPara(ramos, tenant)),
       supuesto: `Para comparar, el resto de lo pendiente se deja en ${notaEnTexto(escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba, escala)} en los dos escenarios.`,
       nota: 'Nada de esto está guardado: es lo que pasaría con cada evaluación que le queda.',
     };
@@ -1444,6 +1468,7 @@ function simular(ramos, args, tenant) {
     // Lo que todavía quedaría por rendir después de estas notas: null cuando ya
     // no queda nada pendiente.
     promedioNecesarioEnLoQueQueda: faltaDespues,
+    ...sinPorcentaje(ramo, calculo),
     promedioNecesarioEnLoQueQuedaRedondeado: necesariaRedondeada(faltaDespues, tenant),
     compuertasIncumplidas: calculo.gatesActivas(clon).map(g => ({ nombre: g.nombre, actual: g.actual, minimo: g.min, tope: g.cap })),
     ...(detalleAusencias.length ? { ausenciasSimuladas: detalleAusencias, origenReglaAusencia: estadoAusencias.origenRegla } : {}),
@@ -1687,6 +1712,7 @@ function despachar(nombre, estado, args) {
         // promedio y 7,05 de exigencia). Tenerlos escritos de nuevo con otros
         // números diría que un ramo está en riesgo en la app y bien acá.
         riesgo: riesgoDeRamo(promedio, necesario, tenant),
+        ...sinPorcentaje(r, calculo),
       };
     });
   }
@@ -1705,6 +1731,7 @@ function despachar(nombre, estado, args) {
       ...(Object.keys(reglas).length ? { reglas } : {}),
       examen: examenDelRamo(r, calculo),
       exigencia: exigenciaDelRamo(r),
+      ...sinPorcentaje(r, calculo),
       evaluaciones: (r.categorias || []).map(c => ({
         nombre: c.nombre,
         peso: c.peso,
@@ -1761,6 +1788,7 @@ function despachar(nombre, estado, args) {
         // para que el agente no tenga que preguntarlo ramo por ramo.
         necesitaParaAprobar: necesario,
         necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant),
+        ...sinPorcentaje(r, calculo),
         proximaEvaluacion: proximaConFecha(r, hoy),
       };
     });
@@ -1788,7 +1816,7 @@ function despachar(nombre, estado, args) {
       const necesario = calculo.notaNecesaria(r);
       // El agente dice la nota necesaria desde el campo «…Redondeado» (sube a
       // la décima). Sin él, redondeaba 5,53 a 5,5 y con 5,5 se reprobaba.
-      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant) };
+      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant), ...sinPorcentaje(r, calculo) };
     }).filter(f => f.riesgo === 'en_riesgo' || f.riesgo === 'ya_no_alcanza');
     // Lo que más mueve, mirando el semestre entero y no un ramo: es la respuesta
     // a "¿en qué me conviene ponerme?" cuando hay cuatro cosas encima. Primero

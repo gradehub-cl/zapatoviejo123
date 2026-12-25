@@ -57,6 +57,10 @@ chk('control: pesos 60 y 40 pasan',H.validarPropuestaPauta(conEv(par(60,40)))===
 chk('control: pesos 33,3 + 33,3 + 33,4 pasan',H.validarPropuestaPauta(conEv([{nombre:'A',peso:33.3},{nombre:'B',peso:33.3},{nombre:'C',peso:33.4}]))===null);
 chk('el id de unas décimas sale de su pregunta',H.idDecimas('Décimas de talleres')==='decimas-de-talleres');
 chk('ajustes: piden fuente y al menos décimas o faltas',/fuente|salió/.test(H.validarPropuestaAjustes({faltas:2})||'')&&/al menos/.test(H.validarPropuestaAjustes({fuente:'planilla'})||'')&&H.validarPropuestaAjustes({fuente:'planilla',faltas:2,decimas:[{regla:'decimas-de-talleres',cantidad:3}]})===null);
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f=>chk('ajustes: fuente '+JSON.stringify(f).slice(0,20)+' no pasa',/de dónde salió.*500/.test(H.validarPropuestaAjustes({fuente:f,faltas:2})||'')));
+chk('ajustes: fuente de 500 sí pasa',H.validarPropuestaAjustes({fuente:'x'.repeat(500),faltas:2})===null);
+chk('ajustes: una regla que no es texto no pasa',/regla/.test(H.validarPropuestaAjustes({fuente:'planilla',decimas:[{regla:{},cantidad:3}]})||''));
+chk('proponer_ajustes declara la fuente con tope de 500',H.HERRAMIENTAS.find(h=>h.nombre==='proponer_ajustes').args.fuente.maxLength===500);
 
 // ── App ──
 const src=['data.js','engine.js','app.js'].map(leer).join('\n');
@@ -80,7 +84,7 @@ const cifras=ev=>run(`textosReglasPrograma(${JSON.stringify(ev)}).calculadas.joi
 const cif1=cifras({evaluaciones:[{nombre:'Prueba',minimo:3.95,pesosCasillas:[25,25,50],puntajeTotal:60,exigencia:60}],reglas:{exigencia:60,eximicion:{examen:'Examen',presentacion:['Prueba'],minimo:5.45,asistencia:75}}});
 chk('un mínimo 3,95 se ve como se escribió',/mínimo 3,95/.test(cif1)&&/desde 5,45/.test(cif1));
 chk('los pesos de las casillas no ganan décimas',/sus casillas pesan 25, 25, 50\./.test(cif1));
-chk('la exigencia y la asistencia van sin décima inventada',/60 % de exigencia/.test(cif1)&&/Exigencia del ramo: 60 %/.test(cif1)&&/75 %/.test(cif1)&&!/60,0|75,0/.test(cif1));
+chk('la exigencia y la asistencia van sin décima inventada',/60% de exigencia/.test(cif1)&&/Exigencia del ramo: 60%/.test(cif1)&&/75%/.test(cif1)&&!/60,0|75,0/.test(cif1));
 const tenantAntes=run(`S.tenant`);
 run(`S.tenant='usm'`);
 const cifUsm=cifras({evaluaciones:[{nombre:'Certamen',minimo:55}],reglas:{}});

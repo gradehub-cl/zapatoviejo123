@@ -177,12 +177,15 @@ function abrirHorarioPendiente(intento=0){
   if(abierta||amistad){_horarioPendienteEspera=setTimeout(()=>abrirHorarioPendiente(abierta?intento:intento+1),1200);return;}
   olvidarHorarioCompartido();
   const {plan,de}=pendiente;
+  // Para saber al usarlo si tenemos la oferta (usarHorarioCompartido).
+  if(typeof proximoRevisarOferta==='function')void proximoRevisarOferta();
   // De otra U, de otro semestre o sin armador: esas secciones no le sirven.
   const sirve=proximoSemestreDisponible()&&plan.tenant===S.tenant&&plan.periodo===proximoPeriodo();
   track('horario_compartido_recibido',{sirve,ramos:plan.ramos.length});
   if(!sirve){
     if(proximoSemestreDisponible())abrirProximoSemestre();
     if(plan.tenant!==S.tenant)showToast('Ese horario es de otra universidad. Arma el tuyo acá.');
+    else if(plan.periodo!==proximoPeriodo()&&proximoSemestreDisponible()){const sc=x=>String(x).replace(/-/g,'\u2011');showToast(`Ese horario es de ${sc(plan.periodo)}. Arma el tuyo para ${sc(proximoPeriodo())}.`);}
     return;
   }
   pintarHorarioPendiente(plan,de);
@@ -217,7 +220,8 @@ function usarHorarioCompartido(plan,ramos,mismaSeccion){
   track('horario_compartido_usado',{ramos:ramos.length,misma_seccion:mismaSeccion});
   closeModal();
   _proximo=proximoEstadoInicial(proximoDueno());
-  if(horarioCompartidoAMano(plan)){
+  // Sin la oferta del período no se puede fijar una sección: se copian sus bloques.
+  if(horarioCompartidoAMano(plan)||(mismaSeccion&&proximoSinOferta(plan.periodo))){
     _proximo.aMano=!proximoSoloManual();
     const siglas=new Set(ramos.map(r=>r.sigla)),actuales=armadorModulosValidos();
     armadorManualTraer(ramos.map(r=>({sigla:r.sigla,nombre:r.nombre})));

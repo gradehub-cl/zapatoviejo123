@@ -178,7 +178,7 @@ async function alEntrarCentros(){
   const entrada=entradaCentro();
   if(!entrada)return;
   ponerClaveLocal(CLAVE_ENTRADA_CENTRO,'');
-  if(entrada.startsWith('codigo:'))return unirmeACentro(entrada.slice(7));
+  if(entrada.startsWith('codigo:'))return confirmarUnirmeACentro(entrada.slice(7));
   // Si ya tiene un centro andando (o en revisión), el botón «Postular» de la
   // página lo lleva a ese centro en vez de abrir una segunda postulación.
   const actual=centrosPropios().find(c=>c.estado!=='rechazado');
@@ -191,7 +191,7 @@ async function alEntrarCentros(){
 // la directiva y los avisos ya cargados) de la anterior hasta que llegaban los
 // suyos. Silenciados, cerrados y votos se quedan: son de este dispositivo.
 function olvidarCentros(){
-  ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');
+  ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');ponerClaveLocal(CLAVE_CENTRO_INICIO,'');
   centrosCache=null;centrosCargando=null;centroInvitacion=null;
   centroDirectiva={};centroAvisos={};centroEstadisticas={};centroCarreraVista={};centroGeneracionVista={};centroGeneraciones={};
   centroAyudantias={};centroBienvenida={};centroEncuestas={};centroVerificaciones={};
@@ -385,8 +385,15 @@ async function enviarPostulacionCentro(){
 async function invitarACentro(){
   const c=centroActivo();if(!c)return;
   const modal=document.getElementById('modal-content');
+  // La hoja se abre al tocar y se queda ahí: así un segundo toque no crea dos
+  // links, y si falla se reintenta en el mismo lugar.
+  modal.innerHTML='<div class="modal-title">Invita a tu directiva</div><p class="centro-ayuda" role="status" data-centro-creando>Creando el link…</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button></div>';
+  openModal();
+  const espera=modal.querySelector('[data-centro-creando]');
   let codigo='';
   try{const {data,error}=await supabaseClient.rpc('centro_invitar',{p_centro:c.id});if(!error)codigo=data||'';}catch(e){}
+  // Cerró la hoja, o abrió otra, mientras llegaba: no se le pinta encima.
+  if(!espera.isConnected||!document.getElementById('modal').classList.contains('open'))return;
   const link=codigo?`https://gradehub.cl/?centro=${codigo}`:'';
   centroInvitacion=link;
   modal.innerHTML=codigo?`
@@ -394,8 +401,7 @@ async function invitarACentro(){
     <p class="centro-ayuda">Mándale este link a una persona de la directiva. Sirve una vez y vence en 7 días; para otra persona, crea otro link.</p>
     <p class="centro-link-invitacion">${esc(link)}</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Listo</button><button type="button" class="btn-confirm" data-accion="compartirInvitacionCentro">Compartir link</button></div>`
-    :`<div class="modal-title">No pudimos crear la invitación</div><p class="centro-ayuda">Intenta de nuevo en un rato.</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
-  openModal();
+    :`<div class="modal-title">No pudimos crear la invitación</div><p class="centro-ayuda" role="alert">Revisa tu conexión o intenta en un rato.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button><button type="button" class="btn-confirm" data-accion="invitarACentro">Reintentar</button></div>`;
 }
 async function compartirLinkCentro(link,texto){
   try{
@@ -411,6 +417,13 @@ async function compartirInvitacionCentro(){
   if(!centroInvitacion)return;
   const c=centroActivo();
   await compartirLinkCentro(centroInvitacion,`Únete a la directiva de ${c?c.nombre:'nuestro centro'} en GradeHub`);
+}
+// Abrir el link no une a nadie por sí solo: se pregunta. Si cancela, el código
+// no se usa y el mismo link sigue sirviendo.
+function confirmarUnirmeACentro(codigo){
+  const usuario=currentUser&&currentUser.id;
+  showConfirm('¿Sumarte a la directiva del centro?','Podrás usar la cuenta del centro, y el resto de la directiva verá tu nombre de GradeHub. Puedes salir cuando quieras.',
+    ()=>{if(currentUser&&currentUser.id===usuario)return unirmeACentro(codigo);},{label:'Sumarme',danger:false});
 }
 async function unirmeACentro(codigo){
   let ok=false,unido=null;
@@ -434,20 +447,39 @@ function entrarAlCentroDesdeModal(){
   const c=(typeof centrosCache!=='undefined'&&Array.isArray(centrosCache))?centrosCache.find(x=>x.id===id)||centrosPropios()[0]:null;
   if(c)cambiarACentro(c.id);
 }
+// Sacar, salir, retirar o responder un traspaso: si no se guardó, se dice y la
+// pantalla queda como estaba. supabase-js no lanza el error, lo devuelve: antes
+// se perdía y parecía que sí había funcionado. Un segundo toque mientras va el
+// primero no manda otro.
+const _accionesCentro=new Set();
+async function accionCentro(rpc,args,fallo){
+  const clave=rpc+JSON.stringify(args);
+  if(_accionesCentro.has(clave))return false;
+  _accionesCentro.add(clave);
+  let error=null;
+  try{error=(await supabaseClient.rpc(rpc,args)).error;}catch(e){error=e;}
+  finally{_accionesCentro.delete(clave);}
+  if(error&&typeof showToast==='function'){
+    // P0001 es una regla nuestra («traspasa el mando antes de salir»): insistir no sirve.
+    const regla=error.code==='P0001'&&String(error.message||'');
+    showToast(fallo+' '+(regla?regla[0].toUpperCase()+regla.slice(1)+'.':navigator.onLine===false?'Estás sin conexión.':'Intenta de nuevo.'),true);
+  }
+  return !error;
+}
 // Sacar o salir no tiene vuelta atrás sin un link nuevo: se confirma antes.
 function quitarMiembroCentro(userId){
   const c=centroActivo();if(!c)return;
   const m=(centroDirectiva[c.id]||[]).find(x=>x.user_id===userId);
   const quien=m&&m.username?'@'+m.username:'esta persona';
   showConfirm(`¿Sacar a ${quien} de la directiva?`,`Deja de ver la cuenta de ${c.nombre}. Para que vuelva, tendrás que mandarle un link nuevo.`,async()=>{
-    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:userId});}catch(e){}
+    if(!await accionCentro('centro_quitar_miembro',{p_centro:c.id,p_user:userId},'No pudimos sacar a '+quien+'.'))return;
     delete centroDirectiva[c.id];renderCentro();
   },{label:'Sacar',focusCancel:true});
 }
 function salirDeCentro(){
   const c=centroActivo();if(!c||!currentUser)return;
   showConfirm(`¿Salir de ${c.nombre}?`,'Dejas de ver la cuenta del centro. Para volver, la presidencia tendrá que mandarte un link nuevo.',async()=>{
-    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id});}catch(e){}
+    if(!await accionCentro('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id},'No pudimos sacarte de '+c.nombre+'.'))return;
     await cargarCentros();volverACuentaPropia();
   },{label:'Salir',focusCancel:true});
 }
@@ -481,7 +513,7 @@ async function enviarTraspasoCentro(){
 }
 async function responderTraspasoCentro(acepto){
   const t=traspasoParaMi();if(!t)return;
-  try{await supabaseClient.rpc('centro_aceptar_traspaso',{p_traspaso:t.traspaso_para_mi,p_acepto:!!acepto});}catch(e){}
+  if(!await accionCentro('centro_aceptar_traspaso',{p_traspaso:t.traspaso_para_mi,p_acepto:!!acepto},'No pudimos guardar tu respuesta.'))return;
   delete centroDirectiva[t.id];
   await cargarCentros();
   if(acepto&&centrosPropios().some(c=>c.id===t.id))cambiarACentro(t.id);
@@ -515,6 +547,11 @@ function pedirEstadisticasCentro(c){
     if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
   });
 }
+// Lo que falló queda guardado para no pedirlo en cada pintado: el botón lo olvida.
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('#centro-body [data-fallo-reintentar]'),c=b&&centroActivo();if(!c)return;
+  delete centroEstadisticas[claveEstadisticasCentro(c)];renderCentro();
+});
 function verCarreraCentro(clave){
   const c=centroActivo();if(!c)return;
   centroCarreraVista[c.id]=clave||'';centroGeneracionVista[c.id]=null;
@@ -526,13 +563,13 @@ function verGeneracionCentro(anio){
   renderCentro();
 }
 function decimalCentro(n){return Number(n).toFixed(1).replace('.',',');}
-// Día civil (AAAA-MM-DD) de un instante en el reloj del teléfono. Un
+// Día civil (AAAA-MM-DD) de un instante en Chile, no en el reloj del teléfono:
+// quien está de intercambio o de viaje ve el mismo día que su centro. Un
 // `timestamptz` llega en UTC: cortarle los 10 primeros caracteres da el día
 // siguiente desde las 20:00 o 21:00 de Chile.
 function diaLocalCentro(iso){
   const d=new Date(iso==null?NaN:iso);if(isNaN(d))return '';
-  const dos=n=>String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+dos(d.getMonth()+1)+'-'+dos(d.getDate());
+  return fechaHorarioChile(d);
 }
 function fechaCortaCentro(iso,opciones){
   const d=new Date(String(iso).slice(0,10)+'T12:00:00');
@@ -540,7 +577,7 @@ function fechaCortaCentro(iso,opciones){
   const dia=d.getDate()+' '+d.toLocaleDateString('es-CL',{month:'short'}).replace('.','');
   return opciones==='sin-dia'?dia:d.toLocaleDateString('es-CL',{weekday:'short'}).replace('.','')+' '+dia;
 }
-// Esqueleto de una lista del centro mientras llega (solo en la app; HIG:
+// Esqueleto de una lista del centro mientras llega (web y app; HIG:
 // Loading): dos filas con la forma de un ítem real, título y meta. `forma`
 // 'stat' o 'stat-fecha' arma las filas de las cifras. `role="status"` no puede
 // ir en un <li> sin romper la lista, así que va afuera con `esqueletoHTML` y el
@@ -549,7 +586,7 @@ function filasEsqueletoCentro(etiqueta,claseLista='',forma=''){
   const fila=`<li class="centro-item${forma?' centro-stat':''}">${forma==='stat-fecha'?'<span class="esq esq-barra centro-stat-fecha"></span>':''}<span class="centro-miembro-t"><span class="esq esq-barra"></span><span class="esq esq-barra corta"></span></span></li>`;
   return esqueletoHTML(etiqueta,`<ul class="centro-lista${claseLista?' '+claseLista:''}">${fila+fila}</ul>`,'centro-esqueleto'+(forma?' centro-esqueleto-stats':''));
 }
-function esqueletoCentroEnApp(){return typeof enAppNativa==='function'&&enAppNativa();}
+function hayEsqueletoCentro(){return typeof esqueletoHTML==='function';}
 function htmlEstadisticasCentro(c){
   const carreras=destinosCentro(c);
   const sel=centroCarreraVista[c.id]||'';
@@ -563,9 +600,9 @@ function htmlEstadisticasCentro(c){
   const est=centroEstadisticas[claveEstadisticasCentro(c)];
   const cargando='<p class="centro-ayuda">Calculando…</p>';
   const poco='<p class="centro-ayuda">Todavía no hay suficientes cuentas de la carrera para mostrarlo sin exponer a nadie. Aparece cuando haya 30 o más.</p>';
-  const fallo='<p class="centro-ayuda">No pudimos calcularlo ahora. Vuelve a abrir la pestaña en un rato.</p>';
+  const fallo=falloCargaHTML('estas cifras');
   let choques=cargando,criticos=cargando;
-  if(esqueletoCentroEnApp()){choques=filasEsqueletoCentro('Calculando choques','centro-lista-stats','stat-fecha');criticos=filasEsqueletoCentro('Calculando ramos críticos','centro-lista-stats','stat');}
+  if(hayEsqueletoCentro()){choques=filasEsqueletoCentro('Calculando choques','centro-lista-stats','stat-fecha');criticos=filasEsqueletoCentro('Calculando ramos críticos','centro-lista-stats','stat');}
   if(est&&!est.cargando){
     const ch=est.choques,cr=est.criticos;
     if(ch.error)choques=fallo;else if(!ch.suficiente)choques=poco;else{
@@ -612,7 +649,7 @@ async function cargarAyudantiasCentro(id){
 }
 function cuandoAyudantia(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return fechaCortaCentro(diaLocalCentro(d))+', '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return fechaCortaCentro(diaLocalCentro(d))+', '+d.toLocaleTimeString('es-CL',{timeZone:ZONA_HORARIO,hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function htmlAyudantiasCentro(c){
   const lista=centroAyudantias[c.id];
@@ -625,14 +662,13 @@ function htmlAyudantiasCentro(c){
   return `<h3 class="centro-seccion">Ayudantías del CA</h3>
     <p class="centro-ayuda">Les aparece en Inicio y en la ficha del ramo a quienes lo tienen, con la fecha y la sala. Hasta 7 por semana.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAyudantiaCentro"${Array.isArray(lista)?'':' disabled'}>Publicar ayudantía</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando ayudantías'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando ayudantías'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
 }
 function abrirAyudantiaCentro(sigla,ramo){
   const c=centroActivo();if(!c)return;
   const carreras=destinosCentro(c);
   const ramos=ramosDeMallaCentro(c);
-  const manana=new Date(Date.now()+86400000);
-  const fecha=`${manana.getFullYear()}-${String(manana.getMonth()+1).padStart(2,'0')}-${String(manana.getDate()).padStart(2,'0')}`;
+  const fecha=fechaHorarioChile(Date.now()+86400000);
   const modal=document.getElementById('modal-content');
   modal.innerHTML=`
     <div class="modal-title">Publicar ayudantía</div>
@@ -670,13 +706,18 @@ async function enviarAyudantiaCentro(){
   if(ramo.length<2)return decir('Escribe el nombre del ramo.');
   if(lugar.length<2)return decir('Cuenta dónde es.');
   if(link&&!/^https:\/\/[^\s/@]+\.[^\s@]+$/.test(link))return decir('El link tiene que partir con https://');
-  const inicio=new Date(`${v('centro-ay-dia')}T${v('centro-ay-hora')||'00:00'}`);
+  // Día y hora de la sala, en Chile, aunque el teléfono esté en otra zona.
+  const dia=v('centro-ay-dia'),hora=(v('centro-ay-hora')||'00:00').slice(0,5);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)||!horaHorarioValida(hora))return decir('Elige un día y una hora que todavía no pasen.');
+  const iso=instanteHorarioChile(dia,hora);
+  if(!iso)return decir('Esa hora no existe en Chile por el cambio de hora. Elige otra.');
+  const inicio=new Date(iso);
   if(isNaN(inicio)||inicio.getTime()<Date.now())return decir('Elige un día y una hora que todavía no pasen.');
   if(inicio.getTime()>Date.now()+45*86400000)return decir('Publica ayudantías de los próximos 45 días.');
   if(boton){boton.disabled=true;boton.textContent='Publicando…';}
   let e=null;
   try{
-    const r=await supabaseClient.rpc('centro_publicar_ayudantia',{p_centro:c.id,p_sigla:sigla,p_ramo:ramo,p_inicio:inicio.toISOString(),
+    const r=await supabaseClient.rpc('centro_publicar_ayudantia',{p_centro:c.id,p_sigla:sigla,p_ramo:ramo,p_inicio:iso,
       p_lugar:lugar,p_detalle:v('centro-ay-detalle')||null,p_link:link||null,p_carrera:v('centro-ay-carrera')||null});
     e=r.error;
   }catch(x){e=x;}
@@ -687,7 +728,7 @@ async function enviarAyudantiaCentro(){
 }
 async function retirarAyudantiaCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_ayudantia',{p_ayudantia:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_ayudantia',{p_ayudantia:id},'No pudimos retirar la ayudantía.'))return;
   delete centroAyudantias[c.id];cargarAyudantiasCentro(c.id);
 }
 
@@ -828,7 +869,7 @@ function htmlEncuestasCentro(c){
   return `<h3 class="centro-seccion">Encuestas</h3>
     <p class="centro-ayuda">Pregúntale algo a tu carrera. Es anónimo: nadie sabe qué votó quién, ni ustedes. Hasta 2 por semana.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirEncuestaCentro"${Array.isArray(lista)?'':' disabled'}>Nueva encuesta</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando encuestas'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando encuestas'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
 }
 function abrirEncuestaCentro(){
   const c=centroActivo();if(!c)return;
@@ -870,7 +911,7 @@ async function enviarEncuestaCentro(){
 }
 async function retirarEncuestaCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_encuesta',{p_encuesta:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_encuesta',{p_encuesta:id},'No pudimos retirar la encuesta.'))return;
   delete centroEncuestas[c.id];cargarEncuestasCentro(c.id);
 }
 
@@ -997,14 +1038,14 @@ function htmlAvisosCentro(c){
   const ahora=Date.now();
   const filas=Array.isArray(lista)?lista.map(a=>{
     const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
-    const fecha=new Date(a.desde).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+    const fecha=new Date(a.desde).toLocaleDateString('es-CL',{timeZone:ZONA_HORARIO,day:'numeric',month:'short'});
     const meta=[fecha,`${a.vistas} ${a.vistas===1?'lo vio':'lo vieron'}`,a.silencios?`${a.silencios} ${a.silencios===1?'lo silenció':'lo silenciaron'}`:'',a.retirado?'Retirado':vigente?'':'Terminó'].filter(Boolean).join(' · ');
     return `<li class="centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="num">${esc(meta)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-accion="retirarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}'>Retirar</button>`:''}</li>`;
   }).join(''):'<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
   return `<h3 class="centro-seccion">Avisos a tu carrera</h3>
     <p class="centro-ayuda num">${quedan?`Te ${quedan===1?'queda':'quedan'} ${quedan} de ${TOPE_AVISOS_CENTRO} esta semana.`:'Ya usaron los 2 avisos de esta semana.'} Les llega en Inicio a quienes estudian tu carrera, y cada uno puede silenciar al centro.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAvisoCentro"${quedan&&Array.isArray(lista)?'':' disabled'}>Escribir aviso</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando avisos','centro-lista-avisos'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista centro-lista-avisos">${filas}</ul>`}
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando avisos','centro-lista-avisos'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista centro-lista-avisos">${filas}</ul>`}
     <p class="centro-ayuda centro-nota">Ves cuántos lo vieron, nunca quiénes.</p>`;
 }
 function abrirAvisoCentro(){
@@ -1053,7 +1094,7 @@ async function enviarAvisoCentro(){
 }
 async function retirarAvisoCentro(id){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_retirar_aviso',{p_aviso:id});}catch(e){}
+  if(!await accionCentro('centro_retirar_aviso',{p_aviso:id},'No pudimos retirar el aviso.'))return;
   delete centroAvisos[c.id];renderCentro();
 }
 
@@ -1083,17 +1124,33 @@ function avisosCentroParaMi(lista){
   }).slice(0,2);
 }
 let ayudantiasCentroInicio=[];
+// Los avisos van sobre «Mis ramos»: si llegan de la red un segundo y medio
+// después de abrir, empujan los ramos justo cuando vas a tocar uno. Se guarda
+// lo último que trajo el servidor (público, de la universidad) y se pinta al
+// tiro; la respuesta nueva lo reemplaza. Pasado un día no se usa.
+const CLAVE_CENTRO_INICIO='gradehub_centro_inicio';
+function centroInicioGuardado(){
+  try{
+    const g=JSON.parse(leerClaveLocal(CLAVE_CENTRO_INICIO)||'null');
+    if(!g||!currentUser||g.cuenta!==currentUser.id||g.tenant!==S.tenant||!(Date.now()-g.at<86400000)||g.datos.length!==3)return null;
+    return g.datos.map(l=>l.filter(x=>!x.hasta||new Date(x.hasta)>new Date()));
+  }catch(e){return null;}
+}
 async function pedirAvisosCentroInicio(){
   if(avisosCentroPedidos||!sesionCentro()||!S.tenant)return;
   avisosCentroPedidos=true;avisosCentroAt=Date.now();
-  const cuenta=currentUser.id;
+  const cuenta=currentUser.id,tenant=S.tenant;
   const pedir=async(nombre)=>{
-    try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:S.tenant});return error||!Array.isArray(data)?[]:data;}
-    catch(e){return [];}
+    try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:tenant});return error||!Array.isArray(data)?null:data;}
+    catch(e){return null;}
   };
   const [avisos,ayudantias,encuestas,verificaciones]=await Promise.all([pedir('avisos_centros'),pedir('ayudantias_centros'),pedir('encuestas_centros'),pedir('verificaciones_centros')]);
   if(!sesionCentro()||currentUser.id!==cuenta)return;
-  avisosCentroInicio=avisos;ayudantiasCentroInicio=ayudantias;encuestasCentroInicio=encuestas;verificacionesCentroInicio=verificaciones;
+  // Sin red se queda lo que ya se veía: borrarlo diría que el centro lo retiró.
+  avisosCentroInicio=avisos||avisosCentroInicio||[];ayudantiasCentroInicio=ayudantias||ayudantiasCentroInicio;
+  encuestasCentroInicio=encuestas||encuestasCentroInicio;verificacionesCentroInicio=verificaciones||verificacionesCentroInicio;
+  if(avisos&&ayudantias&&encuestas)ponerClaveLocal(CLAVE_CENTRO_INICIO,avisos.length||ayudantias.length||encuestas.length
+    ?JSON.stringify({cuenta,tenant,at:Date.now(),datos:[avisos,ayudantias,encuestas]}):'');
   renderAvisosCentroInicio();pintarAyudantiasRamo();
 }
 // Encuestas en Inicio: una a la vez. El celular recuerda qué votó para
@@ -1182,7 +1239,12 @@ function pintarAyudantiasRamo(r){
 function renderAvisosCentroInicio(){
   const caja=document.getElementById('home-centro');
   if(!caja)return;
-  if(avisosCentroInicio===null){caja.hidden=true;pedirAvisosCentroInicio();return;}
+  if(avisosCentroInicio===null){
+    pedirAvisosCentroInicio();
+    const g=centroInicioGuardado();
+    if(!g){caja.hidden=true;return;}
+    [avisosCentroInicio,ayudantiasCentroInicio,encuestasCentroInicio]=g;
+  }
   if(Date.now()-avisosCentroAt>REFRESCO_AVISOS_CENTRO_MS){avisosCentroPedidos=false;pedirAvisosCentroInicio();}
   const avisos=avisosCentroParaMi(avisosCentroInicio);
   const ayudantias=ayudantiasCentroParaMi(ayudantiasCentroInicio);
@@ -1241,7 +1303,7 @@ function resumenCentrosAdminHTML(r){
 }
 function fechaHoraCentroAdmin(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return d.toLocaleDateString('es-CL',{timeZone:ZONA_HORARIO,day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{timeZone:ZONA_HORARIO,hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function aQuienCentroAdmin(x,tenant){return [nombreCarreraCentro(x.carrera,tenant),x.anio?`${x.anio}° año`:''].filter(Boolean).join(' · ');}
 function itemsCentroAdmin(lista,vacio,fila){return Array.isArray(lista)&&lista.length?`<ul class="centro-lista">${lista.map(fila).join('')}</ul>`:`<p class="admin-hig-nota">${vacio}</p>`;}
@@ -1333,7 +1395,7 @@ async function pintarCentrosAdmin(raiz){
   caja.querySelectorAll('[data-admin-centro-estado]').forEach(b=>b.addEventListener('click',async()=>{
     const art=b.closest('[data-admin-centro]');if(!art)return;
     b.disabled=true;
-    try{await supabaseClient.rpc('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado});}catch(e){}
+    if(!await accionCentro('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado},'No quedó guardado.')){b.disabled=false;return;}
     pintarCentrosAdmin(raiz);
   }));
   caja.querySelectorAll('[data-admin-centro-ver]').forEach(b=>b.addEventListener('click',()=>{

@@ -4,7 +4,7 @@ const fs = require('fs'), vm = require('vm');
 const h = fs.readFileSync(__dirname+'/../index.html', 'utf8');
 const DATA = fs.readFileSync(__dirname+'/../data.js', 'utf8');
 const ENGINE = fs.readFileSync(__dirname+'/../engine.js', 'utf8');
-const APP = fs.readFileSync(__dirname+'/../app.js', 'utf8');
+const APP = (fs.readFileSync(__dirname+'/../app.js', 'utf8')+fs.readFileSync(__dirname+'/../herramientas.js', 'utf8'));
 const AGENDA = fs.readFileSync(__dirname+'/../render-agenda.js', 'utf8');
 // Mismo orden que index.html: datos, motor, interfaz y su render separado.
 const src = DATA + '\n' + ENGINE + '\n' + APP + '\n' + AGENDA;
@@ -302,12 +302,12 @@ if(ctx.reglasNoCalculadas({nombre:'Gestión de Personas',origen:null}).length===
 else {fail++;console.log('  FAIL inventó reglas para un ramo manual');}
 
 console.log('\n=== Ajustes por secciones ===');
-const ajustesSrc=APP.slice(APP.indexOf('function openSettings()'),APP.indexOf('// Marca que hay un preview de tema activo'));
+const ajustesSrc=fs.readFileSync(__dirname+'/../herramientas.js','utf8');
 if(['Perfil','Información académica','Apariencia','Datos y cuenta'].every(t=>ajustesSrc.includes(t))&&ajustesSrc.includes('settings-nav-item')&&ajustesSrc.includes('settings-detail-open')){ok++;console.log('  OK   organiza Ajustes como navegación y detalle, no como lista larga');}
 else {fail++;console.log('  FAIL Ajustes no tiene navegación por secciones');}
-if(ajustesSrc.includes('exportarDatos()')&&ajustesSrc.includes('abrirImportar()')&&!ajustesSrc.includes('importarDatos')&&ajustesSrc.includes('confirmarEliminarCuenta()')&&!ajustesSrc.includes('Próximamente')){ok++;console.log('  OK   expone datos reales y deja hueco para borrar cuenta');}
+if(ajustesSrc.includes('data-accion="exportarDatos"')&&ajustesSrc.includes('data-accion="abrirImportar"')&&!ajustesSrc.includes('importarDatos')&&ajustesSrc.includes('data-accion="confirmarEliminarCuenta"')&&!ajustesSrc.includes('Próximamente')){ok++;console.log('  OK   expone datos reales y deja hueco para borrar cuenta');}
 else {fail++;console.log('  FAIL acciones de Datos y cuenta');}
-const respaldosAntesDelPeligro=ajustesSrc.indexOf('settings-data-actions')<ajustesSrc.indexOf('settings-danger-zone')&&ajustesSrc.indexOf('settings-danger-zone')<ajustesSrc.indexOf('confirmarEliminarCuenta()');
+const respaldosAntesDelPeligro=ajustesSrc.indexOf('settings-data-actions')<ajustesSrc.indexOf('settings-danger-zone')&&ajustesSrc.indexOf('settings-danger-zone')<ajustesSrc.indexOf('data-accion="confirmarEliminarCuenta"');
 if(respaldosAntesDelPeligro&&ajustesSrc.includes('Zona sensible')){ok++;console.log('  OK   las acciones irreversibles quedan separadas al final');}
 else {fail++;console.log('  FAIL datos y acciones irreversibles quedaron mezclados');}
 if(!h.includes('$fn:exportarDatos')&&!h.includes('$fn:abrirImportar"')&&h.includes(`data-accion="umGo" data-args='["$fn:signOut"]'`)){ok++;console.log('  OK   datos salen del menú y cerrar sesión se mantiene');}

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const ctx={S:{tenant:'uc',ramos:[]},currentUser:null,semester:()=>'2026-2',
   esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),document:{getElementById:()=>null}};
-vm.createContext(ctx);vm.runInContext(read('data.js')+'\n'+read('render-main.js'),ctx);
+vm.createContext(ctx);vm.runInContext(read('data.js')+'\n'+read('render-main.js')+'\n'+read('hojas.js'),ctx);
 const plano=x=>JSON.parse(JSON.stringify(x));
 assert.equal(ctx.htmlResumenCalificacion({total:2,promedio:4.5,etiquetas:[{etiqueta:'exigente',n:2}]}),'');
 assert.equal(ctx.htmlResumenCalificacion({total:0}), '');
@@ -64,6 +64,21 @@ assert.match(contenido.innerHTML,/<strong>Docente del consenso<\/strong>/,'el co
 ctx.abrirCalificarProfesor(r,contexto,{nombre:'',mio:'Mi docente confirmado',calif:{}});
 assert.match(contenido.innerHTML,/<strong>Mi docente confirmado<\/strong>/,'conserva el nombre propio antes de la oferta');
 assert.equal(JSON.stringify(ctx.S),antes,'abrir y proponer no cambian ramos ni notas');
+// El error del nombre marca su campo y se borra al corregir (#1376).
+{
+ const attrs={},campo={value:'Al',focus(){},setAttribute(k,v){attrs[k]=v;},removeAttribute(k){delete attrs[k];},addEventListener(t,f){this['on'+t]=f;}};
+ const aviso={textContent:''},forma={querySelector:q=>q==='input'?campo:q==='[role=alert]'?aviso:{}},completar={};
+ const hoja={_html:'',get innerHTML(){return this._html;},set innerHTML(v){this._html=v;},querySelector:q=>q==='form'?forma:q==='[data-completar]'?completar:{}};
+ ctx.document.getElementById=()=>hoja;
+ ctx.abrirCalificarProfesor(r,contexto,{nombre:'Docente del consenso',mio:'',calif:{}});
+ completar.onclick();
+ forma.onsubmit({preventDefault(){}});
+ assert.equal(aviso.textContent,'Escribe el nombre completo del profesor.');
+ assert.equal(attrs['aria-invalid'],'true','el campo queda marcado');
+ campo.value='Ana Prueba';campo.oninput();
+ assert.equal(aviso.textContent,'');assert.equal(attrs['aria-invalid'],undefined,'al corregir se quita');
+ ctx.document.getElementById=()=>contenido;
+}
 // «Calificar solo el ramo»: aparece si el ramo está pendiente y lleva a su hoja.
 (async()=>{
  const abiertosRamo=[];ctx.abrirCalificarRamo=x=>abiertosRamo.push(x);

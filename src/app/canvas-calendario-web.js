@@ -86,16 +86,34 @@ async function pedirCalendarioCanvas(url){
   const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
   const token=sesion&&sesion.session&&sesion.session.access_token;
   if(!token)throw new Error('Inicia sesión para traer tu calendario de Canvas.');
-  const r=await fetch(urlFuncionCanvasIcs(),{method:'POST',
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});
-  const texto=await r.text();
+  let r,texto;
+  // Sin señal, fetch rechaza con un TypeError en inglés («Load failed»): aviso propio.
+  try{
+    r=await fetch(urlFuncionCanvasIcs(),{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});
+    texto=await r.text();
+  }catch(e){throw new Error('No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.');}
   if(!r.ok){let m='No pudimos leer tu calendario de Canvas.';try{m=JSON.parse(texto).error||m;}catch(e){}throw new Error(m);}
   return texto;
 }
+const CANVAS_ICS_AYUDA='Quien tenga esa URL ve tu calendario: la guardamos solo en este dispositivo y no la sincronizamos.';
+// Con error, el campo queda marcado y apunta al aviso, que el lector de
+// pantalla lee al volver a él. Sigue en role="status": el error llega justo
+// después de tocar Conectar, así que el aviso cortés basta y no interrumpe.
 function avisoCanvasIcs(texto,error){
   const el=document.getElementById('s-canvas-ics-estado');
+  const campo=document.getElementById('s-canvas-ics-url');
+  if(campo){
+    if(error){campo.setAttribute('aria-invalid','true');campo.setAttribute('aria-describedby','s-canvas-ics-estado');}
+    else{campo.removeAttribute('aria-invalid');campo.removeAttribute('aria-describedby');}
+  }
   if(el){el.textContent=texto;el.classList.toggle('es-error',!!error);}
   else if(texto)showToast(texto,!!error);
+}
+// Al escribir de nuevo, el error ya no corresponde: vuelve la ayuda de siempre.
+function escribirUrlCanvasIcs(){
+  const el=document.getElementById('s-canvas-ics-estado');
+  if(el&&el.classList.contains('es-error'))avisoCanvasIcs(CANVAS_ICS_AYUDA);
 }
 function pintarCanvasIcsAjustes(){
   const caja=document.getElementById('s-canvas-ics');
@@ -112,9 +130,9 @@ function pintarCanvasIcsAjustes(){
       <li>Copia la URL y pégala acá.</li>
     </ol>
     <label class="modal-label" for="s-canvas-ics-url">URL de la fuente de calendario</label>
-    <div class="modal-input"><input type="url" class="campo-url" id="s-canvas-ics-url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" placeholder="https://${host}/feeds/calendars/user_…"/></div>
+    <div class="modal-input"><input type="url" class="campo-url" id="s-canvas-ics-url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" placeholder="https://${host}/feeds/calendars/user_…" data-al-escribir="escribirUrlCanvasIcs"/></div>
     <button type="button" class="btn-confirm" id="s-canvas-ics-conectar" data-accion="conectarCanvasIcs">Conectar calendario de Canvas</button>
-    <p class="settings-help" id="s-canvas-ics-estado" role="status" aria-live="polite">Quien tenga esa URL ve tu calendario: la guardamos solo en este dispositivo y no la sincronizamos.</p>`;
+    <p class="settings-help" id="s-canvas-ics-estado" role="status" aria-live="polite">${CANVAS_ICS_AYUDA}</p>`;
 }
 async function importarDesdeCanvasIcs(url,vigente=()=>true){
   const cuenta=currentUser?.id,estado=S;

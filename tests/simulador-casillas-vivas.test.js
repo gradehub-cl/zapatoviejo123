@@ -13,7 +13,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:false,a
   localStorage:{setItem(...args){guardados.push(args)},getItem(){return null},removeItem(){}},navigator:{},
   location:{origin:'',pathname:'/',hash:''},setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','herramientas.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx),chk=(nombre,ok)=>{if(!ok)throw Error(nombre);console.log('OK '+nombre)};
 
 run(`S={tenant:'uc',userName:'',historial:[],ramos:[{id:'r',nombre:'Ramo ficticio',color:'#345678',gates:[],categorias:[
@@ -51,6 +51,9 @@ run('simNotaAlEscribir')( 'casillas',0,control);
 chk('55 se interpreta al escribir como 5,5',run('simState.casillas[0].valor')===5.5);
 chk('el promedio proyectado cambia sin tocar Agregar',run('simProjectedAvg(S.ramos[0])')>3);
 chk('Tu meta se vuelve a calcular al escribir',get('sim-needed').textContent!==metaAntes);
+chk('cada casilla se anuncia con el nombre de su evaluación, no «Nota hipotética de Nota hipotética»',
+  /aria-label="Nota hipotética de /.test(html)&&!/Nota hipotética de Nota hipotética/.test(html));
+chk('una nota numérica abre el teclado de números',!/data-sim-id[^>]*inputmode="text"|inputmode="text"[^>]*data-sim-id/.test(html.replace(/\n/g,' ')));
 chk('escribir no reconstruye los campos ni quita el foco',get('sim-cats').innerHTML===html);
 control.value='9';run('simNotaAlEscribir')('casillas',0,control);
 chk('9 no entra: la ficha tampoco lo acepta',run('(simState.casillas||[]).length')===0);

@@ -111,7 +111,7 @@ function antesAhoraGrupoHTML(g,{seccion=false,sinSeccion=0}={}){
 // puede ser futura: no se compara contra lo que todavía no pasa.
 function abrirInicioRamo(al,r,alGuardar,rpc=(nombre,args)=>supabaseClient.rpc(nombre,args)){
   const caja=document.getElementById('modal-content');if(!caja)return;
-  const hoy=diaLocalPanel(new Date()),actual=inicioRamoPanel(al,r);
+  const hoy=isoHoyChilePanel(new Date()),actual=inicioRamoPanel(al,r);
   // Quitar la fecha propia vuelve a la que el profesor puso para todo (#697)
   // o, si no hay, al día que compartió.
   const volverA=al.inicio?`Volver al ${esc(fechaCorta(diaLocalPanel(al.inicio)))}`:'Usar el día que compartió';

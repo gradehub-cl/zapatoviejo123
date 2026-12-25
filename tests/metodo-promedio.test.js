@@ -32,5 +32,34 @@ chk('Home muestra la explicación junto al promedio, no como una alarma aparte',
   /id="home-gpa-method"/.test(fs.readFileSync(raiz + 'index.html', 'utf8')) &&
   /getElementById\('home-gpa-method'\)/.test(render) && !/Agrega créditos a/.test(render));
 
+console.log('\n=== La UDP avisa que su promedio general es aproximado ===');
+// La UDP pondera por sesiones (GH_REGLAS_NOTA_POR_TENANT.udp); GradeHub sigue
+// ponderando por créditos, así que solo cambia el texto.
+const AVISO_UDP = 'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.';
+const conTenant = (tenant, fn) => { const previo = val('S.tenant'); ctx.__t = tenant; vm.runInContext('S.tenant=__t', ctx); try { return fn(); } finally { ctx.__t = previo; vm.runInContext('S.tenant=__t', ctx); } };
+const gpaMode = val('gpaMode'), reglas = val('gh_reglasNota');
+const todosConSct = [ramo('a','Álgebra',10,4),ramo('b','Física',20,6)];
+const unoSinSct = [ramo('a','Álgebra',10,4),ramo('b','Seminario sin SCT',null,6)];
+const udpCreditos = conTenant('udp', () => metodo(todosConSct));
+const udpSimple = conTenant('udp', () => metodo(unoSinSct));
+chk('UDP por créditos lleva la frase', udpCreditos.modo === 'creditos' && udpCreditos.texto === 'Promedio ponderado por créditos. ' + AVISO_UDP);
+chk('UDP simple lleva la frase después de la explicación de siempre', udpSimple.modo === 'simple' &&
+  udpSimple.texto === 'Promedio simple porque falta el crédito de Seminario sin SCT. Si lo pones en Editar ramo, se calcula ponderado por créditos. ' + AVISO_UDP);
+chk('la frase dice «promedio», no PGP ni PPA', !/PGP|PPA/.test(udpSimple.texto));
+const hoy = {
+  creditos: 'Promedio ponderado por créditos.',
+  simple: 'Promedio simple porque falta el crédito de Seminario sin SCT. Si lo pones en Editar ramo, se calcula ponderado por créditos.',
+};
+for (const t of ['uc', 'uai']) {
+  const c = conTenant(t, () => metodo(todosConSct)), s = conTenant(t, () => metodo(unoSinSct));
+  chk(`${t.toUpperCase()} queda byte a byte como hoy`, c.texto === hoy.creditos && s.texto === hoy.simple);
+}
+chk('la UDP calcula el mismo promedio y modo que cualquier otra U',
+  ['uc', 'udp'].every(t => conTenant(t, () => gpa(todosConSct)) === (10*4 + 20*6) / 30 && conTenant(t, () => gpaMode(todosConSct)) === 'creditos') &&
+  conTenant('udp', () => gpa(unoSinSct)) === conTenant('uc', () => gpa(unoSinSct)) && conTenant('udp', () => gpaMode(unoSinSct)) === 'simple');
+chk('gh_reglasNota("udp") sigue siendo la regla común (escala, redondeo y aprobación)',
+  JSON.stringify(reglas('udp')) === JSON.stringify(reglas('sin-entrada')) &&
+  JSON.stringify(reglas('udp')) === JSON.stringify({grade_scale:{min:1,max:7},rounding:{decimals:1},passing_grade:4}));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail ? 1 : 0);

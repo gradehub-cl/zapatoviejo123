@@ -2,7 +2,7 @@
 // GRADEHUB_APP permite ejecutar estos mismos casos contra el árbol anterior.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const root=__dirname+'/../';
-const source=['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(f==='app.js'?(process.env.GRADEHUB_APP||root+f):root+f,'utf8')).join('\n');
+const source=['data.js','engine.js','app.js','herramientas.js','app-session.js'].map(f=>fs.readFileSync(f==='app.js'?(process.env.GRADEHUB_APP||root+f):root+f,'utf8')).join('\n');
 function kit(){
   const ids={},writes=[];
   function node(){return {innerHTML:'',value:'',textContent:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},contains(){return false;}},addEventListener(k,fn){this['on'+k]=fn;},setAttribute(){},removeAttribute(){},focus(){this.focused=true;},select(){},appendChild(){},querySelector(){return null;},querySelectorAll(){return [];}};}

@@ -167,7 +167,7 @@ function calcularNotaApp(){
   for(const id of Object.keys(datos)){campo(id).removeAttribute('aria-invalid');campo(id).removeAttribute('aria-describedby');}
   let error='',mal=[];
   const hayP=campo('puntaje').value.trim()!=='',hayT=campo('total').value.trim()!=='';
-  if(!(e>=1&&e<=99)){error='La exigencia va entre 1 % y 99 %.';mal=['exigencia'];}
+  if(!(e>=1&&e<=99)){error='La exigencia va entre 1% y 99%.';mal=['exigencia'];}
   else if(!(nmin>=1&&nmin<naprob&&naprob<nmax&&nmax<=7)){
     error='La escala debe subir desde 1,0 hasta 7,0.';mal=['nmin','naprob','nmax'];
   }else if(hayT&&!(t>0)){error='El puntaje total debe ser mayor que cero.';mal=['total'];}
@@ -183,7 +183,7 @@ function calcularNotaApp(){
     ? `El ${formatoCalculadoraApp(naprob,1)} se alcanza con ${puntosTablaCalculadoraApp(resultado.puntajeAprobacion)} puntos.`
     : (error?'Revisa el campo marcado.':'Ingresa el puntaje obtenido y el total.'))
     : resultado
-    ?`Con ${String(e).replace('.',',')} % de exigencia, el ${formatoCalculadoraApp(naprob,1)} está en ${formatoCalculadoraApp(resultado.puntajeAprobacion,2)} de ${formatoCalculadoraApp(t,2)} puntos.`
+    ?`Con ${String(e).replace('.',',')}% de exigencia, el ${formatoCalculadoraApp(naprob,1)} está en ${formatoCalculadoraApp(resultado.puntajeAprobacion,2)} de ${formatoCalculadoraApp(t,2)} puntos.`
     :(error?'Corrige el dato marcado para ver tu nota.':'Escribe tu puntaje y el total de la prueba.');
   const destino=campo('destino'),seleccion=destino.value;
   const elegido=seleccion!==''?_destinosCalculadoraApp[Number(seleccion)]:null;
@@ -199,8 +199,11 @@ function calcularNotaApp(){
   if(pantalla){
     const porcentaje=resultado?p/t*100:0;
     campo('medidor').style.setProperty('--calc-progreso',`${porcentaje}%`);
-    campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)} %`:'–';
+    campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)}%`:'–';
     const accion=notaAnterior==null?'Guardar nota':'Reemplazar por';
+    // Con otra nota de aprobación, el color de la universidad mentiría: queda neutra.
+    const escala=escalaNotas();
+    campo('nota').style.color=resultado&&escala.max<=10&&naprob===escala.aprueba?getColor(resultado.nota,true):'';
     guardar.textContent=resultado?`${accion} ${formatoCalculadoraApp(resultado.nota,1)}`:'Guardar nota';
   }
   const tabla=campo('tabla-det');
@@ -257,19 +260,22 @@ function avanzarPuntajesCalculadoraApp(event,siguiente){
 function openCalculadoraApp(){
   if(esCuentaProfesor())return;
   _resultadoCalculadoraApp=null;_destinosCalculadoraApp=[];_exigenciaEditadaCalculadoraApp=false;_pasoCalculadoraApp=1;
+  // Web y app muestran la misma vista. Solo el teclado del teléfono cambia:
+  // en la app, «Siguiente» pasa al total y «OK» lo cierra; en la web Enter no
+  // mueve el foco y Tab sigue el orden de siempre.
   const nativa=enAppNativa();
   const puntaje=`
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-puntaje">Puntaje obtenido</label>
-    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 25':'Por ejemplo, 25'}" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="next" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;,&quot;calc-app-total&quot;]"':''}>`;
+    <label class="modal-label" for="calc-app-puntaje">Puntaje obtenido</label>
+    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 25" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="next" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;,&quot;calc-app-total&quot;]"':''}>`;
   const total=`
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-total">Puntaje total</label>
-    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 50':'Por ejemplo, 50'}" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="done" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;]"':''}>`;
+    <label class="modal-label" for="calc-app-total">Puntaje total</label>
+    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 50" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="done" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;]"':''}>`;
   const exigencia=`<input class="modal-input" id="calc-app-exigencia" type="text" inputmode="decimal" value="50" data-al-escribir="editarExigenciaCalculadoraApp" data-args-al-escribir="[]" data-al-cambiar="recordarExigenciaCalculadoraApp" data-args-al-cambiar="[]">`;
   const escala=`
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmin">Nota mínima</label><input class="modal-input" id="calc-app-nmin" type="text" inputmode="decimal" value="1" data-al-escribir="calcularNotaApp">
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-naprob">Nota de aprobación</label><input class="modal-input" id="calc-app-naprob" type="text" inputmode="decimal" value="4" data-al-escribir="calcularNotaApp">
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmax">Nota máxima</label><input class="modal-input" id="calc-app-nmax" type="text" inputmode="decimal" value="7" data-al-escribir="calcularNotaApp">
-      <label style="min-height:44px;display:flex;align-items:center;gap:10px;"><input id="calc-app-truncar" type="checkbox"${nativa?' role="switch"':''} data-al-cambiar="calcularNotaApp"> Truncar en vez de redondear</label>`;
+      <label class="modal-label" for="calc-app-nmin">Nota mínima</label><input class="modal-input" id="calc-app-nmin" type="text" inputmode="decimal" value="1" data-al-escribir="calcularNotaApp">
+      <label class="modal-label" for="calc-app-naprob">Nota de aprobación</label><input class="modal-input" id="calc-app-naprob" type="text" inputmode="decimal" value="4" data-al-escribir="calcularNotaApp">
+      <label class="modal-label" for="calc-app-nmax">Nota máxima</label><input class="modal-input" id="calc-app-nmax" type="text" inputmode="decimal" value="7" data-al-escribir="calcularNotaApp">
+      <label class="calc-interruptor">Truncar en vez de redondear<input id="calc-app-truncar" type="checkbox" role="switch" data-al-cambiar="calcularNotaApp"></label>`;
   const tabla=`
       <div class="calc-paso" role="group" aria-label="Incremento de la tabla">
         <span class="calc-paso-label">De a</span>
@@ -279,21 +285,19 @@ function openCalculadoraApp(){
         <span class="calc-paso-label">puntos</span>
       </div>
       <p id="calc-app-paso-aviso" class="calc-paso-aviso" aria-live="polite"></p>
-      <div class="calc-tabla-scroll"><table><thead><tr><th scope="col">Puntos</th><th scope="col">Nota</th></tr></thead><tbody id="calc-app-tabla"></tbody></table></div>
+      <div class="calc-tabla-scroll" tabindex="0" role="region" aria-label="Tabla de puntaje a nota"><table><thead><tr><th scope="col">Puntos</th><th scope="col">Nota</th></tr></thead><tbody id="calc-app-tabla"></tbody></table></div>
     `;
   const destino=`
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-ramo">${nativa?'Ramo':'Guardar en un ramo'}</label>
-    <select id="calc-app-ramo" class="feedback-select" style="min-height:44px;" data-al-cambiar="seleccionarRamoCalculadoraApp"${nativa&&!S.ramos.length?' disabled':''}>
-      <option value="">${nativa?'Elige un ramo':'Solo calcular'}</option>${S.ramos.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}
+    <label class="modal-label" for="calc-app-ramo">Ramo</label>
+    <select id="calc-app-ramo" class="feedback-select" data-al-cambiar="seleccionarRamoCalculadoraApp"${S.ramos.length?'':' disabled'}>
+      <option value="">Elige un ramo</option>${S.ramos.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}
     </select>
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-destino">Evaluación o casilla</label>
-    <select id="calc-app-destino" class="feedback-select" style="min-height:44px;" data-al-cambiar="calcularNotaApp" disabled><option value="">Elige un ramo primero</option></select>
-    <p id="calc-app-destino-aviso" class="modal-desc">${nativa
-      ?(S.ramos.length?'':'Agrega un ramo en Inicio para guardar una nota.')
-      :'Las secciones de varias notas se editan en la ficha del ramo.'}</p>
+    <label class="modal-label" for="calc-app-destino">Evaluación o casilla</label>
+    <select id="calc-app-destino" class="feedback-select" data-al-cambiar="calcularNotaApp" disabled><option value="">Elige un ramo primero</option></select>
+    <p id="calc-app-destino-aviso" class="modal-desc">${S.ramos.length?'':'Agrega un ramo en Inicio para guardar una nota.'}</p>
     <p id="calc-app-guardar-aviso" class="modal-desc">El puntaje obtenido y el total no se guardan.</p>`;
   const guardar=`<button type="button" class="btn-confirm" id="calc-app-guardar" data-accion="guardarNotaCalculadoraApp" disabled>Guardar como nota</button>`;
-  document.getElementById('modal-content').innerHTML=nativa?`
+  document.getElementById('modal-content').innerHTML=`
     <div class="calc-pantalla" id="calc-app-pantalla">
       <header class="calc-barra">
         <button type="button" id="calc-app-cerrar" class="hoja-cerrar" aria-label="Cerrar calculadora" data-accion="closeModal"></button>
@@ -336,24 +340,9 @@ function openCalculadoraApp(){
           </details>
         </div>
       </div>
-    </div>`:`
-    <div class="modal-title">Calculadora de nota</div>
-    <p class="modal-desc">Convierte el puntaje de una prueba a nota. Puedes calcular sin elegir un ramo.</p>
-    ${puntaje}${total}
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-exigencia">Exigencia (%)</label>${exigencia}
-    <details style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>${escala}</details>
-    <p id="calc-app-error" role="alert" style="color:var(--red);font-size:.8125rem;min-height:1.2em;"></p>
-    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:12px;">
-      <div style="font-size:.8125rem;color:var(--fg2);">Tu nota</div>
-      <strong id="calc-app-nota" style="display:block;font-size:2rem;font-variant-numeric:tabular-nums;">–</strong>
-      <div id="calc-app-detalle" style="font-size:.8125rem;color:var(--fg2);">Escribe tu puntaje y el total de la prueba.</div>
-    </div>
-    <details id="calc-app-tabla-det" class="calc-tabla" open><summary>Tabla de puntaje a nota</summary>${tabla}</details>
-    ${destino}
-    <div class="modal-btns" style="position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);margin-bottom:-14px;padding:10px 0 14px;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
-      ${guardar}</div>`;
+    </div>`;
   openModal();calcularNotaApp();
-  if(nativa)document.getElementById('calc-app-cerrar').focus({preventScroll:true});
+  document.getElementById('calc-app-cerrar').focus({preventScroll:true});
 }
 function guardarNotaCalculadoraApp(){
   const resultado=calcularNotaApp(),r=ramoCalculadoraApp();
@@ -420,20 +409,25 @@ function abrirMenu(boton,items){
   const r=boton.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   const vw=window.innerWidth,vh=window.innerHeight;
   m.style.left=Math.max(10,Math.min(r.right-w,vw-w-10))+'px';
-  m.style.top=(r.bottom+8+h>vh-10?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  const arriba=r.bottom+8+h>vh-10;
+  m.style.top=(arriba?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  // Crece desde el botón que lo abrió, también cuando queda encima.
+  if(arriba)m.style.transformOrigin='bottom right';
   const primero=m.querySelector('[aria-checked="true"]')||m.querySelector('button');
   if(primero){try{primero.focus({preventScroll:true});}catch(e){}}
 }
 function cerrarMenu(){
   const m=document.getElementById('menu-flotante');if(!m)return;
-  m.remove();const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  // Se apaga en un instante en vez de cortarse. Sin id ya no es el menú abierto.
+  m.id='';m.inert=true;m.classList.remove('open');setTimeout(()=>m.remove(),200);
   const b=_botonMenu;_botonMenu=null;
   if(b){b.setAttribute('aria-expanded','false');if(b.isConnected){try{b.focus({preventScroll:true});}catch(e){}}}
 }
 const ORDENES_RAMOS=[['manual','Manual'],['avg','Por nota'],['name','A-Z']];
 function abrirMenuOrden(boton){
   abrirMenu(boton,ORDENES_RAMOS.map(([modo,texto])=>({texto,marcado:S.sortMode===modo,
-    accion:()=>{S.sortMode=modo;save();renderHome();}})));
+    accion:()=>{S.sortMode=modo;save();deslizarCambio(document.getElementById('home-ramos'),renderHome);}})));
 }
 function abrirMenuRamo(boton){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;

@@ -33,7 +33,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     cabeceraProfesorHTML(admin?`Editando el anuncio de ${profesor&&profesor.nombre||'este profesor'}`:propio?'Edita tu anuncio.':id?'Edita tu borrador.':'Prepara tu clase.',
     admin?'Corrige el anuncio y revisa cómo se verá. El profesor recibirá un aviso al guardar.':propio?'Tus cambios pasan por revisión. Mientras, los estudiantes siguen viendo la versión actual. Su público, su campaña y sus números no cambian.':pendiente?'Puedes guardar tu anuncio mientras revisamos tu postulación. Nadie lo verá todavía.':'Nada se publica al guardar. Completa tu clase, revisa el público y luego envíala a revisión.','',raiz.id==='modal-content'?'modal-titulo':'profesor-titulo',admin?'ADMINISTRACIÓN':undefined)+`
     ${anuncio&&anuncio.comentario_revision?`<div class="clase-comentario-revision"><strong>Cambios pedidos en la revisión</strong><p>${esc(anuncio.comentario_revision)}</p></div>`:''}
-    <form class="profesor-form" id="profesor-borrador">
+    <form class="profesor-form" id="profesor-borrador" novalidate>
       <!-- Campos y vista previa van juntos para que la vista previa, sticky en
            computador, se detenga donde termina esta fila y no baje a los botones. -->
       <div class="profesor-form-cuerpo">
@@ -71,7 +71,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
       <p id="pr-contacto-error" role="alert" hidden style="margin:6px 0 0;font-size:0.8125rem;color:var(--red);"></p>
       <p class="profesor-info" id="pr-contacto-ayuda"></p>
       <div id="pr-descuento" hidden></div>
-      ${edicion?'<p class="profesor-info">El flyer y el logo se muestran en la vista previa. Desde acá no se cambian.</p><p class="profesor-info" id="pr-imagenes-aviso" role="status"></p>':`<label class="modal-label" for="pr-flyer">Flyer · opcional</label><input id="pr-flyer" type="file" accept="image/jpeg,image/png,image/webp" ${pendiente?'disabled':''}><p class="profesor-info">${pendiente?'Podrás subir el flyer cuando aprobemos tu postulación.':'JPG, PNG o WebP · máximo 5 MB. Primero se guarda el borrador y después se sube la imagen.'}</p>
+      ${edicion?'<p class="profesor-info">El flyer y el logo se muestran en la vista previa. Desde acá no se cambian.</p><p class="profesor-info" id="pr-imagenes-aviso" role="status"></p>':`<div class="modal-label">Flyer · opcional</div><label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer</label><input id="pr-flyer" class="horario-foto-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pr-flyer-ayuda pr-flyer-estado" ${pendiente?'disabled':''}><p class="horario-importar-estado" id="pr-flyer-estado" role="status" aria-live="polite"></p><p class="profesor-info" id="pr-flyer-ayuda">${pendiente?'Podrás subir el flyer cuando aprobemos tu postulación.':'JPG, PNG o WebP · máximo 5 MB. Primero se guarda el borrador y después se sube la imagen.'}</p>
       <button class="btn-cancel" id="pr-quitar-flyer" type="button" ${flyerActual?'':'hidden'}>Quitar flyer guardado</button>
       <div id="pr-logo"></div>`}
       <div class="profesor-flyer-preview" hidden><img alt="Vista previa del flyer"></div>
@@ -124,7 +124,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
       </div>
       <div class="profesor-form-acciones">
       <div class="modal-btns"><button class="${edicion?'accion-principal':pendiente?'btn-confirm':'btn-cancel'}" id="pr-guardar" type="button">${propio?'Enviar cambios a revisión':edicion?'Guardar cambios':'Guardar borrador'}</button>${edicion||pendiente?'':'<button class="btn-confirm" id="pr-enviar" type="button">Enviar a revisión</button>'}</div>
-      <p class="profesor-estado" role="status" aria-live="polite">${propio?(anuncio.edicion_estado==='rechazada'?'Corrige lo que te pedimos y vuelve a enviarlo.':anuncio.edicion_estado==='pendiente'?'Ya tienes cambios en revisión. Lo que envíes ahora se suma a esos.':'Se publican cuando los aprobemos, sin cambiar su campaña.'):edicion?'Los cambios se guardan en este anuncio, sin cambiar su publicación ni su campaña.':id?'Borrador recuperado. Puedes seguir editándolo.':'Completa la clase para guardar el primer borrador.'}</p>
+      <p class="profesor-estado" id="pr-estado" role="status" aria-live="polite">${propio?(anuncio.edicion_estado==='rechazada'?'Corrige lo que te pedimos y vuelve a enviarlo.':anuncio.edicion_estado==='pendiente'?'Ya tienes cambios en revisión. Lo que envíes ahora se suma a esos.':'Se publican cuando los aprobemos, sin cambiar su campaña.'):edicion?'Los cambios se guardan en este anuncio, sin cambiar su publicación ni su campaña.':id?'Borrador recuperado. Puedes seguir editándolo.':'Completa la clase para guardar el primer borrador.'}</p>
       </div>
     </form></div>`;
   const form=raiz.querySelector('#profesor-borrador'),campo=id=>form.querySelector('#pr-'+id),estado=form.querySelector('.profesor-estado');
@@ -376,9 +376,13 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
   aplicarTipo();
   const preview=form.querySelector('.profesor-flyer-preview');
   if(flyerActual)urlFlyerClase(flyerActual).then(url=>{if(url&&preview&&preview.isConnected){preview.querySelector('img').src=url;preview.hidden=false;flyerVista=url;actualizarVista();}else if(admin)avisarImagen('El flyer guardado no está disponible en esta vista. Se conserva en el anuncio.');}).catch(()=>{if(admin)avisarImagen('No pudimos cargar el flyer guardado. Se conserva en el anuncio.');});
+  // El flyer usa un botón propio y no el del navegador, que se pinta a 36 px y
+  // en su idioma («No file chosen», #1376). Bajo él, qué flyer quedó elegido.
+  const nombreFlyer=texto=>{const e=campo('flyer-estado');if(e)e.textContent=texto;};
   if(!edicion)campo('flyer').addEventListener('change',()=>{
     const file=campo('flyer').files&&campo('flyer').files[0],validacion=validarFlyerClase(file);
-    if(!validacion.ok){campo('flyer').value='';estado.textContent=validacion.error;return;}
+    if(!validacion.ok){campo('flyer').value='';nombreFlyer('');estado.textContent=validacion.error;return;}
+    nombreFlyer(file?file.name||'':'');
     if(!file)return;
     const reader=new FileReader();
     reader.onload=()=>{if(!preview.isConnected)return;preview.querySelector('img').src=String(reader.result||'');preview.hidden=false;flyerVista=String(reader.result||'');actualizarVista();estado.textContent='Flyer listo para subir cuando guardes.';};
@@ -391,7 +395,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     estado.textContent='Quitando flyer…';
     const resultado=await quitarFlyerClase(id);procesando=false;
     estado.textContent=resultado.ok?resultado.aviso||'Flyer quitado del borrador.':resultado.error;
-    if(resultado.ok){flyerActual=null;campo('flyer').value='';preview.hidden=true;form.querySelector('#pr-quitar-flyer').hidden=true;flyerVista='';actualizarVista();}
+    if(resultado.ok){flyerActual=null;campo('flyer').value='';nombreFlyer('');preview.hidden=true;form.querySelector('#pr-quitar-flyer').hidden=true;flyerVista='';actualizarVista();}
   });
   // Un campo pendiente dentro de una sección cerrada no se puede mostrar:
   // se abre su sección antes de avisar o de llevar el foco ahí.
@@ -412,6 +416,59 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     const input=campo('contacto');if(input&&typeof input.removeAttribute==='function')input.removeAttribute('aria-invalid');
   };
   if(contacto&&typeof contacto.addEventListener==='function')contacto.addEventListener('input',limpiarContacto);
+  // El formulario va con novalidate: la burbuja del navegador sale en el
+  // idioma del sistema («Please fill out this field.»). Los avisos los da
+  // GradeHub en español, en el estado de abajo, y el campo con error queda
+  // marcado y apuntando a ese texto hasta que la persona lo corrige (#1376).
+  const MAPA_CAMPOS={ramos_siglas:'siglas-buscar',criterios:'promedio',precio_clp:'precio',pack_clases:'pack',contacto_tipo:'contacto-tipo',contacto_valor:'contacto',modalidad_otra:'modalidad-otra',ubicacion_otra:'ubicacion-otra',detalles:'agregar-detalle'};
+  const marcados=new Map();
+  const desmarcarCampo=el=>{
+    if(!marcados.has(el))return;
+    const antes=marcados.get(el);marcados.delete(el);
+    el.removeAttribute('aria-invalid');
+    if(antes)el.setAttribute('aria-describedby',antes);else el.removeAttribute('aria-describedby');
+  };
+  const marcarCampo=el=>{
+    if(!el||typeof el.setAttribute!=='function')return;
+    if(!marcados.has(el)){
+      const antes=typeof el.getAttribute==='function'?el.getAttribute('aria-describedby'):null;
+      marcados.set(el,antes||null);
+      el.setAttribute('aria-describedby',[antes,'pr-estado'].filter(Boolean).join(' '));
+      if(typeof el.addEventListener==='function'){const quitar=()=>desmarcarCampo(el);el.addEventListener('input',quitar);el.addEventListener('change',quitar);}
+    }
+    el.setAttribute('aria-invalid','true');
+  };
+  const avisarCampo=aviso=>{
+    estado.textContent=aviso.error;
+    if(aviso.campo==='contacto_valor'){marcarContacto(aviso.error);return;}
+    const el=campo(MAPA_CAMPOS[aviso.campo]||aviso.campo);
+    if(aviso.campo!=='detalles')marcarCampo(el);
+    enfocar(el);
+  };
+  // Lo que el HTML pide al público y la validación compartida deja pasar:
+  // promedio de 1,1 a 7 con un decimal y avance entero de 0 a 99.
+  const criterioFuera=()=>{
+    const p=valorCampo('promedio').trim(),a=valorCampo('avance').trim(),np=Number(p),na=Number(a);
+    if(!p||!Number.isFinite(np)||np<1.1||np>7||Math.abs(np*10-Math.round(np*10))>1e-9)return 'promedio';
+    if(!a||!Number.isInteger(na)||na<0||na>99)return 'avance';
+    return null;
+  };
+  const revisarFormulario=datos=>{
+    const validado=validarBorradorClase(datos);
+    if(!validado.ok){
+      if(validado.campo==='contacto_valor'){
+        // Vacío o de una o dos letras: se dice qué escribir, no «Revisa el dato».
+        const tipo=datos.tipo==='material'?'material':'clase',t=datos.contacto_tipo;
+        const corto=String(datos.contacto_valor||'').trim().length<3&&contactosPermitidosClase(datos.precio_clp,tipo).includes(t);
+        return corto?{...validado,error:tipo==='material'&&t==='enlace'?'Pega el link completo, que empiece con https://.':ERROR_CONTACTO_CLASE[t]||validado.error}:validado;
+      }
+      if(validado.campo==='criterios')return {...validado,campo:criterioFuera()||'promedio'};
+      return validado;
+    }
+    // En un anuncio publicado el público no se edita (su fieldset va disabled).
+    const fuera=propio?null:criterioFuera();
+    return fuera?{ok:false,campo:fuera,error:'Revisa el promedio y el avance elegidos para tu público.'}:validado;
+  };
   const datosDelEditor=()=>({tipo:tipoElegido(),tenant:campo('tenant').value,ramos_siglas:campo('siglas').value.split(',').map(s=>s.trim()),
       criterios:{promedioMenorA:Number(campo('promedio').value),avanceMinimo:Number(campo('avance').value)},
       titulo:campo('titulo').value,descripcion:campo('descripcion').value,precio_clp:pesosDeTexto(campo('precio').value),
@@ -424,21 +481,14 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
   const procesar=async enviar=>{
     if(enviar&&(pendiente||edicion))return;
     if(procesando||!campanaLista)return;
-    if(typeof form.querySelectorAll==='function')[...form.querySelectorAll(':invalid')].forEach(abrirSeccionDe);
-    if(!form.reportValidity())return;
+    [...marcados.keys()].forEach(desmarcarCampo);
+    const datos=datosDelEditor(),validado=revisarFormulario(datos);
+    if(!validado.ok){avisarCampo(validado);return;}
     const file=!edicion&&campo('flyer').files&&campo('flyer').files[0],validacion=validarFlyerClase(file);
     if(!validacion.ok){estado.textContent=validacion.error;campo('flyer').focus();return;}
     const campana=edicion?{ok:true}:validarCampanaClase({dias:Number(valorCampo('dias')),inicio:valorCampo('inicio'),tope_clp:pesosDeTexto(valorCampo('tope'))},Date.now(),pesosDeTexto(valorCampo('precio')));
-    if(!campana.ok){estado.textContent=campana.error;enfocar(campo(campana.campo));return;}
-    const datos=datosDelEditor();
+    if(!campana.ok){avisarCampo(campana);return;}
     if(edicion){
-      const validado=validarBorradorClase(datos);
-      if(!validado.ok){
-        estado.textContent=validado.error;
-        if(validado.campo==='contacto_valor')marcarContacto(validado.error);
-        else {const mapa={ramos_siglas:'siglas-buscar',criterios:'promedio',precio_clp:'precio',pack_clases:'pack',contacto_tipo:'contacto-tipo',detalles:'agregar-detalle'};enfocar(campo(mapa[validado.campo]||validado.campo));}
-        return;
-      }
       // Mandar solo lo que se editó conserva valores heredados (por ejemplo,
       // criterios null = público general) aunque el formulario muestre defaults.
       const cambios=Object.fromEntries(Object.entries(validado.datos).filter(([k])=>JSON.stringify(datos[k])!==JSON.stringify(inicialesAdmin[k])));
@@ -475,14 +525,14 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     estado.textContent='Guardando borrador…';
     try{
       const guardado=await guardarBorradorClase(datos,id);
-      if(!guardado.ok){estado.textContent=guardado.error;if(guardado.campo==='contacto_valor'){marcarContacto(guardado.error);return;}if(guardado.campo){const mapa={ramos_siglas:'siglas-buscar',criterios:'promedio',precio_clp:'precio',pack_clases:'pack',contacto_tipo:'contacto-tipo',contacto_valor:'contacto',modalidad_otra:'modalidad-otra',ubicacion_otra:'ubicacion-otra',detalles:'agregar-detalle'};enfocar(campo(mapa[guardado.campo]||guardado.campo));}return;}
+      if(!guardado.ok){estado.textContent=guardado.error;if(guardado.campo==='contacto_valor'){marcarContacto(guardado.error);return;}if(guardado.campo)enfocar(campo(MAPA_CAMPOS[guardado.campo]||guardado.campo));return;}
       id=guardado.anuncio.id;
       sinGuardar=false;
       const guardadaCampana=await guardarCampanaClase(id,campana.datos);
       if(!guardadaCampana.ok&&!guardadaCampana.falta){estado.textContent='Tu clase se guardó, pero '+(guardadaCampana.error||'no se guardaron los días y el tope. No se envió a revisión.');return;}
       if(file){estado.textContent='Borrador guardado. Subiendo flyer…';const subida=await subirFlyerClase(id,file);
         if(!subida.ok){estado.textContent='Borrador guardado, pero '+subida.error;return;}
-        flyerActual=subida.path;campo('flyer').value='';form.querySelector('#pr-quitar-flyer').hidden=false;
+        flyerActual=subida.path;campo('flyer').value='';nombreFlyer('');form.querySelector('#pr-quitar-flyer').hidden=false;
       }
       if(enviar){estado.textContent='Enviando a revisión…';const respuesta=await enviarBorradorClase(id);
         if(!respuesta.ok){estado.textContent=respuesta.error;if(respuesta.campo==='contacto_valor')marcarContacto(respuesta.error);return;}

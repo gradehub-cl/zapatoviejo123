@@ -10,6 +10,24 @@
 // Google puede llevar un secreto.
 let _feedUrl=null;
 let _feedUsuario=null,_feedVersion=0;
+// El token de la URL es la llave del feed: el campo lo muestra tapado y solo se
+// destapa con «Mostrar URL». Copiar y los «Agregar a…» usan siempre _feedUrl
+// completa, nunca lo que diga el campo. _feedEnCampo es el campo que ya recibió
+// la URL; mientras dice «Generando…» o «No disponible por ahora» es null.
+let _feedVisible=false,_feedEnCampo=null;
+function feedTapado(url){return String(url).replace(/^https?:\/\//i,'').replace(/\/cal\/.*$/,'/cal/')+'••••••••';}
+function feedEnCampoListo(inp){return !!inp&&_feedEnCampo===inp&&!!_feedUrl&&_feedUsuario===currentUser;}
+function pintarCampoFeed(inp){
+  const listo=feedEnCampoListo(inp);
+  if(listo)inp.value=_feedVisible?_feedUrl:feedTapado(_feedUrl);
+  const ver=document.getElementById('s-cal-ver');
+  if(ver){ver.disabled=!listo;ver.textContent=listo&&_feedVisible?'Ocultar URL':'Mostrar URL';}
+}
+function alternarFeedVisible(){
+  const inp=document.getElementById('s-cal-url');
+  if(!feedEnCampoListo(inp)){avisoFeedSinUrl();return;}
+  _feedVisible=!_feedVisible;pintarCampoFeed(inp);
+}
 
 async function pedirFeedCalendario(regenerar){
   if(!supabaseClient||!currentUser)return null;
@@ -24,25 +42,35 @@ async function pedirFeedCalendario(regenerar){
 
 async function pintarFeedCalendario(regenerar){
   const inp=document.getElementById('s-cal-url');if(!inp)return;
+  document.getElementById('s-cal-fallo')?.remove();
+  // Cada vez que se pinta la sección (al entrar o al generar una nueva) parte tapada.
+  _feedVisible=false;_feedEnCampo=null;pintarCampoFeed(inp);
   inp.value=regenerar?'Generando una nueva…':'Generando…';
   const usuario=currentUser,pendiente=pedirFeedCalendario(regenerar),version=_feedVersion;
   const vigente=()=>currentUser===usuario&&version===_feedVersion&&document.getElementById('s-cal-url')===inp;
   try{
     const url=await pendiente;
-    if(vigente()&&url)inp.value=url;
+    if(vigente()&&url){_feedEnCampo=inp;pintarCampoFeed(inp);}
   }catch(e){
     if(!vigente())return;
-    inp.value='';
-    showToast('No pudimos generar tu URL. Intenta de nuevo.',true);
+    inp.value='No disponible por ahora';
+    const caja=document.createElement('div');caja.id='s-cal-fallo';
+    inp.parentElement?.insertAdjacentElement('afterend',caja);
+    pintarFalloCarga(caja,'tu URL',()=>pintarFeedCalendario(regenerar));
   }
 }
 
+// Si la URL no llegó, el camino es el botón «Reintentar» que está a la vista.
+function avisoFeedSinUrl(){showToast(document.getElementById('s-cal-fallo')?'Falta tu URL: toca Reintentar':'Todavía se está generando',true);}
 function copiarFeedCalendario(){
   const inp=document.getElementById('s-cal-url');
-  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return;}
+  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return;}
   navigator.clipboard.writeText(_feedUrl)
-    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada — pégala en tu calendario');})
-    .catch(()=>{inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
+    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada. Pégala en tu calendario');})
+    .catch(()=>{
+      // Sin portapapeles se copia a mano: primero se destapa, para que lo
+      // seleccionado sea la URL real y no la máscara.
+      _feedVisible=true;_feedEnCampo=inp;pintarCampoFeed(inp);inp.value=_feedUrl;inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
 }
 
 // Suscribirse de un toque (2026-12-21). Copiar y pegar la URL solo funcionaba
@@ -51,7 +79,7 @@ function copiarFeedCalendario(){
 // › Cuentas. Google abre «¿Agregar este calendario?» con `cid`; Apple, con el
 // esquema webcal://, que es la misma URL. La URL no cambia: el token es el mismo.
 function feedListoParaAbrir(){
-  if(!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return null;}
+  if(!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return null;}
   return _feedUrl;
 }
 function feedWebcal(url){return String(url).replace(/^https?:\/\//i,'webcal://');}
@@ -117,7 +145,8 @@ function openAgendaCalendarOptions(){
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button${tieneEventos?'':' class="btn-primary"'} type="button" data-accion="abrirImportarCalendario">Importar fechas</button>
     </div>
-    ${fechasUCDisponible()?`<label class="modal-label">Fechas de la UC</label>
+    ${fechasUCDisponible()?`<div style="height:1px;background:var(--border);margin:20px 0 16px;"></div>
+    <label class="modal-label">Fechas de la UC</label>
     <p class="settings-help" style="margin-top:0;">Interrogaciones y exámenes que la UC publica para tu sección. Los revisas antes de agregarlos.</p>
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button type="button" data-accion="traerFechasDeLaUC">Buscar mis fechas</button>

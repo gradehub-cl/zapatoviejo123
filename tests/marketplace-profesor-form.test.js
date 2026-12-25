@@ -14,7 +14,7 @@ function element(id,value=''){
 }
 const form=element('#profesor-borrador');form.reportValidity=()=>true;
 ['titulo','descripcion','precio','modalidad','ubicacion','contacto-tipo','contacto','flyer',
-  'tenant','siglas','promedio','avance','inicio','dias','fin','tope','campana-resumen','contacto-error'].forEach(id=>element('#pr-'+id));
+  'tenant','siglas','promedio','avance','inicio','dias','fin','tope','campana-resumen','contacto-error','flyer-estado'].forEach(id=>element('#pr-'+id));
 elements['#pr-contacto-error'].hidden=true;
 Object.assign(elements['#pr-contacto'],{atributos:{},setAttribute(k,v){this.atributos[k]=v;},removeAttribute(k){delete this.atributos[k];},scrollIntoView(){this.visto=true;}});
 Object.assign(elements['#pr-dias'],{value:'10'});
@@ -132,6 +132,13 @@ function check(nombre,condicion){if(!condicion)throw Error(nombre);n++;}
   check('pendiente tiene una sola acción principal y no puede subir flyer',
     /id="pr-guardar"/.test(raiz.innerHTML)&&!/id="pr-enviar"/.test(raiz.innerHTML)&&
     /id="pr-flyer"[^>]*disabled/.test(raiz.innerHTML));
+  // El flyer se elige con un botón propio en español y de 44 pt, no con el del
+  // navegador («No file chosen», 36 px) (#1376).
+  check('pendiente deja el botón propio y el input deshabilitado',
+    /<label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer<\/label>/.test(raiz.innerHTML)&&
+    /<input id="pr-flyer" class="horario-foto-input"[^>]*aria-describedby="pr-flyer-ayuda pr-flyer-estado"[^>]*disabled/.test(raiz.innerHTML)&&
+    /id="pr-flyer-estado" role="status" aria-live="polite"/.test(raiz.innerHTML)&&/id="pr-flyer-ayuda"/.test(raiz.innerHTML)&&
+    !/for="pr-flyer">Flyer/.test(raiz.innerHTML));
   await events['#pr-guardar:click']();
   check('pendiente guarda sin enviar a revisión',guardados===guardadosAntesPendiente+1&&
     enviados===enviosAntesPendiente);
@@ -148,5 +155,66 @@ function check(nombre,condicion){if(!condicion)throw Error(nombre);n++;}
   ctx.leerGuardada=async()=>({dias:21,inicio:null,tope_clp:23000});run('leerCampanaClase=leerGuardada');
   await events['#pr-reintentar-campana:click']();
   check('reintentar conserva los días y tope existentes',elements['#pr-dias'].value==='21'&&elements['#pr-tope'].value==='$23.000'&&!elements['#pr-enviar'].disabled);
+  // Avisos en español, sin la burbuja del navegador (#1376, punto 12): el
+  // formulario va con novalidate y cada campo mal llenado se dice en el
+  // estado, se marca y recibe el foco, sin guardar ni llamar a ninguna RPC.
+  let rpcs=0;ctx.supabaseClient.rpc=async()=>{rpcs++;return {data:null,error:null};};
+  const seccion={open:false};
+  for(const id of ['titulo','descripcion','precio','promedio','avance'])
+    Object.assign(elements['#pr-'+id],{atributos:{},setAttribute(k,v){this.atributos[k]=v;},getAttribute(k){return this.atributos[k]??null;},removeAttribute(k){delete this.atributos[k];},closest(){return seccion;}});
+  elements['#pr-titulo'].atributos={};
+  elements['#pr-precio'].atributos={'aria-describedby':'pr-precio-ayuda'};
+  run('renderBorradorProfesor(raiz,null)');
+  check('el formulario lleva novalidate',/<form class="profesor-form" id="profesor-borrador" novalidate>/.test(raiz.innerHTML));
+  check('y conserva los límites para el teclado y el lector de pantalla',/id="pr-titulo"[^>]*minlength="5"[^>]*maxlength="90"[^>]*required/.test(raiz.innerHTML)&&/id="pr-promedio"[^>]*min="1.1"[^>]*max="7"/.test(raiz.innerHTML));
+  check('el estado tiene id para apuntarle',/class="profesor-estado" id="pr-estado"/.test(raiz.innerHTML));
+  const sinEnviar=async(nombre,ajustes,aviso,foco)=>{
+    const antes={g:guardados,c:campanas,e:enviados};
+    const originales=Object.fromEntries(Object.keys(ajustes).map(k=>[k,elements['#pr-'+k].value]));
+    Object.entries(ajustes).forEach(([k,v])=>{elements['#pr-'+k].value=v;});
+    Object.values(elements).forEach(el=>{el.enfocado=false;});seccion.open=false;
+    await events['#pr-enviar:click']();
+    check(nombre+': aviso en español',elements['.profesor-estado'].textContent===aviso);
+    check(nombre+': foco en el campo',elements['#pr-'+foco].enfocado===true);
+    check(nombre+': no guarda, no envía ni llama a la base',guardados===antes.g&&campanas===antes.c&&enviados===antes.e&&rpcs===0);
+    const el=elements['#pr-'+foco];
+    Object.entries(originales).forEach(([k,v])=>{elements['#pr-'+k].value=v;});
+    return el;
+  };
+  const titulo=await sinEnviar('título de 3 letras',{titulo:'Abc'},'Ponle un título de 5 a 90 caracteres.','titulo');
+  check('el título queda marcado y apuntando al aviso',titulo.atributos['aria-invalid']==='true'&&titulo.atributos['aria-describedby']==='pr-estado');
+  check('y su sección se abre antes de enfocarlo',seccion.open===true);
+  events['#pr-titulo:input']();
+  check('al corregirlo, deja de estar marcado',!titulo.atributos['aria-invalid']&&!('aria-describedby' in titulo.atributos));
+  await sinEnviar('descripción corta',{descripcion:'Muy corta'},'Cuenta qué harás en la clase (20 a 1500 caracteres).','descripcion');
+  const precio=await sinEnviar('precio vacío',{precio:''},'Indica el precio de la clase entre $1.000 y $500.000, o $0 si es gratis.','precio');
+  check('el precio suma el aviso a su ayuda',precio.atributos['aria-describedby']==='pr-precio-ayuda pr-estado');
+  events['#pr-precio:change']();
+  check('y al corregirlo vuelve a su ayuda sola',precio.atributos['aria-describedby']==='pr-precio-ayuda'&&!precio.atributos['aria-invalid']);
+  const contactoVacio=await sinEnviar('contacto vacío',{contacto:''},'Escribe tu número de WhatsApp completo, por ejemplo +56 9 1234 5678.','contacto');
+  check('el contacto vacío se marca bajo su casilla',contactoVacio.atributos['aria-invalid']==='true'&&elements['#pr-contacto-error'].hidden===false);
+  events['#pr-contacto:input']({inputType:'insertText'});
+  await sinEnviar('promedio fuera de rango',{promedio:'9'},'Revisa el promedio y el avance elegidos para tu público.','promedio');
+  await sinEnviar('promedio con dos decimales',{promedio:'5.25'},'Revisa el promedio y el avance elegidos para tu público.','promedio');
+  await sinEnviar('avance con decimales',{avance:'20.5'},'Revisa el promedio y el avance elegidos para tu público.','avance');
+  await sinEnviar('días fuera de rango',{dias:'0'},`La campaña dura entre 1 y ${run('MAX_DIAS_CAMPANA')} días.`,'dias');
+  const guardadosAntesBien=guardados;
+  await events['#pr-guardar:click']();
+  check('con todo bien sigue al guardado de siempre',guardados===guardadosAntesBien+1&&!elements['#pr-promedio'].atributos['aria-invalid']);
+  // Nuevo anuncio: botón propio habilitado; un flyer inválido limpia el nombre.
+  run('renderBorradorProfesor(raiz,null)');
+  check('nuevo anuncio trae el botón «Elegir flyer» y su estado',
+    /<label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer<\/label>/.test(raiz.innerHTML)&&
+    /<input id="pr-flyer" class="horario-foto-input"[^>]*>/.test(raiz.innerHTML)&&
+    !/<input id="pr-flyer"[^>]*disabled/.test(raiz.innerHTML)&&/id="pr-flyer-estado" role="status"/.test(raiz.innerHTML)&&
+    !/<input(?![^>]*horario-foto-input)[^>]*type="file"/.test(raiz.innerHTML));
+  elements['#pr-flyer-estado'].textContent='viejo.png';
+  elements['#pr-flyer'].files=[{name:'flyer.gif',type:'image/gif',size:1200}];elements['#pr-flyer'].value='C:\\fakepath\\flyer.gif';
+  events['#pr-flyer:change']();
+  check('un flyer inválido vacía el input y el nombre',elements['#pr-flyer'].value===''&&elements['#pr-flyer-estado'].textContent==='');
+  elements['#pr-flyer'].files=[];
+  // En edición el flyer no se cambia: nada de botón, input ni estado.
+  run(`renderBorradorProfesor(raiz,{id:'dddddddd-dddd-4ddd-dddd-dddddddddddd',estado:'publicado',titulo:'Clases de Cálculo I'},{propio:true})`);
+  check('en edición no aparece el selector de flyer',!/horario-foto-btn|horario-foto-input|pr-flyer-estado|id="pr-flyer"/.test(raiz.innerHTML));
   console.log(`Formulario de profesor OK: ${n}`);
 })().catch(e=>{console.error('FAIL:',e.message);process.exitCode=1;});
