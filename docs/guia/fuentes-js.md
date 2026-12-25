@@ -109,6 +109,7 @@ npm test                     # ensambla ANTES de ejecutar toda la suite
 npm test -- --resumen         # mismos tests; detalle en .cache/tests.log
 npm test -- canvas sync       # solo los archivos cuyo nombre contiene esas palabras
 npm test -- --serie           # de a uno (por defecto, uno por núcleo a la vez)
+npm test -- --parte=1/3       # un tercio de los archivos (así corre en GitHub)
 npm test -- --limite=600      # segundos por archivo antes de cortarlo (300 por defecto)
 node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 ```
