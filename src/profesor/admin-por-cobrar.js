@@ -213,7 +213,7 @@ function abrirPagoCampanaAdmin(b,hoja,k,repintar,prefijo='pc'){
     confirmar.disabled=true;
     try{
       const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'cobrado',p_monto_clp:total});
-      if(r.error||r.data!==true){error.textContent=r.error?.message||'No se guardó el pago. Actualiza e intenta de nuevo.';return;}
+      if(r.error||r.data!==true){error.textContent=mensajeErrorAdmin(r.error,'No se guardó el pago. Actualiza e intenta de nuevo.');return;}
       showToast(`Pago de ${pesosClase(v)} registrado`);await repintar();
     }catch(e){error.textContent='No pudimos guardar el pago. Revisa tu conexión.';}
     finally{if(confirmar.isConnected)confirmar.disabled=false;}
