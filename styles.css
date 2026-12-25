@@ -2423,6 +2423,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .hist-ramo-val{font-family:var(--font-ui);font-weight:700;font-variant-numeric:tabular-nums;font-size:.9375rem;letter-spacing:-.02em;}
 /* El resultado en palabras junto a la nota: gris del texto y no el color del semáforo, que no llega a 4,5:1 en todos los niveles. */
 .hist-ramo-row .hist-ramo-estado{flex:none;min-width:5.75em;font-family:var(--font-ui);font-size:.75rem;font-weight:500;color:var(--fg2);text-align:left;}
+/* En el celular va debajo de la nota: al lado le quitaba ancho al nombre del ramo y lo partía. */
+@media(max-width:599px){
+  .hist-ramo-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;row-gap:0;min-height:44px;}
+  .hist-ramo-row :is(.hist-ramo-name,.hist-pencil){grid-row:1/span 2;}
+  .hist-ramo-row .hist-ramo-val{grid-column:2;align-self:end;text-align:right;}
+  .hist-ramo-row .hist-ramo-estado{grid-column:2;grid-row:2;align-self:start;min-width:0;text-align:right;}
+  .hist-ramo-row .hist-ramo-estado:empty{display:none;}
+  .hist-ramo-row .hist-ramo-val:has(+.hist-ramo-estado:empty){grid-row:1/span 2;align-self:center;}
+  .hist-ramo-row .hist-pencil{grid-column:3;}
+}
 .hist-pencil{width:13px;height:13px;color:var(--fg3);opacity:0;transition:opacity var(--motion-fast);flex-shrink:0;}
 .hist-cr{font-size:0.6875rem;font-weight:600;color:var(--fg3);background:var(--muted);border-radius:6px;padding:1px 6px;letter-spacing:-.01em;}
 .hist-edited{font-size:.8125rem;font-weight:600;color:var(--primary);background:color-mix(in srgb,var(--primary),transparent 86%);border-radius:6px;padding:1px 6px;}
