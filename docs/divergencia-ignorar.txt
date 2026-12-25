@@ -109,3 +109,26 @@
 #2423 solo-main peso de la web: el lector del horario se baja al usarlo (la app trae sus archivos adentro)
 #2428 solo-main espera del lector del horario que main baja al usarlo (#2423); la app lo trae adentro
 #2521 solo-main calculadora pública /nota-examen
+#2663 solo-main auditor de programas: herramienta y prueba del repo, los arreglos de programas sí van a ios
+
+# Revisión 23-12 (turno nocturno): functions/, SQL, deploy y páginas públicas
+#1649 solo-main functions/mcp (se publica solo desde main)
+#2125 solo-main functions/mcp
+#2127 solo-main functions/mcp
+#2153 solo-main functions/mcp
+#2156 solo-main functions/mcp
+#2210 solo-main functions/mcp
+#2223 solo-main functions/mcp
+#2050 solo-main functions/ds (proxy de PostHog)
+#2054 solo-main functions/ga (proxy de GA)
+#2116 solo-main solo SQL (se aplica desde main)
+#2263 solo-main solo SQL (se aplica desde main)
+#2139 solo-main cron de Buscacursos (bin/, SQL y workflow)
+#2043 solo-main minificar dist/ en el deploy de la web
+#2048 solo-main minificar dist/ en el deploy de la web
+#2046 solo-main íconos PNG de la web (manifest y apple-touch-icon; la app usa los nativos)
+#2267 solo-main calculadoras públicas (páginas y bin/)
+#2339 solo-main páginas de notas por universidad (páginas y bin/)
+#2374 solo-main /profes
+#2251 solo-main landing
+#2232 ya-esta ios lo tiene como #2330; lo que difiere es el puente data-accion de main (como #1784)

@@ -19,7 +19,7 @@ function _mostrarJsonManual(json){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Exportar datos</div>
     <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:10px;">Copia todo este texto y pégalo al importar en el otro dispositivo.</p>
-    <textarea id="export-text" readonly aria-label="Tu código de exportación" style="width:100%;height:120px;padding:10px;border:1px solid var(--border2);border-radius:8px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--muted);color:var(--fg);">${esc(json)}</textarea>
+    <textarea id="export-text" readonly aria-label="Tu código de exportación" style="width:100%;height:120px;padding:10px;border:1px solid var(--border2);border-radius:8px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--card);color:var(--fg);">${esc(json)}</textarea>
     <div class="modal-btns" style="margin-top:12px;">
       <button class="btn-cancel" data-accion="closeModal">Cerrar</button>
       <button class="btn-confirm" data-accion="copiarTextoExportado">Copiar</button>
@@ -31,7 +31,7 @@ function abrirImportar(){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Importar datos</div>
     <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:10px;">Pega aquí el texto que exportaste desde el otro dispositivo. <b>Esto reemplazará tus datos actuales.</b></p>
-    <textarea id="import-text" aria-label="Código de exportación" placeholder="Pega aquí tu código de exportación..." style="width:100%;height:120px;padding:10px;border:1px solid var(--border2);border-radius:8px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--muted);color:var(--fg);"></textarea>
+    <textarea id="import-text" aria-label="Código de exportación" placeholder="Pega aquí tu código de exportación..." style="width:100%;height:120px;padding:10px;border:1px solid var(--border2);border-radius:8px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--card);color:var(--fg);"></textarea>
     <div class="modal-btns" style="margin-top:12px;">
       <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button class="btn-confirm" data-accion="confirmarImportar">Importar</button>

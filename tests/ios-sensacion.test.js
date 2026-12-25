@@ -27,14 +27,15 @@ function arnes(nativa=true){
  {
   // iOS avisa el alto del teclado antes de achicar la página: el campo sube con él.
   const b=arnes();b.cuadros();b.ctx.matchMedia=()=>({matches:false});b.ctx.parseFloat=parseFloat;const pedidos=[];
-  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800}),querySelector:()=>null,scrollTo:o=>pedidos.push(o)};
+  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100,bottom:800,height:700}),querySelector:()=>null,scrollTo:o=>pedidos.push(o)};
   b.d.activeElement={matches:()=>true,parentElement:c,getBoundingClientRect:()=>({top:656,bottom:700}),getClientRects:()=>[1]};
   const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
   assert.equal(pedidos[0].top,700-(libre-300-16),'sube lo que el teclado va a tapar');assert.equal(pedidos[0].behavior,'smooth');assert.equal(c.style.paddingBottom,'320px','y presta ese alto al final del contenido');
+  const alto=b.w.visualViewport.height;b.w.visualViewport.height=800;b.eventos.tamano();assert.equal(c.style.paddingBottom,'320px','el aviso inicial de observar la hoja no cuenta: el teclado recién parte');b.w.visualViewport.height=alto;
   b.eventos['vp-resize']();assert.equal(c.style.paddingBottom,'320px','la hoja todavía no se achica: lo prestado sigue');
   b.eventos.tamano();assert.equal(c.style.paddingBottom,'320px','se achicó la app pero la hoja no: devolverlo acá hacía saltar el campo');
-  const entera=c.getBoundingClientRect;c.getBoundingClientRect=()=>({top:100,bottom:libre});b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');c.getBoundingClientRect=entera;
+  const entera=c.getBoundingClientRect;c.getBoundingClientRect=()=>({top:100,bottom:libre+30,height:libre-70});b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');c.getBoundingClientRect=entera;
   b.eventos.keyboardDidHide();b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(c.style.paddingBottom,'320px');
   b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
   // La lista termina 38 pt antes que la pantalla: el campo no queda cortado por su borde.
@@ -52,6 +53,7 @@ function arnes(nativa=true){
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
+ {const f=leer('src/app/teclado-y-entrada-notas.js').match(/function soltarEspacioTeclado\(\)\{[\s\S]*?\n\}/)[0],hoja={style:{paddingBottom:'320px'}},otra={style:{paddingBottom:'9px'}};vm.runInNewContext(f+';soltarEspacioTeclado()',{_prestadoAlTeclado:hoja,document:{querySelectorAll:()=>[hoja,otra]}});assert.deepEqual([hoja.style.paddingBottom,otra.style.paddingBottom],['320px',''],'el ajuste web no le quita a la hoja lo prestado: el campo saltaba 101 pt');}
  {const f=leer('src/app/instalacion-nativa.js').match(/function listaSugerencias[^\n]*/)[0],lista=ios=>vm.runInNewContext(f+";listaSugerencias('x')",{enAppIOS:()=>ios});assert.equal(lista(true),'','en iPhone la lista tapaba las filas de abajo');assert.equal(lista(false),' list="x"');}
  assert.match(leer('ios/App/App/MainViewController.swift'),/keyboardWillShowNotification[\s\S]*view\.window\?\.backgroundColor = webView\?\.underPageBackgroundColor/,'la ventana detrás del teclado toma el fondo de la página');
  const css=leer('styles.css'),bloque=css.slice(css.indexOf('/* Interacción nativa:'));

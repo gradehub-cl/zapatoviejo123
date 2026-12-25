@@ -57,28 +57,22 @@ function dibujarStats(){
     const filaNecesidad=x=>{
       const imposible=x.necesita>escalaNotas().max;
       const ex=exigenciaNotaNecesaria(x.necesita)||{palabra:'',color:'var(--fg2)'};
-      const valor=imposible?'—':nfNecesaria(Math.max(1,x.necesita));
-      // La cifra va del color que marca el medidor y una frase a su izquierda
-      // dice qué es: se lee sola sin conocer la pantalla (pedido frecuente,
-      // Lucas 2026-11-19). Si ya no alcanza, no hay cifra que presentar y la
-      // frase va bajo el nombre.
-      const lectura=imposible?'':'<span class="stats-priority-lectura">En lo que te queda necesitas</span>';
       const sub=imposible
         ? `Ya no alcanza solo con lo que te queda · vas ${fmtPromedio(x.avg)}`
         : x.abierto
           ? `Vas ${fmtPromedio(x.avg)} · puede bajar según cuántas notas te tomen`
           : `Vas ${fmtPromedio(x.avg)}`;
+      // El título de la sección ya dice qué es la cifra; la palabra dice cuánto
+      // exige sin depender del color. Si no alcanza, no hay cifra que mostrar.
       return `<button class="ag-row stats-priority-row" data-accion="openRamo" data-args="${argsAccion(String(x.ramo.id))}">
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
-        <div class="ag-row-main stats-priority-texto">
+        <div class="ag-row-main">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
-          <div class="ag-row-sub${x.abierto&&!imposible?' es-larga':''}">${sub}</div>
-          ${lectura}
+          <div class="ag-row-sub">${sub}</div>
         </div>
-        <div class="stats-priority-medidor">${htmlMedidorNota(imposible?escalaNotas().max:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
+        <div class="stats-priority-nota" style="color:${ex.color}">${imposible?'':`<span class="sr-solo">Necesitas </span><b>${nfNecesaria(Math.max(1,x.necesita))}</b>`}<small>${ex.palabra}</small></div>
       </button>`;
     };
-    // La evolución reutiliza el motor; el contorno muestra el mismo avance.
     if(!seccionOculta('ritmo'))piezas.ritmo=tarjetaEvolucionStatsHTML(g,avance.pct);
     // Qué mueve el promedio: cada ramo suma o resta según cuánto se aleja del
     // promedio y cuánto pesa. Verde lo que suma y rojo lo que resta (Lucas,
@@ -108,11 +102,11 @@ function dibujarStats(){
       const proy=proyeccionSemestre(S.ramos);
       // Se muestran solo 3, ordenados por lo que exigen: una lista de ocho ramos
       // deja de ser una prioridad. El texto que lo explicaba se sacó el
-      // 2026-10-26 (Lucas): el medidor de cada ramo ya dice cuánto exige.
+      // 2026-10-26 (Lucas): la palabra de cada ramo ya dice cuánto exige.
       if(falta.length){
         piezas.prioridades=`
         <div class="section-hd" style="padding:0 20px 8px;">
-          <span class="section-hd-title">Tus prioridades hoy</span>
+          <span class="section-hd-title">Lo que necesitas para aprobar</span>
         </div>
         <div class="stat-card stats-section-card stats-prioridades">
           ${falta.slice(0,3).map(filaNecesidad).join('')}
@@ -201,9 +195,14 @@ function nivelColorRamo(r,n){
   const nivel=nivelNota(notaFinalOficial(n,r),true);
   return nivelRamo(r,n)==='warn'&&nivel==='good'?'warn':nivel;
 }
+// La palabra del semáforo de un ramo archivado; sin nivel («—»), ninguna. La
+// usan la voz y la etiqueta visible, así nunca dicen cosas distintas.
+function estadoHistRamo(r,avg){
+  return {good:'aprobado',warn:'al borde',bad:'reprobado'}[nivelColorRamo(r,avg)]||'';
+}
 // Nombre accesible de un ramo archivado: lo que se ve en la fila y, al final, la acción.
 function nombreVozHistRamo(r,avg,incompleto){
-  const nota=fmtNotaRamo(r,avg),estado={good:'aprobado',warn:'al borde',bad:'reprobado'}[nivelColorRamo(r,avg)];
+  const nota=fmtNotaRamo(r,avg),estado=estadoHistRamo(r,avg);
   const partes=[r.nombre,nota==='—'?'sin nota':nota];
   if(estado)partes.push(estado);
   if(incompleto)partes.push('Cierre incompleto');
@@ -246,9 +245,14 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
         const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
         const ramosRows=ramosHistorial.map(r=>{
           const avg=histRamoAvg(r,h.ramos),incompleto=cierreRamoIncompleto(r,h.ramos);
+          // El resultado también en palabras, no solo en el color de la nota. Con
+          // cierre incompleto basta su aviso: el estado todavía no es definitivo.
+          // Vacía, la caja igual va para que las notas queden en columna.
+          const estado=incompleto?'':estadoHistRamo(r,avg);
           return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="${esc(nombreVozHistRamo(r,avg,incompleto))}">
             <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
+            <span class="hist-ramo-estado" aria-hidden="true">${estado?estado[0].toUpperCase()+estado.slice(1):''}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           </button>`;
         }).join('');

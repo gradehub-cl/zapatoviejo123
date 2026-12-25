@@ -162,8 +162,41 @@ console.log('\n=== Oferta en la Agenda ===');
   chk('en la web no aparece',contexto(false).run('ofertaAvisosHTML()')==='');
 }
 
+console.log('\n=== Tu semana, los domingos ===');
+const semana=c=>c.run(`avisosDeSemana(${AHORA}).map(x=>x.at.getDate()+'/'+(x.at.getMonth()+1)+' '+horaDe(x.at)+' '+x.titulo+' | '+x.cuerpo)`);
+{
+  // Miércoles 7-10. Domingos: 11, 18, 25 de octubre y 1 de noviembre.
+  const c=contexto(true);
+  chk('dice lo de lunes a domingo, con su día, y no manda nada en semanas vacías',semana(c).join()==='18/10 19:00 Tu semana: 1 evaluación | Examen de Cálculo Sintético el martes.');
+  const con=f=>{c.run(`S.ramos=normalize({ramos:[{id:'s',nombre:'Química Sintética',color:'#000',gates:[],categorias:${JSON.stringify(f.map((fecha,i)=>({id:'e'+i,nombre:'Prueba '+(i+1),peso:20,fecha,notas:[]})))}}]}).ramos`);return semana(c);};
+  chk('dos: «y»; el domingo siguiente también cuenta, este no',con(['2026-10-11','2026-10-12','2026-10-18']).join()==='11/10 19:00 Tu semana: 2 evaluaciones | Prueba 2 de Química Sintética el lunes y Prueba 3 de Química Sintética el domingo.');
+  chk('con cinco nombra dos y cuenta el resto',/Tu semana: 5 evaluaciones \| Prueba 1 .* el lunes, Prueba 2 .* el martes y 3 más\.$/.test(con(['2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16'])[0]));
+  chk('sin abrir la app, se acaba a los cuatro domingos',con(['2026-10-13','2026-10-20','2026-10-27','2026-11-03','2026-11-10']).length===4);
+  con(['2026-10-12']);
+  chk('solo el lunes y con los otros avisos prendidos: basta el de la víspera',c.run(`avisosDeSemana(${AHORA},true).length`)===0&&c.run(`avisosDeSemana(${AHORA},false).length`)===1);
+  con(['2026-10-13']);
+  chk('un domingo antes de las 19:00 alcanza a salir; después, no',c.run('avisosDeSemana(new Date(2026,9,11,18,59)).length')===1&&c.run('avisosDeSemana(new Date(2026,9,11,19,0)).length')===0);
+}
+
 console.log('\n=== Opt-in: sin activar no se programa nada ===');
 (async()=>{
+  {
+    const c=contexto(true);
+    chk('el de los domingos viene apagado',c.run('avisoSemanaActivo()')===false);
+    chk('prenderlo pide el permiso y programa solo ese',(await c.run('alternarAvisoSemana()'))===true&&c.reg.pidioPermiso===1&&!c.almacen.has('gradehub_avisos_pruebas'));
+    c.reg.programadas.length=0;await c.run(`programarAvisosPruebas(${AHORA})`);
+    chk('va sin alarma exacta y abre la Agenda',c.reg.programadas.length===1&&c.reg.programadas[0].isExactNotification===false&&c.reg.programadas[0].extra.url==='cl.gradehub.app://agenda');
+    c.almacen.set('gradehub_avisos_pruebas','1');await c.run(`programarAvisosPruebas(${AHORA})`);
+    const ids=c.reg.pendientes.map(n=>n.id);
+    chk('convive con los de cada evaluación sin repetir identificadores',ids.length===6&&new Set(ids).size===6);
+    await c.run('alternarAvisoSemana()');c.reg.programadas.length=0;await c.run(`programarAvisosPruebas(${AHORA})`);
+    chk('apagarlo saca solo el de los domingos',!c.almacen.has('gradehub_aviso_semana')&&c.reg.pendientes.length===5&&!c.reg.pendientes.some(n=>/^Tu semana/.test(n.title)));
+    c.almacen.set('gradehub_aviso_semana','1');await c.run('cancelarAvisosCuenta()');
+    chk('al salir de la cuenta también se va',c.reg.pendientes.length===0);
+    const no=contexto(true,{permiso:'denied'});
+    chk('sin permiso no queda prendido',(await no.run('alternarAvisoSemana()'))===false&&!no.almacen.has('gradehub_aviso_semana')&&no.porId('s-aviso-semana').checked===false);
+    chk('en la web no hace nada',(await contexto(false).run('alternarAvisoSemana()'))===false);
+  }
   await a.run(`programarAvisosPruebas(${AHORA})`);
   chk('sin activar, cero avisos',a.reg.programadas.length===0);
   a.run(`sincronizarActividadesPrueba(${AHORA})`);

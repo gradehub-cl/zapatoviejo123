@@ -1,0 +1,13 @@
+{
+ "fen|programacion para analitica de datos|pide-de-menos": "La regla habla de una «Solemne II» y el programa cargado tiene una sola solemne: falta el documento para saber a cuál se refiere. Modelarla a ciegas podría reprobar a alguien que aprobó",
+ "fen|introduccion a la macroeconomia|pide-de-menos": "Es un promedio simple y los mínimos de grupo ponderan por peso (50 y 30). Hace falta una regla nueva en el motor",
+ "fen|introduccion a la macroeconomia|una-seccion": "80% común a todas las secciones y 20% de cada profesor; la ficha lo avisa",
+ "fen|tecnologia y sistemas de informacion|una-seccion": "70% común y 30% de cada sección; la ficha lo avisa. Falta decidir si basta con el aviso",
+ "fen|marketing|una-seccion": "La solemne es común y el resto de cada sección; la ficha lo avisa. Falta decidir si basta con el aviso",
+ "fen|metodos matematicos iv|hermanos": "Viene de reportes de estudiantes, no de un programa, y nadie reportó un mínimo. Se corrige cuando llegue el programa",
+ "fen|microeconomia i|hermanos": "Su programa no trae mínimos (Otoño 2026); los de II y IV sí",
+ "fen|macroeconomia i|hermanos": "Lo que se transcribió de su programa no trae mínimos; los de III y IV sí",
+ "uc|ING1004|pide-de-menos": "Depende del promedio del equipo en la evaluación de pares, un dato que la app no tiene",
+ "uchile|UCH-TECMED|fisica i|pide-de-menos": "Cuenta unidades enteras, no evaluaciones: el motor todavía no cuenta grupos bajo un mínimo",
+ "uc|ICS1513|una-seccion": "El de todos es de la sección 4 de 2025-1. Falta que Lucas confirme que no es coordinado"
+}

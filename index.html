@@ -307,16 +307,16 @@ html.landing .carga-inicial-estado{visibility:hidden;}
        <button type="button" data-lp-per="mes" aria-pressed="false">Mes</button>
        <button type="button" data-lp-per="semestre" aria-pressed="true">Semestre</button>
       </div>
-      <div class="lp-speso" style="--p:84"><svg class="lp-scont" aria-hidden="true"><rect class="lp-scont-pista" pathLength="100"/><rect class="lp-scont-relleno" pathLength="100"/><rect class="lp-scont-halo" pathLength="100"/><rect class="lp-scont-punta" pathLength="100"/></svg><small>Peso evaluado</small><b>84%</b><small>Del peso evaluable de tus ramos.</small></div>
+      <div class="lp-speso" style="--p:84"><i aria-hidden="true"></i><span><b>84%</b> del semestre evaluado</span></div>
      </div>
     </div>
     <div class="lp-scel lp-s-prior">
-     <h3 class="lp-shd">Tus prioridades hoy</h3>
+     <h3 class="lp-shd">Lo que necesitas para aprobar</h3>
      <div class="lp-scard lp-slista">
-      <div class="lp-sprio" style="--rc:#f59e0b"><span class="lp-sramo"><b>Microeconomía</b><small>Vas 4,2</small></span><span class="lp-slee">En lo que te queda necesitas:</span>
-       <span class="lp-smed lp-ok" style="--n:.43"><svg viewBox="0 0 80 46" aria-hidden="true"><defs><linearGradient id="lp-smed-g" x1="0" x2="1" y1="0" y2="0"><stop class="lp-g1" offset="0"/><stop class="lp-g2" offset=".5"/><stop class="lp-g3" offset="1"/></linearGradient></defs><path class="lp-smed-pista" d="M8 40a32 32 0 0 1 64 0"/><line class="lp-smed-aguja" x1="40" y1="40" x2="40" y2="14"/></svg><b>3,6</b><small>Al alcance</small></span></div>
-      <div class="lp-sprio" style="--rc:#ef4444"><span class="lp-sramo"><b>Introducción a la Programación</b><small>Vas 3,6</small></span><span class="lp-slee">En lo que te queda necesitas:</span>
-       <span class="lp-smed lp-bad" style="--n:.75"><svg viewBox="0 0 80 46" aria-hidden="true"><path class="lp-smed-pista" d="M8 40a32 32 0 0 1 64 0"/><line class="lp-smed-aguja" x1="40" y1="40" x2="40" y2="14"/></svg><b>5,5</b><small>Exigente</small></span></div>
+      <div class="lp-sprio" style="--rc:#f59e0b"><span class="lp-sramo"><b>Microeconomía</b><small>Vas 4,2</small></span>
+       <span class="lp-smed lp-ok"><b>3,6</b><small>Al alcance</small></span></div>
+      <div class="lp-sprio" style="--rc:#ef4444"><span class="lp-sramo"><b>Introducción a la Programación</b><small>Vas 3,6</small></span>
+       <span class="lp-smed lp-bad"><b>5,8</b><small>Muy exigente</small></span></div>
      </div>
     </div>
     <div class="lp-scel lp-s-curso">
@@ -402,7 +402,7 @@ html.landing .carga-inicial-estado{visibility:hidden;}
      <button type="button" class="lp-u" data-lp-u="uc" aria-pressed="false" style="--u:#173F8A;--u-t:#FEC60D"><i>UC</i>UC</button>
      <button type="button" class="lp-u" data-lp-u="uch" aria-pressed="false" style="--u:#004B93;--u-t:#fff"><i>UCH</i>UChile y FEN</button>
      <button type="button" class="lp-u" data-lp-u="uai" aria-pressed="false" style="--u:#1D1E20;--u-t:#fff"><i>UAI</i>UAI</button>
-     <button type="button" class="lp-u" data-lp-u="uandes" aria-pressed="false" style="--u:#E00034;--u-t:#fff"><i>UA</i>UAndes</button>
+     <button type="button" class="lp-u" data-lp-u="uandes" aria-pressed="false" style="--u:#E00034;--u-t:#fff"><i style="padding:0;font-size:9px;letter-spacing:-.02em">UANDES</i>UAndes</button>
      <button type="button" class="lp-u" data-lp-u="udd" aria-pressed="false" style="--u:#005293;--u-t:#fff"><i>UDD</i>UDD</button>
     </div>
     <div class="lp-buscador lp-glass lp-ubusca">
@@ -599,7 +599,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="ob-wrap">
     <div class="ob-icon ob-icon-logo ob-icon-brand"><img src="logo.svg?v=__ASSET_VERSION__" alt="GradeHub" width="72" height="72" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;"/></div>
     <div class="ob-brand">GradeHub</div>
-    <h1 class="ob-title" id="auth-titulo">Mejor que tu <span class="ob-title-accent">Excel.</span></h1>
+    <h1 class="ob-title" id="auth-titulo">Tu semestre, <span class="ob-title-accent">más claro.</span></h1>
     <div class="ob-sub" id="auth-sub">Tus notas, tu promedio y cuánto te falta para aprobar.</div>
     <p class="invitacion-amigo-app" id="auth-invitacion-app" hidden></p>
     <p class="invitacion-profesor-contexto" id="auth-invitacion-profesor" hidden>Te invitaron a compartir notas con un profesor. Al entrar, tú elegirás los ramos; no verá tus otros ramos ni tu correo.</p>
@@ -679,7 +679,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="asp-card">
         <div class="asp-eyebrow">Estadísticas</div>
         <div class="asp-semester">Sem. 2 · 2026</div>
-        <div class="asp-gpa-label">Promedio general</div>
+        <div class="asp-gpa-label">Promedio del semestre</div>
         <div class="asp-gpa">5,2</div>
         <div class="asp-section-title">Avance del semestre</div>
         <div class="asp-progress-card">
@@ -808,7 +808,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <h1 class="ob-title ob-title-left" tabindex="-1" id="ob-titulo-universidad">¿Cuál es tu universidad?</h1>
       <div class="universidad-busqueda">
         <input type="search" class="universidad-buscar" id="ob-tenant-buscar" aria-label="Buscar universidad" aria-controls="tenant-grid" placeholder="Universidad o instituto" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-al-escribir="renderTenantPick" data-args='[true]'/>
-        <p class="universidad-busqueda-ayuda">Podrás agregar tus ramos a mano.</p>
+        <p class="universidad-busqueda-ayuda">Si te falta algún ramo, lo agregas a mano.</p>
         <p class="universidad-busqueda-estado" id="ob-tenant-estado" role="status"></p>
       </div>
       <div id="tenant-grid" class="ob-options"></div>
@@ -878,7 +878,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="scroll">
     <div class="greet-hero"><div class="greet-line" id="home-greeting">Hola</div><div id="home-hoy" class="home-hoy" hidden></div></div>
     <div class="gpa-card">
-      <div class="gpa-label">Promedio general</div>
+      <div class="gpa-label">Promedio del semestre</div>
       <div class="gpa-reading">
         <div class="gpa-num" id="home-gpa">·</div>
         <span class="promedio-exacto" id="home-gpa-exacto" hidden></span>
@@ -899,6 +899,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         </div>
       </div>
     </div>
+    <div id="home-insights" style="display:none;"></div>
     <div id="home-wrapped" class="home-wrapped" style="display:none;"></div>
     <section id="home-cierre" class="semestre-nuevo home-cierre" aria-labelledby="home-cierre-titulo" hidden></section>
     <section id="home-semestre-nuevo" class="semestre-nuevo" aria-labelledby="semestre-nuevo-titulo" hidden></section>
@@ -934,12 +935,15 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         <span class="chevron-r" aria-hidden="true">›</span>
       </button>
     </section>
-    <div id="home-insights" style="display:none;"></div>
-    <div id="home-evolucion" class="home-evolucion" hidden></div>
     <section id="home-semestres" class="home-semestres" aria-label="Tus semestres" hidden></section>
-    <button class="sim-global-cta" id="sim-global-btn" data-accion="openSimGlobalModal" style="display:none;">
-      <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
-    </button>
+    <div class="home-mas">
+      <button type="button" class="sim-global-cta" id="home-evolucion" data-accion="verEvolucionStats" hidden>
+        <span>Tu promedio en el tiempo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="sim-global-cta" id="sim-global-btn" data-accion="openSimGlobalModal" style="display:none;">
+        <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
+      </button>
+    </div>
     <!-- Aviso de instalación. Va acá, al final de la lista, y no flotando:
          se lee cuando se llega, se va con el scroll y nunca tapa un botón.
          app.js decide si aparece (ver `pintarAvisoInstalar`). -->
@@ -965,7 +969,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <!-- Dos grupos: en computador, el resumen queda a la izquierda y las
          evaluaciones a la derecha; en el celular no dibujan caja (display:contents). -->
     <div class="ficha-lado">
-    <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-seccion"></span><span id="ramo-profe" class="ramo-profe"></span></div>
+    <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-profe" class="ramo-profe"></span></div>
     <a id="ramo-canvas" class="ramo-canvas-enlace" hidden target="_blank" rel="noopener noreferrer">Abrir en Canvas<span aria-hidden="true"> ↗</span></a>
     <div class="ramo-hero">
       <div class="ficha-lbl" id="ramo-hero-lbl">Promedio hasta ahora</div>
@@ -978,6 +982,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="ficha-avance" id="ramo-avance" hidden></div>
       <div id="ramo-min-chip" class="ramo-chip" style="display:none;"></div>
       <section id="ramo-pronostico" class="ficha-pronostico" hidden></section>
+      <section id="ramo-ruta" class="ficha-pronostico" hidden></section>
       <div class="ramo-actions">
         <button id="sim-btn" data-accion="openSimuladorModal" class="ramo-action" style="display:none;">Simular mis notas<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="ramo-action calif-accion" id="calif-accion" hidden><span aria-hidden="true">★</span><span>Calificar profesor</span></button>

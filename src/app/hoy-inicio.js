@@ -206,7 +206,8 @@ function renderHoyInicio(ahora=new Date()){
   caja.hidden=!x;
   const html=x?`<strong>${esc(x.titulo)}</strong><span>${esc(x.detalle)}</span>`:'',va=x&&(x.ramoId||x.pestana||x.hacer);
   caja.innerHTML=!x?'':va?`<button type="button" class="home-hoy-linea">${html}</button>`:`<p class="home-hoy-linea">${html}</p>`;
-  if(va)caja.querySelector('button').onclick=()=>{track('hoy_inicio',{tipo:x.tipo});x.hacer?x.hacer():x.ramoId?openRamo(x.ramoId):showTab(x.pestana);};
+  const boton=va&&caja.querySelector('button');
+  if(boton)boton.onclick=()=>{track('hoy_inicio',{tipo:x.tipo});x.hacer?x.hacer():x.ramoId?openRamo(x.ramoId):showTab(x.pestana);};
   // La misma prueba no se repite más abajo como «Próxima evaluación».
   const abajo=document.getElementById('home-insights');
   if(abajo&&x&&x.tipo==='evaluacion')abajo.style.display='none';
