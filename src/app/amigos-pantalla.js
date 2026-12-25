@@ -1017,11 +1017,19 @@ function abrirDenunciarAmigo(username){
   openModal();
   document.getElementById('amigos-denuncia').addEventListener('submit',async ev=>{
     ev.preventDefault();const f=ev.target;
+    const boton=document.querySelector('[form="amigos-denuncia"]'); // vive en .modal-btns, fuera del <form>
+    if(boton&&boton.disabled)return;
+    if(boton){boton.disabled=true;boton.textContent='Enviando…';}
+    f.setAttribute('aria-busy','true');
     try{
       await rpcAmigos('denunciar_usuario',{p_username:username,p_motivo:f.motivo.value,p_detalle:f.querySelector('textarea').value});
       closeModal();
       showConfirm('Denuncia enviada',`¿Quieres bloquear también a @${username}? Dejarán de verse.`,()=>accionAmigos('bloquear',{user:username,confirmado:true}),{label:'Bloquear',danger:true});
-    }catch(e){showToast(mensajeErrorAmigos(e),true);}
+    }catch(e){
+      f.removeAttribute('aria-busy');
+      if(boton){boton.disabled=false;boton.textContent='Enviar denuncia';}
+      showToast(mensajeErrorAmigos(e),true);
+    }
   });
 }
 async function abrirBloqueados(){
