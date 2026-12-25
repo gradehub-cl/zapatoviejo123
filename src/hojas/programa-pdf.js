@@ -2,7 +2,12 @@
 // que se baja al abrirla. La tarjeta de la ficha y la entrada siguen en
 // src/app/programas-pdf.js.
 // El selector de archivos de Android no ofrece la cámara, como sí el del iPhone.
-const detalleElegirPrograma=()=>enAppNativa()&&!enAppIOS()?'El PDF o las fotos de cada página':'Saca fotos de cada página o elige el PDF';
+// En la web, celular y tablet (puntero táctil) abren la cámara; el computador no.
+const detalleElegirPrograma=()=>{
+  if(enAppNativa())return enAppIOS()?'Saca fotos de cada página o elige el PDF':'El PDF o las fotos de cada página';
+  const tactil=!!window.matchMedia?.('(pointer: coarse)')?.matches;
+  return tactil?'Saca fotos de cada página o elige el PDF':'Elige el PDF o las fotos de cada página';
+};
 function programaUuid(){
   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
@@ -181,7 +186,7 @@ function mostrarRecepcionProgramaPdf(duplicado,conIA=true){
 // `inicial` ({archivo}): un PDF que ya trajo la app (Docencia Web FEN,
 // fen-docencia.js). Se usa solo si el servidor dice que falta el programa.
 function abrirProgramaPdf(ramoId,inicial=null){
-  const r=S.ramos.find(x=>x.id===ramoId);if(!r||!enAppNativa()||esCuentaProfesor())return;
+  const r=S.ramos.find(x=>x.id===ramoId);if(!r||esCuentaProfesor())return;
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'',periodo=periodoReporte(r),seccion=seccionReporte(r);
