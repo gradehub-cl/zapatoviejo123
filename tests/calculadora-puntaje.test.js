@@ -91,8 +91,9 @@ function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false,esc
   const elementos={};
   function el(id){return elementos[id] ||= {
     value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:false,attributes:{},
-    classList:{contains:c=>nativa&&id==='calc-app-pantalla'&&c==='calc-pantalla'},
-    dataset:nativa&&id==='calc-app-tabla-det'?{diferida:'true'}:{},
+    // Web y app arman la misma vista (#1376): la pantalla y la tabla diferida.
+    classList:{contains:c=>id==='calc-app-pantalla'&&c==='calc-pantalla'},
+    dataset:id==='calc-app-tabla-det'?{diferida:'true'}:{},
     style:{setProperty(k,v){this[k]=v;}},
     focus(){llamadas.push('foco:'+id);},
     setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];}
@@ -127,7 +128,9 @@ chk('ningún puntaje entra al estado guardable',!JSON.stringify(caso.ctx.S).incl
 caso=escenarioCalculadora();
 caso.el('calc-app-puntaje').value='30';caso.el('calc-app-total').value='50';
 caso.el('calc-app-ramo').value=caso.ramo.id;caso.ctx.seleccionarRamoCalculadoraApp();
-caso.el('calc-app-exigencia').value='60';caso.el('calc-app-destino').value='2';
+// Como en la pantalla: escribir dispara editar y salir del campo, recordar.
+caso.el('calc-app-exigencia').value='60';caso.ctx.editarExigenciaCalculadoraApp();caso.ctx.recordarExigenciaCalculadoraApp();
+caso.el('calc-app-destino').value='2';
 caso.ctx.calcularNotaApp();
 chk('30/50 al 60 % aparece en vivo como 4,0',caso.el('calc-app-nota').textContent==='4,0');
 caso.ctx.guardarNotaCalculadoraApp();
@@ -173,6 +176,7 @@ console.log('\n=== Tabla de puntaje a nota: incremento a elección ===');
   chk('un incremento inválido vuelve a 1',gh_tablaPuntaje(5,0).paso===1&&gh_tablaPuntaje(5,'x').paso===1);
 }
 caso=escenarioCalculadora();
+caso.el('calc-app-tabla-det').open=true;
 caso.el('calc-app-total').value='4';caso.ctx.calcularNotaApp();
 const filas=()=>(caso.el('calc-app-tabla').innerHTML.match(/<tr/g)||[]).length;
 chk('la tabla sale con solo el total, sin esperar el puntaje',filas()===5);
@@ -184,7 +188,17 @@ const otro=caso.el('calc-app-paso');otro.value='2';caso.ctx.escribirPasoCalculad
 chk('otro incremento escrito a mano',filas()===3);
 otro.value='abc';caso.ctx.escribirPasoCalculadoraApp(otro);
 chk('uno inválido se marca y vuelve a 1',otro.attributes['aria-invalid']==='true'&&filas()===5);
-chk('la tabla parte abierta en la versión web',/<details id="calc-app-tabla-det" class="calc-tabla" open>/.test(caso.el('modal-content').innerHTML));
+// Regla nueva (#1376): la web ya no tiene su hoja propia con la tabla abierta.
+caso=escenarioCalculadora();
+chk('en la web abre la misma vista que en la app, con la tabla diferida y el foco en Cerrar',
+  caso.el('modal-content').innerHTML.includes('class="calc-pantalla"')&&
+  /<details id="calc-app-tabla-det" class="calc-tabla" data-diferida="true"/.test(caso.el('modal-content').innerHTML)&&
+  !/calc-tabla"[^>]*\sopen[\s>]/.test(caso.el('modal-content').innerHTML)&&
+  caso.llamadas.at(-1)==='foco:calc-app-cerrar');
+chk('la web ya no arma la hoja vieja ni lleva estilos en línea',
+  !caso.el('modal-content').innerHTML.includes('modal-title')&&!caso.el('modal-content').innerHTML.includes('style='));
+chk('la tabla tiene su propio scroll y se alcanza con el teclado',
+  /<div class="calc-tabla-scroll" tabindex="0" role="region" aria-label="[^"]+">/.test(caso.el('modal-content').innerHTML));
 
 caso=escenarioCalculadora({nativa:true});
 chk('en la app abre la vista completa y pone el foco en Cerrar',caso.el('modal-content').innerHTML.includes('class="calc-pantalla"')&&caso.llamadas.at(-1)==='foco:calc-app-cerrar');
