@@ -321,7 +321,7 @@ const CARRERAS_DECLARABLES={
     {n:'Licenciatura en Ciencias de la Actividad Física / Entrenador Deportivo',malla:'USACH-LCAF-ENTRENADOR-DEPORTIVO',alias:['Entrenador']},
     {n:'Licenciatura en Ciencias de la Actividad Física / Terapeuta en Actividad Física y Salud',malla:'USACH-LCAF-TERAPEUTA-AF-Y-SALUD',alias:['TAFS']},
     {n:'Licenciatura en Estudios Internacionales',malla:'USACH-LICENCIATURA-EN-ESTUDIOS-INTERNACIONALES'},
-    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Historia',malla:'USACH-LICENCIATURA-EN-HISTORIA',semestres:8},
     {n:'Licenciatura en Lingüística Aplicada a la Traducción Inglés-Japonés e Inglés-Portugués'},
     {n:'Medicina',malla:'USACH-MEDICINA',semestres:14},
     {n:'Obstetricia y Puericultura',malla:'USACH-OBSTETRICIA-Y-PUERICULTURA',alias:['Matronería']},
