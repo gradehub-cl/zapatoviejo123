@@ -67,15 +67,18 @@ chk('una sala corta pasa', validarPropuestaFechas({ fuente: 'Programa', fechas: 
 chk('una sala larga no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 'x'.repeat(61) }] }) || ''));
 chk('una sala que no es texto no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 12 }] }) || ''));
 
-console.log('\n=== La hoja de la evaluación (solo app) ===');
+console.log('\n=== La hoja de la evaluación (web y app) ===');
 ctx.window.Capacitor = null;
-chk('en la web la hoja no ofrece sala', !/-sala"/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10','18:30',true,'B12')`)));
-chk('ni la Agenda la muestra', run(`salaVisible({fecha:'2099-04-10',sala:'B12'})`) === '');
+chk('en la web la hoja también ofrece sala', /id="m-cat-sala"[^>]*value="B12"/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10','18:30',true,'B12')`)));
+chk('y la Agenda la muestra', run(`salaVisible({fecha:'2099-04-10',sala:'B12'})`) === 'Sala B12');
 ctx.window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
 const hoja = run(`campoFechaHoraHTML('m-cat','2099-04-10','18:30',true,'B12')`);
 chk('en la app trae el campo con lo guardado', /id="m-cat-sala"[^>]*value="B12"/.test(hoja) && /maxlength="60"/.test(hoja));
 chk('con nombre para VoiceOver', /aria-label="Sala \(opcional\)"/.test(hoja));
 chk('sin fecha queda desactivado', /id="m-cat-sala"[^>]*disabled/.test(run(`campoFechaHoraHTML('m-cat','',null,false,'')`)));
+chk('y dice qué falta para escribirla', /id="m-cat-sala"[^>]*placeholder="Primero pon la fecha"/.test(run(`campoFechaHoraHTML('m-cat','',null,false,'')`)) && /<label class="campo-sala">Sala<input[^>]*placeholder="Opcional"/.test(hoja));
+chk('fecha y hora llevan su nombre a la vista (iPhone las dibuja vacías)', [run(`campoFechaHoraHTML('m-cat','',null,false,'')`), run(`fechasCasillasHTML(__d.ramos[0],__d.ramos[0].categorias[1],3)`)]
+  .every(h => /<label class="campo-dia">Fecha<input type="date"/.test(h) && /<label class="campo-hora">Hora<input type="time"/.test(h)));
 chk('una hoja que no la pide no la muestra', !/-sala"/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10',null,false)`)));
 chk('la sala se escapa', !/<b>/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10',null,false,'<b>x')`)));
 chk('las casillas también la piden', /id="m-casilla-0-sala"/.test(run(`fechasCasillasHTML(__d.ramos[0],__d.ramos[0].categorias[1],3)`)));

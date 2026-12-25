@@ -18,7 +18,7 @@ const ctx={console,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},
   document:{getElementById:byId,createElement:el,addEventListener(){},documentElement:el(),body:el(),querySelector:()=>el(),querySelectorAll:()=>[]},
   localStorage:{getItem:()=>null,setItem:(...args)=>writes.push(args),removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}}};
 vm.createContext(ctx);
-for(const file of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])
+for(const file of ['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js'])
   vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx),S=run('S');
 const n=(id,valor,slot)=>({id,nombre:id,valor,peso:1,...(slot===undefined?{}:{slot})});
@@ -108,38 +108,41 @@ const pisoSimulado=ramo([c('prueba','Prueba escrita',50),c('cierre','Evaluación
 assert.match(pintar(pisoSimulado,{notas:{prueba:3}}),/^Con esto ya no alcanzas el 4,0/,
   'una nota hipotética ocupa su casilla y puede dejar una compuerta definitivamente bajo el mínimo');
 
-console.log('=== Requisitos por grupo y reemplazo por promedio en la app ===');
-const enAppOriginal=run('enAppNativa');
-const simuladorTenant=S.tenant;
-S.tenant='uc';
-run('enAppNativa=()=>true');
-const requisitos=ramo([c('escrita','Evaluación escrita',40,[n('n1',5)]),c('proyecto','Proyecto',60)],{
-  gates:[{type:'group_min',catIds:['escrita'],min:4,cap:3.9,nombre:'Parte escrita'},
-    {type:'group_min',catIds:['proyecto'],min:4.25,cap:3.9,exacto:true,nombre:'Parte práctica'}]});
-pintar(requisitos);
-assert.match(byId('sim-requisitos').innerHTML,/Parte escrita.*mínimo 4,0.*Cumple/);
-assert.match(byId('sim-requisitos').innerHTML,/Parte práctica.*mínimo 4,25.*Faltan notas/);
-assert.doesNotMatch(byId('sim-needed').textContent,/Parte práctica/);
-pintar(requisitos,{notas:{proyecto:4.24}});
-assert.match(byId('sim-requisitos').innerHTML,/Parte práctica.*mínimo 4,25.*4,24.*Bajo el mínimo/);
-assert.match(byId('sim-requisitos').innerHTML,/Parte escrita.*mínimo 4,0.*Cumple/);
+// Lo mismo en la web y en la app: no depende del teléfono (decisión del 2026-12-22).
+for(const nativa of [true,false]){
+  console.log(`=== Requisitos por grupo y reemplazo por promedio (${nativa?'app':'web'}) ===`);
+  const enAppOriginal=run('enAppNativa');
+  const simuladorTenant=S.tenant;
+  S.tenant='uc';
+  run(`enAppNativa=()=>${nativa}`);
+  const requisitos=ramo([c('escrita','Evaluación escrita',40,[n('n1',5)]),c('proyecto','Proyecto',60)],{
+    gates:[{type:'group_min',catIds:['escrita'],min:4,cap:3.9,nombre:'Parte escrita'},
+      {type:'group_min',catIds:['proyecto'],min:4.25,cap:3.9,exacto:true,nombre:'Parte práctica'}]});
+  pintar(requisitos);
+  assert.match(byId('sim-requisitos').innerHTML,/Parte escrita.*mínimo 4,0.*Cumple/);
+  assert.match(byId('sim-requisitos').innerHTML,/Parte práctica.*mínimo 4,25.*Faltan notas/);
+  assert.doesNotMatch(byId('sim-needed').textContent,/Parte práctica/);
+  pintar(requisitos,{notas:{proyecto:4.24}});
+  assert.match(byId('sim-requisitos').innerHTML,/Parte práctica.*mínimo 4,25.*4,24.*Bajo el mínimo/);
+  assert.match(byId('sim-requisitos').innerHTML,/Parte escrita.*mínimo 4,0.*Cumple/);
 
-const promedio=ramo([c('rendida','Prueba rendida',30,[n('n1',3)]),c('ausente','Prueba ausente',20),c('cierre','Examen',50)]);
-pintar(promedio);
-run("simToggleFalta('ausente');simSetFalta('ausente','promedio');simSetFaltaFuente('ausente',0,'rendida');");
-assert.equal(run('simProjectedRamo(S.ramos[0]).ausenciasJustificadas'),undefined,'falta elegir una segunda fuente');
-assert.equal(byId('sim-needed').textContent,'Elige las dos evaluaciones para simular el reemplazo');
-run("simSetFaltaFuente('ausente',1,'cierre')");
-assert.match(byId('sim-cats').innerHTML,/Promedio simple de dos evaluaciones/);
-assert.equal(byId('sim-needed').textContent,'Ingresa las dos notas para calcular el reemplazo simulado');
-run("simState.cierre=[{id:'nota-examen',valor:7}];renderSimulador()");
-assert.equal(run('estadoAusenciasJustificadas(simProjectedRamo(S.ramos[0])).activas[0].valor'),5);
-assert.equal(byId('sim-avg').textContent,'5,4','las fuentes pesan lo mismo para el reemplazo, con sus pesos habituales en el ramo');
-assert.equal(promedio.ausenciasJustificadas,undefined);
-assert.equal(promedio.reglasAusenciaJustificada,undefined);
-ctx.__enAppOriginal=enAppOriginal;
-run('enAppNativa=__enAppOriginal');
-S.tenant=simuladorTenant;
+  const promedio=ramo([c('rendida','Prueba rendida',30,[n('n1',3)]),c('ausente','Prueba ausente',20),c('cierre','Examen',50)]);
+  pintar(promedio);
+  run("simToggleFalta('ausente');simSetFalta('ausente','promedio');simSetFaltaFuente('ausente',0,'rendida');");
+  assert.equal(run('simProjectedRamo(S.ramos[0]).ausenciasJustificadas'),undefined,'falta elegir una segunda fuente');
+  assert.equal(byId('sim-needed').textContent,'Elige las dos evaluaciones para simular el reemplazo');
+  run("simSetFaltaFuente('ausente',1,'cierre')");
+  assert.match(byId('sim-cats').innerHTML,/Promedio simple de dos evaluaciones/);
+  assert.equal(byId('sim-needed').textContent,'Ingresa las dos notas para calcular el reemplazo simulado');
+  run("simState.cierre=[{id:'nota-examen',valor:7}];renderSimulador()");
+  assert.equal(run('estadoAusenciasJustificadas(simProjectedRamo(S.ramos[0])).activas[0].valor'),5);
+  assert.equal(byId('sim-avg').textContent,'5,4','las fuentes pesan lo mismo para el reemplazo, con sus pesos habituales en el ramo');
+  assert.equal(promedio.ausenciasJustificadas,undefined);
+  assert.equal(promedio.reglasAusenciaJustificada,undefined);
+  ctx.__enAppOriginal=enAppOriginal;
+  run('enAppNativa=__enAppOriginal');
+  S.tenant=simuladorTenant;
+}
 
 console.log('=== Reglas explícitas en pautas propias ===');
 const tenantAnterior=S.tenant;
@@ -311,7 +314,7 @@ byId('sim-in-cierre').value='4,5';
 run("simAddNota('cierre')");
 assert.equal(JSON.stringify(explorado),antes,'la simulación conserva intacto el ramo original');
 assert.equal(writes.length,0,'no se toca gradehub_v1 ni otra clave local al simular');
-assert.match(fs.readFileSync(path.join(root,'app.js'),'utf8'),/const necesaria=notaNecesaria\(proyectado,meta[,)]/);
+assert.match((fs.readFileSync(path.join(root,'app.js'),'utf8')+fs.readFileSync(path.join(root,'herramientas.js'),'utf8')),/const necesaria=notaNecesaria\(proyectado,meta[,)]/);
 // USM (0 a 100): pedir 0,5 no es tenerlo asegurado; con 0 la final queda en 54,9.
 S.tenant='usm';
 const usm=ramo([c('cert','Certámenes',90,[n('c1',61)]),c('tar','Tareas',10)],{origen:{tenant:'usm'}});

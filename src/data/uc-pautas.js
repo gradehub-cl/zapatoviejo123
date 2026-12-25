@@ -446,12 +446,11 @@ const PRESETS_UC={
       {nombre:'Pruebas',evals:['Interrogación 1','Interrogación 2','Examen'],min:4.0,cap:3.9},
       {nombre:'Tareas',evals:['Tarea 1','Tarea 2','Tarea 3'],min:4.0,cap:3.9},
     ],
-    // El motor pondera sin redondear NP y NT por separado: con NP 5,16 y NT 6,0
-    // el programa da 5,4 (5,2 y 6,0) y la app 5,3. Las compuertas sí calzan,
-    // porque se miden a la décima.
-    noCalcula:[
-      'El programa redondea la nota de Pruebas y la de Tareas a un decimal antes de calcular la final, así que tu nota oficial puede diferir en una décima',
-    ],
+    // Con NP 5,16 y NT 6,0 la final es 5,4 (5,2 y 6,0), no 5,3.
+    redondeo:{grupos:[
+      {evals:['Interrogación 1','Interrogación 2','Examen']},
+      {evals:['Tarea 1','Tarea 2','Tarea 3']},
+    ]},
     reglasDelCurso:[
       'Las actividades de taller pueden bonificar una nota final aprobada; la regla de acumulación se informa durante el semestre en Canvas',
     ],
@@ -1676,6 +1675,8 @@ const PRESETS_UC={
         ['Minitest',7,{lista:true}],
         ['Examen',30,{min:4.0,cap:3.9,exacto:true}],
       ],
+      // «Las notas no se aproximan y se trabajan con 1 decimal».
+      redondeo:{final:'truncar',grupos:[{evals:capitulos,modo:'truncar'}]},
       grupos:[
         {nombre:'Nota de capítulos',evals:capitulos,min:3.6,cap:'self',exacto:true},
         {nombre:'Nota final',evals:[...capitulos,'Examen'],min:4.0,cap:3.9,exacto:true},
@@ -1691,7 +1692,6 @@ const PRESETS_UC={
       },
       noCalcula:[
         'El programa exime con nota «superior a 5,5» y manda a examen entre 3,6 y 5,4: no dice qué pasa con un 5,5 justo. Confírmalo con tu profesor',
-        'El curso usa notas con un decimal y sin aproximar (un 4,58 es 4,5). La app redondea a la décima, así que tu nota oficial puede quedar una décima más abajo',
       ],
       reglasDelCurso:[
         'Con nota de capítulos de 3,5 o menos, repruebas sin derecho a examen',
@@ -2062,6 +2062,8 @@ const PRESETS_UC={
         ['Minitest',7,{lista:true}],
         ['Examen',30,{min:4.0,cap:3.9,exacto:true}],
       ],
+      // «Las notas no se aproximan y se trabajan con 1 decimal».
+      redondeo:{final:'truncar',grupos:[{evals:notaCapitulos,modo:'truncar'}]},
       grupos:[
         {nombre:'Nota de capítulos',evals:notaCapitulos,min:3.6,cap:'self',exacto:true},
         {nombre:'Nota final',evals:[...notaCapitulos,'Examen'],min:4.0,cap:3.9,exacto:true},
@@ -2077,7 +2079,6 @@ const PRESETS_UC={
       },
       noCalcula:[
         'El programa exime con nota «superior a 5,5» y manda a examen entre 3,6 y 5,4: no dice qué pasa con un 5,5 justo. Confírmalo con tu profesor',
-        'El curso usa notas con un decimal y sin aproximar (un 4,58 es 4,5). La app redondea a la décima, así que tu nota oficial puede quedar una décima más abajo',
       ],
       reglasDelCurso:[
         'Con nota de capítulos de 3,5 o menos, repruebas sin derecho a examen',

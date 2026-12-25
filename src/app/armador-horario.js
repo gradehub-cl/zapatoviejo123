@@ -21,7 +21,8 @@
 // libre; una ayudantía ahí se propone con aviso. Ramo fijado: con
 // `fijas:{MAT1610:{nrc:12345}}` solo cuenta esa sección y con
 // `fijas:{MAT1610:{profe:'Pérez Juan'}}` solo las de ese profe. Si lo fijado ya
-// no está en la oferta, el ramo queda sin opciones con motivo 'fija'.
+// no está en la oferta, el ramo queda sin opciones con motivo 'fija'. Con
+// `fijas:{MAT1610:{evita:'Pérez Juan'}}` cuentan todas menos las de ese profe.
 //
 // Cupos (idea de HorarioUC, que muestra los cupos por sección; solo la idea,
 // ese repo no tiene licencia): dentro de un mismo horario va primero la
@@ -82,17 +83,26 @@ function armadorBloquesSeccion(fila,{ayudantiaFlexible=true}={}){
   // Las secciones de BuscaCursos usan los módulos de la UC; las de otra U
   // (oferta-secciones.js) traen su `tenant` y usan los de esa U.
   const modulos=armadorModulosValidos(fila&&fila.tenant||'uc'),dias=armadorDiasValidos();
-  const bloques=[];let incompleto=false;
+  const bloques=[];let incompleto=false,falta=false;
   for(const b of Array.isArray(fila&&fila.horario)?fila.horario:[]){
     const modulo=Number(b&&b.modulo);
     const ds=Array.isArray(b&&b.dias)?b.dias.filter(d=>dias.has(d)):[];
-    if(!modulos[modulo]||!ds.length){incompleto=true;continue;}
-    const tipo=String(b.tipo||'').toUpperCase();
+    const tipo=String(b&&b.tipo||'').toUpperCase();
     const fijo=!(ayudantiaFlexible&&ARMADOR_TIPOS_FLEXIBLES.has(tipo));
+    if(!modulos[modulo]||!ds.length){incompleto=true;if(fijo)falta=true;continue;}
     for(const dia of ds)if(!bloques.some(x=>x.dia===dia&&x.modulo===modulo&&x.fijo===fijo))bloques.push({dia,modulo,tipo,fijo});
   }
   bloques.sort((a,b)=>armadorOrdenDia(a.dia)-armadorOrdenDia(b.dia)||a.modulo-b.modulo||Number(b.fijo)-Number(a.fijo)||a.tipo.localeCompare(b.tipo));
-  return {bloques,incompleto};
+  // Sin ningún bloque fijo («Por fijar» llega como lista vacía) tampoco se sabe cuándo es.
+  if(!bloques.some(b=>b.fijo))incompleto=falta=true;
+  return {bloques,incompleto,falta};
+}
+// No saber cuándo es una clase no la hace más cómoda: si el ramo tiene secciones
+// con su horario, las que no lo tienen no compiten. Si ninguna lo tiene (tesis,
+// prácticas) quedan todas, con su aviso. `respeta`: NRC que la persona ya eligió.
+function armadorConHorario(filas,pref,respeta=new Set()){
+  const con=filas.filter(f=>!armadorBloquesSeccion(f,pref).falta);
+  return con.length&&con.length<filas.length?filas.filter(f=>con.includes(f)||respeta.has(Number(f.nrc))):filas;
 }
 // ¿Qué preferencia rompe este bloque? null si ninguna.
 function armadorFueraDePreferencia(b,pref){
@@ -112,6 +122,7 @@ function armadorPreferencias(p){
     if(!f||typeof f!=='object')continue;
     if(Number.isInteger(Number(f.nrc))&&Number(f.nrc)>0)fijas[String(sigla).toUpperCase()]={nrc:Number(f.nrc)};
     else if(typeof f.profe==='string'&&f.profe.trim())fijas[String(sigla).toUpperCase()]={profe:f.profe};
+    else if(typeof f.evita==='string'&&f.evita.trim())fijas[String(sigla).toUpperCase()]={evita:f.evita};
   }
   return {
     diasLibres:new Set(Array.isArray(p.diasLibres)?p.diasLibres:[]),
@@ -126,11 +137,11 @@ function armadorPreferencias(p){
 function armadorGrupos(sigla,filas,pref){
   const porFirma=new Map(),descartes={dia_libre:0,hora:0,bloqueo:0};
   for(const fila of filas){
-    const {bloques,incompleto}=armadorBloquesSeccion(fila,pref);
+    const {bloques,incompleto,falta}=armadorBloquesSeccion(fila,pref);
     const rotos=bloques.filter(b=>b.fijo).map(b=>armadorFueraDePreferencia(b,pref)).filter(Boolean);
     if(rotos.length){descartes[rotos[0]]++;continue;}
-    const firma=bloques.map(b=>`${b.dia}${b.modulo}${b.fijo?'F':'f'}`).join(',')+(incompleto?'?':'');
-    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,secciones:[]});
+    const firma=bloques.map(b=>`${b.dia}${b.modulo}${b.fijo?'F':'f'}`).join(',')+(falta?'??':incompleto?'?':'');
+    if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,secciones:[]});
     const preferido=!!pref.profes[sigla]&&(fila.profesores||[]).some(x=>armadorProfeCoincide(pref.profes[sigla],x));
     const libres=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
     porFirma.get(firma).secciones.push({nrc:fila.nrc,seccion:fila.seccion,profesores:(fila.profesores||[]).slice(),preferido,cupos:libres});
@@ -151,7 +162,7 @@ function armadorPuntaje(elegidos,pref){
   const fijosPorDia=new Map(),dias=new Set(),avisos=[];
   const ocupado=new Map();
   for(const g of elegidos){
-    if(g.incompleto)avisos.push({tipo:'horario_incompleto',siglas:[g.sigla]});
+    if(g.incompleto)avisos.push({tipo:'horario_incompleto',siglas:[g.sigla],...(g.falta?{falta:true}:{})});
     if(g.sinCupos)avisos.push({tipo:'sin_cupos',siglas:[g.sigla]});
     for(const b of g.bloques){
       dias.add(b.dia);
@@ -172,14 +183,18 @@ function armadorPuntaje(elegidos,pref){
   return {diasFijos:fijosPorDia.size,diasTotales:dias.size,ventanas,avisos,
     profesPreferidos:elegidos.filter(g=>g.preferido).length};
 }
+// Primero lo que se puede tomar: una semana más corta no sirve si una sección
+// no tiene cupos (toma 2027-1). Sin dato de cupos no se castiga.
+function armadorSinCupos(x){return x.avisos.filter(a=>a.tipo==='sin_cupos').length;}
 function armadorComparar(a,b){
-  return a.diasFijos-b.diasFijos||a.diasTotales-b.diasTotales||a.ventanas-b.ventanas
+  return armadorSinCupos(a)-armadorSinCupos(b)||a.diasFijos-b.diasFijos||a.diasTotales-b.diasTotales||a.ventanas-b.ventanas
     ||a.avisos.length-b.avisos.length||b.profesPreferidos-a.profesPreferidos||(a.clave<b.clave?-1:a.clave>b.clave?1:0);
 }
 function armadorCumpleFija(fila,fija){
   if(!fija)return true;
   if(fija.nrc)return Number(fila&&fila.nrc)===fija.nrc;
-  if(fija.profe){const n=armadorNombreNormal(fija.profe);return (fila&&fila.profesores||[]).some(x=>armadorNombreNormal(x)===n);}
+  const quien=fija.profe||fija.evita;
+  if(quien){const n=armadorNombreNormal(quien),esta=(fila&&fila.profesores||[]).some(x=>armadorNombreNormal(x)===n);return fija.evita?!esta:esta;}
   return true;
 }
 // Plan B por ramo (Lucas, 2026-12-20): si la sección elegida se llena, ¿qué
@@ -189,7 +204,7 @@ function armadorCumpleFija(fila,fija){
 // mismo horario ya van como «Si se llena, mismo horario». Devuelve
 // {SIGLA:[{secciones,bloques}]} con a lo más `maximo` por ramo, primero las con
 // cupos y el profe preferido. No mira lo fijado: el plan B es justamente
-// para cuando lo fijado no se pudo.
+// para cuando lo fijado no se pudo. Un profe que se evita, sí.
 function armadorAlternativas(secciones,combinacion,preferencias,maximo=2){
   const pref=armadorPreferencias(preferencias);
   const salida={};
@@ -198,7 +213,8 @@ function armadorAlternativas(secciones,combinacion,preferencias,maximo=2){
   for(const r of combinacion.ramos){
     const sigla=String(r.sigla||'').toUpperCase();
     const ya=new Set((r.secciones||[]).map(s=>s.nrc));
-    const filas=(Array.isArray(secciones)?secciones:[]).filter(f=>String(f&&f.sigla||'').toUpperCase()===sigla&&f.vigente!==false&&!ya.has(f.nrc));
+    const filas=(Array.isArray(secciones)?secciones:[]).filter(f=>String(f&&f.sigla||'').toUpperCase()===sigla&&f.vigente!==false&&!ya.has(f.nrc)
+      &&(!pref.fijas[sigla]?.evita||armadorCumpleFija(f,pref.fijas[sigla])));
     if(!filas.length)continue;
     const ocupado=fijosDe(sigla);
     const {grupos}=armadorGrupos(sigla,filas,pref);
@@ -232,6 +248,7 @@ function armarHorarios(secciones,siglas,preferencias){
       filas=filas.filter(f=>armadorCumpleFija(f,pref.fijas[s]));
       if(!filas.length){resultado.sinOpciones.push({sigla:s,motivo:'fija'});continue;}
     }
+    filas=armadorConHorario(filas,pref);
     const {grupos,descartes}=armadorGrupos(s,filas,pref);
     if(!grupos.length){
       const motivo=Object.entries(descartes).sort((a,b)=>b[1]-a[1])[0][0];

@@ -270,10 +270,17 @@ if(q){
 
 /* Reseñas reales del App Store (texto tal cual). */
 (()=>{
-/* Reseñas reales del App Store de Chile, leídas de App Store Connect el
-   13-12-2026 (sin la de Lucas, que es del equipo). Al llegar más, agregarlas
-   aquí con su texto tal cual. Google Play todavía no tiene reseñas. */
-const R={"nota": 5.0, "n": 11, "lista": [{"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"}, {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"}, {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
+/* Reseñas reales del App Store de Chile, leídas de su página pública
+   (apps.apple.com/cl/app/id6834207639) el 23-12-2026, sin la de Lucas, que es
+   del equipo. Al llegar más, agregarlas aquí con su texto tal cual y poner al
+   día nota y total. Google Play todavía no muestra reseñas. */
+const R={"nota": 4.8, "n": 19, "lista": [
+  {"r": 5, "t": "Muy buena", "b": "Muy buena aplicación. Muy fácil de usar y ayuda mucho a organizarse. 100% recomendada", "n": "mlarenasl", "f": "2026-12-15T03:42:10Z"},
+  {"r": 5, "t": "10/10", "b": "tremenda app, me ayudó a organizar mi semestre y tener claras mis notas y ponderaciones", "n": "mariano_donoso", "f": "2026-12-14T00:48:50Z"},
+  {"r": 5, "t": "Súper útil", "b": "Realmente la mejor opción a la hora de poner tus notas para la universidad. Ninguna se asemeja a esta.\n100% recomendada", "n": "Cual apodo no esta en uso??", "f": "2026-12-14T00:25:39Z"},
+  {"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"},
+  {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"},
+  {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
 const ESTR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const est=n=>'<span class="lp-estrellas" role="img" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
@@ -281,11 +288,13 @@ document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerH
 const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 const tarjeta=(r,cls)=>'<article class="lp-res '+(cls||'')+'">'+est(r.r)+'<b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p><small>'+esc(r.n)+' · '+fecha(r.f)+'</small></article>';
 const coma=x=>x.toFixed(1).replace('.',',');
+/* La nota promedio llena las estrellas en proporción: con 4,8 la última no va completa. */
+const estNota=n=>'<span class="lp-estrellas lp-estrellas-nota" role="img" aria-label="'+coma(n)+' de 5 estrellas">'+[0,1,2,3,4].map(i=>'<i style="--lleno:'+Math.round(Math.max(0,Math.min(1,n-i))*100)+'%">'+ESTR+ESTR+'</i>').join('')+'</span>';
 /* A · cinta: se repite la lista hasta llenar dos vueltas */
 const ci=document.getElementById('lp-cintas');
 if(ci){const fila=(l)=>{let x=l.slice();while(x.length<8)x=x.concat(l);return x.concat(x).map(r=>tarjeta(r,'lp-glass')).join('');};
   const a=R.lista,b=R.lista.slice().reverse();ci.innerHTML='<div class="lp-cinta-r">'+fila(a)+'</div><div class="lp-cinta-r">'+fila(b)+'</div>';}
-document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
+document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=estNota(R.nota)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
 })();
 
 /* Logos de «Funciona con» apilados: con el cursor (o un toque) se separan
@@ -463,14 +472,16 @@ const US={
   uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
   uch:{t:'la U. de Chile',m:'UCH',a:['#1f7ae0','#56e2e8'],h:['Todas las carreras de la FEN, con malla','Tu correo @ug.uchile.cl para entrar','Programas y ponderaciones de tu sección']},
   uai:{t:'la UAI',m:'UAI',a:['#8b93a3','#2dd4bf'],h:['Las 26 carreras, con su malla','Programas oficiales de tus ramos','Las reglas de nota de la UAI']},
-  uandes:{t:'la U. de los Andes',m:'UA',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
+  uandes:{t:'la U. de los Andes',m:'UANDES',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
   udd:{t:'la UDD',m:'UDD',a:['#1a7fd6','#2dd4bf'],h:['Más de 40 carreras con malla','Los bachilleratos de un año','Las siglas de los ramos de tu carrera']}};
 const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
+/* Una sigla larga (UANDES, USACH) se achica para caber en el cuadro. */
+function ponerMono(m){mono.textContent=m;mono.style.fontSize=m.length>3?'calc(clamp(28px,4vw,40px)*'+(3.2/m.length).toFixed(2)+')':'';}
 lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   const u=US[b.dataset.lpU];if(!u)return;
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+u.t;
-  mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
+  ponerMono(u.m);mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   hechos.innerHTML=u.h.map(x=>'<li>'+x+'</li>').join('');
   lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
@@ -491,7 +502,7 @@ function unis(){if(listaU)return listaU;
 function elegirOtra(u,b){
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+(u.art||u.n);
-  mono.textContent=u.m;mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
+  ponerMono(u.m);mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
     :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];

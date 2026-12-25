@@ -1,3 +1,13 @@
+// Donde la universidad pone letras (UC D/A/R, UDP AD/AP/RP), la evaluación de una
+// sola nota la pide también en su hoja: la fila abre el teclado numérico, que es
+// lo que casi siempre hace falta, y ahí no hay letras.
+function campoNotaHojaHTML(r,cat){
+  if(!conceptosNota().length||cat.slots>1||!(cat.directNota||seVeComoNotaSola(r,cat))||puntajeDeCategoria(r,cat))return '';
+  const n=(cat.notas||[])[0];
+  return `<label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()}</label>
+    <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" autocomplete="off" id="m-nota-val" value="${n&&n.valor!=null?esc(textoCalificacionNota(n)):''}" placeholder="${ejemploNotaEntrada()}" aria-describedby="m-nota-val-error" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion('m-nota-val','m-nota-val-error')}"/></div>
+    <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>`;
+}
 function openEditCatModal(catId){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const cat=r.categorias.find(c=>c.id===catId);
@@ -9,6 +19,7 @@ function openEditCatModal(catId){
     <label class="modal-label">Nombre</label>
     <div class="modal-input"><input type="text" id="m-cat-name" value="${esc(cat.nombre)}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-cat-error"/></div>
     <p id="m-cat-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
+    ${campoNotaHojaHTML(r,cat)}
     ${pesoControlHTML(cat.peso,catId)}
     ${cat.slots>1?'':`<label class="modal-label" style="display:flex;min-height:44px;align-items:center;gap:10px;text-transform:none;font-weight:500;letter-spacing:0;cursor:pointer;margin:2px 0 14px;line-height:1.35;${(cat.notas||[]).length>1?'opacity:.55;cursor:not-allowed;':''}">
       <input type="checkbox" id="m-cat-varias" ${comoLista?'checked':''} ${(cat.notas||[]).length>1?'disabled':''} style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
@@ -31,8 +42,10 @@ function openEditCatModal(catId){
   if(varias&&filaCantidad)varias.addEventListener('change',()=>{filaCantidad.hidden=!varias.checked;if(!varias.checked)pintarFechasCasillas(r,cat,null);});
   const cantidad=document.getElementById('m-cat-cantidad');
   if(cantidad)cantidad.addEventListener('input',()=>{const n=parseInt(cantidad.value,10);pintarFechasCasillas(r,cat,n>=2&&n<=CANTIDAD_VARIAS_MAX&&n>=(cat.notas||[]).length?n:null);});
-  setTimeout(()=>{const i=document.getElementById('m-cat-name');i.focus();i.select();},100);
-  document.getElementById('m-cat-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditCat(catId);});
+  // En el teléfono no se abre el teclado solo: tapaba la fecha y la nota, que es
+  // a lo que casi siempre se viene. Con mouse el nombre parte seleccionado.
+  if(punteroDeMouse())setTimeout(()=>{const i=document.getElementById('m-cat-name');i.focus();i.select();},100);
+  ['m-cat-name','m-nota-val'].forEach(id=>document.getElementById(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditCat(catId);}));
   document.getElementById('m-cat-name').addEventListener('input',()=>{if(editCatError){editCatError='';limpiarErrorCampo('m-cat-name','m-cat-error');}});
 }
 function confirmEditCat(catId){
@@ -47,9 +60,17 @@ function confirmEditCat(catId){
   const casilla=document.getElementById('m-cat-varias');
   const varias=cat.slots>1||(casilla&&!casilla.disabled?casilla.checked:cat.directNota===false);
   const cantidad=varias&&!(cat.slots>1)?leerCantidadVarias(cat,listaAbiertaPermitida(r,cat)):null;if(cantidad===false)return false;
+  const campoNota=document.getElementById('m-nota-val'),rawNota=campoNota?campoNota.value.trim():'';
+  const notaCambio=!!campoNota&&rawNota!==campoNota.defaultValue,valNota=notaCambio?leerCalificacionHoja(rawNota):null;
+  if(valNota===undefined)return false;
   const reglas=leerReglasEvaluacionModal(r,varias,cantidad||cat.slots);if(!reglas)return false;
   guardarReglasEvaluacionEditor(r,cat,reglas);
   cat.nombre=name;cat.peso=peso;marcarFechaUsuarioSiCambio(cat,fecha,leerHora('m-cat'));marcarOrigenCompartido(cat,'m-cat');asignarSalaEvaluacion(cat,leerSala('m-cat'));
+  if(notaCambio){
+    cat.notas=Array.isArray(cat.notas)?cat.notas:[];
+    if(cat.notas[0])asignarCalificacionNota(cat.notas[0],rawNota,valNota);
+    else if(valNota!==null)cat.notas.push(asignarCalificacionNota({id:uid(),nombre:name,peso:1},rawNota,valNota));
+  }
   const notaDirecta=(cat.notas||[])[0];
   aplicarRecorreccion(notaDirecta);
   // La casilla no existe en las de casillas fijas (`slots`), y viene desactivada
@@ -58,6 +79,7 @@ function confirmEditCat(catId){
   if(casilla&&!casilla.disabled)cat.directNota=!casilla.checked;
   if(cantidad)fijarCantidadVarias(r,cat,cantidad);
   if(cat.slots>1)guardarFechasCasillas(r,cat);
+  if(notaCambio&&valNota!==null)showToast(lecturaDespuesDeNota(r));
   save();track('edit_categoria',{tiene_fecha:!!fecha,varias_notas:cat.directNota===false||cat.slots>1,con_cantidad:!!cantidad});closeModal();renderRamo();
   // La Agenda vive en otra pantalla y no se enteraba: al quitarle la fecha a una
   // evaluación seguía apareciendo ahí hasta que algo más la redibujara. El peso
@@ -79,11 +101,14 @@ const CANTIDAD_VARIAS_MAX=30;
 function cantidadVariasHTML(cat,visible,permiteVacio){
   return `<div id="m-cat-cantidad-fila" ${visible?'':'hidden'} style="margin:-4px 0 14px;">
       <label class="modal-label" for="m-cat-cantidad">¿Cuántas son?</label>
-      <div class="modal-input"><input type="text" inputmode="numeric" id="m-cat-cantidad" maxlength="2" placeholder="${permiteVacio?'No sé todavía':'Ej: 4'}" autocomplete="off" aria-describedby="m-cat-cantidad-ayuda m-cat-error"/></div>
+      <div class="modal-input"><input type="text" inputmode="numeric" id="m-cat-cantidad" maxlength="2" placeholder="${permiteVacio?'No sé todavía':'Ej: 4'}" autocomplete="off" aria-describedby="m-cat-cantidad-ayuda m-cat-cantidad-error" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion('m-cat-cantidad','m-cat-cantidad-error')}"/></div>
       <p id="m-cat-cantidad-ayuda" style="margin:-6px 0 0;font-size:0.8125rem;color:var(--fg3);line-height:1.35;">${permiteVacio?'Con la cantidad, el avance cuenta solo las que ya rendiste y cada una puede tener su fecha.':'Si después son más, las agregas con «+ Agregar nota».'}</p>
+      <p id="m-cat-cantidad-error" class="exigencia-ayuda error" role="alert" hidden></p>
     </div>`;
 }
 // null = sin cantidad; false = error mostrado; número = cantidad válida.
+// El error sale bajo «¿Cuántas son?», no bajo el nombre, y se borra al escribir
+// (data-al-escribir, así sirve también en «Agregar evaluación») (#1376).
 function leerCantidadVarias(cat,permiteVacio){
   const input=document.getElementById('m-cat-cantidad');
   const texto=String(input&&input.value||'').trim();
@@ -94,7 +119,7 @@ function leerCantidadVarias(cat,permiteVacio){
   if(!texto)error='Escribe cuántas notas son (2 o más). Si después son más, las agregas con «+ Agregar nota».';
   else if(!Number.isInteger(n)||n<2||n>CANTIDAD_VARIAS_MAX)error=`Escribe un número entre 2 y ${CANTIDAD_VARIAS_MAX}${permiteVacio?', o déjalo vacío si aún no sabes':''}.`;
   else if(n<notas)error=`Ya tiene ${notas} notas: la cantidad tiene que ser ${notas} o más.`;
-  if(error){editCatError=error;mostrarErrorCampo('m-cat-cantidad','m-cat-error',error);return false;}
+  if(error){editCatError=error;mostrarErrorCampo('m-cat-cantidad','m-cat-cantidad-error',error);return false;}
   return n;
 }
 // Una fecha por casilla. «Agregar fecha» de la Agenda abre esta misma hoja, y
@@ -110,14 +135,14 @@ function notasPorFilaCasillas(cat,cantidad){
 }
 function fechasCasillasHTML(r,cat,cantidad){
   const filas=notasPorFilaCasillas(cat,cantidad);
-  return `<label class="modal-label">${salaEvaluacionDisponible()?'Fecha y sala de cada una':'Fecha de cada una'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparecen en la Agenda)</span></label>
+  return `<label class="modal-label">${salaEvaluacionDisponible()?'Fecha y sala de cada una':'Fecha de cada una'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional, salen en la Agenda)</span></label>
     <div class="cat-fechas-casillas" style="display:grid;gap:8px;margin-bottom:14px;">${filas.map((n,i)=>{
       const nombre=cat.slots>1&&n?nombreNotaCasilla(r,cat,n):(n&&n.nombre)||etiquetaCasilla(r,cat,i);
       const f=esc(n&&n.fecha||''),h=esc(n&&n.fecha&&n.hora||''),id='m-casilla-'+i;
       return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span style="flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:-8px;font-size:0.8125rem;color:var(--fg2);"><span>${esc(nombre)}</span>${cat.slots>1&&n&&n.fecha?`<a href="${esc(googleCalUrl(r,cat,n))}" target="_blank" rel="noopener noreferrer" aria-label="Agregar ${esc(nombre)} a Google Calendar" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--fg2);font-size:0.75rem;">${iconoGoogleCalendar()} Google Calendar</a>`:''}</span>
-        <input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" style="flex:1 1 9.5rem;min-width:9rem;" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(id))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(id))}"/>
-        <input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${f?'':'disabled'}/>
+        <label class="campo-dia">Fecha<input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(id))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(id))}"/></label>
+        <label class="campo-hora">Hora<input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" ${f?'':'disabled'}/></label>
         ${campoSalaHTML(id,n&&n.fecha,n&&n.fecha&&n.sala||'',`Sala de ${nombre} (opcional)`)}
       </div>${sugerenciaFechaHTML(id,fechaCompartida(r,cat,n?n.nombre:etiquetaCasilla(r,cat,i),n))}`;}).join('')}</div>
     <p style="margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg3);line-height:1.35;">Para pasarlas todas a tu calendario de una vez: Agenda → Calendario.</p>`;
@@ -135,11 +160,20 @@ function pintarFechasCasillas(r,cat,cantidad){
   const escritas=[];
   for(let i=0;i<CANTIDAD_VARIAS_MAX;i++){const f=document.getElementById(`m-casilla-${i}-fecha`);if(!f)break;escritas.push([f.value,document.getElementById(`m-casilla-${i}-hora`)?.value||'',document.getElementById(`m-casilla-${i}-sala`)?.value||'']);}
   caja.innerHTML=cantidad?fechasCasillasHTML(r,cat,cantidad):'';
-  escritas.forEach(([f,h,s],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`),sa=document.getElementById(`m-casilla-${i}-sala`);if(fe&&f){fe.value=f;if(ho){ho.disabled=false;ho.value=h;}if(sa){sa.disabled=false;sa.value=s;}}});
+  escritas.forEach(([f,h,s],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`),sa=document.getElementById(`m-casilla-${i}-sala`);if(fe&&f){fe.value=f;sincronizarHora('m-casilla-'+i);if(ho)ho.value=h;if(sa)sa.value=s;}});
   if(grupo)grupo.hidden=!!cantidad&&!cat.fecha;
 }
 // Solo escribe las casillas que cambiaron: una fila que sigue vacía no crea una
 // nota ni marca una fecha como quitada.
+// La nota de la casilla i; si está vacía todavía no existe y se crea sin valor.
+function notaDeCasilla(r,cat,i){
+  let n=cat.notas.find(x=>x.slot===i);
+  if(!n){
+    n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
+    cat.notas.push(n);
+  }
+  return n;
+}
 function guardarFechasCasillas(r,cat){
   cat.notas=Array.isArray(cat.notas)?cat.notas:[];
   for(let i=0;i<cat.slots;i++){
@@ -149,8 +183,7 @@ function guardarFechasCasillas(r,cat){
     if(fechaHoraSinCambio(n,fecha,hora)){if(n)asignarSalaEvaluacion(n,sala);continue;}
     if(!n){
       if(!fecha)continue;
-      n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
-      cat.notas.push(n);
+      n=notaDeCasilla(r,cat,i);
     }
     marcarFechaUsuarioSiCambio(n,fecha,hora);marcarOrigenCompartido(n,'m-casilla-'+i);
     asignarSalaEvaluacion(n,sala);
@@ -200,7 +233,7 @@ function openEditNotaModal(catId,notaId){
     <label class="modal-label">Nombre</label>
     <div class="modal-input"><input type="text" id="m-nota-name" value="${esc(nombreNotaCasilla(r,cat,n))}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-nota-error"/></div>
     <p id="m-nota-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
-    <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— vacía si todavía no la rindes</span></label>
+    <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(vacía si todavía no la rindes)</span></label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-nota-val" value="${n.valor!==null?textoCalificacionNota(n):''}" aria-describedby="m-nota-val-error"/></div>
     <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
     ${campoFechaHoraHTML('m-nota',n.fecha,n.hora,true,n.sala||'')}
@@ -220,7 +253,8 @@ function openEditNotaModal(catId,notaId){
       <button class="btn-confirm" id="m-edit-nota-btn" data-accion="confirmEditNota" data-args="${argsAccion(String(catId),String(notaId))}">Guardar</button>
     </div>`;
   openModal();
-  enfocarEnHoja(document.getElementById('m-nota-name'));
+  if(punteroDeMouse())enfocarEnHoja(document.getElementById('m-nota-name'));
+  ['m-nota-name','m-nota-val'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditNota(catId,notaId);}));
   document.getElementById('m-nota-val').addEventListener('input',()=>limpiarErrorCampo('m-nota-val','m-nota-val-error'));
   document.getElementById('m-nota-name').addEventListener('input',()=>{if(editNotaError){editNotaError='';limpiarErrorCampo('m-nota-name','m-nota-error');}});
 }

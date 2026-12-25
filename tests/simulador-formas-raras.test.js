@@ -13,7 +13,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
  document:{getElementById:porId,createElement:elemento,addEventListener(){},documentElement:elemento(),querySelector:()=>elemento(),querySelectorAll:()=>[],body:elemento()},
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console};
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','herramientas.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n'),ctx);
 const run=c=>vm.runInContext(c,ctx);
 run('save=()=>{};track=()=>{};closeModal=()=>{};openModal=()=>{};showToast=()=>{};showConfirm=()=>{};');
 let ok=0,fail=0;
@@ -52,13 +52,14 @@ const reales=(html.match(/class="sim-chip real"/g)||[]).length;
 chk('la casilla agendada sin nota no aparece entre las reales',reales===1);
 chk('y la que sí tiene nota sigue apareciendo con su valor',/Laboratorio 2<\/span>|Laboratorio 2: 5,4/.test(html)||html.includes('5,4'));
 
-console.log('\n=== En la app, la nota sola no se repite bajo su encabezado ===');
+console.log('\n=== La nota sola no se repite bajo su encabezado, en la web y en la app ===');
 const chipsDe=(cats,nativa)=>{montar(cats);run(`enAppNativa=()=>${nativa}`);run('openSimuladorModal()');const h=porId('sim-cats').innerHTML;run('enAppNativa=()=>false');return (h.match(/class="sim-chip real">[^<]*/g)||[]).map(x=>x.split('>')[1]);};
 const sola=[{id:'c1',nombre:'Interrogación 1',peso:40,directNota:true,notas:[{id:'n1',nombre:'Interrogación 1',valor:5.2,peso:1}]},{id:'c2',nombre:'Examen',peso:60,directNota:true,notas:[]}];
-chk('en la web la etiqueta sigue como estaba',chipsDe(sola,false).join('|')==='Interrogación 1: 5,2');
+chk('en la web tampoco se repite: es la misma regla que en la app',chipsDe(sola,false).length===0);
 chk('en la app no se repite: el encabezado ya dice nombre y nota',chipsDe(sola,true).length===0);
 const conceptual=JSON.parse(JSON.stringify(sola));conceptual[0].notas[0]={id:'n1',nombre:'Interrogación 1',valor:7,calificacionConceptual:'D',peso:1};
 chk('una conceptual se conserva: el encabezado muestra su equivalente',chipsDe(conceptual,true).join('|')==='Interrogación 1: D');
+chk('y también en la web',chipsDe(conceptual,false).join('|')==='Interrogación 1: D');
 const grupo=[{id:'c1',nombre:'Laboratorios',peso:40,slots:3,directNota:true,notas:[{id:'n1',nombre:'Laboratorio 1',valor:5.4,peso:1,slot:0}]},{id:'c2',nombre:'Examen',peso:60,directNota:true,notas:[]}];
 chk('en un grupo las etiquetas siguen: dicen cuál casilla tiene nota',chipsDe(grupo,true).join('|')==='Laboratorio 1: 5,4');
 
@@ -74,6 +75,8 @@ chk('el contexto Simulador se lee antes del nombre del ramo',
 chk('y la sección cuando la hay',/Sección 3/.test(cabecera));
 run("S.ramos[0].seccion=null;");run('openSimuladorModal()');
 chk('sin sección no inventa una',!/Sección/.test(porId('modal-content').innerHTML));
+run('enAppNativa=()=>false');run('openSimuladorModal()');
+chk('en la web también trae la caja de requisitos del ramo',/id="sim-requisitos"/.test(porId('modal-content').innerHTML));
 
 console.log('\n=== Ocupa la pantalla entera, sin tapar los botones ===');
 // La lista ocupa el espacio flexible disponible. Cuando crece el texto o se
@@ -82,8 +85,8 @@ const css=leer('styles.css');
 chk('la ventana del simulador se estira a la pantalla completa',
   /\.modal-overlay:has\(\.sim-cats\)\{align-items:stretch;\}/.test(css) &&
   /\.modal-sheet:has\(\.sim-cats\)[^{]*\{[^}]*height:100dvh;[^}]*overflow:hidden/.test(css));
-chk('la lista ocupa el espacio que sobra, sin alto fijo',
-  /\.sim-cats\{[^}]*flex:1;min-height:0;overflow-y:auto/.test(css));
+chk('la lista crece con sus evaluaciones y hace scroll al llenar la hoja, sin alto fijo',
+  /\.sim-cats\{[^}]*flex:0 1 auto;min-height:0;overflow-y:auto/.test(css));
 chk('los botones quedan fuera de esa lista desplazable',
   cabecera.indexOf('id="sim-cats"')<cabecera.indexOf('class="modal-btns"') &&
   /\.modal-sheet:has\(\.sim-cats\) \.modal-btns\{flex:none/.test(css));

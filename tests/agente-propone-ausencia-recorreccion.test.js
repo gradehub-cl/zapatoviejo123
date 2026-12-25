@@ -8,7 +8,7 @@ let ok = 0, fail = 0;
 const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
 const H = {};
 vm.createContext(H);
-vm.runInContext(leer('functions/mcp/herramientas.js').replace(/^export (const|function)/gm, '$1') + '\n;globalThis.__H={HERRAMIENTAS,NOMBRES,textoCorto};', H);
+vm.runInContext(leer('functions/mcp/herramientas.js').replace(/^export (const|function)/gm, '$1') + '\n;globalThis.__H={HERRAMIENTAS,NOMBRES,textoCorto,fechaExiste};', H);
 const { HERRAMIENTAS, NOMBRES } = H.__H;
 const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 = '11111111-2222-4333-8444-666666666666';
 
@@ -52,7 +52,7 @@ const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 =
     { id: 'i1', nombre: 'I1', peso: 30, notas: [] },
     { id: 'ct', nombre: 'Controles', peso: 20, directNota: true, slots: 3, notas: [{ valor: 5.1, slot: 0 }] },
     { id: 'ex', nombre: 'Examen', peso: 50, notas: [] }] }] };
-  const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_ausencia', 'proponer_recorreccion'], textoCorto: H.__H.textoCorto,
+  const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_ausencia', 'proponer_recorreccion'], textoCorto: H.__H.textoCorto, fechaExiste: H.__H.fechaExiste,
     AbortSignal, leerJson: peticion => peticion.json(),
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => url.endsWith('agente_datos') ? estado : ID }; }, module: { exports: {} }, exports: {} };
   vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);
@@ -75,6 +75,14 @@ const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 =
   chk('recorrección válida manda casilla y plazo', ultimo.p_tipo === 'recorreccion' && ultimo.p_marca.casilla === 1 && ultimo.p_marca.hasta === '2026-12-20');
   r = await llamar('proponer_recorreccion', { ramo: 'SYN100', evaluacion: 'Controles', casilla: 1, hasta: '20-12-2026', fuente: 'x' });
   chk('plazo mal escrito no va', /AAAA-MM-DD/.test(err(r)));
+  for (const hasta of ['2027-02-30', '2027-04-31']) {
+    r = await llamar('proponer_recorreccion', { ramo: 'SYN100', evaluacion: 'I1', hasta, fuente: 'x' });
+    chk(`plazo que no existe (${hasta}) no va`, /AAAA-MM-DD/.test(err(r)));
+  }
+  for (const hasta of ['2028-02-29', '2027-03-15', undefined]) {
+    r = await llamar('proponer_recorreccion', { ramo: 'SYN100', evaluacion: 'I1', ...(hasta ? { hasta } : {}), fuente: 'x' });
+    chk(`plazo ${hasta ?? '(sin plazo)'} pasa`, !/AAAA-MM-DD/.test(err(r)));
+  }
   r = await llamar('proponer_ausencia', { ramo: 'SYN100', evaluacion: 'Laboratorio', fuente: 'x' });
   chk('evaluación que no existe no va', !!err(r));
 

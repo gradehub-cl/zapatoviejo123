@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const ctx={S:{tenant:'uc',ramos:[]},currentUser:null,semester:()=>'2026-2',
   esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),document:{getElementById:()=>null}};
-vm.createContext(ctx);vm.runInContext(read('data.js')+'\n'+read('render-main.js'),ctx);
+vm.createContext(ctx);vm.runInContext(read('data.js')+'\n'+read('render-main.js')+'\n'+read('hojas.js'),ctx);
 const plano=x=>JSON.parse(JSON.stringify(x));
 assert.equal(ctx.htmlResumenCalificacion({total:2,promedio:4.5,etiquetas:[{etiqueta:'exigente',n:2}]}),'');
 assert.equal(ctx.htmlResumenCalificacion({total:0}), '');

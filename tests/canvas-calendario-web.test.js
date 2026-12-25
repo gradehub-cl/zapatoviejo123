@@ -159,6 +159,34 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
     chk('una cuenta FEN que pega la URL de la UC recibe el error con su dirección',/Canvas FEN/.test(aviso.textContent)&&/canvas\.fen\.uchile\.cl/.test(aviso.textContent));
     stub.value='';ctx.document.getElementById=gid;
   }
+  {
+    // El error se ve como error: el campo queda marcado y apunta al aviso (#1376).
+    const nodo=()=>{const attrs={},clases=new Set();return {attrs,clases,value:'',textContent:'',disabled:false,
+      setAttribute(k,v){attrs[k]=String(v);},removeAttribute(k){delete attrs[k];},getAttribute(k){return k in attrs?attrs[k]:null;},
+      classList:{add:c=>clases.add(c),remove:c=>clases.delete(c),contains:c=>clases.has(c),toggle:(c,f)=>{if(f)clases.add(c);else clases.delete(c);return !!f;}}};};
+    const campo=nodo(),estado=nodo(),gid=ctx.document.getElementById;
+    ctx.document.getElementById=id=>id==='s-canvas-ics-url'?campo:id==='s-canvas-ics-estado'?estado:stub;
+    campo.value='https://ejemplo.com/feeds/calendars/user_x.ics';await run('conectarCanvasIcs()');
+    chk('con una URL mala, el campo queda con aria-invalid y apunta al aviso',campo.attrs['aria-invalid']==='true'&&campo.attrs['aria-describedby']==='s-canvas-ics-estado');
+    chk('y el aviso lleva es-error',estado.clases.has('es-error'));
+    run('escribirUrlCanvasIcs()');
+    chk('al escribir de nuevo se limpian los dos y vuelve la ayuda',!('aria-invalid' in campo.attrs)&&!('aria-describedby' in campo.attrs)&&!estado.clases.has('es-error')&&/solo en este dispositivo/.test(estado.textContent));
+    campo.value='mala';await run('conectarCanvasIcs()');
+    ctx.fetch=async()=>new Response(ICS([]));campo.value=URL_FEN;
+    const caja={set innerHTML(h){}};ctx.document.getElementById=id=>id==='s-canvas-ics-url'?campo:id==='s-canvas-ics-estado'?estado:id==='s-canvas-ics'?caja:stub;
+    run(`supabaseClient={auth:{getSession:async()=>({data:{session:{access_token:'jwt-sintetico'}}})}}`);
+    await run('conectarCanvasIcs()');
+    chk('al conectar bien también se limpian',!('aria-invalid' in campo.attrs)&&!estado.clases.has('es-error'));
+    chk('el campo limpia el error con data-al-escribir, sin oninput en línea',/data-al-escribir="escribirUrlCanvasIcs"/.test(leer('src/app/canvas-calendario-web.js'))&&!/oninput/.test(leer('src/app/canvas-calendario-web.js')));
+    run('olvidarUrlCanvasIcs()');
+    ctx.document.getElementById=gid;
+  }
+  {
+    const css=leer('styles.css');
+    const regla=css.split('\n').find(l=>/^#s-canvas-ics-estado\.es-error\{[^}]*color:var\(--red\)/.test(l));
+    chk('styles.css pinta #s-canvas-ics-estado.es-error en rojo sin depender de .app-nativa',!!regla&&!/app-nativa|!important/.test(regla));
+    chk('y marca el campo inválido con borde rojo',/^#s-canvas-ics input\[type=url\]\[aria-invalid="true"\]\{[^}]*border-color:var\(--red\)/m.test(css));
+  }
   run(`S.tenant='uc'`);
 
   console.log('\n=== La URL es secreta: solo en el dispositivo y de esta cuenta ===');

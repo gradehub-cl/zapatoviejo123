@@ -162,6 +162,13 @@ del jueves en una clase recurrente de todos los jueves.**
 
 - Catálogo global con siglas, requisitos, créditos y secciones de FEN, UAI,
   UAndes o UDD. Sí hay fuentes parciales y programas con algunos de esos campos.
+  Prerrequisitos por ramo (revisado el 2026-12-23): la UDD los trae en sus
+  programas ([detalle](mallas-udd.md)). FEN: las mallas 2026 no los marcan y el
+  simulador de Registro Curricular pide clave; la malla 2024 de Comercial sí
+  marcaba algunos (120 y 180 créditos, los Talleres Práctico antes de los ramos
+  «II» de 8°), pero la 2026 ya no lo dice y no se cargan. UAndes: las mallas y
+  normativas públicas no los traen por ramo. UAI: el reglamento remite a los
+  decretos de cada plan y a los syllabus, que no son públicos.
 - Vacantes globales fuera de Buscacursos UC; horarios recurrentes globales fuera
   de esa fuente ya planificada. Hoy UAI acredita solo una fecha observada.
 - Lista oficial de exámenes UAI señalada por Lucas: **enlace exacto no localizado**.

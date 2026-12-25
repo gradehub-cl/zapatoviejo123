@@ -195,7 +195,7 @@ async function pintarBloqueosAjustes(){
   olvidarBloqueos();
   const indice=await bloqueosVigentes();
   if(!caja.isConnected)return;
-  if(indice.error){caja.innerHTML='<p class="settings-help">No pudimos cargar a quiénes bloqueaste. Vuelve a abrir esta sección.</p>';return;}
+  if(indice.error){pintarFalloCarga(caja,'a quiénes bloqueaste',pintarBloqueosAjustes);return;}
   if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';return;}
   caja.innerHTML=indice.lista.map(b=>`<div class="compartido-fila">
       <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}))}</small></div>

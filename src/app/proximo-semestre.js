@@ -44,9 +44,12 @@ const ICONO_PROXIMO='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M
 let _proximo=proximoEstadoInicial();
 
 function proximoEstadoInicial(dueno=null){
-  return {dueno,ramos:[],requisitos:new Map(),secciones:new Map(),diasLibres:new Set(),
+  const plan={dueno,ramos:[],requisitos:new Map(),secciones:new Map(),diasLibres:new Set(),
     seccionesHora:new Map(),estadoReq:'listo',estadoHorarios:'listo',paso:'ramos',opcion:0,guardado:null,pedido:0,
-    vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},aMano:false,deVuelta:false};
+    vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},topes:0,aMano:false,deVuelta:false,
+    // Ver secciones-pegadas.js.
+    pegadas:new Map(),llenas:new Map(),rearme:null};
+  return dueno?proximoLocalLeer(plan):plan;
 }
 function proximoSemestreDisponible(){
   return !esCuentaProfesor()&&(PROXIMO_UNIVERSIDADES.has(S.tenant)||(typeof armadorManualDisponible==='function'&&armadorManualDisponible()));
@@ -214,6 +217,7 @@ function proximoDueno(){return (typeof currentUser!=='undefined'&&currentUser?.i
 function abrirProximoSemestre(volviendo=false){
   if(!proximoSemestreDisponible())return;
   if(proximoEsManual()){armadorManualAbrir(volviendo);return;}
+  proximoTraerOptimizador();
   const dueno=proximoDueno();
   if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto',{ancho:proximoEsAncho()});
@@ -232,6 +236,7 @@ function abrirProximoSemestre(volviendo=false){
     <div id="px-guardados-zona"></div>
     ${proximoBuscadorHTML()}
     <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
+    <div id="px-pegar"></div>
     <p id="px-limite" class="px-nota">${proximoLimiteTexto()}</p>
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
@@ -338,6 +343,7 @@ function proximoAbrirEscritorio(){
 // perdería lo que la persona tiene escrito en el buscador.
 function proximoIncrustar(caja){
   if(proximoEsManual()){armadorManualIncrustar(caja);return;}
+  proximoTraerOptimizador();
   const dueno=proximoDueno();
   if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   proximoVigilarAncho();
@@ -359,6 +365,7 @@ function proximoRecargarHorarios(){
   if(plan.paso!=='todo')return;
   const periodo=proximoPeriodo(),siglas=plan.ramos.map(r=>r.sigla);
   const pedido=++plan.pedido;
+  plan.recarga=Date.now();
   const tiene=siglas.every(s=>proximoTieneSecciones(plan,periodo,s));
   if(!siglas.length||tiene){
     plan.estadoHorarios='listo';
@@ -376,8 +383,11 @@ function proximoRecargarHorarios(){
   });
 }
 // Al volver a la pestaña con el armador ya pintado: refresca si hay secciones viejas.
+// Pintar repinta la pestaña, que vuelve a pasar por acá: con secciones viejas (o
+// recién pegadas) se llamaban una a la otra sin parar. Un intento por minuto.
 function proximoRefrescarSiViejo(){
   const plan=_proximo,periodo=proximoPeriodo();
+  if(plan.recarga&&Date.now()-plan.recarga<60e3)return;
   if(plan.paso==='todo'&&plan.ramos.some(r=>proximoTieneSecciones(plan,periodo,r.sigla)&&!proximoSeccionesFrescas(plan,periodo,r.sigla)))proximoRecargarHorarios();
 }
 function proximoBuscar(q){
@@ -395,7 +405,7 @@ function proximoAgregar(sigla,nombre){
   if(_proximo.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
   const deOferta=proximoOferta()&&ofertaSeccionesRamos(proximoOferta().datos(),proximoOferta()).find(x=>x.sigla===sigla);
   _proximo.ramos.push(deOferta?{sigla,nombre:deOferta.nombre,nota:deOferta.nota,requisitos:deOferta.requisitos}:{sigla,nombre:proximoNombreLimpio(nombre)});
-  _proximo.guardado=null;_proximo.opcion=0;
+  _proximo.guardado=null;_proximo.opcion=0;_proximo.rearme=null;
   const entrada=document.getElementById('px-buscar');
   if(entrada){entrada.value='';entrada.focus();}
   proximoBuscar('');
@@ -404,7 +414,7 @@ function proximoAgregar(sigla,nombre){
 }
 function proximoQuitar(sigla){
   _proximo.ramos=_proximo.ramos.filter(r=>r.sigla!==sigla);
-  _proximo.guardado=null;_proximo.opcion=0;
+  _proximo.guardado=null;_proximo.opcion=0;_proximo.rearme=null;
   proximoPintarRamos();
   proximoRecargarHorarios();
   document.getElementById('px-buscar')?.focus();
@@ -531,6 +541,8 @@ function proximoPintarRamos(){
   }
   const ver=document.getElementById('px-ver-horarios');
   if(ver){ver.disabled=!_proximo.ramos.length;ver.textContent=proximoSinOferta()?'Ubicar en la grilla':'Ver horarios';}
+  const pegar=document.getElementById('px-pegar');
+  if(pegar)pegar.innerHTML=_proximoHayOferta.falta?proximoPegarHTML():'';
   const listo=document.getElementById('px-ir-ajustes');
   if(listo){listo.hidden=!_proximo.ramos.length||proximoSinOferta();listo.onclick=()=>proximoVista('ajustes');}
   proximoVista(_proximo.ramos.length?_proximo.vista:'ramos');
@@ -568,13 +580,13 @@ async function proximoCargarSecciones(plan,periodo,siglas){
     return true;
   }
   const cliente=proximoCliente();
-  if(!cliente)return false;
+  if(!cliente)return siglas.every(s=>proximoTieneSecciones(plan,periodo,s));
   try{
     const resultados=await Promise.all(siglas.filter(s=>!proximoSeccionesFrescas(plan,periodo,s)).map(async s=>{
       const {data,error}=await proximoConEspera(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:s}));
       // Si falla al refrescar, queda lo que ya había (con su hora a la vista).
       if(error)return proximoTieneSecciones(plan,periodo,s);
-      plan.secciones.set(periodo+'|'+s,Array.isArray(data)?data:[]);
+      plan.secciones.set(periodo+'|'+s,proximoFilasVigentes(plan,periodo,s,data));
       if(Array.isArray(data)&&data.length&&_proximoHayOferta.periodo===periodo)_proximoHayOferta.falta=false;
       plan.seccionesHora.set(periodo+'|'+s,Date.now());
       return true;
@@ -617,16 +629,30 @@ function proximoAlternarDia(d,boton){
   _proximo.opcion=0;_proximo.guardado=null;
   proximoPintarHorarios();
 }
+// El motor que busca el mejor horario y dice por qué (src/optimizador/) se baja
+// al abrir el armador. Mientras no llega, o si no llega, propone armarHorarios.
+// Al llegar se repinta solo si la persona sigue en la primera opción: no se le
+// cambia lo que está mirando.
+function proximoOptimiza(){return bundleDiferidoCargado('optimizador.js');}
+function proximoTraerOptimizador(){if(!proximoOptimiza())cargarBundleDiferido('optimizador.js').then(ok=>{if(ok)proximoRepintarOptimo();});}
+function proximoRepintarOptimo(){
+  if(!_proximo.opcion&&(_proximo.guardado||_proximo.ramos.length)&&_proximo.estadoHorarios!=='cargando'&&document.getElementById('px-horarios'))proximoPintarHorarios();
+}
 function proximoResultadoActual(){
   const periodo=proximoPeriodo(),siglas=_proximo.ramos.map(r=>r.sigla);
   const filas=siglas.flatMap(s=>_proximo.secciones.get(periodo+'|'+s)||[]);
-  const p=_proximo,pasa=f=>(!p.campus.size||p.campus.has(f.campus))&&(!p.formato.size||p.formato.has(f.formato));
-  const resultado=armarHorarios(filas.filter(pasa),siglas,{...proximoPreferencias(),maximo:5});
+  const p=_proximo,conserva=p.rearme?.conserva||{};
+  const pasa=f=>!p.llenas.has(Number(f.nrc))&&(!p.campus.size||p.campus.has(f.campus))&&(!p.formato.size||p.formato.has(f.formato));
+  const filtradas=filas.filter(pasa);
+  const usar=filtradas.filter(f=>!conserva[f.sigla]||conserva[f.sigla].includes(Number(f.nrc)));
+  if(proximoOptimiza())optTraerOpiniones(siglas,proximoRepintarOptimo);
+  const resultado=proximoOptimiza()?optimizarParaArmador(usar,siglas):armarHorarios(usar,siglas,{...proximoPreferencias(),maximo:5});
   // Un ramo que el campus o la modalidad dejó sin secciones no es «sin oferta»: es un ajuste que soltar.
   const tiene=new Set(filas.map(f=>String(f.sigla||'').toUpperCase()));
-  resultado.sinOpciones.push(...resultado.sinSecciones.filter(x=>tiene.has(x)).map(sigla=>({sigla,motivo:'filtro'})));
+  const toda=sigla=>filas.every(f=>String(f.sigla||'').toUpperCase()!==sigla||p.llenas.has(Number(f.nrc)));
+  resultado.sinOpciones.push(...resultado.sinSecciones.filter(x=>tiene.has(x)).map(sigla=>({sigla,motivo:toda(sigla)?'llena':'filtro'})));
   resultado.sinSecciones=resultado.sinSecciones.filter(x=>!tiene.has(x));
-  return {periodo,siglas,filas,resultado,filtradas:filas.filter(pasa)};
+  return {periodo,siglas,filas,resultado,filtradas};
 }
 function proximoPreferencias(p=_proximo){
   return {diasLibres:[...p.diasLibres],moduloDesde:p.desde,moduloHasta:p.hasta,bloqueos:[...p.bloqueos],fijas:p.fijas};
@@ -637,7 +663,7 @@ function proximoPreferencias(p=_proximo){
 // hora de llegada y de salida, campus y modalidad. Campus y modalidad salen de
 // la oferta cargada y solo aparecen si hay más de uno. Viven en memoria: no se
 // guardan en la cuenta.
-function proximoHayAjustes(p=_proximo){return !!(p.diasLibres.size||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||Object.keys(p.fijas).length);}
+function proximoHayAjustes(p=_proximo){return !!(p.diasLibres.size||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.fijas).length);}
 function proximoVista(v){
   _proximo.vista=v;
   const col=document.querySelector('.px-col-ramos');
@@ -661,11 +687,16 @@ function proximoCambiarAjuste(tipo,valor){
     const fijas={...p.fijas};delete fijas[sigla];
     if(v.startsWith('nrc:'))fijas[sigla]={nrc:Number(v.slice(4))};
     else if(v.startsWith('profe:'))fijas[sigla]={profe:v.slice(6)};
+    else if(v.startsWith('evita:'))fijas[sigla]={evita:v.slice(6)};
     p.fijas=fijas;
   }
   else if(tipo==='sinbloqueos')p.bloqueos=new Set();
-  else if(tipo==='limpiar')Object.assign(p,{diasLibres:new Set(),desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{}});
+  else if(tipo==='todocampus')p.campus=new Set();
+  else if(tipo==='todoformato')p.formato=new Set();
+  else if(tipo==='topes')p.topes=valor?1:0;
+  else if(tipo==='limpiar')Object.assign(p,{diasLibres:new Set(),desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},topes:0});
   p.opcion=0;p.guardado=null;
+  if(tipo==='fija'||tipo==='limpiar')p.rearme=null;
   if(typeof track==='function')track('proximo_ajuste',{tipo});
   proximoPintarHorarios();
 }
@@ -694,12 +725,13 @@ function proximoPintarAjustes(){
       <h3 class="px-col-titulo px-aj-titulo">Ajusta tu horario</h3>`:'')
     +grupo('Día libre',PROXIMO_DIAS_SEMANA.map(d=>op('dia',d,d==='W'?'Mi':nombreDia[d].slice(0,2),p.diasLibres.has(d),nombreDia[d]+' libre')).join(''),' px-aj-dias')
     // En el teléfono el resto va plegado para que la grilla no quede lejos.
-    +(ancho?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
+    +(ancho?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
     +(tras?grupo('Jornada',op('manana','','Mañana',p.hasta===tras-1,'Solo en la mañana')+op('tarde','','Tarde',p.desde===tras,'Solo en la tarde')):'')
     +`<div class="px-aj-horas">${elegir('desde','Llegar desde',p.desde,0)}${elegir('hasta','Irme hasta',p.hasta,1)}</div>`
     +varios('campus','Campus',p.campus)+varios('formato','Modalidad',p.formato)
     +proximoFijarHTML(p,periodo)
     +proximoBloqueosHTML(p)
+    +(proximoOptimiza()?`<label class="opt-topes"><span>Aceptar un módulo con tope de clases</span><input type="checkbox" role="switch" data-aj="topes"${p.topes?' checked':''}/></label>`:'')
     +(proximoHayAjustes()?'<button type="button" class="px-enlace px-aj-limpiar" data-aj="limpiar">Quitar ajustes</button>':'')+(ancho?'':'</details>');
   if(caja._html===html&&caja.firstChild)return;
   // Al repintar, el foco vuelve al mismo control para no perder el teclado.
@@ -708,6 +740,7 @@ function proximoPintarAjustes(){
   if(typeof caja.querySelectorAll!=='function')return;
   caja.querySelectorAll('button[data-aj]').forEach(b=>b.addEventListener('click',()=>proximoCambiarAjuste(b.dataset.aj,b.dataset.valor)));
   caja.querySelectorAll('select[data-aj]').forEach(x=>x.addEventListener('change',()=>proximoCambiarAjuste(x.dataset.aj,x.value)));
+  caja.querySelectorAll('input[data-aj]').forEach(x=>x.addEventListener('change',()=>proximoCambiarAjuste(x.dataset.aj,x.checked)));
   proximoBloqueosVivos(caja.querySelector('.px-bq-grilla'));
   if(foco)[...caja.querySelectorAll('[data-aj]')].find(x=>x.dataset.aj===foco[0]&&(x.dataset.valor||'')===foco[1])?.focus();
 }
@@ -724,11 +757,12 @@ function proximoFijarHTML(p,periodo){
     const opt=(v,t,sel)=>`<option value="${esc(r.sigla+'|'+v)}"${sel?' selected':''}>${esc(t)}</option>`;
     return `<label class="px-aj-fija"><span class="px-aj-fija-sigla px-num"><span class="px-color ${proximoClaseColor(r.sigla)}" aria-hidden="true"></span>${esc(r.sigla)}</span>
       <select class="px-aj-sel" data-aj="fija" aria-label="Profe o sección de ${esc(r.sigla)}">${opt('','Da igual',!f)}
-        ${profes.length>1?`<optgroup label="Profe">${profes.map(x=>opt('profe:'+x,'Con '+x,f&&f.profe===x)).join('')}</optgroup>`:''}
+        ${profes.length>1?`<optgroup label="Profe">${profes.map(x=>opt('profe:'+x,'Con '+x,f&&f.profe===x)).join('')}</optgroup>
+        <optgroup label="Evitar">${profes.map(x=>opt('evita:'+x,'Sin '+x,f&&f.evita===x)).join('')}</optgroup>`:''}
         <optgroup label="Sección">${secs.map(s=>opt('nrc:'+s.nrc,`Secc. ${s.seccion}${(s.profesores||[]).filter(profeReal).length?' · '+s.profesores.filter(profeReal)[0]:''}`,f&&f.nrc===Number(s.nrc))).join('')}</optgroup>
       </select></label>`;
   };
-  return `<div class="px-aj-grupo" role="group" aria-label="Fijar profe o sección"><span class="px-label">Fijar profe o sección</span><div class="px-aj-fijas">${conOferta.map(fila).join('')}</div></div>`;
+  return `<div class="px-aj-grupo" role="group" aria-label="Fijar profe o sección, o evitar un profe"><span class="px-label">Fijar profe o sección, o evitar un profe</span><div class="px-aj-fijas">${conOferta.map(fila).join('')}</div></div>`;
 }
 // Horas bloqueadas (Lucas, 2026-12-20): se pintan arrastrando el dedo o el
 // mouse sobre la grilla; el primer bloque tocado decide si se pinta o se
@@ -800,6 +834,7 @@ function proximoBloqueosVivos(tabla){
 function proximoCuposFrescura(filas,ahora=Date.now()){
   const t=proximoCuposHora(filas);
   if(!t)return '';
+  if(proximoSonPegadas(filas))return `Cupos de cuando los pegaste, ${proximoCuando(t,ahora)}.`;
   const min=Math.max(0,Math.floor((ahora-t)/60000));
   if(min<1)return 'Cupos de BuscaCursos actualizados recién.';
   if(min<60)return `Cupos de BuscaCursos actualizados hace ${min} min.`;
@@ -859,10 +894,10 @@ function proximoBuscaCursosHTML(siglas){
 function proximoCuposHTML(filas){
   const t=proximoCuposHora(filas);
   if(!t)return '';
-  if(!proximoCuposViejos(t))return `<p class="px-nota px-cupos-hora">${esc(proximoCuposFrescura(filas))}</p>`;
+  if(!proximoCuposViejos(t))return `<p class="px-nota px-cupos-hora">${esc(proximoCuposFrescura(filas))}${proximoSonPegadas(filas)?' <button type="button" class="px-enlace" data-pb="abrir">Actualizar</button>':''}</p>`;
   const cuando=proximoCuando(t);
   return `<div class="px-viejos" role="note"><p class="px-viejos-titulo px-num">Cupos ${esc(cuando.startsWith('el ')?'del '+cuando.slice(3):'de '+cuando.slice(2))}</p>
-    <p>No tenemos una lectura más nueva. Úsalos para armar tu horario y confirma los cupos en BuscaCursos antes de inscribir.</p>${proximoBuscaCursosHTML(filas.map(f=>f.sigla))}</div>`;
+    <p>No tenemos una lectura más nueva. Úsalos para armar tu horario y confirma los cupos en BuscaCursos antes de inscribir.</p>${proximoBuscaCursosHTML(filas.map(f=>f.sigla))}${proximoPuedePegar()?'<button type="button" class="px-enlace pb-actualizar" data-pb="abrir">Pegar los cupos de ahora</button>':''}</div>`;
 }
 // Sin secciones del período, ¿es que la UC no las publica o que no hemos podido
 // leer? La oferta del semestre anterior dice cuándo leímos por última vez. Se
@@ -891,7 +926,7 @@ function proximoTraerLectura(periodo,siglas){
 // sabemos, y todo sigue como si hubiera oferta. Una vez cada 10 minutos.
 let _proximoHayOferta={periodo:'',falta:false,hasta:0};
 function proximoSinOferta(periodo=proximoPeriodo()){
-  return PROXIMO_UNIVERSIDADES.has(S.tenant)&&!proximoOferta()&&_proximoHayOferta.falta&&_proximoHayOferta.periodo===periodo;
+  return PROXIMO_UNIVERSIDADES.has(S.tenant)&&!proximoOferta()&&_proximoHayOferta.falta&&_proximoHayOferta.periodo===periodo&&!proximoTienePegadas(_proximo,periodo);
 }
 async function proximoRevisarOferta(){
   const cliente=proximoCliente(),periodo=proximoPeriodo(),h=_proximoHayOferta;
@@ -916,7 +951,7 @@ function proximoSinOfertaHTML(periodo,siglas){
     :!t?`Todavía no tenemos la oferta de ${periodo} de BuscaCursos. Cuando llegue, aquí verás tus horarios sin topes.`
     :proximoCuposViejos(t)?`Todavía no tenemos la oferta de ${periodo}. La última vez que pudimos leer BuscaCursos fue ${proximoCuando(t)} y no estaba publicada; puede que ya lo esté.`
     :`BuscaCursos todavía no publicaba la oferta de ${periodo} cuando lo revisamos, ${proximoCuando(t)}. Cuando esté, aquí verás tus horarios sin topes.`;
-  return `${proximoAManoHTML(true)}<p class="px-vacio">${esc(texto)}</p>${oferta?'':proximoBuscaCursosHTML(siglas)}`;
+  return `${proximoAManoHTML(true)}${proximoPegarHTML()}<p class="px-vacio">${esc(texto)}</p>${oferta?'':proximoBuscaCursosHTML(siglas)}`;
 }
 // `principal`: sin oferta, armarlo a mano es lo primero que se ofrece. Con la
 // oferta a medias o sin conexión es la salida, no el camino.
@@ -980,11 +1015,14 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null,etiqueta=null,bl
 function proximoAvisoHorario(a){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
   const cuando=a.dia?` (${nombreDia[a.dia]||a.dia}, ${(armadorModulosValidos()[a.modulo]||[])[0]||''})`:'';
+  if(a.tipo==='tope_clase')return `Topan las clases de ${proximoLista(a.siglas)}${cuando}. Confirma antes que te dejen inscribirlos así`;
   if(a.tipo==='tope')return `Topa la ayudantía de ${proximoLista(a.siglas)}${cuando}`;
   if(a.tipo==='dia_libre')return `La ayudantía de ${a.siglas[0]} cae en tu día libre${cuando}`;
   if(a.tipo==='hora')return `La ayudantía de ${a.siglas[0]} cae fuera del horario que pediste${cuando}`;
   if(a.tipo==='bloqueo')return `La ayudantía de ${a.siglas[0]} cae en una hora que bloqueaste${cuando}`;
+  if(a.tipo==='horario_incompleto'&&a.falta)return `Falta el horario de ${a.siglas[0]} en ${proximoFuente()}: los días y las ventanas no lo cuentan`;
   if(a.tipo==='horario_incompleto')return `${proximoFuente().replace(/^./,c=>c.toUpperCase())} no tiene el horario completo de ${a.siglas[0]}`;
+  if(a.llena)return `Marcaste llena la sección de ${a.siglas[0]}${a.planB?': prueba con su plan B':''}`;
   const antes=a.tipo==='sin_cupos'?proximoCuposDel(a.siglas[0]):'';
   if(antes)return `${a.siglas[0]} no tenía cupos libres en este horario ${antes}, según ${proximoFuente()}${a.planB?': ten a mano su plan B':''}`;
   if(a.tipo==='sin_cupos')return `${a.siglas[0]} no tiene cupos libres en este horario según ${proximoFuente()}${a.planB?': prueba con su plan B':''}`;
@@ -992,6 +1030,7 @@ function proximoAvisoHorario(a){
   return '';
 }
 function proximoSeccionTexto(s,sigla=''){
+  if(proximoEstaLlena(s.nrc))return `Secc. ${s.seccion} · la marcaste llena`;
   if(s.noEsta)return `Secc. ${s.seccion} · ya no está en ${proximoFuente()}`;
   const profes=(s.profesores||[]).filter(p=>p&&!/^sin informar$/i.test(p));
   const cupos=proximoCuposTexto(s.cupos,sigla);
@@ -1004,21 +1043,39 @@ function proximoMensajeHorarios({periodo,siglas,filas,resultado},estadoRed){
   if(estadoRed==='error')return `<p class="px-nota">No pudimos traer la oferta. Revisa tu conexión. <button type="button" class="px-enlace" data-accion="${_proximo.paso==='todo'?'proximoReintentarHorarios':'proximoVerHorarios'}">Reintentar</button></p>${proximoAManoHTML()}`;
   if(!filas.length)return proximoSinOfertaHTML(periodo,siglas);
   const partes=[];
-  if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoAManoHTML()}`);
-  const soloDia=!(_proximo.desde||_proximo.hasta||_proximo.campus.size||_proximo.formato.size||_proximo.bloqueos.size||Object.keys(_proximo.fijas).length);
+  // Con lo que va pegando la persona, al ramo que falta no le falta oferta: falta pegarlo.
+  if(resultado.sinSecciones.length&&proximoTienePegadas(_proximo,periodo))partes.push(`<p class="px-vacio">Falta pegar las secciones de ${esc(proximoLista(resultado.sinSecciones))} para ver horarios con todos tus ramos.</p>${proximoPegarHTML('')}${proximoAManoHTML()}`);
+  // En la UC la lectura puede venir incompleta: que falte acá no prueba que no se dicte.
+  else if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${proximoOferta()?`${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones`:`No tenemos secciones de ${esc(proximoLista(resultado.sinSecciones))}`} en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoPegarHTML()}${proximoAManoHTML()}`);
+  const soloDia=!(_proximo.desde||_proximo.hasta||_proximo.campus.size||_proximo.formato.size||_proximo.bloqueos.size||_proximo.topes||Object.keys(_proximo.fijas).length);
+  const evitados=resultado.sinOpciones.filter(x=>x.motivo==='evita').map(x=>x.sigla);
+  if(evitados.length){
+    partes.push(`<p class="px-vacio">Sin el profe que evitas, ${esc(proximoLista(evitados))} ${evitados.length>1?'se quedan':'se queda'} sin secciones.</p>`);
+    resultado={...resultado,sinOpciones:resultado.sinOpciones.filter(x=>x.motivo!=='evita')};
+  }
   const fijadas=resultado.sinOpciones.filter(x=>x.motivo==='fija');
   if(fijadas.length){
     partes.push(`<p class="px-vacio">Lo que fijaste en ${esc(proximoLista(fijadas.map(x=>x.sigla)))} ya no está en la oferta. Elige «Da igual» o fija otra sección.</p>`);
     resultado={...resultado,sinOpciones:resultado.sinOpciones.filter(x=>x.motivo!=='fija')};
   }
+  const llenas=resultado.sinOpciones.filter(x=>x.motivo==='llena').map(x=>x.sigla);
+  if(llenas.length){
+    partes.push(`<p class="px-vacio">Marcaste llenas todas las secciones de ${esc(proximoLista(llenas))}. Quita ${llenas.length>1?'esos ramos':'ese ramo'} o deshaz una marca.</p>`);
+    resultado={...resultado,sinOpciones:resultado.sinOpciones.filter(x=>x.motivo!=='llena')};
+  }
   if(resultado.sinOpciones.length)partes.push(`<p class="px-vacio">${soloDia?'Con ese día libre':'Con esos ajustes'}, ${esc(proximoLista(resultado.sinOpciones.map(x=>x.sigla)))} ${resultado.sinOpciones.length>1?'se quedan':'se queda'} sin secciones. ${soloDia?'Prueba con otro día.':'Prueba soltando alguno.'}</p>`);
-  if(partes.length)return partes.join('');
-  if(!resultado.combinaciones.length)return `<p class="px-vacio">No hay forma de tomar ${siglas.length>2?'todos estos ramos':'estos ramos'} sin topes de cátedra o laboratorio. Prueba quitando uno.</p>`;
+  const marcas=resultado.combinaciones.length?'':proximoLlenasHTML(false);
+  // Qué soltar para que calce, si no es que falte oferta.
+  const salidas=!resultado.combinaciones.length&&!resultado.sinSecciones.length&&proximoOptimiza()?optDestrabarHTML(filas,siglas):'';
+  if(partes.length)return marcas+partes.join('')+salidas;
+  if(!resultado.combinaciones.length)return `${marcas}<p class="px-vacio">No hay forma de tomar ${siglas.length>2?'todos estos ramos':'estos ramos'} ${proximoHayAjustes()?'con esos ajustes':'sin topes de cátedra o laboratorio'}.${salidas?'':' Prueba quitando uno.'}</p>${salidas}`;
   return '';
 }
+function proximoTituloOpcion(c,i){return proximoOptimiza()?optTitulo(c,i):`Opción ${i+1}`;}
+function proximoPorQueHTML(c,i,resultado){return proximoOptimiza()&&c&&c.rol?optPorQueHTML(c,i,resultado):'';}
 function proximoSelectorHTML(combinaciones,i){
   return `<div class="px-selector" role="group" aria-label="Opciones de horario">${combinaciones.map((x,j)=>
-    `<button type="button" class="px-sel" aria-pressed="${j===i}" aria-controls="px-op-activa" data-accion="proximoElegirOpcion" data-args="${argsAccion(j)}"><span class="px-sel-titulo">Opción ${j+1}</span><span class="px-resumen px-num">${proximoResumen(x)}</span>${x.avisos.length?`<span class="px-sel-aviso">${x.avisos.length} aviso${x.avisos.length!==1?'s':''}</span>`:''}${proximoGuardadoDe(x,proximoPeriodo())?'<span class="px-sel-guardado">Guardado</span>':''}</button>`).join('')}</div>`;
+    `<button type="button" class="px-sel" aria-pressed="${j===i}" aria-controls="px-op-activa" data-accion="proximoElegirOpcion" data-args="${argsAccion(j)}"><span class="px-sel-titulo">${esc(proximoTituloOpcion(x,j))}</span><span class="px-resumen px-num">${proximoResumen(x)}</span>${x.avisos.length?`<span class="px-sel-aviso">${x.avisos.length} aviso${x.avisos.length!==1?'s':''}</span>`:''}${proximoGuardadoDe(x,proximoPeriodo())?'<span class="px-sel-guardado">Guardado</span>':''}</button>`).join('')}</div>`;
 }
 // Secciones con NRC, avisos y acciones de lo que se está mirando: una opción
 // (i es su número) o un horario guardado (i = 'guardado').
@@ -1047,10 +1104,17 @@ function proximoPlanBDe(c,datos){
   const alts=armadorAlternativas(datos.filtradas||datos.filas||[],c,proximoPreferencias());
   const out={};
   for(const [sigla,lista] of Object.entries(alts))out[sigla]=lista.map(a=>({seccion:a.secciones[0].seccion,nrc:a.secciones[0].nrc,cuando:proximoCuandoTexto(a.bloques),cupos:a.secciones[0].cupos}));
+  if(proximoOptimiza())for(const r of c.ramos)if(out[r.sigla])out[r.sigla]=optOrdenarPlanB(c,r.sigla,out[r.sigla]);
   return out;
 }
 // « · sin cupos» o « · ya no está» al lado de una sección alternativa.
-function proximoEstadoCorto(o,sigla=''){return o&&o.noEsta?' · ya no está':o&&o.cupos===0?proximoCuposTexto(0,sigla):'';}
+function proximoEstadoCorto(o,sigla=''){return o&&proximoEstaLlena(o.nrc)?' · llena':o&&o.noEsta?' · ya no está':o&&o.cupos===0?proximoCuposTexto(0,sigla):'';}
+// Qué inscribir si la sección elegida se llena. `boton`: cómo se copia cada NRC
+// (la pestaña del teléfono conecta los suyos).
+function proximoRespaldoHTML(sigla,otras,planB,boton=proximoNrcBoton){
+  return (otras.length?`<div class="px-otras"><span>Si se llena, mismo horario:</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)}${proximoEstadoCorto(o,sigla)} ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'')
+    +(planB.length?`<div class="px-otras px-planb"><span>Plan B, otro horario que no topa:</span>${planB.map(o=>`<span class="px-otra"><span>Secc. ${esc(o.seccion)}${o.cuando?` · <span class="px-num">${esc(o.cuando)}</span>`:''}${proximoEstadoCorto(o,sigla)}</span> ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'');
+}
 function proximoSeccionesHTML(c,orden,g=null,planB=null){
   const inscritos=new Set(g&&Array.isArray(g.inscritos)?g.inscritos:[]);
   const filas=c.ramos.map(r=>{
@@ -1069,9 +1133,10 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
         <span class="px-sec-texto">${esc(proximoSeccionTexto(s,r.sigla))}</span>
         ${proximoAmigosSeccionTexto(r.sigla,s.seccion)?`<span class="px-sec-amigos">${esc(proximoAmigosSeccionTexto(r.sigla,s.seccion))}</span>`:''}
         ${proximoNrcBoton(s.nrc,r.sigla,s.seccion)}
-        ${otras.length?`<div class="px-otras"><span>Si se llena, mismo horario:</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)}${proximoEstadoCorto(o,r.sigla)} ${proximoNrcBoton(o.nrc,r.sigla,o.seccion)}</span>`).join('')}</div>`:''}
-        ${b.length?`<div class="px-otras px-planb"><span>Plan B, otro horario que no topa:</span>${b.map(o=>`<span class="px-otra"><span>Secc. ${esc(o.seccion)}${o.cuando?` · <span class="px-num">${esc(o.cuando)}</span>`:''}${proximoEstadoCorto(o,r.sigla)}</span> ${proximoNrcBoton(o.nrc,r.sigla,o.seccion)}</span>`).join('')}</div>`:''}
+        ${proximoRespaldoHTML(r.sigla,otras,b)}
+        ${!g&&!b.length&&proximoOptimiza()&&optRespaldoTexto(c,r.sigla)?`<p class="opt-mueve px-num">${esc(optRespaldoTexto(c,r.sigla))}</p>`:''}
         ${g?'':`<button type="button" class="px-enlace px-fijar" data-accion="proximoFijarSeccion" data-args="${argsAccion(String(r.sigla),Number(s.nrc))}" aria-pressed="${fijada}">${esc(textoFija)}</button>`}
+        ${hecho||(g&&g.manual)?'':proximoLlenaBotonHTML(r.sigla,s)}
       </div></li>`;
   }).join('');
   const nInscritos=c.ramos.filter(r=>inscritos.has(r.sigla)).length;
@@ -1110,6 +1175,8 @@ function proximoMarcarInscrito(id,sigla,marcado){
   const inscritos=g.ramos.map(r=>r.sigla).filter(x=>set.has(x));
   S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,inscritos}:x);
   save();
+  // El aviso de la próxima toma nombra lo que falta.
+  if(typeof programarAvisosTomas==='function')void programarAvisosTomas();
   if(typeof track==='function')track('proximo_inscrito_marcado',{marcado:!!marcado,listos:inscritos.length,total:g.ramos.length});
   // Solo esta fila y el contador: repintar todo movería el foco del teclado.
   const casilla=document.getElementById('px-ins-'+sigla),fila=casilla&&typeof casilla.closest==='function'?casilla.closest('.px-sec'):null;
@@ -1127,7 +1194,7 @@ function proximoAccionesHTML(c,i,periodo){
   const ya=i==='guardado'?proximoGuardadoVisto():proximoGuardadoDe(c,periodo);
   const guardar=ya
     ?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(ya.nombre)}»</p>`
-    :`<button type="button" class="btn-confirm px-guardar" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">Guardar horario</button>`;
+    :proximoRearmeGuardarHTML(i)+`<button type="button" class="${proximoRearmePlan()?'btn-cancel':'btn-confirm'} px-guardar" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">${proximoRearmePlan()?'Guardar como otro plan':'Guardar horario'}</button>`;
   return `<div class="px-acciones">
         ${guardar}
         <div class="px-acciones-fila">
@@ -1141,6 +1208,7 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const msg=g?'':proximoMensajeHorarios(datos,estadoRed);
   if(msg)return msg;
   const {resultado}=datos;
+  const llenas=proximoLlenasHTML(true);
   // Una opción a la vez. En el celular se cambia con las flechas o deslizando
   // sobre la opción; en pantalla ancha la lista de opciones queda al lado de
   // la grilla (CSS, .px-resultados-horario).
@@ -1153,18 +1221,19 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
       <span class="px-nav-texto px-num">Opción ${i+1} de ${total}</span>
       <button type="button" class="px-flecha" data-accion="proximoElegirOpcion" data-args="${argsAccion(i+1)}" ${i===total-1?'disabled':''} aria-label="Opción siguiente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>`:'';
-  const titulo=g?`${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span>`:`Opción ${i+1}<span class="px-resumen px-num">${proximoResumen(c)}</span>`;
+  const titulo=g?`${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span>`:`${esc(proximoTituloOpcion(c,i))}<span class="px-resumen px-num">${proximoResumen(c)}</span>`;
   const idTitulo=g?'px-op-guardado':`px-op-${i}`;
   const activa=`<section class="px-opcion" id="px-op-activa" aria-labelledby="${idTitulo}" data-al-tocar="proximoToqueInicio" data-args-al-tocar="[&quot;$evento&quot;]" data-al-soltar="proximoToqueFin" data-args-al-soltar="[&quot;$evento&quot;]">
       <h3 id="${idTitulo}" class="px-opcion-titulo">${titulo}</h3>
       ${proximoGrillaHTML(c,{bloqueos:g?null:_proximo.bloqueos})}
+      ${g?(proximoOptimiza()?optOrdenGuardadoHTML(g):''):proximoPorQueHTML(c,i,resultado)}
       ${proximoCuposHTML(g?proximoFilasDeGuardado(g):datos.filas)}
       ${proximoSeccionesHTML(c,null,g,g?null:proximoPlanBDe(c,datos))}
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       ${proximoAccionesHTML(c,g?'guardado':i,g?g.periodo:datos.periodo)}
     </section>`;
   const volver=g&&_proximo.ramos.length?`<button type="button" class="px-enlace px-ver-opciones" data-accion="proximoVerOpciones">Ver opciones con estos ramos</button>`:'';
-  return `<div class="px-resultados-horario${total>1?' px-varias':''}">${total>1?proximoSelectorHTML(combinaciones,i):''}<div class="px-detalle">${nav}${activa}${volver}</div></div>`
+  return `<div class="px-resultados-horario${total>1?' px-varias':''}">${total>1?proximoSelectorHTML(combinaciones,i):''}<div class="px-detalle">${llenas}${nav}${activa}${volver}</div></div>`
     +(!g&&resultado.incompleto?'<p class="px-nota">Hay demasiadas combinaciones: estas son las mejores que encontramos. Elige un día libre para afinar.</p>':'');
 }
 function proximoElegirOpcion(i){
@@ -1173,7 +1242,7 @@ function proximoElegirOpcion(i){
   _proximo.opcion=i;_proximo.guardado=null;
   proximoPintarHorarios();
 }
-function proximoVerOpciones(){_proximo.guardado=null;_proximo.opcion=0;proximoPintarHorarios();}
+function proximoVerOpciones(){_proximo.guardado=null;_proximo.rearme=null;_proximo.opcion=0;proximoPintarHorarios();}
 function proximoReintentarHorarios(){_proximo.secciones.forEach((v,k)=>{if(!v.length)_proximo.secciones.delete(k);});proximoRecargarHorarios();}
 // Deslizar sobre la opción cambia a la siguiente o la anterior. Solo un gesto
 // claramente horizontal, para no robarle el scroll vertical a la hoja.
@@ -1190,15 +1259,16 @@ function proximoToqueFin(e){
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
   proximoElegirOpcion(_proximo.opcion+(dx<0?1:-1));
 }
-// Mientras se buscan las secciones. En la app, la forma de lo que viene: una
-// barra donde va el título de la opción (en computador, la fila de opciones)
+// Mientras se buscan las secciones, la forma de lo que viene, en la web y en la
+// app por igual: una barra donde va el título de la opción (en computador, la fila de opciones)
 // y un bloque del alto de la grilla semanal, para que nada salte al llegar.
-// Las medidas están en styles.css (.px-esqueleto). En la web, el texto de siempre.
+// Las medidas están en styles.css (.px-esqueleto). El párrafo de texto queda solo
+// de respaldo si esqueletoHTML no está cargada.
 function proximoEsqueletoHorarios(grande=false){
   return esqueletoHTML('Buscando secciones en '+proximoFuente(),'<span class="esq esq-barra"></span><span class="esq esq-bloque"></span>','px-esqueleto'+(grande?' px-esqueleto-grande':''));
 }
 function proximoBuscandoHTML(grande=false){
-  return typeof enAppNativa==='function'&&enAppNativa()?proximoEsqueletoHorarios(grande):`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`;
+  return typeof esqueletoHTML==='function'?proximoEsqueletoHorarios(grande):`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`;
 }
 function proximoPintarHorarios(){
   const caja=document.getElementById('px-horarios');
@@ -1227,10 +1297,10 @@ function proximoPintarEscritorio(caja){
     centro=`<div class="px-centro-cab"><h3 class="px-opcion-titulo${caja.closest?.('.px-incrustado')?' ah-titulo':''}" id="px-op-guardado">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h3>
         ${p.ramos.length?'<button type="button" class="btn-cancel px-ver-opciones" data-accion="proximoVerOpciones">Ver opciones</button>':''}</div>
       <div class="px-opcion" id="px-op-activa" aria-labelledby="px-op-guardado">${proximoGrillaHTML(c,{grande:true,orden})}</div>`;
-    detalle=`<h3 class="px-col-titulo">Para la toma de ramos</h3>${proximoCuposHTML(proximoFilasDeGuardado(g))}${pie(c,g.periodo,'guardado',orden)}`;
+    detalle=`<h3 class="px-col-titulo">Para la toma de ramos</h3>${proximoOptimiza()?optOrdenGuardadoHTML(g):''}${proximoLlenasHTML(true)}${proximoCuposHTML(proximoFilasDeGuardado(g))}${pie(c,g.periodo,'guardado',orden)}`;
   }else if(!p.ramos.length){
-    centro=proximoSinOferta()?`<div class="px-centro-vacio">${proximoAManoHTML(true)}<p class="px-vacio">Todavía no tenemos la oferta de ${esc(proximoPeriodo())} de BuscaCursos. Cuando llegue, aquí verás horarios sin topes.</p></div>`
-      :`<div class="px-centro-vacio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PROXIMO}</svg><p class="px-vacio-titulo">Tu semana aparece acá</p><p class="px-vacio">Agrega los ramos que quieres tomar y te mostramos hasta 5 horarios sin topes, de menos a más días con clases.</p></div>`;
+    centro=proximoSinOferta()?`<div class="px-centro-vacio">${proximoAManoHTML(true)}${proximoPegarHTML()}<p class="px-vacio">Todavía no tenemos la oferta de ${esc(proximoPeriodo())} de BuscaCursos. Cuando llegue, aquí verás horarios sin topes.</p></div>`
+      :`<div class="px-centro-vacio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PROXIMO}</svg><p class="px-vacio-titulo">Tu semana aparece acá</p><p class="px-vacio">Agrega los ramos que quieres tomar y te mostramos los mejores horarios, por qué conviene cada uno y qué hacer si se llena una sección.</p></div>`;
   }else if(p.estadoHorarios==='cargando'){
     centro=proximoBuscandoHTML(true);
   }else{
@@ -1239,10 +1309,10 @@ function proximoPintarEscritorio(caja){
     if(msg)centro=msg;
     else{
       const combos=datos.resultado.combinaciones,i=Math.min(Math.max(0,Number(p.opcion)||0),combos.length-1),c=combos[i];
-      centro=`${proximoSelectorHTML(combos,i)}
-        <div class="px-opcion" id="px-op-activa" aria-labelledby="px-op-${i}"><h3 class="px-oculto" id="px-op-${i}">Opción ${i+1}</h3>${proximoGrillaHTML(c,{grande:true,bloqueos:_proximo.bloqueos})}</div>
+      centro=`${proximoLlenasHTML(true)}${proximoSelectorHTML(combos,i)}
+        <div class="px-opcion" id="px-op-activa" aria-labelledby="px-op-${i}"><h3 class="px-oculto" id="px-op-${i}">${esc(proximoTituloOpcion(c,i))}</h3>${proximoGrillaHTML(c,{grande:true,bloqueos:_proximo.bloqueos})}</div>
         ${datos.resultado.incompleto?'<p class="px-nota">Hay demasiadas combinaciones: estas son las mejores que encontramos. Elige un día libre para afinar.</p>':''}`;
-      detalle=`<h3 class="px-col-titulo">Opción ${i+1} <span class="px-resumen px-num">${proximoResumen(c)}</span></h3>${proximoCuposHTML(datos.filas)}${pie(c,datos.periodo,i,null,datos)}`;
+      detalle=`<h3 class="px-col-titulo">${esc(proximoTituloOpcion(c,i))} <span class="px-resumen px-num">${proximoResumen(c)}</span></h3>${proximoPorQueHTML(c,i,datos.resultado)}${proximoCuposHTML(datos.filas)}${pie(c,datos.periodo,i,null,datos)}`;
     }
   }
   // Dentro de la pestaña, las mismas pestañas Plan A-D del teléfono (Lucas 16-12).
@@ -1259,7 +1329,7 @@ function proximoPintarEscritorio(caja){
 }
 function proximoPlanNuevo(){
   if(!_proximo.guardado)return;
-  Object.assign(_proximo,{guardado:null,deVuelta:false,ramos:[],diasLibres:new Set(),opcion:0,vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{}});
+  Object.assign(_proximo,{guardado:null,deVuelta:false,ramos:[],diasLibres:new Set(),opcion:0,vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,rearme:null});
   document.querySelectorAll('.px-pantalla .px-dia').forEach(b=>b.setAttribute('aria-pressed','false'));
   proximoPintarRamos();
   proximoRecargarHorarios();
@@ -1297,6 +1367,7 @@ function proximoGuardadoVisto(){
 // plan B) lleva sus cupos de ahora o `noEsta` si BuscaCursos ya no la tiene.
 // Sin oferta traída queda como antes: sin cupos y sin avisos.
 function proximoSeccionViva(periodo,sigla,nrc){
+  if(proximoEstaLlena(nrc))return {cupos:0,noEsta:false};
   const filas=_proximo.secciones.get(periodo+'|'+sigla);
   if(!Array.isArray(filas)||!filas.length)return null;
   const f=filas.find(x=>Number(x.nrc)===Number(nrc));
@@ -1312,7 +1383,7 @@ function proximoComboDeGuardado(g,vivo=true){
     const planB=(r.planB||[]).map(o=>({...o,...ver(r.sigla,o.nrc)}));
     const principal=secciones[0],libre=x=>!x.noEsta&&x.cupos!==0;
     if(principal.noEsta)avisos.push({tipo:'no_esta',siglas:[r.sigla],seccion:r.seccion,otra:secciones.slice(1).some(libre)||planB.some(libre)});
-    else if(principal.cupos===0&&!secciones.slice(1).some(x=>libre(x)&&x.cupos!==null))avisos.push({tipo:'sin_cupos',siglas:[r.sigla],planB:planB.some(x=>libre(x)&&x.cupos!==null)});
+    else if(principal.cupos===0&&!secciones.slice(1).some(x=>libre(x)&&x.cupos!==null))avisos.push({tipo:'sin_cupos',siglas:[r.sigla],llena:proximoEstaLlena(principal.nrc),planB:planB.some(x=>libre(x)&&x.cupos!==null)});
     return {sigla:r.sigla,nombre:r.nombre,planB,secciones};
   });
   return {ramos,bloques:g.bloques.map(b=>({...b})),diasFijos:g.diasFijos,ventanas:g.ventanas,avisos};
@@ -1330,16 +1401,18 @@ function proximoNombreLibre(){
   while(usados.has('Plan '+n))n++;
   return 'Plan '+n;
 }
-function proximoGuardarHorario(i){
+// `enPlan`: el plan que se rearmó tras llenarse una sección, para actualizarlo ahí mismo.
+function proximoGuardarHorario(i,enPlan=null){
   const {periodo,resultado}=proximoResultadoActual(),c=resultado.combinaciones[i];
   if(!c)return;
   const ya=proximoGuardadoDe(c,periodo);
   if(ya){showToast(`Ya está guardado como «${ya.nombre}»`);return;}
-  if(proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} planes, del A al D. Borra uno para guardar otro.`);return;}
+  const viejo=enPlan?proximoGuardados().find(g=>g.id===enPlan&&g.periodo===periodo):null;
+  if(!viejo&&proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} planes, del A al D. Borra uno para guardar otro.`);return;}
   const nombres=new Map(_proximo.ramos.map(r=>[r.sigla,r.nombre]));
   const planB=proximoPlanBDe(c,proximoResultadoActual());
   const nuevo={
-    id:uid(),nombre:proximoNombreLibre(),periodo,creado:new Date().toISOString(),
+    id:viejo?viejo.id:uid(),nombre:viejo?viejo.nombre:proximoNombreLibre(),periodo,creado:new Date().toISOString(),
     diasLibres:[..._proximo.diasLibres].filter(d=>PROXIMO_DIAS_SEMANA.includes(d)),
     // En el orden en que se eligieron: así cada ramo conserva su color.
     ramos:c.ramos.slice().sort((a,b)=>_proximo.ramos.findIndex(x=>x.sigla===a.sigla)-_proximo.ramos.findIndex(x=>x.sigla===b.sigla)).map(r=>({sigla:r.sigla,nombre:String(nombres.get(r.sigla)||r.nombre||'').slice(0,80),
@@ -1348,13 +1421,16 @@ function proximoGuardarHorario(i){
       ...(planB[r.sigla]?{planB:planB[r.sigla].map(o=>({seccion:o.seccion,nrc:o.nrc,cuando:o.cuando}))}:{})})),
     bloques:c.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:String(b.tipo||''),fijo:!!b.fijo})),
     diasFijos:c.diasFijos,ventanas:c.ventanas,
+    // Rearmado tras llenarse una sección: lo ya inscrito sigue marcado.
+    ...(_proximo.rearme?.inscritos.length?{inscritos:_proximo.rearme.inscritos.slice()}:{}),
   };
   const limpio=copiarHorariosGuardados([nuevo])[0];
   if(!limpio){showToast('No se pudo guardar este horario',true);return;}
-  S.horariosGuardados=[...proximoGuardados(),limpio];
+  S.horariosGuardados=viejo?proximoGuardados().map(g=>g.id===viejo.id?limpio:g):[...proximoGuardados(),limpio];
+  if(viejo)Object.assign(_proximo,{guardado:viejo.id,rearme:null});
   save();
-  if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length});
-  showToast(`Guardado como «${limpio.nombre}»`);
+  if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length,actualiza:!!viejo,rol:c.rol||null});
+  showToast(viejo?`«${limpio.nombre}» actualizado`:`Guardado como «${limpio.nombre}»`);
   proximoPintarHorarios();
   proximoPintarGuardados();
 }
@@ -1368,7 +1444,7 @@ function proximoAbrirGuardado(id){
   if(proximoEsManual()){_proximo.guardado=null;armadorManualAbrirGuardado(id);return;}
   _proximo.guardado=g.id;
   _proximo.ramos=g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||''}));
-  Object.assign(_proximo,{diasLibres:new Set(g.diasLibres||[]),vista:'ajustes',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{}});
+  Object.assign(_proximo,{diasLibres:new Set(g.diasLibres||[]),vista:'ajustes',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,rearme:null});
   _proximo.opcion=0;
   if(veniaAMano)abrirProximoSemestre(true);
   if(typeof track==='function')track('proximo_horario_abierto',{ancho:_proximo.paso==='todo'});
@@ -1537,6 +1613,7 @@ async function cargarHorarioGuardado(){
   if(!plan||_cargandoHorarioGuardado)return false;
   _cargandoHorarioGuardado=true;
   const estado=S,cuenta=proximoDueno(),firma=JSON.stringify(plan);
+  if(_proximo.dueno!==cuenta)_proximo=proximoEstadoInicial(cuenta);
   try{
     showToast('Cargando tu horario…');
     // Un plan hecho a mano no viene de BuscaCursos: sus bloques son el horario.
@@ -1551,7 +1628,9 @@ async function cargarHorarioGuardado(){
         const sigla=r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'';
         return {nombre:r.nombre||r.sigla,sigla,seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,horario:armadorManualHorarioRamo(plan.bloques.filter(b=>b.sigla===r.sigla))};
       }
-      const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas
+      // Sin catálogo, lo que la persona pegó de BuscaCursos también trae las salas.
+      const pegada=(_proximo.pegadas.get(plan.periodo+'|'+r.sigla)||[]).find(f=>Number(f.nrc)===Number(r.nrc)),suyas=pegada?celdasDeSeccionUC(pegada):[];
+      const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas:suyas.length?suyas
         :plan.bloques.filter(b=>b.sigla===r.sigla).map(b=>({dia:b.dia,mod:b.modulo,tipo:TIPOS_BUSCACURSOS[b.tipo]||'',sala:''}));
       return {nombre:r.nombre||r.sigla,sigla:r.sigla,seccion:r.seccion,horario:bloquesDeCeldasHorario(S.tenant,celdas)};
     });

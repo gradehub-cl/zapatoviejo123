@@ -271,6 +271,8 @@ const PRESETS_FEN={
       'Las dos solemnes y el examen comparten una única recuperativa, que se rinde después del examen y a la que solo accede quien justificó su inasistencia',
       'La asistencia a las ayudantías es obligatoria, y los controles se rinden en ese horario',
     ],
+    // Lo que reparte cada sección: la ficha pregunta si en la suya es así.
+    parteSeccion:['Controles','Trabajo Final'],
     evals:[
       ['Controles',15,{slots:2}],
       ['Trabajo Final',15],
@@ -312,6 +314,7 @@ const PRESETS_FEN={
       'Las evaluaciones no se repiten. Con prueba recuperativa autorizada se recupera solo una, Solemne o Examen, y nunca los controles',
       'La Solemne (25%) es igual en todas las secciones, pero el resto lo reparte cada sección a su manera. Si en la tuya Controles, Trabajo Práctico y Examen Final no valen 25% cada uno, edita las ponderaciones',
     ],
+    parteSeccion:['Controles','Trabajo Práctico','Examen Final'],
     evals:[
       ['Solemne',25],
       ['Controles',25,{lista:true}],

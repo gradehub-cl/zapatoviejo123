@@ -71,13 +71,15 @@ function estadoCierreWrapped(){
 // Lo que dice el aviso después de guardar una nota, solo cuando esa nota
 // cambió algo del cierre. No anticipa historias ni cifras: solo que se puede
 // cerrar el semestre en Inicio.
-function avisoCierreTrasNota(antes){
+function avisoCierreTrasNota(antes,ramo){
   if(!antes||antes.listo||!antes.actual)return '';
   const ahora=estadoCierreWrapped();
   if(!ahora||!ahora.actual)return '';
-  if(ahora.listo)return wrappedEnEsteDispositivo()?'Ya están todas tus notas. Cierra tu semestre en Inicio.':'Ya están todas tus notas. Tu sorpresa te espera en Inicio.';
+  // Si con esa nota el ramo quedó aprobado, eso va primero.
+  const logro=ramo?logroRamo(ramo):null,paso=logro&&logro.tipo==='aprobado'?logro.texto+'.':'';
+  if(ahora.listo)return (paso&&paso+' ')+(wrappedEnEsteDispositivo()?'Ya están todas tus notas. Cierra tu semestre en Inicio.':'Ya están todas tus notas. Tu sorpresa te espera en Inicio.');
   const n=ahora.pendientes.length;
-  if(n<antes.pendientes.length)return `Ramo completo. Para cerrar el semestre, faltan notas en ${n===1?ahora.pendientes[0].nombre:n+' ramos'}.`;
+  if(n<antes.pendientes.length)return `${paso||'Ramo completo.'} Para cerrar el semestre, faltan notas en ${n===1?ahora.pendientes[0].nombre:n+' ramos'}.`;
   return '';
 }
 

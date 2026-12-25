@@ -494,12 +494,12 @@ function comentariosProfeHTML(lista,{destacar=false}={}){
   const max=destacar?5:4,resto=lista.length-max;
   return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}${destacar&&i===0?' class="fp-top"':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
 }
-// Mientras llegan sus ramos (solo app): la forma de lo que pinta
+// Mientras llegan sus ramos (web y app): la forma de lo que pinta
 // `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
 // dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
-// Loading). En la web sigue el texto de siempre.
+// Loading). El texto solo queda de respaldo si falta `esqueletoHTML`.
 function cargandoFichaProfeHTML(){
-  if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';
+  if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';
   const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
   return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
 }
@@ -523,14 +523,17 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');if(typeof enfocarEnHoja==='function')enfocarEnHoja(titulo);
   const vigente=()=>version===versionFichaProfe&&currentUser?.id===cuenta&&caja.querySelector('[data-fp-body]')&&document.getElementById('modal').classList.contains('open');
   // 1) Sus ramos.
-  let filasProfe=Array.isArray(filas)?filas:null;
+  let filasProfe=Array.isArray(filas)?filas:null,falloProfe=false;
   if(!filasProfe&&cliente&&nombreProfeNormal(nombre).length>=3){
     try{const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:tenant,p_q:nombre});if(error)throw error;
       filasProfe=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string'&&mismoProfe(x.docente,nombre));
       if(filasProfe.length&&typeof nombrarClavesRamos==='function')await nombrarClavesRamos(filasProfe.map(x=>x.ramo_clave),tenant);}
-    catch(e){filasProfe=[];}
+    catch(e){filasProfe=[];falloProfe=true;}
   }
   if(!vigente())return;
+  // Sin red no se sabe si hay datos de este profe: no se dice que no los hay.
+  const fallar=()=>pintarFalloCarga(caja.querySelector('[data-fp-body]'),'los ramos de este profe',()=>abrirFichaProfesor(nombre,{filas,r,alVolver}));
+  if(falloProfe&&!r){fallar();return;}
   const vistas=new Set();
   if(r){const c=claveCalificarRamo(r);if(c){vistas.add(c);lista.push({r,clave:c,periodo:null,cargando:true});}}
   (filasProfe||[]).forEach(x=>{if(vistas.has(x.ramo_clave))return;vistas.add(x.ramo_clave);lista.push({r:ramoOpinionDeClave(x.ramo_clave),clave:x.ramo_clave,periodo:x.periodo||null,cargando:true});});
@@ -543,14 +546,16 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   pintar();
   // 2) Su bloque en cada ramo (las dos fuentes por separado: una que falle no tapa a la otra).
   await Promise.all(lista.map(async x=>{
-    const [op,notas]=await Promise.all([cargarResumenRamo(tenant,x.clave).catch(()=>null),cargarDificultadRamo(tenant,x.clave).catch(()=>null)]);
+    let fallas=0;const sinDato=()=>{fallas++;return null;};
+    const [op,notas]=await Promise.all([cargarResumenRamo(tenant,x.clave).catch(sinDato),cargarDificultadRamo(tenant,x.clave).catch(sinDato)]);
     const suyo=(arr,valido)=>(Array.isArray(arr)?arr:[]).find(p=>typeof p?.nombre==='string'&&mismoProfe(p.nombre,nombre)&&valido(p))||null;
     const p=resumenRamoDisponible(op)?suyo(op.docentes,()=>true):null;
     x.op=p&&bloqueRamoValido(p.opiniones)?p.opiniones:null;
     x.estrellas=p&&Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&Number(p.estrellas?.promedio)>=1&&Number(p.estrellas?.promedio)<=5?p.estrellas:null;
     x.notas=dificultadDisponible(notas)?suyo(notas.docentes,grupoNotasValido):null;
-    x.cargando=false;
+    x.cargando=false;x.fallo=fallas===2;
   }));
+  if(lista.every(x=>x.fallo)){if(vigente())fallar();return;}
   // Los ramos con más estrellas primero; los sin datos, al final.
   lista.sort(ordenProfesRamo);
   pintar();

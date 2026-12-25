@@ -22,7 +22,10 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
 | `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
 | `plan-carrera.js` | «Planifica tu carrera»; se baja al abrirla desde Herramientas |
+| `optimizador.js` | Busca los mejores horarios para la toma y explica por qué; se baja al abrir el armador |
 | `lector-horario.js` | Lector de fotos, PDF y calendarios del horario; se baja al abrir «Sube tu horario» |
+| `hojas.js` | Hojas que se abren con un toque (subir el programa, calificar ramo y profe); se baja después de abrir la app |
+| `herramientas.js` | Ajustes, simulador del ramo, notas desde Excel y «Traer todo desde la FEN»; se baja después de abrir la app |
 | `styles.css` | Estilos y la base neutra compartida |
 
 El orden de carga en `index.html` es `data.js` → `engine.js` → `app.js` →
@@ -75,12 +78,12 @@ profes, centros, convenios, unirse y horario). Las notas y columnas numéricas
 conservan `tabular-nums`.
 
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de
-cómo lo hace Whoop): un anillo de 1 a 7 con el 4,0 marcado, un medidor para la
-nota necesaria, una escala con el rango posible, barras que salen del centro.
+cómo lo hace Whoop): un anillo de 1 a 7 con el 4,0 marcado, una escala con el rango posible, barras que salen del centro.
 Las piezas viven en `src/app/estadisticas-piezas.js` (`htmlAnillo`, `htmlMedidorNota`,
 `htmlEscalaNotas`, `htmlBarraCentrada`) y sirven para las Estadísticas del
 estudiante, del profesor y de administración. Llevan un brillo suave que se
-apaga con movimiento reducido. El color sigue diciendo algo: el semáforo solo
+apaga con movimiento reducido. La nota necesaria va como cifra con su palabra («4,2 Exigente») desde
+el 2026-12-24 (Lucas): el medidor queda solo en la Agenda. El color sigue diciendo algo: el semáforo solo
 donde hay riesgo de reprobar (la nota necesaria); el promedio del semestre va en
 el acento y sin palabra —un semestre no se aprueba ni se reprueba—; el avance
 va neutro; en "Qué mueve tu promedio" y en las variaciones, verde es lo que
@@ -89,8 +92,9 @@ suma y rojo lo que resta (Lucas, 2026-10-26).
 **Evolución del estudiante** (maqueta aprobada por Lucas, 2026-10-30; rangos y
 avance cambiados el 2026-11-03, media el 2026-12-15): «Tu
 promedio en el tiempo» reemplaza únicamente el anillo del promedio en
-Estadísticas; la misma tarjeta va también al final de Inicio. Cifra protagonista en el acento; variación con la última nota en
-verde/rojo; el avance es el contorno de la tarjeta, en el acento. Semana, Mes y
+Estadísticas; desde Inicio se llega con una fila (Lucas, 2026-12-24). Cifra protagonista en el acento; variación con la última nota en
+verde/rojo; el avance es una barra delgada y neutra, la misma de la ficha
+(«45% del semestre evaluado»). Semana, Mes y
 Semestre (los tres rangos que hay) reconstruyen
 un paso por nota usando `gpa` con la pauta actual, ordenando por fecha de la
 evaluación y, si falta, por `editadaEn`. Sin ambas fechas, primero y en orden
@@ -135,8 +139,39 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   encendido en el acento). Uno nuevo se escribe como
   `<input type="checkbox" role="switch">` dentro de su `label`; no se le dan
   medidas propias (`tests/interruptor-unico.test.js`).
-- **Un solo radio: 8 px** para botones, campos y tarjetas (2026-11-15). Las
-  hojas conservan sus esquinas superiores y los círculos siguen siendo círculos.
+- **Fondo gris y tarjetas blancas sin borde en toda la app** (Lucas, 2026-12-24).
+  Es el estilo de la ficha de ramo, ahora también en Inicio, Agenda,
+  Estadísticas, Amigos y Perfil. El fondo sale de `--fondo-agrupado` y la
+  tarjeta de `--celda-agrupada`, que respetan el fondo que eligió cada persona;
+  dentro de esas pantallas basta con `var(--card)`. Nada de contornos para
+  agrupar: lo que queda directo sobre el gris (título, cuenta, filtro) va sin
+  caja. Las hojas y el acceso conservan su fondo. Lo cuida
+  `tests/estilo-agrupado.test.js`.
+- **Un solo radio: 8 px** para botones y campos (2026-11-15).
+  Las tarjetas sobre fondo gris usan 14, los
+  grupos de listas de iPhone 12, las hojas conservan sus esquinas superiores y
+  las pastillas y los círculos siguen siéndolo.
+- **Una sola escala para toda la app** (2026-12-23, `tests/escala-unica.test.js`).
+  Antes de dibujar algo nuevo, usa la pieza que ya existe:
+
+  | Pieza | Cómo se ve | De dónde sale |
+  |---|---|---|
+  | Título de una hoja | 22 px, peso 600 | `.modal-title` |
+  | Título de acceso o bienvenida | 30 px centrado, 28 px alineado a la izquierda | `.ob-title` |
+  | Título de una sección en una pestaña | 16 px, peso 600 | `.section-hd-title` |
+  | Etiqueta de un campo | frase normal de 13 px, peso 600, `--fg3`; nunca mayúsculas espaciadas (Lucas, 24-12-2026) | `.modal-label`, `.field-label` |
+  | Campo que se toca | 44 px de alto, texto de 16 px, borde de 1 px `--border2`, radio 8 | `input[type=text]` |
+  | Tarjeta o lista de una pantalla | `--card` sobre el fondo gris, sin borde, radio 14 | `.stat-card`, `.seccion-lista` |
+  | Tarjeta o lista dentro de una hoja | borde de 1 px `--border` | |
+  | Acción principal de una hoja | relleno `--primary`, una sola (Lucas, 24-12-2026) | `.btn-primary`, `.btn-confirm` |
+  | La otra acción de la hoja | relleno `--muted`, al lado | `.btn-cancel` |
+  | Acción suelta en el cuerpo de una hoja | borde `--border2`, 14 px, peso 600 | `.settings-data-actions button` |
+  | Algo que se despliega | una flecha `›` a la derecha que gira | `details.desplegable` |
+
+  Tamaños de texto: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22 y 24 px; más arriba,
+  solo cifras y títulos, en píxeles enteros. Pesos: 400, 500, 600, 700 y 800.
+  Los porcentajes van pegados al número: «50%», no «50 %».
+  Quedan fuera los dibujos con estilo propio: Wrapped, bienvenida, portada y logos.
 - **Botones de fila compactos, no toscos** (Lucas, 2026-11-20). Las acciones que
   van en una fila o una tarjeta (aceptar, rechazar, cancelar, agregar, editar)
   son como «Confirmar / Eliminar» de Instagram: al lado del texto, 32 pt a la
@@ -150,6 +185,10 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   («Marcar resuelta» sigue como acción principal, `btn-confirm`), y revisar el
   resto de Clases y de Alumnos y las hojas de Ajustes con el mismo ojo. En
   Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen (`.ramos-ver`).
+- **Inicio, en orden** (Lucas, 2026-12-24): «Promedio del semestre», una fila
+  con lo que viene, «Mis ramos», y al final lo que abre otra pantalla. Arriba de
+  «Mis ramos» va una sola tarjeta de temporada: si está la toma de ramos, el
+  cierre del semestre espera debajo de la lista (`ordenarCierreInicio`).
 - **La barra es Inicio · Agenda · Estadísticas · Perfil** (2026-11-15), con
   Clases, Alumnos y Admin antes de Perfil para quien las tiene. Con sesión, Amigos
   va entre Agenda y Estadísticas. Sin ramos en curso, Estadísticas pasa a ser

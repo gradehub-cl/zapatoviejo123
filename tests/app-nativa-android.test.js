@@ -20,7 +20,7 @@ function contexto(plataforma,{canvas=false,protocolo='https:'}={}){
     localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{},location:{origin:'https://gradehub.cl',pathname:'/',hash:'',protocol:protocolo},
     setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL,currentUser:{id:'00000000-0000-0000-0000-000000000001'}};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js','herramientas.js'].map(leer).join('\n'),ctx);
   vm.runInContext(`S.tenant='uc';esCuentaProfesor=()=>false;`,ctx);
   return c=>vm.runInContext(c,ctx);
 }
@@ -55,7 +55,7 @@ chk('y a la UC no: ahí está su token',iphone('uc')('canvasIcsDisponible()')===
 chk('la web sigue mostrando el .ics',web('canvasIcsDisponible()')===true);
 const olfato=r=>r(`SECCIONES_STATS.find(x=>x.id==='olfato').disponible()`);
 chk('«Tu olfato» (sale de la Actividad en Vivo) no aparece en Android',olfato(android)===false&&olfato(ios)===true);
-const ajustes=leer('app.js');
+const ajustes=(leer('app.js')+leer('herramientas.js'));
 chk('el texto de los avisos en Android no promete pantalla de bloqueo ni dice iPhone',
   /:'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala\. Al terminar, te preguntamos cómo te fue\. Las tareas y entregas, la noche anterior y 3 horas antes\. Solo en este teléfono\.'/.test(ajustes));
 
@@ -129,9 +129,9 @@ const exacta=async(permiso,plataforma='android')=>{const r=contexto(plataforma);
   return r('alarmaExactaPermitida')({checkExactNotificationSetting:async()=>({exact_alarm:permiso})});};
 chk('Android programa exacta solo si la persona permitió «Alarmas y recordatorios»',await exacta('granted')===true&&await exacta('denied')===false);
 chk('en el iPhone no se pregunta',await exacta('denied','ios')===true);
-chk('cada aviso dice si va exacto y despierta al teléfono',/schedule:\{at:a\.at,allowWhileIdle:true\},isExactNotification:exacta/.test(leer('app.js')));
+chk('cada aviso dice si va exacto y despierta al teléfono',/schedule:\{at:a\.at,allowWhileIdle:true\},isExactNotification:exacta/.test((leer('app.js')+leer('herramientas.js'))));
 chk('«Alarmas y recordatorios» se pide solo al activar los avisos, no al reprogramar',
-  (leer('app.js').match(/changeExactNotificationSetting\(\)/g)||[]).length===1&&/async function alternarAvisosPruebas[\s\S]*changeExactNotificationSetting\(\)/.test(leer('app.js')));
+  ((leer('app.js')+leer('herramientas.js')).match(/changeExactNotificationSetting\(\)/g)||[]).length===1&&/async function alternarAvisosPruebas[\s\S]*changeExactNotificationSetting\(\)/.test((leer('app.js')+leer('herramientas.js'))));
 chk('preparar no termina en error en Android (la última línea no es un && que falla)',!/\[ "\$PLATAFORMA" = ios \] &&/.test(leer('bin/preparar-ios.sh')));
 chk('solo Android escucha el botón atrás',/if\(App&&!APP_IOS&&typeof atrasAndroid==='function'\)App\.addListener\('backButton'/.test(leer('app-session.js')));
 
@@ -172,10 +172,10 @@ chk('versionCode mayor que el del TWA (1)',+(gradle.match(/versionCode (\d+)/)||
 chk('R8 optimiza la versión de Play y conserva Capacitor, que lee sus anotaciones en ejecución',/minifyEnabled true/.test(gradle)&&/^-keep class com\.getcapacitor\.\*\* \{ \*; \}$/m.test(leer('android/app/proguard-rules.pro')));
 
 console.log('\n=== Apple y el gesto de volver ===');
-const app=leer('app.js'),sesion=leer('app-session.js');
+const app=(leer('app.js')+leer('herramientas.js')),sesion=leer('app-session.js');
 chk('Apple nativo solo en el iPhone',/provider==='apple'&&APP_IOS\)\{await entrarConAppleNativo/.test(sesion));
 chk('revocar Apple al borrar la cuenta solo en el iPhone',/cuentaConApple\(currentUser\)&&typeof enAppIOS==='function'&&enAppIOS\(\)/.test(app));
-chk('volver desde el borde solo en el iPhone',/if\(animando\|\|!enAppIOS\(\)/.test(app));
+chk('volver desde el borde solo en el iPhone',/if\(animando\|\|g\|\|!enAppIOS\(\)/.test(app));
 const constantes=sesion.match(/const APP_NATIVA=.*\n(?:\/\/.*\n)*const APP_IOS=.*/)[0];
 const appIos=plataforma=>vm.runInContext(constantes+';APP_IOS',vm.createContext({window:{Capacitor:{isNativePlatform:()=>true,...(plataforma?{getPlatform:()=>plataforma}:{})}}}));
 chk('APP_IOS: Android no, iPhone sí, sin getPlatform sí',appIos('android')===false&&appIos('ios')===true&&appIos(null)===true);

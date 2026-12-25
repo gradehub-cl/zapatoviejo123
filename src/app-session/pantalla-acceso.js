@@ -108,7 +108,9 @@ function medirLaserAuth(){
   });
 }
 if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>{const b=document.getElementById('auth-btn');if(b&&b.classList.contains('auth-listo'))medirLaserAuth();});
-document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id))revisarAuthListo();});
+// Al corregir el campo, el aviso anterior ya no corresponde. Solo si la persona
+// escribe: el autocompletado al cargar no borra «Falta un paso: abre el enlace…».
+document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id)){if(e.target===document.activeElement)authError('');revisarAuthListo();}});
 let temporizadorCargaInicial=null;
 function ocultarCargaInicial(){
   if(temporizadorCargaInicial!==null){clearTimeout(temporizadorCargaInicial);temporizadorCargaInicial=null;}
@@ -129,6 +131,8 @@ function prepararCargaInicial(){
 }
 function showAuthScreen(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
+  // Si la sesión se cerró con el tutorial abierto, no queda encima del login.
+  if(typeof cerrarTutorial==='function')cerrarTutorial();
   ocultarCargaInicial();
   ['home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   document.getElementById('bottom-nav').style.display='none';
@@ -138,6 +142,7 @@ function showAuthScreen(){
   // 2026-10-06). Se sale del carrusel igual que en showAppErrorScreen.
   const app=document.querySelector('.app');
   if(app)app.classList.remove('tab-mode','dragging');
+  pintarBarraSistema();
   try{window.scrollTo(0,0);}catch(e){}
   document.getElementById('screen-auth').classList.add('active');
   marcarUltimoLogin();

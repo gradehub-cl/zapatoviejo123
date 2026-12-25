@@ -138,3 +138,21 @@ assert.equal(siglaUdd('Emprender con Impacto','UDD-INGENIERIA-COMERCIAL'),'ECS22
 assert.equal(siglaUdd('Contabilidad I','UDD-INGENIERIA-COMERCIAL-2027'),'ECF122');
 assert.equal(siglaUdd('Emprendimiento I','UDD-INGENIERIA-COMERCIAL-2027'),null,'un ramo renombrado no hereda sigla');
 console.log('OK UDD: planes 2027 aparte de los anteriores');
+
+// Prerrequisitos de los programas publicados: cada ramo y cada requisito existe
+// en esa malla con el mismo nombre, y el requisito va en un semestre anterior.
+const RU=run('REQUISITOS_UDD_EXTRA');let conRequisito=0;
+for(const cod of Object.keys(RU)){
+  assert.ok(MU[cod],cod+' tiene malla');
+  const semestre={};
+  for(const [s,lista] of Object.entries(MU[cod]))for(const n of lista)semestre[n]=Math.min(semestre[n]||99,Number(s));
+  for(const [ramo,texto] of Object.entries(RU[cod])){
+    assert.ok(semestre[ramo],`${cod}: ${ramo} está en la malla`);conRequisito++;
+    for(const pide of texto.split(';').filter(x=>x&&x[0]!=='*'))assert.ok(semestre[pide]<semestre[ramo],`${cod}: ${ramo} va después de ${pide}`);
+  }
+}
+assert.ok(conRequisito>350);
+assert.equal(RU['UDD-INGENIERIA-COMERCIAL']['Finanzas'],'Contabilidad II');
+assert.equal(RU['UDD-DERECHO-2027'],undefined,'un plan rediseñado espera a sus programas');
+assert.equal(RU['UDD-INGENIERIA-COMERCIAL-2027']['Proyecto de Análisis de Datos'],undefined,'no hereda si el requisito cambió de nombre');
+console.log(`OK UDD: ${conRequisito} ramos con prerrequisito publicado, todos dentro de su malla`);

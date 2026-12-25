@@ -153,7 +153,7 @@ function armadorManualTraer(ramos,sigue=false){
   _manual.activo=_manual.ramos[0]?.sigla||null;
 }
 function armadorManualVolverHTML(){
-  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>`;
+  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>${_proximoHayOferta.falta&&proximoPuedePegar()?'<button type="button" class="px-enlace am-volver" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`;
 }
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
@@ -207,9 +207,11 @@ function armadorManualCuerpoHTML(){
         <div id="am-resultados" class="px-resultados"></div>
         <div id="am-sugeridos"></div>
         <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
+        <div class="am-inscripcion"></div>
       </section>
       <section class="am-col am-col-grilla" aria-label="Tu semana">
         <div id="am-grilla-zona"></div>
+        <div class="am-inscripcion"></div>
       </section>
     </div>`;
 }
@@ -416,6 +418,18 @@ function armadorManualPintarGrilla(){
     <div class="am-acciones">${guardar}${_manual.bloques.length?'<button type="button" class="btn-cancel am-compartir" data-am="compartir">Compartir</button>':''}</div>
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
     ${fuente}`;
+  armadorManualPintarInscripcion(cambios?null:g);
+}
+// Con el plan guardado: junto a los ramos en computador y el día de la toma; en
+// el teléfono, si no, bajo la grilla.
+function armadorManualPintarInscripcion(g){
+  if(typeof document.querySelectorAll!=='function')return;
+  const zonas=document.querySelectorAll('.am-inscripcion'),arriba=proximoEsAncho()||tomaEsHoy();
+  zonas.forEach((z,i)=>{
+    const va=!!g&&i===(arriba?0:1);
+    z.innerHTML=va?armaHorarioInscripcionHTML(g):'';
+    if(va)armaHorarioConectarInscripcion(z,g,()=>armadorManualPintarInscripcion(armadorManualGuardadoVisto()));
+  });
 }
 
 // ── Guardar ─────────────────────────────────────────────────────────────────

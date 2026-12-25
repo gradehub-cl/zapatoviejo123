@@ -9,10 +9,12 @@
     "src/app/oferta-secciones.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
+    "src/app/secciones-pegadas.js",
     "src/app/armador-manual.js",
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
+    "src/app/hoy-inicio.js",
     "src/app/opinar-cierre.js",
     "src/app/tomas-ramos.js",
     "src/app/persistencia-y-normalizacion.js",
@@ -33,7 +35,6 @@
     "src/app/resena-tienda.js",
     "src/app/invitacion-app-web.js",
     "src/app/navegacion.js",
-    "src/app/orden-ramos.js",
     "src/app/ficha-ausencias.js",
     "src/app/teclado-y-entrada-notas.js",
     "src/app/malla.js",
@@ -58,6 +59,7 @@
     "src/app/editor-ponderaciones.js",
     "src/app/editor-reglas-propias.js",
     "src/app/editor-agregar-nota.js",
+    "src/app/notas-sueltas.js",
     "src/app/perfil-menu.js",
     "src/app/perfil-pestana.js",
     "src/app/amigos-pantalla.js",
@@ -67,11 +69,10 @@
     "src/app/tutorial-pantallas.js",
     "src/app/agentes-conexion.js",
     "src/app/agentes-propuestas-notas.js",
-    "src/app/notas-desde-excel.js",
     "src/app/agentes-propuestas-ramos-pautas.js",
     "src/app/agentes-propuestas-programa.js",
     "src/app/agentes-inicio.js",
-    "src/app/ajustes.js",
+    "src/app/entradas-herramientas.js",
     "src/app/feedback-enviar.js",
     "src/app/historial-editar.js",
     "src/app/historial-periodos.js",
@@ -82,7 +83,6 @@
     "src/app/avance-curricular.js",
     "src/app/ficha-academica.js",
     "src/app/portal-uc.js",
-    "src/app/fen-docencia.js",
     "src/app/programas-pdf.js",
     "src/app/datos-importar-exportar.js",
     "src/app/cuenta-borrado.js",
@@ -94,7 +94,6 @@
     "src/app/recorreccion.js",
     "src/app/editor-categoria-nota.js",
     "src/app/simulador-global.js",
-    "src/app/simulador-ramo.js",
     "src/app/notas-sombra.js",
     "src/app/agenda-datos.js",
     "src/app/ios-widgets.js",
@@ -178,10 +177,31 @@
     "src/lector-horario/generico.js",
     "src/lector-horario/fin-de-archivo.js"
   ],
+  "hojas.js": [
+    "src/hojas/programa-pdf.js",
+    "src/hojas/calificar-ramo.js",
+    "src/hojas/calificar-profesor.js",
+    "src/hojas/pegar-buscacursos.js",
+    "src/hojas/fin-de-archivo.js"
+  ],
+  "herramientas.js": [
+    "src/app/ajustes.js",
+    "src/app/simulador-ramo.js",
+    "src/app/notas-desde-excel.js",
+    "src/app/fen-docencia.js",
+    "src/herramientas/fin-de-archivo.js"
+  ],
+  "optimizador.js": [
+    "src/optimizador/motor.js",
+    "src/optimizador/pantalla.js",
+    "src/optimizador/fin-de-archivo.js"
+  ],
   "plan-carrera.js": [
     "src/plan-carrera/motor.js",
+    "src/plan-carrera/ruta.js",
     "src/plan-carrera/datos.js",
     "src/plan-carrera/pantalla.js",
+    "src/plan-carrera/aviso.js",
     "src/plan-carrera/fin-de-archivo.js"
   ],
   "app-session.js": [
@@ -209,6 +229,8 @@
     "src/app-session/fin-de-archivo.js"
   ],
   "render-main.js": [
+    "src/app/orden-ramos.js",
+    "src/render-main/movimiento-listas.js",
     "src/render-main/inicio.js",
     "src/render-main/recordatorio-notas.js",
     "src/render-main/recordatorio-notas-profesor.js",
@@ -224,6 +246,7 @@
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
     "src/render-main/pronostico-ramo.js",
+    "src/render-main/ruta-ramo.js",
     "src/render-main/ramos-profes.js",
     "src/render-main/fin-de-archivo.js"
   ],

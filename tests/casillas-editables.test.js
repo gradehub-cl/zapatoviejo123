@@ -78,5 +78,25 @@ chk('una nota directa vaciada también se puede deshacer',run('S.ramos[0].catego
 run('__avisos.at(-1).a.alTocar()');
 chk('y vuelve igual',run('S.ramos[0].categorias[0].notas[0]?.valor')===5.5);
 
+console.log('\n=== Corregir una nota ===');
+cargar('fen',grupo([nota('a',4.2,{slot:0,fecha:'2026-10-18'}),nota('b',4,{slot:1})]));
+const antesDeCorregir=JSON.stringify(run('S.ramos[0].categorias[0].notas'));
+run(`__avisos=[];setSlotNota('c1',0,'6')`);
+chk('escribir encima también se puede deshacer',run('__avisos.at(-1)?.a?.etiqueta')==='Deshacer');
+chk('y el aviso dice de cuánto a cuánto quedó el promedio',/^Aprobaste .* con un 5,0 \(antes 4,1\)$/.test(run('__avisos.at(-1).m')));
+run('__avisos.at(-1).a.alTocar()');
+chk('deshacer repone la nota con su fecha',JSON.stringify(run('S.ramos[0].categorias[0].notas'))===antesDeCorregir);
+run(`__avisos=[];setSlotNota('c1',0,'4,2')`);
+chk('dejar el mismo valor no ofrece deshacer',!run('__avisos.some(x=>x.a)'));
+cargar('fen',grupo([]));run(`__avisos=[];setSlotNota('c1',0,'6')`);
+chk('la primera nota no habla de un promedio anterior',!/antes/.test(run('__avisos.at(-1).m')));
+
+console.log('\n=== La letra (UC D/A/R) va en la hoja de la evaluación ===');
+const sola=n=>({...grupo([]),categorias:[{id:'c1',nombre:'Taller',peso:100,directNota:true,notas:n}]});
+cargar('uc',sola([nota('t',4)]));run(`openEditCatModal('c1')`);
+chk('la hoja de una sola nota la pide',/id="m-nota-val" value="4,0"/.test(byId('modal-content').innerHTML));
+cargar('fen',sola([nota('t',4)]));run(`openEditCatModal('c1')`);
+chk('sin conceptos la hoja queda como antes',!/id="m-nota-val"/.test(byId('modal-content').innerHTML));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

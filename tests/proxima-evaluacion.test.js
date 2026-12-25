@@ -55,12 +55,12 @@ console.log('\n=== Última nota: la más reciente por fecha, no la del último r
   poner([ramo('a','Primero',[nota('a1',3.9,'2026-11-17',{slot:0})]),ramo('b','Segundo',[nota('b1',6.7,'2026-10-28',{slot:0})])]);
   chk('elige la del 17 de noviembre aunque su ramo vaya primero',run('latestGrade().nota.id')==='a1');
   const t=tarjeta();
-  chk('la tarjeta dice esa nota y su fecha',t.includes('Última nota')&&/>3,9<\/strong><small>17 [^<]*nov/.test(t));
+  chk('la tarjeta dice esa nota y su fecha',t.includes('Última nota')&&/· 17 [^<]*nov/.test(t)&&/>3,9<\/strong>/.test(t));
   chk('coincide con la última de «Tu promedio en el tiempo»',run('modeloEvolucionStats().at(-1).ramo')==='Primero');
   poner([ramo('a','Primero',[nota('a1',5,null,{slot:0,editadaEn:'2026-11-18T12:00:00.000Z'})]),ramo('b','Segundo',[nota('b1',6,'2026-10-28',{slot:0}),nota('b2',4,null,{slot:1})])]);
   chk('sin fecha de evaluación cuenta cuándo se escribió, y una sin ninguna no gana',run('latestGrade().nota.id')==='a1');
   poner([ramo('a','Primero',[nota('a1',5,null,{slot:0})]),ramo('b','Segundo',[nota('b1',6,null,{slot:0})])]);
-  chk('sin ninguna fecha sigue el orden guardado y la tarjeta dice «Nota»',run('latestGrade().nota.id')==='b1'&&tarjeta().includes('<small>Nota</small>'));
+  chk('sin ninguna fecha sigue el orden guardado y la fila no inventa una',run('latestGrade().nota.id')==='b1'&&/insight-meta">Última nota · Segundo</.test(tarjeta()));
 }
 
 console.log('\n=== El caso del barrido ===');
@@ -71,8 +71,8 @@ chk('en 2 días', ne&&ne.daysUntil===2);
 chk('la misma evaluación que encabeza la Agenda', ne&&ag&&ag.nota&&ag.nota.id==='n0'&&ne.cat===ag.cat);
 chk('conserva lo que usa Inicio (ramo, cat, date, daysUntil)', ne&&ne.ramo.id==='r1'&&typeof (ne.date&&ne.date.getTime)==='function');
 let h=tarjeta();
-chk('separa evaluación y ramo sin perder ninguno', /insight-title">Control 1</.test(h)&&/insight-meta">Microeconomía Sintética</.test(h));
-chk('el plazo destaca «2 días» y conserva su fecha', /home-insight-value"><strong>2 días<\/strong><small>/.test(h));
+chk('una fila: evaluación, ramo y fecha', /insight-title">Control 1</.test(h)&&/insight-meta">Microeconomía Sintética · [^<]*\d/.test(h));
+chk('el plazo se dice completo: «En 2 días»', /home-insight-value">En 2 días</.test(h)&&/sr-only">Próxima evaluación: </.test(h));
 
 console.log('\n=== Una casilla ya con nota no es la próxima ===');
 cargar([casilla(0,2,6.0),casilla(1,9),casilla(2,16)]);
@@ -125,8 +125,9 @@ run(`S.ramos[0].creditos=null;`);tarjeta();
 chk('si faltan créditos, se conserva la advertencia de promedio simple',byId('home-gpa-method').style.display==='block'&&/promedio simple/i.test(byId('home-gpa-method').textContent));
 const html=fs.readFileSync(raiz+'index.html','utf8');
 const posicion=id=>html.indexOf('id="'+id+'"');
-// Clases particulares va justo bajo los ramos (Lucas, 2026-11-03).
-chk('el orden es listado, clases, situación académica y simulación',posicion('home-ramos')<posicion('home-clases')&&posicion('home-clases')<posicion('home-insights')&&posicion('home-insights')<posicion('sim-global-btn'));
+// Clases particulares va justo bajo los ramos (Lucas, 2026-11-03); lo que viene,
+// pegado al promedio (Lucas, 2026-12-24).
+chk('el orden es promedio, lo que viene, listado, clases y simulación',posicion('home-gpa')<posicion('home-insights')&&posicion('home-insights')<posicion('home-ramos')&&posicion('home-ramos')<posicion('home-clases')&&posicion('home-clases')<posicion('sim-global-btn'));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

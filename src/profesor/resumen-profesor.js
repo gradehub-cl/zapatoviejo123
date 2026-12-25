@@ -39,7 +39,7 @@ function listaAnunciosProfesorHTML(filas,pesos,ahora,filtro,compras){
     <p class="admin-hig-nota profesor-anuncios-estado" role="status" aria-atomic="true" data-profesor-cantidad></p>
     ${filas.length&&!filas.some(f=>f.vista==='activas')?`<p class="profesor-hig-vacio" data-profesor-sin-activas hidden>No tienes anuncios activos.${compras?' Puedes crear uno.':''}</p>`:''}
     <p class="profesor-hig-vacio" data-profesor-vacio hidden></p>
-    <p class="clase-sin-datos" data-profesor-comentarios role="alert" hidden>No pudimos cargar los comentarios de revisión. Vuelve a abrir tu espacio para intentarlo de nuevo.</p>
+    ${filas.some(f=>f.a.comentario_revision_error)?`<div data-profesor-comentarios hidden>${falloCargaHTML('los comentarios de revisión')}</div>`:''}
     <div class="clase-lista">${lista}</div>
   </div>`;
 }
@@ -285,6 +285,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
       const e=a.edicion_propia;
       renderBorradorProfesor(raiz,e&&e.datos&&typeof e.datos==='object'?{...a,...e.datos,edicion_estado:e.estado}:a,{propio:true});
     }));
+  raiz.querySelector('[data-profesor-comentarios] [data-fallo-reintentar]')?.addEventListener('click',e=>{e.currentTarget.disabled=true;repintar();});
   raiz.querySelectorAll('[data-pausar]').forEach(b=>
     b.addEventListener('click',()=>pausarAnuncioClase(b.dataset.pausar,repintar)));
   // Volver a publicar = volver a borrador y abrirlo: el anuncio pasa por
@@ -316,7 +317,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
     if(!caja||!caja.isConnected)continue;
     const importe=raiz.querySelector(`[data-costo-campana="${d.a.id}"]`);
     if(importe)importe.textContent=d.costo?pesos(d.costo.total):'No disponible';
-    if(d.error){caja.innerHTML='<p class="clase-sin-datos" role="alert">No pudimos cargar todas las estadísticas. Vuelve a abrir tu espacio para intentarlo de nuevo.</p>';continue;}
+    if(d.error){pintarFalloCarga(caja,'todas las estadísticas',repintar);continue;}
     caja.innerHTML=detalleMetricasClaseHTML(d,pesos,ahora);
   }
 

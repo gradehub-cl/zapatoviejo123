@@ -28,7 +28,7 @@ function contexto(nativa,{permiso='granted'}={}){
     localStorage:{getItem:k=>almacen.has(k)?almacen.get(k):null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)},
     navigator:{},location:{origin:'',pathname:'/',hash:''},setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js','herramientas.js'].map(leer).join('\n'),ctx);
   const run=c=>vm.runInContext(c,ctx);
   run(`syncToCloud=function(){};track=function(){};S.tenant='uc';S.onboardingDone=true;S.ramos=normalize({ramos:[
     {id:'a',nombre:'Cálculo Sintético',color:'#7F77DD',gates:[],categorias:[
@@ -162,8 +162,41 @@ console.log('\n=== Oferta en la Agenda ===');
   chk('en la web no aparece',contexto(false).run('ofertaAvisosHTML()')==='');
 }
 
+console.log('\n=== Tu semana, los domingos ===');
+const semana=c=>c.run(`avisosDeSemana(${AHORA}).map(x=>x.at.getDate()+'/'+(x.at.getMonth()+1)+' '+horaDe(x.at)+' '+x.titulo+' | '+x.cuerpo)`);
+{
+  // Miércoles 7-10. Domingos: 11, 18, 25 de octubre y 1 de noviembre.
+  const c=contexto(true);
+  chk('dice lo de lunes a domingo, con su día, y no manda nada en semanas vacías',semana(c).join()==='18/10 19:00 Tu semana: 1 evaluación | Examen de Cálculo Sintético el martes.');
+  const con=f=>{c.run(`S.ramos=normalize({ramos:[{id:'s',nombre:'Química Sintética',color:'#000',gates:[],categorias:${JSON.stringify(f.map((fecha,i)=>({id:'e'+i,nombre:'Prueba '+(i+1),peso:20,fecha,notas:[]})))}}]}).ramos`);return semana(c);};
+  chk('dos: «y»; el domingo siguiente también cuenta, este no',con(['2026-10-11','2026-10-12','2026-10-18']).join()==='11/10 19:00 Tu semana: 2 evaluaciones | Prueba 2 de Química Sintética el lunes y Prueba 3 de Química Sintética el domingo.');
+  chk('con cinco nombra dos y cuenta el resto',/Tu semana: 5 evaluaciones \| Prueba 1 .* el lunes, Prueba 2 .* el martes y 3 más\.$/.test(con(['2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16'])[0]));
+  chk('sin abrir la app, se acaba a los cuatro domingos',con(['2026-10-13','2026-10-20','2026-10-27','2026-11-03','2026-11-10']).length===4);
+  con(['2026-10-12']);
+  chk('solo el lunes y con los otros avisos prendidos: basta el de la víspera',c.run(`avisosDeSemana(${AHORA},true).length`)===0&&c.run(`avisosDeSemana(${AHORA},false).length`)===1);
+  con(['2026-10-13']);
+  chk('un domingo antes de las 19:00 alcanza a salir; después, no',c.run('avisosDeSemana(new Date(2026,9,11,18,59)).length')===1&&c.run('avisosDeSemana(new Date(2026,9,11,19,0)).length')===0);
+}
+
 console.log('\n=== Opt-in: sin activar no se programa nada ===');
 (async()=>{
+  {
+    const c=contexto(true);
+    chk('el de los domingos viene apagado',c.run('avisoSemanaActivo()')===false);
+    chk('prenderlo pide el permiso y programa solo ese',(await c.run('alternarAvisoSemana()'))===true&&c.reg.pidioPermiso===1&&!c.almacen.has('gradehub_avisos_pruebas'));
+    c.reg.programadas.length=0;await c.run(`programarAvisosPruebas(${AHORA})`);
+    chk('va sin alarma exacta y abre la Agenda',c.reg.programadas.length===1&&c.reg.programadas[0].isExactNotification===false&&c.reg.programadas[0].extra.url==='cl.gradehub.app://agenda');
+    c.almacen.set('gradehub_avisos_pruebas','1');await c.run(`programarAvisosPruebas(${AHORA})`);
+    const ids=c.reg.pendientes.map(n=>n.id);
+    chk('convive con los de cada evaluación sin repetir identificadores',ids.length===6&&new Set(ids).size===6);
+    await c.run('alternarAvisoSemana()');c.reg.programadas.length=0;await c.run(`programarAvisosPruebas(${AHORA})`);
+    chk('apagarlo saca solo el de los domingos',!c.almacen.has('gradehub_aviso_semana')&&c.reg.pendientes.length===5&&!c.reg.pendientes.some(n=>/^Tu semana/.test(n.title)));
+    c.almacen.set('gradehub_aviso_semana','1');await c.run('cancelarAvisosCuenta()');
+    chk('al salir de la cuenta también se va',c.reg.pendientes.length===0);
+    const no=contexto(true,{permiso:'denied'});
+    chk('sin permiso no queda prendido',(await no.run('alternarAvisoSemana()'))===false&&!no.almacen.has('gradehub_aviso_semana')&&no.porId('s-aviso-semana').checked===false);
+    chk('en la web no hace nada',(await contexto(false).run('alternarAvisoSemana()'))===false);
+  }
   await a.run(`programarAvisosPruebas(${AHORA})`);
   chk('sin activar, cero avisos',a.reg.programadas.length===0);
   a.run(`sincronizarActividadesPrueba(${AHORA})`);
@@ -213,7 +246,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('queda solo en este dispositivo, fuera de S',/"a\|i2\|\|2026-10-07":\{"valor":4/.test(a.almacen.get('gradehub_sensaciones'))&&!/sensaci/.test(a.run('JSON.stringify(S)')));
   chk('la usa en la evaluación de ese ramo que sigue sin nota',a.run(`(x=>x&&x.cat.id+':'+x.s.nota)(sensacionPendiente(S.ramos[0]))`)==='i2:5,0'&&a.run('sensacionPendiente(S.ramos[1])')===null);
   chk('una sensación vieja ya no precarga nada',a.run(`sensacionPendiente(S.ramos[0],Date.now()+4*864e5)`)===null);
-  chk('el simulador parte con esa nota de partida',/precargarSensacion\(r\)/.test(leer('app.js'))&&a.run(`SENSACIONES.map(s=>s.texto).join()`)==='Muy mal,Mal,Normal,Bien,Muy bien');
+  chk('el simulador parte con esa nota de partida',/precargarSensacion\(r\)/.test((leer('app.js')+leer('herramientas.js')))&&a.run(`SENSACIONES.map(s=>s.texto).join()`)==='Muy mal,Mal,Normal,Bien,Muy bien');
   console.log('\n=== Tu olfato ===');
   chk('sin nota todavía, no hay nada que revelar',a.run('revisarOlfato().length')===0);
   a.run(`S.ramos[0].categorias[0].notas.push({id:'g1',nombre:'Interrogación 2',valor:6.4})`);
@@ -227,7 +260,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('con tres pruebas hay veredicto',o.pares===3&&o.veredicto==='pesimista'&&o.filas.map(f=>f.s.texto).join()==='Mal,Bien');
   chk('una nota que llega a otra evaluación no cuenta',(()=>{a.run(`localStorage.setItem('gradehub_sensaciones',JSON.stringify({'b|c2||2026-10-07':{valor:3,fecha:Date.now(),previas:['y']}}))`);return a.run('revisarOlfato().length')===0;})());
   chk('"Tu olfato" está en Estadísticas solo en la app',a.run('ordenSecciones().includes("olfato")')===true&&/piezas\.olfato=/.test(leer('render-main.js')));
-  chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>leer('app.js').includes(`track('${e}'`)));
+  chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>(leer('app.js')+leer('herramientas.js')).includes(`track('${e}'`)));
 
   console.log('\n=== Tu olfato en otra escala ===');
   const u=contexto(true);
@@ -270,7 +303,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('sin plugin de notificaciones',w.run('avisosPruebasDisponibles()')===false);
   chk('ni "Tu olfato" en Estadísticas',w.run('ordenSecciones().includes("olfato")')===false);
   chk('activar no hace nada',(await w.run('alternarAvisosPruebas()'))===false&&!w.almacen.has('gradehub_avisos_pruebas'));
-  chk('Ajustes solo muestra la opción si hay notificaciones (la app)',/\$\{avisosPruebasDisponibles\(\)\?`[\s\S]{0,200}Avisos antes de tus evaluaciones/.test(leer('app.js')));
+  chk('Ajustes solo muestra la opción si hay notificaciones (la app)',/\$\{avisosPruebasDisponibles\(\)\?`[\s\S]{0,200}Avisos antes de tus evaluaciones/.test((leer('app.js')+leer('herramientas.js'))));
 
   console.log('\n=== Tocar el aviso ===');
   a.run(`globalThis.__abierto=[];openRamo=id=>__abierto.push('ramo:'+id);openSimuladorModal=()=>__abierto.push('simulador');`);
