@@ -563,13 +563,13 @@ function verGeneracionCentro(anio){
   renderCentro();
 }
 function decimalCentro(n){return Number(n).toFixed(1).replace('.',',');}
-// Día civil (AAAA-MM-DD) de un instante en el reloj del teléfono. Un
+// Día civil (AAAA-MM-DD) de un instante en Chile, no en el reloj del teléfono:
+// quien está de intercambio o de viaje ve el mismo día que su centro. Un
 // `timestamptz` llega en UTC: cortarle los 10 primeros caracteres da el día
 // siguiente desde las 20:00 o 21:00 de Chile.
 function diaLocalCentro(iso){
   const d=new Date(iso==null?NaN:iso);if(isNaN(d))return '';
-  const dos=n=>String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+dos(d.getMonth()+1)+'-'+dos(d.getDate());
+  return fechaHorarioChile(d);
 }
 function fechaCortaCentro(iso,opciones){
   const d=new Date(String(iso).slice(0,10)+'T12:00:00');
@@ -649,7 +649,7 @@ async function cargarAyudantiasCentro(id){
 }
 function cuandoAyudantia(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return fechaCortaCentro(diaLocalCentro(d))+', '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return fechaCortaCentro(diaLocalCentro(d))+', '+d.toLocaleTimeString('es-CL',{timeZone:ZONA_HORARIO,hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function htmlAyudantiasCentro(c){
   const lista=centroAyudantias[c.id];
@@ -668,8 +668,7 @@ function abrirAyudantiaCentro(sigla,ramo){
   const c=centroActivo();if(!c)return;
   const carreras=destinosCentro(c);
   const ramos=ramosDeMallaCentro(c);
-  const manana=new Date(Date.now()+86400000);
-  const fecha=`${manana.getFullYear()}-${String(manana.getMonth()+1).padStart(2,'0')}-${String(manana.getDate()).padStart(2,'0')}`;
+  const fecha=fechaHorarioChile(Date.now()+86400000);
   const modal=document.getElementById('modal-content');
   modal.innerHTML=`
     <div class="modal-title">Publicar ayudantía</div>
@@ -707,13 +706,18 @@ async function enviarAyudantiaCentro(){
   if(ramo.length<2)return decir('Escribe el nombre del ramo.');
   if(lugar.length<2)return decir('Cuenta dónde es.');
   if(link&&!/^https:\/\/[^\s/@]+\.[^\s@]+$/.test(link))return decir('El link tiene que partir con https://');
-  const inicio=new Date(`${v('centro-ay-dia')}T${v('centro-ay-hora')||'00:00'}`);
+  // Día y hora de la sala, en Chile, aunque el teléfono esté en otra zona.
+  const dia=v('centro-ay-dia'),hora=(v('centro-ay-hora')||'00:00').slice(0,5);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)||!horaHorarioValida(hora))return decir('Elige un día y una hora que todavía no pasen.');
+  const iso=instanteHorarioChile(dia,hora);
+  if(!iso)return decir('Esa hora no existe en Chile por el cambio de hora. Elige otra.');
+  const inicio=new Date(iso);
   if(isNaN(inicio)||inicio.getTime()<Date.now())return decir('Elige un día y una hora que todavía no pasen.');
   if(inicio.getTime()>Date.now()+45*86400000)return decir('Publica ayudantías de los próximos 45 días.');
   if(boton){boton.disabled=true;boton.textContent='Publicando…';}
   let e=null;
   try{
-    const r=await supabaseClient.rpc('centro_publicar_ayudantia',{p_centro:c.id,p_sigla:sigla,p_ramo:ramo,p_inicio:inicio.toISOString(),
+    const r=await supabaseClient.rpc('centro_publicar_ayudantia',{p_centro:c.id,p_sigla:sigla,p_ramo:ramo,p_inicio:iso,
       p_lugar:lugar,p_detalle:v('centro-ay-detalle')||null,p_link:link||null,p_carrera:v('centro-ay-carrera')||null});
     e=r.error;
   }catch(x){e=x;}
@@ -1034,7 +1038,7 @@ function htmlAvisosCentro(c){
   const ahora=Date.now();
   const filas=Array.isArray(lista)?lista.map(a=>{
     const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
-    const fecha=new Date(a.desde).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+    const fecha=new Date(a.desde).toLocaleDateString('es-CL',{timeZone:ZONA_HORARIO,day:'numeric',month:'short'});
     const meta=[fecha,`${a.vistas} ${a.vistas===1?'lo vio':'lo vieron'}`,a.silencios?`${a.silencios} ${a.silencios===1?'lo silenció':'lo silenciaron'}`:'',a.retirado?'Retirado':vigente?'':'Terminó'].filter(Boolean).join(' · ');
     return `<li class="centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="num">${esc(meta)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-accion="retirarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}'>Retirar</button>`:''}</li>`;
   }).join(''):'<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
@@ -1299,7 +1303,7 @@ function resumenCentrosAdminHTML(r){
 }
 function fechaHoraCentroAdmin(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return d.toLocaleDateString('es-CL',{timeZone:ZONA_HORARIO,day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{timeZone:ZONA_HORARIO,hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function aQuienCentroAdmin(x,tenant){return [nombreCarreraCentro(x.carrera,tenant),x.anio?`${x.anio}° año`:''].filter(Boolean).join(' · ');}
 function itemsCentroAdmin(lista,vacio,fila){return Array.isArray(lista)&&lista.length?`<ul class="centro-lista">${lista.map(fila).join('')}</ul>`:`<p class="admin-hig-nota">${vacio}</p>`;}
