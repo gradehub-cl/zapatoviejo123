@@ -64,11 +64,15 @@ const ACENTOS={
     darkPrimary:'#bfdbfe',darkPrimaryFg:'#071a33',darkPrimaryLight:'#102640',
     accent:'#93c5fd',secondary:'#1e40af',darkSecondary:'#bfdbfe',
   },
+  // Índigo vivía a 17° de Azul y en oscuro era otro celeste pálido al lado del
+  // suyo (#1376). Entre Azul (226°) y Violeta (263°) no caben 21° de matiz por
+  // lado, así que se separa por luminosidad: más profundo que los dos en claro
+  // y menos pálido en oscuro, ≥1,7:1 contra cada uno (tests/temas.test.js).
   indigo:{
     nombre:'Índigo',
-    primary:'#3730a3',primaryFg:'#ffffff',primaryLight:'#ecebff',
-    darkPrimary:'#c7d2fe',darkPrimaryFg:'#14143d',darkPrimaryLight:'#202044',
-    accent:'#a5b4fc',secondary:'#3730a3',darkSecondary:'#c7d2fe',
+    primary:'#150c78',primaryFg:'#ffffff',primaryLight:'#ecebff',
+    darkPrimary:'#9b94f9',darkPrimaryFg:'#14143d',darkPrimaryLight:'#202044',
+    accent:'#b4aefc',secondary:'#150c78',darkSecondary:'#9b94f9',
   },
   violeta:{
     nombre:'Violeta',
