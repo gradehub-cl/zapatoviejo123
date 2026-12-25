@@ -31,6 +31,9 @@
 --     amigos_grupos.creador e invitado_por → ON DELETE SET NULL (el grupo
 --     sigue para los demás). Cuando no queda ningún miembro, un trigger borra
 --     el grupo con sus invitaciones: no quedan grupos huérfanos con nombre.
+--
+-- REAPLICARLO obliga a aplicar después amigos_visibilidad.sql, que redefine
+-- funciones de este archivo.
 begin;
 
 create table if not exists public.amigos_grupos (

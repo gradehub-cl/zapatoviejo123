@@ -61,7 +61,7 @@ function verificar({ index, sw, calculadora }) {
 
 // Los que se piden desde JS (versionCargaDiferida en src/app/catalogo-carga.js):
 // la página y el service worker reciben la misma lista 'archivo:resumen'.
-const DIFERIDO = /^(?:mallas-[a-z]+|oferta-[a-z]+|cursos-uc|profesor|wrapped|plan-carrera|lector-horario)\.js$/;
+const DIFERIDO = /^(?:mallas-[a-z]+|oferta-[a-z]+|cursos-uc|profesor|wrapped|plan-carrera|optimizador|lector-horario|hojas|herramientas)\.js$/;
 function listaDiferidos(archivos, leer) {
   return archivos.filter(f => DIFERIDO.test(f)).sort().map(f => f + ':' + resumen(leer(f))).join(' ');
 }

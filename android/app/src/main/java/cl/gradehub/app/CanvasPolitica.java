@@ -61,6 +61,18 @@ final class CanvasPolitica {
     static boolean rutaArchivos(String ruta) { return ARCHIVOS.matcher(ruta).matches(); }
     static boolean cuentaValida(String cuenta) { return cuenta != null && CUENTA.matcher(cuenta).matches(); }
     static boolean tokenValido(String token) { return token != null && TOKEN.matcher(token).matches(); }
+    // Entrar con la cuenta UC, sin token: las cookies que el navegador le
+    // mandaría al host de Canvas. Misma regla que CanvasPolitica.swift.
+    private static final Pattern COOKIES = Pattern.compile("[\\x21-\\x7e]+=[\\x20-\\x7e]*");
+    static boolean sesionCanvasValida(String linea) {
+        return linea != null && linea.length() <= 16_384 && COOKIES.matcher(linea).matches();
+    }
+    // La credencial es un token o una sesión; ningún token calza con cookies.
+    static String[] encabezado(String credencial) {
+        return tokenValido(credencial) ? new String[] {"Authorization", "Bearer " + credencial} : new String[] {"Cookie", credencial};
+    }
+    // Con sesión, Canvas puede anteponer «while(1);» al JSON.
+    static String sinPrefijo(String json) { return json.startsWith("while(1);") ? json.substring(9) : json; }
     static boolean sesionValida(String jwt) { return jwt != null && jwt.length() <= 4096 && SESION.matcher(jwt).matches(); }
     static boolean venceValido(String vence) { return vence != null && vence.length() <= 40 && VENCE.matcher(vence).matches(); }
     static boolean idValido(long id) { return id >= 1 && id <= 999_999_999_999L; }

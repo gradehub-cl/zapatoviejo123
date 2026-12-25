@@ -106,7 +106,7 @@ chk('la app queda oculta para teclado y lectores mientras está la portada', /ht
 {
   const num = t => +t.replace('−', '-').replace('+', '').replace(',', '.');
   const portada = html;
-  const prios = portada.split('class="lp-sprio"').slice(1).map(x => [num(x.match(/Vas (\d,\d)/)[1]), num(x.match(/<\/svg><b>(\d,\d)/)[1])]);
+  const prios = portada.split('class="lp-sprio"').slice(1).map(x => [num(x.match(/Vas (\d,\d)/)[1]), num(x.match(/<b>(\d,\d)<\/b><small>/)[1])]);
   chk('prioridades de ejemplo: hay dos y son posibles', prios.length === 2 && prios.every(([va, pide]) => (va - 4) * (pide - 4) <= 0));
   const mueve = [...portada.matchAll(/class="lp-(?:mas|menos)">([+−]\d,\d\d)/g)].map(m => num(m[1]));
   chk('«Qué mueve tu promedio» suma cero', mueve.length === 5 && Math.abs(mueve.reduce((a, b) => a + b, 0)) < 0.005);

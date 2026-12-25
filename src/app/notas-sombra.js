@@ -57,7 +57,7 @@ function proyectarNotasSombra(r,pendientes,valores){
 // El motor resuelve cada escenario. Aquí solo se eligen qué casillas quedan
 // libres o en su mínimo: no se calcula a mano ningún promedio ni ponderación.
 function modeloNotasSombra(r,fijas=new Map()){
-  if(!r||esCuentaProfesor()||!r.categorias?.length||Number.isFinite(r.avgOverride))return null;
+  if(!r||esCuentaProfesor()||!r.categorias?.length||Number.isFinite(r.avgOverride)||notasPorUbicar(r).length)return null;
   if(notaNecesariaCondicional(r)||partesDelVinculo(r)||r.reemplazosOptativos?.length||r.recuperativo||estadoEximicion(r)||r.ausenciasJustificadas?.length)return null;
   const cats=categoriasVigentes(r),reglas=gh_reglasNota(S.tenant),minimo=reglas.grade_scale.min,maximo=reglas.grade_scale.max,meta=reglas.passing_grade;
   if(Math.abs(cats.reduce((s,c)=>s+(Number(c.peso)||0),0)-100)>.05)return null;
@@ -193,7 +193,10 @@ function pintarValoresNotasSombra(r,m){
   });
   const panel=cl.querySelector('.sombra-panel'),p=panel&&m.pendientes.find(p=>p.clave===panel.dataset.sombraPanel);
   if(panel&&p){
-    const v=Math.max(p.minimo,valorNotaSombra(m,p)??m.maximo),color=getColor(v),corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100,pct=(v-m.minimo)/(m.maximo-m.minimo)*100;
+    const v=Math.max(p.minimo,valorNotaSombra(m,p)??m.maximo),
+      // Es una nota que se necesita, no una que se sacó: pedir un 1,9 es buena
+      // noticia y va igual que en el resumen de arriba, no en rojo.
+      color=(exigenciaNotaNecesaria(v)||{color:'var(--fg)'}).color,corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100,pct=(v-m.minimo)/(m.maximo-m.minimo)*100;
     panel.style.setProperty('--sombra-color',color);
     panel.style.setProperty('--sombra-corte',corte+'%');panel.style.setProperty('--sombra-pct',pct+'%');
     const rango=panel.querySelector('input');rango.value=v;rango.setAttribute('aria-valuetext',textoNotaSombra(v));

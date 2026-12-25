@@ -11,7 +11,7 @@
 // Todo sintético, con la pauta escrita acá.
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js']
+const src=['data.js','engine.js','app.js','herramientas.js','app-session.js','marketplace.js','render-main.js','render-agenda.js']
   .map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 
 function elemento(){

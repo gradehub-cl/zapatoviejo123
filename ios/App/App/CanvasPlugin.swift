@@ -8,6 +8,10 @@ import Security
 // no entra a S y la parte web nunca lo vuelve a leer. La web pide datos con
 // `get` y este plugin hace la consulta a Canvas con el token.
 //
+// Desde el 23-12-2026 también se puede entrar con la cuenta UC, sin token: la
+// sesión que Canvas abre en la hoja de la UC (PortalUCPlugin) queda solo en
+// memoria y reemplaza al token en las mismas lecturas.
+//
 // Solo lectura: únicamente GET, a un único host y a una lista cerrada de rutas.
 @objc(GradeHubCanvasPlugin)
 public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -40,6 +44,18 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
          kSecAttrAccount as String: cuenta]
     }
     private static let conexiones = ConexionesCanvas()
+    private static let sesiones = SesionesCanvas()
+    // Un token guardado manda sobre la sesión.
+    static func leerCredencial(_ cuenta: String) -> String? { leerToken(cuenta) ?? sesiones.leer(cuenta) }
+    static func olvidarSesion(_ cuenta: String) { sesiones.borrar(cuenta.lowercased()) }
+    // La llama la hoja de la UC. Solo queda si Canvas la acepta.
+    static func conectarSesion(_ sesion: String, cuenta: String) async -> Bool {
+        let cuenta = cuenta.lowercased()
+        guard CanvasPolitica.cuentaValida(cuenta), CanvasPolitica.sesionCanvasValida(sesion) else { return false }
+        let intento = conexiones.iniciar(cuenta)
+        guard case .success = await pedir("users/self", [], token: sesion) else { return false }
+        return conexiones.terminar(intento, cuenta: cuenta) { sesiones.guardar(sesion, cuenta: cuenta) }
+    }
 
     static func guardarToken(_ token: String, cuenta: String) -> Bool {
         let datos = Data(token.utf8)
@@ -68,7 +84,10 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
     // tampoco acepta el token para `users/self`.
     static func borrarSiVencio(_ token: String, cuenta: String) async {
         if case .failure(let e) = await pedir("users/self", [], token: token), e.codigo == 401 {
-            conexiones.revisarRevocacion { if leerToken(cuenta) == token { _ = borrarToken(cuenta) } }
+            conexiones.revisarRevocacion {
+                if leerToken(cuenta) == token { _ = borrarToken(cuenta) }
+                if sesiones.leer(cuenta) == token { sesiones.borrar(cuenta) }
+            }
         }
     }
 
@@ -82,8 +101,10 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let cuenta = cuenta(call) else { return }
         // Para mostrar Ajustes basta comprobar si existe, sin leer su valor.
         switch SecItemCopyMatching(Self.consulta(cuenta) as CFDictionary, nil) {
-        case errSecSuccess: call.resolve(["conectado": true, "pdfOriginal": true])
-        case errSecItemNotFound: call.resolve(["conectado": false])
+        case errSecSuccess: call.resolve(["conectado": true, "pdfOriginal": true, "cuentaUC": true])
+        case errSecItemNotFound:
+            let abierta = Self.sesiones.leer(cuenta) != nil
+            call.resolve(["conectado": abierta, "sesion": abierta, "pdfOriginal": abierta, "cuentaUC": true])
         default: call.reject("No pudimos revisar el llavero de este iPhone.")
         }
     }
@@ -102,7 +123,10 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             let vigente = Self.conexiones.terminar(intento, cuenta: cuenta) {
                 switch validacion {
                 case .success:
-                    if Self.guardarToken(token, cuenta: cuenta) { call.resolve(["conectado": true]) }
+                    if Self.guardarToken(token, cuenta: cuenta) {
+                        Self.sesiones.borrar(cuenta)
+                        call.resolve(["conectado": true])
+                    }
                     else { call.reject("No pudimos guardar el token en el iPhone.") }
                 case .failure(let error):
                     call.reject(error.mensaje, String(error.codigo))
@@ -114,7 +138,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func desconectar(_ call: CAPPluginCall) {
         guard let cuenta = cuenta(call) else { return }
-        let borrado = Self.conexiones.desconectar(cuenta) { Self.borrarToken(cuenta) }
+        let borrado = Self.conexiones.desconectar(cuenta) { Self.sesiones.borrar(cuenta); return Self.borrarToken(cuenta) }
         if borrado { call.resolve(["conectado": false]) }
         else { call.reject("No pudimos desconectar Canvas en este iPhone.") }
     }
@@ -128,7 +152,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Esa consulta a Canvas no está permitida.")
             return
         }
-        guard let token = Self.leerToken(cuenta) else {
+        guard let token = Self.leerCredencial(cuenta) else {
             call.reject("Conecta Canvas primero.", "401")
             return
         }
@@ -187,7 +211,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func archivosCurso(_ call: CAPPluginCall) {
         guard let cuenta = cuenta(call) else { return }
         guard let curso = call.getInt("curso"), CanvasPolitica.cursoValido(curso) else { call.reject("Ese curso no es válido."); return }
-        guard let token = Self.leerToken(cuenta) else { call.reject("Conecta Canvas primero.", "401"); return }
+        guard let token = Self.leerCredencial(cuenta) else { call.reject("Conecta Canvas primero.", "401"); return }
         Task {
             let porPagina = URLQueryItem(name: "per_page", value: "100")
             let conItems = [URLQueryItem(name: "include[]", value: "items"), porPagina]
@@ -216,7 +240,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let cuenta = cuenta(call) else { return }
         guard let curso = call.getInt("curso"), CanvasPolitica.cursoValido(curso),
               let archivo = call.getInt("archivo"), CanvasPolitica.cursoValido(archivo) else { call.reject("Ese archivo no es válido."); return }
-        guard let token = Self.leerToken(cuenta) else { call.reject("Conecta Canvas primero.", "401"); return }
+        guard let token = Self.leerCredencial(cuenta) else { call.reject("Conecta Canvas primero.", "401"); return }
         let pdfOriginal = call.getBool("pdfOriginal") == true
         let limite = pdfOriginal ? CanvasPolitica.pdfOriginalBytesMax : CanvasPolitica.archivoBytesMax
         Task {
@@ -244,7 +268,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             guard let datos = await Self.descargar(url, token: token, limite: limite) else { call.reject("No pudimos descargar el archivo de Canvas."); return }
             if pdfOriginal {
-                guard CanvasPolitica.pdfOriginalValido(datos), Self.leerToken(cuenta) == token else {
+                guard CanvasPolitica.pdfOriginalValido(datos), Self.leerCredencial(cuenta) == token else {
                     call.reject("No pudimos comprobar el PDF de Canvas."); return
                 }
                 call.resolve(["nombre": String(nombre.prefix(200)), "tipo": "pdf", "base64": datos.base64EncodedString()])
@@ -281,7 +305,8 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         defer { session.invalidateAndCancel() }
         var pedido = URLRequest(url: url, timeoutInterval: 30)
         pedido.httpMethod = "GET"
-        pedido.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let credencial = CanvasPolitica.encabezado(token)
+        pedido.setValue(credencial.valor, forHTTPHeaderField: credencial.nombre)
         guard let (bytes, respuesta) = try? await session.bytes(for: pedido),
               let http = respuesta as? HTTPURLResponse, (200..<300).contains(http.statusCode),
               http.expectedContentLength <= Int64(limite) else { return nil }
@@ -300,7 +325,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         let codigo: Int
         var mensaje: String {
             switch codigo {
-            case 401: return "Canvas no aceptó el token. Puede que haya vencido o lo hayas borrado."
+            case 401: return "Canvas no aceptó la conexión. Puede que haya vencido o la hayas borrado."
             case 403: return "Canvas no permite esa consulta con tu cuenta."
             case 0: return "No pudimos conectar con Canvas. Revisa tu conexión."
             default: return "Canvas respondió con un error (\(codigo))."
@@ -376,7 +401,8 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             guard CanvasPolitica.urlValida(url, ruta: ruta, permitida: permitida), CanvasPolitica.paginaDocentesValida(url, ruta: ruta), CanvasPolitica.paginaAnunciosValida(url, ruta: ruta) else { return .failure(ErrorCanvas(codigo: 0)) }
             var pedido = URLRequest(url: url, timeoutInterval: 20)
             pedido.httpMethod = "GET"
-            pedido.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            let credencial = CanvasPolitica.encabezado(token)
+            pedido.setValue(credencial.valor, forHTTPHeaderField: credencial.nombre)
             pedido.setValue("application/json", forHTTPHeaderField: "Accept")
             guard let (bytes, respuesta) = try? await session.bytes(for: pedido),
                   let http = respuesta as? HTTPURLResponse else { return .failure(ErrorCanvas(codigo: 0)) }
@@ -389,7 +415,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             } catch { return .failure(ErrorCanvas(codigo: 0)) }
             guard (200..<300).contains(http.statusCode) else { return .failure(ErrorCanvas(codigo: http.statusCode)) }
-            guard let json = try? JSONSerialization.jsonObject(with: datos) else { return .failure(ErrorCanvas(codigo: 0)) }
+            guard let json = try? JSONSerialization.jsonObject(with: CanvasPolitica.sinPrefijo(datos)) else { return .failure(ErrorCanvas(codigo: 0)) }
             guard let lista = json as? [Any] else { return .success(json) }
             acumulado += lista
             paginas += 1
@@ -419,11 +445,12 @@ private final class CanvasDescarga: NSObject, URLSessionTaskDelegate {
         guard let url = request.url, CanvasPolitica.redireccionValida(url) else { completionHandler(nil); return }
         var siguiente = request
         siguiente.setValue(nil, forHTTPHeaderField: "Authorization")
+        siguiente.setValue(nil, forHTTPHeaderField: "Cookie")
         completionHandler(siguiente)
     }
 }
 
-// No se entrega Authorization a una redirección, ni siquiera dentro del host.
+// No se entrega Authorization ni la sesión a una redirección, ni siquiera dentro del host.
 private final class CanvasSinRedirecciones: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     willPerformHTTPRedirection response: HTTPURLResponse,

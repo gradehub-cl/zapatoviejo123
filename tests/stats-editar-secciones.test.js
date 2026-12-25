@@ -8,7 +8,7 @@
 // otra y no merecía un lugar aparte.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
-const app=fs.readFileSync(process.env.GRADEHUB_APP||path.join(raiz,'app.js'),'utf8');
+const app=(fs.readFileSync(process.env.GRADEHUB_APP||path.join(raiz,'app.js'),'utf8')+fs.readFileSync(path.join(raiz,'herramientas.js'),'utf8'));
 const render=fs.readFileSync(path.join(raiz,'render-main.js'),'utf8');
 const html=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
@@ -67,7 +67,7 @@ chk('la evolución tiene el mismo título en la tarjeta y al editar las seccione
 chk('la tarjeta no repite el título de avance',
   !/class="stat-label">Avance del semestre<\/div>/.test(render));
 chk('las prioridades se presentan como una ayuda para hoy',
-  /piezas\.prioridades=`[\s\S]*?section-hd-title">Tus prioridades hoy<\/span>/.test(render));
+  /piezas\.prioridades=`[\s\S]*?section-hd-title">Lo que necesitas para aprobar<\/span>/.test(render));
 chk('la comparación dice explícitamente que es respecto a los demás',
   /piezas\.curso=`[\s\S]*?section-hd-title">Cómo vas respecto a los demás<\/span>/.test(render));
 chk('el rango conserva su título',
@@ -82,7 +82,7 @@ let capturas=0;
 // gesto chocaba con el scroll de las listas que viven dentro de los modales.
 // Lo que se cuida ahora es que TODA ventana tenga cómo cerrarse, porque sin el
 // arrastre ni el clic afuera, un modal sin botón deja a la persona encerrada.
-const app_=fs.readFileSync(path.join(raiz,'app.js'),'utf8');
+const app_=(fs.readFileSync(path.join(raiz,'app.js'),'utf8')+fs.readFileSync(path.join(raiz,'herramientas.js'),'utf8'));
 const html_=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
 chk('el sheet no tiene manejadores de arrastre',
   !/sheet\.onpointerdown|sheet\.onpointermove|sheet\.onpointerup/.test(app_));

@@ -12,7 +12,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:false,a
   localStorage:{setItem(){},getItem(){return null},removeItem(){}},navigator:{},
   location:{origin:'',pathname:'/',hash:''},setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){return 1}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','herramientas.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx),chk=(nombre,ok)=>{if(!ok)throw Error(nombre);console.log('OK '+nombre)};
 
 run(`S={tenant:'uc',userName:'',historial:[],ramos:[{id:'r',nombre:'Ramo ficticio',color:'#345678',gates:[],categorias:[

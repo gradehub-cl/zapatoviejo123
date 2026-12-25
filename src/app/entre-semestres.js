@@ -29,15 +29,20 @@ function ramosSinFinalEntreSemestres(estado=S){
 function planPorInscribir(estado=S,ahora=Date.now()){
   const plan=typeof planParaTomas==='function'?planParaTomas(estado):null;
   if(!plan||!(plan.ramos||[]).length||plan.periodo===semester())return null;
-  if(planesProximoSemestre(estado).some(g=>(g.inscritos||[]).length))return null;
-  return tomasOrdenadas(estado,ahora).length&&!proximaToma(estado,ahora)?null:plan;
+  // Con parte inscrita se sigue mientras quede otra toma (o la temporada, si no
+  // anotó ninguna): «Cargar» trae solo lo marcado y saca de la toma a la mitad.
+  const listos=(plan.inscritos||[]).length;
+  if(listos>=plan.ramos.length)return null;
+  if(tomasOrdenadas(estado,ahora).length)return proximaToma(estado,ahora)?plan:null;
+  return listos&&!tomasTemporada(new Date(ahora))?null:plan;
 }
 // Los cuatro pasos, como datos: la pantalla solo los dibuja. Función pura.
 function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?periodoActual():null){
   // Solo los planes del semestre que viene: los del anterior siguen guardados y
   // marcaban «Arma tu horario» e «Inscribe tus ramos» como hechos.
   const h=(estado.historial||[])[0]||{},guardados=typeof planesProximoSemestre==='function'?planesProximoSemestre(estado):[];
-  const armado=guardados.length>0,inscrito=guardados.some(g=>Array.isArray(g.inscritos)&&g.inscritos.length);
+  const armado=guardados.length>0,porInscribir=planPorInscribir(estado),parte=porInscribir?(porInscribir.inscritos||[]).length:0;
+  const inscrito=!porInscribir&&guardados.some(g=>Array.isArray(g.inscritos)&&g.inscritos.length);
   const prom=typeof gpaHistorial==='function'?gpaHistorial(h):null,n=(h.ramos||[]).length,faltan=ramosSinFinalEntreSemestres(estado).length;
   // Solo la UC trae requisitos y secciones; en las otras se arma a mano. El NRC
   // se nombra si algún plan lo trae.
@@ -48,7 +53,7 @@ function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?
     {clave:'archivado',hecho:true,titulo:/^\d{4}-[12]$/.test(h.label||'')||!h.label?`Semestre ${h.label||'anterior'} archivado`:`${h.label} archivado`,
       detalle:[prom!==null&&prom!==undefined?`Promedio ${fmtPromedioGeneral(prom)}`:'',faltan&&faltan<n?`con ${n-faltan} de ${n} ramos`:`${n} ramo${n===1?'':'s'}`].filter(Boolean).join(faltan&&faltan<n?' ':' · ')},
     {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:manual?'Elige tus ramos y ubícalos en los bloques de tu universidad.':'Ramos de tu malla, requisitos y secciones sin topes.'},
-    {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:conNrc?'Copia los NRC y marca los que quedaron inscritos.':'Marca en tu plan los que quedaron inscritos.'},
+    {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:parte?`${parte} de ${porInscribir.ramos.length} inscritos. Sigue con los que faltan.`:conNrc?'Copia los NRC y marca los que quedaron inscritos.':'Marca en tu plan los que quedaron inscritos.'},
     {clave:'cargar',hecho:false,titulo:'Carga tus ramos',detalle:'Con un toque, desde tu horario guardado.'},
   ];
   // Empezadas las clases, armar e inscribir ya pasaron: queda cargar los ramos.
@@ -61,7 +66,7 @@ function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?
 function accionEntreSemestres(estado=S){
   const plan=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
   const porInscribir=planPorInscribir(estado);
-  if(porInscribir)return {paso:'inscribir',texto:`Ver mi ${porInscribir.nombre}`,cargar:plan?`Cargar mis ramos de ${plan.periodo}`:'',hacer:()=>abrirPlanDeToma()};
+  if(porInscribir)return {paso:'inscribir',texto:`Ver mi ${porInscribir.nombre}`,cargar:plan?((porInscribir.inscritos||[]).length?`Cargar solo ${plan.ramos.length===1?'el inscrito':'los '+plan.ramos.length+' inscritos'}`:`Cargar mis ramos de ${plan.periodo}`):'',hacer:()=>abrirPlanDeToma()};
   if(plan)return {paso:'cargar',texto:`Cargar mis ramos de ${plan.periodo}`,hacer:()=>cargarHorarioGuardado()};
   // Con el semestre ya empezado: sus planes, si guardó varios y no marcó
   // ninguno; si no, el horario del portal o la lista de ramos.

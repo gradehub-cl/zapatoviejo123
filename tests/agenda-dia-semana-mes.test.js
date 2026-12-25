@@ -70,7 +70,7 @@ run('S.ramos[1].categorias[1].fecha="2026-11-10"');
 chk('lo pendiente sale solo hoy',/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-18',${AHORA})`))&&!/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-20',${AHORA})`)));
 run('S.ramos[1].categorias[1].fecha="2026-11-21"');
 const sabado=run(`diaAgendaHTML('2026-11-21',${AHORA})`);
-chk('un día sin clases muestra igual su evaluación sin hora',/Tarea 4/.test(sabado)&&/Sin hora/.test(sabado));
+chk('un día sin clases muestra igual su evaluación sin hora, una sola vez',(sabado.match(/Tarea 4<\/b>/g)||[]).length===1&&/Sin hora/.test(sabado));
 const domingo=run(`diaAgendaHTML('2026-11-22',${AHORA})`);
 chk('un día vacío lo dice y ofrece lo próximo',/Nada agendado este día/.test(domingo)&&/Lo próximo: Examen · Cálculo &lt;II&gt;/.test(domingo));
 chk('bajo el Horario el día no repite lo pendiente',!/Fecha pasada sin nota|Revisar fecha|Pendientes/.test(run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`)));
@@ -89,7 +89,7 @@ const siguiente=run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:${eventos},sema
 chk('dos semanas más: sus fechas, sin «hoy» y con el examen del 2',/>Lun<b>30<\/b>/.test(siguiente)&&!/class="hoy"/.test(siguiente)&&/Examen<\/b><span class="horario-semana-eval-ramo">[^<]+<\/span><span>09:00/.test(siguiente));
 chk('sin clases ni evaluaciones no hay grilla',run(`horarioSemanaHTML([{id:'x',nombre:'X',horario:[]}],${AHORA},{eventos:[]})`)==='');
 chk('sin clases pero con evaluaciones, igual se ven',/horario-semana-eval/.test(run(`horarioSemanaHTML([],${AHORA},{eventos:${eventos}})`)));
-chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre');
+chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre'&&run("rangoSemanaAgenda('2026-11-16',6)")==='16 – 21 de noviembre');
 
 console.log('\n=== Mes ===');
 run("agendaMesOffset=0;agendaMesSel=null");
@@ -141,7 +141,7 @@ run('agendaSemanaOffset=0;S.ramos[1].categorias[1].fecha="2026-11-21"');
 console.log('\n=== Ver la semana no es editarla ===');
 run(`S.ramos.push({id:'etica',nombre:'Ética',color:'#c2255c',gates:[],horario:[],categorias:[]});renderHorarioSemana(document.getElementById('agenda-body'),${AHORA})`);
 cuerpo=get('agenda-body').innerHTML;
-chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
+chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|Subir mi horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
 chk('un solo acceso: «Editar horario», junto a las pestañas',/>Editar horario<\/button>/.test(get('agenda-vista-accion').innerHTML)&&!/Editar horario/.test(cuerpo));
 chk('los ramos sin horario son una línea que abre lo mismo',/data-horario-accion="editar">1 ramo sin horario<span>Completar/.test(cuerpo));
 chk('arriba, la tira de días con hoy elegido; debajo, el día en orden',/class="horario-tira"[\s\S]*data-semana-dia="2026-11-18" aria-pressed="true" aria-label="Miércoles 18 de noviembre, hoy"/.test(cuerpo)&&/horario-semana-detalle" aria-label="Miércoles 18 de noviembre"[\s\S]*Se rinde hoy[\s\S]*Control 4/.test(cuerpo)&&!/Revisar fecha|Fecha pasada sin nota/.test(cuerpo));

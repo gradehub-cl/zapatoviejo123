@@ -1,15 +1,21 @@
 # Fuentes JavaScript por tema
 
-Los once scripts grandes de raíz son **generados**, ignorados por git y por
+Los doce scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
 el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
 `dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
 introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
-las mismas URL, ámbito global, hoisting, orden y precache. Los otros cuatro se
+las mismas URL, ámbito global, hoisting, orden y precache. Los otros siete se
 piden con `cargarBundleDiferido()` (`src/app/catalogo-carga.js`), con la versión
 del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin,
 `wrapped.js` al ver la tarjeta del Wrapped y `plan-carrera.js` al abrir «Planifica
-tu carrera», y `lector-horario.js` al abrir «Sube tu horario». Una función de un bundle diferido que
+tu carrera», `optimizador.js` (el mejor horario para la toma) al abrir el armador,
+`lector-horario.js` al abrir «Sube tu horario» y `hojas.js` unos
+segundos después de abrir la app, o al tocar algo que lo use. A `hojas.js` va una
+hoja que solo se abre con un toque y necesita red: basta mover su fuente a
+`src/hojas/` y dejar la entrada. `herramientas.js` se baja igual y trae Ajustes,
+el simulador, las notas desde Excel y la FEN: sus fuentes siguen en `src/app/` y
+sus entradas en `src/app/entradas-herramientas.js`. Una función de un bundle diferido que
 se llame desde afuera tiene una entrada con su mismo nombre en el arranque
 (`function abrirWrapped(...a){return llamarDiferido('wrapped.js',abrirWrapped,a);}`):
 al llegar el archivo, la de verdad la reemplaza. No hay dependencias nuevas

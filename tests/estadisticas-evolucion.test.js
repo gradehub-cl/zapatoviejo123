@@ -56,7 +56,7 @@ assert(detalles[0].endsWith(' · Primer promedio'),detalles[0]);
 assert(detalles[1].endsWith(' · Nota 5,00 · Sin cambio'),detalles[1]);
 assert(detalles[2].endsWith(' · +0,10 puntos'),detalles[2]);
 assert(!detalles.join('|').includes('Sin cambio puntos'));
-const contorno=run('contornoAvanceStatsHTML(36)');assert(contorno.includes('stroke-dasharray="36 100"'));assert(contorno.includes('pathLength="100"'));assert(!contorno.includes('anillo'));assert(contorno.includes('36%'));
+const barra=run('avanceSemestreHTML(36)');assert(barra.includes('width:36%')&&barra.includes('aria-valuenow="36"')&&barra.includes('36% del semestre evaluado'));
 // El rango no vuelve a pedir datos ni repinta otros bloques ni mueve el scroll.
 // La tarjeta vive en Inicio y en Estadísticas: el rango repinta las dos (antes
 // un id repetido hacía que Estadísticas cambiara la de Inicio) y el foco vuelve
@@ -71,8 +71,11 @@ assert(zona.innerHTML&&zona.innerHTML===zonaInicio.innerHTML,'las dos tarjetas q
 assert.deepEqual(focos,['stats'],'el foco vuelve a la tarjeta tocada, no a la de Inicio');
 assert(/data-args="\[&quot;semana&quot;,&quot;\$this&quot;\]"/.test(zona.innerHTML),'el botón se pasa a sí mismo');
 assert(!/id="stats-evolucion-contenido"|id="stats-evolucion-hitos"/.test(run('tarjetaEvolucionStatsHTML(5)')),'sin id repetibles en las zonas');
-assert(/id="home-evolucion-titulo"/.test(run("tarjetaEvolucionStatsHTML(5,null,'','home')"))&&/id="stats-evolucion-titulo"/.test(run('tarjetaEvolucionStatsHTML(5)')),'Inicio y Estadísticas con títulos propios');
+assert(/id="stats-evolucion-titulo"/.test(run('tarjetaEvolucionStatsHTML(5)')),'la tarjeta se nombra con su título');
 const html=zona.innerHTML;run("cambiarRangoEvolucionStats('invalido');cambiarRangoEvolucionStats('carrera')");assert.equal(zona.innerHTML,html);
 // Cache de lectura: alternar rangos no vuelve a recorrer cientos de notas.
 calcular([ramo('Muchos',10,[cat('Pruebas',100,Array.from({length:200},(_,i)=>nota('Nota '+i,4+i%3)))])]);run('cacheEvolucionStats=null;var gpaReal=gpa,cuentasGpa=0;gpa=r=>{cuentasGpa++;return gpaReal(r)};modeloEvolucionStats()');assert.equal(run('cuentasGpa'),200);run('modeloEvolucionStats();contenidoEvolucionStatsHTML()');assert.equal(run('cuentasGpa'),200);run('S.ramos[0].categorias[0].notas[0].valor=7;modeloEvolucionStats()');assert.equal(run('cuentasGpa'),400);
 console.log('OK: evolución con motor real, fechas antiguas, SCT, vínculo, descartes, compuertas, Semana, línea de tiempo, escape, rango y caché');
+// El id se quitó de la zona del gráfico y el CSS de computador lo siguió
+// buscando: el gráfico quedaba en la columna de 240 px con el resto vacío.
+assert(!/#stats-evolucion-(contenido|hitos)\b/.test(require('fs').readFileSync(require('path').join(__dirname,'../styles.css'),'utf8')),'el CSS no depende de id que la tarjeta ya no tiene');

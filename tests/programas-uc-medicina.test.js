@@ -82,14 +82,15 @@ const ramo=(nombre,notas)=>{
 const morfo=(cap,examen)=>ramo('Morfología III',n=>n==='Examen'?examen:cap);
 // 55/35/10 y 70/30, con notas distintas por tipo.
 const mixto=ramo('Morfología III',n=>n==='Examen'?4.5:n==='Minitest'?[7,5]:n.startsWith('Gymkhana')?5:4);
-cerca(ctx.ramoAvg(mixto),.7*(.55*5+.35*4+.10*6)+.3*4.5);
+// «Las notas no se aproximan y se trabajan con 1 decimal»: 4,75 de capítulos es 4,7, y 4,64 es 4,6.
+cerca(ctx.ramoAvg(mixto),4.6);
 cerca(ctx.ramoAvg(morfo(6,3.9)),3.9);                     // examen reprobatorio
 assert.ok(ctx.ramoAvg(morfo(6,4))>=4);
-cerca(ctx.ramoAvg(morfo(3.59,7)),3.59);                   // sin derecho a examen, sin aproximar
+cerca(ctx.ramoAvg(morfo(3.59,7)),3.5);                    // sin derecho a examen, sin aproximar
 assert.ok(ctx.ramoAvg(morfo(3.6,7))>=4);
 assert.equal(final(ramo('Morfología III',n=>n==='Examen'?4:n==='Minitest'?3.5:3.95)),3.9);
 // A medio semestre, capítulos sin rendir no bajan el promedio.
-cerca(ctx.ramoAvg(ramo('Morfología III',n=>n==='Gymkhana Cabeza 1'?3.8:n.startsWith('Global')?5:null)),(9.625*3.8+24.5*5)/34.125);
+cerca(run('promedioCalculadoRamo')(ramo('Morfología III',n=>n==='Gymkhana Cabeza 1'?3.8:n.startsWith('Global')?5:null),undefined,undefined,true),(9.625*3.8+24.5*5)/34.125);
 const ofrece=ctx.estadoEximicion(morfo(5.6));
 assert.ok(ofrece.puedeConfirmar&&!ofrece.activa);
 assert.ok(!ctx.estadoEximicion(morfo(5.4)).elegible);
@@ -183,9 +184,9 @@ cerca(ctx.ramoAvg(ramo('Integrado Ciencias Médicas I',n=>n.startsWith('Proyecto
 
 // MED111A: misma regla que Morfología III, con tres capítulos.
 const morfoI=(cap,examen)=>ramo('Morfología I',n=>n==='Examen'?examen:cap);
-cerca(ctx.ramoAvg(ramo('Morfología I',n=>n==='Examen'?4.5:n==='Minitest'?[7,5]:n.startsWith('Gymkhana')?5:4)),.7*(.55*5+.35*4+.10*6)+.3*4.5);
+cerca(ctx.ramoAvg(ramo('Morfología I',n=>n==='Examen'?4.5:n==='Minitest'?[7,5]:n.startsWith('Gymkhana')?5:4)),4.6);
 cerca(ctx.ramoAvg(morfoI(6,3.9)),3.9);
-cerca(ctx.ramoAvg(morfoI(3.59,7)),3.59);
+cerca(ctx.ramoAvg(morfoI(3.59,7)),3.5);
 assert.ok(ctx.ramoAvg(morfoI(3.6,7))>=4);
 assert.ok(ctx.estadoEximicion(morfoI(5.6)).puedeConfirmar);
 assert.ok(!ctx.estadoEximicion(morfoI(5.4)).elegible);

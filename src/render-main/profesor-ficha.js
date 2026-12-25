@@ -43,6 +43,9 @@ function nombreCorto(n){
 // Estado efímero de la ficha, ligado a cuenta, ramo, sección y semestre.
 // Nunca se escribe en S ni en localStorage.
 let docenteFichaActual=null;
+// Lo último que se supo del profe de cada ramo, solo en memoria: al volver a la
+// ficha la línea del profe ya está puesta y no empuja la pantalla al llegar.
+const docentesVistos=new Map();
 function docenteFichaDeRamo(r){
   const d=docenteFichaActual,c=contextoDocente(r);
   return d&&d.cuenta===(currentUser&&currentUser.id)&&d.ramoId===r.id
@@ -65,7 +68,8 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
   const raiz=document.getElementById('ramo-profe'),boton=document.getElementById('calif-accion');
   if(!raiz||!boton)return;
   const solicitud=++profesorSolicitud,cuenta=currentUser&&currentUser.id,contexto=contextoDocente(r);
-  docenteFichaActual=null;raiz.innerHTML='';boton.hidden=true;boton.onclick=null;boton.removeAttribute('aria-label');
+  const clave=cuenta+JSON.stringify([r.id,contexto]),visto=contexto&&docentesVistos.get(clave);
+  docenteFichaActual=null;if(!visto)raiz.innerHTML='';boton.hidden=true;boton.onclick=null;boton.removeAttribute('aria-label');
   if(!currentUser||esCuentaProfesor())return;
   const abierta=calificacionAbiertaRamo(r);
   boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar profesor</span>';
@@ -76,8 +80,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
   }
   const vigente=()=>solicitud===profesorSolicitud&&currentUser&&currentUser.id===cuenta&&currentRamoId===r.id
     &&JSON.stringify(contextoDocente(r))===JSON.stringify(contexto);
-  try{
-    const [d,ramo]=await Promise.all([consultarDocenteRamo(r),opinion]);if(!d||!vigente())return;
+  const pintar=(d,ramo)=>{
     docenteFichaActual=d;
     const {nombre,mio,calif,contexto}=d,quien=nombre||mio,mia=Number(calif.mi_estrellas)||0;
     const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${promedioCalificacionTexto(calif.promedio)} de 5`:'';
@@ -85,7 +88,8 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
     // (sus ramos y opiniones). Calificarlo sigue en el botón «Calificar».
     const ficha=quien&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible();
     const calificable=calif.puede_calificar===true&&(abierta||mia);
-    raiz.innerHTML=quien?`${ficha||calificable?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${ficha?'Ver su ficha':mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span>${ficha?'<svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>':''}</button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
+    const html=quien?`${ficha||calificable?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${ficha?'Ver su ficha':mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span>${ficha?'<svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>':''}</button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
+    if(raiz.innerHTML!==html)raiz.innerHTML=html;
     const tocar=raiz.querySelector('button');
     if(tocar)tocar.onclick=()=>{
       if(docenteFichaDeRamo(r)!==d)return;
@@ -97,6 +101,12 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
     boton.innerHTML=`<span aria-hidden="true">★</span><span>${texto}</span>`;
     boton.hidden=!faltaProfesor&&!faltaRamo;
     boton.onclick=()=>{if(vigente()&&docenteFichaDeRamo(r)===d){if(faltaRamo&&!faltaProfesor)abrirCalificarRamo(r);else abrirCalificarProfesor(r,contexto,d);}};
+  };
+  // «Calificar» espera a lo de ahora: pudiste haber opinado recién.
+  if(visto){pintar(visto.d,visto.ramo);boton.hidden=true;boton.onclick=null;}
+  try{
+    const [d,ramo]=await Promise.all([consultarDocenteRamo(r),opinion]);if(!d||!vigente())return;
+    docentesVistos.set(clave,{d,ramo});pintar(d,ramo);
   }catch(error){
     const ramo=await opinion;
     if(!vigente())return;
@@ -104,6 +114,9 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
       boton.hidden=false;boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar ramo</span>';
       boton.onclick=()=>{if(vigente())abrirCalificarRamo(r);};return;
     }
+    // Abrir un ramo sin señal es lo normal en una sala: no se interrumpe por el
+    // profe, que nadie pidió. Se queda lo que ya se sabía, o nada.
+    if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
     boton.hidden=false;boton.textContent='Reintentar';boton.onclick=()=>renderDocenteRamo(r);
     boton.setAttribute('aria-label','Reintentar consultar al profesor');
     showToast(errorDocente(error));

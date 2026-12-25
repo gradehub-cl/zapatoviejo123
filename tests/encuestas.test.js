@@ -19,19 +19,53 @@ const profesor=fs.readFileSync(__dirname+'/../profesor.js','utf8'),define=(s,n)=
 for(const n of ['renderAdminEncuestas','renderAdminComunicado','resultadosEncuestaAdminHTML','descargarResultadosEncuesta'])
   assert.ok(!define(source,n)&&define(profesor,n),n+' va en profesor.js y no en marketplace.js');
 for(const n of ['consultarEncuestaAlEntrar','abrirHojaEncuesta'])assert.ok(define(source,n)&&!define(profesor,n),n+' sigue en marketplace.js');
+const enc=l=>l.filter(x=>x.n==='encuesta_al_entrar');
+// DOM mínimo de Inicio para el anuncio: el saludo y la tarjeta que se inserta tras él.
+function inicioFalso(t){
+  const doc=t.ctx.document,oyentes=[];let tarjeta=null;
+  const saludo={after(el){tarjeta=el;el.remove=()=>{if(tarjeta===el)tarjeta=null;};}};
+  doc.querySelector=s=>s==='#screen-home .greet-hero'?saludo:null;
+  doc.getElementById=id=>id==='inicio-comunicado'?tarjeta:null;
+  doc.addEventListener=(n,f)=>{if(!oyentes.some(o=>o.n===n&&o.f===f))oyentes.push({n,f});};
+  doc.createElement=()=>{const boton={click:null,addEventListener(_,f){this.click=f;}};
+    return {dataset:{},setAttribute(k,v){this[k]=v;},querySelector:s=>s==='button'?boton:null,remove(){},boton};};
+  return {oyentes,tarjeta:()=>tarjeta};
+}
+async function comunicadoWeb(){
+  const anuncio={id:'c1',titulo:'Aviso sintético',mensaje:'Mensaje sintético',imagen:null};
+  const w=contexto();assert.equal(w.ctx.Capacitor,undefined,'sin Capacitor: es la web');
+  w.ctx.supabaseClient.rpc=async(n,p)=>{w.llamadas.push({n,p});return n==='comunicado_equipo_actual'?{data:p.p_omitido===anuncio.id?null:structuredClone(anuncio),error:null}:{data:null,error:null};};
+  const dom=inicioFalso(w);
+  await w.ctx.consultarEncuestaAlEntrar();await w.ctx.consultarEncuestaAlEntrar();await new Promise(r=>setImmediate(r));
+  assert.ok(w.llamadas.some(x=>x.n==='comunicado_equipo_actual'),'la web consulta el anuncio');
+  assert.equal(dom.oyentes.filter(o=>o.n==='visibilitychange').length,1,'un solo oyente de visibilitychange');
+  const t=dom.tarjeta();assert.ok(t,'la tarjeta queda tras el saludo de Inicio');
+  assert.equal(t.id,'inicio-comunicado');assert.equal(t.className,'adm-tarjeta');assert.match(t.innerHTML,/Aviso sintético/);assert.match(t.innerHTML,/Cerrar/);
+  t.boton.click();assert.equal(dom.tarjeta(),null,'Cerrar la quita');
+  assert.equal(w.almacen.get('gradehub_comunicado_cerrado_a'),'c1','Cerrar la recuerda por cuenta');
+  await w.ctx.consultarComunicadoInicio();assert.equal(dom.tarjeta(),null,'cerrado no vuelve');
+  // Sin conexión no consulta.
+  const off=contexto();off.ctx.navigator.onLine=false;inicioFalso(off);await off.ctx.consultarComunicadoInicio();assert.equal(off.llamadas.length,0);
+  // Si cambia la cuenta mientras responde, la otra cuenta no ve el anuncio ajeno.
+  const x=contexto(),dx=inicioFalso(x);let soltar;x.ctx.supabaseClient.rpc=()=>new Promise(r=>soltar=r);
+  const p=x.ctx.consultarComunicadoInicio();x.ctx.currentUser={id:'b'};x.ctx.sesionEncuestasCambio('SIGNED_IN','b');
+  soltar({data:structuredClone(anuncio),error:null});await p;assert.equal(dx.tarjeta(),null,'encuestaSigue corta la respuesta de otra cuenta');
+}
 (async()=>{
+  await comunicadoWeb();
   const a=contexto(),snapshot=JSON.stringify(a.ctx.S),cache=a.almacen.get('gradehub_v1');
   a.ctx.S.onboardingDone=false;await a.ctx.consultarEncuestaAlEntrar();assert.equal(a.llamadas.length,0);
   a.ctx.S.onboardingDone=true;a.ctx.marcarPrimeraSesionEncuesta('a');await a.ctx.consultarEncuestaAlEntrar();
-  assert.equal(a.llamadas.length,1,'registra primera sesión en servidor');assert.equal(a.vistas.length,0);
+  assert.equal(enc(a.llamadas).length,1,'registra primera sesión en servidor');assert.equal(a.vistas.length,0);
   a.ctx.olvidarEncuestas();await a.ctx.consultarEncuestaAlEntrar();
   assert.equal(a.vistas.length,0,'recargar no muestra encuestas en la primera visita de una cuenta nueva');
   a.almacen.delete('gradehub_encuesta_primera_a');a.ctx.olvidarEncuestas();await a.ctx.consultarEncuestaAlEntrar();await a.ctx.consultarEncuestaAlEntrar();
   assert.equal(a.vistas.length,1,'no insiste en la misma visita después de cerrar');
-  assert.equal(a.llamadas.length,3);
-  assert.equal(a.llamadas[0].p.p_visita,a.llamadas[1].p.p_visita,'recargar conserva la visita en sessionStorage');
+  assert.equal(enc(a.llamadas).length,3);
+  assert.equal(enc(a.llamadas)[0].p.p_visita,enc(a.llamadas)[1].p.p_visita,'recargar conserva la visita en sessionStorage');
   assert.equal(JSON.stringify(a.ctx.S),snapshot);assert.equal(a.almacen.get('gradehub_v1'),cache);
-  assert.ok(a.llamadas.every(x=>x.n==='encuesta_al_entrar'&&Object.keys(x.p).join()==='p_visita'),'no viajan notas, nombre, correo ni ramos');
+  assert.ok(enc(a.llamadas).every(x=>Object.keys(x.p).join()==='p_visita'),'no viajan notas, nombre, correo ni ramos');
+  assert.ok(a.llamadas.every(x=>x.n==='encuesta_al_entrar'||(x.n==='comunicado_equipo_actual'&&Object.keys(x.p).join()==='p_omitido')),'el anuncio solo envía el id cerrado');
   assert.match(a.ctx.entradaEncuestaHTML(),/Responder/);
   a.ctx.sesionEncuestasCambio('SIGNED_OUT');assert.equal(a.ctx.entradaEncuestaHTML(),'');
   for(const error of [{code:'PGRST202'},{code:'42P01'},new Error('Sin conexión')]){
@@ -58,5 +92,5 @@ for(const n of ['consultarEncuestaAlEntrar','abrirHojaEncuesta'])assert.ok(defin
   assert.match(a.ctx.htmlResultadosEncuesta(['Sí','No'],[0,0],0),/>0 votos</);
   assert.match(privacidad,/Respuestas a encuestas opcionales/);
   assert.match(privacidad,/No cruzamos las respuestas con tus notas, ramos ni promedio/);
-  console.log('OK: onboarding/primera sesión, una vez por visita, offline/SQL opcional, cambio de cuenta, privacidad y CSV');
+  console.log('OK: anuncio en Inicio web (cerrar, offline, cuenta), onboarding/primera sesión, una vez por visita, offline/SQL opcional, cambio de cuenta, privacidad y CSV');
 })().catch(e=>{console.error(e);process.exitCode=1;});

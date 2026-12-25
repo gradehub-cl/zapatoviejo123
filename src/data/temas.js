@@ -20,7 +20,7 @@
 // borde", y sigue sin teñirse por tema.
 const SEMAFORO={
   claro:{
-    green:'#0f766e',greenBg:'#e6f7f5',greenBorder:'#a7ebe1',
+    green:'#177a2b',greenBg:'#e7f6e9',greenBorder:'#b3e0ba',
     yellow:'#96590a',yellowBg:'#fdf9e7',
     red:'#c02b3f',redBg:'#fdecef',
   },
@@ -64,11 +64,15 @@ const ACENTOS={
     darkPrimary:'#bfdbfe',darkPrimaryFg:'#071a33',darkPrimaryLight:'#102640',
     accent:'#93c5fd',secondary:'#1e40af',darkSecondary:'#bfdbfe',
   },
+  // Índigo vivía a 17° de Azul y en oscuro era otro celeste pálido al lado del
+  // suyo (#1376). Entre Azul (226°) y Violeta (263°) no caben 21° de matiz por
+  // lado, así que se separa por luminosidad: más profundo que los dos en claro
+  // y menos pálido en oscuro, ≥1,7:1 contra cada uno (tests/temas.test.js).
   indigo:{
     nombre:'Índigo',
-    primary:'#3730a3',primaryFg:'#ffffff',primaryLight:'#ecebff',
-    darkPrimary:'#c7d2fe',darkPrimaryFg:'#14143d',darkPrimaryLight:'#202044',
-    accent:'#a5b4fc',secondary:'#3730a3',darkSecondary:'#c7d2fe',
+    primary:'#150c78',primaryFg:'#ffffff',primaryLight:'#ecebff',
+    darkPrimary:'#9b94f9',darkPrimaryFg:'#14143d',darkPrimaryLight:'#202044',
+    accent:'#b4aefc',secondary:'#150c78',darkSecondary:'#9b94f9',
   },
   violeta:{
     nombre:'Violeta',
@@ -100,11 +104,11 @@ const FONDOS={
   neutro:{
     nombre:'Neutro',
     claro:{
-      bg:'#ffffff',bg2:'#ffffff',card:'#ffffff',border:'#e7e7e9',border2:'#b8b8be',muted:'#f2f2f4',
+      bg:'#ffffff',bg2:'#ffffff',card:'#ffffff',border:'#e7e7e9',border2:'#b8b8be',muted:'#f2f2f4',agrupado:'#f2f2f4',
       fg:'#19191c',fg2:'#54545b',fg3:'#6c6c74',
     },
     oscuro:{
-      bg:'#080809',bg2:'#080809',card:'#111113',border:'#27272c',border2:'#55555e',muted:'#1b1b1f',
+      bg:'#080809',bg2:'#080809',card:'#111113',border:'#27272c',border2:'#55555e',muted:'#1b1b1f',agrupado:'#080809',
       fg:'#f1f1f3',fg2:'#b4b4bd',fg3:'#92929c',
     },
   },
@@ -118,26 +122,28 @@ const FONDOS={
     // tiene en oscuro. La referencia de cuánta diferencia hace falta es Papel,
     // que en claro sí se distingue.
     claro:{
-      bg:'#e6edf5',bg2:'#f2f6fb',card:'#f7fafd',border:'#ccd9e7',border2:'#a3b5c8',muted:'#dde6f1',
+      bg:'#e6edf5',bg2:'#f2f6fb',card:'#f7fafd',border:'#ccd9e7',border2:'#a3b5c8',muted:'#dde6f1',agrupado:'#e9eff6',
       fg:'#0b1722',fg2:'#3c5063',fg3:'#56697a',
     },
     oscuro:{
-      bg:'#0e141b',bg2:'#141c25',card:'#1b2632',border:'#2b3b4c',border2:'#3b5166',muted:'#202c38',
+      bg:'#0e141b',bg2:'#141c25',card:'#1b2632',border:'#2b3b4c',border2:'#3b5166',muted:'#202c38',agrupado:'#141c25',
       fg:'#edf4f8',fg2:'#aab8c4',fg3:'#8394a3',
     },
   },
   papel:{
     nombre:'Papel',
     claro:{
-      bg:'#faf6ef',bg2:'#fffdf8',card:'#fffaf1',border:'#eadfce',border2:'#d5c3ad',muted:'#f3eadf',
+      bg:'#faf6ef',bg2:'#fffdf8',card:'#fffaf1',border:'#eadfce',border2:'#d5c3ad',muted:'#f3eadf',agrupado:'#f5eee3',
       fg:'#211a12',fg2:'#594b3d',fg3:'#756554',
     },
     oscuro:{
-      bg:'#1b1510',bg2:'#251d15',card:'#30261d',border:'#44372a',border2:'#5c4c3c',muted:'#352a20',
+      bg:'#1b1510',bg2:'#251d15',card:'#30261d',border:'#44372a',border2:'#5c4c3c',muted:'#352a20',agrupado:'#251d15',
       fg:'#f8f0e4',fg2:'#c6b8a7',fg3:'#a0917e',
     },
   },
 };
+// `agrupado` es el fondo de las pantallas, detrás de las tarjetas: el acento, el
+// semáforo y el texto terciario se leen a 4,5:1 encima.
 const SURFACE_KEYS=['bg','bg2','card','border','border2','muted','fg','fg2','fg3'];
 
 // Carreras y mallas por universidad. Presets verificados solo en ING-PC (1er sem).

@@ -113,5 +113,7 @@ function mostrarBienvenida(){
   });
   capa.addEventListener('pointercancel',()=>{x0=null;});
   pintar();
-  const boton=capa.querySelector('.bv-principal');if(boton)boton.focus({preventScroll:true});
+  // El foco parte en el título, igual que al avanzar: en el botón se veía un anillo
+  // apenas se abría la app, como si algo ya estuviera elegido.
+  const titulo=capa.querySelector('.bv-textos h1');if(titulo)titulo.focus({preventScroll:true});
 }

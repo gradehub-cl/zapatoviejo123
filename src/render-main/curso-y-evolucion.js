@@ -4,19 +4,9 @@ function frasePosicionCurso(mejorQue,total){
   return `Igual o por sobre el <b>${Number(mejorQue)}%</b> de tus ${otros} compañeros`;
 }
 
-async function pintarPosicionesCurso(){
-  const box=document.getElementById('stats-curso');
-  if(!box)return;
-  await subirNotasCurso();
-  const pos=await cargarPosicionesCurso();
-  const filas=(S.ramos||[]).filter(r=>r&&pos&&posicionCursoVisible(pos[r.id]));
-  if(!filas.length){
-    // Con menos de diez compañeros no se muestra el porcentaje, y es el caso normal al
-    // principio. Se dice por qué en vez de dejar un hueco.
-    box.innerHTML=`<p class="stats-curso-vacio">Aún no hay suficientes datos para compararte con los demás.</p>`;
-    return;
-  }
-  box.innerHTML=filas.map(r=>{
+// Vacío cuando ningún ramo tiene con quién compararse todavía.
+function filasCursoHTML(pos){
+  return (S.ramos||[]).filter(r=>r&&pos&&posicionCursoVisible(pos[r.id])).map(r=>{
     const p=pos[r.id];
     return `<div class="stats-curso-row">
       <span class="stats-curso-color" style="background:${esc(r.color)}"></span>
@@ -24,6 +14,19 @@ async function pintarPosicionesCurso(){
         <span class="stats-curso-pista" aria-hidden="true"><b class="stats-curso-mitad"></b><i style="left:${Math.max(0,Math.min(100,Number(p.mejorQue)||0))}%"></i></span></span>
     </div>`;
   }).join('');
+}
+
+async function pintarPosicionesCurso(){
+  const box=document.getElementById('stats-curso');
+  if(!box)return;
+  await subirNotasCurso();
+  const filas=filasCursoHTML(await cargarPosicionesCurso());
+  // Sin datos la sección no se muestra (24-12-2026); cuándo aparece se explica
+  // en «Editar Estadísticas».
+  const titulo=document.getElementById('stats-curso-titulo');
+  box.hidden=!filas;
+  if(titulo)titulo.hidden=!filas;
+  if(box.innerHTML!==filas)box.innerHTML=filas;
 }
 
 function serieEvolucionSemestres(validos,promedio,periodo){
@@ -77,7 +80,7 @@ function claveMediaHistorialHTML(serie){
 function cambiarPeriodoHistorial(periodo){
   if(!['anterior','5','todo'].includes(periodo))return;
   const body=document.getElementById('stats-body');
-  if(!body||(body.dataset.histPeriodo||'anterior')===periodo)return;
+  if(!body||(body.dataset.histPeriodo||'5')===periodo)return;
   const panel=body.querySelector('.stats-hist-comparacion');
   const marco=panel?.querySelector('.evolucion-marco');
   if(!marco)return;

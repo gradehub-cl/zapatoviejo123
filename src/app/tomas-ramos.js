@@ -93,7 +93,9 @@ function planesProximoSemestre(estado=S){
 }
 function planParaTomas(estado=S){
   const del=planesProximoSemestre(estado);
-  return del.find(g=>g.nombre==='Plan A')||del[0]||null;
+  // En plena toma, el que ya se está inscribiendo: puede ser el Plan B.
+  const n=g=>(g.inscritos||[]).length,enCurso=del.filter(n).sort((a,b)=>n(b)-n(a))[0];
+  return enCurso||del.find(g=>g.nombre==='Plan A')||del[0]||null;
 }
 // Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
 function miniPlanHTML(g){
@@ -111,9 +113,8 @@ function miniPlanHTML(g){
   return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
 }
 function tomasFormHTML(t){
-  const hoy=new Date(),pad=n=>String(n).padStart(2,'0');
-  const min=`${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
-  return `<form class="tomas-form" data-tomas-form="${esc(t?t.id:'nueva')}">
+  const min=fechaHorarioChile(new Date());
+  return `<form class="tomas-form" novalidate data-tomas-form="${esc(t?t.id:'nueva')}">
     <div class="tomas-form-campos">
       <label>Día<input type="date" name="fecha" required min="${min}" value="${esc(t?t.fecha:'')}"></label>
       <label>Hora<input type="time" name="hora" required step="300" value="${esc(t?t.hora:'09:00')}"></label>
@@ -128,7 +129,8 @@ function tomasCaja(){
   const pasos=document.getElementById('home-pasos');
   const ancla=pasos&&typeof pasos.closest==='function'?pasos.closest('.gpa-card'):null;
   if(!caja&&ancla&&typeof ancla.insertAdjacentHTML==='function'){
-    ancla.insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
+    // Bajo la próxima evaluación, que va pegada al promedio.
+    (document.getElementById('home-insights')||ancla).insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
     caja=document.getElementById('home-tomas');
   }
   return caja;
@@ -172,7 +174,10 @@ function pintarTomasInicio(ver=tomasDisponible()){
       <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
       <span class="chevron-r" aria-hidden="true">›</span></button>
       <button type="button" class="tomas-agregar" data-tomas-compartir>Compartir con mi grupo</button>`;
-  }
+  // Con ramos sin archivar o en TAV no están los pasos ni la pestaña «Arma tu
+  // horario»: sin esto no había cómo llegar al armador para la toma.
+  }else if(!entre&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible())
+    plan=`<button type="button" class="tomas-agregar" data-tomas-armar>Arma tu horario de ${esc(proximoPeriodo())}</button>`;
   caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
     <div class="tomas-tarjeta">
       <div class="tomas-destacado" role="status">${destacado}</div>
@@ -187,6 +192,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
   caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
   caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
   caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
+  caja.querySelector('[data-tomas-armar]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_armar',{});abrirPlanDeToma();});
   caja.querySelector('[data-tomas-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'inicio'));
   caja.hidden=false;
   return true;
@@ -198,7 +204,10 @@ function abrirPlanDeToma(){
   const g=planParaTomas();
   if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()){
     if(g&&typeof armaHorarioSel!=='undefined')armaHorarioSel=g.id;
-    showTab('agenda');return;
+    showTab('agenda');
+    // En computador la pestaña es el armador: queda en el plan, no en la última búsqueda.
+    if(g&&typeof proximoEsAncho==='function'&&proximoEsAncho()&&proximoGuardadoVisto()?.id!==g.id)proximoAbrirGuardado(g.id);
+    return;
   }
   if(g&&typeof armaHorarioCambiar==='function'){armaHorarioCambiar(g.id);return;}
   if(typeof abrirProximoSemestre==='function'&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()){abrirProximoSemestre();return;}
@@ -214,6 +223,11 @@ function nuevoIdToma(){
 function guardarToma(form){
   const fecha=form.fecha&&form.fecha.value,hora=form.hora&&form.hora.value;
   const t={fecha,hora:typeof hora==='string'?hora.slice(0,5):''};
+  // Avisos propios en español (sin la burbuja del navegador): el form lleva novalidate.
+  const avisa=(campo,msg)=>{if(campo&&typeof campo.focus==='function')campo.focus();showToast(msg,true);};
+  if(typeof fecha!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){avisa(form.fecha,'Elige el día de tu toma');return;}
+  if(fecha<fechaHorarioChile(new Date())){avisa(form.fecha,'Elige un día desde hoy');return;}
+  if(!t.hora){avisa(form.hora,'Elige la hora de tu toma');return;}
   if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
   const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
   if(id==='nueva'){
@@ -347,7 +361,10 @@ function idAvisoToma(id,fase){
 }
 // La noche anterior a las 20:00 y 15 minutos antes. Función pura.
 function avisosDeTomas(estado=S,ahora=Date.now()){
-  const plan=planParaTomas(estado),nrc=plan&&(!plan.manual||plan.ramos.some(r=>r.nrc))?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+  const plan=planParaTomas(estado),listos=new Set(plan?.inscritos||[]),faltan=plan?plan.ramos.filter(r=>!listos.has(r.sigla)):[];
+  const nombres=faltan.length<=3?proximoLista(faltan.map(r=>r.nombre||r.sigla)):`${faltan.length} ramos`;
+  const nrc=!plan?'':plan.ramos.length&&!faltan.length?` Ya tienes inscrito todo tu ${plan.nombre}.`:listos.size?` Te ${faltan.length===1?'falta':'faltan'} ${nombres}.`
+    :!plan.manual||plan.ramos.some(r=>r.nrc)?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
   return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();

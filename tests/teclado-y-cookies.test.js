@@ -24,7 +24,7 @@ chk('un handler global convierte Enter/Espacio en click sobre role="button"',
   /e\.key!=='Enter'&&e\.key!==' '/.test(app) && /closest\('\[role="button"\]'\)/.test(app));
 chk('ningún onkeydown suelto duplica al handler global', !/onkeydown="/.test(render));
 chk('Enter/Tab en una casilla de nota guarda y salta a la siguiente',
-  /matches\('#screen-ramo input\.eval-row-input'\)/.test(app) && /e\.key!=='Enter'&&!\(e\.key==='Tab'/.test(app));
+  /CAMPO_NOTA_FICHA='#screen-ramo input\.eval-row-input'/.test(app) && /matches\(CAMPO_NOTA_FICHA\)/.test(app) && /e\.key!=='Enter'&&!\(e\.key==='Tab'/.test(app));
 // «Explorar apoyo» titula con <h1 id="modal-titulo">, sin la clase .modal-title:
 // el diálogo quedaba con el nombre genérico «Ventana» para lectores de pantalla.
 chk('el diálogo toma su nombre del título aunque no lleve la clase',

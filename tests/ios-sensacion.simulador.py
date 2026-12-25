@@ -7,8 +7,11 @@ shutil.copy2(root/'ios/debug.xcconfig',qa/'debug.xcconfig')
 public=app/'App/public'
 pack=app/'CapApp-SPM/Package.swift';s=pack.read_text();s=re.sub(r'path: "[^"]*/node_modules/', 'path: "'+str((root/'node_modules').resolve())+'/',s);pack.write_text(s)
 state={'ramos':[{'id':'qa-ramo','nombre':'Curso sintético','sigla':'SYN101','creditos':10,'color':'#0d7a6b','categorias':[{'id':'qa-prueba','nombre':'Prueba','peso':50,'notas':[{'id':'qa-nota','nombre':'Prueba','peso':1,'valor':5.2}]},{'id':'qa-controles','nombre':'Controles','peso':50,'slots':10,'notas':[]}]}],'historial':[],'userName':'Estudiante sintético','careerSemestre':1,'carrera':'ING-PC','tenant':'uc','onboardingDone':True,'modo':'sistema','sortMode':'manual'}
+# Suficientes ramos para que Inicio se desplace: sin eso no se puede probar el scroll.
+state['ramos']+=[{'id':f'qa-extra-{i}','nombre':f'Ramo extra {i}','sigla':f'SYN20{i}','creditos':10,'color':'#2F45C4','categorias':[{'id':f'qa-e{i}','nombre':'Prueba','peso':60,'notas':[{'id':f'qa-en{i}','nombre':'Prueba','peso':1,'valor':4.5}]},{'id':f'qa-x{i}','nombre':'Examen','peso':40,'notas':[]}]} for i in range(1,9)]
 fixture='''<script>
-localStorage.setItem('gradehub_sombras','0');localStorage.setItem('gradehub_v1',JSON.stringify(ESTADO));localStorage.setItem('gradehub_cache_owner','11111111-2222-4333-8444-555555555555');
+// El recorrido de bienvenida tapa Inicio en una instalación limpia y esconde el resto a XCUITest.
+localStorage.setItem('gradehub_tutorial_visto','{"saltado":1}');localStorage.setItem('gradehub_sombras','0');localStorage.setItem('gradehub_v1',JSON.stringify(ESTADO));localStorage.setItem('gradehub_cache_owner','11111111-2222-4333-8444-555555555555');
 if(window.__QA_OFFLINE)Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false});
 const qaUsuario={id:'11111111-2222-4333-8444-555555555555',user_metadata:{full_name:'Estudiante sintético'}};
 const qaFallo={data:null,error:{message:'Sin red sintética',code:'PGRST202'}};
@@ -66,17 +69,88 @@ final class NativeUI: XCTestCase {
   XCTAssertTrue(campo.exists);XCTAssertLessThanOrEqual(campo.frame.maxY,app.keyboards.firstMatch.frame.minY-4)
   campo.typeText("5,7")
   app.buttons["Volver"].tap();foto("tras-volver");XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:5))
-  let menu=app.descendants(matching:.any).matching(NSPredicate(format:"label == %@","Menú de usuario")).firstMatch
-
-  XCTAssertTrue(menu.exists);menu.tap()
-  app.buttons["Ajustes"].tap();foto("hoja")
+  // Ajustes ya no está tras el avatar: es la pestaña Perfil, con su buscador.
+  app.buttons["Perfil"].tap();Thread.sleep(forTimeInterval:1);foto("hoja")
   let buscar=app.searchFields.firstMatch
-  XCTAssertTrue(buscar.exists);buscar.tap();XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:5));XCTAssertLessThanOrEqual(buscar.frame.maxY,app.keyboards.firstMatch.frame.minY-4);if app.buttons["Continue"].exists {app.buttons["Continue"].tap()};foto("hoja-teclado")
+  XCTAssertTrue(buscar.waitForExistence(timeout:5));buscar.tap();XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:5));XCTAssertLessThanOrEqual(buscar.frame.maxY,app.keyboards.firstMatch.frame.minY-4);if app.buttons["Continue"].exists {app.buttons["Continue"].tap()};foto("hoja-teclado")
 
+ }
+ func punto(_ x:CGFloat,_ y:CGFloat)->XCUICoordinate {app.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:x,dy:y))}
+ func deslizar(_ x0:CGFloat,_ y0:CGFloat,_ x1:CGFloat,_ y1:CGFloat,_ v:XCUIGestureVelocity = .fast,_ quieto:TimeInterval=0){
+  punto(x0,y0).press(forDuration:0.02,thenDragTo:punto(x1,y1),withVelocity:v,thenHoldForDuration:quieto);Thread.sleep(forTimeInterval:0.9)
+ }
+ func boton(_ texto:String)->XCUIElement {app.buttons.matching(NSPredicate(format:"label CONTAINS %@",texto)).firstMatch}
+ // Exacto: la frase bajo el saludo también puede nombrar el ramo.
+ var fila:XCUIElement {app.buttons.matching(NSPredicate(format:"label == %@","Curso sintético")).firstMatch}
+ func abrirRamo(){fila.tap();XCTAssertTrue(app.buttons["Volver"].waitForExistence(timeout:5));Thread.sleep(forTimeInterval:0.7)}
+ func enFicha()->Bool {app.buttons["Volver"].exists&&app.buttons["Volver"].isHittable}
+ // Los gestos que cualquier app de iPhone tiene: volver deslizando, subir
+ // tocando la hora y deshacer un paso con la pestaña activa.
+ func testGestos(){
+  continueAfterFailure=true;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15));Thread.sleep(forTimeInterval:2)
+  let ancho=app.frame.width,alto=app.frame.height,curso=fila,arriba=curso.frame.minY
+  app.swipeUp();Thread.sleep(forTimeInterval:1);XCTAssertLessThan(curso.frame.minY,arriba-40,"Inicio se desplaza");foto("g1-inicio-abajo")
+  punto(70,24).tap();Thread.sleep(forTimeInterval:1.2);XCTAssertEqual(curso.frame.minY,arriba,accuracy:2,"tocar la hora sube");foto("g2-hora")
+  app.swipeUp();Thread.sleep(forTimeInterval:1);app.buttons["Inicio"].tap();Thread.sleep(forTimeInterval:1.2);XCTAssertEqual(curso.frame.minY,arriba,accuracy:2,"la pestaña activa sube")
+  abrirRamo();deslizar(3,alto*0.5,ancho*0.8,alto*0.5);XCTAssertFalse(enFicha(),"vuelve desde el borde");foto("g3-borde")
+  abrirRamo();deslizar(ancho*0.45,alto*0.55,ancho*0.95,alto*0.55);XCTAssertFalse(enFicha(),"vuelve desde el medio")
+  abrirRamo();deslizar(3,alto*0.5,ancho*0.35,alto*0.5,.slow,0.4);XCTAssertTrue(enFicha(),"a medio camino y quieto, se queda");foto("g4-se-queda")
+  app.swipeUp();XCTAssertTrue(enFicha(),"un scroll no saca de la ficha")
+  app.buttons["Inicio"].tap();Thread.sleep(forTimeInterval:1);XCTAssertFalse(enFicha(),"la pestaña activa sale del ramo")
+  app.buttons["Perfil"].tap();Thread.sleep(forTimeInterval:1)
+  let opcion=boton("Apariencia");for _ in 0..<3 {if opcion.isHittable {break};app.swipeUp()};opcion.tap();Thread.sleep(forTimeInterval:0.8);foto("g5-apariencia")
+  XCTAssertTrue(app.buttons["Oscuro"].exists);deslizar(3,alto*0.6,ancho*0.8,alto*0.6);XCTAssertFalse(app.buttons["Oscuro"].exists,"la sección de Ajustes vuelve a Perfil");XCTAssertTrue(boton("Apariencia").isHittable,"y Perfil queda a la vista");foto("g6-ajustes")
+ }
+ // No comprueba: deja fotos de cada pantalla y hoja, con y sin teclado, para mirarlas.
+ func testRecorrido(){
+  continueAfterFailure=true;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15));Thread.sleep(forTimeInterval:2)
+  let ancho=app.frame.width,alto=app.frame.height
+  punto(ancho*0.5,alto*0.4).press(forDuration:0.02,thenDragTo:punto(ancho*0.5,alto*0.75),withVelocity:.slow,thenHoldForDuration:0.1);foto("r1-tiron-inicio")
+  for t in ["Agenda","Estadísticas","Perfil"] {if app.buttons[t].exists {app.buttons[t].tap();Thread.sleep(forTimeInterval:1);foto("r2-"+t);app.swipeUp();Thread.sleep(forTimeInterval:0.8);foto("r2-"+t+"-abajo")}}
+  app.buttons["Inicio"].tap();abrirRamo();foto("r3-ficha")
+  for b in ["Simular","Opciones del ramo"] {let x=b=="Simular" ? boton(b) : app.descendants(matching:.any).matching(NSPredicate(format:"label == %@",b)).firstMatch;if x.exists {if !x.isHittable {app.swipeDown()};x.tap();Thread.sleep(forTimeInterval:1);foto("r4-"+b);let campo=app.textFields.firstMatch;if campo.exists&&campo.isHittable {campo.tap();Thread.sleep(forTimeInterval:1.2);foto("r4-"+b+"-teclado")};for c in ["Cancelar","Cerrar"] {let k=app.buttons[c].firstMatch;if k.exists&&k.isHittable {k.tap();break}};Thread.sleep(forTimeInterval:0.8)}}
+  XCUIDevice.shared.orientation = .landscapeLeft;Thread.sleep(forTimeInterval:1.5);foto("r5-ficha-acostado");XCUIDevice.shared.orientation = .portrait;Thread.sleep(forTimeInterval:1.5);foto("r6-ficha-de-vuelta")
+ }
+ // El campo sube junto con el teclado; la barra «listo» sale solo con el numérico.
+ func volcar(_ nombre:String){let a=XCTAttachment(string:app.debugDescription);a.name=nombre;a.lifetime = .keepAlways;add(a)}
+ func testTeclado(){
+  continueAfterFailure=true;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15));Thread.sleep(forTimeInterval:2)
+  let alto=app.frame.height,teclado=app.keyboards.firstMatch
+  abrirRamo();boton("Controles").tap();Thread.sleep(forTimeInterval:1)
+  let notas=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Anotar nota de"))
+  XCTAssertTrue(notas.firstMatch.waitForExistence(timeout:5))
+  let tope=app.buttons["Inicio"].frame.minY
+  let bajas=notas.allElementsBoundByIndex.filter{$0.frame.midY>alto/2&&$0.frame.maxY<tope}
+  XCTAssertFalse(bajas.isEmpty,"hay una nota en la mitad de abajo");guard let nota=bajas.last else {return}
+  let etiqueta=nota.label,antes=nota.frame;print("QA TECLADO nota \\(etiqueta) \\(antes)");foto("t1-antes")
+  Thread.sleep(forTimeInterval:1);nota.tap()
+  XCTAssertTrue(teclado.waitForExistence(timeout:5),"sale el teclado");Thread.sleep(forTimeInterval:1.2)
+  let campo=app.textFields.matching(NSPredicate(format:"label BEGINSWITH %@","Anotar nota de")).firstMatch
+  XCTAssertTrue(campo.exists,"hay campo")
+  let listo=app.descendants(matching:.any).matching(NSPredicate(format:"label IN %@",["Done","Listo","OK","selected","Aceptar"])).firstMatch
+  let barra=app.toolbars.firstMatch,techo=barra.exists ? min(barra.frame.minY,teclado.frame.minY) : teclado.frame.minY
+  print("QA TECLADO campo \\(campo.exists ? campo.frame : .zero) teclado \\(teclado.frame) barra \\(barra.exists ? barra.frame : .zero)")
+  if campo.exists {XCTAssertLessThanOrEqual(campo.frame.maxY,techo,"el campo queda sobre el teclado y su barra")}
+  foto("t2-numerico");volcar("arbol-numerico")
+  XCTAssertTrue(barra.exists,"hay barra sobre el teclado numérico")
+  XCTAssertTrue(listo.exists,"hay botón listo")
+  if listo.exists {print("QA TECLADO listo «\\(listo.label)» \\(listo.frame)");listo.tap()}
+  Thread.sleep(forTimeInterval:1.2);XCTAssertFalse(teclado.exists,"listo cierra el teclado");foto("t3-cerrado")
+  if teclado.exists {app.buttons["Volver"].tap();Thread.sleep(forTimeInterval:1)}
+  // «Menú de usuario» ya no existe: el buscador de Ajustes está en Perfil.
+  app.buttons["Perfil"].tap();Thread.sleep(forTimeInterval:1)
+  let buscar=app.searchFields.firstMatch;XCTAssertTrue(buscar.waitForExistence(timeout:5),"hay buscador");buscar.tap()
+  XCTAssertTrue(teclado.waitForExistence(timeout:5),"sale el teclado del buscador");Thread.sleep(forTimeInterval:1.2)
+  if app.buttons["Continue"].exists {app.buttons["Continue"].tap();Thread.sleep(forTimeInterval:0.8)}
+  XCTAssertFalse(app.toolbars.firstMatch.exists,"sin barra en el buscador");foto("t4-buscador");volcar("arbol-buscador")
+  buscar.typeText("apa");Thread.sleep(forTimeInterval:0.8);foto("t5-apa")
+  let azul=teclado.buttons.matching(NSPredicate(format:"label IN[c] %@ OR identifier IN %@",["Search","Buscar","Done","OK","Return","Intro"],["Search","Done","Return"])).firstMatch
+  XCTAssertTrue(azul.exists,"hay tecla de cierre");if azul.exists {print("QA TECLADO tecla «\\(azul.label)» \\(azul.frame)");azul.tap()}
+  Thread.sleep(forTimeInterval:1.2);XCTAssertFalse(teclado.exists,"la tecla azul cierra el teclado");foto("t6-buscador-cerrado")
  }
  func testAparienciaAbierta(){
   continueAfterFailure=false;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15))
-  app.descendants(matching:.any).matching(NSPredicate(format:"label == %@","Menú de usuario")).firstMatch.tap();app.buttons["Ajustes"].tap()
+  app.buttons["Perfil"].tap()
   let opcion=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Apariencia")).firstMatch
   for _ in 0..<3 {if opcion.isHittable {break};app.swipeUp()};XCTAssertTrue(opcion.exists);opcion.tap()
   app.buttons["Claro"].tap();XCTAssertTrue(app.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","QA modo claro barra LIGHT")).firstMatch.waitForExistence(timeout:5));foto("cambio-abierta-claro")

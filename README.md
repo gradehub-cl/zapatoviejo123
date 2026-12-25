@@ -21,8 +21,8 @@ GradeHub está pensado para estudiantes en Chile. Se puede elegir cualquiera de 
 ## Ejecutar el proyecto localmente
 
 La aplicación usa HTML, CSS y JavaScript sin framework. Las fuentes por tema de
-`src/` se concatenan sin transformarlas para generar los once scripts de raíz: siete que carga
-`index.html` y cuatro que se piden solo cuando hacen falta.
+`src/` se concatenan sin transformarlas para generar los doce scripts de raíz: siete que carga
+`index.html` y cinco que se piden solo cuando hacen falta.
 Necesitas Node.js 22 o superior.
 
 ```bash
@@ -61,6 +61,8 @@ La interfaz básica puede probarse localmente sin configurar Supabase. No uses d
 | `render-agenda.js` (generado desde `src/render-agenda/`) | Presentación y priorización de la Agenda. |
 | `profesor.js`, `wrapped.js` y `plan-carrera.js` (generados desde `src/profesor/`, `src/wrapped/` y `src/plan-carrera/`) | Paneles de profesores y administración, Wrapped y «Planifica tu carrera»; se bajan al abrirlos. |
 | `lector-horario.js` (generado desde `src/lector-horario/`) | Lee fotos, PDF y calendarios del horario; se baja al abrir «Sube tu horario». |
+| `hojas.js` (generado desde `src/hojas/`) | Hojas que se abren con un toque: subir el programa y calificar un ramo o un profe; se baja después de abrir la app. |
+| `herramientas.js` (generado desde `src/app/ajustes.js`, `simulador-ramo.js`, `notas-desde-excel.js` y `fen-docencia.js`) | Ajustes, simulador, notas desde Excel y FEN; se baja después de abrir la app. |
 | `styles.css` | Sistema visual y adaptación para móvil y escritorio. |
 | `sw.js` | Funcionamiento offline y estrategia de caché. |
 | `tests/` | Pruebas de cálculos, datos, seguridad e interfaz. |

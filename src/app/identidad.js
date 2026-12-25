@@ -105,6 +105,11 @@ function applyTheme(){
   const modo=dark?'oscuro':'claro';
   const fondo=FONDOS[(S&&S.fondo)||'neutro']||FONDOS.neutro;
   const surf=fondo[modo];
+  const raiz=document.documentElement;
+  // Cada botón y tarjeta traía su propio fundido de color y el tema cambiaba a
+  // pedazos. Mientras se aplica no hay fundidos: todo cambia en el mismo cuadro.
+  const cambia=!!(raiz.classList&&typeof r.getPropertyValue==='function'&&r.getPropertyValue('--bg')&&typeof getComputedStyle==='function');
+  if(cambia)raiz.classList.add('cambia-tema');
   const sem=SEMAFORO[modo];
   // Acentos: valen en ambos modos
   r.setProperty('--primary',dark?(th.darkPrimary||th.primary):th.primary);
@@ -120,15 +125,25 @@ function applyTheme(){
   r.setProperty('--red',sem.red);
   r.setProperty('--red-bg',sem.redBg);
   SURFACE_KEYS.forEach(k=>r.setProperty('--'+k,surf[k]));
+  r.setProperty('--fondo-agrupado',surf.agrupado);
+  pintarBarraSistema();
+  if(cambia)requestAnimationFrame(()=>requestAnimationFrame(()=>raiz.classList.remove('cambia-tema')));
+}
+// La barra del navegador va del color de lo que tiene debajo: el gris de las
+// pantallas, o el fondo del acceso y la bienvenida.
+function pintarBarraSistema(){
+  // La landing tiene su propio fondo, que sigue al sistema y no al modo forzado:
+  // mientras está a la vista mandan los valores fijos del HTML.
+  if(document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains('landing'))return;
+  const surf=(FONDOS[(S&&S.fondo)||'neutro']||FONDOS.neutro)[prefersDark()?'oscuro':'claro'];
+  const app=document.querySelector('.app');
+  const color=app&&app.classList&&app.classList.contains('tab-mode')?surf.agrupado:surf.bg;
   // Son dos metas (claro y oscuro, por media). El navegador usa la que calza con
   // el sistema, así que se actualizan las dos: si solo cambiaba la primera, en
   // claro la barra quedaba en el gris fijo del HTML aunque el fondo fuera otro.
   const sel='meta[name="theme-color"]';
   const metas=typeof document.querySelectorAll==='function'?document.querySelectorAll(sel):[document.querySelector(sel)];
-  // La landing tiene su propio fondo, que sigue al sistema y no al modo forzado:
-  // mientras está a la vista mandan los valores fijos del HTML.
-  const enLanding=document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains('landing');
-  if(!enLanding)metas.forEach(m=>{if(m)m.setAttribute('content',surf.bg);});
+  metas.forEach(m=>{if(m)m.setAttribute('content',color);});
 }
 // Si el sistema cambia de claro a oscuro, recalcular las superficies del tema
 if(window.matchMedia){

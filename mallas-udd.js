@@ -1032,3 +1032,199 @@ for(const cod of ['UDD-INGENIERIA-COMERCIAL','UDD-GLOBAL-BUSINESS-ADMINISTRATION
   const ramos=new Set(Object.values(MALLAS_UDD_EXTRA[cod+'-2027']).flat());
   SIGLAS_UDD_EXTRA[cod+'-2027']=Object.fromEntries(Object.entries(SIGLAS_UDD_EXTRA[cod]).filter(([n])=>ramos.has(n)));
 }
+
+// Prerrequisitos, transcritos del campo «Prerrequisitos» de los programas de
+// asignatura que la UDD publica en www.udd.cl/wp-content/uploads (711 leídos el
+// 2026-12-23; reglas y límites en docs/mallas-udd.md). Los usa «Planifica tu
+// carrera». Un ramo que no está acá no tiene fuente: sigue el orden de la malla.
+//   'Finanzas':'Contabilidad II'   varios ramos se separan con «;» y se piden todos
+//   'Álgebra':''                   el programa dice «No tiene»
+//   '*Inglés nivel B1'             exigencia que no es un ramo: solo se muestra
+var REQUISITOS_UDD_EXTRA={};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-COMERCIAL']={
+  'Introducción a la Economía':'', 'Pensamiento y Actualidad Económica':'', 'Introducción al Management':'',
+  'Álgebra':'', 'Macroeconomía':'Introducción a la Economía', 'Business Tech':'', 'Contabilidad I':'',
+  'Cálculo':'Álgebra', 'Microeconomía':'Introducción a la Economía;Cálculo',
+  'Comportamiento Organizacional':'Introducción al Management', 'Contabilidad II':'Contabilidad I',
+  'Probabilidades e Inferencia':'Álgebra',
+  'Desarrollo Profesional I':'Mi Primer Año UDD;Comunicación Oral;Comunicación Escrita;Pensamiento Crítico;Lectura Crítica',
+  'Derecho y Empresa':'Introducción al Management', 'Ética de los Negocios':'Introducción al Management',
+  'Marketing I':'Introducción al Management;*Inglés nivel A2-',
+  'Herramientas para el Análisis de Datos':'Probabilidades e Inferencia',
+  'Emprender con Impacto':'Introducción al Management', 'Métodos Estadísticos':'Cálculo',
+  'Competencia y Mercados':'Microeconomía', 'Organizaciones Ágiles':'Comportamiento Organizacional',
+  'Business Innovation Technologies':'Business Tech',
+  'Estrategia de Visualización de Datos':'Herramientas para el Análisis de Datos;Métodos Estadísticos',
+  'Finanzas':'Contabilidad II', 'Estrategia':'Microeconomía;Marketing I;Finanzas;*Inglés nivel B1- y B1+',
+  'Marketing II':'Marketing I', 'Proyecto de Análisis de Datos':'Estrategia de Visualización de Datos',
+  'Emprendimiento Innovador':'Emprender con Impacto', 'Finanzas Corporativas':'Finanzas',
+};
+REQUISITOS_UDD_EXTRA['UDD-GLOBAL-BUSINESS-ADMINISTRATION']={
+  'Economics 101':'', 'Management 101':'', 'Desafíos Globales':'', 'Macroeconomics':'Economics 101', 'Business Tech':'',
+  'Microeconomics':'Economics 101;Álgebra', 'Organizational Behavior - Intercultural Teams':'Management 101',
+  'International Business':'Desafíos Globales', 'Marketing I':'Management 101', 'Innovation Changemaker':'Management 101',
+  'Agile Organizations':'Organizational Behavior - Intercultural Teams',
+};
+REQUISITOS_UDD_EXTRA['UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS']={
+  'Introducción a la Programación':'', 'Fundamentos de Data Science':'',
+  'Herramientas Básicas de Data Analysis':'Introducción a la Programación', 'Creatividad e Innovación':'',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-INDUSTRIAL']={
+  'Introducción al Cálculo':'', 'Desafíos de la Ingeniería Industrial':'', 'Taller de Exploración Tecnológica y Prototipado':'',
+  'Cálculo Diferencial':'Introducción al Cálculo;Álgebra', 'Geometría':'Introducción al Cálculo',
+  'Taller de Innovación y Diseño':'Taller de Exploración Tecnológica y Prototipado',
+  'Gestión de Empresas':'Desafíos de la Ingeniería Industrial',
+  'Taller de Habilidades para la Autogestión':'Introducción a la Vida Universitaria',
+  'Química':'Álgebra', 'Álgebra Lineal':'Álgebra', 'Gestión de Procesos':'', 'Física':'Cálculo Diferencial',
+  'Cálculo Multivariable':'Cálculo Integral', 'Probabilidades y Estadística':'Cálculo Integral',
+  'Capstone de Ciencias, Tecnología y Diseño':'Taller de Innovación y Diseño;Taller de Programación;*Inglés nivel A2',
+  'Mecánica':'Física', 'Contabilidad y Costos':'Gestión de Empresas', 'Optimización':'Álgebra Lineal;Cálculo Multivariable',
+  'Gestión de Proyectos':'Gestión de Procesos', 'Termodinámica':'Mecánica',
+  'Análisis de Datos':'Probabilidades y Estadística;Taller de Visualización de la Información',
+  'Economía':'Cálculo Multivariable', 'Tópicos de Optimización':'Optimización',
+  'Research Seminar':'Capstone de Ciencias, Tecnología y Diseño;Optimización;*Inglés nivel B1',
+  'Taller de Liderazgo':'Taller de Habilidades Socioemocionales', 'Mecánica de Fluidos':'Mecánica;Cálculo Multivariable',
+  'Business Intelligence':'Análisis de Datos;*Inglés nivel B1', 'Finanzas':'Contabilidad y Costos;Economía',
+  'Taller de Métodos de Innovación Ágiles':'Gestión de Proyectos',
+  'Simulación y Decisiones bajo Incertidumbre':'Optimización;Análisis de Datos',
+  'Ingeniería y Sostenibilidad':'Termodinámica', 'Evaluación Económica de Proyectos':'Finanzas',
+  'Taller de Evaluación Técnica de Proyectos':'Gestión de Proyectos;Termodinámica',
+  'Capstone Analytics':'Business Intelligence;Tópicos de Optimización;Simulación y Decisiones bajo Incertidumbre',
+  'Taller de Comunicación Efectiva':'Taller de Liderazgo', 'Dirección de Personas':'Taller de Métodos de Innovación Ágiles',
+  'Strategic Management':'Evaluación Económica de Proyectos;*Inglés nivel B2',
+  'Strategic Marketing':'Strategic Management;*Inglés nivel B2-', 'Ética Profesional':'Ingeniería y Sostenibilidad',
+  'Taller de Empleabilidad':'Taller de Comunicación Efectiva',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-EN-INFORMATICA-E-INNOVACION-TECNOLOGICA']={
+  'Taller de Programación':'', 'Desafíos de la Ingeniería Informática':'',
+  'Taller de Obtención y Preparación de Datos':'Taller de Programación',
+  'BootCamp Lenguajes de Programación':'Desafíos de la Ingeniería Informática',
+  'Taller de Estructuras de Datos y Algoritmos':'Taller de Programación', 'Taller de Diseño de Servicios y Prototipado':'',
+  'Taller de Habilidades Socioemocionales':'Taller de Habilidades para la Autogestión',
+  'Computación Paralela y Distribuida':'Arquitectura de Sistemas;Redes de Computadores',
+  'Artificial Intelligence Workshop':'Métodos Numéricos;Business Intelligence;*Inglés nivel B1+',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={'Álgebra':'', 'Álgebra Lineal':'Cálculo Diferencial'};
+REQUISITOS_UDD_EXTRA['UDD-DERECHO']={
+  'Derecho Romano':'', 'Teoría General del Derecho':'', 'Historia del Derecho':'', 'Fundamentos y Bases Constitucionales':'',
+  'Taller de Aprendizaje Estratégico':'', 'Teoría de la Ley y Sujetos de Derecho':'Derecho Romano',
+  'Derecho Procesal Orgánico':'Teoría General del Derecho', 'Derechos Fundamentales':'Fundamentos y Bases Constitucionales',
+  'Introducción a la Economía':'', 'Taller de Resolución de Casos':'', 'Ética I':'',
+  'Teoría del Acto Jurídico':'Teoría de la Ley y Sujetos de Derecho',
+  'Normas Comunes de Procedimiento':'Derecho Procesal Orgánico', 'Acciones y Órganos Constitucionales':'Derechos Fundamentales',
+  'Regulación Económica':'Introducción a la Economía', 'Ética II':'Ética I', 'Derechos Reales':'Teoría del Acto Jurídico',
+  'Procedimientos Ordinarios':'Normas Comunes de Procedimiento',
+  'Derecho Administrativo I':'Acciones y Órganos Constitucionales',
+  'Derecho Internacional Público':'Acciones y Órganos Constitucionales', 'Obligaciones':'Derechos Reales',
+  'Procedimientos Ejecutivos':'Procedimientos Ordinarios', 'Derecho Administrativo II':'Derecho Administrativo I',
+  'Derecho Penal Parte General I':'', 'Seminario de Investigación':'',
+};
+REQUISITOS_UDD_EXTRA['UDD-CIENCIA-POLITICA-Y-POLITICAS-PUBLICAS']={
+  'Procesos, Instituciones y Política Comparada':'', 'Microeconomía I':'Matemáticas I',
+  'Sistema Político Chileno y Derecho Constitucional':'', 'Teoría Política I':'', 'Administración Pública':'',
+  'Procesos Políticos y Sociales del Mundo Contemporáneo':'', 'Macroeconomía':'Matemáticas II',
+  'Formación de la Ley y Asesoría Parlamentaria':'', 'Taller de Herramientas Estadísticas':'Estadísticas',
+  'Estructura y Dinámica de la Sociedad Internacional':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Sistemas Electorales y Partidos Políticos':'', 'Teoría Política II':'Teoría Política I',
+  'Proyección de Asia en el Sistema Internacional':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Comportamiento Electoral':'Sistemas Electorales y Partidos Políticos', 'Teoría Política III':'Teoría Política II',
+  'Políticas Públicas I':'Economía Política y Políticas Públicas', 'Gobiernos Regionales y Locales':'',
+  'Evaluación de Programas Gubernamentales':'Métodos Cuantitativos;Taller de Herramientas Estadísticas',
+  'Global Political Economy':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Estrategias de Campaña y Marketing Político':'', 'Políticas Públicas II':'Economía Política y Políticas Públicas',
+  'Análisis de Política Exterior':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Opinión Pública y Análisis de Stakeholders':'', 'Evaluación Social de Proyectos':'Taller de Herramientas Estadísticas',
+};
+REQUISITOS_UDD_EXTRA['UDD-CINE-Y-COMUNICACION-AUDIOVISUAL']={
+  'Taller de Ficción I':'', 'Lenguaje Audiovisual':'', 'Fotografía y Cámara':'', 'Sonido':'', 'Introducción a la Edición':'',
+  'Producción I':'', 'Taller de Documental I':'', 'Montaje I':'Introducción a la Edición',
+  'Movimientos Culturales y Artísticos':'', 'Cine y sus Orígenes':'', 'Producción II':'Producción I',
+  'Guion I':'Fundamentos de la Dramaturgia', 'Taller de Ficción II':'Taller de Ficción I', 'Taller Dirección de Arte I':'',
+  'Montaje II':'Montaje I', 'Historia de la Ficción':'', 'Taller de Nuevos Medios y Plataformas Digitales':'',
+  'Dirección de Fotografía':'Fotografía y Cámara', 'Banda Sonora':'Sonido', 'Historia del Documental':'', 'Guion III':'Guion I',
+  'Taller de Ficción III':'Taller de Ficción II', 'Taller Dirección de Arte II':'Taller Dirección de Arte I', 'Audiencias':'',
+  'Executive Production I':'Producción II;*Inglés nivel IV',
+};
+REQUISITOS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION']={
+  'Alfabetización Mediática 1':'', 'Tendencias en el Periodismo y la Comunicación':'', 'Redacción Periodística 1':'',
+  'Fotoperiodismo':'', 'Mundo Contemporáneo':'', 'Alfabetización Mediática 2':'Alfabetización Mediática 1',
+  'Redacción Periodística 2':'Redacción Periodística 1', 'Taller de Ortografía y Gramática 2':'Taller de Ortografía y Gramática 1',
+  'Taller de Lenguaje Audiovisual':'', 'Taller de Periodismo Informativo':'Redacción Periodística 2',
+  'Taller de Periodismo Radial':'', 'Periodismo Audiovisual':'Taller de Lenguaje Audiovisual', 'Taller de Edición Digital':'',
+  'Lab de Innovación en Comunicaciones':'', 'Actualidad e Instituciones Económicas':'', 'Ética Profesional':'',
+  'Métodos de Investigación en Comunicación':'', 'Taller de Análisis y Visualización de Datos':'', 'Global View':'*Inglés nivel 4',
+};
+REQUISITOS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING']={
+  'Lenguaje Audiovisual':'', 'Branding':'', 'Sociedad y Cultura':'', 'Taller II':'Taller I', 'Taller de Creación Escrita':'',
+  'Dinámicas de Marketing':'', 'Taller III':'Taller II', 'Chile en la Actualidad':'', 'Investigación de Mercado':'',
+  'Taller IV':'Taller III;*Inglés III', 'Taller V':'Taller IV;*Inglés nivel III', 'Storytelling':'Taller de Creación Escrita',
+  'Taller VI':'Taller V', 'Innovation and Seed Capital':'*Inglés IV',
+};
+REQUISITOS_UDD_EXTRA['UDD-ARQUITECTURA']={
+  'Componentes de la Matemática':'', 'Arquitectura Moderna Siglo XX':'', 'Teoría de la Ciudad Moderna y Contemporánea':'',
+  'Análisis Estructural':'Componentes Estructurales y Materialidad', 'Sistemas Constructivos I':'Componentes de la Física',
+  'Arquitectura Latinoamericana Contemporánea':'Arquitectura Moderna Siglo XX',
+  'Elementos de la Ciudad y el Paisaje':'Diseño y Gestión Urbana y Territorial',
+  'Diseño y Laboratorio Estructural: Sismoresistencia':'Análisis Estructural', 'Sustentabilidad':'Componentes de la Física',
+  'Taller 5: Entorno y Proyecto Integrado':'Taller 3: Habitabilidad, Prototipado y Materialidad;Teoría de la Ciudad Moderna y Contemporánea',
+  'Apreciación, Evaluación y Crítica Arquitectónica':'Arquitectura Contemporánea',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-GRAFICO']={
+  'Taller Gráfico I':'Taller de Ideación y Creatividad', 'Laboratorio de Tipografía':'Fundamentos del Diseño',
+  'Exploración Gráfica':'Representación Visual', 'Taller Gráfico II':'Taller Gráfico I',
+  'Proyectos Digitales':'Fundamentos del Diseño UX / UI', 'Taller Gráfico V':'Taller Gráfico I;Taller Gráfico II',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-ESPACIOS-Y-OBJETOS']={
+  'Procesos de Producción':'Tecnologías para Prototipar', 'Modelos Espaciales':'Representación Digital',
+  'Modelos Estructurales':'Tecnologías para Prototipar',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-INTERACCION-DIGITAL']={
+  'Taller de Interacción Digital I':'Taller de Ideación y Creatividad', 'Narrativa':'Fundamentos de Investigación',
+  'Programación Avanzada':'Pensamiento Computacional y Programación',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-MODA-Y-GESTION']={
+  'Taller de Moda y Gestión III':'Taller de Moda y Gestión II',
+  'Procesos de Confección III':'Procesos de Confección I;Procesos de Confección II',
+  'Textiles Inteligentes':'Tecnologías para Prototipar;Pensamiento Computacional y Programación',
+};
+REQUISITOS_UDD_EXTRA['UDD-ENFERMERIA-SANTIAGO']=REQUISITOS_UDD_EXTRA['UDD-ENFERMERIA-CONCEPCION']={
+  'Bases Matemáticas y Estadísticas':'', 'Bases Teóricas de Enfermería y Bioética':'',
+  'Bases del Cuidado de Enfermería':'Bases Teóricas de Enfermería y Bioética', 'Bioquímica':'Bases Químicas;Bases Biológicas',
+  'Enfermería Familiar y de la Comunidad':'Bases del Cuidado de Enfermería', 'Farmacología Clínica':'Bioquímica',
+  'Fisiopatología':'Fisiología Básica', 'Psicología de la Salud':'', 'Inglés Técnico':'*Inglés nivel A2',
+  'Cuidados de Enfermería Clínico':'Bases del Cuidado de Enfermería', 'Enfermería Psicosocial':'Psicología de la Salud',
+  'Enfermería de la Mujer y el Recién Nacido':'Fisiopatología', 'Educación para la Salud':'Psicología de la Salud',
+  'Cuidados de Enfermería del Adulto I':'Cuidados de Enfermería Clínico;Fisiopatología;Farmacología Clínica',
+  'Enfermería en Psiquiatría':'Enfermería Psicosocial;Farmacología Clínica',
+  'Fundamentos Socio Antropológicos de la Salud':'', 'Cuidados de Enfermería de Adulto II':'Cuidados de Enfermería del Adulto I',
+  'Physical Exam':'Inglés Técnico', 'Enfermería en Urgencia':'Cuidados de Enfermería de Adulto II',
+  'Investigación Cualitativa y Cuantitativa':'', 'Gestión en Enfermería':'',
+  'Enfermería Gerontogeriátrica':'Cuidados de Enfermería de Adulto II',
+  'Enfermería del Niño y del Adolescente':'Enfermería de la Mujer y el Recién Nacido',
+  'Investigación Aplicada en Salud':'Diseño de Proyecto de Investigación',
+};
+REQUISITOS_UDD_EXTRA['UDD-PEDAGOGIA-EN-EDUCACION-BASICA']={
+  'Enseñar con Materiales Curriculares':'', 'Aprendizajes Fundamentales para la Enseñanza de la Lengua':'',
+  'English Grammar':'English Language Learning I', 'English Language Learning II':'English Language Learning I',
+  'Evaluar para el Aprendizaje':'', 'Enseñanza de los Números y Operatoria II':'',
+  'Psicología, Neurociencia y Aprendizaje':'', 'Fundamentos Filosóficos de la Educación':'',
+  'Enseñanza de la Comunicación Oral':'',
+  'Enseñanza de los Números y Operatoria III':'Enseñanza de los Números y Operatoria I;Enseñanza de los Números y Operatoria II',
+  'Enseñanza de la Historia y Ciudadanía I':'', 'Desarrollo del Pensamiento a través del Currículum Escolar':'',
+  'Enseñanza de la Escritura':'', 'Enseñanza de las Ciencias Físicas y Químicas':'',
+  'Methods and Approaches in ELT':'English Language Learning III;English Grammar;English Phonetics',
+  'Enseñanza de la Geografía y Ciencias Sociales':'',
+  'Teaching, Reading and Writing':'English Language Learning III;English Grammar;English Phonetics',
+};
+// Un plan que comparte ramos hereda solo lo que se entiende completo: el ramo y
+// todo lo que pide están en su malla. El doble título, además, exige la misma sigla.
+{
+  const heredar=(cod,desde,mismaSigla)=>{
+    const ramos=new Set(Object.values(MALLAS_UDD_EXTRA[cod]).flat()),s=SIGLAS_UDD_EXTRA;
+    const pide=t=>t.split(';').filter(x=>x&&x[0]!=='*');
+    REQUISITOS_UDD_EXTRA[cod]=Object.assign({},REQUISITOS_UDD_EXTRA[cod],Object.fromEntries(Object.entries(REQUISITOS_UDD_EXTRA[desde])
+      .filter(([n,t])=>ramos.has(n)&&pide(t).every(x=>ramos.has(x))&&(!mismaSigla||(s[cod][n]&&s[cod][n]===s[desde][n])))));
+  };
+  for(const cod of ['UDD-INGENIERIA-COMERCIAL','UDD-GLOBAL-BUSINESS-ADMINISTRATION','UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS'])heredar(cod+'-2027',cod);
+  for(const desde of ['UDD-PUBLICIDAD-Y-MARKETING','UDD-INGENIERIA-COMERCIAL'])heredar('UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL',desde,true);
+}

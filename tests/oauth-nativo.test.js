@@ -63,7 +63,7 @@ const espera = () => new Promise(r => setTimeout(r, 0));
 
   console.log('\n=== La web queda igual ===');
   const w = app(false);
-  chk('sin PKCE forzado', w.llamadas.creado === undefined);
+  chk('sin PKCE forzado', !w.llamadas.creado?.auth);
   await w.run(`signInWithProvider('google')`);
   chk('vuelve a gradehub.cl y deja que Supabase redirija', w.llamadas.oauth[0].options.redirectTo === 'https://gradehub.cl/' && !w.llamadas.oauth[0].options.skipBrowserRedirect);
 

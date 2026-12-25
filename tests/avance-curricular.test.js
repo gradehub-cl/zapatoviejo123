@@ -110,6 +110,12 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(tope('2027-03-10T12:00:00',con('2026-2')),'2026-2');
   // Ya cargó los de 2027-1: 2026-2 se puede traer, 2027 todavía no.
   assert.equal(tope('2027-01-10T12:00:00',con('2027-1')),'TAV 2027');
+  // El corte va con el día de Chile, aunque el teléfono tenga otra zona.
+  assert.equal(tope('2026-12-15T01:30:00Z'),'2026-2','22:30 del 14-12 en Chile');
+  assert.equal(tope('2026-12-15T04:00:00Z'),'TAV 2027','01:00 del 15-12 en Chile');
+  assert.equal(tope('2027-07-15T03:30:00Z'),'2027-1','23:30 del 14-07 en Chile');
+  assert.equal(tope('2027-07-15T04:30:00Z'),'2027-2','00:30 del 15-07 en Chile');
+  assert.equal(tope('2027-03-01T02:00:00Z'),'TAV 2027','23:00 del 28-02 en Chile');
 }
 
 // Lo viejo no queda arriba de lo nuevo, y lo existente sigue intacto.
@@ -139,6 +145,27 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.deepEqual(h[0].ramos.map(r=>[r.nombre,r.sigla,r.avgOverride,r.creditos]),[['Uno','TST1000',6,10],['Dos','TST2000',4,10]]);
   assert.deepEqual(h[0].ramos[0].categorias,[]);
   assert.equal(h[1].id,'viejo');
+}
+
+// Las finales que la UC ya publicó de los ramos en Inicio: solo calzan por sigla
+// y semestre, no tocan nada y se ofrecen para archivar cuando están todas.
+{
+  run(`etiquetaCierreRamos=()=>'2026-2';ramosDudososCierre=()=>new Map([['r3',false]]);
+    S.ramos=[{id:'r1',nombre:'Uno',sigla:'TST1000',categorias:[]},{id:'r2',nombre:'Dos',sigla:'TST2000',categorias:[]},{id:'r3',nombre:'Del próximo',sigla:'TST3000',categorias:[]}];`);
+  const antes=run('JSON.stringify(S)');
+  const ver=f=>{ctx.__f=f;return JSON.parse(run(`(()=>{const v=notasUCDelSemestre(__f);avance.finales=v;return JSON.stringify(v&&{label:v.label,notas:[...v.notas],total:v.total,listas:notasUCListas(),texto:textoNotasUC(v)})})()`));};
+  const f=(sigla,nota,periodo='2026-2')=>({sigla,nota,periodo});
+  const todas=ver([f('TST1000',5.4),f('TST2000',3.9),f('TST3000',6)]);
+  assert.deepEqual([todas.notas,todas.total,todas.listas],[[['r1',5.4],['r2',3.9]],2,true]);
+  assert.match(todas.texto,/revisas para archivar/);
+  const una=ver([f('TST1000',5.4),f('TST2000',3.9,'2025-2')]);
+  assert.deepEqual([una.notas,una.listas],[[['r1',5.4]],false]);
+  assert.match(una.texto,/publicó 1 de 2/);
+  assert.equal(ver([f('TST9999',5)]),null);
+  assert.equal(ver([f('TST1000',9)]),null);
+  assert.equal(run('JSON.stringify(S)'),antes);
+  run(`S.tenant='fen'`);assert.equal(ver([f('TST1000',5.4)]),null);
+  run(`S.tenant='uc';avance={filas:[],bloqueadas:[],omitidos:0};S.ramos=[]`);
 }
 
 // La opción existe solo donde está declarada.

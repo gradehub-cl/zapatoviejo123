@@ -102,7 +102,7 @@ function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false,esc
   const llamadas=[];
   const ctx=vm.createContext({
     S:{ramos:[ramo]},document:{getElementById:el,querySelectorAll:()=>[]},gh_notaDesdePuntaje,gh_tablaPuntaje,
-    enAppNativa:()=>nativa,esCuentaProfesor:()=>profesor,escalaNotas:()=>({min:escalaMax>10?0:1,max:escalaMax,aprueba:escalaMax>10?55:4}),ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
+    getColor:n=>n<4?'rojo':'verde',enAppNativa:()=>nativa,esCuentaProfesor:()=>profesor,escalaNotas:()=>({min:escalaMax>10?0:1,max:escalaMax,aprueba:escalaMax>10?55:4}),ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
     etiquetaCasilla:(_r,c,i)=>`${c.nombre} ${i+1}`,esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),
     openModal:()=>llamadas.push('abrir'),closeModal:()=>llamadas.push('cerrar'),
     showTab:s=>llamadas.push('tab:'+s),openRamo:id=>llamadas.push('ramo:'+id),

@@ -7,7 +7,7 @@
 // la app, y al terminar se abre Amigos o el grupo ahí mismo.
 // HIG: Onboarding (llegar rápido a lo que la persona vino a hacer) y Sheets.
 
-const TITULO_ACCESO='Mejor que tu <span class="ob-title-accent">Excel.</span>';
+const TITULO_ACCESO='Tu semestre, <span class="ob-title-accent">más claro.</span>';
 // La invitación que espera: el grupo primero, igual que abrirAmigoPendiente.
 function invitacionPendiente(){
   const grupo=leerInvitacionPendiente(CLAVE_GRUPO_PENDIENTE);
@@ -81,7 +81,7 @@ function pintarInvitacionWeb(){
   const inv=_invitacionWeb,grupo=inv.tipo==='grupo',sinUsername=!amigosEstadoCache?.username;
   document.getElementById('modal-content').innerHTML=`<form id="invitacion-web" class="amigos-username amigos-username-hoja" novalidate>
     <h2 class="modal-title">${grupo?'Te invitaron a un grupo':`Agrega a @${esc(inv.valor)}`}</h2>
-    <p>${grupo?'Quienes estén en el grupo podrán ver tu horario, nunca tus notas. Lo puedes ocultar en Amigos.'
+    <p>${grupo?'Quienes estén en el grupo podrán ver tu horario, nunca tus notas. Lo puedes ocultar en Perfil › Privacidad.'
       :'Cuando acepte, verán el horario del otro y sus ventanas libres a la vez. Nunca tus notas.'}</p>
     ${sinUsername?`<label class="modal-label" for="amigos-username">Elige tu username</label>
     <label class="amigos-campo" for="amigos-username"><span aria-hidden="true">@</span>

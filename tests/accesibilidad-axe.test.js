@@ -81,7 +81,10 @@ const FUERA=`[...document.querySelectorAll('a[href],button,input,select,textarea
      await cdp('Page.navigate',{url:'about:blank'});await delay(50);
      await cdp('Page.navigate',{url});await esperar("document.readyState==='complete'");
      await evaluar(`localStorage.clear();localStorage.setItem('gradehub_v1',${JSON.stringify(JSON.stringify({...estado,modo}))});localStorage.setItem('gradehub_ultimo_login','google');`);
-     await cdp('Page.reload');await esperar("typeof showTab==='function'&&document.readyState==='complete'");await delay(700);
+     // La página vieja sigue viva un momento tras pedir la recarga: sin la marca se
+     // esperaba sobre ella y, en un runner lento, showTab aún no existía al usarlo.
+     await evaluar('window.__antesDeRecargar=true');
+     await cdp('Page.reload');await esperar("!window.__antesDeRecargar&&typeof showTab==='function'&&document.readyState==='complete'");await delay(700);
      await evaluar(`try{ocultarCargaInicial()}catch(e){};document.documentElement.classList.remove('landing');${abrir};document.querySelectorAll('.tutorial-capa,.tutorial-burbuja').forEach(n=>n.remove());`);await delay(500);
      if(!await evaluar('typeof axe!=="undefined"'))await evaluar(axe+';true');
      v=await evaluar(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations']}).then(r=>r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id+' ×'+v.nodes.length+': '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')))`);

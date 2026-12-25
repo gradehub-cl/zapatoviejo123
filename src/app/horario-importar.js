@@ -79,11 +79,19 @@ function horarioAMano(){
 // de cualquier universidad. Solo sirve al subir un horario: se pide al abrir la
 // hoja y, si no alcanzó a llegar, se espera acá.
 let _horarioLeyendoFoto=false;
-function leerFotoHorario(...a){return llamarDiferido('lector-horario.js',leerFotoHorario,a);}
+// Al llegar el lector, su leerFotoHorario reemplaza a esta.
+async function leerFotoHorario(input,...a){
+  return await esperarLectorHorario(input)?leerFotoHorario(input,...a):false;
+}
 // true: el lector está y la hoja que lo pidió sigue abierta en la misma U.
-async function esperarLectorHorario(){
+// Con mala conexión puede tardar: se dice, y mientras no se elige otro archivo.
+// Si no llega, el campo se vacía: sin eso, elegir la misma foto no hace nada.
+async function esperarLectorHorario(input){
   const estado=document.getElementById('m-horario-estado'),tenant=S.tenant;
+  if(estado)estado.textContent='Preparando el lector…';
+  if(input)input.disabled=true;
   const ok=await cargarBundleDiferido('lector-horario.js');
+  if(input){input.disabled=false;if(!ok)input.value='';}
   if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
   if(!ok&&estado)estado.textContent='No pudimos cargar el lector de horarios. Revisa tu conexión e intenta de nuevo.';
   return ok;
@@ -133,7 +141,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   const donde=fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Sube tu horario</div>
-    <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
+    <p class="modal-desc">Un pantallazo de ${donde}, su PDF o tu calendario de clases (.ics). <b>Nada sale de tu dispositivo</b> y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${aceptaIcs(ACEPTA_ARCHIVO_HORARIO)}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
@@ -175,7 +183,7 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
   if(!tipo){estado.textContent='Elige un pantallazo, un PDF o un calendario (.ics) con tu horario.';input.value='';return false;}
   if(_horarioLeyendoFoto){estado.textContent='Estamos terminando de leer el archivo anterior. Intenta de nuevo en un momento.';input.value='';return false;}
   if(file.size>(tipo==='pdf'?PDF_HORARIO_MAX:ICS_HORARIO_MAX)){estado.textContent='Ese archivo pesa demasiado. Prueba con un pantallazo del horario.';input.value='';return false;}
-  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario()){input.value='';return false;}
+  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario(input))return false;
   _horarioLeyendoFoto=true;input.disabled=true;
   const vigente=()=>document.getElementById('m-horario-estado')===estado;
   let lecturas=null;
@@ -547,11 +555,13 @@ function pintarRevisionHorarioUC(){
   const partes=[lista,listaSecciones,listaClases].filter(Boolean).length;
   const enlaces=typeof canvasMiUCPendientes==='function'?canvasMiUCPendientes():0;
   const textoBoton=partes>1?'Aplicar lo marcado':lista?'Agregar los marcados':listaSecciones?(conHorario?'Completar los marcados':'Poner las secciones'):'Guardar el horario';
+  // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js).
+  const pasoMiUCAca=typeof pasoMiUC==='function'&&pasoMiUC()==='semestre';
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
+    ${pasoMiUCAca?encabezadoPasoMiUC('semestre'):''}<div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
     <p class="modal-desc">Revisa lo que leímos. <b>Todavía no cambiamos nada.</b> Desmarca lo que no corresponde.</p>
     ${avisos.length?`<p class="horario-importar-estado" role="status">${avisos.join(' ')}</p>`:''}
-    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases||enlaces?'':'<p class="cat-empty">No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.</p>'}
+    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases||enlaces?'':`<p class="cat-empty">${pasoMiUCAca?'Tu semestre ya está al día en GradeHub. No hay nada que cambiar.':'No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.'}</p>`}
     ${listaSecciones?`<p class="modal-label horario-secciones-titulo">${conHorario?'Completar los que ya tienes':'Ponerle la sección a los que ya tienes'}</p>
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
@@ -560,8 +570,8 @@ function pintarRevisionHorarioUC(){
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     ${enlaces?`<p class="horario-importar-estado">${partes?'También guardamos':'Tus ramos ya están al día. Solo falta guardar'} el enlace a Canvas de ${enlaces===1?'1 ramo que ya tienes':`${enlaces} ramos que ya tienes`}.</p>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
-      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" data-accion="seguirTrasHorarioMiUC">Saltar este paso</button>':'<button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>'}
+      ${pasoMiUCAca?botonesPasoMiUC('semestre',!!(partes||enlaces))+(partes||enlaces?'':'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>'):`<button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" data-accion="seguirTrasHorarioMiUC">Saltar este paso</button>':'<button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>'}`}
       ${partes||enlaces?`<button type="button" class="btn-confirm" data-accion="aplicarHorarioBuscacursos">${partes?textoBoton:'Guardar los enlaces'}</button>`:''}
     </div>`;
 }

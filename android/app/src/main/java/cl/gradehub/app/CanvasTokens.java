@@ -24,6 +24,8 @@ final class CanvasTokens {
     private static final String ARCHIVO = "gradehub_canvas_tokens";
     private static final String CIPHER = "AES/GCM/NoPadding";
     private final Map<String, UUID> pendientes = new HashMap<>();
+    // Sesiones abiertas con la cuenta UC: solo en memoria, nunca en disco.
+    private final Map<String, String> sesiones = new HashMap<>();
     private final SharedPreferences datos;
 
     CanvasTokens(Context contexto) {
@@ -32,6 +34,7 @@ final class CanvasTokens {
 
     static final class Lectura {
         final String token;
+        // null: es una sesión de la cuenta UC, no un token guardado.
         final String cifrado;
 
         Lectura(String token, String cifrado) {
@@ -64,15 +67,29 @@ final class CanvasTokens {
             if (iv.length != 12) throw new IllegalStateException();
             String paquete = Base64.encodeToString(ByteBuffer.allocate(iv.length + cifrado.length).put(iv).put(cifrado).array(), Base64.NO_WRAP);
             if (!datos.edit().putString(cuenta, paquete).commit()) throw new IllegalStateException();
+            sesiones.remove(cuenta);
         } finally {
             Arrays.fill(texto, (byte) 0);
         }
         return true;
     }
 
+    synchronized boolean terminarSesion(String cuenta, UUID revision, String sesion) {
+        if (!vigente(cuenta, revision)) return false;
+        pendientes.remove(cuenta);
+        if (sesion != null) sesiones.put(cuenta, sesion);
+        return true;
+    }
+
+    synchronized void olvidarSesion(String cuenta) { sesiones.remove(cuenta); }
+
+    // Un token guardado manda sobre la sesión.
     synchronized Lectura leer(String cuenta) throws Exception {
         String paquete = datos.getString(cuenta, null);
-        if (paquete == null) return null;
+        if (paquete == null) {
+            String sesion = sesiones.get(cuenta);
+            return sesion == null ? null : new Lectura(sesion, null);
+        }
         SecretKey llave = llave(cuenta, false);
         if (llave == null) {
             borrar(cuenta);
@@ -94,6 +111,7 @@ final class CanvasTokens {
     }
 
     synchronized boolean vigente(String cuenta, Lectura lectura) {
+        if (lectura.cifrado == null) return lectura.token.equals(sesiones.get(cuenta));
         return lectura.cifrado.equals(datos.getString(cuenta, null));
     }
 
@@ -107,6 +125,7 @@ final class CanvasTokens {
     }
 
     private boolean borrar(String cuenta) throws Exception {
+        sesiones.remove(cuenta);
         llavero().deleteEntry(alias(cuenta));
         return datos.edit().remove(cuenta).commit();
     }

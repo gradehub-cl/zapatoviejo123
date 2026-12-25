@@ -49,7 +49,8 @@ function motivoEstPanel(p,metodo,unidad){
   if(m.metodo!==metodo)return 'Sin marcar';
   if(unidad==='percentil')return 'Sin percentil';
   const faltaCon=Math.max(0,MIN_EVALS_COMPARACION-m.ahora.nComparadas),faltaSin=Math.max(0,MIN_EVALS_COMPARACION-m.antes.nComparadas);
-  return faltaCon?`Falta ${faltaCon} ${con}`:faltaSin?`Falta ${faltaSin} ${sin}`:'Faltan datos';
+  const falta=(n,lado)=>`${n===1?'Falta 1 evaluación':`Faltan ${n} evaluaciones`} ${lado}`;
+  return faltaCon?falta(faltaCon,con):faltaSin?falta(faltaSin,sin):'Faltan datos';
 }
 function resumenEstPanel(lista){
   const comp=lista.filter(p=>p.cambio!==null),evals=lado=>comp.flatMap(p=>p.m.evaluaciones.filter(e=>e.lado===lado));

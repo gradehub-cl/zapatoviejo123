@@ -167,7 +167,7 @@ function calcularNotaApp(){
   for(const id of Object.keys(datos)){campo(id).removeAttribute('aria-invalid');campo(id).removeAttribute('aria-describedby');}
   let error='',mal=[];
   const hayP=campo('puntaje').value.trim()!=='',hayT=campo('total').value.trim()!=='';
-  if(!(e>=1&&e<=99)){error='La exigencia va entre 1 % y 99 %.';mal=['exigencia'];}
+  if(!(e>=1&&e<=99)){error='La exigencia va entre 1% y 99%.';mal=['exigencia'];}
   else if(!(nmin>=1&&nmin<naprob&&naprob<nmax&&nmax<=7)){
     error='La escala debe subir desde 1,0 hasta 7,0.';mal=['nmin','naprob','nmax'];
   }else if(hayT&&!(t>0)){error='El puntaje total debe ser mayor que cero.';mal=['total'];}
@@ -183,7 +183,7 @@ function calcularNotaApp(){
     ? `El ${formatoCalculadoraApp(naprob,1)} se alcanza con ${puntosTablaCalculadoraApp(resultado.puntajeAprobacion)} puntos.`
     : (error?'Revisa el campo marcado.':'Ingresa el puntaje obtenido y el total.'))
     : resultado
-    ?`Con ${String(e).replace('.',',')} % de exigencia, el ${formatoCalculadoraApp(naprob,1)} está en ${formatoCalculadoraApp(resultado.puntajeAprobacion,2)} de ${formatoCalculadoraApp(t,2)} puntos.`
+    ?`Con ${String(e).replace('.',',')}% de exigencia, el ${formatoCalculadoraApp(naprob,1)} está en ${formatoCalculadoraApp(resultado.puntajeAprobacion,2)} de ${formatoCalculadoraApp(t,2)} puntos.`
     :(error?'Corrige el dato marcado para ver tu nota.':'Escribe tu puntaje y el total de la prueba.');
   const destino=campo('destino'),seleccion=destino.value;
   const elegido=seleccion!==''?_destinosCalculadoraApp[Number(seleccion)]:null;
@@ -199,8 +199,11 @@ function calcularNotaApp(){
   if(pantalla){
     const porcentaje=resultado?p/t*100:0;
     campo('medidor').style.setProperty('--calc-progreso',`${porcentaje}%`);
-    campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)} %`:'–';
+    campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)}%`:'–';
     const accion=notaAnterior==null?'Guardar nota':'Reemplazar por';
+    // Con otra nota de aprobación, el color de la universidad mentiría: queda neutra.
+    const escala=escalaNotas();
+    campo('nota').style.color=resultado&&escala.max<=10&&naprob===escala.aprueba?getColor(resultado.nota,true):'';
     guardar.textContent=resultado?`${accion} ${formatoCalculadoraApp(resultado.nota,1)}`:'Guardar nota';
   }
   const tabla=campo('tabla-det');
@@ -406,20 +409,25 @@ function abrirMenu(boton,items){
   const r=boton.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   const vw=window.innerWidth,vh=window.innerHeight;
   m.style.left=Math.max(10,Math.min(r.right-w,vw-w-10))+'px';
-  m.style.top=(r.bottom+8+h>vh-10?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  const arriba=r.bottom+8+h>vh-10;
+  m.style.top=(arriba?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  // Crece desde el botón que lo abrió, también cuando queda encima.
+  if(arriba)m.style.transformOrigin='bottom right';
   const primero=m.querySelector('[aria-checked="true"]')||m.querySelector('button');
   if(primero){try{primero.focus({preventScroll:true});}catch(e){}}
 }
 function cerrarMenu(){
   const m=document.getElementById('menu-flotante');if(!m)return;
-  m.remove();const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  // Se apaga en un instante en vez de cortarse. Sin id ya no es el menú abierto.
+  m.id='';m.inert=true;m.classList.remove('open');setTimeout(()=>m.remove(),200);
   const b=_botonMenu;_botonMenu=null;
   if(b){b.setAttribute('aria-expanded','false');if(b.isConnected){try{b.focus({preventScroll:true});}catch(e){}}}
 }
 const ORDENES_RAMOS=[['manual','Manual'],['avg','Por nota'],['name','A-Z']];
 function abrirMenuOrden(boton){
   abrirMenu(boton,ORDENES_RAMOS.map(([modo,texto])=>({texto,marcado:S.sortMode===modo,
-    accion:()=>{S.sortMode=modo;save();renderHome();}})));
+    accion:()=>{S.sortMode=modo;save();deslizarCambio(document.getElementById('home-ramos'),renderHome);}})));
 }
 function abrirMenuRamo(boton){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
