@@ -787,3 +787,23 @@ MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-EDUCACION-FISICA']={
   9:['Metodología de la Enseñanza del Básquetbol','Evaluación en Educación Física','Liderazgo y Gestión Educativa','Mediación y Convivencia Escolar','Diseño y Gestión de Proyectos de Investigación Pedagógica'],
   10:['Creatividad y Manifestaciones Artístico-Culturales en la Educación Física','Ética y Desempeño Profesional Docente','Proyectos de Innovación Pedagógica'],
 };
+
+// Licenciatura en Historia · 2026-07/16058_LICENCIATURA EN HISTORIA.pdf
+// («PROGRAMA DE ESTUDIOS Resolución N° 6851 año 2019»). Leído el 2026-12-25
+// mirando la página 2: la capa de texto sale mezclada entre columnas. Fuera
+// Electivo de Profundización I–III, Electivo América I–II, Electivo Chile I–II,
+// «Electivo de Gestión Cultural: Gestión Cultural Comunitaria/Sector
+// Público/Patrimonio» y Curso de Formación Integral I–III. El 8.° es casi todo
+// electivos: queda solo el Seminario. Erratas corregidas: «Histográfica/
+// Histográfico» → «Historiográfica/Historiográfico» y «del capitalismo» →
+// «del Capitalismo».
+MALLAS_USACH_EXTRA['USACH-LICENCIATURA-EN-HISTORIA']={
+  1:['Introducción a la Comprensión Sociocultural de la Humanidad','Pueblos y Culturas Originarias de América','Epistemología de la Historia','Epistemología de las Ciencias Sociales','Inglés I','Estudios de la Cultura'],
+  2:['Mundo Clásico y Formación de Occidente','Pueblos y Culturas Originarias de Chile','Métodos para la Producción Historiográfica','Introducción al Pensamiento Histórico Decolonial','Historia, Cultura y Territorio','Inglés II','Historia y Teoría del Arte'],
+  3:['Ruralidad y relaciones de Poder: Occidente y Ultramar','Sistemas de Colonización en América y Chile','Escritura Académica I','Método de los Estudios Socioculturales en la Construcción de Conocimiento','Inglés III','Teoría y Práctica de la Gestión Cultural'],
+  4:['La Modernidad y los Orígenes Europeos del Capitalismo','Crisis Colonial en Chile y Proceso de Independencia','Escritura Académica II','Métodos Políticos y Económicos en la Construcción del Conocimiento Historiográfico','Inglés IV','Patrimonio'],
+  5:['Expansión Mundial del Capitalismo','Chile: Dilemas de la Elite y Surgimiento de Alternativas (1850 - 1930)','Constitución de Estados Nacionales en América y Movimientos de Resistencia','Teoría de la Historia e Historia de la Historiografía','Taller de Investigación I','Políticas Culturales'],
+  6:['Relaciones y Movimientos de Liberación','Chile: Desarrollismos, Proyectos Populares y Dictadura','Revoluciones, Nuevas Formas de Estado y Sistemas Económicos en América','Otras Epistemologías: Territorios y Subalternidades','Taller de Investigación II','Planificación y Desarrollo de la Gestión Cultural'],
+  7:['Globalización y Emancipaciones Contemporáneas','Neoliberalismo y Movimientos Sociales en Chile','Seminario de Construcción Historiográfica I','Diseño y Evaluación de la Gestión Cultural'],
+  8:['Seminario de Construcción Historiográfica II'],
+};
