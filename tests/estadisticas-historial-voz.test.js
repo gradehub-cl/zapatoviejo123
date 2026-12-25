@@ -75,11 +75,22 @@ chk('Programación: se ve «Cierre incompleto»',/<small class="cierre-incomplet
 chk('Programación: y la voz lo dice antes de la acción',/Cierre incompleto.*\. Editar promedio$/.test(pro.voz));
 chk('las demás no lo dicen',['Álgebra','Física','Química','Economía'].every(n=>!f[n].voz.includes('Cierre incompleto')));
 
-console.log('\n=== Lo visible no cambia ===');
-chk('Álgebra: mismo texto a la vista',f['Álgebra'].visible==='Álgebra 6 cr 6,2');
-chk('Física: mismo texto a la vista',f['Física'].visible==='Física 6 cr 2,8');
-chk('Química: mismo texto a la vista',qui.visible==='Química —');
-chk('Programación: mismo texto a la vista',pro.visible===`Programación Cierre incompleto 6 cr ${pro.val[2]}`);
+console.log('\n=== El resultado también se ve en palabras ===');
+// La etiqueta visible es la misma palabra que dice la voz, con mayúscula; no se
+// lee dos veces porque va aria-hidden y el aria-label ya la nombra.
+const etiqueta=x=>(x.dentro.match(/<span class="hist-ramo-estado" aria-hidden="true">([^<]*)<\/span>/)||[])[1];
+chk('cada fila trae su caja de etiqueta, oculta para VoiceOver',Object.values(f).every(x=>etiqueta(x)!==undefined));
+chk('Álgebra: se ve «Aprobado»',etiqueta(f['Álgebra'])==='Aprobado');
+chk('Física: se ve «Reprobado»',etiqueta(f['Física'])==='Reprobado');
+chk('Economía: se ve «Al borde», igual que su voz y su color',etiqueta(f['Economía'])==='Al borde');
+for(const n of ['Álgebra','Física','Economía'])chk(`${n}: la etiqueta concuerda con la voz`,f[n].voz.includes(', '+etiqueta(f[n]).toLowerCase()+','));
+chk('Química (sin nota): no inventa un estado',etiqueta(qui)==='');
+chk('Programación (cierre incompleto): no inventa un estado, queda su aviso',etiqueta(pro)==='');
+chk('Álgebra: texto a la vista',f['Álgebra'].visible==='Álgebra 6 cr 6,2 Aprobado');
+chk('Física: texto a la vista',f['Física'].visible==='Física 6 cr 2,8 Reprobado');
+chk('Química: texto a la vista',qui.visible==='Química —');
+chk('Programación: texto a la vista',pro.visible===`Programación Cierre incompleto 6 cr ${pro.val[2]}`);
+chk('la etiqueta no lleva el color del semáforo',!/hist-ramo-estado[^>]*style=/.test(html));
 chk('las filas siguen abriendo el mismo editor con los mismos argumentos',(html.match(/data-accion="openEditHistRamoModal"/g)||[]).length===5&&html.includes(`data-accion="openEditHistRamoModal" data-args="${run('argsAccion("h1","alg")')}"`));
 
 console.log('\n=== La cabecera anuncia si está abierta ===');

@@ -2421,6 +2421,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 @media(hover:hover) and (pointer:fine){.hist-ramo-row:hover .hist-pencil{opacity:.75;}}
 .hist-ramo-name{flex:1;min-width:0;color:var(--fg2);display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow-wrap:anywhere;}
 .hist-ramo-val{font-family:var(--font-ui);font-weight:700;font-variant-numeric:tabular-nums;font-size:.9375rem;letter-spacing:-.02em;}
+/* El resultado en palabras junto a la nota: gris del texto y no el color del semáforo, que no llega a 4,5:1 en todos los niveles. */
+.hist-ramo-row .hist-ramo-estado{flex:none;min-width:5.75em;font-family:var(--font-ui);font-size:.75rem;font-weight:500;color:var(--fg2);text-align:left;}
 .hist-pencil{width:13px;height:13px;color:var(--fg3);opacity:0;transition:opacity var(--motion-fast);flex-shrink:0;}
 .hist-cr{font-size:0.6875rem;font-weight:600;color:var(--fg3);background:var(--muted);border-radius:6px;padding:1px 6px;letter-spacing:-.01em;}
 .hist-edited{font-size:.8125rem;font-weight:600;color:var(--primary);background:color-mix(in srgb,var(--primary),transparent 86%);border-radius:6px;padding:1px 6px;}
