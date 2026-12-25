@@ -38,6 +38,11 @@ chk('una sección fuera de rango no pasa',
   /entre 1 y 999/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I', seccion: 2.5 }] })));
 chk('el mismo ramo dos veces no pasa',
   /viene dos veces/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I' }, { nombre: 'cálculo i' }] })));
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f => chk('fuente ' + JSON.stringify(f).slice(0, 20) + ' no pasa', /de dónde salió.*500/.test(validar({ ...bueno, fuente: f }) || '')));
+chk('una fuente de 500 sí pasa', validar({ ...bueno, fuente: 'x'.repeat(500) }) === null);
+chk('un nombre que no es texto no pasa', /necesita un nombre/.test(validar({ ...bueno, ramos: [{ nombre: 123 }] }) || ''));
+chk('una sigla que no es texto no pasa', /sigla.*texto/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I', sigla: 456 }] }) || ''));
+chk('proponer_ramos declara la fuente con tope de 500', tool.args.fuente.maxLength === 500);
 
 console.log('\n=== El SQL: pendiente, sin lectura y atado al token ===');
 chk('agrega el tipo ramos sin botar los otros tres',

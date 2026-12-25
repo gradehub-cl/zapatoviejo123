@@ -66,6 +66,10 @@ const anio = new Date().getUTCFullYear();
 chk('una sala corta pasa', validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 'B12' }] }) === null);
 chk('una sala larga no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 'x'.repeat(61) }] }) || ''));
 chk('una sala que no es texto no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 12 }] }) || ''));
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f => chk('fechas: fuente ' + JSON.stringify(f).slice(0, 20) + ' no pasa', /de dónde salió.*500/.test(validarPropuestaFechas({ fuente: f, fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10` }] }) || '')));
+chk('fechas: fuente de 500 sí pasa', validarPropuestaFechas({ fuente: 'x'.repeat(500), fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10` }] }) === null);
+chk('fechas: una evaluación que no es texto no pasa', /nombre de su evaluación/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 1, fecha: `${anio}-04-10` }] }) || ''));
+chk('proponer_fechas declara la fuente con tope de 500', HERRAMIENTAS.find(h => h.nombre === 'proponer_fechas').args.fuente.maxLength === 500);
 
 console.log('\n=== La hoja de la evaluación (web y app) ===');
 ctx.window.Capacitor = null;
