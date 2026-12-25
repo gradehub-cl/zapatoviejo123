@@ -1055,7 +1055,8 @@ function proximoMensajeHorarios({periodo,siglas,filas,resultado},estadoRed){
   const partes=[];
   // Con lo que va pegando la persona, al ramo que falta no le falta oferta: falta pegarlo.
   if(resultado.sinSecciones.length&&proximoTienePegadas(_proximo,periodo))partes.push(`<p class="px-vacio">Falta pegar las secciones de ${esc(proximoLista(resultado.sinSecciones))} para ver horarios con todos tus ramos.</p>${proximoPegarHTML('')}${proximoAManoHTML()}`);
-  else if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoPegarHTML()}${proximoAManoHTML()}`);
+  // En la UC la lectura puede venir incompleta: que falte acá no prueba que no se dicte.
+  else if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${proximoOferta()?`${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones`:`No tenemos secciones de ${esc(proximoLista(resultado.sinSecciones))}`} en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoPegarHTML()}${proximoAManoHTML()}`);
   const soloDia=!(_proximo.desde||_proximo.hasta||_proximo.campus.size||_proximo.formato.size||_proximo.bloqueos.size||_proximo.topes||Object.keys(_proximo.fijas).length);
   const evitados=resultado.sinOpciones.filter(x=>x.motivo==='evita').map(x=>x.sigla);
   if(evitados.length){
