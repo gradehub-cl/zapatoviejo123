@@ -71,7 +71,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
       <p id="pr-contacto-error" role="alert" hidden style="margin:6px 0 0;font-size:0.8125rem;color:var(--red);"></p>
       <p class="profesor-info" id="pr-contacto-ayuda"></p>
       <div id="pr-descuento" hidden></div>
-      ${edicion?'<p class="profesor-info">El flyer y el logo se muestran en la vista previa. Desde acá no se cambian.</p><p class="profesor-info" id="pr-imagenes-aviso" role="status"></p>':`<label class="modal-label" for="pr-flyer">Flyer · opcional</label><input id="pr-flyer" type="file" accept="image/jpeg,image/png,image/webp" ${pendiente?'disabled':''}><p class="profesor-info">${pendiente?'Podrás subir el flyer cuando aprobemos tu postulación.':'JPG, PNG o WebP · máximo 5 MB. Primero se guarda el borrador y después se sube la imagen.'}</p>
+      ${edicion?'<p class="profesor-info">El flyer y el logo se muestran en la vista previa. Desde acá no se cambian.</p><p class="profesor-info" id="pr-imagenes-aviso" role="status"></p>':`<div class="modal-label">Flyer · opcional</div><label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer</label><input id="pr-flyer" class="horario-foto-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pr-flyer-ayuda pr-flyer-estado" ${pendiente?'disabled':''}><p class="horario-importar-estado" id="pr-flyer-estado" role="status" aria-live="polite"></p><p class="profesor-info" id="pr-flyer-ayuda">${pendiente?'Podrás subir el flyer cuando aprobemos tu postulación.':'JPG, PNG o WebP · máximo 5 MB. Primero se guarda el borrador y después se sube la imagen.'}</p>
       <button class="btn-cancel" id="pr-quitar-flyer" type="button" ${flyerActual?'':'hidden'}>Quitar flyer guardado</button>
       <div id="pr-logo"></div>`}
       <div class="profesor-flyer-preview" hidden><img alt="Vista previa del flyer"></div>
@@ -376,9 +376,13 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
   aplicarTipo();
   const preview=form.querySelector('.profesor-flyer-preview');
   if(flyerActual)urlFlyerClase(flyerActual).then(url=>{if(url&&preview&&preview.isConnected){preview.querySelector('img').src=url;preview.hidden=false;flyerVista=url;actualizarVista();}else if(admin)avisarImagen('El flyer guardado no está disponible en esta vista. Se conserva en el anuncio.');}).catch(()=>{if(admin)avisarImagen('No pudimos cargar el flyer guardado. Se conserva en el anuncio.');});
+  // El flyer usa un botón propio y no el del navegador, que se pinta a 36 px y
+  // en su idioma («No file chosen», #1376). Bajo él, qué flyer quedó elegido.
+  const nombreFlyer=texto=>{const e=campo('flyer-estado');if(e)e.textContent=texto;};
   if(!edicion)campo('flyer').addEventListener('change',()=>{
     const file=campo('flyer').files&&campo('flyer').files[0],validacion=validarFlyerClase(file);
-    if(!validacion.ok){campo('flyer').value='';estado.textContent=validacion.error;return;}
+    if(!validacion.ok){campo('flyer').value='';nombreFlyer('');estado.textContent=validacion.error;return;}
+    nombreFlyer(file?file.name||'':'');
     if(!file)return;
     const reader=new FileReader();
     reader.onload=()=>{if(!preview.isConnected)return;preview.querySelector('img').src=String(reader.result||'');preview.hidden=false;flyerVista=String(reader.result||'');actualizarVista();estado.textContent='Flyer listo para subir cuando guardes.';};
@@ -391,7 +395,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     estado.textContent='Quitando flyer…';
     const resultado=await quitarFlyerClase(id);procesando=false;
     estado.textContent=resultado.ok?resultado.aviso||'Flyer quitado del borrador.':resultado.error;
-    if(resultado.ok){flyerActual=null;campo('flyer').value='';preview.hidden=true;form.querySelector('#pr-quitar-flyer').hidden=true;flyerVista='';actualizarVista();}
+    if(resultado.ok){flyerActual=null;campo('flyer').value='';nombreFlyer('');preview.hidden=true;form.querySelector('#pr-quitar-flyer').hidden=true;flyerVista='';actualizarVista();}
   });
   // Un campo pendiente dentro de una sección cerrada no se puede mostrar:
   // se abre su sección antes de avisar o de llevar el foco ahí.
@@ -528,7 +532,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
       if(!guardadaCampana.ok&&!guardadaCampana.falta){estado.textContent='Tu clase se guardó, pero '+(guardadaCampana.error||'no se guardaron los días y el tope. No se envió a revisión.');return;}
       if(file){estado.textContent='Borrador guardado. Subiendo flyer…';const subida=await subirFlyerClase(id,file);
         if(!subida.ok){estado.textContent='Borrador guardado, pero '+subida.error;return;}
-        flyerActual=subida.path;campo('flyer').value='';form.querySelector('#pr-quitar-flyer').hidden=false;
+        flyerActual=subida.path;campo('flyer').value='';nombreFlyer('');form.querySelector('#pr-quitar-flyer').hidden=false;
       }
       if(enviar){estado.textContent='Enviando a revisión…';const respuesta=await enviarBorradorClase(id);
         if(!respuesta.ok){estado.textContent=respuesta.error;if(respuesta.campo==='contacto_valor')marcarContacto(respuesta.error);return;}
