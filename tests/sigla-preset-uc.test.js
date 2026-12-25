@@ -75,6 +75,9 @@ const CONFLICTOS_CONOCIDOS = {
   // El formulario de condiciones 2026-2 (sección 7) la declara DER005L.
   // DEL269 es otro curso con el mismo nombre en el catálogo.
   'Derecho Administrativo II': 'DEL269',
+  // BuscaCursos 2026-1 y los formularios de sus ocho secciones la dictan como
+  // DER001F. DEF331 es el código antiguo del mismo nombre en el catálogo.
+  'Derecho Romano I': 'DEF331',
 };
 const catalogo = fs.readFileSync(raiz + 'cursos-uc.js', 'utf8');
 const filas = new Map();

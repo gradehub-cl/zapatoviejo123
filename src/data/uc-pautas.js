@@ -1396,6 +1396,269 @@ const PRESETS_UC={
       },
     },
   },
+  // ─── Derecho UC · 1.er año, formularios 2026-1 (novatos) ───
+  // Fuente: «Formulario de condiciones y evaluaciones» de cada sección,
+  // publicado por la Facultad en derecho.uc.cl/wp-content/uploads/2026/05/
+  // <SIGLA>-<sección>.pdf (leídos el 2026-12-19). Mismo criterio que el bloque
+  // 2026-2 de arriba: no coordinados, cada pauta solo para su sección, nada de
+  // copiar la de otra. Sin fechas: son las de 2026-1 y en 2027-1 cambian.
+  // Las secciones son las de BuscaCursos 2027-1 (ver PROFESORES_PROPUESTOS):
+  // cada formulario va en la sección que en 2027-1 tiene al mismo profesor.
+  // Ningún examen admite eximición. No se muestran el 2,0 por faltar al examen
+  // sin justificar ni que una ausencia justificada pase su peso al examen.
+  'Teoría y Fuentes del Derecho':{
+    sigla:'DER007F',
+    periodo:'2026-1',
+    creditos:5,
+    coordinado:false,
+    porSeccion:{
+      // Alejandro Vergara. Controles de 15 minutos al inicio de cada martes.
+      1:{
+        evals:[
+          ['Controles',10],
+          ['Prueba escrita',10],
+          ['Seminario 1',5],
+          ['Seminario 2',5],
+          ['Solemne',10],
+          ['Asistencia',10],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia a clases'],
+      },
+      // Carlos Frontaura y Constanza Reyes. Asistencia libre.
+      2:{evals:[
+        ['Control de lectura',10],
+        ['Ensayo',20],
+        ['Solemne',20],
+        ['Examen',50],
+      ]},
+      // Carlos Amunátegui. Asistencia libre.
+      3:{evals:[
+        ['Control de lectura',25],
+        ['Solemne',25],
+        ['Examen',50],
+      ]},
+      // Juan Romero.
+      4:{
+        evals:[
+          ['Solemne',50],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Necesitas al menos 70% de asistencia; si no, no puedes rendir el Examen y repruebas'],
+      },
+      // Diego Tagle y Alejandro Farías. Examen de 45%: el formulario lo permite
+      // bajo 50% porque hay tres evaluaciones parciales.
+      5:{evals:[
+        ['Controles',10],
+        ['Ensayo',15],
+        ['Solemne',30],
+        ['Examen',45],
+      ]},
+      // Cristián Villalonga.
+      6:{
+        evals:[
+          ['Control de lectura',15],
+          ['Simulaciones',10,{slots:2,slotLabel:'Simulación'}],
+          ['Solemne',25],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Necesitas al menos 50% de asistencia, sin justificaciones; si no, repruebas'],
+      },
+      // Jaime Alcalde. Asistencia libre.
+      7:{evals:[
+        ['Control de lectura',20],
+        ['Solemne',30],
+        ['Examen',50],
+      ]},
+      // Pedro (León) Carmona.
+      8:{
+        evals:[
+          ['Control de lectura',10],
+          ['Seminario',5],
+          ['Solemne',35],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Con 90% de asistencia o más, el profesor suma 2 décimas a tu nota de presentación'],
+      },
+    },
+  },
+  'Derecho Romano I':{
+    sigla:'DER001F',
+    periodo:'2026-1',
+    coordinado:false,
+    porSeccion:{
+      // Mario Correa. Controles cada lunes; se borra el peor de cada cuatro.
+      1:{
+        evals:[
+          ['Controles',10],
+          ['Control de lectura',10],
+          ['Solemne',20],
+          ['Trabajo de investigación',10],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Se elimina tu peor control por cada cuatro'],
+      },
+      // Patricio Carvajal. «Otro tipo de evaluación» en el formulario.
+      2:{evals:[
+        ['Control de lectura',10],
+        ['Solemne',20],
+        ['Otra evaluación',20],
+        ['Examen',50],
+      ]},
+      // Carlos Amunátegui.
+      3:{evals:[
+        ['Control de lectura',25],
+        ['Solemne',25],
+        ['Examen',50],
+      ]},
+      // Mario Correa. Controles semanales obligatorios.
+      4:{
+        evals:[
+          ['Controles',12],
+          ['Control de lectura',13],
+          ['Solemne',25],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Si rindes todos los controles, se eliminan tus 2 peores notas'],
+      },
+      // Adolfo Wegmann.
+      5:{evals:[
+        ['Solemne',30],
+        ['Control de lectura',20],
+        ['Examen',50],
+      ]},
+      // Claudia Schiele. Participación los miércoles.
+      6:{evals:[
+        ['Participación en clases',10],
+        ['Control de lectura',10],
+        ['Solemne',20],
+        ['Ensayo',10],
+        ['Examen',50],
+      ]},
+      // Javier Rodríguez.
+      7:{evals:[
+        ['Solemne',25],
+        ['Control de lectura',25],
+        ['Examen',50],
+      ]},
+      // Benjamín Musso.
+      8:{
+        evals:[
+          ['Controles de lectura',15,{slots:2,slotLabel:'Control de lectura'}],
+          ['Solemne',25],
+          ['Simulación o actividad práctica',10],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia, sin justificaciones; si no, solo puedes rendir el Examen con nota de presentación 5,0 o más'],
+      },
+    },
+  },
+  // La clave usa el nombre de la malla de Derecho; el catálogo UC lo escribe
+  // completo, «Fundamentos Filosóficos del Derecho».
+  'Fund. Filosóficos del Derecho':{
+    sigla:'DER003F',
+    periodo:'2026-1',
+    creditos:10,
+    coordinado:false,
+    porSeccion:{
+      // Raúl Madrid.
+      1:{evals:[['Solemne',30],['Control de lectura',20],['Examen',50]]},
+      // Felipe Widow.
+      2:{evals:[
+        ['Controles de lectura',20,{slots:2,slotLabel:'Control de lectura'}],
+        ['Solemne',30],
+        ['Examen',50],
+      ]},
+      // Álvaro Ferrer.
+      3:{
+        evals:[['Solemne',30],['Control de lectura',20],['Examen',50]],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia; si no, no puedes rendir el Examen'],
+      },
+      // Antonio López.
+      4:{
+        evals:[['Solemne',30],['Control de lectura',20],['Examen',50]],
+        reglasDelCurso:['Con 85% de asistencia o más, el profesor suma décimas a tu nota de presentación'],
+      },
+      // Leonardo Bruna.
+      5:{
+        evals:[['Solemne',50],['Examen',50]],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia, sin justificaciones; si no, repruebas'],
+      },
+      // Aldo Bersezio y Gonzalo Letelier.
+      6:{
+        evals:[
+          ['Controles de lectura',20,{slots:2,slotLabel:'Control de lectura'}],
+          ['Solemne',30],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['Necesitas al menos 70% de asistencia, sin justificaciones; si no, repruebas'],
+      },
+      // Clemente Recabarren.
+      7:{evals:[['Control de lectura',10],['Solemne',40],['Examen',50]]},
+      // Sebastián Guijarro y Juan Squella.
+      8:{evals:[['Control de lectura',15],['Solemne',35],['Examen',50]]},
+    },
+  },
+  'Historia del Derecho':{
+    sigla:'DER005F',
+    periodo:'2026-1',
+    creditos:10,
+    coordinado:false,
+    porSeccion:{
+      // Enrique López y Jean Menanteau.
+      1:{evals:[['Control de lectura',20],['Solemne',30],['Examen',50]]},
+      // Carlos Frontaura. Seminarios con asistencia obligatoria.
+      2:{
+        evals:[
+          ['Seminarios',10,{slots:2,slotLabel:'Seminario'}],
+          ['Control de lectura 1',8],
+          ['Control de lectura 2',6],
+          ['Control de lectura 3',6],
+          ['Solemne',20],
+          ['Examen',50],
+        ],
+        reglasDelCurso:['En cada seminario, sin escrito entregado o sin participar tienes un 1,0'],
+      },
+      // Andrea Botto. Examen de 40%: hay tres o más evaluaciones parciales.
+      3:{
+        evals:[
+          ['Ensayos',30,{slots:5,slotLabel:'Ensayo'}],
+          ['Control',10],
+          ['Solemne',20],
+          ['Examen',40],
+        ],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia; si no, repruebas'],
+      },
+      // Carolina Unzueta y Paula Astudillo.
+      4:{evals:[
+        ['Controles de lectura',15,{slots:3,slotLabel:'Control de lectura'}],
+        ['Controles',15],
+        ['Solemne',20],
+        ['Examen',50],
+      ]},
+      // Cristóbal Zepeda y Bruno Rodríguez.
+      5:{evals:[
+        ['Controles de lectura',15,{slots:2,slotLabel:'Control de lectura'}],
+        ['Trabajo de investigación',10],
+        ['Solemne',25],
+        ['Examen',50],
+      ]},
+      // Javier Infante. Examen de 40%: hay tres evaluaciones parciales.
+      6:{
+        evals:[
+          ['Controles de lectura',40,{slots:2,slotLabel:'Control de lectura'}],
+          ['Solemne',20],
+          ['Examen',40],
+        ],
+        reglasDelCurso:['Necesitas al menos 75% de asistencia, y toda inasistencia cuenta; si no, repruebas'],
+      },
+      // Alejandro Jara y Constanza Moreno.
+      7:{
+        evals:[['Ensayo',15],['Solemne',35],['Examen',50]],
+        reglasDelCurso:['Necesitas al menos 50% de asistencia; si no, no puedes rendir el Examen'],
+      },
+    },
+  },
   // Ética para Ingeniería · ETI188 · syllabus 2026-2 de la sección 4 (Constanza
   // Guajardo). BuscaCursos da otros profesores en las secciones 2 y 3, y la 1,
   // aunque es de la misma profesora, no tiene syllabus recibido: por eso va en
