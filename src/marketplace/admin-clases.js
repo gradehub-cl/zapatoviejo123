@@ -289,7 +289,7 @@ async function marcarCobroAdmin(args){
   if(panel.error)return panel;
   const anuncio=(panel.data||[]).flatMap(p=>p.anuncios||[]).find(a=>a.id===args.p_anuncio_id);
   if(!anuncio||!args.p_publicado_at||Date.parse(anuncio.publicado_at)!==Date.parse(args.p_publicado_at))
-    return {error:{message:'La publicación cambió o es histórica. Actualiza el panel y aplica el SQL antes de editar ese cobro.'}};
+    return {error:{code:'P0001',message:'La publicación cambió o es histórica. Actualiza el panel y aplica el SQL antes de editar ese cobro.'}};
   const {p_anuncio_id,p_estado,p_monto_clp}=args;
   return supabaseClient.rpc('admin_marcar_cobro',{p_anuncio_id,p_estado,p_monto_clp});
 }
