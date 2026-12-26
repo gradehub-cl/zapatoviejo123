@@ -165,7 +165,10 @@ function textoEstadoSombra(m,p){
   if(m.estado==='no')return `${m.fijas.size?'Con lo que fijaste, ni':'Ni'} con ${textoNotaSombra(m.maximo)} en lo demás alcanza.`;
   if(m.estado==='ya')return m.fijas.size?`Con lo que fijaste ya alcanza, aunque saques ${textoNotaSombra(m.minimo)} en lo demás.`:`Ya aprobaste, aunque saques ${textoNotaSombra(m.minimo)} en lo que queda.`;
   if(v!==undefined&&m.fijas.size===1)return `Si sacas ${textoNotaSombra(v)} ${lugar}, necesitas ${textoNotaSombra(m.necesaria)} en ${m.libres.length===1?'la otra':'cada una de las otras'}.`;
-  return `${m.fijas.size?'Con las notas que fijaste, necesitas':'Necesitas'} ${textoNotaSombra(m.necesaria)} en ${m.auto.size||m.fijas.size?'las otras evaluaciones pendientes':'cada evaluación pendiente'}.`;
+  // Con una sola pendiente se nombra: «cada evaluación pendiente» haría buscar otra.
+  const sola=m.pendientes.length===1&&!m.fijas.size?m.pendientes[0]:null;
+  const donde=sola?(esExamenSombra(sola)?'el examen':sola.nombre):m.auto.size||m.fijas.size?'las otras evaluaciones pendientes':'cada evaluación pendiente';
+  return `${m.fijas.size?'Con las notas que fijaste, necesitas':'Necesitas'} ${textoNotaSombra(m.necesaria)} en ${donde}.`;
 }
 function panelNotaSombraHTML(m,p){
   const id='sombra-rango',valor=valorNotaSombra(m,p)??m.maximo,pregunta='¿Cuánto quieres tener que sacar en el examen?';
