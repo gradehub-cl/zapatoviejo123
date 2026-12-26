@@ -19,12 +19,3 @@ update public.pautas_catalogo_registro
   set definicion=definicion||'{"coordinado":false}'::jsonb
   where tenant='uc' and (clave='FIL2001' or nombre_norm='filosofia: ¿para que?')
     and definicion->>'coordinado' is distinct from 'false';
-
--- Introducción a la Economía (ICS1513) no es coordinado (2026-12-26): el
--- programa que recibían todos era de la sección 4 de 2025-1, y hay personas de
--- otras secciones con otras ponderaciones. Sin esta marca, pautas_sugeridas no
--- devuelve lo que reportan.
-update public.pautas_catalogo_registro
-  set definicion=definicion||'{"coordinado":false}'::jsonb
-  where tenant='uc' and (clave='ICS1513' or nombre_norm='introduccion a la economia')
-    and definicion->>'coordinado' is distinct from 'false';
