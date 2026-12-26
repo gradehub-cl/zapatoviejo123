@@ -176,7 +176,7 @@ function armadorManualAbrir(volviendo=false){
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
       <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}</div>
-      <button type="button" class="px-cerrar" data-am="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="px-cerrar" onclick="closeModal()" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     ${armadorManualCuerpoHTML()}
   </div>`;
@@ -224,7 +224,6 @@ function armadorManualConectar(hoja){
     if(!b||!hoja.contains(b))return;
     const d=b.dataset;
     switch(d.am){
-      case 'cerrar':closeModal();break;
       case 'oferta':proximoVolverAOferta();break;
       case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
       case 'activo':armadorManualElegir(d.clave);break;
