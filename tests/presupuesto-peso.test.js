@@ -68,10 +68,9 @@ const TOPES={
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
-// +2 KB (26-12-2026): el paso de Mi UC en el onboarding y «Guardar todo» se usan
-// al crear la cuenta; con los ramos y carreras que entraron a main se pasaba por
-// 0,6 KB. Lo de la FEN va en herramientas.js, diferido.
-const TOPE_AL_ABRIR=756*KB;
+// +1 KB (26-12-2026): Mi UC como paso del onboarding y «Guardar todo» (#2715). No se
+// puede diferir: es la primera pantalla de quien entra. Suma 2,2 KB a los 752,2 de main.
+const TOPE_AL_ABRIR=755*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
