@@ -477,7 +477,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .rep-balance.ok{color:var(--fg3);}
 .rep-balance.warn{color:var(--yellow);}
 /* RESULTADOS DE BÚSQUEDA EN EL CATÁLOGO */
-.cat-results{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;margin-bottom:4px;}
+.cat-results{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;margin-bottom:4px;}
 .cat-hit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 13px;
   border:1px solid var(--border);background:var(--muted);border-radius:8px;cursor:pointer;
   font-family:var(--font-ui);transition:border-color var(--motion-fast),background var(--motion-fast),transform var(--motion-press);}
@@ -594,8 +594,10 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* Los listados largos se desplazan debajo del buscador y dejan a mano
    los controles que siguen. */
 /* El borde de abajo se desvanece para que se note que la lista sigue; al llegar
-   al final, lo que se desvanece es el relleno y no la última fila. */
-#tenant-grid,#s-tenant-grid,#carrera-grid{max-height:clamp(168px,36dvh,360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:4px 4px 32px;scroll-padding-bottom:32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);}
+   al final, lo que se desvanece es el relleno y no la última fila. Sin
+   `overscroll-behavior:contain`: al terminar la lista, el dedo sigue moviendo la
+   hoja o la página que la lleva; con él quedaba pegado. */
+#tenant-grid,#s-tenant-grid,#carrera-grid{max-height:clamp(168px,36dvh,360px);overflow-y:auto;scrollbar-gutter:stable;padding:4px 4px 32px;scroll-padding-bottom:32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);}
 #carrera-grid{padding:2px 2px 32px;}
 #tenant-grid:empty,#s-tenant-grid:empty{display:none;}
 .universidad-busqueda{margin-block-end:10px;}
@@ -3240,8 +3242,11 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
 
 /* Los bloques se leen como parte de una misma página gracias a un ritmo de
    borde y elevación, no con más gradientes ni colores decorativos. */
-.ramo-row,.insight-card,.stat-card,.ag-row,.eval-row,.eval-group{
-  will-change:transform;}
+/* Sin `will-change` acá: con él cada fila y cada tarjeta era una capa aparte que
+   el iPhone borraba al salir de la vista y volvía a dibujar tarde. Al desplazar
+   rápido se veían vacías una décima de segundo (Lucas, 25-12-2026). Esto conserva
+   lo demás que daba: orden propio y referencia para lo que va en posición absoluta. */
+.ramo-row,.insight-card,.stat-card,.ag-row,.eval-row,.eval-group{position:relative;isolation:isolate;}
 .topbar{transition:border-color var(--motion-fast) var(--ease-standard),background-color var(--motion-fast) var(--ease-standard);}
 .bottom-nav{transition:border-color var(--motion-fast) var(--ease-standard),background-color var(--motion-fast) var(--ease-standard);}
 @media(min-width:1024px){
@@ -3281,7 +3286,6 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
   .app.tab-mode #screen-amigos,
   .app.tab-mode #screen-centro,
   .app.tab-mode #screen-perfil{transition:none;will-change:auto;}
-  .ramo-row,.insight-card,.stat-card,.ag-row,.ag-priority-card,.eval-row,.eval-group{will-change:auto;}
 
   /* Hundirse al tocar y levantarse al apuntar: el color y la sombra siguen
      respondiendo, el desplazamiento no. */
