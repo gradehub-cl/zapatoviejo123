@@ -654,8 +654,14 @@ const TMA01002_UCHMED={
     {nombre:'Unidad 2',evals:['Certamen Unidad 2','Controles de seminario Unidad 2','Trabajo práctico Unidad 2'],min:3.9,cap:3.9},
     {nombre:'Unidad 3',evals:['Certamen Unidad 3','Controles de seminario Unidad 3','Trabajo práctico Unidad 3'],min:3.9,cap:3.9},
   ],
+  // «Si existen dos o más Unidades con nota inferior a 3,95, la Nota Final
+  // corresponderá a la nota de la Unidad con menor calificación.» El programa
+  // habla a la centésima (3,94 / 3,95), y así un 3,95 justo no se pierde por el
+  // centésimo que sobra en los pesos.
+  reprobarPorCantidad:[
+    {nombre:'Unidades bajo 3,95',etiqueta:'unidades',grupos:['Unidad 1','Unidad 2','Unidad 3'],cantidad:2,min:3.95,decimales:2,cap:'self'},
+  ],
   noCalcula:[
-    'Si dos o más unidades quedan bajo 3,95, la final es la menor de ellas',
     'Una sola unidad entre 3,85 y 3,94 se compensa con las otras; el programa no dice qué pasa bajo 3,85, así que la app la da por reprobada',
   ],
   reglasDelCurso:[

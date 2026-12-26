@@ -32,9 +32,10 @@ for(const carrera of Object.keys(P))for(const [nombre,p] of Object.entries(P[car
   assert.match(doc,new RegExp('`'+codigo+'` \\| [^|]+\\| `[0-9a-f]{64}`'),que+': huella de la fuente en docs');
   // Un nombre mal escrito en una regla la apagaría en silencio.
   const nombres=new Set(p.evals.map(e=>e[0]));
-  const citados=[...(p.grupos||[]),...(p.reprobarPorCantidad||[])].flatMap(g=>g.evals)
+  const citados=[...(p.grupos||[]),...(p.reprobarPorCantidad||[])].flatMap(g=>g.evals||[])
     .concat(p.eximicion?[p.eximicion.evaluacion,...p.eximicion.segun,...(p.eximicion.minimos||[]).flatMap(m=>m.evaluaciones)]:[]);
   for(const n of citados)assert.ok(nombres.has(n),que+': «'+n+'» existe en la pauta');
+  for(const n of (p.reprobarPorCantidad||[]).flatMap(q=>q.grupos||[]))assert.ok(p.grupos.some(x=>x.nombre===n),que+': la parte «'+n+'» existe');
   const r=run(`presetRamo(${J(nombre)},'fen',${J(carrera)})`);
   assert.ok(r,que+' se carga');
   assert.equal(run(`findPresetName(${J(nombre.toUpperCase())},'fen',${J(carrera)})`),nombre);

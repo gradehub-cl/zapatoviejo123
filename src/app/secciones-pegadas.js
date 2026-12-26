@@ -4,7 +4,10 @@
 //    armador las usa como si fueran la oferta: opciones, plan B y NRC.
 // 2. «Se llenó»: marca una sección sin cupo y rearma lo que queda, primero sin
 //    mover los otros ramos.
-// Viven solo en este equipo, por cuenta y período. A la cuenta van solo los
+// 3. La base común (Lucas, 2026-12-26): lo leído, sin el texto ni el nombre de
+//    quien pega, le sirve a quien busca el mismo ramo mientras no tengamos la
+//    oferta oficial (supabase/secciones_pegadas.sql).
+// Lo propio vive en este equipo, por cuenta y período. A la cuenta van solo los
 // planes que se guardan. Los botones llevan data-pb y un único escucha, para que
 // el archivo sea el mismo en la web y en la app.
 const PROXIMO_LOCAL_KEY='gradehub_uc_secciones';
@@ -31,18 +34,136 @@ function proximoLocalGuardar(plan=_proximo){
   }catch(e){}
 }
 function proximoLocalOlvidar(){
-  try{localStorage.removeItem(PROXIMO_LOCAL_KEY);}catch(e){}
+  try{localStorage.removeItem(PROXIMO_LOCAL_KEY);localStorage.removeItem(ARMADOR_KEY);localStorage.removeItem(ARMADOR_KEY+'_manual');}catch(e){}
   _proximo=proximoEstadoInicial();
+}
+// ── Lo que quedó a medio armar ──────────────────────────────────────────────
+// Ramos, ajustes y la grilla hecha a mano siguen ahí al cerrar o recargar
+// (Lucas, 2026-12-26). Solo en este equipo, de esta cuenta, universidad y
+// período; a la cuenta siguen yendo solo los planes guardados. Se escribe al
+// repintar y se borra al cerrar sesión. Todo lo leído se valida de nuevo.
+const ARMADOR_KEY='gradehub_armador';
+function armadorLeido(clave,dueno){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(clave)||'null');}catch(e){}
+  return d&&d.dueno===dueno&&d.tenant===S.tenant&&d.periodo===proximoPeriodo()?d:null;
+}
+function armadorEscribir(clave,de,datos){
+  try{
+    // Vacío, borra solo lo propio: abrir sin sesión no pisa lo de una cuenta.
+    if(!datos){if(armadorLeido(clave,de.dueno))localStorage.removeItem(clave);return;}
+    const t=JSON.stringify({dueno:de.dueno,tenant:de.tenant,periodo:de.periodo,...datos});
+    if(localStorage.getItem(clave)!==t)localStorage.setItem(clave,t);
+  }catch(e){}
+}
+function proximoBorrador(p=_proximo){
+  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos})=>({sigla,nombre,nota,requisitos})),cuantos:p.cuantos,seguros:[...p.seguros],
+    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes};
+}
+function armadorRecordar(){
+  const p=_proximo,m=_manual,dueno=proximoDueno();
+  if(p.dueno===dueno&&p.tenant===S.tenant){
+    const b=proximoBorrador(p),visto=p.guardado||(p.recien&&p.recien.firma===JSON.stringify(b)?p.recien.id:null);
+    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano,visto}:null);
+  }
+  if(m.dueno===dueno&&m.tenant===S.tenant)
+    armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
+}
+function armadorRetomar(plan){
+  Object.assign(plan,{tenant:S.tenant,periodo:proximoPeriodo()});
+  const d=armadorLeido(ARMADOR_KEY,plan.dueno);
+  if(!d)return plan;
+  const lista=x=>Array.isArray(x)?x.filter(t=>typeof t==='string').map(t=>t.slice(0,90)).slice(0,60):[],mods=armadorModulosValidos();
+  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_RAMOS)){
+    const sigla=r&&String(r.sigla||'');
+    if(!PROXIMO_SIGLA_RE.test(sigla||'')||plan.ramos.some(x=>x.sigla===sigla))continue;
+    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{})});
+  }
+  const esta=s=>plan.ramos.some(r=>r.sigla===s),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
+  for(const [s,f] of Object.entries(d.fijas&&typeof d.fijas==='object'?d.fijas:{})){
+    const [k,v]=Object.entries(f||{})[0]||[];
+    if(esta(s)&&(k==='nrc'?Number.isSafeInteger(v):['profe','evita'].includes(k)&&typeof v==='string'))plan.fijas[s]={[k]:v};
+  }
+  Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(lista(d.seguros).filter(esta)),
+    diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
+    campus:new Set(lista(d.campus)),formato:new Set(lista(d.formato)),bloqueos:new Set(lista(d.bloqueos).filter(x=>PROXIMO_DIAS_SEMANA.includes(x[0])&&mods[x.slice(1)])),
+    topes:d.topes===1?1:0,aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
+  return plan;
+}
+// En computador se vuelve al plan guardado que se estaba mirando.
+function proximoVolverAlVisto(){
+  const p=_proximo,id=p.visto;p.visto=null;
+  if(id&&!p.guardado&&proximoGuardados().some(g=>g.id===id&&!g.manual))p.guardado=id;
+}
+function armadorManualRetomar(m){
+  Object.assign(m,{tenant:S.tenant,periodo:proximoPeriodo()});
+  const d=armadorLeido(ARMADOR_KEY+'_manual',m.dueno);
+  if(!d||d.tabla!==armadorManualTabla().clave||!Array.isArray(d.ramos))return m;
+  const g=proximoGuardados().find(x=>x.id===d.guardado);
+  // La misma limpieza de un plan guardado, que exige al menos un bloque.
+  const ancla={sigla:'-',dia:'L',modulo:1},limpio=copiarHorariosGuardados([{id:'borrador',periodo:m.periodo,manual:true,
+    ramos:[...d.ramos.slice(0,PROXIMO_MAX_RAMOS)],bloques:Array.isArray(d.bloques)&&d.bloques.length?d.bloques:[{...ancla,sigla:d.ramos[0]?.sigla}]}])[0];
+  if(!limpio)return m;
+  if(!(Array.isArray(d.bloques)&&d.bloques.length))limpio.bloques=[];
+  _manual=m;
+  if(g)armadorManualCargar(g);
+  const firma=g?m.firma:'';
+  armadorManualCargar(limpio);
+  return Object.assign(m,{guardado:g?g.id:null,firma});
 }
 // Entre lo que trajo el servidor y lo pegado manda lo más nuevo, ramo por ramo.
 function proximoFilasVigentes(plan,periodo,sigla,servidor){
   const suyas=plan.pegadas.get(periodo+'|'+sigla),filas=Array.isArray(servidor)?servidor:[];
+  // Dos copias a medias se completan: de cada sección queda la más nueva.
+  if(suyas&&filas.some(f=>f.compartida)){
+    const porNrc=new Map(suyas.map(f=>[Number(f.nrc),f]));
+    for(const f of filas){const ya=porNrc.get(Number(f.nrc));if(!ya||Date.parse(f.vista_por_ultima_vez)>Date.parse(ya.vista_por_ultima_vez))porNrc.set(Number(f.nrc),f);}
+    return [...porNrc.values()].sort((a,b)=>a.seccion-b.seccion);
+  }
   return suyas&&(!filas.length||proximoCuposHora(suyas)>proximoCuposHora(filas))?suyas:filas;
 }
 // Lo que se está mirando salió de lo pegado, no de nuestra lectura.
 function proximoSonPegadas(filas){return !!(filas&&filas.length&&filas.every(f=>f&&f.pegada));}
 function proximoTienePegadas(plan=_proximo,periodo=proximoPeriodo()){
-  return plan.ramos.some(r=>plan.pegadas.has(periodo+'|'+r.sigla));
+  return plan.ramos.some(r=>plan.pegadas.has(periodo+'|'+r.sigla)||proximoSonCompartidas(plan.secciones.get(periodo+'|'+r.sigla)));
+}
+// ── La base común ───────────────────────────────────────────────────────────
+function proximoSonCompartidas(filas){return !!(filas&&filas.some(f=>f&&f.compartida));}
+let _compartidasNoHay=false; // La base todavía no tiene la función: no se insiste.
+async function proximoTraerCompartidas(cliente,periodo,sigla){
+  if(_compartidasNoHay||typeof currentUser==='undefined'||!currentUser||!/^\d{4}-[12]$/.test(periodo))return [];
+  try{
+    const {data,error}=await proximoConEspera(cliente.rpc('uc_secciones_de_estudiantes',{p_periodo:periodo,p_sigla:sigla}));
+    if(error&&error.code==='PGRST202')_compartidasNoHay=true;
+    return !error&&Array.isArray(data)?data.map(f=>({...f,vigente:true,pegada:true,compartida:true})):[];
+  }catch(e){return [];}
+}
+// Manda las secciones leídas, no el texto. Si no se sabe de qué semestre son,
+// no se manda nada. Que falle no le importa a quien pegó: lo suyo ya está.
+async function proximoCompartirPegadas(leido){
+  const cliente=proximoCliente(),periodo=proximoPeriodo();
+  if(_compartidasNoHay||!cliente||typeof currentUser==='undefined'||!currentUser||!leido.periodo||leido.periodo!==periodo)return;
+  const filas=[...leido.porSigla.values()].flat().filter(f=>f.horario.every(h=>h.modulo&&h.dias.length)).slice(0,600)
+    .map(f=>({nrc:f.nrc,sigla:f.sigla,seccion:f.seccion,profesores:f.profesores,campus:f.campus,vacantes_total:f.vacantes_total,vacantes_disponibles:f.vacantes_disponibles,horario:f.horario}));
+  if(!filas.length)return;
+  try{
+    const {error}=await cliente.rpc('uc_secciones_pegar',{p_periodo:periodo,p_filas:filas});
+    if(error&&error.code==='PGRST202')_compartidasNoHay=true;
+  }catch(e){}
+}
+// Sin la oferta oficial, al elegir un ramo se mira si alguien ya lo pegó.
+function proximoPreguntarCompartidas(){
+  const plan=_proximo,periodo=proximoPeriodo();
+  if(!proximoPuedePegar()||!_proximoHayOferta.falta||_proximoHayOferta.periodo!==periodo||_compartidasNoHay||!proximoCliente())return;
+  const vistas=plan.preguntadas||(plan.preguntadas=new Map());
+  const siglas=plan.ramos.map(r=>r.sigla).filter(s=>!proximoTieneSecciones(plan,periodo,s)&&!(Date.now()-(vistas.get(s)||0)<PROXIMO_VIGENCIA_MS));
+  if(!siglas.length)return;
+  siglas.forEach(s=>vistas.set(s,Date.now()));
+  proximoCargarSecciones(plan,periodo,siglas).then(()=>{
+    if(plan!==_proximo||!siglas.some(s=>proximoTieneSecciones(plan,periodo,s)))return;
+    proximoPintarRamos();
+    if(plan.paso==='todo')proximoRecargarHorarios();
+  });
 }
 // Lo pegado queda como oferta del período. Una sección que ahora trae cupos
 // deja de estar marcada llena.
@@ -73,6 +194,12 @@ function proximoRearmeGuardarHTML(i){
   return g?`<button type="button" class="btn-confirm px-guardar" data-pb="actualizar" data-i="${Number(i)}">Actualizar ${esc(g.nombre)}</button>`:'';
 }
 function proximoRepintarPlanes(){proximoPintarHorarios();proximoPintarGuardados();}
+// Repintar borra el botón tocado: el foco vuelve a «Se llenó» del mismo ramo (o
+// al primero, sin sigla). La pestaña y el armador pueden tener el mismo botón;
+// solo el de la pestaña lleva data-plan.
+function proximoEnfocarLlena(sigla=null,planId=null){
+  [...document.querySelectorAll('[data-pb="llena"]')].find(b=>(b.dataset.plan||null)===planId&&(!sigla||b.dataset.sigla===sigla))?.focus?.({preventScroll:true});
+}
 // En el plan guardado, la sección llena cede su lugar a otra del mismo horario:
 // así el NRC a la vista, el aviso y los ramos que se cargan después son los que
 // de verdad se inscriben.
@@ -90,7 +217,7 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   let g=planId?proximoGuardados().find(x=>x.id===planId):proximoGuardadoVisto();
   if(!n||(planId&&!g))return;
   if(p.llenas.has(n)){
-    p.llenas.delete(n);p.rearme=null;proximoLocalGuardar(p);proximoRepintarPlanes();
+    p.llenas.delete(n);p.rearme=null;proximoLocalGuardar(p);proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
     return;
   }
   const opcion=g?null:proximoResultadoActual().resultado.combinaciones[p.opcion];
@@ -108,16 +235,20 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   if(otra){
     if(g)proximoCambiarSeccion(g,sigla,otra);
     else{p.rearme=null;if(p.fijas[sigla]&&Number(p.fijas[sigla].nrc)===n){p.fijas={...p.fijas};delete p.fijas[sigla];}}
-    proximoRepintarPlanes();
+    proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
     showToast(g?`${g.nombre} ahora usa la sección ${otra.seccion}, con el mismo horario`:`Usa la sección ${otra.seccion}: tiene el mismo horario`);
     return;
   }
   // Un plan guardado sin la oferta a mano: queda marcada, con su plan B a la vista.
   const conOferta=()=>g.periodo===periodo&&g.ramos.every(r=>proximoTieneSecciones(p,periodo,r.sigla));
+  const tocado=document.activeElement;
   if(g&&!conOferta()&&g.periodo===periodo)await proximoCargarSecciones(p,periodo,g.ramos.map(r=>r.sigla));
   if(p!==_proximo||!p.llenas.has(n))return;
   if(g&&!conOferta()){
+    // Si mientras cargaba pasó a otro control, el foco se queda ahí.
+    const sigue=[tocado,document.body].includes(document.activeElement);
     proximoRepintarPlanes();
+    if(sigue)proximoEnfocarLlena(sigla,planId);
     showToast(ramo.planB?.length?'Marcada llena. Prueba con su plan B':'Marcada llena. Pega las secciones de BuscaCursos para rearmar');
     return;
   }
@@ -134,13 +265,20 @@ async function proximoSeLleno(sigla,nrc,planId=null){
     else conserva[r.sigla]=r.secciones.map(s=>Number(s.nrc));
   }
   Object.assign(p,{guardado:null,opcion:0,fijas});
-  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,movidos:false,plan:g?g.id:p.rearme?.plan||null};
+  // De los candidatos, se rearma con los mismos ramos de esta opción.
+  const toma=c.ramos.length<p.ramos.length?c.ramos.map(r=>r.sigla):null;
+  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,toma,movidos:false,plan:g?g.id:p.rearme?.plan||null};
   // Mover otros ramos solo si sin eso no queda nada, o nada con cupos.
   const mejor=()=>{const c=proximoResultadoActual().resultado.combinaciones[0];return !c?0:armadorSinCupos(c)?1:2;};
   const quieto=mejor();
   if(quieto<2){
     Object.assign(p.rearme,{conserva:soloInscritos,movidos:true});
     if(quieto&&mejor()<2)Object.assign(p.rearme,{conserva,movidos:false,soloSinCupos:true});
+    // Y cambiar un ramo por otro de la lista, solo si con estos no hay cómo.
+    else if(toma&&!quieto&&!mejor()){
+      Object.assign(p.rearme,{toma:null,cambia:true});
+      if(!mejor())Object.assign(p.rearme,{toma,cambia:false});
+    }
   }
   proximoPintarHorarios();
   document.getElementById('pb-rearme')?.focus?.();
@@ -152,12 +290,14 @@ function proximoRearmeMover(){
   r.conserva=Object.fromEntries(Object.entries(r.conserva).filter(([s])=>r.inscritos.includes(s)));
   r.movidos=true;_proximo.opcion=0;
   proximoPintarHorarios();
+  document.getElementById('pb-rearme')?.focus?.({preventScroll:true});
 }
 function proximoLlenasLimpiar(){
   const p=_proximo,suyas=new Set(p.ramos.map(r=>r.sigla));
   p.llenas.forEach((x,nrc)=>{if(suyas.has(x.sigla))p.llenas.delete(nrc);});
   Object.assign(p,{rearme:null,opcion:0});
   proximoLocalGuardar(p);proximoPintarHorarios();
+  proximoEnfocarLlena();
 }
 // Qué se marcó lleno y qué pasó con el resto. `hay`: quedó alguna opción.
 function proximoLlenasHTML(hay){
@@ -165,11 +305,11 @@ function proximoLlenasHTML(hay){
   const llenas=[...p.llenas.values()].filter(x=>suyas.has(x.sigla));
   if(!llenas.length)return '';
   const lista=proximoLista(llenas.map(x=>`secc. ${x.seccion} de ${x.sigla}`));
-  const otros=p.ramos.length>1;
+  const cuantos=(r?.toma||p.ramos).length,otros=cuantos>1;
   const texto=!r?'':!hay?(r.inscritos.length?`No queda otra forma de tomar ${r.sigla} sin topar con lo que ya inscribiste.`:'No queda otra forma de juntar estos ramos.')
-    :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
+    :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':r.cambia?'Con los mismos ramos no hay cómo: estas opciones cambian alguno por otro de tu lista.':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
     :r.inscritos.length?'Estas opciones mueven otros ramos, pero no lo que ya inscribiste.':'Estas opciones también mueven otros ramos.';
-  const puedeMover=r&&!r.movidos&&otros&&!r.soloSinCupos&&r.inscritos.length<p.ramos.length-1;
+  const puedeMover=r&&!r.movidos&&otros&&!r.soloSinCupos&&r.inscritos.length<cuantos-1;
   return `<div class="px-viejos pb-rearme" id="pb-rearme" role="status" tabindex="-1"><p class="px-viejos-titulo px-num">Sin la ${esc(lista)}</p>${texto?`<p>${esc(texto)}</p>`:''}
     <div class="pb-rearme-acciones">${puedeMover?'<button type="button" class="px-enlace" data-pb="mover">Ver más opciones moviendo otros ramos</button>':''}<button type="button" class="px-enlace" data-pb="limpiar">${llenas.length>1?'Quitar marcas':'Deshacer'}</button></div></div>`;
 }
