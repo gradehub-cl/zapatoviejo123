@@ -173,7 +173,7 @@ function requisitosGrupoHTML(abrir=false){
       <p>Elige qué evaluaciones van juntas y qué promedio mínimo necesitas en esa parte. El promedio usa los pesos de arriba.</p>
       ${programa?`<p>El programa ya indica ${programa===1?'un requisito':programa+' requisitos'} de este tipo; se mantiene${programa===1?'':'n'}.</p>`:''}
       ${items}
-      <button type="button" class="pauta-agregar" data-accion="agregarRequisitoGrupo"><span aria-hidden="true">+</span> Agregar requisito</button>
+      <button type="button" class="pauta-agregar" id="m-req-agregar" data-accion="agregarRequisitoGrupo"><span aria-hidden="true">+</span> Agregar requisito</button>
     </div>
   </details>`;
 }
@@ -187,7 +187,11 @@ function agregarRequisitoGrupo(){
   pautaRequisitosDraft.push(requisitoGrupoVacio());renderPautaManualModal();
   setTimeout(()=>{const i=document.getElementById('m-req-nombre-'+(pautaRequisitosDraft.length-1));if(i)i.focus();},0);
 }
-function quitarRequisitoGrupo(i){if(pautaRequisitosDraft?.[i]){pautaRequisitosDraft.splice(i,1);limpiarErrorPauta();renderPautaManualModal();}}
+function quitarRequisitoGrupo(i){
+  if(!pautaRequisitosDraft?.[i])return;
+  pautaRequisitosDraft.splice(i,1);limpiarErrorPauta();renderPautaManualModal();
+  setTimeout(()=>document.getElementById('m-req-agregar')?.focus(),0);
+}
 function actualizarRequisitoGrupo(i,clave,valor){
   const q=pautaRequisitosDraft?.[i];if(!q)return;
   limpiarErrorPauta();q[clave]=valor;
@@ -309,7 +313,7 @@ function detalleEximicionHTML(){
     ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" data-al-cambiar="actualizarMinimoEximicion" data-args="${argsAccion(i,'clave','$valor')}"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
       <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" data-al-escribir="actualizarMinimoEximicion" data-args="${argsAccion(i,'min','$valor')}"${invalido('minimo-'+i)}></label>
       <button type="button" class="pauta-requisito-quitar" data-accion="quitarMinimoEximicion" data-args="${argsAccion(i)}">Quitar mínimo</button></div>`).join('')}
-    <button type="button" class="pauta-agregar" data-accion="agregarMinimoEximicion"><span aria-hidden="true">+</span> Mínimo en una evaluación</button>
+    <button type="button" class="pauta-agregar" id="m-exi-minimo-agregar" data-accion="agregarMinimoEximicion"><span aria-hidden="true">+</span> Mínimo en una evaluación</button>
     ${nota('asistencia','Asistencia mínima (%), si la piden',d.asistencia)}
     ${repartoEximicionHTML(d,otras,invalido)}
     <small>Si cumples, lo confirmas en la ficha del ramo. El examen deja de contar y su peso se reparte en proporción entre ${d.reparto==='todas'?'las demás evaluaciones':'las elegidas; las otras conservan su peso'}. La presentación se aproxima a la décima.</small>`;
@@ -375,14 +379,17 @@ function elegirExamenEximicion(clave,sinPintar){
   if(!d.segun.length)d.segun=pautaDraft.filter(f=>f.nombre.trim()).map(claveFilaPauta).filter(k=>k!==clave);
   d.minimos.forEach(m=>{if(m.clave===clave)m.clave='';});
   d.repartirEn=(d.repartirEn||[]).filter(k=>k!==clave);
-  if(!sinPintar)pintarEximicion();
+  if(sinPintar)return;
+  pintarEximicion();
+  document.getElementById('m-exi-examen')?.focus();
 }
 function marcarSegunEximicion(clave,si){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d.segun=d.segun.filter(k=>k!==clave);if(si)d.segun.push(clave);}
 function actualizarEximicion(campo,valor){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d[campo]=valor;}
 function actualizarMinimoEximicion(i,campo,valor){const m=pautaEximicionDraft?.minimos[i];if(!m)return;limpiarErrorPauta();m[campo]=valor;}
 function agregarMinimoEximicion(){const d=pautaEximicionDraft;if(!d)return;d.minimos.push({clave:'',min:notaDeAprobar()});pintarEximicion();
   setTimeout(()=>{const s=document.getElementById('m-exi-minimo-eval-'+(d.minimos.length-1));if(s)s.focus();},0);}
-function quitarMinimoEximicion(i){const d=pautaEximicionDraft;if(!d?.minimos[i])return;d.minimos.splice(i,1);limpiarErrorPauta();pintarEximicion();}
+function quitarMinimoEximicion(i){const d=pautaEximicionDraft;if(!d?.minimos[i])return;d.minimos.splice(i,1);limpiarErrorPauta();pintarEximicion();
+  setTimeout(()=>document.getElementById('m-exi-minimo-agregar')?.focus(),0);}
 function openPautaManualModal(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   // Además de normalizar al cargar, el editor tolera un ramo legado incompleto.

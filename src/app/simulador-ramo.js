@@ -355,8 +355,10 @@ function simCatLlena(cat,r){
 function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const id=`sim-in-${c.id}${indice?'-'+indice:''}`;
   const sola=!Number.isInteger(slot)&&simNotaSola(r,c);
-  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:`Nota ${indice+1}`;
-  const lector=Number.isInteger(slot)||sola?etiqueta:`${c.nombre}, nota ${indice+1}`;
+  // Sigue la cuenta de las notas que ya tiene: tras «Tareas 3» viene la 4.
+  const numero=(c.notas||[]).filter(n=>n&&n.valor!=null).length+indice+1;
+  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:`Nota ${numero}`;
+  const lector=Number.isInteger(slot)||sola?etiqueta:`${c.nombre}, nota ${numero}`;
   // Teclado de números, salvo que esta evaluación ya se califique con letras.
   const e=escalaNotas(),rango=`${notaDeEscala(e.min)}–${notaDeEscala(e.max)}`;
   const conLetras=(c.notas||[]).some(n=>n&&calificacionConceptualGuardada(n));
