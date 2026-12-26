@@ -267,7 +267,7 @@ function renderRevisionExcel(){
   const nombreRamo=id=>{const r=S.ramos.find(x=>x.id===id);return r?r.nombre:'';};
   const lista=calzadas.filter(n=>n.estado==='lista');
   const porRamo=new Map();
-  lista.forEach(n=>{if(!porRamo.has(n.ramoId))porRamo.set(n.ramoId,[]);porRamo.get(n.ramoId).push(n);});
+  lista.filter(n=>!n.asignada).forEach(n=>{if(!porRamo.has(n.ramoId))porRamo.set(n.ramoId,[]);porRamo.get(n.ramoId).push(n);});
   // El mismo nombre que la ficha le da a cada casilla («Control 2»).
   const destino=n=>{
     const ramo=S.ramos.find(r=>r.id===n.ramoId);
@@ -277,12 +277,13 @@ function renderRevisionExcel(){
   };
   const filasListas=[...porRamo].map(([id,ns])=>`<section class="excel-ramo"><h3>${esc(nombreRamo(id))}</h3><ul>${ns.map(n=>`
       <li><span>${esc(destino(n))}${normName(destino(n))!==normName(n.evaluacion)?` <small>(${esc(n.evaluacion)})</small>`:''}</span><b>${fmtNota(n.valor)}</b></li>`).join('')}</ul></section>`).join('');
-  const sinEval=calzadas.filter(n=>n.estado==='sin_evaluacion');
+  // Las que ya eligió siguen acá con su select, para poder corregirlas.
+  const sinEval=calzadas.filter(n=>n.estado==='sin_evaluacion'||n.asignada);
   const filasSinEval=sinEval.map(n=>{
     const ramo=S.ramos.find(r=>r.id===n.ramoId);
     return `<li><label for="m-excel-cat-${n.i}">${esc(ramo.nombre)} · ${esc(n.evaluacion)} <b>${fmtNota(n.valor)}</b></label>
       <select id="m-excel-cat-${n.i}" data-al-cambiar="asignarNotaExcel" data-args="${argsAccion(n.i,'$valor')}">
-        <option value="">No agregar</option>${(ramo.categorias||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}
+        <option value="">No agregar</option>${(ramo.categorias||[]).map(c=>`<option value="${esc(c.id)}"${n.asignada&&c.id===n.catId?' selected':''}>${esc(c.nombre)}</option>`).join('')}
       </select></li>`;
   }).join('');
   // Sin la columna del ramo (y con dos o más ramos) no sabemos de cuál son:
@@ -308,8 +309,10 @@ function asignarNotaExcel(i,catId){
   const n=excelBorrador&&excelBorrador.notas.find(x=>x.i===i);
   if(!n)return;
   if(catId){n.catId=catId;n.casilla=null;n.estado='lista';n.asignada=true;}
-  else{n.catId=null;n.estado='sin_evaluacion';}
+  else{n.catId=null;n.estado='sin_evaluacion';n.asignada=false;}
   renderRevisionExcel();
+  // Al repintar se pierde el foco: vuelve al mismo select.
+  enfocarCampo(`m-excel-cat-${i}`);
 }
 
 function guardarNotasDesdeExcel(){

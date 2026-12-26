@@ -197,6 +197,40 @@ console.log('\nPantalla');
   run('revisarNotasDesdeExcel()');
   const fuera=elementos['modal-content'].innerHTML;
   chk('la revisión muestra Lab 4 para elegir y no habilita el guardado',/Elige dónde va/.test(fuera)&&/Lab 4/.test(fuera)&&/class="btn-confirm" disabled/.test(fuera));
+
+  // Elegir, corregir y arrepentirse, sin perder el select ni el foco.
+  run(`S.ramos=${JSON.stringify(ramos())}`);
+  elementos['m-excel-texto'].value='Cálculo Inventado\tI1\t5,4\nCálculo Inventado\tTarea extra\t7,0\nCálculo Inventado\tTrabajo raro\t6,0';
+  run('revisarNotasDesdeExcel()');
+  let foco=null;
+  const paso=(i,catId)=>{
+    foco=null;
+    for(const k of [1,2])elementos['m-excel-cat-'+k]={...elemento(),focus(){foco='m-excel-cat-'+k;}};
+    run(`asignarNotaExcel(${i},'${catId}')`);
+    const h=elementos['modal-content'].innerHTML,[arriba,abajo='']=h.split('Elige dónde va');
+    const sel=(abajo.match(new RegExp(`<select id="m-excel-cat-${i}"[\\s\\S]*?</select>`))||[''])[0];
+    return {h,arriba,sel,marcadas:[...sel.matchAll(/<option value="([^"]*)" selected>/g)].map(m=>m[1]).join()};
+  };
+  let p=paso(1,'c12');
+  chk('al elegir, el select sigue con la opción marcada',!!p.sel&&p.marcadas==='c12');
+  chk('la elegida no se repite arriba',!/Tarea extra/.test(p.arriba)&&/\(I1\)/.test(p.arriba));
+  chk('al elegir, el botón la cuenta y el foco sigue en su select',/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-1');
+  p=paso(1,'c13');
+  chk('se puede cambiar a otra evaluación',p.marcadas==='c13'&&/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-1');
+  p=paso(2,'c12');
+  chk('la segunda se elige sin tocar la primera',p.marcadas==='c12'&&/value="c13" selected/.test(p.h)&&/Guardar 3 notas/.test(p.h)&&foco==='m-excel-cat-2');
+  p=paso(2,'');
+  chk('«No agregar» la deja fuera, con su select y el foco',!!p.sel&&p.marcadas===''&&/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-2');
+  const trackAntes=ctx.track;let evento=null;
+  ctx.track=(nombre,datos)=>{if(nombre==='notas_excel_guardadas')evento=plano(datos);};
+  run('guardarNotasDesdeExcel()');
+  ctx.track=trackAntes;
+  chk('guarda en la última evaluación elegida',run('S.ramos[0].categorias[2].notas[0].valor')===7&&run('S.ramos[0].categorias[1].notas.length')===0);
+  chk('el evento cuenta solo las que siguen asignadas',!!evento&&evento.asignadas===1&&evento.notas===2&&evento.sin_calce===1);
+  elementos['m-excel-texto'].value='Cálculo Inventado\tTarea extra\t7,0';
+  run('revisarNotasDesdeExcel()');
+  p=paso(0,'c13');
+  chk('si ninguna calzó sola, se sigue diciendo al elegir a mano',/Ninguna nota calzó sola/.test(p.h)&&/Guardar 1 nota</.test(p.h)&&p.marcadas==='c13');
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
