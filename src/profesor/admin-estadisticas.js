@@ -694,6 +694,21 @@ function resultadosEncuestaAdminHTML(r){
   const opciones=r.opciones||[],textos=r.textos||[];
   return `<div class="encuesta-resultados"><p class="encuesta-resultados-total"><b>${Number(r.total)||0}</b> respuestas</p>${opciones.length?barrasAdminHTML({titulo:'Respuestas por opción',resumen:'Cantidad de personas que eligieron cada opción.',filas:opciones.map(x=>({nombre:x.opcion,valor:Number(x.total)||0}))}):''}${textos.map(x=>`<blockquote>${esc(x.texto)} <span>(${Number(x.total)||0})</span></blockquote>`).join('')}<button type="button" data-encuesta-csv>Descargar CSV</button></div>`;
 }
+// Encuestas y anuncios van con novalidate: la burbuja del navegador sale en el
+// idioma del sistema. Cada error se dice en español bajo su campo (HIG: Entering data).
+function errorCampoAdmin(form,nombre,texto){
+  const aviso=form.querySelector(`[data-error-de="${nombre}"]`),campo=form.elements[nombre];
+  aviso.textContent=texto;
+  if(texto){campo.setAttribute('aria-invalid','true');campo.setAttribute('aria-describedby',aviso.id);}
+  else{campo.removeAttribute('aria-invalid');campo.removeAttribute('aria-describedby');}
+}
+// Marca todos los errores, lleva el foco al primero y dice si hubo alguno.
+function marcarErroresAdmin(form,errores){
+  const nombres=Object.keys(errores);
+  nombres.forEach(n=>errorCampoAdmin(form,n,errores[n]));
+  if(nombres.length)form.elements[nombres[0]].focus();
+  return nombres.length>0;
+}
 async function renderAdminEncuestas(raiz){
   const uid=currentUser?.id,version=encuestaVersion;
   raiz.setAttribute('aria-label','Encuestas y anuncios');
@@ -712,12 +727,12 @@ async function renderAdminEncuestas(raiz){
   const hoy=diaChileEncuesta();
   const estadoVisible=e=>e.estado==='terminada'||e.termino<hoy?'Terminada':e.estado==='pausada'?'Pausada':e.inicio>hoy?'Programada':'Activa';
   const vigentes=lista.filter(e=>estadoVisible(e)!=='Terminada'),terminadas=lista.filter(e=>estadoVisible(e)==='Terminada');
-  pintar(`<details class="encuesta-crear"><summary>Crear encuesta</summary><form>
-    <label>Pregunta<input type="text" name="pregunta" maxlength="280" required></label>
+  pintar(`<details class="encuesta-crear"><summary>Crear encuesta</summary><form novalidate>
+    <div><label>Pregunta<input type="text" name="pregunta" maxlength="280" required></label><p class="rc-error" id="encuesta-error-pregunta" data-error-de="pregunta"></p></div>
     <label>Tipo<select name="tipo"><option value="una">Una opción</option><option value="varias">Varias opciones</option><option value="texto">Texto corto</option></select></label>
-    <label data-opciones-admin>Opciones<textarea name="opciones" rows="3" placeholder="Una por línea, entre 2 y 6" required></textarea></label>
+    <div data-opciones-admin><label>Opciones<textarea name="opciones" rows="3" placeholder="Una por línea, entre 2 y 6" required></textarea></label><p class="rc-error" id="encuesta-error-opciones" data-error-de="opciones"></p></div>
     <label>Público<select name="publico">${publicos.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('')}</select></label>
-    <div class="encuesta-fechas"><label>Inicio<input type="date" name="inicio" value="${hoy}" required></label><label>Término<input type="date" name="termino" value="${hoy}" required></label></div>
+    <div class="encuesta-fechas"><div><label>Inicio<input type="date" name="inicio" value="${hoy}" required></label><p class="rc-error" id="encuesta-error-inicio" data-error-de="inicio"></p></div><div><label>Término<input type="date" name="termino" value="${hoy}" required></label><p class="rc-error" id="encuesta-error-termino" data-error-de="termino"></p></div></div>
     <p>Fechas completas de Chile, incluido el día de término. Una encuesta simultánea por público.</p>
     <p role="status" data-crear-estado></p><button type="button" data-encuesta-preview>Vista previa</button><button type="submit" class="encuesta-enviar">Crear encuesta</button>
     </form></details><div data-panel-comunicado></div><div class="encuestas-lista">${[...vigentes,...terminadas].map(e=>`<section data-encuesta-admin="${esc(e.id)}"><div class="adu-encuesta-cabeza"><h4>${esc(e.pregunta)}</h4><span class="adu-estado">${estadoVisible(e)}</span></div><p class="adu-nota">${esc(publicos.find(([id])=>id===e.publico)?.[1]||e.publico)} · ${esc(e.inicio.split('-').reverse().join('/'))} a ${esc(e.termino.split('-').reverse().join('/'))}</p>
@@ -725,18 +740,36 @@ async function renderAdminEncuestas(raiz){
   renderAdminComunicado(raiz.querySelector('[data-panel-comunicado]'));
   const form=raiz.querySelector('.encuesta-crear form'),f=form.elements,estado=raiz.querySelector('[data-crear-estado]');
   f.tipo.addEventListener('change',()=>{const texto=f.tipo.value==='texto';raiz.querySelector('[data-opciones-admin]').hidden=texto;f.opciones.required=!texto;});
+  const opcionesEscritas=()=>f.tipo.value==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const erroresContenido=()=>{
+    const errores={},n=opcionesEscritas().length;
+    if(!f.pregunta.value.trim())errores.pregunta='Escribe la pregunta.';
+    if(f.tipo.value!=='texto'&&(n<2||n>6))errores.opciones='Escribe entre 2 y 6 opciones, una por línea.';
+    return errores;
+  };
+  // Las fechas son días AAAA-MM-DD: se comparan como texto, sin pasar por Date.
+  const erroresFechas=()=>{
+    const errores={},inicio=f.inicio.value,termino=f.termino.value;
+    if(!inicio)errores.inicio='Elige la fecha de inicio.';
+    if(!termino)errores.termino='Elige la fecha de término.';
+    else if(inicio&&termino<inicio)errores.termino='El término no puede ser anterior al inicio.';
+    return errores;
+  };
+  // Al corregir se limpia el campo; el tipo decide si van opciones y el inicio, si el término calza.
+  form.addEventListener('input',event=>{
+    const nombre=event.target.name;
+    ({pregunta:['pregunta'],opciones:['opciones'],tipo:['opciones'],inicio:['inicio','termino'],termino:['termino']}[nombre]||[]).forEach(n=>errorCampoAdmin(form,n,''));
+  });
   form.querySelector('[data-encuesta-preview]').addEventListener('click',()=>{
-    const pregunta=f.pregunta.value.trim(),tipo=f.tipo.value;
-    const opciones=tipo==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(!pregunta){estado.textContent='Escribe la pregunta para ver la vista previa.';f.pregunta.focus();return;}
-    if(tipo!=='texto'&&(opciones.length<2||opciones.length>6)){estado.textContent='Escribe entre 2 y 6 opciones, una por línea.';f.opciones.focus();return;}
     estado.textContent='';
-    abrirHojaEncuesta({pregunta,tipo,opciones},{vistaPrevia:true});
+    if(marcarErroresAdmin(form,erroresContenido()))return;
+    abrirHojaEncuesta({pregunta:f.pregunta.value.trim(),tipo:f.tipo.value,opciones:opcionesEscritas()},{vistaPrevia:true});
   });
   form.addEventListener('submit',async event=>{
     event.preventDefault();const boton=botonEnvioDe(form);if(boton.disabled)return;
-    const opciones=f.tipo.value==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(f.tipo.value!=='texto'&&(opciones.length<2||opciones.length>6)){estado.textContent='Escribe entre 2 y 6 opciones, una por línea.';return;}
+    estado.textContent='';
+    if(marcarErroresAdmin(form,{...erroresContenido(),...erroresFechas()}))return;
+    const opciones=opcionesEscritas();
     boton.disabled=true;estado.textContent='Creando…';
     try{
       const {data,error}=await supabaseClient.rpc('admin_crear_encuesta',{p_pregunta:f.pregunta.value.trim(),p_tipo:f.tipo.value,p_opciones:opciones,p_publico:f.publico.value,p_inicio:f.inicio.value,p_termino:f.termino.value});
@@ -793,7 +826,9 @@ async function renderAdminComunicado(raiz){
     if(error)throw error;
     actual=data;
   }catch(error){
-    if(vigente())raiz.textContent=sqlEncuestasAusente(error)?'Los anuncios todavía no están habilitados.':'No pudimos cargar el anuncio. Usa Actualizar para reintentar.';
+    if(!vigente())return;
+    if(sqlEncuestasAusente(error))raiz.textContent='Los anuncios todavía no están habilitados.';
+    else pintarFalloCarga(raiz,'el anuncio',()=>renderAdminComunicado(raiz));
     return;
   }
   if(actual){
@@ -818,10 +853,10 @@ async function renderAdminComunicado(raiz){
     raiz.querySelector('[data-retirar]').addEventListener('click',()=>showConfirm('¿Retirar el anuncio?','Dejará de aparecer en Inicio.',()=>cambiar(false),{label:'Retirar',focusCancel:true}));
     return;
   }
-  raiz.innerHTML=`<details class="encuesta-crear"><summary>Crear anuncio</summary><form>
+  raiz.innerHTML=`<details class="encuesta-crear"><summary>Crear anuncio</summary><form novalidate>
     <p>Aparecerá en Inicio hasta que lo retires. Cada persona puede cerrarlo en su dispositivo.</p>
-    <label>Título<input name="titulo" maxlength="100" required></label>
-    <label>Mensaje<textarea name="mensaje" rows="4" maxlength="2000" required></textarea></label>
+    <div><label>Título<input name="titulo" maxlength="100" required></label><p class="rc-error" id="comunicado-error-titulo" data-error-de="titulo"></p></div>
+    <div><label>Mensaje<textarea name="mensaje" rows="4" maxlength="2000" required></textarea></label><p class="rc-error" id="comunicado-error-mensaje" data-error-de="mensaje"></p></div>
     <label>Imagen (opcional)<input name="imagen" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <p>JPG, PNG o WebP de hasta 5 MB. Incluye en el mensaje lo importante de la imagen.</p>
     <button type="button" data-quitar-imagen hidden>Quitar imagen</button>
@@ -832,13 +867,19 @@ async function renderAdminComunicado(raiz){
   const quitar=form.querySelector('[data-quitar-imagen]');
   let revision=0,enviando=false;
   const limpiarPrevia=()=>{revision++;preview.hidden=true;preview.replaceChildren();estado.textContent='';quitar.hidden=!f.imagen.files.length;};
-  form.addEventListener('input',limpiarPrevia);
+  form.addEventListener('input',event=>{
+    limpiarPrevia();
+    const nombre=event.target.name;if(nombre==='titulo'||nombre==='mensaje')errorCampoAdmin(form,nombre,'');
+  });
   f.imagen.addEventListener('change',limpiarPrevia);
   quitar.addEventListener('click',()=>{f.imagen.value='';limpiarPrevia();f.imagen.focus();});
   const preparar=async publicar=>{
-    if(enviando||!form.reportValidity())return;
+    if(enviando)return;
     const titulo=f.titulo.value.trim(),mensaje=f.mensaje.value.trim();
-    if(!titulo||!mensaje){estado.textContent='Completa el título y el mensaje.';(!titulo?f.titulo:f.mensaje).focus();return;}
+    const errores={};
+    if(!titulo)errores.titulo='Escribe el título.';
+    if(!mensaje)errores.mensaje='Escribe el mensaje.';
+    if(Object.keys(errores).length){limpiarPrevia();marcarErroresAdmin(form,errores);return;}
     const turno=++revision,archivo=f.imagen.files[0],controles=[...form.elements];
     if(publicar){enviando=true;controles.forEach(c=>c.disabled=true);estado.textContent='Publicando…';}
     try{
