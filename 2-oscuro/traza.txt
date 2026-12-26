@@ -1,0 +1,36 @@
+== qa.jsonl
+  1 t=4038-5154 .scroll<screen-home                            155->1421/1421 rango[155,1505] altos=[2167] vmax=10.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+  2 t=7222-11488 .scroll<screen-home                            1462->1421/1421 rango[1421,1644] altos=[2167] vmax=2.8 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 285ms
+  3 t=13505-14387 .scroll<screen-home                            1460->1421/1421 rango[1421,1644] altos=[2167] vmax=2.8 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 100ms
+  4 t=16437-22188 .scroll<screen-home                            1341->0/1421 rango[-208,1341] altos=[2167] vmax=124.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 317ms
+  5 t=26021-26921 .scroll<screen-agenda                          80->456/456 rango[80,603] altos=[1195] vmax=7.8 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+  6 t=28838-32954 .scroll<screen-agenda                          495->456/456 rango[456,682] altos=[1195] vmax=14.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 200ms
+  7 t=34921-35787 .scroll<screen-agenda                          497->456/456 rango[456,664] altos=[1195] vmax=2.9 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 116ms
+  8 t=37754-43004 .scroll<screen-agenda                          376->0/456 rango[-224,376] altos=[1195] vmax=4.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 233ms
+  9 t=46704-47854 .scroll<screen-stats                           80->1448/1448 rango[80,1527] altos=[2187] vmax=4.8 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 116ms
+ 10 t=49837-54004 .scroll<screen-stats                           1489->1448/1448 rango[1448,1673] altos=[2187] vmax=2.9 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 233ms
+ 11 t=55971-56837 .scroll<screen-stats                           1489->1448/1448 rango[1448,1656] altos=[2187] vmax=2.9 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+ 12 t=58788-61004 .scroll<screen-stats                           1373->0/1448 rango[-206,1373] altos=[2187] vmax=5.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 216ms
+ 13 t=61588-63605 .scroll<screen-stats                           -41->0/1448 rango[-225,0] altos=[2187] vmax=3.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 267ms
+ 14 t=64038-64904 .scroll<screen-stats                           -41->0/1448 rango[-211,0] altos=[2187] vmax=2.8 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 99ms
+ 15 t=68860-69805 .scroll<screen-perfil                          155->697/697 rango[155,830] altos=[1443] vmax=4.2 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+ 16 t=71855-76037 .scroll<screen-perfil                          738->697/697 rango[697,920] altos=[1443] vmax=3.1 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 249ms
+ 17 t=78072-78938 .scroll<screen-perfil                          774->697/697 rango[697,917] altos=[1443] vmax=2.5 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+ 18 t=80921-86270 .scroll<screen-perfil                          542->0/697 rango[-225,542] altos=[1443] vmax=4.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 266ms
+ 19 t=91504-93921 .scroll<screen-perfil                          16->681/697 rango[16,681] altos=[1443] vmax=1.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 83ms
+ 20 t=96305-97138 .scroll<screen-perfil                          697->697/697 rango[697,778] altos=[1443] vmax=0.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 116ms
+ 21 t=99437-100287 .scroll<screen-perfil                          706->697/697 rango[697,784] altos=[1443] vmax=0.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 134ms
+ 22 t=102521-103372 .scroll<screen-perfil                          706->697/697 rango[697,784] altos=[1443] vmax=1.1 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 134ms
+ 23 t=105638-107054 .scroll<screen-perfil                          706->0/697 rango[0,784] altos=[1443] vmax=5.5 vfin=0.45 pag=[0, 0, 0, 0] alto=874/874 hueco 300ms
+ 24 t=108837-111270 .scroll<screen-perfil                          56->658/697 rango[56,658] altos=[1443] vmax=1.1 vfin=0.00 pag=[0, 0, 0, 0] alto=874/874 
+ 25 t=123887-124170 .scroll<screen-perfil                          653->0/697 rango[0,653] altos=[1443] vmax=3.5 vfin=0.29 pag=[0, 0, 0, 0] alto=874/874 
+ 26 t=124987-127462 .scroll<screen-perfil                          34->681/697 rango[34,681] altos=[1443] vmax=1.6 vfin=0.00 pag=[0, 0, 0, 0] alto=874/874 
+ 27 t=129170-130105 .modal-sheet<modal                             75->624/624 rango[75,755] altos=[1423] vmax=8.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+ 28 t=132104-135171 .modal-sheet<modal                             666->624/624 rango[624,851] altos=[1423] vmax=2.9 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 216ms
+ 29 t=137171-141439 .modal-sheet<modal                             544->0/624 rango[-222,544] altos=[1423] vmax=6.2 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 268ms
+ 30 t=146771-149872 .scroll<screen-home                            -41->0/1421 rango[-220,0] altos=[2167] vmax=2.7 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 249ms
+ 31 t=151610-151610 .scroll<screen-home                            468->468/1421 rango[468,468] altos=[2167] vmax=0.0 vfin=0.00 pag=[0, 0, 0, 0] alto=874/874 
+ 32 t=154426-155221 .scroll<screen-ramo                            148->135/135 rango[135,314] altos=[874] vmax=65.5 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 117ms
+ 33 t=157204-160204 .scroll<screen-ramo                            176->135/135 rango[135,359] altos=[874] vmax=2.6 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 183ms
+ 34 t=162171-166220 .scroll<screen-ramo                            55->0/135 rango[-208,55] altos=[874] vmax=4.2 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 201ms
+ 35 t=169854-173070 #sim-cats                                      75->355/355 rango[75,562] altos=[650] vmax=5.0 vfin=0.01 pag=[0, 0, 0, 0] alto=874/874 hueco 283ms
