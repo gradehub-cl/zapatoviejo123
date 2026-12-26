@@ -72,7 +72,7 @@ function definicionPreset(nombre,tenant,carrera,sigla){
 // y solo si ESA sección tiene programa: devuelve los datos generales más los de
 // la sección. En cualquier otro caso devuelve la misma definición, sin copiar
 // ni quitarle nada: sin sección, con una sección sin programa, o en un ramo
-// coordinado que trae `porSeccion` (Introducción a la Economía). Nunca entrega
+// coordinado que trae `porSeccion`. Nunca entrega
 // las evaluaciones de otra sección.
 function definicionDeSeccion(def,seccion){
   if(!def||Array.isArray(def)||def.coordinado!==false||!def.porSeccion)return def;
