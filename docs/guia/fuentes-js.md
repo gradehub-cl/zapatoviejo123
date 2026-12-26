@@ -1,6 +1,6 @@
 # Fuentes JavaScript por tema
 
-Los doce scripts grandes de raíz son **generados**, ignorados por git y por
+Los catorce scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
 el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
 `dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
@@ -86,13 +86,18 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 |---|---|
 | `src/data/` | colores, universidades, carreras, créditos, pautas por universidad, profesores sugeridos |
 | `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador, lector de pautas en programas |
-| `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
+| `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS; también las fuentes de `herramientas.js` |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
 | `src/marketplace/` | perfil/logo, catálogo, directorio, campañas/métricas, recomendación, centros de alumnos, denuncias, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
 | `src/profesor/` | paneles de profes y admin, carga diferida: alumnos, editor de anuncios, gráficos, resumen, admin |
 | `src/wrapped/` | presentación, hoja, música y compartir del Wrapped, carga diferida (la tarjeta y los datos siguen en `src/render-main/`) |
 | `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor, opiniones de ramos, «Ramos y profes» |
-| `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla |
+| `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla, horario de la semana, plan de estudio, calendario académico, vista día/mes |
+| `src/lector-horario/` | lector de fotos, PDF y calendarios del horario, carga diferida |
+| `src/hojas/` | hojas que se abren con un toque: subir programa, calificar ramo y profesor, pegar BuscaCursos; carga diferida |
+| `src/optimizador/` | el mejor horario para la toma: motor y pantalla; carga diferida |
+| `src/plan-carrera/` | «Planifica tu carrera»: motor, datos, ruta, aviso y pantalla; carga diferida |
+| `src/herramientas/` | solo la línea de cierre de `herramientas.js`; el resto de ese bundle vive en `src/app/` |
 
 Las piezas son unidades de edición, no módulos ES independientes. Una función
 grande se mantiene completa; un catálogo literal también. No se cortan por una

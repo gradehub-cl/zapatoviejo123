@@ -211,10 +211,10 @@ function abrirProgramaPdf(ramoId,inicial=null){
     <details data-programa-datos><summary>Editar datos del ramo</summary><div class="programa-pdf-campos">
       <label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
       <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
-      <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(sigla)}"></label>
+      <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" aria-describedby="programa-pdf-error" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(sigla)}"></label>
       <label>Ramo<input name="ramo" type="text" maxlength="160" required aria-describedby="programa-pdf-error" value="${esc(r.nombre)}"></label>
-      <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required value="${esc(periodo)}" placeholder="Ej. 2026-2"></label>
-      <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" value="${seccion??''}"></label>
+      <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required aria-describedby="programa-pdf-error" value="${esc(periodo)}" placeholder="Ej. 2026-2"></label>
+      <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" aria-describedby="programa-pdf-error" value="${seccion??''}"></label>
     </div></details>
     <p class="programa-pdf-error" id="programa-pdf-error" role="alert"></p>
     <div class="programa-pdf-pie">
@@ -311,6 +311,31 @@ function abrirProgramaPdf(ramoId,inicial=null){
     if(previo==='falta_seccion')detalles.open=true;
     mostrarPaso('aviso',avisoProgramaCurso(previo));
   };
+  const avisosCampo={
+    sigla:'Escribe la sigla solo con letras, números y guiones.',
+    periodo:'Escribe el período así: 2026-2.',
+    seccion:'Escribe la sección como un número entre 1 y 999.',
+  };
+  const camposMalos=()=>{
+    const d=datosFormulario();
+    return [
+      d.sigla&&!/^[A-Z0-9_-]{1,40}$/.test(d.sigla)&&'sigla',
+      !/^\d{4}-[12v]$/.test(d.periodo)&&'periodo',
+      form.elements.seccion.validity?.valid===false&&'seccion',
+    ].filter(Boolean);
+  };
+  // Los que fallaron en la última comprobación: solo esos cambian al escribir,
+  // para no marcar un campo a medio llenar.
+  let fallaron=[];
+  const marcarMalos=()=>{
+    const malos=camposMalos().filter(k=>fallaron.includes(k));
+    Object.keys(avisosCampo).forEach(k=>{
+      if(malos.includes(k))form.elements[k].setAttribute('aria-invalid','true');
+      else form.elements[k].removeAttribute('aria-invalid');
+    });
+    const aviso=malos.map(k=>avisosCampo[k]).join(' ');
+    if(error.textContent!==aviso)error.textContent=aviso;
+  };
   const comprobar=async()=>{
     const version=++consulta,datos=datosFormulario();
     ++intentoCanvas;
@@ -319,10 +344,8 @@ function abrirProgramaPdf(ramoId,inicial=null){
     restablecerPermisoIA();enviar.hidden=true;enviar.disabled=true;
     mostrarArchivo();actualizarResumen();
     error.textContent='';reintentar.hidden=true;
-    if(!/^\d{4}-[12v]$/.test(datos.periodo)||!form.elements.seccion.validity.valid||
-      (datos.sigla&&!/^[A-Z0-9_-]{1,40}$/.test(datos.sigla))){
-      detalles.open=true;mostrarPaso('aviso','Revisa la sigla, el período y la sección.');return;
-    }
+    fallaron=camposMalos();marcarMalos();
+    if(fallaron.length){detalles.open=true;mostrarPaso('aviso');return;}
     mostrarPaso('buscando');
     try{
       const previo=await consultarProgramaCurso(cliente,datos);
@@ -337,6 +360,9 @@ function abrirProgramaPdf(ramoId,inicial=null){
     }
   };
   form.querySelectorAll(camposIdentidad).forEach(n=>n.addEventListener('change',comprobar));
+  Object.keys(avisosCampo).forEach(k=>form.elements[k].addEventListener('input',()=>{
+    if(fallaron.includes(k))marcarMalos();
+  }));
   form.elements.ramo.addEventListener('change',actualizarResumen);
   reintentar.addEventListener('click',comprobar);
   // origen: '' (PDF del teléfono), 'canvas' o 'fotos' (se arma el PDF con `fotos`).
@@ -460,7 +486,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
   const campoRamo=form.elements.ramo;
   campoRamo.addEventListener('input',()=>{
     if(campoRamo.getAttribute('aria-invalid')!=='true')return;
-    campoRamo.removeAttribute('aria-invalid');error.textContent='';
+    campoRamo.removeAttribute('aria-invalid');marcarMalos();
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();

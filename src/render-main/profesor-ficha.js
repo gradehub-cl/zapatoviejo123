@@ -158,7 +158,7 @@ function abrirSeccionParaCalificar(r){
           if(!vigente()||String(siglaDeRamo(r,tenant)||'').toUpperCase()!==sigla)return false;
           // Mismo lector y votación de secciones que al importar el horario.
           // Solo sirve la sigla de ESTE ramo; un empate no elige sección.
-          const encontrada=codigosDeFotoHorario(lecturas).find(c=>c.sigla===codigo);
+          const encontrada=codigosDeFotoHorario(lecturas,s=>s===codigo).find(c=>c.sigla===codigo);
           const estado=form.querySelector('[role=status]');
           if(!encontrada||encontrada.seccion==null){
             estado.textContent=`No pudimos identificar la sección de ${codigo}. Prueba con otra foto o escríbela arriba.`;
