@@ -713,6 +713,60 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica (Oftalmología y Optometría) (plan 2027)',malla:'UDD-TECNOLOGIA-MEDICA-OFTALMOLOGIA-2027',semestres:10,desdeIngreso:2027,alias:['Tecnología Médica (Oftalmología y Optometría)']},
     {n:'Terapia Ocupacional',malla:'UDD-TERAPIA-OCUPACIONAL'},
   ],
+  // Universidad de La Frontera: las 45 carreras que enlaza
+  // admision.ufro.cl/carreras-temuco (leída el 25-12-2026) y cuya ficha propia
+  // responde, con el nombre del título de la ficha. Contador Público y Auditor
+  // sale con dos direcciones y va una vez. Las técnicas del campus Pucón no
+  // tienen hoy una página oficial que las liste (sus fichas dan 404), así que
+  // se siguen escribiendo a mano. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-ufro.md.
+  ufro:[
+    {n:'Agronomía'},
+    {n:'Biotecnología'},
+    {n:'Ingeniería en Recursos Naturales'},
+    {n:'Medicina Veterinaria'},
+    {n:'Contador Público y Auditor'},
+    {n:'Derecho'},
+    {n:'Ingeniería Comercial'},
+    {n:'Bachillerato en Ciencias Sociales'},
+    {n:'Pedagogía en Castellano y Comunicación'},
+    {n:'Pedagogía en Ciencias Mención Biología, Química o Física'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Historia, Geografía y Educación Cívica'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Matemática'},
+    {n:'Periodismo'},
+    {n:'Psicología'},
+    {n:'Sociología'},
+    {n:'Trabajo Social'},
+    {n:'Bioquímica'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Ingeniería Civil Eléctrica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Biotecnología'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil Física'},
+    {n:'Ingeniería Civil Matemática'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Civil Química'},
+    {n:'Ingeniería Civil Telemática'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Informática'},
+    {n:'Plan Común Ingeniería Civil'},
+    {n:'Enfermería'},
+    {n:'Fonoaudiología'},
+    {n:'Kinesiología'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Odontología'},
+  ],
   // La U. de Chile completa. El código del tenant sigue siendo `fen` porque
   // así está guardado en profiles y en gradehub_v1; lo visible dice UChile.
   // UACh: por ahora solo Derecho, que es la única facultad que publica su plan
