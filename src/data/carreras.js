@@ -179,6 +179,51 @@ const CARRERAS_DECLARABLES={
     {n:'Bachillerato de Odontología',malla:'UA-BACHILLERATO-DE-ODONTOLOGIA'},
     {n:'Bachillerato de Psicología',malla:'UA-BACHILLERATO-DE-PSICOLOGIA'},
   ],
+  // Universidad Finis Terrae: las 36 carreras de pregrado de
+  // admision.finis.cl/carreras (leída el 25-12-2026), con el nombre tal como
+  // sale en la página. Una sola sede (Campus Providencia), una opción por
+  // carrera; los cuatro bachilleratos y el Doble Título van como opción. Queda
+  // fuera el Programa de Formación Pedagógica (es para titulados).
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-uft.md.
+  uft:[
+    {n:'Actuación y Creación Teatral'},
+    {n:'Administración Pública'},
+    {n:'Arquitectura'},
+    {n:'Bachillerato en Artes, Arquitectura y Diseño'},
+    {n:'Bachillerato en Ciencias Sociales'},
+    {n:'Bachillerato en Humanidades'},
+    {n:'Bachillerato en Medicina y Ciencias Biomédicas'},
+    {n:'Ciencia Política'},
+    {n:'Contador Auditor'},
+    {n:'Derecho'},
+    {n:'Dirección Editorial'},
+    {n:'Dirección y Gestión de Artes Culinarias'},
+    {n:'Diseño'},
+    {n:'Diseño de Moda & Management'},
+    {n:'Doble Título Publicidad y Diseño'},
+    {n:'Enfermería'},
+    {n:'Gestión Cultural y Patrimonio'},
+    {n:'Ingeniería Civil Biomédica'},
+    {n:'Ingeniería Civil en Inteligencia Artificial y Realidad Virtual'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática y Telecomunicaciones'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Artes Visuales'},
+    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Literatura'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Periodismo y Comunicación'},
+    {n:'Psicología'},
+    {n:'Publicidad'},
+    {n:'Sociología'},
+  ],
   // UDP: las 48 fichas de admision.udp.cl (carrera-sitemap.xml), con el
   // nombre de cada una (og:title), leídas el 2026-11-26. Las menciones de
   // Ingeniería Comercial, Ingeniería en Administración de Empresas y
