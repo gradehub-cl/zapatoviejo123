@@ -48,6 +48,19 @@ const RAMO=(o={})=>({id:'r1',nombre:'Taller Sintético Ñ',color:'#123456',perio
   chk('se comparte con la hoja del sistema y se cuenta',a.mandado[0].url===link&&a.ev('enviado')[0].lleva==='ponderaciones');
   chk('ningún evento dice qué ramo es',!/Taller|Sint/.test(JSON.stringify(a.eventos)));
 
+  console.log('\n=== Dos toques seguidos ===');
+  const d=navegador();d.entrar([RAMO()]);
+  let shares=0,copias=0,cortar;
+  d.ctx.navigator.share=()=>{shares++;return new Promise((_,no)=>{cortar=no;});};
+  d.ctx.navigator.clipboard={writeText:async()=>{copias++;}};
+  const primero=d.run("mandarRamoCompartido('r1')");
+  await d.run("mandarRamoCompartido('r1')");
+  chk('un solo share, sin copia ni aviso',shares===1&&copias===0&&d.json('__toast').length===0);
+  cortar(Object.assign(new Error(),{name:'AbortError'}));await primero;
+  d.ctx.navigator.share=async()=>{shares++;throw new Error('falla');};
+  await d.run("mandarRamoCompartido('r1')");
+  chk('tras cancelar se puede de nuevo; otro error copia una vez',shares===2&&copias===1&&d.json('__toast').length===1);
+
   console.log('\n=== Lo que no viaja ===');
   const motivo=(o,s)=>{a.entrar([RAMO(o)],s);return a.json('ponderacionesParaCompartir(S.ramos[0])').motivo||null;};
   chk('un requisito de grupo: el ramo va solo',motivo({gates:[{type:'group_min',catIds:['a','b'],min:4,cap:3.9,nombre:'x',origen:'editor'}]})==='reglas');

@@ -65,15 +65,21 @@ function abrirCompartirRamo(){
       <button type="button" class="btn-confirm" data-accion="mandarRamoCompartido" data-args="${argsAccion(String(r.id))}">Compartir enlace</button></div></div>`;
   openModal();
 }
+// Un segundo toque con la hoja abierta hace fallar share y terminaba copiando.
+let compartiendoRamo=false;
 async function mandarRamoCompartido(ramoId){
+  if(compartiendoRamo)return;
   const r=(S.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const {est,motivo}=ponderacionesParaCompartir(r),link=linkCurso(r,est);
   const texto=`Agrega ${r.nombre} a GradeHub${est||motivo==='programa'?' con sus ponderaciones':''}:`;
   const contar=via=>track('ramo_compartido',{accion:'enviado',via,lleva:est?'ponderaciones':motivo});
-  try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});contar('hoja');closeModal();return;}}
-  catch(e){if(e&&e.name==='AbortError')return;}
-  try{await navigator.clipboard.writeText(`${texto} ${link}`);contar('copiar');closeModal();showToast('Enlace copiado. Pégalo en el grupo del ramo');}
-  catch(e){showToast('No pudimos copiar el enlace. Intenta de nuevo.',true);}
+  compartiendoRamo=true;
+  try{
+    try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});contar('hoja');closeModal();return;}}
+    catch(e){if(e&&e.name==='AbortError')return;}
+    try{await navigator.clipboard.writeText(`${texto} ${link}`);contar('copiar');closeModal();showToast('Enlace copiado. Pégalo en el grupo del ramo');}
+    catch(e){showToast('No pudimos copiar el enlace. Intenta de nuevo.',true);}
+  }finally{compartiendoRamo=false;}
 }
 
 // ─── Recibir ───
