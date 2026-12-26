@@ -371,16 +371,19 @@ function gh_crearCalculoRamo(deps){
     });
     return den>0?num/den:null;
   }
-  function avgDeGrupoCalculado(res,estructura,catIds){
+  // `simple`: todas las evaluaciones valen lo mismo, sin mirar su peso (Macro de
+  // la FEN: «promedio simple entre Controles y Examen»).
+  function avgDeGrupoCalculado(res,estructura,catIds,simple=false){
     const valores=new Map((res.breakdown||[]).map(n=>[n.id,n.value]));
     const nodos=new Map((estructura.children||[]).map(n=>[n.id,n]));
     let num=0,den=0;
     (catIds||[]).forEach(id=>{
       const peso=Number((nodos.get(id)||{}).weight)||0,valor=valores.get(id);
-      if(peso>0&&valor!==null&&valor!==undefined){num+=valor*peso;den+=peso;}
+      if(peso>0&&valor!==null&&valor!==undefined){const w=simple?1:peso;num+=valor*w;den+=w;}
     });
     return den>0?num/den:null;
   }
+  const esConteo=g=>g?.type==='count_below'||g?.type==='groups_below';
   // Lo que compara el mínimo de una evaluación. Con pesos por casilla, el
   // promedio que pondera la nota final no es el que se exige: el mínimo de la
   // evaluación de pares del Laboratorio de Dinámica es sobre el promedio simple
@@ -482,14 +485,14 @@ function gh_crearCalculoRamo(deps){
             const valor=valorParaCompuerta(r,res,g.catId,notasEvaluadas);
             if(valor!==null && !gh_cumpleCompuerta(valor,g))topes.push(g.cap);
           } else if(g.type==='group_min'){
-            const ga=avgDeGrupoCalculado(res,arbol,g.catIds);
+            const ga=avgDeGrupoCalculado(res,arbol,g.catIds,g.promedio==='simple');
             if(ga!==null && !gh_cumpleCompuerta(ga,g)){
               const tope=(g.cap==='self')?ga:g.cap;
               (g.efecto==='reemplazar'?reemplazos:topes).push(tope);
             }
-          } else if(g.type==='count_below'){
-            const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,res,id,notasEvaluadas));
-            if(conteo&&conteo.incumple)topes.push(g.cap);
+          } else if(esConteo(g)){
+            const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,res,id,notasEvaluadas),ids=>avgDeGrupoCalculado(res,arbol,ids));
+            if(conteo&&conteo.incumple)topes.push(conteo.tope);
           }
         }
         if(reemplazos.length)v=Math.min(...reemplazos);
@@ -656,17 +659,17 @@ function gh_crearCalculoRamo(deps){
         const a=Array.isArray(c.pesosCasillas)?valorParaCompuerta(r,calculo.res,c.id,calculo.notas):valores.get(c.id);
         if(a!==null&&!gh_cumpleCompuerta(a,g))out.push({nombre:g.nombre||c.nombre,actual:a,min:g.min,cap:g.cap});
       } else if(g.type==='group_min'){
-        const ga=avgDeGrupoCalculado(calculo.res,calculo.estructura,g.catIds);
+        const ga=avgDeGrupoCalculado(calculo.res,calculo.estructura,g.catIds,g.promedio==='simple');
         if(ga!==null&&!gh_cumpleCompuerta(ga,g)){
           out.push({nombre:g.nombre||'Requisito',actual:ga,min:g.min,cap:(g.cap==='self')?ga:g.cap,grupo:true,...(g.efecto?{efecto:g.efecto}:{})});
         }
-      } else if(g.type==='count_below'){
-        const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,calculo.res,id,calculo.notas));
+      } else if(esConteo(g)){
+        const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,calculo.res,id,calculo.notas),ids=>avgDeGrupoCalculado(calculo.res,calculo.estructura,ids));
         if(conteo&&conteo.incumple){
-          const nombres=conteo.bajo.map(x=>(r.categorias||[]).find(c=>c.id===x.id)?.nombre).filter(Boolean);
+          const nombres=conteo.bajo.map(x=>x.nombre||(r.categorias||[]).find(c=>c.id===x.id)?.nombre).filter(Boolean);
           const peor=Math.min(...conteo.bajo.map(x=>x.valor));
           const minTxt=(Number.isInteger(g.min)?g.min.toFixed(1):String(g.min)).replace('.',',');
-          out.push({nombre:g.nombre||'Evaluaciones bajo el mínimo',actual:peor,min:g.min,cap:g.cap,conteo:{cuenta:conteo.cuenta,cantidad:g.cantidad,nombres},
+          out.push({nombre:g.nombre||'Evaluaciones bajo el mínimo',actual:peor,min:g.min,cap:conteo.tope,conteo:{cuenta:conteo.cuenta,cantidad:g.cantidad,nombres},
             resumen:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt}`,
             texto:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt} (${nombres.join(', ')})`});
         }
@@ -735,7 +738,7 @@ function gh_crearCalculoRamo(deps){
   // ninguna nota alcanza —la compuerta ya cerró bajo la meta—, se devuelve
   // fuera de escala para que la interfaz diga "ya no es posible".
   function exigenciaDeCompuertas(ramo,raiz,notas,objetivo,base){
-    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'||g.type==='count_below'));
+    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'||esConteo(g)));
     if(!compuertas.length)return null;
     const pendientes=calculateFinalGrade(raiz,notas).emptyLeaves;
     if(!pendientes.length)return null;
@@ -758,22 +761,26 @@ function gh_crearCalculoRamo(deps){
         const hojas=nodo.children.map(h=>proyectadas[h.id]).filter(v=>typeof v==='number');
         return hojas.length?hojas.reduce((a,b)=>a+b,0)/hojas.length:null;
       };
+      const valorDeGrupo=(ids,simple)=>{
+        let num=0,den=0;
+        (ids||[]).forEach(id=>{
+          const nodo=nodos.get(id),v=valorDe(id);
+          const peso=nodo?gh_weightOf(nodo,res.weightOverrides):0;
+          if(peso>0&&v!==null){const w=simple?1:peso;num+=v*w;den+=w;}
+        });
+        return den>0?num/den:null;
+      };
       let t=Infinity;
       for(const g of compuertas){
         if(g.type==='min_grade_required'){
           const v=valorEvaluacion(g.catId);
           if(v!==null&&!gh_cumpleCompuerta(v,g))t=Math.min(t,g.cap);
-        }else if(g.type==='count_below'){
-          const conteo=gh_conteoBajoMinimo(g,valorEvaluacion);
-          if(conteo&&conteo.incumple)t=Math.min(t,g.cap);
+        }else if(esConteo(g)){
+          const conteo=gh_conteoBajoMinimo(g,valorEvaluacion,valorDeGrupo);
+          if(conteo&&conteo.incumple)t=Math.min(t,conteo.tope);
         }else{
-          let num=0,den=0;
-          (g.catIds||[]).forEach(id=>{
-            const nodo=nodos.get(id),v=valorDe(id);
-            const w=nodo?gh_weightOf(nodo,res.weightOverrides):0;
-            if(w>0&&v!==null){num+=v*w;den+=w;}
-          });
-          if(den>0){const ga=num/den;if(!gh_cumpleCompuerta(ga,g))t=Math.min(t,g.cap==='self'?ga:g.cap);}
+          const ga=valorDeGrupo(g.catIds,g.promedio==='simple');
+          if(ga!==null&&!gh_cumpleCompuerta(ga,g))t=Math.min(t,g.cap==='self'?ga:g.cap);
         }
       }
       return t;
