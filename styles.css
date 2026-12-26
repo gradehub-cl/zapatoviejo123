@@ -2588,6 +2588,12 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   .modal-overlay:has(.sim-cats){align-items:center;}
   .modal-sheet:has(.sim-cats){height:min(760px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);border-radius:16px;max-width:600px;}
 }
+/* Teléfono acostado: el resumen fijo dejaba la lista sin alto; se desplaza todo. */
+@media(min-width:768px) and (max-height:520px){
+  .modal-sheet:has(.sim-cats){overflow-y:auto;}
+  .modal-sheet:has(.sim-cats) #modal-content{flex:none;}
+  .modal-sheet .sim-cats{flex:none;overflow:visible;}
+}
 
 /* ═══ PANTALLAS GRANDES ══════════════════════════════════════════════════
    La app se diseñó como columna de teléfono (430px) y hasta acá no tenía
@@ -9815,12 +9821,15 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 @media(max-width:767px){.app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;}}
 @media(max-width:767px){
   .app-nativa #modal .modal-sheet:has(.sim-cats){padding-bottom:0;border-radius:0;}
-  /* La lista llega al borde de abajo: con los botones arriba, terminaba cortada a
-     media fila sobre una franja vacía. El aire del final va dentro de la lista. */
-  .app-nativa .sim-cats{margin-bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border-radius:14px 14px 0 0;}
-  .app-nativa .sim-cat{background:var(--celda-agrupada);}
-  .app-nativa .sim-cat:last-child{border-radius:0 0 14px 14px;}
 }
+/* La lista llega al borde de abajo: con los botones arriba, terminaba cortada a
+   media fila sobre una franja vacía. El aire del final va dentro de la lista. */
+.app-nativa .sim-cats{margin-bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border-radius:14px 14px 0 0;}
+.app-nativa .sim-cat{background:var(--celda-agrupada);}
+.app-nativa .sim-cat:last-child{border-radius:0 0 14px 14px;}
+/* En iPad y con el teléfono acostado es una ventana al centro: sin el aire de la
+   hora arriba y con las cuatro esquinas iguales. */
+@media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:36px;}}
 /* Calculadora de notas a pantalla completa: fondo gris y tarjetas, como la ficha
    de ramo (Lucas, 24-12-2026). La nota lleva el color de las notas. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
