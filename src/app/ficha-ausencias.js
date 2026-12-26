@@ -52,7 +52,7 @@ function openRamo(id){
   transicionNativa('push',()=>{
     // La pestaña de donde viene queda marcada, como en iOS: dice a dónde lleva Volver.
     ['home','stats','agenda'].forEach(s=>document.getElementById('screen-'+s).classList.remove('active'));
-    ficha.classList.add('active');
+    document.getElementById('screen-ramo').classList.add('active');
     renderRamo();
     // Todos los ramos usan la misma pantalla: sin esto, uno se abría a la altura
     // en que quedó el anterior, con el promedio fuera de la vista.
