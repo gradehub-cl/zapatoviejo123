@@ -23,7 +23,9 @@ const {minificarJs,minificarCss}=require('../bin/minificar-dist.js');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
 const TOPES={
-  'data.js':65*KB,
+  // +1 KB (26-12-2026): las 65 carreras de la UACh sin malla (#2859). Son datos
+  // del onboarding, que va antes del login, así que no se pueden diferir.
+  'data.js':66*KB,
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
