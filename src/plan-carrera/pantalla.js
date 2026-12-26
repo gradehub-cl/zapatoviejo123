@@ -101,11 +101,18 @@ function planAvisosDatos(p){
 function planPintar(){
   const caja=document.getElementById('pc-raiz'),p=_planCarrera;
   if(!caja||!p)return;
-  const foco=document.activeElement&&caja.contains(document.activeElement)?document.activeElement.dataset.pcId:null;
+  const activo=document.activeElement,adentro=!!activo&&caja.contains(activo),foco=adentro?activo.dataset.pcId:null;
   const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0;
   caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML():p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
   if(hoja)hoja.scrollTop=antes;
-  if(foco)[...caja.querySelectorAll('[data-pc-id]')].find(x=>x.dataset.pcId===foco)?.focus({preventScroll:true});
+  // openModal() nombra la hoja una sola vez, con el título de carga: el nuevo hereda el id.
+  const titulo=caja.querySelector('.modal-title');
+  if(titulo)titulo.id='modal-titulo';
+  if(!adentro)return;
+  // Si el botón ya no está o quedó deshabilitado, el foco va al título y no a <body>.
+  const boton=foco?[...caja.querySelectorAll('[data-pc-id]')].find(x=>x.dataset.pcId===foco&&!x.disabled):null;
+  if(!boton&&titulo)titulo.tabIndex=-1;
+  (boton||titulo)?.focus({preventScroll:true});
 }
 function planPieHTML(boton=''){
   return `<div class="modal-btns"><button type="button" class="btn-cancel" data-pc="cerrar">Cerrar</button>${boton}</div>`;
@@ -152,7 +159,7 @@ function planImpactoHTML(p){
       const va=x.va,detalle=[va?va.texto:'',x.esperan?planCuantos(x.esperan,'ramo lo espera','ramos lo esperan'):''].filter(Boolean).join(' · ');
       return `<li><button type="button" class="plc-fila" data-pc="si" data-pc-arg="${esc(x.clave)}" data-pc-id="si-${esc(x.clave)}">
       <span class="plc-fila-texto"><span class="plc-nombre">${esc(x.nombre)}</span>${detalle?`<span class="plc-detalle">${esc(detalle)}</span>`:''}</span>
-      <span class="plc-atraso${x.atraso>0?' plc-atraso-si':''}">${planAtrasoCorto(x)}</span></button></li>`;}).join('')}</ul>
+      <span class="plc-atraso${x.atraso>0?' plc-atraso-si':''}">${planAtrasoCorto(x)}</span><svg class="ic plc-ver" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_VER}</svg></button></li>`;}).join('')}</ul>
     ${sinElectivos?'<p class="plc-nota">Todavía no cuenta tus electivos, que también ocupan espacio: con ellos podría no caber todo a tiempo.</p>':''}</section>`;
 }
 // La cadena más larga de ramos sin holgura, de arriba abajo.
@@ -162,7 +169,7 @@ function planRutaHTML(p){
   const otros=[...r.claves].filter(i=>!r.cadena.includes(i)).length;
   if(!r.cadena.length)return `<section class="plc-bloque"><h3 class="plc-titulo">Tu ruta crítica</h3><p class="plc-nota">${otros===1?'1 ramo no tiene':`${otros} ramos no tienen`} holgura: si lo${otros===1?'':'s'} repruebas, terminas después. Abajo ${otros===1?'dice':'dicen'} «Clave».</p></section>`;
   return `<section class="plc-bloque"><h3 class="plc-titulo">Tu ruta crítica</h3><p class="plc-nota">Cada uno pide el anterior. Si uno se atrasa, terminas después.</p>
-    <ol class="plc-ruta">${r.cadena.map(i=>{const t=plan.tareas[i];return `<li><button type="button" class="plc-fila" data-pc="ramo" data-pc-arg="${esc(t.clave)}" data-pc-id="c-${esc(t.clave)}"><span class="plc-fila-texto"><span class="plc-detalle">${esc(plan.periodos[plan.pos[i]])}</span><span class="plc-nombre">${esc(t.nombre)}</span></span></button></li>`;}).join('')}</ol>
+    <ol class="plc-ruta">${r.cadena.map(i=>{const t=plan.tareas[i];return `<li><button type="button" class="plc-fila" data-pc="ramo" data-pc-arg="${esc(t.clave)}" data-pc-id="c-${esc(t.clave)}"><span class="plc-fila-texto"><span class="plc-detalle">${esc(plan.periodos[plan.pos[i]])}</span><span class="plc-nombre">${esc(t.nombre)}</span></span><svg class="ic plc-ver" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_VER}</svg></button></li>`;}).join('')}</ol>
     ${otros?`<p class="plc-nota">${otros===1?'Otro ramo tampoco tiene holgura: abajo dice':`Otros ${otros} ramos tampoco tienen holgura: abajo dicen`} «Clave».</p>`:''}</section>`;
 }
 function planTareaHTML(p,i){
