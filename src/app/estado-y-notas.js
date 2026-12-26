@@ -16,7 +16,7 @@ function showToast(msg,isError=false,accion=null){
   t.classList.remove('con-accion');
   if(conAccion){
     const b=document.createElement('button');b.type='button';b.className='toast-accion';b.textContent=accion.etiqueta||'Deshacer';
-    b.addEventListener('click',()=>{clearTimeout(_toastTimer);t.classList.remove('show','con-accion');accion.alTocar();},{once:true});
+    b.addEventListener('click',()=>{ocultarToast();accion.alTocar();},{once:true});
     t.appendChild(b);t.classList.add('con-accion');
   }
   // Con el teclado abierto, abajo queda tapado: el aviso sube con él.
@@ -24,7 +24,15 @@ function showToast(msg,isError=false,accion=null){
   t.classList.add('show');
   clearTimeout(_toastTimer);
   // Con un botón hay que alcanzar a leerlo y tocarlo: más tiempo en pantalla.
-  _toastTimer=setTimeout(()=>t.classList.remove('show','con-accion'),conAccion?6000:2800);
+  _toastTimer=setTimeout(ocultarToast,conAccion?6000:2800);
+}
+// Al irse también se vacía: transparente seguía ahí para VoiceOver y el teclado,
+// con el texto viejo y un «Deshacer» invisible que todavía funcionaba.
+function ocultarToast(){
+  const t=document.getElementById('toast');
+  clearTimeout(_toastTimer);
+  t.classList.remove('show','con-accion');
+  _toastTimer=setTimeout(()=>{t.textContent='';},300);
 }
 // ¿Está disponible localStorage? (en sandbox/preview o navegación privada puede estar bloqueado)
 let _storageOK=true;

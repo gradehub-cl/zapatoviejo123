@@ -14,6 +14,7 @@
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
+    "src/app/momento-semestre.js",
     "src/app/hoy-inicio.js",
     "src/app/opinar-cierre.js",
     "src/app/tomas-ramos.js",
