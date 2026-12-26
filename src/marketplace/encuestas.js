@@ -65,7 +65,8 @@ function entradaEncuestaHTML(){
 }
 async function abrirMiEncuesta(){
   const uid=currentUser?.id,version=encuestaVersion;
-  if(!uid||!encuestaConexion())return;
+  if(!uid)return;
+  if(!encuestaConexion()){showToast('No pudimos abrir la encuesta. Revisa tu conexión e intenta de nuevo.',true);return;}
   try{
     const {data,error}=await supabaseClient.rpc('mi_encuesta_activa');
     if(!encuestaSigue(uid,version))return;
