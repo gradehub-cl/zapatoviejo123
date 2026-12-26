@@ -41,10 +41,24 @@ function simCombinadas(c){
   // acá —y como simCatAvg se llama al pintar, la ventana del simulador quedaba
   // rota apenas se abría. normalize() lo garantiza al cargar, pero no una
   // categoría creada en esta sesión por un camino que lo olvide.
-  return [...(Array.isArray(c.notas)?c.notas:[]), ...((simState[c.id]||[]).map(s=>({
-    valor:s.valor,peso:1,
+  const notas=Array.isArray(c.notas)?c.notas:[],simuladas=simState[c.id]||[];
+  // La que ocupa una pendiente de la lista («I3», con fecha) la reemplaza, con
+  // su peso: si quedan las dos, la meta cuenta esa evaluación dos veces.
+  const suya=s=>s.pendienteId?simPendientes(c).find(n=>n.id===s.pendienteId):null;
+  const ocupadas=new Set(simuladas.map(suya).filter(Boolean));
+  return [...notas.filter(n=>!ocupadas.has(n)), ...simuladas.map(s=>({
+    valor:s.valor,peso:suya(s)?.peso||1,
     ...(Number.isInteger(s.slot)?{slot:s.slot}:{}),
-  })))];
+  }))];
+}
+// Lista abierta: las evaluaciones ya anotadas que esperan su nota, en orden.
+function simPendientes(c){
+  return (Array.isArray(c.notas)?c.notas:[]).filter(n=>n&&n.id&&n.valor==null&&!Number.isInteger(n.slot));
+}
+// La primera pendiente que ninguna nota simulada ocupa todavía.
+function simPendienteLibre(c){
+  const ocupadas=new Set((simState[c.id]||[]).map(n=>n.pendienteId));
+  return simPendientes(c).find(n=>!ocupadas.has(n.id))||null;
 }
 function simCatAvg(c){return avgPond(simCombinadas(c));}
 // Proyección del simulador: mismo motor y mismas compuertas que el promedio real.
@@ -108,6 +122,15 @@ function simToggleFalta(catId){
     simAusencias[catId]={hacia:destino.id,tipo:'traspaso'};
   }
   renderSimulador();
+  simEnfocarFalta(catId);
+}
+// Rehacer la lista borra el control tocado: el foco sigue en esa evaluación.
+// Si «Falté» ya no se ofrece, va a su nombre: un campo abriría el teclado.
+function simEnfocarFalta(catId){
+  const control=document.getElementById(`sim-falta-${catId}`)||document.getElementById(`sim-falta-btn-${catId}`);
+  if(control&&!control.hidden){control.focus();return;}
+  const nombre=document.getElementById(`sim-cat-avg-${catId}`)?.parentElement?.querySelector('.sim-cat-name');
+  if(nombre){nombre.tabIndex=-1;nombre.focus();}
 }
 function simSetFalta(catId,valor){
   const [tipo,hacia]=String(valor||'').split('|');
@@ -115,7 +138,7 @@ function simSetFalta(catId,valor){
   else if(hacia)simAusencias[catId]={hacia,tipo:tipo==='reemplazo'?'reemplazo':'traspaso'};
   else return;
   renderSimulador();
-  if(tipo==='promedio')document.getElementById(`sim-falta-${catId}-fuente-0`)?.focus();
+  document.getElementById(`sim-falta-${catId}${tipo==='promedio'?'-fuente-0':''}`)?.focus();
 }
 function simSetFaltaFuente(catId,indice,fuente){
   const falta=simAusencias[catId];
@@ -134,7 +157,11 @@ let simMeta=4.0;
 function simCambiarMeta(d){
   const e=escalaNotas();
   simMeta=Math.round(Math.min(e.max,Math.max(e.min,simMeta+d))*10)/10;
+  const foco=document.activeElement;
   renderSimulador();
+  // Al llegar al límite el botón tocado se apaga y el foco se perdería.
+  if(foco?.disabled&&/^sim-meta-(menos|mas)$/.test(foco.id))
+    document.getElementById(foco.id==='sim-meta-mas'?'sim-meta-menos':'sim-meta-mas')?.focus();
 }
 function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   const m=notaDeEscala(meta),aprobar=Math.abs(meta-escalaNotas().aprueba)<1e-9;
@@ -357,8 +384,10 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const sola=!Number.isInteger(slot)&&simNotaSola(r,c);
   // Sigue la cuenta de las notas que ya tiene: tras «Tareas 3» viene la 4.
   const numero=(c.notas||[]).filter(n=>n&&n.valor!=null).length+indice+1;
-  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:`Nota ${numero}`;
-  const lector=Number.isInteger(slot)||sola?etiqueta:`${c.nombre}, nota ${numero}`;
+  const abierta=!Number.isInteger(slot)&&!sola;
+  const pendiente=!abierta?null:nota?simPendientes(c).find(n=>n.id===nota.pendienteId):simPendienteLibre(c);
+  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:pendiente?.nombre||`Nota ${numero}`;
+  const lector=!abierta?etiqueta:pendiente?.nombre?`${c.nombre}, ${pendiente.nombre}`:`${c.nombre}, nota ${numero}`;
   // Teclado de números, salvo que esta evaluación ya se califique con letras.
   const e=escalaNotas(),rango=`${notaDeEscala(e.min)}–${notaDeEscala(e.max)}`;
   const conLetras=(c.notas||[]).some(n=>n&&calificacionConceptualGuardada(n));
@@ -368,7 +397,7 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
       ${ofreceFalta?`<button type="button" class="sim-falta-btn" id="sim-falta-btn-${esc(c.id)}"
         onclick="simToggleFalta(${esc(JSON.stringify(c.id))})"${nota?' hidden':''} aria-label="Falté a ${esc(c.nombre)}">Falté</button>`:''}
       <input type="text" inputmode="${conLetras?'text':'decimal'}" autocapitalize="characters" autocomplete="off" maxlength="4"
-        id="${esc(id)}" data-sim-id="${esc(nota?.id||'')}" value="${nota?esc(textoCalificacionNota(nota)):''}"
+        id="${esc(id)}" data-sim-id="${esc(nota?.id||'')}" data-sim-pendiente="${esc(pendiente?.id||'')}" value="${nota?esc(textoCalificacionNota(nota)):''}"
         placeholder="${rango}" aria-label="Nota hipotética de ${esc(lector)}"
         oninput="simNotaAlEscribir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"
         onblur="simNotaAlSalir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"/>
@@ -420,7 +449,8 @@ function simNotaAlEscribir(catId,slot,input){
   }else if(anterior){
     asignarCalificacionNota(anterior,raw,nota);
   }else{
-    const nueva=asignarCalificacionNota({id:uid(),...(fija?{slot}:{})},raw,nota);
+    const pendienteId=!fija&&!sola&&input.dataset?.simPendiente;
+    const nueva=asignarCalificacionNota({id:uid(),...(fija?{slot}:{}),...(pendienteId?{pendienteId}:{})},raw,nota);
     const fila=!fija&&!sola&&input.closest?input.closest('.sim-field-row'):null;
     const posicion=fila?.parentElement?Array.from(fila.parentElement.children).indexOf(fila):-1;
     if(posicion>=0)lista.splice(Math.min(posicion,lista.length),0,nueva);
@@ -470,7 +500,8 @@ function simAddNota(catId){
     slot=Array.from({length:cat.slots},(_,i)=>i).find(i=>!ocupadas.has(i));
     if(slot===undefined){showToast(`Ya simulaste las ${cat.slots} casillas de ${cat.nombre}`,true);return;}
   }
-  simState[catId].push(asignarCalificacionNota({id:uid(),...(slot===undefined?{}:{slot})},rawNota,val));
+  const libre=slot===undefined&&!simNotaSola(r,cat)?simPendienteLibre(cat):null;
+  simState[catId].push(asignarCalificacionNota({id:uid(),...(slot===undefined?{}:{slot}),...(libre?{pendienteId:libre.id}:{})},rawNota,val));
   renderSimulador();
   setTimeout(()=>{const i=document.getElementById('sim-in-'+catId);if(i)i.focus();},30);
 }
@@ -491,7 +522,7 @@ function simCommit(){
         if(fija!==conCasilla||(fija&&(s.slot<0||s.slot>=c.slots)))continue;
         const notas=c.notas||[];
         // La casilla puede tener fecha o haberse llenado mientras se confirmaba.
-        const enLugar=fija?notas.filter(n=>n.slot===s.slot):sola?notas:[];
+        const enLugar=fija?notas.filter(n=>n.slot===s.slot):sola?notas:s.pendienteId?notas.filter(n=>n.id===s.pendienteId):[];
         if(enLugar.some(n=>n.valor!=null))continue;
         const pendiente=enLugar[0];
         const nota=pendiente||{
