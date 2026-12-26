@@ -127,7 +127,7 @@ async function abrirDirectorioClases(){
   raiz.innerHTML=cabeceraDirectorioHTML();openModal();
   const input=raiz.querySelector('#directorio-buscar'),resultados=raiz.querySelector('#directorio-resultados'),estado=raiz.querySelector('#directorio-estado');
   const vigente=()=>version===vistaDirectorioVersion&&currentUser?.id===uid&&S.tenant===tenant&&input.isConnected&&document.getElementById('directorio-buscar')===input&&document.getElementById('modal').classList.contains('open');
-  let categoria='',perfiles=[],anuncios=[],nombres=nombresRamosParaClases(tenant),lista=false;
+  let categoria='',perfiles=[],anuncios=[],nombres=nombresRamosParaClases(tenant),lista=false,fallaronAnuncios=false;
   const limpiarObservacion=crearObservadorDirectorio();limpiarDirectorioActual=limpiarObservacion;
   const cerrar=()=>{limpiarObservacion();closeModal();};raiz.querySelector('[data-directorio-cerrar]').addEventListener('click',cerrar);
   const pintar=()=>{
@@ -139,7 +139,8 @@ async function abrirDirectorioClases(){
     const pagados=enBanners?[]:anunciosDestacadosDirectorio(anuncios,input.value,categoria,nombres);
     const activos=enBanners?anunciosActivosDirectorio(anuncios,input.value,categoria,nombres):[];
     const n=grupos.destacados.length+grupos.normales.length+pagados.length+activos.length;
-    estado.textContent=n?`${n} ${n===1?'resultado':'resultados'}`:perfiles.length||input.value.trim()||categoria?'No encontramos perfiles con estos filtros.':'';
+    const conteo=n?`${n} ${n===1?'resultado':'resultados'}`:perfiles.length||input.value.trim()||categoria?'No encontramos perfiles con estos filtros.':'';
+    estado.textContent=fallaronAnuncios?`${conteo}${n?'. ':conteo?' ':''}No pudimos cargar los anuncios.`:conteo;
     resultados.setAttribute('aria-busy','false');
     const tarjetas=p=>p.map(x=>tarjetaDirectorioHTML(x)).join('');
     resultados.innerHTML=`${activos.length?`<section class="directorio-seccion directorio-banners" aria-labelledby="directorio-banners-titulo"><h2 id="directorio-banners-titulo">Anuncios activos</h2>${activos.map(bannerDirectorioHTML).join('')}</section>`:''}${pagados.length||grupos.destacados.length?`<section class="directorio-seccion"><h2>Destacados</h2><p class="profesor-info">Publicidad · espacios destacados</p><div class="directorio-grilla">${pagados.map(a=>`<div class="directorio-publicidad">${tarjetaCatalogoClase(a)}</div>`).join('')}${tarjetas(grupos.destacados)}</div></section>`:''}
@@ -164,7 +165,7 @@ async function abrirDirectorioClases(){
     await cargarMallaVisorApoyo();
     if(!vigente())return true;
     // Los anuncios conservan exactamente su medición y costo actuales.
-    try{anuncios=await cargarAnunciosClases(tenant,{propagarError:true});}catch(e){estado.textContent='Los perfiles están disponibles; no pudimos cargar los anuncios.';}
+    try{anuncios=await cargarAnunciosClases(tenant,{propagarError:true});}catch(e){fallaronAnuncios=true;}
     if(!vigente())return true;
     catalogoClasesActual=anuncios;impresionesCatalogo=new Set();eventosCatalogo=new Map();
     logosCatalogoClases=await logosDeAnuncios(anuncios.map(a=>a.id));if(!vigente())return true;
