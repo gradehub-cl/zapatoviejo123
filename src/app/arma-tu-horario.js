@@ -50,7 +50,7 @@ function armaHorarioCaja(){
 }
 function armaHorarioNuevo(){
   if(typeof track==='function')track('arma_horario_nuevo',{});
-  _proximo=proximoEstadoInicial(proximoDueno());
+  _proximo=proximoEstadoInicial(proximoDueno(),true);
   if(typeof armadorManualDisponible==='function'&&armadorManualDisponible())_manual=armadorManualEstado(proximoDueno());
   abrirProximoSemestre();
 }

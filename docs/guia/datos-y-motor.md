@@ -124,6 +124,15 @@ fecha inventada.
 // cantidad, min, cap}]`. La nota necesaria la respeta como las demás.
 { type:'count_below', catIds:[...], cantidad:3, min:4.0, cap:3.9 }
 
+// Lo mismo, contando partes del curso (TMA01002: dos unidades bajo 3,95).
+// Preset: `reprobarPorCantidad:[{nombre, etiqueta, grupos:[nombres de grupos],
+// cantidad, min, cap}]`. cap:'self' → la final es la menor de ellas.
+{ type:'groups_below', grupos:[{nombre, catIds}], catIds:[...], cantidad:2, min:3.95, cap:'self' }
+
+// promedio:'simple' → cada evaluación vale lo mismo (Macro FEN: 3,5 de promedio
+// simple entre Controles y Examen, que pesan 50 y 30).
+{ type:'group_min', catIds:[...], min:3.5, cap:3.9, promedio:'simple' }
+
 // decimales:2 → el mínimo se mide a la centésima (IIC2233: 3,945 cumple 3,95).
 { type:'group_min', catIds:[...], min:3.95, cap:3.9, decimales:2, redondearPonderado:2 }
 

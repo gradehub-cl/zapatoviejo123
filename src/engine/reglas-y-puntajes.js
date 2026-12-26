@@ -23,12 +23,20 @@ function gh_cumpleCompuerta(valor,g){
 // «Tres o más capítulos bajo 4,0 reprueba» (MED310B). Cuenta las evaluaciones
 // del conjunto que ya tienen nota y quedan bajo el mínimo, medidas como
 // cualquier compuerta. null si ninguna tiene nota todavía.
-function gh_conteoBajoMinimo(g,valorDe){
-  const ids=Array.isArray(g&&g.catIds)?g.catIds:[];
-  const conNota=ids.map(id=>({id,valor:valorDe(id)})).filter(x=>typeof x.valor==='number');
+//
+// `groups_below` cuenta partes del curso en vez de evaluaciones sueltas: Física I
+// de Tecnología Médica (TMA01002) mira el promedio de cada unidad. `valorDeGrupo`
+// recibe las evaluaciones de la parte. Con `cap:'self'` la final es la menor de
+// las que quedaron bajo el mínimo; `tope` ya viene resuelto.
+function gh_conteoBajoMinimo(g,valorDe,valorDeGrupo){
+  const partes=g&&g.type==='groups_below'
+    ?(Array.isArray(g.grupos)?g.grupos:[]).map(x=>({id:x.nombre,nombre:x.nombre,valor:valorDeGrupo(x.catIds)}))
+    :(Array.isArray(g&&g.catIds)?g.catIds:[]).map(id=>({id,valor:valorDe(id)}));
+  const conNota=partes.filter(x=>typeof x.valor==='number');
   if(!conNota.length)return null;
   const bajo=conNota.filter(x=>!gh_cumpleCompuerta(x.valor,g));
-  return {bajo,cuenta:bajo.length,incumple:bajo.length>=g.cantidad};
+  return {bajo,cuenta:bajo.length,incumple:bajo.length>=g.cantidad,
+    tope:g.cap==='self'?Math.min(...bajo.map(x=>x.valor)):g.cap};
 }
 // La nota oficial que ve la persona: redondeada a la décima con margen de punto
 // flotante. Un final de exactamente 3,95 puede llegar como 3,9499999999999993

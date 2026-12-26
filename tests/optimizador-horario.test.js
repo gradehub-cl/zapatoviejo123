@@ -64,7 +64,7 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     return [...grupos.values()].map(g=>{
       const c=x=>(x.f.vacantes_disponibles===0?PESOS.sinCupos:0)+PESOS.profe*x.profe+x.riesgo;
       g.sort((a,b)=>c(a)-c(b)||a.f.seccion-b.f.seccion);
-      return {secs:g,fijo:g[0].fijo,ayu:g[0].ayu,campus:g[0].f.campus,nrc:g[0].f.nrc};
+      return {s,secs:g,fijo:g[0].fijo,ayu:g[0].ayu,campus:g[0].f.campus,nrc:g[0].f.nrc};
     });
   });
   const base=gs=>{
@@ -87,7 +87,8 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     }
     return c;
   };
-  const choques=(g,h)=>g.fijo.filter(k=>h.fijo.includes(k)).length;
+  const falta=pref.falta||[]; // a esos ramos se puede faltar: su tope cuesta, pero vale
+  const choques=(g,h)=>falta.includes(g.s)||falta.includes(h.s)?0:g.fijo.filter(k=>h.fijo.includes(k)).length;
   const total=gs=>{let n=0;gs.forEach((g,i)=>gs.forEach((h,j)=>{if(j<i)n+=choques(g,h);}));return n;};
   const max=pref.maxTopes||0;
   const firmeza=(gs,b0)=>gs.reduce((suma,g,i)=>{
@@ -128,6 +129,7 @@ console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
     if(i%5===2)pref.moduloDesde=2;
     if(i%5===3)pref.bloqueos=['L1','W5','J3'];
     if(i%7===0)pref.maxTopes=1;
+    if(i%6===4)pref.falta=[uno(o.siglas)];
     if(i%3===0){const antes=azar();pref.turno=()=>({antes,llevan:0});}
     const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref),f=ingenuo(o,pref);
     casos++;
@@ -143,6 +145,23 @@ console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
   chk(`el costo del mejor coincide en ${casos} ofertas (${sin} sin solución)${mal.length?' — '+mal.slice(0,5).join(' '):''}`,!mal.length&&sin>5&&sin<200);
   chk('todas las opciones son válidas y su costo es el de la definición',malos5===0);
   chk(`«lo mínimo posible» de días y de ventanas es exacto (${minimos})`,minimos>150&&malMinimos===0);
+}
+
+console.log('\nLo que más importa va primero');
+{
+  let mal=0,distinta=0;
+  for(let i=0;i<120;i++){
+    const o=oferta(entre(2,5),6),pref={opiniones:o.opiniones,maximo:5},f=ingenuo(o,pref).todas;
+    if(!f.length)continue;
+    const base=ctx.optimizarHorarios(o.secciones,o.siglas,pref).combinaciones;
+    for(const [prioridad,vale] of [['dias',c=>c.medidas.dias===Math.min(...f.map(t=>t.dias))],['ventanas',c=>cerca(c.medidas.horas,Math.min(...f.map(t=>t.horas)))]]){
+      const r=ctx.optimizarHorarios(o.secciones,o.siglas,{...pref,prioridad}).combinaciones;
+      const nrcs=xs=>xs.map(c=>c.ramos.map(x=>x.secciones[0].nrc).join()).sort().join('|');
+      if(!vale(r[0])||r[0].rol!==prioridad||nrcs(r)!==nrcs(base))mal++;
+      if(nrcs([r[0]])!==nrcs([base[0]]))distinta++;
+    }
+  }
+  chk(`la primera es la mejor en eso y las opciones son las mismas (${distinta} veces cambió)`,mal===0&&distinta>5);
 }
 
 console.log('\nSi se llena: el cambio que mueve menos ramos');
@@ -217,6 +236,9 @@ console.log('\nCasos hechos a mano');
   chk('sin permiso, un tope de cátedra no se propone',!ctx.optimizarHorarios(o,s,{}).combinaciones.length);
   const con=ctx.optimizarHorarios(o,s,{maxTopes:1}).combinaciones[0];
   chk('con permiso sale y se avisa como tope de clases',con&&con.avisos.some(a=>a.tipo==='tope_clase')&&!con.avisos.some(a=>a.tipo==='tope'));
+  const falta=ctx.optimizarHorarios(o,s,{falta:['BBB1000']}).combinaciones[0];
+  chk('si puede faltar a uno, los topes con ese ramo valen y se avisan',falta&&falta.avisos.some(a=>a.tipo==='tope_clase'));
+  chk('faltar a un ramo que no topa no abre los demás topes',!ctx.optimizarHorarios(o,s,{falta:['CCC1000']}).combinaciones.length);
   chk('dice qué par no cabe',JSON.stringify(ctx.optimizarParesImposibles(o,s,{}))==='[["AAA1000","BBB1000"]]');
   const sueltas=ctx.optimizarSoltando([{id:'nada',secciones:o,siglas:s,preferencias:{}},{id:'tope',secciones:o,siglas:s,preferencias:{maxTopes:1}},{id:'sinB',secciones:o,siglas:['AAA1000','CCC1000'],preferencias:{}}]);
   chk('dice qué soltar para que calce',sueltas.map(x=>x.id).sort().join()==='sinB,tope');
@@ -275,6 +297,52 @@ console.log('\nTamaño real: 5 a 8 ramos con hasta 20 secciones');
   chk(`termina la búsqueda en casi todas (${cortados} de 60 sin terminar, y lo avisa)`,cortados<=2);
   chk('nunca pasa de 4.500 pasos por búsqueda: el tiempo tiene techo',nodos<=4*4501);
   chk('cuando acepta un margen o se corta, el resultado queda dentro de él',mirados>0&&fuera===0);
+}
+
+console.log('\nTomar N entre los candidatos: 150 ofertas contra fuerza bruta');
+{
+  const grupos=(xs,n)=>n===0?[[]]:xs.flatMap((x,i)=>grupos(xs.slice(i+1),n-1).map(r=>[x,...r]));
+  let mal=[],malos=0,sin=0,minimos=0,repetidas=0;
+  for(let i=0;i<150;i++){
+    const M=entre(3,5),N=entre(1,M-1),o=oferta(M,4,{campus:i%4===0,modulos:i%3?8:4});
+    const seguros=i%2?o.siglas.slice(0,entre(0,N)):[],pref={opiniones:o.opiniones,maximo:5,cuantos:N,seguros};
+    if(i%5===1)pref.diasLibres=[uno(['L','M','W','J','V'])];
+    if(i%7===0)pref.maxTopes=1;
+    const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref);
+    const todas=grupos(o.siglas,N).filter(g=>seguros.every(s=>g.includes(s))).flatMap(g=>ingenuo({...o,siglas:g},pref).todas).sort((a,b)=>a.costo-b.costo);
+    if(!todas.length){sin++;if(r.combinaciones.length)mal.push(i);continue;}
+    if(r.incompleto||r.margen||!r.combinaciones.length||!cerca(r.combinaciones[0].costo,todas[0].costo)){mal.push(i+':'+r.combinaciones[0]?.costo+'≠'+todas[0].costo);continue;}
+    if(r.minimos.dias!==Math.min(...todas.map(t=>t.dias))||!cerca(r.minimos.horas,Math.min(...todas.map(t=>t.horas))))minimos++;
+    for(const c of r.combinaciones){
+      const suya=todas.find(t=>t.nrcs.length===c.ramos.length&&c.ramos.every(x=>t.nrcs.includes(x.secciones[0].nrc)));
+      if(!suya||!cerca(suya.costo,c.costo)||c.ramos.length!==N||!seguros.every(s=>c.ramos.some(x=>x.sigla===s)))malos++;
+    }
+    if(new Set(r.combinaciones.map(c=>c.ramos.map(x=>x.secciones[0].nrc).join())).size!==r.combinaciones.length)repetidas++;
+  }
+  chk(`la primera es la óptima entre todos los grupos de ramos (${sin} sin solución)`,mal.length===0||console.log(mal.slice(0,5)));
+  chk('los mínimos de días y ventanas miran todos los grupos',minimos===0);
+  chk('cada opción toma N ramos, lleva los seguros y cuesta lo que dice la definición',malos===0);
+  chk('y ninguna se repite',repetidas===0);
+}
+{
+  const base=[sec('TST2001',1,[b(['L','W'],2)]),sec('TST2002',1,[b(['L','W'],3)]),sec('TST2003',1,[b(['L','W'],2)])],siglas=['TST2001','TST2002','TST2003','TST2004'];
+  const con=(cuantos,seguros=[],mas={})=>ctx.optimizarHorarios(base,siglas,{cuantos,seguros,...mas});
+  const r=con(2);
+  chk('un candidato sin secciones no bloquea: queda saltado',r.combinaciones.length===2&&r.sinSecciones.length===0&&r.saltados.join()==='TST2004');
+  const s=con(2,['TST2004']);
+  chk('uno con candado y sin secciones sí bloquea, y es el único que se nombra',!s.combinaciones.length&&s.sinSecciones.join()==='TST2004');
+  chk('si no alcanzan los que tienen secciones, se dice',!ctx.optimizarHorarios(base.slice(0,1),siglas,{cuantos:2}).combinaciones.length);
+  chk('dos con candado que topan: no hay horario, aunque otros sí calcen',!con(2,['TST2001','TST2003']).combinaciones.length&&!con(2,['TST2001','TST2003']).sinSecciones.length);
+  chk('sin elegir cuántos, todo sigue igual: el que falta bloquea',ctx.optimizarHorarios(base,siglas,{}).sinSecciones.join()==='TST2004');
+  chk('soltar un candado destraba',ctx.optimizarSoltando([{id:'a',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001']}},{id:'b',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001','TST2003']}}]).map(x=>x.id).join()==='a');
+}
+{
+  let pasos=0,vacias=0,peor=0;
+  for(let i=0;i<4;i++){
+    const o=oferta(8,30),t=Date.now(),r=ctx.optimizarHorarios(o.secciones,o.siglas,{opiniones:o.opiniones,maximo:5,cuantos:4+i%3});
+    pasos=Math.max(pasos,r.nodos);if(!r.combinaciones.length)vacias++;peor=Math.max(peor,Date.now()-t);
+  }
+  chk(`8 candidatos con 30 secciones: siempre responde y con tope de pasos (${pasos} pasos, ${peor} ms)`,vacias===0&&pasos<30000);
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

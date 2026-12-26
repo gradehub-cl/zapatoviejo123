@@ -552,12 +552,6 @@ const PRESETS_FEN={
   'Introducción a la Macroeconomía':{
     periodo:'2026-1',
     creditos:6,
-    // "Promedio simple entre Controles y Examen Final igual o superior a 3.5":
-    // la compuerta de grupo pondera por peso (50 y 30), que no es un promedio
-    // simple. No se aproxima con la regla equivocada.
-    noCalcula:[
-      'Además del 4,0 final, para aprobar necesitas 3,5 o más en el promedio simple entre tu nota de Controles y el Examen',
-    ],
     reglasDelCurso:[
       'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya son distintas, edita las ponderaciones',
       'Si faltas justificadamente a más de un control, ese porcentaje pasa al Examen',
@@ -576,6 +570,10 @@ const PRESETS_FEN={
     // Macro Influencers es grupal: regla general de la cabecera.
     grupos:[
       {nombre:'Evaluaciones individuales',evals:['Controles','Examen','Seguimiento Macro','Análisis Flash'],min:4.0,cap:'self'},
+      // "Promedio simple entre Controles y Examen Final igual o superior a 3.5".
+      // No dice que se aproxime, así que un 3,45 no cumple, ni con qué nota se
+      // reprueba: queda en 3,9.
+      {nombre:'Controles y Examen',evals:['Controles','Examen'],promedio:'simple',min:3.5,cap:3.9,exacto:true},
     ],
   },
   // Estadística II · ENMES2505 (el programa lo cita MES-250) · Otoño 2026,

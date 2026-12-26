@@ -2936,6 +2936,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-ramos,.px-aj-ops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .px-aj-ramo{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:.8125rem;font-weight:600;}
 .px-aj-titulo,.px-aj-grupo,.px-aj-horas{margin-top:20px;}
+.px-aj-titulo+.px-nota{margin:4px 0 0;}
 .px-aj-grupo .px-label,.px-aj-hora .px-label{margin:0 0 6px;}
 .px-aj-op,.px-aj-sel{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
 .px-aj-op[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--card);}
@@ -2943,6 +2944,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-horas,.px-aj-dias{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .px-aj-dias{grid-template-columns:repeat(5,1fr);gap:4px;}
 .px-aj-dias .px-aj-op{min-width:0;padding:0;}
+.px-aj-dos{display:grid;grid-template-columns:1fr 1fr;}
+.px-aj-dos .px-aj-op{min-width:0;padding:4px;}
 .px-aj-sel{width:100%;padding:0 8px;}
 .px-aj-limpiar{margin-top:16px;}
 .px-aj-mas{margin:12px 0;}
@@ -3035,6 +3038,10 @@ button.px-aj-ramo{min-height:44px;background:var(--card);color:var(--fg);font:in
 .opt-porque li+li{margin-top:4px;}
 .opt-mueve{margin:4px 0 8px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .opt-topes{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:16px;font-size:.875rem;cursor:pointer;}
+.opt-topes .px-aj-sel{flex:none;width:auto;min-width:120px;}
+#px-cuantos .px-nota{margin:4px 0 12px;}
+.opt-seguro{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px 16px;}
+.opt-seguro .ic{width:18px;height:18px;}
 .opt-destraba h3{margin:16px 0 8px;font-size:.875rem;font-weight:700;color:var(--fg);}
 .opt-destraba ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
 .opt-destraba button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
@@ -3183,7 +3190,8 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
   letter-spacing:-.005em;}
 /* Selector de apariencia (Ajustes). «Sistema» es el default: sigue al SO.
    Claro y oscuro escriben data-modo en :root y ganan sobre la media query. */
-.modo-grid{display:flex;gap:6px;}
+/* Las tres grillas de Apariencia comparten separación: sus columnas calzan. */
+.modo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .modo-opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px;background:var(--muted);border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-family:var(--font-ui);transition:border-color var(--motion-fast),background var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.modo-opt:hover{background:var(--border);}}
 .modo-opt.sel{border-color:var(--primary);background:var(--primary-light);}
@@ -3191,14 +3199,14 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
 .modo-opt.sel .modo-opt-name{color:var(--primary);}
 .modo-opt-sub{font-size:0.6875rem;color:var(--fg3);line-height:1.2;text-align:center;}
 .accent-picker-label{display:block;margin-top:22px;}
-.accent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:3px 2px 5px;}
+.accent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .accent-opt{display:flex;min-width:0;flex-direction:column;align-items:center;gap:7px;padding:9px 6px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--fg2);font-family:var(--font-ui);font-size:0.6875rem;font-weight:600;cursor:pointer;transition:border-color var(--motion-fast),background var(--motion-fast),color var(--motion-fast);}
 .accent-opt.sel{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
 .accent-swatch{width:30px;height:30px;border:3px solid var(--card);border-radius:50%;background:linear-gradient(var(--gradient-accent),var(--swatch-light) 0 50%,var(--swatch-dark) 50%);box-shadow:0 0 0 1px var(--border2);}
 .accent-opt.sel .accent-swatch{box-shadow:0 0 0 2px var(--primary),0 3px 10px color-mix(in srgb,var(--primary),transparent 65%);}
 /* Fondo se muestra como una pequeña superficie, no como otro acento: su
    contraste y textura importan más que un punto de color. */
-.fondo-grid{display:flex;gap:8px;}
+.fondo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .fondo-opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--fg2);font-family:var(--font-ui);font-size:.6875rem;font-weight:600;cursor:pointer;transition:border-color var(--motion-fast),background var(--motion-fast),color var(--motion-fast);}
 .fondo-opt.sel{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
 .fondo-swatch{width:36px;height:27px;border:2px solid var(--card);border-radius:6px;background:linear-gradient(var(--gradient-accent),var(--swatch-light) 0 50%,var(--swatch-dark) 50%);box-shadow:0 0 0 1px var(--border2);}
@@ -7727,7 +7735,9 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 
 .perfil-grupo h2{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg3);}
 .perfil-grupo ul{list-style:none;margin:0;padding:0;}
-.perfil-grupo li+li{border-top:1px solid var(--border);}
+/* Solo entre filas visibles: «Nombre y correo» está escondida salvo al buscar y
+   dejaba una línea suelta encima de la primera. */
+.perfil-grupo li:not([hidden])~li{border-top:1px solid var(--border);}
 .perfil-fila{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .perfil-icono{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--fg2);}
 .perfil-icono .ic{width:21px;height:21px;}
@@ -9954,6 +9964,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-celda{display:flex;flex-direction:column;gap:2px;width:100%;min-height:48px;padding:2px;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:8px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);color:var(--fg);font:inherit;cursor:pointer;}
 .am-celda:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-celda:has(.am-b){border-style:solid;border-color:transparent;background:none;}
+.am-celda-fuera,.am-celda-fuera:has(.am-b){background:color-mix(in srgb,var(--fg) 16%,transparent);}
 .px-tope .am-celda{border:2px solid var(--yellow);}
 @media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
 .am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
@@ -10752,7 +10763,8 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .app-nativa{--nativa-abajo:env(safe-area-inset-bottom,0px);height:100%;overflow:hidden;overscroll-behavior:none;}
 .app-nativa body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background-image:none;}
 .app-nativa .app{height:100dvh;min-height:0;}
-.app-nativa .topbar{flex-shrink:0;}
+/* 72 px con o sin botón: el título no salta al cambiar de pestaña. */
+.app-nativa .topbar{flex-shrink:0;min-height:72px;}
 /* Borrar lo buscado de un toque, como todo buscador de iOS (HIG Search fields):
    WebKit reserva el botón pero no lo dibuja. 44 pt al tacto, 20 a la vista;
    sin relleno vertical, o WebKit se lo suma al alto del campo. */
@@ -10927,7 +10939,8 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 /* Botones de barra (volver, más, herramientas, Calendario, Editar): pastillas
    de vidrio de 44 pt con el mismo borde de luz. */
 .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--vidrio-boton);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz),0 2px 8px rgba(0,0,0,.06);color:var(--fg);transition:transform var(--motion-press) var(--ease-out);}
-.app-nativa .topbar .topbar-icono{width:44px;height:44px;margin:-10px -6px -10px 0;border-radius:50%;}
+.app-nativa .topbar .topbar-icono{width:44px;height:44px;margin:0;border-radius:50%;}
+.app-nativa .herramientas-menu{right:0;top:calc(100% + 6px);}
 .app-nativa .topbar .icon-btn:active,.app-nativa .topbar .topbar-link:active,.app-nativa .topbar .topbar-icono:active{transform:scale(.94);}
 
 /* Hojas: esquinas como las del iPhone y la barra de la hoja como vidrio sobre
