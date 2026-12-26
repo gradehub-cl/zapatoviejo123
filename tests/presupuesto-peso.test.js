@@ -66,7 +66,10 @@ const TOPES={
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
-const TOPE_AL_ABRIR=754*KB;
+// +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
+// simple y conteo de unidades). main estaba en 754,0 de 754; suman 0,4 y van en
+// el motor, que se necesita para mostrar cualquier promedio.
+const TOPE_AL_ABRIR=755*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

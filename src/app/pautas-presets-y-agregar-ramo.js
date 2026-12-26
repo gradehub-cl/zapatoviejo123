@@ -44,11 +44,21 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     const ids=g.evals.map(n=>porNombre[n]).filter(Boolean);
     if(ids.length)gates.push({type:'group_min',catIds:ids,min:g.min,cap:g.cap,nombre:g.nombre,
       ...(g.exacto===true?{exacto:true}:{}),...(g.efecto==='reemplazar'?{efecto:'reemplazar'}:{}),
+      ...(g.promedio==='simple'?{promedio:'simple'}:{}),
       ...(Number.isInteger(g.decimales)?{decimales:g.decimales}:{}),
       ...((g.redondearPonderado===true||Number.isInteger(g.redondearPonderado))&&ids.length===g.evals.length?{redondearPonderado:g.redondearPonderado}:{})});
   });
   // «N evaluaciones bajo X reprueba» (MED310B: tres capítulos bajo 4,0).
   (!Array.isArray(def)&&def.reprobarPorCantidad||[]).forEach(q=>{
+    // Con `grupos` se cuentan partes del curso (las de `def.grupos`, por nombre).
+    // Va con otro `type` a propósito: una app sin actualizar lo ignora.
+    if(Array.isArray(q.grupos)){
+      const partes=q.grupos.map(n=>({nombre:n,catIds:((def.grupos||[]).find(g=>g.nombre===n)?.evals||[]).map(e=>porNombre[e]).filter(Boolean)}));
+      if(partes.every(x=>x.catIds.length)&&Number.isInteger(q.cantidad)&&q.cantidad>0&&q.cantidad<=partes.length)
+        gates.push({type:'groups_below',catIds:partes.flatMap(x=>x.catIds),grupos:partes,cantidad:q.cantidad,min:q.min,cap:q.cap,nombre:q.nombre,
+          ...(q.etiqueta?{etiqueta:q.etiqueta}:{}),...(q.exacto===true?{exacto:true}:{}),...(Number.isInteger(q.decimales)?{decimales:q.decimales}:{})});
+      return;
+    }
     const ids=q.evals.map(n=>porNombre[n]).filter(Boolean);
     if(ids.length===q.evals.length&&Number.isInteger(q.cantidad)&&q.cantidad>0&&q.cantidad<=ids.length)
       gates.push({type:'count_below',catIds:ids,cantidad:q.cantidad,min:q.min,cap:q.cap,nombre:q.nombre,

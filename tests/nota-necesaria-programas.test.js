@@ -47,6 +47,8 @@ const ahora=new Date('2026-10-01T12:00:00Z');
 const casos=[];
 g('Object.keys(PRESETS_POR_TENANT)').forEach(t=>g(`Object.keys(PRESETS_POR_TENANT[${JSON.stringify(t)}])`).forEach(n=>casos.push([t,n])));
 g('Object.keys(PRESETS_UC)').forEach(n=>casos.push(['uc',n]));
+// Las de la U. de Chile viven por carrera, dentro de la cuenta FEN.
+g('Object.keys(PRESETS_UCHILE)').forEach(c=>g(`Object.keys(PRESETS_UCHILE[${JSON.stringify(c)}])`).forEach(n=>casos.push(['fen',n,c])));
 const presetRamo=g('presetRamo'),hojas=g('hojasCategoria'),PRESETS_UC=g('PRESETS_UC');
 const hojasDe=c=>{const hs=hojas(c);return hs.length?hs:[{id:'d_'+c.id}];};
 const llenar=(base,v)=>{
@@ -57,11 +59,11 @@ const llenar=(base,v)=>{
   S.ramos=[c2];const a=g('ramoAvg')(c2);return a===null?null:g('notaFinalOficial')(a,c2);
 };
 let probados=0;const menores=[],sinSalidaFalso=[];
-for(const [t,n] of casos){
-  S.tenant=t;S.carrera=null;
-  const r0=presetRamo(n,t,null,ahora)||(t==='uc'?presetRamo(n,t,null,ahora,(PRESETS_UC[n]||{}).sigla):null);
+for(const [t,n,carrera=null] of casos){
+  S.tenant=t;S.carrera=carrera;
+  const r0=presetRamo(n,t,carrera,ahora)||(t==='uc'?presetRamo(n,t,null,ahora,(PRESETS_UC[n]||{}).sigla):null);
   if(!r0||!r0.categorias.length)continue;
-  r0.id='r';r0.nombre=n;delete r0.aporta;
+  r0.id='r';r0.nombre=n;delete r0.aporta;if(carrera)r0.origen={tenant:t,carrera};
   for(let k=0;k<6;k++){
     const base=JSON.parse(JSON.stringify(r0));
     base.categorias.forEach(c=>hojasDe(c).forEach(h=>{if(rnd()<0.5){c.notas=c.notas||[];c.notas.push({id:h.id,valor:Math.round((1+rnd()*6)*10)/10,peso:1,...(Number.isInteger(h.slot)?{slot:h.slot}:{})});}}));

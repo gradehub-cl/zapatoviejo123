@@ -62,14 +62,15 @@ function modeloReglasRamo(r){
     const unica=(r.gates||[]).filter(x=>clave(x)===clave(g)&&x.min===g.min).length===1;
     const activa=unica&&activas.find(a=>a.nombre===clave(g)&&a.min===g.min);
     const efecto=activa?` Hoy se aplica este requisito: tope ${notaEstadoRegla(activa.cap)}.`:'';
-    agregar(nombre,`Si ${g.type==='group_min'?'el promedio de ':''}${nombre} queda bajo ${notaRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
+    agregar(nombre,`Si ${g.type==='group_min'?`el promedio${g.promedio==='simple'?' simple':''} de `:''}${nombre} queda bajo ${notaRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],g.origen==='editor'?'De tus ponderaciones':fuente);
   });
-  (r.gates||[]).filter(g=>g.type==='count_below').forEach(g=>{
-    const nombres=(g.catIds||[]).map(id=>r.categorias.find(c=>c.id===id)?.nombre).filter(Boolean);
-    if(nombres.length<g.cantidad||!Number.isFinite(g.min)||!Number.isFinite(g.cap))return;
+  (r.gates||[]).filter(g=>['count_below','groups_below'].includes(g.type)).forEach(g=>{
+    const nombres=g.type==='groups_below'?(g.grupos||[]).map(x=>x.nombre)
+      :(g.catIds||[]).map(id=>r.categorias.find(c=>c.id===id)?.nombre).filter(Boolean);
+    if(nombres.length<g.cantidad||!Number.isFinite(g.min)||!(g.cap==='self'||Number.isFinite(g.cap)))return;
     const activa=activas.find(a=>a.conteo&&a.min===g.min&&a.nombre===(g.nombre||'Evaluaciones bajo el mínimo'));
-    agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${notaRegla(g.min)}, repruebas aunque el promedio apruebe: la final queda en ${notaRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
+    agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${notaRegla(g.min)}, repruebas aunque el promedio apruebe: la final ${g.cap==='self'?'es la menor de ellas':'queda en '+notaRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],fuente);
   });
   const parcial=(r.gates||[]).find(g=>g.type==='redondeo_parcial');

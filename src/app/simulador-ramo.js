@@ -196,9 +196,9 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   const necesaria=notaNecesaria(proyectado,meta,vinculo?{soloPropio:true}:null);
   const deCatedra=vinculo?' de cátedra':'';
   const nodos=new Map((calculo.estructura.children||[]).map(c=>[c.id,c]));
-  const compuertas=(proyectado.gates||[]).filter(g=>['min_grade_required','group_min','count_below'].includes(g?.type)).map(g=>{
+  const compuertas=(proyectado.gates||[]).filter(g=>['min_grade_required','group_min','count_below','groups_below'].includes(g?.type)).map(g=>{
     const activa=gatesActivas({...proyectado,gates:[g]})[0]||null;
-    const ids=g.type==='group_min'||g.type==='count_below'?g.catIds:[g.catId];
+    const ids=Array.isArray(g.catIds)?g.catIds:[g.catId];
     const pendiente=(ids||[]).some(id=>{
       const nodo=nodos.get(id);
       return nodo&&gh_hasPendingLeaf(nodo,calculo.notas);
@@ -212,7 +212,7 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   if(!Number.isFinite(necesaria)||necesaria>escalaNotas().max)return {texto:`Con esto ya no alcanzas el ${m}${deCatedra}`};
 
   const pendientes=compuertas.filter(x=>x.pendiente);
-  const condiciones=pendientes.filter(x=>x.g.type!=='count_below'&&(!gruposSeparados||x.g.type!=='group_min')).map(x=>{
+  const condiciones=pendientes.filter(x=>!['count_below','groups_below'].includes(x.g.type)&&(!gruposSeparados||x.g.type!=='group_min')).map(x=>{
     const ids=x.g.type==='group_min'?x.g.catIds:[x.g.catId];
     const nombre=x.g.nombre||(ids||[]).map(id=>(proyectado.categorias||[]).find(c=>c.id===id)?.nombre).filter(Boolean).join(' y ')||'el requisito del ramo';
     return `Además, ${nombre} debe llegar a ${fmtPromedio(x.g.min)} para cumplir su mínimo.`;
@@ -294,7 +294,7 @@ function simRequisitosHTML(ramo){
   return `<strong>Requisitos de aprobación</strong><ul>${requisitos.map(g=>{
     const ids=g.catIds||[];
     const nombre=g.nombre||ids.map(id=>nodos.get(id)?.name).filter(Boolean).join(' y ')||'Requisito';
-    const valor=avgDeGrupoCalculado(res,estructura,ids);
+    const valor=avgDeGrupoCalculado(res,estructura,ids,g.promedio==='simple');
     const pendiente=ids.some(id=>{
       const nodo=nodos.get(id);
       return nodo?.weight>0&&gh_hasPendingLeaf(nodo,notas);
