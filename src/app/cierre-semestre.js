@@ -31,6 +31,12 @@ function revisionCierreSemestre(base){
 function cierreRamoIncompleto(r,ramos){
   return !!(r&&r.cierreIncompleto&&!notaPortalValida(r.notaOficial)&&revisionCierreSemestre({actual:false,ramos:ramos||[r]}).pendientes.some(x=>x.id===r.id));
 }
+// Un ramo traído de la universidad cuya final no venía no es un cierre a medias:
+// solo falta la nota. «Cierre incompleto» no decía qué pasaba ni qué hacer
+// (Lucas, 2026-12-26).
+function textoCierreIncompleto(r){
+  return r&&!r.cierre&&!(r.categorias||[]).length?'Todavía sin nota en tu universidad. Toca para ponerla':'Cierre incompleto';
+}
 function notaFinalCierreRamo(r,v){return notaFinalOficial(v,r||{});}
 // Un ramo con todas sus notas ya tiene final: la universidad la redondea a la
 // décima y el promedio del semestre se saca con ESA nota, no con el valor

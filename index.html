@@ -831,6 +831,22 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div id="ob-course-picker"></div>
     </div>
 
+    <!-- Solo en la UC y en la app que trae Mi UC, antes de elegir los ramos a
+         mano: es el mismo paso por otro camino (OB_PASO_MIUC). -->
+    <div class="ob-step" data-step="7" style="display:none;">
+      <div class="ob-step-num">Paso 4 de 4</div>
+      <h1 class="ob-title ob-title-left" tabindex="-1">Trae todo desde Mi UC</h1>
+      <div class="ob-sub ob-sub-left">Entras una vez con tu cuenta UC y GradeHub arma tu semestre.</div>
+      <ul class="ob-card ob-miuc-lista">
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Tus ramos con su sección y horario</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/></svg><span>Tus semestres pasados con sus notas</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Las fechas de tu toma de ramos</span></li>
+      </ul>
+      <p class="ob-miuc-nota">Te mostramos un resumen antes de guardar. Tu clave va de tu teléfono a la UC: no pasa por GradeHub ni se guarda.</p>
+      <p class="ob-miuc-nota ob-miuc-estado" id="ob-miuc-estado" role="status"></p>
+      <button type="button" class="auth-link" data-accion="obSaltarMiUC">Elegir mis ramos a mano</button>
+    </div>
+
     <!-- Solo el profesor llega acá, después del paso 1. Crea su postulación en
          `tutor_perfiles`, pendiente de revisión, con los mismos largos de Ajustes.
          Dar clases exige 18 años: se confirma acá, la única pantalla del profesor. -->

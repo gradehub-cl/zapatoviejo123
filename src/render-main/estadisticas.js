@@ -205,7 +205,7 @@ function nombreVozHistRamo(r,avg,incompleto){
   const nota=fmtNotaRamo(r,avg),estado=estadoHistRamo(r,avg);
   const partes=[r.nombre,nota==='—'?'sin nota':nota];
   if(estado)partes.push(estado);
-  if(incompleto)partes.push('Cierre incompleto');
+  if(incompleto)partes.push(textoCierreIncompleto(r).split('. ')[0]);
   if(r.creditos)partes.push(`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`);
   return partes.join(', ')+'. Editar promedio';
 }
@@ -250,7 +250,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
           // Vacía, la caja igual va para que las notas queden en columna.
           const estado=incompleto?'':estadoHistRamo(r,avg);
           return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="${esc(nombreVozHistRamo(r,avg,incompleto))}">
-            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
+            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">'+textoCierreIncompleto(r)+'</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
             <span class="hist-ramo-estado" aria-hidden="true">${estado?estado[0].toUpperCase()+estado.slice(1):''}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>

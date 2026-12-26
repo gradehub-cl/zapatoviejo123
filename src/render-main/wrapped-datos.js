@@ -44,7 +44,11 @@ function ramosWrapped(){
   // archivado ni se elimina del resumen para hacer pasar una cuenta parcial.
   // No siempre es el primero: una TAV archivada en enero queda encima.
   const h=(S.historial||[]).find(x=>x&&x.label===WRAPPED_PERIODO);
-  const archivado=h&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
+  // Un semestre cargado solo con sus notas finales (de la ficha o a mano) no
+  // tiene con qué contarse: decía «ya están todas tus notas» a una cuenta nueva
+  // sin ninguna (Lucas, 2026-12-25).
+  const sinNotas=h&&h.manual&&!(h.ramos||[]).some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>notaPortalValida(n&&n.valor))));
+  const archivado=h&&!sinNotas&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
   // Al archivar, la app ofrece armar el semestre siguiente: esos ramos nuevos
   // (vacíos o de verano) no son el cierre de la campaña. Si el semestre de la
   // campaña ya está archivado desde noviembre, el resumen es ese. Un archivo

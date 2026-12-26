@@ -32,7 +32,9 @@ const TOPES={
   // motivo que la UFRO.
   'data.js':68*KB,
   'engine.js':26*KB,
-  'app.js':346*KB,
+  // +1 KB (26-12-2026): Mi UC como paso del onboarding, «Guardar todo» y volver a
+  // intentar tras una clave mala (#2715).
+  'app.js':347*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -73,7 +75,9 @@ const TOPES={
 // grilla a mano. main estaba en 754,5 y suma 1,4. No se difiere: hay que leerlo
 // antes de pintar, en todas las U; elegir cuántos ramos y los cupos del semestre
 // pasado sí van en optimizador.js.
-const TOPE_AL_ABRIR=757*KB;
+// +3 KB (26-12-2026): Mi UC como paso del onboarding y «Guardar todo» (#2715). No se
+// puede diferir: es la primera pantalla de quien entra. Suma cerca de 3 KB.
+const TOPE_AL_ABRIR=760*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

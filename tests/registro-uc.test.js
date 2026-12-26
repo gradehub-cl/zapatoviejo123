@@ -110,7 +110,7 @@ await (async()=>{
   const solo=t=>{run(`__rev=null;traerDePortalUC=async()=>({tipo:'todo',ficha:${JSON.stringify(t)},seguimiento:'',carga:'',canvas:null,pasos:''})`);return run('traerTodoDePortalUC()');};
   const conv=f=>['Ficha Académica Acumulada',encabezado,f.join('\t'),''].join('\n');
   await solo(conv(['VRA0001','1','0','Examen Aprobado Con Letra','A','2','2025','']));
-  assert.match(run('__hoja.innerHTML'),/Esto encontramos en Mi UC[\s\S]*la UC da por aprobado[\s\S]*Revisar y guardar/);
+  assert.match(run('__hoja.innerHTML'),/Esto encontramos en Mi UC[\s\S]*la UC da por aprobado[\s\S]*Guardar todo/);
   run('revisarTodoMiUC()');
   assert.deepEqual(json('__rev[3].aprobadas'),['VRA0001'],'llega a la revisión');
   await solo(conv(['TST1005','2','10','Pendiente','P/I','2','2025','']));
