@@ -243,6 +243,9 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   const NOMBRE_VISTA={resumen:'Resumen',lista:'la lista',estadisticas:'Estadísticas',ramos:'Ramos'};
   let regreso=null,focoRegreso=null;
   const mas=raiz.querySelector('#alumnos-mas');
+  // Tras una espera, el foco vuelve al control tocado solo si quedó en el aire:
+  // a quien ya pasó a otro control no se le quita (HIG: Focus and selection).
+  const focoEnElAire=()=>{const a=document.activeElement;return !a||a===document.body;};
   // Se filtra en el navegador, con lo que el panel ya bajó.
   const buscar=raiz.querySelector('#alumnos-buscar'),selectorRamo=raiz.querySelector('#alumnos-ramo');
   const filtrar=()=>{
@@ -309,7 +312,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
         const grupo=b.dataset.peGrupo,quiere=grupo?grupo==='seccion':!porSeccion;
         await cambiarComparacion(quiere);
         const selector=grupo?`[data-pe-grupo="${grupo}"]`:'[data-pe-comparar]';
-        if(vigente()&&seleccionado===al)fichaContenido.querySelector(selector)?.focus({preventScroll:true});
+        if(vigente()&&seleccionado===al&&focoEnElAire())fichaContenido.querySelector(selector)?.focus({preventScroll:true});
       }));
     };
     fichaContenido.querySelectorAll('[data-pe-ramo]').forEach(b=>b.addEventListener('click',()=>{if(!puedeSalirFicha())return;ramoFicha=b.dataset.peRamo;pintarRamo();}));
@@ -504,7 +507,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
       try{await cambiarComparacion(estComparar==='seccion');}
       finally{controles.forEach(b=>b.disabled=false);}
     }else aplicarSoloPruebas(estSolo==='1');
-    if(vigente()&&vistaActiva==='ramos')paneles.ramos.querySelector(selector)?.focus({preventScroll:true});
+    if(vigente()&&vistaActiva==='ramos'&&focoEnElAire())paneles.ramos.querySelector(selector)?.focus({preventScroll:true});
   });
   // Sección y Solo pruebas siguen usando los controles de siempre, que en esta
   // vista quedan ocultos detrás de Filtros.
@@ -534,7 +537,12 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     const al=vista.find(x=>String(x.id)===b.dataset.verAlumno);
     if(al)abrirFicha(al,b);
   });
-  mas.addEventListener('click',()=>{if(!vigente())return;visibles+=ALUMNOS_POR_PAGINA;pintarLista();});
+  mas.addEventListener('click',()=>{
+    if(!vigente())return;
+    const primeraNueva=visibles;visibles+=ALUMNOS_POR_PAGINA;pintarLista();
+    // El botón se corre 50 filas o se esconde: se sigue desde la primera nueva.
+    lista.querySelectorAll('[data-ver-alumno]')[primeraNueva]?.focus({preventScroll:true});
+  });
   if(buscar)buscar.addEventListener('input',filtrar);
   raiz.querySelector('#alumnos-pestanas')?.addEventListener('click',e=>{
     const b=vigente()&&e.target?.closest?.('[data-lista-tab]');if(!b)return;
@@ -582,9 +590,12 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     if(!paraExportar.length){showToast('No hay alumnos que exportar con esa búsqueda.',true);return;}
     // Las columnas de sección van siempre. Se bajan antes del diálogo: el toque
     // en «Exportar» es el que deja abrir la hoja de compartir del iPhone.
-    exportar.disabled=true;await cargarSecciones();
+    const texto=exportar.textContent;
+    exportar.disabled=true;exportar.textContent='Preparando…';await cargarSecciones();
     if(!vigente())return;
-    exportar.disabled=false;
+    exportar.disabled=false;exportar.textContent=texto;
+    // Al cerrarse, el diálogo devuelve el foco a quien lo tenía al abrirse.
+    if(focoEnElAire())exportar.focus({preventScroll:true});
     elegirArchivoAlumnosPanel(formato=>{
       const n=paraExportar.length;
       showConfirm(ejemplo?'Exportar ejemplo':'Exportar notas',
