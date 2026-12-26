@@ -31,6 +31,14 @@ run(`currentUser={id:'u'};supabaseClient={rpc:async(n,a)=>{pedidos.push(a.p_tena
   // cuenta nueva) no puede dejar ese consenso pegado al elegir la UAndes.
   await run("cargarConsenso('fen')");await run("cargarConsenso('uandes')");await run("cargarConsenso('uandes')");
   assert.deepEqual(pedidos,['fen','uandes'],'una lectura por universidad');
+  // Dos pantallas que la piden a la vez comparten la consulta; una que falló se reintenta.
+  run('_consensoPorTenant.clear()');pedidos.length=0;
+  const [uno,dos]=await run("Promise.all([cargarConsenso('fen'),cargarConsenso('fen')])");
+  assert.deepEqual(pedidos,['fen'],'dos pedidos a la vez son una sola consulta');assert.equal(uno,dos);
+  run("__rpcBueno=supabaseClient.rpc;supabaseClient.rpc=()=>{throw new Error('sin red')}");
+  assert.equal(await run("cargarConsenso('uandes')"),null,'si falla, devuelve null');
+  run('supabaseClient.rpc=__rpcBueno');
+  assert.equal((await run("cargarConsenso('uandes')")).length,3,'y el siguiente pedido lo vuelve a intentar');
   assert.equal(run("consensoCargado('fen')[0].respaldos"),7);
   assert.equal(run("consensoCargado('uandes').length"),3);
 
