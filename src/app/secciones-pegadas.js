@@ -4,7 +4,10 @@
 //    armador las usa como si fueran la oferta: opciones, plan B y NRC.
 // 2. «Se llenó»: marca una sección sin cupo y rearma lo que queda, primero sin
 //    mover los otros ramos.
-// Viven solo en este equipo, por cuenta y período. A la cuenta van solo los
+// 3. La base común (Lucas, 2026-12-26): lo leído, sin el texto ni el nombre de
+//    quien pega, le sirve a quien busca el mismo ramo mientras no tengamos la
+//    oferta oficial (supabase/secciones_pegadas.sql).
+// Lo propio vive en este equipo, por cuenta y período. A la cuenta van solo los
 // planes que se guardan. Los botones llevan data-pb y un único escucha, para que
 // el archivo sea el mismo en la web y en la app.
 const PROXIMO_LOCAL_KEY='gradehub_uc_secciones';
@@ -37,12 +40,56 @@ function proximoLocalOlvidar(){
 // Entre lo que trajo el servidor y lo pegado manda lo más nuevo, ramo por ramo.
 function proximoFilasVigentes(plan,periodo,sigla,servidor){
   const suyas=plan.pegadas.get(periodo+'|'+sigla),filas=Array.isArray(servidor)?servidor:[];
+  // Dos copias a medias se completan: de cada sección queda la más nueva.
+  if(suyas&&filas.some(f=>f.compartida)){
+    const porNrc=new Map(suyas.map(f=>[Number(f.nrc),f]));
+    for(const f of filas){const ya=porNrc.get(Number(f.nrc));if(!ya||Date.parse(f.vista_por_ultima_vez)>Date.parse(ya.vista_por_ultima_vez))porNrc.set(Number(f.nrc),f);}
+    return [...porNrc.values()].sort((a,b)=>a.seccion-b.seccion);
+  }
   return suyas&&(!filas.length||proximoCuposHora(suyas)>proximoCuposHora(filas))?suyas:filas;
 }
 // Lo que se está mirando salió de lo pegado, no de nuestra lectura.
 function proximoSonPegadas(filas){return !!(filas&&filas.length&&filas.every(f=>f&&f.pegada));}
 function proximoTienePegadas(plan=_proximo,periodo=proximoPeriodo()){
-  return plan.ramos.some(r=>plan.pegadas.has(periodo+'|'+r.sigla));
+  return plan.ramos.some(r=>plan.pegadas.has(periodo+'|'+r.sigla)||proximoSonCompartidas(plan.secciones.get(periodo+'|'+r.sigla)));
+}
+// ── La base común ───────────────────────────────────────────────────────────
+function proximoSonCompartidas(filas){return !!(filas&&filas.some(f=>f&&f.compartida));}
+let _compartidasNoHay=false; // La base todavía no tiene la función: no se insiste.
+async function proximoTraerCompartidas(cliente,periodo,sigla){
+  if(_compartidasNoHay||typeof currentUser==='undefined'||!currentUser||!/^\d{4}-[12]$/.test(periodo))return [];
+  try{
+    const {data,error}=await proximoConEspera(cliente.rpc('uc_secciones_de_estudiantes',{p_periodo:periodo,p_sigla:sigla}));
+    if(error&&error.code==='PGRST202')_compartidasNoHay=true;
+    return !error&&Array.isArray(data)?data.map(f=>({...f,vigente:true,pegada:true,compartida:true})):[];
+  }catch(e){return [];}
+}
+// Manda las secciones leídas, no el texto. Si no se sabe de qué semestre son,
+// no se manda nada. Que falle no le importa a quien pegó: lo suyo ya está.
+async function proximoCompartirPegadas(leido){
+  const cliente=proximoCliente(),periodo=proximoPeriodo();
+  if(_compartidasNoHay||!cliente||typeof currentUser==='undefined'||!currentUser||!leido.periodo||leido.periodo!==periodo)return;
+  const filas=[...leido.porSigla.values()].flat().filter(f=>f.horario.every(h=>h.modulo&&h.dias.length)).slice(0,600)
+    .map(f=>({nrc:f.nrc,sigla:f.sigla,seccion:f.seccion,profesores:f.profesores,campus:f.campus,vacantes_total:f.vacantes_total,vacantes_disponibles:f.vacantes_disponibles,horario:f.horario}));
+  if(!filas.length)return;
+  try{
+    const {error}=await cliente.rpc('uc_secciones_pegar',{p_periodo:periodo,p_filas:filas});
+    if(error&&error.code==='PGRST202')_compartidasNoHay=true;
+  }catch(e){}
+}
+// Sin la oferta oficial, al elegir un ramo se mira si alguien ya lo pegó.
+function proximoPreguntarCompartidas(){
+  const plan=_proximo,periodo=proximoPeriodo();
+  if(!proximoPuedePegar()||!_proximoHayOferta.falta||_proximoHayOferta.periodo!==periodo||_compartidasNoHay||!proximoCliente())return;
+  const vistas=plan.preguntadas||(plan.preguntadas=new Map());
+  const siglas=plan.ramos.map(r=>r.sigla).filter(s=>!proximoTieneSecciones(plan,periodo,s)&&!(Date.now()-(vistas.get(s)||0)<PROXIMO_VIGENCIA_MS));
+  if(!siglas.length)return;
+  siglas.forEach(s=>vistas.set(s,Date.now()));
+  proximoCargarSecciones(plan,periodo,siglas).then(()=>{
+    if(plan!==_proximo||!siglas.some(s=>proximoTieneSecciones(plan,periodo,s)))return;
+    proximoPintarRamos();
+    if(plan.paso==='todo')proximoRecargarHorarios();
+  });
 }
 // Lo pegado queda como oferta del período. Una sección que ahora trae cupos
 // deja de estar marcada llena.
