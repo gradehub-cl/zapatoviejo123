@@ -127,8 +127,12 @@ async function responderInvitacionWeb(inv,username){
     // Antes de entrar, el nombre del grupo: un segundo toque confirma.
     inv.nombre=String(info.nombre||'el grupo');
     pintarInvitacionWeb();
-    document.querySelector('#invitacion-web .modal-title').textContent=`¿Unirte a ${inv.nombre}?`;
+    const titulo=document.querySelector('#invitacion-web .modal-title');
+    titulo.textContent=`¿Unirte a ${inv.nombre}?`;
     document.getElementById('amigos-username-ok').textContent='Unirme';
+    // Al repintar, el botón que tenía el foco ya no existe. El foco va con el
+    // texto ya puesto: si no, VoiceOver anuncia el título anterior.
+    titulo.tabIndex=-1;titulo.focus({preventScroll:true});
   }catch(e){
     if(!invitacionWebVigente(inv))return;
     ok.disabled=false;
