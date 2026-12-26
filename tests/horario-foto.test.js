@@ -40,6 +40,17 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   chk('una sigla que existe no se cambia',run(`siglaOcrEnCatalogo('MAT1620',${existe})`)==='MAT1620');
   chk('con dos candidatas no se adivina',run(`siglaOcrEnCatalogo('LIE1000',${existe})`)==='LIE1000');
 
+  console.log('\n=== Una letra final de verdad no se vuelve número si la sigla existe (#1443) ===');
+  const deFoto=(lect,...cat)=>{ctx.__lect=lect;ctx.__cat=cat;return run('codigosDeFotoHorario(__lect,x=>__cat.includes(x))').map(r=>r.sigla+'-'+r.seccion).join(' ');};
+  const caja=texto=>[{palabras:[{texto,x0:0,y0:0,x1:100,y1:30}]}];
+  for(const [forma,lect] of [['texto',t=>t],['cajas',caja]]){
+    chk(`MAT251I se lee tal cual (${forma})`,deFoto(lect('MAT251I-1'),'MAT251I')==='MAT251I-1');
+    chk(`QIM101L no se cambia por QIM1011 (${forma})`,deFoto(lect('QIM101L-2'),'QIM101L','QIM1011')==='QIM101L-2');
+    chk(`ni QIM1011 por QIM101L (${forma})`,deFoto(lect('QIM1011-2'),'QIM101L','QIM1011')==='QIM1011-2');
+    chk(`MAT161O sigue siendo MAT1610 si solo existe esa (${forma})`,deFoto(lect('MAT161O-3'),'MAT1610')==='MAT1610-3');
+    chk(`las otras confusiones se corrigen igual: 1IC25OI es IIC250I (${forma})`,deFoto(lect('1IC25OI-1'),'IIC250I')==='IIC250I-1');
+  }
+
   console.log('\n=== Mi UC: la sección va en la línea de abajo ===');
   // Cajas como las que entrega el lector con un pantallazo de Mi UC: la sigla
   // termina en guion y el número de sección queda debajo, dentro de su ancho.
@@ -84,6 +95,16 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   ctx.document.querySelectorAll=sel=>sel==='.horario-ramo-check'?[{checked:true,dataset:{i:'2'}}]:[];
   run('aplicarHorarioBuscacursos()');
   chk('sin sección, el ramo se agrega sin ella',run("S.ramos.length===1&&S.ramos[0].sigla==='FIS1514'&&S.ramos[0].seccion==null&&__g===1"));
+
+  console.log('\n=== La foto propone las siglas que terminan en letra (#1443) ===');
+  run(`globalThis.__cursos=CURSOS_UC_FULL;globalThis.__ramos=S.ramos;S.ramos=[];
+    CURSOS_UC_FULL=[['MAT251I','Ramo A',10],['BIO285L','Ramo B',10],['ACT101D','Ramo C',10],['BIO206O','Ramo D',10],['MAT1620','Cálculo II',10]];`);
+  run('abrirImportarHorarioBuscacursos()');
+  run("leerFotoOcr=async()=>[{texto:'MAT251I-1 BIO285L-2 ACT101D-3 BIO206O-4 MAT1620-5'}]");
+  ctx.__input={files:[{type:'image/png',size:1000}],value:'x'};
+  await run('leerFotoHorario(__input)');
+  chk('propone las cinco, con su sección',run("(_horarioUCReconocido||[]).map(r=>r.sigla+'-'+r.seccion).join(' ')")==='MAT251I-1 BIO285L-2 ACT101D-3 BIO206O-4 MAT1620-5');
+  run('CURSOS_UC_FULL=__cursos;S.ramos=__ramos');
 
   console.log('\n=== Una sigla que solo existe como pauta también vale ===');
   run('abrirImportarHorarioBuscacursos()');

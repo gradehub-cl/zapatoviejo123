@@ -160,7 +160,7 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
    :[preguntas.facilidad,preguntas.carga,preguntas.asistencia,preguntas.recomienda,etiquetasHTML];
   caja.innerHTML=`<div class="modal-title">${estado.mia?'Tu opinión del ramo':'Calificar ramo'}</div><p class="rc-nombre">${esc(r.nombre)} <small>${esc(subtitulo)}</small></p><p class="rc-ayuda">Responde por tu sección: si cada profesor evalúa distinto, lo mostramos por separado.</p>
    <form class="rc-form" novalidate>${orden.join('')}
-   <p class="rc-error" role="alert"></p>${estado.mia?'<button type="button" class="docente-link rc-borrar" data-rc-borrar>Borrar mi opinión</button>':''}
+   <p id="rc-error" class="rc-error" role="alert"></p>${estado.mia?'<button type="button" class="docente-link rc-borrar" data-rc-borrar>Borrar mi opinión</button>':''}
    <div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
   const form=caja.querySelector('form'),mensaje=form.querySelector('[role=alert]');
   const otroChip=form.querySelector('[data-rc-otro]'),campoOtro=form.querySelector('.rc-otro-campo'),textoOtro=form.querySelector('.rc-otro-texto');
@@ -172,26 +172,30 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
   };
   form.addEventListener('change',e=>{
    // Desmarcar una escrita propia la quita; una sugerida queda como opción.
-   if(e.target.matches('[name=escrita]:not([data-rc-sugerida])')&&!e.target.checked)e.target.closest('label').remove();
-   limitar();
+   const quitada=e.target.matches('[name=escrita]:not([data-rc-sugerida])')&&!e.target.checked;
+   if(quitada)e.target.closest('label').remove();
+   if(e.target===otroChip)marcarErrorOtro(textoOtro,mensaje);
+   // El foco pasa a «Otro» después de limitar(), que lo habilita si estaba en el máximo.
+   limitar();if(quitada)otroChip.focus();
   });limitar();form.querySelector('[data-rc-cancelar]').onclick=()=>cerrar();
   const contarOtro=()=>{form.querySelector('.rc-otro-cuenta').textContent=[...textoOtro.value].length+'/40';};
   // Lo escrito pasa a ser una etiqueta marcada y «Otro» vuelve a quedar libre.
+  // Devuelve la casilla que quedó marcada, nueva o repetida, para llevarle el foco.
   const agregarEscrita=()=>{
    const t=textoOtro.value.replace(/\s+/g,' ').trim();
-   if([...t].length<3){mensaje.textContent='Escribe tu etiqueta.';textoOtro.focus();return false;}
-   if([...t].length>40){mensaje.textContent='La etiqueta puede tener hasta 40 caracteres.';textoOtro.focus();return false;}
-   mensaje.textContent='';
+   if([...t].length<3){marcarErrorOtro(textoOtro,mensaje,'Escribe tu etiqueta.');textoOtro.focus();return null;}
+   if([...t].length>40){marcarErrorOtro(textoOtro,mensaje,'La etiqueta puede tener hasta 40 caracteres.');textoOtro.focus();return null;}
+   marcarErrorOtro(textoOtro,mensaje);mensaje.textContent='';
    const igual=[...form.querySelectorAll('[name=escrita]')].find(x=>normalEtiquetaEscrita(x.value)===normalEtiquetaEscrita(t));
    otroChip.checked=false;
    if(igual)igual.checked=true;else otroChip.closest('label').insertAdjacentHTML('beforebegin',chipEscrita(t,true));
    textoOtro.value='';contarOtro();limitar();
-   return true;
+   return igual||otroChip.closest('label').previousElementSibling.querySelector('input');
   };
   if(otroChip){
-   textoOtro.addEventListener('input',contarOtro);
-   textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(agregarEscrita())[...form.querySelectorAll('[name=escrita]:checked')].pop()?.focus();}});
-   form.querySelector('[data-rc-agregar]').onclick=()=>{if(agregarEscrita())[...form.querySelectorAll('[name=escrita]:checked')].pop()?.focus();};
+   textoOtro.addEventListener('input',()=>{contarOtro();marcarErrorOtro(textoOtro,mensaje);});
+   textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();agregarEscrita()?.focus();}});
+   form.querySelector('[data-rc-agregar]').onclick=()=>agregarEscrita()?.focus();
   }
   let enviando=false;
   const guardar=async(rpc,args)=>{
@@ -206,7 +210,7 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
    }catch(e){if(vigente()&&form.isConnected){mensaje.textContent=errorCalificarRamo(e);botones.forEach(b=>b.disabled=false);enviando=false;}}
   };
   form.onsubmit=e=>{
-   e.preventDefault();
+   e.preventDefault();if(otroChip)marcarErrorOtro(textoOtro,mensaje);
    // Dice cuál falta y lleva ahí: con cuatro preguntas, «Responde todas» obligaba a buscarla.
    const falta=[...form.querySelectorAll('fieldset')].find(f=>f.querySelector('input[type=radio]')&&!f.querySelector('input[type=radio]:checked'));
    if(falta){mensaje.textContent=`Falta responder: ${falta.querySelector('legend').textContent.trim()}`;enfocarEnHoja(falta.querySelector('input'));return;}

@@ -14,7 +14,7 @@ function diaLocalPanel(f){
   // que en Chile todavía es el día anterior (el 1 de septiembre salía 31 de agosto).
   if(typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f))return f;
   const d=f instanceof Date?f:new Date(f);if(f==null||isNaN(d))return null;
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return fechaHorarioChile(d);
 }
 const mediaPanel=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 function medianaPanel(xs){
