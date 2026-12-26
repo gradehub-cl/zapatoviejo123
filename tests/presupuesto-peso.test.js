@@ -32,7 +32,9 @@ const TOPES={
   // motivo que la UFRO.
   'data.js':68*KB,
   'engine.js':26*KB,
-  'app.js':346*KB,
+  // +1 KB (26-12-2026): Mi UC como paso del onboarding, «Guardar todo» y volver a
+  // intentar tras una clave mala (#2715).
+  'app.js':347*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.

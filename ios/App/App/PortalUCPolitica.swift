@@ -206,6 +206,9 @@ enum PortalUCPolitica {
     // nuevo antes de mostrar algo. Más intentos podrían bloquear la cuenta.
     static func enviosClaveMax(yaEntro: Bool) -> Int { yaEntro ? 4 : 2 }
     static let esperaLoginMax = 25
+    // Del botón a la primera página con la cuenta abierta, en segundos.
+    static let esperaEntradaAviso = 10.0
+    static let esperaEntradaMax = 45.0
     // Las palabras con que un login dice que no.
     private static let avisoLogin = """
     const AVISO = /incorrect|inv[aá]lid|no (?:es |son )?v[aá]lid|no coincid|no reconoc|fallid|bloquead|not recognized|denied|locked/i;
