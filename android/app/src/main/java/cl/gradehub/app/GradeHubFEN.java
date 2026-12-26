@@ -51,6 +51,7 @@ public final class GradeHubFEN extends Plugin {
     static final String INICIO = "https://docenciaweb.fen.uchile.cl/";
     static final String NOTAS = "https://registrocurricular.fen.uchile.cl/SecretariaEstudios/MisNotas";
     static final String HOST_DOCENCIA = "docenciaweb.fen.uchile.cl";
+    static final String REGISTRO = "https://registrocurricular.fen.uchile.cl/";
     static final String HOST_REGISTRO = "registrocurricular.fen.uchile.cl";
     static final long ESPERA_MAX_MS = 60_000;
     static final Set<String> RUTAS_SIN_LECTURA = new HashSet<>(Arrays.asList(
@@ -80,7 +81,7 @@ public final class GradeHubFEN extends Plugin {
     // y solo ahí se sabe si hay sesión. Después de entrar, la FEN puede dejar a
     // la persona en la misma dirección del inicio de sesión.
     static boolean enDocencia(String url) { return navegacionPermitida(url) && HOST_DOCENCIA.equalsIgnoreCase(Uri.parse(url).getHost()); }
-    static boolean esRegistro(String url) { return lecturaPermitida(url) && HOST_REGISTRO.equalsIgnoreCase(Uri.parse(url).getHost()); }
+    static boolean enRegistro(String url) { return navegacionPermitida(url) && HOST_REGISTRO.equalsIgnoreCase(Uri.parse(url).getHost()); }
     static String host(String url) {
         String h = url == null ? null : Uri.parse(url).getHost();
         return h == null ? HOST_DOCENCIA : h;
@@ -144,12 +145,32 @@ return {estado:'ok',cursos,solemnes,programas,forma:'clases:'+(zona?1:0)+' enlac
 const ESP=new RegExp('['+String.fromCharCode(32,9,10,13,160)+']+','g');
 const T=s=>String(s==null?'':s).replace(ESP,' ').trim();
 const X=n=>{const w=n.ownerDocument.createTreeWalker(n,4),p=[];while(w.nextNode())p.push(w.currentNode.nodeValue);return T(p.join(' '));};
-const r=await fetch('/SecretariaEstudios/MisNotas',{credentials:'same-origin'});
-if(!r.ok)return {estado:'error'};
-const d=new DOMParser().parseFromString(await r.text(),'text/html');
-const t=d.querySelector('#tHistorialAlumno');
-if(!t)return {estado:d.querySelector('form[action*="ValidaAcceso"]')?'login':'vacio'};
-return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
+const NOTAS='/SecretariaEstudios/MisNotas',vio=[];
+let login=false,abrio=false;
+const pedir=async u=>{
+  try{
+    const r=await fetch(u,{credentials:'same-origin'});
+    vio.push(r.status);
+    if(!r.ok)return null;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    login=!!d.querySelector('form[action*="ValidaAcceso"]');
+    return d;
+  }catch(e){vio.push('red');return null;}
+};
+const tabla=d=>d&&d.querySelector('#tHistorialAlumno');
+const notas=async u=>{const d=await pedir(u);if(d&&!login)abrio=true;return tabla(d);};
+let t=tabla(document);
+if(t)vio.push('abierta');
+if(!t)t=await notas(NOTAS);
+if(!t){
+  const inicio=await pedir('/');
+  const a=inicio&&[...inicio.querySelectorAll('a[href*="MisNotas"]')][0];
+  const u=a?new URL(a.getAttribute('href'),location.origin):null;
+  t=await notas(u&&u.origin===location.origin?u.href:NOTAS);
+}
+const forma='notas:'+vio.join(',');
+if(!t)return {estado:login?'login':abrio?'vacio':'error',forma};
+return {estado:'ok',forma,notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
 """;
 
     @PluginMethod
@@ -192,6 +213,8 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
         final boolean[] terminado = {false};
         final boolean[] leyendo = {false};
         final boolean[] irAlRegistro = {false};
+        final boolean[] porElInicio = {false};
+        final StringBuilder registro = new StringBuilder();
         final JSONObject[] docencia = {null};
         final int[] generacion = {0};
         final Handler reloj = new Handler(Looper.getMainLooper());
@@ -282,7 +305,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
             r.put("solemnes", lista(doc, "solemnes"));
             r.put("programas", lista(doc, "programas"));
             if (notas != null) r.put("notas", notas);
-            r.put("pasos", "android > docencia:ok > " + doc.optString("forma", "") + " > registro:" + (notas != null ? "ok" : "no"));
+            r.put("pasos", "android > docencia:ok > " + doc.optString("forma", "") + (registro.length() == 0 ? " > registro:sin-leer" : registro.toString()));
             terminar.accept(r);
         };
 
@@ -337,7 +360,16 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
             leyendo[0] = true;
             correr.accept(SCRIPT_REGISTRO, r -> {
                 leyendo[0] = false;
-                boolean ok = r != null && "ok".equals(r.optString("estado", ""));
+                String estado = r == null ? "excepcion" : r.optString("estado", "");
+                boolean ok = "ok".equals(estado);
+                boolean otraVuelta = !ok && !porElInicio[0];
+                registro.append(" > ").append(r == null ? "" : r.optString("forma", "")).append(" > registro:").append(estado).append(otraVuelta ? "-inicio" : "");
+                if (otraVuelta) {
+                    // Segunda y última vuelta, igual que en iPhone.
+                    porElInicio[0] = true;
+                    web.loadUrl(REGISTRO);
+                    return;
+                }
                 terminarCon.accept(ok ? lista(r, "notas") : null);
             });
         };
@@ -367,8 +399,8 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
                 direccion.setText("🔒 " + host(actual));
                 traer.setEnabled(docencia[0] != null || enDocencia(actual));
                 if (docencia[0] == null && enDocencia(actual)) leerDocencia.accept(true);
-                else if (irAlRegistro[0] && esRegistro(actual)) leerRegistro.run();
-                else if (irAlRegistro[0] && !lecturaPermitida(actual)) terminarCon.accept(null);
+                else if (irAlRegistro[0] && enRegistro(actual)) leerRegistro.run();
+                else if (irAlRegistro[0]) terminarCon.accept(null);
             }
         });
         // Los archivos no se descargan acá.

@@ -232,11 +232,41 @@ await check('el detalle avanza, se salta lo vacío y «Volver» no rebota',()=>{
   assert.equal(run(c,'seguirImportacionFen()'),false,'sin importación no hace nada');
 });
 
+await check('si la página de notas no responde se dice, y no pasa por «no tienes»',()=>{
+  const c=contexto(),leer1=pasos=>json(run(c,`leerTodoFEN(${JSON.stringify({cursos:CURSOS,solemnes:[],notas:[],programas:[],pasos})})`)).sinLeer;
+  assert.equal(leer1('docencia:ok > registro:error'),true);
+  assert.equal(leer1('docencia:ok > registro:error-inicio > registro:ok'),false);
+  assert.equal(leer1('docencia:ok > registro:vacio-inicio > red'),true);
+  assert.equal(leer1('docencia:ok > registro:vacio'),false);assert.equal(leer1(''),false,'una app anterior no manda los pasos');
+});
+await check('las notas: usa la tabla abierta y, si la página falla, pasa por el inicio',async()=>{
+  const cuerpo=/static let scriptRegistro = #"""\n([\s\S]*?)\n"""#/.exec(leer('ios/App/App/FENPlugin.swift'))[1];
+  const fila={children:[]},conTabla={querySelector:q=>q==='#tHistorialAlumno'?{querySelectorAll:()=>[fila]}:null,querySelectorAll:()=>[]};
+  const sinTabla={querySelector:()=>null,querySelectorAll:()=>[]},entrada={querySelector:q=>/ValidaAcceso/.test(q)?{}:null,querySelectorAll:()=>[]};
+  const correr=async(abierta,respuestas)=>{
+    const pedidos=[],docs=[];
+    const f=new (Object.getPrototypeOf(async function(){}).constructor)('document','location','fetch','DOMParser',cuerpo);
+    const r=await f(abierta,{origin:'https://registro.test'},async u=>{pedidos.push(u);const x=respuestas.shift();docs.push(x.doc);return {ok:x.s===200,status:x.s,text:async()=>''};},
+      class{parseFromString(){return docs[docs.length-1];}});
+    return [r.estado,r.forma,pedidos];
+  };
+  const N='/SecretariaEstudios/MisNotas';
+  assert.deepEqual(await correr(conTabla,[]),['ok','notas:abierta',[]]);
+  assert.deepEqual(await correr(sinTabla,[{s:500},{s:200,doc:sinTabla},{s:200,doc:conTabla}]),['ok','notas:500,200,200',[N,'/',N]]);
+  assert.deepEqual((await correr(sinTabla,[{s:500},{s:200,doc:sinTabla},{s:500}])).slice(0,2),['error','notas:500,200,500']);
+  assert.equal((await correr(sinTabla,[{s:200,doc:entrada},{s:200,doc:entrada},{s:200,doc:entrada}]))[0],'login');
+  assert.equal((await correr(sinTabla,[{s:200,doc:sinTabla},{s:200,doc:sinTabla},{s:200,doc:sinTabla}]))[0],'vacio');
+});
+
 await check('la clave solo se escribe en el formulario de la FEN, una vez, y no se guarda',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),login=/static let scriptLogin = #"""\n([\s\S]*?)\n"""#/.exec(swift)[1];
   assert.doesNotThrow(()=>new vm.Script('(async function(usuario,clave,enviar){\n'+login+'\n})'));
   assert.match(login,/u\.protocol==='https:'&&u\.host==='docenciaweb\.fen\.uchile\.cl'/);
   assert.match(login,/form\[action\*="ValidaAcceso"\]/);
+  // Clave mala (Lucas, 26-12-2026): se avisa sobre los campos y el segundo
+  // intento parte sin la sesión rechazada.
+  assert.match(swift,/\[cabeza, cajaError, tarjetaCampos/);
+  assert.match(swift,/guard repite else \{ partir\(\); return \}[\s\S]{0,60}stopLoading\(\)\s*almacen\.removeData/);
   assert.ok(!/fetch|XMLHttp|localStorage|console/.test(login));
   assert.ok(!/UserDefaults|Keychain|SecItem|print\(|NSLog/.test(swift));
   // Todas las páginas traen un campo de clave oculto (Código de Ética): el

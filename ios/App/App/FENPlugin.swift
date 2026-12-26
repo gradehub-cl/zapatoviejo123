@@ -39,6 +39,7 @@ public class GradeHubFENPlugin: CAPPlugin, CAPBridgedPlugin {
 enum FENPolitica {
     static let inicio = URL(string: "https://docenciaweb.fen.uchile.cl/")!
     static let notasURL = URL(string: "https://registrocurricular.fen.uchile.cl/SecretariaEstudios/MisNotas")!
+    static let registroInicio = URL(string: "https://registrocurricular.fen.uchile.cl/")!
     static let hostDocencia = "docenciaweb.fen.uchile.cl"
     static let hostRegistro = "registrocurricular.fen.uchile.cl"
     // Páginas de inicio o cierre de sesión: nunca se leen.
@@ -58,7 +59,7 @@ enum FENPolitica {
         return !rutasSinLectura.contains(url.path.lowercased())
     }
     static func esDocencia(_ url: URL?) -> Bool { lecturaPermitida(url) && url?.host?.lowercased() == hostDocencia }
-    static func esRegistro(_ url: URL?) -> Bool { lecturaPermitida(url) && url?.host?.lowercased() == hostRegistro }
+    static func enRegistro(_ url: URL?) -> Bool { navegacionPermitida(url) && url?.host?.lowercased() == hostRegistro }
 
     // Cualquier página de Docencia Web ya cargada: el script pregunta por Mis
     // Cursos y solo ahí se sabe si hay sesión. Después de entrar, la FEN puede
@@ -151,16 +152,39 @@ for(const c of cursos){
 return {estado:'ok',cursos,solemnes,programas,forma:'clases:'+(zona?1:0)+' enlaces:'+mis.querySelectorAll('a[href*="DetalleCurso"]').length+' cursos:'+cursos.length+' tablas:'+solemnes.length+' programas:'+programas.length};
 """#
 
+    // Registro Curricular contestó con error al pedir las notas de entrada (cuenta
+    // real, 26-12-2026). Se usa la tabla de la página ya abierta y, si no está,
+    // se pasa por el inicio y se pide de nuevo. Devuelve los códigos que vio.
     static let scriptRegistro = #"""
 const ESP=new RegExp('['+String.fromCharCode(32,9,10,13,160)+']+','g');
 const T=s=>String(s==null?'':s).replace(ESP,' ').trim();
 const X=n=>{const w=n.ownerDocument.createTreeWalker(n,4),p=[];while(w.nextNode())p.push(w.currentNode.nodeValue);return T(p.join(' '));};
-const r=await fetch('/SecretariaEstudios/MisNotas',{credentials:'same-origin'});
-if(!r.ok)return {estado:'error'};
-const d=new DOMParser().parseFromString(await r.text(),'text/html');
-const t=d.querySelector('#tHistorialAlumno');
-if(!t)return {estado:d.querySelector('form[action*="ValidaAcceso"]')?'login':'vacio'};
-return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
+const NOTAS='/SecretariaEstudios/MisNotas',vio=[];
+let login=false,abrio=false;
+const pedir=async u=>{
+  try{
+    const r=await fetch(u,{credentials:'same-origin'});
+    vio.push(r.status);
+    if(!r.ok)return null;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    login=!!d.querySelector('form[action*="ValidaAcceso"]');
+    return d;
+  }catch(e){vio.push('red');return null;}
+};
+const tabla=d=>d&&d.querySelector('#tHistorialAlumno');
+const notas=async u=>{const d=await pedir(u);if(d&&!login)abrio=true;return tabla(d);};
+let t=tabla(document);
+if(t)vio.push('abierta');
+if(!t)t=await notas(NOTAS);
+if(!t){
+  const inicio=await pedir('/');
+  const a=inicio&&[...inicio.querySelectorAll('a[href*="MisNotas"]')][0];
+  const u=a?new URL(a.getAttribute('href'),location.origin):null;
+  t=await notas(u&&u.origin===location.origin?u.href:NOTAS);
+}
+const forma='notas:'+vio.join(',');
+if(!t)return {estado:login?'login':abrio?'vacio':'error',forma};
+return {estado:'ok',forma,notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
 """#
 }
 
@@ -178,6 +202,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     private var leyendo = false
     private var lecturasFallidas = 0
     private var irAlRegistro = false
+    private var porElInicio = false
     // Con usuario y clave: solo en memoria, y se borran en `terminar`.
     private var usuario: String?
     private var clave: String?
@@ -186,6 +211,10 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     private let campoUsuario = UITextField()
     private let campoClave = UITextField()
     private let errorLogin = UILabel()
+    private let cajaError = UIStackView()
+    // Cada vez que se toca el botón es un intento aparte, que parte de cero.
+    private var intento = 0
+    private var pasoActual = 0
     private let verClave = UIButton(type: .system)
     private let velo = UIView()
     private let veloTexto = UILabel()
@@ -401,11 +430,22 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
         let campos = UIStackView(arrangedSubviews: filasCampos)
         campos.axis = .vertical
 
-        errorLogin.font = UIFont.preferredFont(forTextStyle: .footnote)
+        // El error va en una caja roja sobre los campos, igual que en Mi UC: en
+        // letra chica bajo ellos no se veía (Lucas, 26-12-2026).
+        errorLogin.font = UIFont.preferredFont(forTextStyle: .subheadline)
         errorLogin.adjustsFontForContentSizeCategory = true
         errorLogin.numberOfLines = 0
         errorLogin.textColor = .label
-        errorLogin.isHidden = true
+        cajaError.addArrangedSubview(simbolo("exclamationmark.circle.fill", .body, color: .systemRed))
+        cajaError.addArrangedSubview(errorLogin)
+        cajaError.spacing = 8
+        cajaError.alignment = .center
+        cajaError.isLayoutMarginsRelativeArrangement = true
+        cajaError.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
+        cajaError.backgroundColor = UIColor.systemRed.withAlphaComponent(0.12)
+        cajaError.layer.cornerRadius = 14
+        cajaError.layer.cornerCurve = .continuous
+        cajaError.isHidden = true
 
         var principal = UIButton.Configuration.filled()
         principal.title = "Traer todo"
@@ -449,7 +489,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
         ajena.textAlignment = .center
 
         let tarjetaCampos = tarjeta(campos), tarjetaTrae = tarjeta(trae)
-        let bloques: [UIView] = [cabeza, tarjetaCampos, errorLogin, entrar, nota, traeTitulo, tarjetaTrae, ajena]
+        let bloques: [UIView] = [cabeza, cajaError, tarjetaCampos, entrar, nota, traeTitulo, tarjetaTrae, ajena]
         let pila = UIStackView(arrangedSubviews: bloques)
         pila.axis = .vertical
         pila.spacing = 12
@@ -538,6 +578,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
         lugar.sizeToFit()
     }
     private func pintarPasos(_ actual: Int) {
+        pasoActual = actual
         for (i, fila) in filasPasos.enumerated() {
             let (icono, rueda, nombre) = fila
             let hecho = i < actual, ahora = i == actual
@@ -556,36 +597,73 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     private func errorEnFormulario(_ t: String) {
         borrarCredenciales()
         vigia += 1
-        errorLogin.text = "⚠︎ " + t
-        errorLogin.isHidden = false
+        webView.stopLoading()
         formulario.isHidden = false
         velo.isHidden = true
         lugar.text = "Docencia Web FEN"
         lugar.sizeToFit()
+        mostrarError(t)
+    }
+    private func mostrarError(_ t: String) {
+        errorLogin.text = t
+        cajaError.isHidden = false
+        // A la vista aunque el formulario haya quedado desplazado.
+        view.layoutIfNeeded()
+        formulario.scrollRectToVisible(cajaError.convert(cajaError.bounds, to: formulario).insetBy(dx: 0, dy: -12), animated: false)
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
         UIAccessibility.post(notification: .announcement, argument: t)
     }
     @objc private func entrarConClave() {
         let u = FENPolitica.usuarioFEN(campoUsuario.text ?? "")
         let c = campoClave.text ?? ""
         guard !u.isEmpty, !c.isEmpty else {
-            errorLogin.text = "⚠︎ Escribe tu usuario y tu clave de Docencia Web."
-            errorLogin.isHidden = false
-            UIAccessibility.post(notification: .announcement, argument: "Escribe tu usuario y tu clave de Docencia Web.")
+            mostrarError("Escribe tu usuario y tu clave de Docencia Web.")
             return
         }
-        usuario = u
-        clave = c
+        let repite = intento > 0
+        intento += 1
+        let este = intento
         enviado = false
         lecturasFallidas = 0
+        docencia = nil
+        irAlRegistro = false
+        porElInicio = false
         // La clave no queda escrita en la pantalla.
         campoClave.text = nil
-        errorLogin.isHidden = true
+        cajaError.isHidden = true
         view.endEditing(true)
         formulario.isHidden = true
         velo.isHidden = false
-        pasos = []
+        if repite { anotar("reintento") }
         progreso("Entrando a la FEN…", paso: 0)
-        webView.load(URLRequest(url: FENPolitica.inicio))
+        vigilarEntrada(este)
+        let partir = { [weak self] in
+            guard let self = self, self.alTerminar != nil, este == self.intento else { return }
+            self.usuario = u
+            self.clave = c
+            self.webView.load(URLRequest(url: FENPolitica.inicio))
+        }
+        // Tras un rechazo, el intento nuevo parte sin la sesión anterior, igual
+        // que si se cerrara y abriera la ventana.
+        guard repite else { partir(); return }
+        webView.stopLoading()
+        almacen.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast, completionHandler: partir)
+    }
+    // «Entrar a la FEN» no puede quedar pensando: a los segundos se cuenta que
+    // va lenta y, si no entra, se vuelve al formulario con el motivo.
+    private func vigilarEntrada(_ este: Int) {
+        let sigue: () -> Bool = { [weak self] in
+            guard let self = self else { return false }
+            return self.alTerminar != nil && este == self.intento && self.pasoActual == 0 && !self.velo.isHidden
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + PortalUCPolitica.esperaEntradaAviso) { [weak self] in
+            if sigue() { self?.veloTexto.text = "La FEN está respondiendo lento. Seguimos intentando…" }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + PortalUCPolitica.esperaEntradaMax) { [weak self] in
+            guard let self = self, sigue() else { return }
+            self.anotar("entrada:sin-respuesta")
+            self.errorEnFormulario("La FEN no terminó de abrir tu cuenta. Inténtalo de nuevo en un momento.")
+        }
     }
     private func borrarCredenciales() {
         usuario = nil
@@ -654,7 +732,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
             case "sin-form":
                 self.leerDocencia(automatico: true)
             case "form":
-                self.errorEnFormulario("La FEN no aceptó ese usuario o clave. Revísalos e inténtalo de nuevo.")
+                self.errorEnFormulario("Usuario o clave incorrectos. La FEN no los aceptó: revísalos e inténtalo de nuevo.")
             default:
                 self.revelar("La FEN te pide entrar en su página. Hazlo acá y seguimos solos.")
             }
@@ -690,7 +768,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         actualizarLugar()
         if irAlRegistro {
-            if FENPolitica.esRegistro(webView.url) { leerRegistro() }
+            if FENPolitica.enRegistro(webView.url) { leerRegistro() }
             // Registro Curricular pidió entrar de nuevo: se trae lo que hay.
             else { anotar("registro:afuera"); terminarCon(notas: nil) }
             return
@@ -776,6 +854,15 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
             var dic: [String: Any] = [:]
             if case .success(let valor) = resultado, let d = valor as? [String: Any] { dic = d }
             let estado = dic["estado"] as? String ?? "excepcion"
+            if let forma = dic["forma"] as? String { self.anotar(String(forma.prefix(60))) }
+            if estado != "ok" && !self.porElInicio {
+                // Segunda y última vuelta: abrir el inicio de verdad, que puede
+                // preparar la sesión con sus propias redirecciones.
+                self.porElInicio = true
+                self.anotar("registro:" + estado + "-inicio")
+                self.webView.load(URLRequest(url: FENPolitica.registroInicio))
+                return
+            }
             self.anotar("registro:" + estado)
             self.terminarCon(notas: estado == "ok" ? FENPolitica.lista(dic["notas"]) : nil)
         }

@@ -213,6 +213,10 @@ async function traerDeFEN(){
 // Igual que Mi UC (portal-uc.js): un solo resumen y «Guardar todo», con el
 // detalle paso a paso a un toque. Orden: ramos y horario → fechas de solemnes
 // y exámenes → semestres pasados → programas.
+// Si Registro Curricular no contestó, las notas no se leyeron: no es lo mismo
+// que no tener semestres pasados, y se dice así.
+const leyoNotasFen=pasos=>!pasos||/registro:(ok|vacio)(?!-)/.test(pasos);
+const SIN_NOTAS_FEN='La página de notas de la FEN no respondió, así que no pudimos leer tus semestres pasados. Lo demás sí llegó.';
 let _fenTodo=null,_fenFlujo=null,_fenGuardando=false;
 const NOMBRES_PASOS_FEN={semestre:'Este semestre',fechas:'Fechas de solemnes y exámenes',pasados:'Semestres pasados',programas:'Programas de tus ramos'};
 const pluralFen=(n,uno,varios)=>n+' '+(n===1?uno:varios);
@@ -259,7 +263,7 @@ function leerTodoFEN(r){
   const delCerrado=cerrado?filas.filter(f=>f.periodo&&ordenSemestre(f.periodo)===ordenSemestre(label)).length:0;
   const semestres=new Set(filas.map(f=>f.periodo)).size;
   track('fen_docencia_traido',{actuales:ramos.length,fechas:futuras.length,pasados:filas.length,programas:r.programas.length,pasos:r.pasos});
-  return {ramos:cerrado?[]:ramos,siglas,periodo,cerrado,evaluaciones:futuras,filas:filas.concat(sinNota),omitidos,programas:r.programas,
+  return {ramos:cerrado?[]:ramos,siglas,periodo,cerrado,evaluaciones:futuras,sinLeer:!leyoNotasFen(r.pasos),filas:filas.concat(sinNota),omitidos,programas:r.programas,
     resumen:{actuales:ramos.length,pasados:filas.length-delCerrado,semestres:semestres-(delCerrado?1:0),otros:otros.length,pasos:r.pasos,
       cerrado:cerrado?{label,ramos:delCerrado+sinNota.length,conNota:delCerrado}:null}};
 }
@@ -275,7 +279,7 @@ function pintarResumenFEN(){
       :actuales?`<li><b>Este semestre:</b> ${pluralFen(actuales,'ramo','ramos')} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
     t.evaluaciones.length?`<li><b>Fechas:</b> ${pluralFen(t.evaluaciones.length,'solemne o examen por venir','solemnes y exámenes por venir')}</li>`:'',
     pasados?`<li><b>${cerrado?'Semestres anteriores':'Semestres pasados'}:</b> ${pluralFen(pasados,'ramo','ramos')} con nota en ${pluralFen(semestres,'semestre','semestres')}</li>`
-      :cerrado?'':'<li><b>Semestres pasados:</b> no encontramos ramos con nota</li>',
+      :cerrado?'':`<li><b>Semestres pasados:</b> ${t.sinLeer?'no los pudimos leer, la página de notas de la FEN no respondió':'no encontramos ramos con nota'}</li>`,
     otros?`<li><b>Otros semestres:</b> ${pluralFen(otros,'ramo queda','ramos quedan')} fuera por ahora</li>`:'',
     t.programas.length?`<li><b>Programas:</b> ${pluralFen(t.programas.length,'programa en PDF','programas en PDF')}</li>`:''
   ].filter(Boolean);
@@ -368,17 +372,26 @@ function pintarFinFEN(){
   t.programasListos=programasFen(t.programas);
   const {distintos=0,sinLugar=0,finales,ingresoCorregido:ingreso}=t,programas=t.programasListos.length;
   track('fen_docencia_pasos',{pasos:pasos.length,guardados,...(t.detalle?{}:{todo:true}),...(fallo?{fallo:true}:{})});
-  if(!t.detalle&&!fallo&&!distintos&&!sinLugar&&!programas&&!ingreso){
-    _fenTodo=null;
-    if(finales){archivarConNotasUC(finales);return;}
-    closeModal();showToast(guardados?'Guardamos lo de la FEN':'Ya tenías todo al día');
-    return;
+  // Con todas las finales, sigue la hoja que cierra el semestre. Si no, siempre
+  // queda a la vista qué se guardó y dónde (Lucas, 26-12-2026: «no veo nada de
+  // lo que le trajo al final»).
+  if(finales&&!t.detalle&&!t.sinLeer&&!fallo&&!distintos&&!sinLugar&&!programas&&!ingreso){
+    _fenTodo=null;archivarConNotasUC(finales);return;
   }
   const textos={guardado:'guardado',aldia:'ya estaba al día',pendiente:'todavía sin dónde ponerlas',fallo:'no pudimos guardarlo'};
+  // Se cuenta lo que de verdad quedó en la app, no lo que venía en la lista.
+  const actuales=(t.ramos||[]).length&&(S.ramos||[]).length;
+  const enHistorial=(t.filas||[]).filter(f=>f.periodo&&(S.historial||[]).some(h=>ordenSemestre(h.label)===ordenSemestre(f.periodo)&&(h.ramos||[]).some(r=>r.sigla===f.sigla)));
+  const total=enHistorial.length,sems=new Set(enHistorial.map(f=>f.periodo)).size;
+  const cuanto={semestre:actuales&&`${pluralFen(actuales,'ramo','ramos')} en Inicio`,
+    fechas:t.evaluaciones?.length&&`${pluralFen(t.evaluaciones.length-sinLugar,'fecha','fechas')} en tu Agenda`,
+    pasados:total&&`${pluralFen(total,'ramo','ramos')} de ${pluralFen(sems,'semestre','semestres')} en Estadísticas`};
+  const queda=p=>es(p,'guardado','aldia')&&cuanto[p]?cuanto[p]+(es(p,'aldia')?', ya estaba al día':''):textos[t.hecho[p]]||'lo saltaste';
   const boton=(accion,texto)=>`<button type="button" class="btn-cancel" data-accion="${accion}">${texto}</button>`;
-  modal.innerHTML=`<div class="modal-title">${fallo?'Faltó una parte':guardados||alDia?'Listo':'No guardamos nada'}</div>
-    <ul class="miuc-resumen">${pasos.map(p=>`<li><b>${esc(NOMBRES_PASOS_FEN[p])}:</b> ${textos[t.hecho[p]]||'lo saltaste'}</li>`).join('')}</ul>
-    ${fallo?'<p class="modal-desc">Puede ser tu conexión. Intenta de nuevo con lo que falta.</p>':!alDia?'<p class="modal-desc">Lo que saltaste lo puedes traer cuando quieras desde Perfil › «Traer todo desde la FEN».</p>':sinLugar?'':'<p class="modal-desc">Ya quedó todo en GradeHub.</p>'}
+  modal.innerHTML=`<div class="modal-title">${fallo?'Faltó una parte':t.sinLeer?'Faltan tus semestres pasados':guardados||alDia?'Listo':'No guardamos nada'}</div>
+    <ul class="miuc-resumen">${pasos.map(p=>`<li><b>${esc(NOMBRES_PASOS_FEN[p])}:</b> ${queda(p)}</li>`).join('')}${t.sinLeer?'<li><b>Semestres pasados:</b> no los pudimos leer</li>':''}</ul>
+    ${t.sinLeer?`<p class="modal-desc">${SIN_NOTAS_FEN} Vuelve a intentarlo más tarde desde Perfil.</p><p class="settings-help miuc-detalle">Detalle para soporte: ${esc(t.resumen?.pasos||'')}</p>`:''}
+    ${fallo?'<p class="modal-desc">Puede ser tu conexión. Intenta de nuevo con lo que falta.</p>':!alDia?'<p class="modal-desc">Lo que saltaste lo puedes traer cuando quieras desde Perfil › «Traer todo desde la FEN».</p>':sinLugar||t.sinLeer?'':'<p class="modal-desc">Ya quedó todo en GradeHub.</p>'}
     ${distintos?`<p class="modal-desc">${distintos===1?'Un ramo tiene':`${distintos} ramos tienen`} otra sección en la FEN. Dejamos lo que ya tenías.</p>`:''}
     ${sinLugar?`<p class="modal-desc">${sinLugar===1?'Una fecha no tiene':`${sinLugar} fechas no tienen`} dónde ir todavía: falta esa evaluación en el ramo. Agrégala y vuelve a traer todo.</p>`:''}
     ${programas?`<p class="modal-desc">Tu profe subió ${programas===1?'el programa de un ramo':`el programa de ${programas} ramos`} sin ponderaciones. Si lo lees, te las proponemos.</p>`:''}
