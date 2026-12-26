@@ -1175,6 +1175,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Educación Básica con Menciones',malla:'UDD-PEDAGOGIA-EN-EDUCACION-BASICA'},
     {n:'Pedagogía en Educación de Párvulos',malla:'UDD-PEDAGOGIA-EN-EDUCACION-DE-PARVULOS'},
     {n:'Periodismo y Comunicación',malla:'UDD-PERIODISMO-Y-COMUNICACION'},
+    {n:'Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago)',malla:'UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA'},
     {n:'Psicología',malla:'UDD-PSICOLOGIA'},
     {n:'Publicidad y Marketing',malla:'UDD-PUBLICIDAD-Y-MARKETING'},
     {n:'Publicidad y Marketing + Ingeniería Comercial (Santiago)',malla:'UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL',desdeIngreso:2026,soloAjustes:true},
