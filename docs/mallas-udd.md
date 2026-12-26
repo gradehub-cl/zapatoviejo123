@@ -9,8 +9,8 @@ leyeron por posición, una columna por encabezado "Semestre N", y cada malla se
 comparó contra la imagen del PDF. Son los planes publicados al consultar
 ("UDD Futuro"), sin atribuirles una cohorte que el documento no declara.
 
-En GradeHub: 63 opciones declarables, 62 con malla, 1.400 ramos únicos (contado
-el 2026-12-22).
+En GradeHub: 64 opciones declarables, 63 con malla, 1.412 ramos únicos (contado
+el 2026-12-26).
 
 | Opción en GradeHub | Código | PDF |
 |---|---|---|
@@ -67,6 +67,17 @@ También está el doble título **Publicidad y Marketing + Ingeniería Comercial
 (Santiago)**, `UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL`, de
 `publicidadingenieriacomercial.pdf` (#1499): 12 semestres, para ingresos desde
 2026 y solo elegible en Ajustes (`soloAjustes`).
+
+Sumada el 2026-12-26 (#1445), de la Facultad de Comunicaciones y no de
+`udd.cl/mallas/`:
+
+| Carrera | Código | PDF | Notas |
+|---|---|---|---|
+| Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago) | `UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA` | [`04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf`](https://comunicaciones.udd.cl/files/2026/12/04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf), página 2, leído el 2026-12-26 | 8 semestres; el PDF dice que se imparte solo en Santiago. Fuera Major 1 a 5, Minor en Comunicación Digital 1 a 4, Electivo en Inglés, Semana i, Prepráctica 1 y 2, Examen de Título y Práctica Profesional. Sin siglas ni prerrequisitos: el PDF no los trae |
+
+El PDF es «UDD Futuro», como los demás, sin cohorte declarada: no lleva
+`desdeIngreso`. Tampoco `semestres` ni `soloAjustes`, igual que Periodismo y
+Comunicación, porque los dos grados se cursan en paralelo desde 1°.
 
 ## Decisiones de transcripción
 
@@ -542,7 +553,7 @@ API pública de medios.
   semestre, volver a listar la API de medios desde esa fecha: una facultad que empiece a
   publicar porcentajes, o un programa de 2023–2024 que se vuelva a subir, se
   carga igual que estos.
-- **Dobles titulaciones** de Periodismo (+ Comunicación Audiovisual, + FPE, +
+- **Dobles titulaciones** de Periodismo (+ Comunicación Audiovisual, +
   Publicidad y Marketing), de Publicidad (+ Comunicación Audiovisual) y de Industrial (con Informática y el Programa Ingeniería con la
   Empresa) tienen PDF propio y no se transcribieron.
 - **Correo institucional.** No se encontró publicado un dominio solo de
@@ -599,6 +610,12 @@ c0aac7a57da09917ccc5ef85d6ae7f5d2d13bed438bb406a0c74c5b3cd2f3259  publicidad.pdf
 56ffd0ac4375ce5cb2f690fa4acca17251985b9ee2b98608bb91deb0722a4bf7  tecmedica_morfofisiopatologia.pdf
 59343e7716392bc33f96bbed8e57c7362a55953518c342bf70eaf6da17e388fb  tecmedica_oftalmologia.pdf
 0022357c22f69f29bb60297267e17b62cbbabeddaa0ddb541fb20bb304d02e9a  terapiaocupacional.pdf
+```
+
+Leído el 2026-12-26 en `comunicaciones.udd.cl/files/2026/12/` (#1445):
+
+```text
+171985a51a3866bca99c3cc6d48e91392a5d02c9ebd48dc396ba49edeb2c9de7  04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf
 ```
 
 Los programas de las pautas cargadas y el Reglamento Académico:
