@@ -100,4 +100,26 @@ const UC_SEMESTRE_UNICO_2027={
 // Ramos nuevos (primer período en que se dictan) y reemplazados.
 const UC_RAMO_PARTE_EN={IEE0153:'2027-2'};
 const UC_RAMO_REEMPLAZADO={FIZ0411:{desde:'2027-1',por:'FIZ2411'}};
-const UC_NO_RETIRABLES=new Set(['IIC103G','IIC104G',...Object.keys(UC_PROYECTOS_TITULO_2027)]);
+const UC_NO_RETIRABLES=new Set(['UC_0001','IIC103G','IIC104G',...Object.keys(UC_PROYECTOS_TITULO_2027)]);
+// Interárea (sección «Cursos Interárea»): cuentan para una sola área de
+// Formación General, nunca Filosofía ni Teología. Los tres son no retirables
+// (van en UC_NO_RETIRABLES).
+// UC_0001 es la sigla real de «Voces: Diálogo ciudadano y bien común» (uc.cl).
+const UC_INTERAREA=new Set(['UC_0001','IIC104G','IIC103G']);
+// Secciones que se dictan en inglés, solo en este período (sección «Cursos
+// dictados en inglés», última tabla antes de «Investigación en Pregrado»;
+// el texto extraído no trae número de página). Por sección, no por sigla:
+// la tabla entera, curso.sec → NRC, nombre, créditos y nivel.
+const UC_EN_INGLES_2027={periodo:'2027-1',secciones:{
+  'IBM3101-1':{nrc:20742,nombre:'Advanced Topics in Biological and Medical Engineering I',creditos:10,nivel:'DT'},
+  'IBM3103-1':{nrc:29213,nombre:'Mathematical Methods for Biological and Medical Engineering',creditos:10,nivel:'DT'},
+  'IBM3202-1':{nrc:34376,nombre:'Modelamiento y Simulación Molecular',creditos:10,nivel:'DT'},
+  'IBM3409-1':{nrc:34945,nombre:'Sustainable Biomaterials and Tissue Engineering',creditos:10,nivel:'DT'},
+  'IBM3410-1':{nrc:34948,nombre:'Introduction to AI for Protein Design',creditos:10,nivel:'DT'},
+  'ICM3534-1':{nrc:29788,nombre:'Daño de Materiales por Acción del Medio Ambiente',creditos:10,nivel:'MG'},
+  'ICM3536-1':{nrc:34820,nombre:'Metalurgia Física',creditos:10,nivel:'MG'},
+  'ICS2523-4':{nrc:22666,nombre:'Microeconomía',creditos:10,nivel:'PR'},
+  'IEE2224-1':{nrc:14317,nombre:'Accionamientos Eléctricos',creditos:10,nivel:'PR'},
+  'IEE3764-1':{nrc:14715,nombre:'Formación de Imágenes',creditos:10,nivel:'MG'},
+  'IIQ3733-1':{nrc:17108,nombre:'Análisis de Biosistemas',creditos:10,nivel:'MG'},
+}};

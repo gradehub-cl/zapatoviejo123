@@ -446,6 +446,25 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    await run(`cambiarVisibilidadAmigos('apellido',false)`);
    chk('si falla, el estado queda como estaba',run('amigosEstadoCache.muestra_apellido===true'));
    run(`document.querySelectorAll=globalThis.__qsa`);}
+  // Denunciar: dos toques seguidos no mandan dos denuncias y, si falla, el botón vuelve.
+  {run(`globalThis.__r=[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector];
+     globalThis.__llamadas=0;globalThis.__soltar=null;globalThis.__fallar=false;globalThis.__cerrado=0;globalThis.__avisoD=null;globalThis.__confirmado=0;
+     globalThis.__boton={disabled:false,textContent:'Enviar denuncia'};globalThis.__manejador=null;globalThis.__busy=false;
+     openModal=()=>{};closeModal=()=>{__cerrado++;};showToast=m=>{__avisoD=m;};showConfirm=()=>{__confirmado++;};
+     document.querySelector=s=>s==='[form="amigos-denuncia"]'?__boton:null;
+     document.getElementById('amigos-denuncia').addEventListener=(t,fn)=>{if(t==='submit')__manejador=fn;};
+     rpcAmigos=()=>{__llamadas++;return new Promise((res,rej)=>{__soltar=()=>__fallar?rej(new Error('Failed to fetch')):res(null);});};
+     globalThis.__ev={preventDefault(){},target:{motivo:{value:'spam'},querySelector:()=>({value:''}),setAttribute(){__busy=true;},removeAttribute(){__busy=false;}}};
+     abrirDenunciarAmigo('usuario_ej');`);
+   const a=run(`__manejador(__ev)`),b=run(`__manejador(__ev)`);
+   chk('dos toques seguidos mandan una sola denuncia',run('__llamadas')===1);
+   chk('mientras espera el botón dice «Enviando…», está deshabilitado y el formulario ocupado',run(`__boton.disabled&&__boton.textContent==='Enviando…'&&__busy`));
+   run('__soltar()');await a;await b;
+   chk('si sale bien, cierra y ofrece bloquear',run('__cerrado===1&&__confirmado===1'));
+   run(`__boton.disabled=false;__boton.textContent='Enviar denuncia';__fallar=true;__llamadas=0;__cerrado=0;__confirmado=0;`);
+   const c=run(`__manejador(__ev)`);run('__soltar()');await c;
+   chk('si falla, el botón vuelve a «Enviar denuncia», se quita el ocupado y se avisa',run(`!__boton.disabled&&__boton.textContent==='Enviar denuncia'&&!__busy&&__avisoD!==null&&__cerrado===0&&__confirmado===0`));
+   run(`[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector]=__r;`);}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});
