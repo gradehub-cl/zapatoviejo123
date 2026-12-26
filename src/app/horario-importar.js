@@ -501,7 +501,6 @@ function pintarRevisionHorarioUC(){
     <button type="button" class="horario-accion" onclick="corregirClasesRevisionHorario(${i})" aria-label="Corregir las clases de ${esc(r.nombre)}">Corregir</button>
   </div>`).join('');
   const partes=[lista,listaSecciones,listaClases].filter(Boolean).length;
-  const enlaces=typeof canvasMiUCPendientes==='function'?canvasMiUCPendientes():0;
   const textoBoton=partes>1?'Aplicar lo marcado':lista?'Agregar los marcados':listaSecciones?(conHorario?'Completar los marcados':'Poner las secciones'):'Guardar el horario';
   // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js).
   const pasoMiUCAca=typeof pasoMiUC==='function'&&pasoMiUC()==='semestre';
@@ -509,18 +508,17 @@ function pintarRevisionHorarioUC(){
     ${pasoMiUCAca?encabezadoPasoMiUC('semestre'):''}<div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
     <p class="modal-desc">Revisa lo que leímos. <b>Todavía no cambiamos nada.</b> Desmarca lo que no corresponde.</p>
     ${avisos.length?`<p class="horario-importar-estado" role="status">${avisos.join(' ')}</p>`:''}
-    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases||enlaces?'':`<p class="cat-empty">${pasoMiUCAca?'Tu semestre ya está al día en GradeHub. No hay nada que cambiar.':'No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.'}</p>`}
+    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases?'':`<p class="cat-empty">${pasoMiUCAca?'Tu semestre ya está al día en GradeHub. No hay nada que cambiar.':'No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.'}</p>`}
     ${listaSecciones?`<p class="modal-label horario-secciones-titulo">${conHorario?'Completar los que ya tienes':'Ponerle la sección a los que ya tienes'}</p>
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
     ${listaClases?`<p class="modal-label horario-secciones-titulo">Clases de cada ramo</p>
     <p class="horario-importar-estado">${_horarioClasesDeCatalogo?'Días, módulos y salas salen de BuscaCursos para tu sección.':'Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está.'} Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
     <div class="agent-ramo-list">${listaClases}</div>`:''}
-    ${enlaces?`<p class="horario-importar-estado">${partes?'También guardamos':'Tus ramos ya están al día. Solo falta guardar'} el enlace a Canvas de ${enlaces===1?'1 ramo que ya tienes':`${enlaces} ramos que ya tienes`}.</p>`:''}
     <div class="modal-btns">
-      ${pasoMiUCAca?botonesPasoMiUC('semestre',!!(partes||enlaces))+(partes||enlaces?'':'<button type="button" class="btn-confirm" onclick="seguirPasoMiUC(\'saltado\')">Seguir</button>'):`<button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      ${pasoMiUCAca?botonesPasoMiUC('semestre',!!partes)+(partes?'':'<button type="button" class="btn-confirm" onclick="seguirPasoMiUC(\'saltado\')">Seguir</button>'):`<button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
       ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}`}
-      ${partes||enlaces?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${partes?textoBoton:'Guardar los enlaces'}</button>`:''}
+      ${partes?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${textoBoton}</button>`:''}
     </div>`;
 }
 // Corregir abre la misma hoja de edición de la ficha, pero lo editado vuelve a
@@ -559,8 +557,7 @@ function aplicarHorarioBuscacursos(){
     .filter(c=>c.checked).map(c=>(_horarioSeccionesUC||[])[Number(c.dataset.i)]).filter(Boolean);
   const clasesMarcadas=[...document.querySelectorAll('.horario-clases-check')]
     .filter(c=>c.checked).map(c=>(_horarioClasesUC||[])[Number(c.dataset.i)]).filter(Boolean);
-  const enlaces=typeof canvasMiUCPendientes==='function'?canvasMiUCPendientes():0;
-  if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length&&!enlaces){showToast('No marcaste nada',true);return false;}
+  if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length){showToast('No marcaste nada',true);return false;}
   const puestos=agregarRamosPropuestos(marcados);
   let actualizados=0,horarios=0;
   // Se vuelve a buscar el ramo por id Y sigla: si entretanto se borró o se le
@@ -585,7 +582,7 @@ function aplicarHorarioBuscacursos(){
     if(r.ramoId!=null&&(ramo.id!==r.ramoId||JSON.stringify(ramo.horario)!==r.horarioAntes))return;
     ramo.horario=bloques;horarios++;
   });
-  if(!puestos&&!actualizados&&!horarios&&!enlaces){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
+  if(!puestos&&!actualizados&&!horarios){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
   // Desde Mi UC: el enlace de cada ramo a su Canvas (portal-uc.js).
   const conCanvas=typeof guardarCanvasDeMiUC==='function'?guardarCanvasDeMiUC():0;
   if(conCanvas)track('canvas_enlaces_miuc',{cantidad:conCanvas});
@@ -603,8 +600,7 @@ function aplicarHorarioBuscacursos(){
   if(puestos)partes.push(puestos===1?'1 ramo agregado':`${puestos} ramos agregados`);
   if(actualizados)partes.push(actualizados===1?'1 sección puesta':`${actualizados} secciones puestas`);
   if(horarios)partes.push(horarios===1?'1 horario guardado':`${horarios} horarios guardados`);
-  if(!partes.length)showToast(enlaces===1?'Enlace a Canvas guardado':'Enlaces a Canvas guardados');
-  else showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
+  showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
   if(despues)despues();
   // Con el link de un amigo esperando (abrirLinkAmigoAlCerrar): guardar el
   // horario cerró la hoja sin pasar por él.
