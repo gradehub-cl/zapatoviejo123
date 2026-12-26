@@ -108,6 +108,15 @@ function simToggleFalta(catId){
     simAusencias[catId]={hacia:destino.id,tipo:'traspaso'};
   }
   renderSimulador();
+  simEnfocarFalta(catId);
+}
+// Rehacer la lista borra el control tocado: el foco sigue en esa evaluación.
+// Si «Falté» ya no se ofrece, va a su nombre: un campo abriría el teclado.
+function simEnfocarFalta(catId){
+  const control=document.getElementById(`sim-falta-${catId}`)||document.getElementById(`sim-falta-btn-${catId}`);
+  if(control&&!control.hidden){control.focus();return;}
+  const nombre=document.getElementById(`sim-cat-avg-${catId}`)?.parentElement?.querySelector('.sim-cat-name');
+  if(nombre){nombre.tabIndex=-1;nombre.focus();}
 }
 function simSetFalta(catId,valor){
   const [tipo,hacia]=String(valor||'').split('|');
@@ -115,7 +124,7 @@ function simSetFalta(catId,valor){
   else if(hacia)simAusencias[catId]={hacia,tipo:tipo==='reemplazo'?'reemplazo':'traspaso'};
   else return;
   renderSimulador();
-  if(tipo==='promedio')document.getElementById(`sim-falta-${catId}-fuente-0`)?.focus();
+  document.getElementById(`sim-falta-${catId}${tipo==='promedio'?'-fuente-0':''}`)?.focus();
 }
 function simSetFaltaFuente(catId,indice,fuente){
   const falta=simAusencias[catId];
@@ -134,7 +143,11 @@ let simMeta=4.0;
 function simCambiarMeta(d){
   const e=escalaNotas();
   simMeta=Math.round(Math.min(e.max,Math.max(e.min,simMeta+d))*10)/10;
+  const foco=document.activeElement;
   renderSimulador();
+  // Al llegar al límite el botón tocado se apaga y el foco se perdería.
+  if(foco?.disabled&&/^sim-meta-(menos|mas)$/.test(foco.id))
+    document.getElementById(foco.id==='sim-meta-mas'?'sim-meta-menos':'sim-meta-mas')?.focus();
 }
 function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   const m=notaDeEscala(meta),aprobar=Math.abs(meta-escalaNotas().aprueba)<1e-9;
