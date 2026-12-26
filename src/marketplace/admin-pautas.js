@@ -293,7 +293,7 @@ async function renderAdminPautas(caja){
             }
           }
           aviso.textContent='Revisión guardada';
-        }catch(error){aviso.textContent=error.message||'No pudimos guardar. Intenta de nuevo.';}finally{boton.disabled=false;}
+        }catch(error){aviso.textContent=mensajeErrorAdmin(error,'No pudimos guardar. Intenta de nuevo.');}finally{boton.disabled=false;}
       }));
       resultados.querySelectorAll('[data-pauta-documento]').forEach(b=>b.addEventListener('click',async()=>{
         const f=filas[Number(b.dataset.pautaDocumento)];
