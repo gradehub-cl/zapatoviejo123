@@ -50,9 +50,11 @@ async function guardarMarcasPanel(modelo,rpc,vigente){
   const pendientes=filasCambiadasMarcar(modelo),cola=[...pendientes];let guardadas=0;
   const trabajar=async()=>{
     for(let f=cola.shift();f&&vigente();f=cola.shift()){
+      // Lo que se marque mientras responde el servidor no se envió: sigue pendiente.
+      const enviada=new Set(f.seleccion);
       try{
         if(await guardarPreparacionPanel(f.al,f.r,marcasDeFilaPanel(f),rpc,vigente)){
-          f.manual=true;f.aceptada=false;f.original=new Set(f.seleccion);guardadas++;
+          f.manual=true;f.aceptada=false;f.original=enviada;guardadas++;
         }
       }catch(e){}
     }
@@ -82,6 +84,7 @@ function marcarRamoHTML(modelo){
 function enlazarMarcarPanel(caja,modelo,{rpc,vigente,alVolver,alGuardar}){
   const raiz=caja.querySelector('[data-marcar]');if(!raiz)return;
   const estado=raiz.querySelector('[data-marcar-estado]'),guardar=raiz.querySelector('[data-marcar-guardar]');
+  let guardando=false;
   const visibles=()=>[...raiz.querySelectorAll('[data-marcar-fila]')].filter(tr=>!tr.hidden).map(tr=>modelo.filas[Number(tr.dataset.marcarFila)]);
   const refrescar=()=>{
     modelo.columnas.forEach((c,j)=>{
@@ -93,6 +96,7 @@ function enlazarMarcarPanel(caja,modelo,{rpc,vigente,alVolver,alGuardar}){
       modelo.columnas.forEach((c,j)=>{const b=raiz.querySelector(`[data-marcar-celda="${i}:${j}"]`);if(b)b.checked=celdaMarcadaMarcar(f,c);});
       const m=raiz.querySelector(`[data-marcar-metodo="${i}"]`);if(m)m.textContent=filaCambiadaMarcar(f)?'Sin guardar':f.manual?'Marcado':'Sugerido por fecha';
     });
+    if(guardando)return; // Un solo guardado a la vez: dos podrían llegar en desorden.
     const n=filasCambiadasMarcar(modelo).length;
     estado.textContent=n?`${n} ${n===1?'alumno':'alumnos'} con cambios`:'Sin cambios';
     guardar.disabled=!n;
@@ -111,11 +115,14 @@ function enlazarMarcarPanel(caja,modelo,{rpc,vigente,alVolver,alGuardar}){
   raiz.querySelector('[data-marcar-cancelar]')?.addEventListener('click',alVolver);
   guardar.addEventListener('click',async()=>{
     if(guardar.disabled||!vigente())return;
-    guardar.disabled=true;estado.textContent='Guardando…';
+    guardando=true;guardar.disabled=true;estado.textContent='Guardando…';
     const r=await guardarMarcasPanel(modelo,rpc,vigente);
+    guardando=false;
     if(!vigente())return;
     refrescar();
-    if(r.guardadas===r.total){showToast(`Guardamos las marcas de ${r.guardadas} ${r.guardadas===1?'alumno':'alumnos'}.`);alGuardar();}
+    const quedan=filasCambiadasMarcar(modelo).length;
+    if(r.guardadas===r.total&&quedan)estado.textContent=`Guardamos lo anterior. ${quedan} ${quedan===1?'alumno quedó':'alumnos quedaron'} con cambios nuevos sin guardar.`;
+    else if(r.guardadas===r.total){showToast(`Guardamos las marcas de ${r.guardadas} ${r.guardadas===1?'alumno':'alumnos'}.`);alGuardar();}
     else estado.textContent=`Guardamos ${r.guardadas} de ${r.total}. Los demás siguen sin guardar: intenta de nuevo.`;
   });
   refrescar();

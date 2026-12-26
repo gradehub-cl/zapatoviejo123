@@ -155,6 +155,10 @@ function armadorManualTraer(ramos,sigue=false){
 function armadorManualVolverHTML(){
   return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>${_proximoHayOferta.falta&&proximoPuedePegar()?'<button type="button" class="px-enlace am-volver" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`;
 }
+// Inicio y la Agenda no prometen bloques que el armador después dice no tener.
+function armadorManualGrillaTexto(estado=S){
+  return armadorManualTabla(estado).generica?'una grilla por horas':'los bloques de tu universidad';
+}
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
   return t.generica
@@ -176,10 +180,12 @@ function armadorManualAbrir(volviendo=false){
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
       <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}</div>
-      <button type="button" class="px-cerrar" data-am="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     ${armadorManualCuerpoHTML()}
   </div>`;
+  // En la app la X se muda a la barra, fuera de .am-hoja: lleva su propio aviso.
+  caja.querySelector('.px-cerrar')?.addEventListener('click',()=>closeModal());
   openModal();
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
@@ -224,7 +230,6 @@ function armadorManualConectar(hoja){
     if(!b||!hoja.contains(b))return;
     const d=b.dataset;
     switch(d.am){
-      case 'cerrar':closeModal();break;
       case 'oferta':proximoVolverAOferta();break;
       case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
       case 'activo':armadorManualElegir(d.clave);break;
@@ -390,7 +395,7 @@ function armadorManualGrillaHTML(){
     }
     filas+='</tr>';
   });
-  return `<table class="px-grilla px-grilla-grande am-grilla"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${nombreDia[d]}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
+  return `<table class="px-grilla px-grilla-grande am-grilla"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${nombreDia[d].slice(0,3)}<span class="am-dia-resto">${nombreDia[d].slice(3)}</span></th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
 }
 function armadorManualPintarGrilla(){
   const zona=document.getElementById('am-grilla-zona');
@@ -494,14 +499,22 @@ function armadorManualRenombrar(id){
   if(!g||!zona)return;
   zona.innerHTML=`<label class="px-label" for="am-renombrar">Nombre del plan</label><input type="text" id="am-renombrar" class="px-buscar" maxlength="60" value="${esc(g.nombre)}" autocomplete="off"/>`;
   const campo=document.getElementById('am-renombrar');
-  const listo=()=>{
-    if(!campo.isConnected)return;
+  // Al repintar se saca el campo y eso puede disparar otro blur: termina una vez.
+  let terminado=false;
+  const terminar=(guardar,volver)=>{
+    if(terminado||!campo.isConnected)return;
+    terminado=true;
     const nombre=String(campo.value||'').replace(/\s+/g,' ').trim().slice(0,60);
-    if(nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
+    if(guardar&&nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
     armadorManualPintar();armadorManualRefrescarPestana();
+    if(volver)document.querySelector('#am-grilla-zona [data-am="renombrar"]')?.focus();
   };
-  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();listo();}});
-  campo.addEventListener('blur',listo);
+  campo.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();terminar(true,true);}
+    // Cancela solo el nombre: sin frenarlo, el Escape global cierra la hoja.
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();terminar(false,true);}
+  });
+  campo.addEventListener('blur',()=>terminar(true,false));
   campo.focus();campo.select?.();
 }
 function armadorManualBorrar(id){
@@ -650,6 +663,7 @@ function armadorManualAdoptar(i){
   if(typeof vibrar==='function')vibrar('suave');
   showToast(x.seccion?`Pusimos el horario de la sección ${x.seccion}`:'Pusimos ese horario');
   armadorManualPintar();
+  document.querySelector('#am-grilla-zona [data-am="sugerencia"][aria-pressed="true"]')?.focus();
 }
 
 // ── Compartir ───────────────────────────────────────────────────────────────

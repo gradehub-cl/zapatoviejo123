@@ -61,6 +61,7 @@ function simGlobalBase(ramoId){
 function simGlobalStep(ramoId,delta){
   simGlobalState[ramoId]=simGlobalNormaliza(simGlobalBase(ramoId)+delta);
   renderSimGlobal();
+  enfocarPasoSimGlobal(ramoId,delta>0?1:0);
 }
 // Lo tecleado se lee en dos pasos, y el ORDEN es el arreglo.
 //
@@ -97,6 +98,16 @@ function simGlobalTyping(ramoId,raw){
 function simGlobalClear(ramoId){
   delete simGlobalState[ramoId];
   renderSimGlobal();
+  enfocarPasoSimGlobal(ramoId,0);
+}
+function filaSimGlobal(caja,ramoId){
+  return [...(caja?.children||[])].find(f=>f.dataset.simgRamo===String(ramoId));
+}
+// Deja el foco en − (0) o + (1) de ese ramo; si llegó al tope y está apagado, en
+// el otro. Nunca en el campo: en el teléfono abriría el teclado.
+function enfocarPasoSimGlobal(ramoId,cual){
+  const pasos=filaSimGlobal(document.getElementById('simg-list'),ramoId)?.querySelectorAll('.simg-step');
+  if(pasos)pasos[pasos[cual].disabled?1-cual:cual].focus({preventScroll:true});
 }
 
 // Promedio proyectado: usa la nota hipotética si existe, si no la real del ramo
@@ -153,7 +164,7 @@ function renderSimGlobalHero(){
 function renderSimGlobalList(){
   const list=document.getElementById('simg-list');
   if(!list)return;
-  list.innerHTML=S.ramos.map(r=>{
+  const html=S.ramos.map(r=>{
     const realAvg=ramoAvg(r);
     const hyp=simGlobalState[r.id];
     const shown=hyp!==undefined?hyp:notaFinalOficial(realAvg,r);
@@ -167,7 +178,7 @@ function renderSimGlobalList(){
     const color=shown!==null?(isHyp?getColor(shown):getColorRamo(r,shown)):'var(--fg3)';
     const tope=shown!==null&&shown>=escalaNotas().max, piso=shown!==null&&shown<=escalaNotas().min;
     return `
-      <div class="simg-row">
+      <div class="simg-row" data-simg-ramo="${id}">
         <div class="simg-row-hd">
           <div class="simg-row-name"><span class="simg-dot" style="background:${esc(r.color)}"></span><span>${esc(r.nombre)}</span></div>
         </div>
@@ -186,4 +197,18 @@ function renderSimGlobalList(){
         </div>
       </div>`;
   }).join('');
+  // Con los mismos ramos, cada fila se actualiza sin cambiar sus botones ni su
+  // campo. Rehacerlos botaba el foco, y si se salía del campo con Tab o tocando
+  // otro botón, ese Tab o ese toque se perdía.
+  const caja=document.createElement('div');caja.innerHTML=html;
+  const filas=[...(list.children||[])],nuevas=[...(caja.children||[])];
+  if(!filas.length||filas.length!==nuevas.length||!nuevas.every(n=>filaSimGlobal(list,n.dataset.simgRamo))){list.innerHTML=html;return;}
+  for(const nueva of nuevas){
+    const fila=filaSimGlobal(list,nueva.dataset.simgRamo);
+    const pasos=fila.querySelectorAll('.simg-step'),campo=fila.querySelector('.simg-val'),campoNuevo=nueva.querySelector('.simg-val');
+    nueva.querySelectorAll('.simg-step').forEach((b,i)=>{pasos[i].disabled=b.disabled;});
+    campo.className=campoNuevo.className;campo.style.color=campoNuevo.style.color;campo.value=campoNuevo.value;
+    const meta=fila.querySelector('.simg-row-meta'),metaNueva=nueva.querySelector('.simg-row-meta');
+    if(meta.innerHTML!==metaNueva.innerHTML)meta.innerHTML=metaNueva.innerHTML;
+  }
 }
