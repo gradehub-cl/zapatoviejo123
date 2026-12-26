@@ -160,7 +160,7 @@ function dibujarHome(){
   const modo=gpaMode(S.ramos);
   const periodoActual=etiquetaPeriodoRamos();
   const detalleActual=`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'}`
-    +(modo==='creditos'?` · ${cr} créditos`:'');
+    +(modo==='creditos'?` · ${cr} ${Number(cr)===1?'crédito':'créditos'}`:'');
   // El costado derecho del promedio estaba vacío. Llevar aquí el contexto que
   // ya aparecía debajo equilibra el bloque sin inventar otra estadística.
   gpaSub.innerHTML=`<strong>${esc(periodoActual)}</strong><span>${detalleActual}</span>`;
