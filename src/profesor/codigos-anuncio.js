@@ -5,12 +5,21 @@
 // cuántas personas pidieron cada código, nunca quiénes.
 // Regla de Lucas: el mejor descuento está en GradeHub.
 const SUGERIDO_CODIGO_CLASE={primera:15,vuelve:10};
-let puedoPonerDescuentoPromesa=null;
+// Se recuerda la respuesta de la cuenta que preguntó. Una falla no es un «no»:
+// se lanza y se olvida, para que «Reintentar» vuelva a preguntar.
+let puedoPonerDescuento=null;
 function puedoPonerDescuentoProfesor(){
-  if(!puedoPonerDescuentoPromesa)puedoPonerDescuentoPromesa=(async()=>{
-    try{const {data,error}=await supabaseClient.rpc('puedo_poner_descuento');return !error&&data===true;}catch(e){return false;}
+  const cuenta=currentUser?.id;
+  if(puedoPonerDescuento?.cuenta===cuenta)return puedoPonerDescuento.respuesta;
+  const consulta=puedoPonerDescuento={cuenta};
+  consulta.respuesta=(async()=>{
+    try{
+      const {data,error}=await supabaseClient.rpc('puedo_poner_descuento');
+      if(error)throw error;
+      return data===true;
+    }catch(e){if(puedoPonerDescuento===consulta)puedoPonerDescuento=null;throw e;}
   })();
-  return puedoPonerDescuentoPromesa;
+  return consulta.respuesta;
 }
 // Valida lo escrito. Pura: la prueban los tests.
 function validarCodigosAnuncio(filas){
@@ -50,9 +59,9 @@ async function pintarDescuentosProfesor(caja){
   if(!caja||caja.dataset.listo)return;
   caja.dataset.listo='1';
   const id=caja.dataset.descuentosAnuncio;
-  if(!await puedoPonerDescuentoProfesor()){caja.hidden=true;return;}
   let actual,pedidos=null;
   try{
+    if(!await puedoPonerDescuentoProfesor()){caja.innerHTML='';caja.hidden=true;return;}
     const [c,p]=await Promise.all([supabaseClient.rpc('mis_codigos_anuncio',{p_anuncio_id:id}),supabaseClient.rpc('codigos_pedidos_anuncio',{p_anuncio_id:id})]);
     if(c.error)throw c.error;
     actual=(Array.isArray(c.data)?c.data[0]:c.data)||{};
