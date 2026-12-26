@@ -17,6 +17,28 @@
 // nombre inventado acá no falla, se queda en la base y después manda a
 // construir la malla equivocada.
 const CARRERAS_DECLARABLES={
+  // Universidad de Aysén: las 14 carreras de pregrado de la portada de
+  // admision.uaysen.cl (leída el 25-12-2026): «Nuevas Carreras Admisión 2027»
+  // y «Nuestras carreras», una por ficha, con el nombre de la tarjeta (igual al
+  // título de su ficha). Fuera el Programa de Formación Pedagógica, que es para
+  // profesionales y licenciados. Todavía sin malla: quien estudia una la elige
+  // y arma sus ramos a mano. Fuente: docs/mallas-uaysen.md.
+  uay:[
+    {n:'Tecnología Médica mención Imagenología y Física Médica'},
+    {n:'Enfermería'},
+    {n:'Obstetricia'},
+    {n:'Terapia Ocupacional'},
+    {n:'Ingeniería Forestal'},
+    {n:'Agronomía'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil en Energías Renovables'},
+    {n:'Trabajo Social'},
+    {n:'Psicología'},
+    {n:'Ingeniería Comercial'},
+    {n:'Derecho'},
+    {n:'Administración Pública'},
+  ],
   // Escuela de Ingeniería Civil UBB, campus Concepción: https://eic.ubiobio.cl/malla/
   ubio:[
     {n:'Ingeniería Civil (ingreso 2014–2025)',malla:'UBB-CIVIL-2014-2025',desdeIngreso:2014,hastaIngreso:2025,
