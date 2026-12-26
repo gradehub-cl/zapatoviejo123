@@ -96,3 +96,4 @@ run('showMainApp()');
 assert.strictEqual(scripts.length, 2, 'no vuelve a pedir un catálogo ya cargado');
 assert.strictEqual(run('S.ramos.at(-1).creditos'), 10, 'también completa al entrar si el archivo ya estaba cargado');
 console.log('OK: créditos UC tardíos, promedio ponderado y datos anteriores intactos');
+setImmediate(()=>process.exit(0)); // sin esperar los temporizadores de la app
