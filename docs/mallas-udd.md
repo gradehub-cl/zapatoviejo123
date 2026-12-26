@@ -73,7 +73,7 @@ Sumada el 2026-12-26 (#1445), de la Facultad de Comunicaciones y no de
 
 | Carrera | Código | PDF | Notas |
 |---|---|---|---|
-| Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago) | `UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA` | [`04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf`](https://comunicaciones.udd.cl/files/2026/12/04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf), página 2, leído el 2026-12-26 | 8 semestres; el PDF dice que se imparte solo en Santiago. Fuera Major 1 a 5, Minor en Comunicación Digital 1 a 4, Electivo en Inglés, Semana i, Prepráctica 1 y 2, Examen de Título y Práctica Profesional. Sin siglas ni prerrequisitos: el PDF no los trae |
+| Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago) | `UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA` | [`04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf`](https://comunicaciones.udd.cl/files/2026/12/04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-economia.pdf), página 2, leído el 2026-12-26 | 8 semestres; el PDF dice que se imparte solo en Santiago. Entran Semana i (4°), Prepráctica 1 (5°), Prepráctica 2 (6°) y Práctica Profesional (8°), como en la base de Periodismo y el doble de Publicidad. Fuera Major 1 a 5, Minor en Comunicación Digital 1 a 4, Electivo en Inglés y Examen de Título. Sin siglas ni prerrequisitos: el PDF no los trae |
 
 El PDF es «UDD Futuro», como los demás, sin cohorte declarada: no lleva
 `desdeIngreso`. Tampoco `semestres` ni `soloAjustes`, igual que Periodismo y

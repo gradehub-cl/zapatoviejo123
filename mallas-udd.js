@@ -126,18 +126,19 @@ MALLAS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION']={
 // Doble grado con la Licenciatura en Filosofía, Política y Economía, solo en
 // Santiago (04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-
 // economia.pdf, Facultad de Comunicaciones, revisado 2026-12-26). Se cursan en
-// paralelo desde 1°. Fuera, como en los otros dobles: Major, Minor en
-// Comunicación Digital, Electivo en Inglés, Semana i, Prepráctica 1 y 2, Examen
-// de Título y Práctica Profesional. "Global View (Inglés)" va como en la base.
+// paralelo desde 1°. Como en la base de Periodismo y en el doble de Publicidad,
+// entran Semana i, Prepráctica 1 y 2 y Práctica Profesional. Fuera: Major, Minor
+// en Comunicación Digital, Electivo en Inglés y Examen de Título. "Global View
+// (Inglés)" va como en la base.
 MALLAS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA']={
   1:['Alfabetización Mediática 1','Tendencias en el Periodismo y la Comunicación','Redacción Periodística 1','Taller de Ortografía y Gramática 1','Principios de Filosofía, Política y Economía','Mundo Contemporáneo','Comunicación Oral','Comunicación Escrita'],
   2:['Alfabetización Mediática 2','Redacción Periodística 2','Taller de Ortografía y Gramática 2','Taller de Lenguaje Audiovisual','Historia de las Ideas Políticas','Chile Contemporáneo','Lectura Crítica','Pensamiento Crítico'],
   3:['Taller de Periodismo Informativo','Taller de Periodismo Radial','Actualidad Nacional e Instituciones','Comunicación Organizacional','Política y Democracia','Pensamiento Económico'],
-  4:['Periodismo Audiovisual','Taller de Edición Digital','Lab de Innovación en Comunicaciones','Actualidad e Instituciones Económicas','Filosofía Política Clásica'],
-  5:['Teoría de la Comunicación','Estadística y Opinión Pública','Ética Profesional','Teorías del Mercado','Filosofía Política Moderna'],
-  6:['Métodos de Investigación en Comunicación','Taller de Análisis y Visualización de Datos','Gobierno y Política Pública','Filosofía de la Economía'],
+  4:['Periodismo Audiovisual','Taller de Edición Digital','Lab de Innovación en Comunicaciones','Actualidad e Instituciones Económicas','Filosofía Política Clásica','Semana i'],
+  5:['Teoría de la Comunicación','Estadística y Opinión Pública','Ética Profesional','Teorías del Mercado','Filosofía Política Moderna','Prepráctica 1'],
+  6:['Métodos de Investigación en Comunicación','Taller de Análisis y Visualización de Datos','Gobierno y Política Pública','Filosofía de la Economía','Prepráctica 2'],
   7:['Global View','Análisis Político','Introducción a la Elección Pública'],
-  8:['Proyecto de Título','Debates Políticos Contemporáneos','Mercado y Sociedad'],
+  8:['Proyecto de Título','Debates Políticos Contemporáneos','Mercado y Sociedad','Práctica Profesional'],
 };
 // La malla base (publicidad.pdf). Los ramos de los tres minors (Ecosistema
 // Digital, Marketing Experiencial, Creatividad e Innovación) son a elegir.

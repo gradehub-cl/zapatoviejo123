@@ -86,8 +86,8 @@ for(const [n,sem] of [['Bachillerato en Medicina',2],['Ingeniería Civil Plan Co
   assert.ok(m[1].includes('Principios de Filosofía, Política y Economía'),'FPE en 1°');
   assert.ok(m[7].includes('Introducción a la Elección Pública'),'FPE en 7°');
   assert.ok(m[8].includes('Proyecto de Título')&&m[8].includes('Mercado y Sociedad'));
-  const todos=Object.values(m).flat();
-  for(const fuera of ['Semana i','Prepráctica 1','Práctica Profesional'])assert.ok(!todos.includes(fuera),'fuera: '+fuera);
+  // Como en la base de Periodismo y en el doble de Publicidad.
+  for(const [ramo,sem] of [['Semana i',4],['Prepráctica 1',5],['Prepráctica 2',6],['Práctica Profesional',8]])assert.ok(m[sem].includes(ramo),ramo+' en '+sem+'°');
   assert.ok(MU['UDD-PERIODISMO-Y-COMUNICACION'][1].includes('Fotoperiodismo'),'la malla base no cambia');
 }
 
