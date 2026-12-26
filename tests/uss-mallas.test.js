@@ -26,12 +26,12 @@ const MU=run('MALLAS_USS_EXTRA'),uss=run('CARRERAS_DECLARABLES.uss');
 
 const conMalla=uss.filter(c=>c.malla);
 assert.equal(uss.length,36,'33 carreras, Tecnología Médica en sus 4 menciones');
-assert.equal(conMalla.length,29,'29 con malla');
+assert.equal(conMalla.length,31,'31 con malla');
 assert.equal([...Object.keys(MU)].sort().join(),[...conMalla.map(c=>c.malla)].sort().join(),'cada malla la declara una carrera y viceversa');
 assert.equal(new Set(uss.map(c=>c.n)).size,uss.length,'sin carreras repetidas');
 // submit_catalog_report rechaza p_carrera de más de 80 caracteres (consenso_periodo.sql).
 for(const c of conMalla)assert.ok(c.malla.length<=80,c.malla+' pasa de 80 caracteres');
-assert.deepEqual([...uss.filter(c=>!c.malla).map(c=>c.n)].sort(),['Bachillerato en Ciencias de la Salud','Licenciatura en Literatura','Medicina','Odontología',
+assert.deepEqual([...uss.filter(c=>!c.malla).map(c=>c.n)].sort(),['Bachillerato en Ciencias de la Salud','Licenciatura en Literatura',
   'Tecnología Médica, mención Laboratorio Clínico, Hematología y Banco de Sangre','Tecnología Médica, mención Morfofisiopatología y Citodiagnóstico',
   'Tecnología Médica, mención Oftalmología y Optometría'].sort(),'las sin malla, a propósito');
 
@@ -55,6 +55,16 @@ assert.deepEqual([...run("mallaDeCarrera('uss','USS-INGENIERIA-CIVIL-INDUSTRIAL'
 assert.ok(run("mallaDeCarrera('uss','USS-PEDAGOGIA-EN-EDUCACION-BASICA')[4].includes('Práctica I: 1° y 2° básico')"),'práctica con nombre se queda');
 assert.equal(run("semestresDeCarrera('uss','USS-ARQUITECTURA')"),11,'Arquitectura dura 11');
 assert.equal(run("semestresDeCarrera('uss','USS-ADMINISTRACION-EN-ECOTURISMO')"),8);
+// Odontología se leyó a mano (otra maqueta): 12 semestres y sus ramos en la columna que toca.
+assert.equal(uss.find(c=>c.n==='Odontología').malla,'USS-ODONTOLOGIA');
+assert.equal(run("semestresDeCarrera('uss','USS-ODONTOLOGIA')"),12,'Odontología dura 12');
+assert.ok(run("mallaDeCarrera('uss','USS-ODONTOLOGIA')[1].includes('Introducción a la Odontología')"),'1.° trae Introducción a la Odontología');
+assert.deepEqual([...run("mallaDeCarrera('uss','USS-ODONTOLOGIA')[12]")],['Internado Clínico Asistencial'],'12.° es solo el internado');
+// Medicina también se leyó a mano (misma maqueta): 14 semestres, internados desde 11.°.
+assert.equal(uss.find(c=>c.n==='Medicina').malla,'USS-MEDICINA');
+assert.equal(run("semestresDeCarrera('uss','USS-MEDICINA')"),14,'Medicina dura 14');
+assert.ok(run("mallaDeCarrera('uss','USS-MEDICINA')[1].includes('Bases y Fundamentos de la Medicina')"),'1.° trae Bases y Fundamentos de la Medicina');
+assert.deepEqual([...run("mallaDeCarrera('uss','USS-MEDICINA')[11]")],['Internado de Medicina Interna','Internado de Pediatría'],'11.° son los dos internados');
 assert.equal(run("mallaDeCarrera('duoc','USS-DERECHO')"),null,'no se cruza con otra universidad');
 assert.equal(run("carrerasDeclarables('uss').filter(c=>coincideBusquedaCarrera(c,'tecnólogo médico')).length"),4,'las 4 menciones se encuentran juntas');
 

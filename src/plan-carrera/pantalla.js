@@ -143,11 +143,13 @@ function planConsejo(p){
   return `Cuida primero ${cuida[0].nombre}: es de los que mueven tu final.${otros.length?` ${otros[0].nombre} no lo mueve.`:''}`;
 }
 function planImpactoHTML(p){
-  if(!p.impacto||!p.impacto.length)return '';
-  const consejo=planConsejo(p),sinElectivos=!Number.isInteger(planGuardado().electivos)&&p.impacto.some(x=>x.atraso===0);
+  // Un ramo que ya cerró aprobado no se puede reprobar ni botar.
+  const lista=(p.impacto||[]).map(x=>({...x,va:planComoVa(planRamoEnCurso(S,x))})).filter(x=>!(x.va&&x.va.aprobado));
+  if(!lista.length)return '';
+  const consejo=planConsejo(p),sinElectivos=!Number.isInteger(planGuardado().electivos)&&lista.some(x=>x.atraso===0);
   return `<section class="plc-bloque"><h3 class="plc-titulo">Si repruebas o botas un ramo</h3>${consejo?`<p class="plc-consejo">${esc(consejo)}</p>`:''}
-    <ul class="plc-lista">${p.impacto.map(x=>{
-      const va=planComoVa(planRamoEnCurso(S,x)),detalle=[va?va.texto:'',x.esperan?planCuantos(x.esperan,'ramo lo espera','ramos lo esperan'):''].filter(Boolean).join(' · ');
+    <ul class="plc-lista">${lista.map(x=>{
+      const va=x.va,detalle=[va?va.texto:'',x.esperan?planCuantos(x.esperan,'ramo lo espera','ramos lo esperan'):''].filter(Boolean).join(' · ');
       return `<li><button type="button" class="plc-fila" data-pc="si" data-pc-arg="${esc(x.clave)}" data-pc-id="si-${esc(x.clave)}">
       <span class="plc-fila-texto"><span class="plc-nombre">${esc(x.nombre)}</span>${detalle?`<span class="plc-detalle">${esc(detalle)}</span>`:''}</span>
       <span class="plc-atraso${x.atraso>0?' plc-atraso-si':''}">${planAtrasoCorto(x)}</span></button></li>`;}).join('')}</ul>
