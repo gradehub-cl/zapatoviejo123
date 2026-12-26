@@ -10830,7 +10830,7 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .app-nativa .sim-cat:last-child{border-radius:0 0 14px 14px;}
 /* En iPad y con el teléfono acostado es una ventana al centro: sin el aire de la
    hora arriba y con las cuatro esquinas iguales. */
-@media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:34px;}}
+@media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:36px;}}
 .app-nativa.nativa-teclado .bottom-nav{visibility:hidden;pointer-events:none;}
 .app-nativa #modal input,.app-nativa #modal textarea,.app-nativa #modal select,.app-nativa #screen-auth input,.app-nativa #screen-onboard input{font-size:max(16px,1rem);}
 .app-nativa #ramo-subtitulo,.app-nativa .course-picker-sigla-fija,.app-nativa .catalogo-clase-ramos strong,.app-nativa .nativa-copiable,.app-nativa [data-copiable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
