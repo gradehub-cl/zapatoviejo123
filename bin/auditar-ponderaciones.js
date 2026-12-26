@@ -74,7 +74,11 @@ function revisarSumas(p, avisar) {
 function nombresCitados(def) {
   const out = [], ver = (donde, l) => [].concat(l || []).forEach(n => { if (typeof n === 'string') out.push([donde, n]); });
   (def.grupos || []).forEach(g => ver(`mínimo «${g.nombre}»`, g.evals));
-  (def.reprobarPorCantidad || []).forEach(g => ver(`regla «${g.nombre}»`, g.evals));
+  (def.reprobarPorCantidad || []).forEach(g => {
+    ver(`regla «${g.nombre}»`, g.evals);
+    // Con `grupos` se nombran partes de `def.grupos`: una que no existe apaga la regla.
+    (g.grupos || []).forEach(n => { if (!(def.grupos || []).some(x => x.nombre === n)) out.push([`regla «${g.nombre}»`, n]); });
+  });
   (def.formulasCondicionales || []).forEach(f => {
     (f.cuando || []).forEach(c => ver(`fórmula «${f.nombre}»`, c.evals));
     ver(`fórmula «${f.nombre}»`, (f.pesos || []).map(x => x.evaluacion));
@@ -129,7 +133,7 @@ function revisarSinCalcular(p, avisar) {
     if (REPRUEBA.test(t) && !SIN_DATO.test(t) && !FAVORECE.test(t))
       avisar('pide-de-menos', 'grave', `regla que reprueba y no se calcula: «${t}»`);
   // Lo mismo, escrito como una regla informativa del curso.
-  const evals = evalsDe(p.def), conMinimo = new Set([...evals.filter(([, , x]) => x?.min).map(([n]) => n), ...(p.def.grupos || []).flatMap(g => g.evals), ...(p.def.reprobarPorCantidad || []).flatMap(g => g.evals)]);
+  const evals = evalsDe(p.def), conMinimo = new Set([...evals.filter(([, , x]) => x?.min).map(([n]) => n), ...(p.def.grupos || []).flatMap(g => g.evals), ...(p.def.reprobarPorCantidad || []).flatMap(g => g.evals || [])]);
   for (const t of p.def.reglasDelCurso || []) {
     if (!REPRUEBA.test(t) || SIN_DATO.test(t) || FAVORECE.test(t)) continue;
     // «3,5 de presentación para rendir el examen» se carga como mínimo de la

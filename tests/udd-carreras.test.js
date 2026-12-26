@@ -74,6 +74,23 @@ for(const [n,sem] of [['Bachillerato en Medicina',2],['Ingeniería Civil Plan Co
   assert.equal(Math.max(...Object.keys(MU[c.malla]).map(Number)),sem,n+' llega a su último semestre');
 }
 
+// Doble grado Periodismo + FPE (#1445), del PDF de la Facultad de Comunicaciones:
+// 8 semestres, ramos de los dos grados y sin los casilleros que no son ramos.
+{
+  const c=udd.find(x=>x.n==='Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago)');
+  assert.ok(c&&c.malla&&MU[c.malla],'el doble grado con FPE tiene malla');
+  const m=MU[c.malla];
+  assert.equal(Math.max(...Object.keys(m).map(Number)),8,'llega a 8°');
+  assert.equal(run(`semestresDeCarrera('udd',${JSON.stringify(c.malla)})`)>=8,true);
+  assert.ok(m[1].includes('Alfabetización Mediática 1'),'Periodismo en 1°');
+  assert.ok(m[1].includes('Principios de Filosofía, Política y Economía'),'FPE en 1°');
+  assert.ok(m[7].includes('Introducción a la Elección Pública'),'FPE en 7°');
+  assert.ok(m[8].includes('Proyecto de Título')&&m[8].includes('Mercado y Sociedad'));
+  // Como en la base de Periodismo y en el doble de Publicidad.
+  for(const [ramo,sem] of [['Semana i',4],['Prepráctica 1',5],['Prepráctica 2',6],['Práctica Profesional',8]])assert.ok(m[sem].includes(ramo),ramo+' en '+sem+'°');
+  assert.ok(MU['UDD-PERIODISMO-Y-COMUNICACION'][1].includes('Fotoperiodismo'),'la malla base no cambia');
+}
+
 // Siglas por carrera (2026-12-11), sacadas de los programas que publica cada
 // facultad. El mismo nombre cambia de sigla según la facultad, así que van por
 // carrera y solo con la carrera con que se cargó el ramo.

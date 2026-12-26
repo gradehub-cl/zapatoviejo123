@@ -54,7 +54,7 @@ archivo intermedio (`celdas.txt`, 174.648 bytes) tiene SHA-256
 borraron después.
 
 - **Criterio:** fuera CFG, cursos de formación general, deportivos, cursos libres o complementarios, electivos, casilleros de alternativa («X o Y»), prácticas sin nombre y examen de título. Quedan prácticas con nombre (pedagogías, prácticas profesionales por área en salud), internados y seminarios/memorias. Un ramo repetido queda solo en su primer semestre. Nombres en minúscula salvo nombres propios y numerales.
-- **Sin siglas.** El PDF no las trae. El SCT está para las carreras de Humanidades, Gobierno, Medicina y Odontología; en el resto queda `null` (sin dato de créditos).
+- **Sin siglas.** El PDF no las trae. El SCT está para las carreras de Humanidades, Gobierno, Medicina y Odontología, y para Psicología (ver «Psicología: SCT de FACSO»); en el resto queda `null` (sin dato de créditos).
 - **Solo lo común, por mención:** Danza (1°-8°), Teoría de la Música (1°-8°), Antropología - Arqueología (1°-4°), Lingüística y Literatura (1°-4°), Pedagogía en Educación Básica (1°-8°, después menciones). La duración se declara completa.
 - **Tecnología Médica:** la opción general trae 1°-2° (lo común); cada una de las cinco menciones va como opción aparte con su plan completo.
 - **Planes que el PDF corta antes:** Agronomía y Recursos Naturales (hasta 7°, después electivos y título), Ingeniería Forestal (10° es a elección).
@@ -63,6 +63,17 @@ borraron después.
 - **Saltadas ese día:** Interpretación Musical (ocho especialidades con una etapa básica previa y cursos anuales; texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Entraron el 2026-12-19: ver «Las cinco que faltaban».
 
 Las mallas de `mallas-uchile.js` aportan ramos y sus datos curriculares. Los planes nuevos requieren elegir la carrera correspondiente. Las cuentas previas pueden hacerlo en Ajustes y conservan los ramos ya ingresados.
+
+### Psicología: SCT de FACSO (2026-12-25)
+
+El PDF de admisión de Psicología no trae créditos. Los publica la Facultad de
+Ciencias Sociales en [facso.uchile.cl/pregrado/carreras/psicologia](https://facso.uchile.cl/pregrado/carreras/psicologia),
+cuadro «Plan de Formación» por semestre con la columna «Créditos SCT». Leída con
+`curl -sL -A "Mozilla/5.0"` el 2026-12-25: 200; `facso.uchile.cl/robots.txt` da 404.
+SHA-256 del HTML: `d2a438375b9cfcf12ce0b0f509bf53f66c7fe1dcbd947ee6e8fe5cd86b2d888b`.
+
+- Los 35 ramos de `UCH-PSICOLOGIA` aparecen en el cuadro con el mismo nombre y en el mismo semestre, así que todos llevan su SCT y no queda ninguno en `null`. Las siglas siguen en `null`.
+- No se agregó ni se movió ningún ramo. Del cuadro quedan fuera los Cursos Transversales FACSO I-IV, el CFG, el Curso Artístico/Deportivo, los Cursos Optativos, los Cursos de Formación Profesional y las Prácticas Profesionales I y II, que no están en la malla.
 
 ## Las 75 carreras de admisión
 

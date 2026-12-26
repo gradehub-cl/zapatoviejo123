@@ -1886,7 +1886,7 @@
       ],
       "faltantes_y_ambiguedades": [
         "Publica 33,33 % por unidad y la suma da 99,99 %. El peso de cada nota es 33,33 % por 0,7, 0,2 y 0,1, y la diferencia de redondeo va al Certamen Unidad 1 (23,34).",
-        "La regla de «la final es la menor de las unidades» cuando dos o más quedan bajo 3,95 no se calcula; la app lo avisa.",
+        "La regla de «la final es la menor de las unidades» cuando dos o más quedan bajo 3,95 se calcula a la centésima.",
         "No dice qué pasa si una sola unidad queda bajo 3,85: la app la da por reprobada y lo avisa.",
         "La pauta deja «Controles de seminario Unidad 1», «Controles de seminario Unidad 2», «Controles de seminario Unidad 3» como lista de notas, sin fijar cuántas son."
       ],

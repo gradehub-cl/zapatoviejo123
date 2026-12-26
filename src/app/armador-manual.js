@@ -24,7 +24,7 @@ const ARMADOR_MANUAL_DIAS=['L','M','W','J','V','S'];
 let _manual=armadorManualEstado();
 
 function armadorManualEstado(dueno=null){
-  return {dueno,ramos:[],bloques:[],activo:null,tipo:'CLAS',guardado:null,firma:'',verSabado:false};
+  return {dueno,...(dueno?{tenant:S.tenant,periodo:proximoPeriodo()}:{}),ramos:[],bloques:[],activo:null,tipo:'CLAS',guardado:null,firma:'',verSabado:false};
 }
 // Toda U con cuenta de estudiante que no sea la UC (ahí manda BuscaCursos).
 function armadorManualDisponible(estado=typeof S!=='undefined'?S:null){
@@ -116,7 +116,9 @@ function armadorManualResumen(bloques){
 // ── Abrir ───────────────────────────────────────────────────────────────────
 function armadorManualPreparar(){
   const dueno=proximoDueno();
-  if(_manual.dueno!==dueno)_manual=armadorManualEstado(dueno);
+  // Los ajustes (día libre, horas) son los mismos del armador con oferta.
+  if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
+  if(_manual.dueno!==dueno)_manual=armadorManualRetomar(armadorManualEstado(dueno));
   armadorManualCargarConsenso();
   // Las mallas de casi todas las U viven en un archivo aparte: al llegar, el
   // buscador y las sugerencias de la malla se completan solos.
@@ -213,6 +215,7 @@ function armadorManualCuerpoHTML(){
         <div id="am-resultados" class="px-resultados"></div>
         <div id="am-sugeridos"></div>
         <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
+        <div id="px-ajustes"></div>
         <div class="am-inscripcion"></div>
       </section>
       <section class="am-col am-col-grilla" aria-label="Tu semana">
@@ -343,7 +346,19 @@ function armadorManualTocar(dia,modulo){
 function armadorManualPintar(){
   armadorManualPintarPlanes();
   armadorManualPintarRamos();
+  proximoPintarAjustes();
   armadorManualPintarGrilla();
+}
+// Qué ajuste rompe un bloque puesto a mano: 'dia_libre', 'hora', 'bloqueo' o null.
+// Se marca y se avisa; no se prohíbe, porque la sección la elige la persona.
+function armadorManualFuera(b,pref=armadorPreferencias(proximoPreferencias())){return armadorFueraDePreferencia(b,pref);}
+function armadorManualFueraAvisos(porClave,nombreDia){
+  const pref=armadorPreferencias(proximoPreferencias()),vistos=new Set();
+  for(const b of _manual.bloques){
+    const f=b.fijo&&armadorManualFuera(b,pref),dia=(nombreDia[b.dia]||b.dia).toLowerCase();
+    if(f)vistos.add(f==='dia_libre'?`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia}, que querías libre`:`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia} a una hora que no querías`);
+  }
+  return [...vistos];
 }
 function armadorManualPintarPlanes(){
   const zona=document.getElementById('am-planes');
@@ -379,6 +394,7 @@ function armadorManualGrillaHTML(){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
   const dias=ARMADOR_MANUAL_DIAS.filter(d=>d!=='S'||_manual.bloques.some(b=>b.dia==='S')||_manual.verSabado);
   const tras=t.almuerzo?t.bloques.find(b=>b.inicio===t.almuerzo[1]):null;
+  const pref=armadorPreferencias(proximoPreferencias());
   let filas='';
   t.bloques.forEach((m,i)=>{
     const modulo=Number(m.etiqueta);
@@ -387,8 +403,9 @@ function armadorManualGrillaHTML(){
     for(const d of dias){
       const aca=_manual.bloques.filter(b=>b.dia===d&&b.modulo===modulo);
       const nombres=aca.map(b=>(porClave.get(b.sigla)||{}).nombre||b.sigla);
-      const estado=aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre';
-      filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
+      const fuera=armadorManualFuera({dia:d,modulo},pref);
+      const estado=(aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre')+(fuera?', no querías clases':'');
+      filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}${fuera?' am-celda-fuera':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
         const r=porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla};
         return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r))}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
       }).join('')}</button></td>`;
@@ -408,6 +425,7 @@ function armadorManualPintarGrilla(){
     :activo?`Toca los bloques donde tienes ${_manual.tipo==='AYU'?'ayudantía':'clases'} de ${activo.nombre}. Tócalo otra vez para sacarlo.`:'Elige un ramo de tu lista para ubicarlo.';
   const tipos=`<div class="am-tipos" role="group" aria-label="Qué estás ubicando">${ARMADOR_MANUAL_TIPOS.map(([k,txt])=>`<button type="button" class="px-dia am-tipo" data-am="tipo" data-tipo="${k}" aria-pressed="${_manual.tipo===k}">${txt}</button>`).join('')}</div>`;
   const topes=res.topes.map(x=>`Topan ${proximoLista(x.siglas.map(s=>porClave.get(s)||s))} el ${(nombreDia[x.dia]||x.dia).toLowerCase()} a las ${(armadorModulosValidos()[x.modulo]||[])[0]||''}`);
+  topes.push(...armadorManualFueraAvisos(porClave,nombreDia));
   const g=armadorManualGuardadoVisto(),cambios=g&&_manual.firma!==armadorManualFirma();
   const guardar=!_manual.bloques.length?''
     :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
@@ -424,6 +442,7 @@ function armadorManualPintarGrilla(){
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
     ${fuente}`;
   armadorManualPintarInscripcion(cambios?null:g);
+  armadorRecordar();
 }
 // Con el plan guardado: junto a los ramos en computador y el día de la toma; en
 // el teléfono, si no, bajo la grilla.

@@ -1,0 +1,585 @@
+{
+  "fuentes": "Catálogo público de intercambio de Nexo Internacional FEN (https://nexointernacional.fen.uchile.cl/wp-content/uploads/2026/05/Course-Catalog-Summary-1.pdf), que enlaza el programa de cada sigla en Google Drive. Los once se bajaron sin iniciar sesión y se cotejaron el 2026-12-25. Los PDF no se guardan en el repo.",
+  "alcance": "Las once pautas de PRESETS_FEN tomadas de ese catálogo, todas de Otoño 2026 (periodo 2026-1). No incluye Introducción a la Economía, que también es 2026-1 pero viene de otra fuente.",
+  "limitaciones": "Varios programas son de secciones concretas. Las citas documentan pesos y condiciones; no autorizan a inventar cantidad de evaluaciones. En las citas solo se unieron los saltos de línea del PDF y, en Microeconomía I, los acentos que el archivo guarda separados de la letra. sha256 es del archivo bajado ese día: si la Facultad reemplaza el programa, deja de coincidir.",
+  "programas": [
+    {
+      "nombre_catalogo": "Introducción a la Macroeconomía",
+      "sigla": "ENMAC2005",
+      "url_fuente": "https://drive.google.com/file/d/1lABVgwVRictP1MPxjbXdzgVwNb8yQUJW/view?usp=drive_link",
+      "sha256": "f0756cd8f124f0835978acb3709007470c33237a9e297770b9ca3700b17e0688",
+      "ubicacion": "Páginas 1 y 2: Evaluación; Criterios de Aprobación del Curso",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "El 80% de la nota final del curso es coordinada entre todas las secciones.",
+        "controles (50%), y un examen (30%). El 20% restante está a cargo del Profesor o Profesora de la sección.",
+        "Controles (50%): se realizarán seis (6) controles de 45 minutos a lo largo del semestre.",
+        "Para el cálculo del 50%, se eliminará el control con la peor nota.",
+        "Seguimiento Macro (5%)",
+        "Análisis Flash (5%): Durante las clases magistrales se realizarán al menos cinco (5) análisis flash",
+        "se eliminarán las dos peores notas del cálculo del 5%.",
+        "Macro Influencers (10%): En grupos de cinco personas",
+        "Promedio simple entre Controles y Examen Final igual o superior a 3.5."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENMAC205; el catálogo lo enlaza como ENMAC2005.",
+        "El programa dice «al menos cinco» análisis flash y no fija el total: la pauta lo deja como lista abierta.",
+        "El Control 6 tiene dos fechas en el mismo programa (5 y 12 de junio); la pauta no carga fechas.",
+        "Además del 4,0 final, para aprobar necesitas 3,5 o más en el promedio simple entre tu nota de Controles y el Examen",
+        "Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya son distintas, edita las ponderaciones",
+        "Si faltas justificadamente a más de un control, ese porcentaje pasa al Examen",
+        "Si después del examen no cumples los criterios de aprobación puedes dar un recuperativo, que sirve para cumplirlos pero no para subir tu nota más allá de eso",
+        "Cada reporte de Seguimiento Macro pierde un punto por cada 24 horas de atraso"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Controles",
+          50,
+          {
+            "slots": 6,
+            "slotLabel": "Control",
+            "dropLowest": {
+              "count": 1
+            }
+          }
+        ],
+        [
+          "Examen",
+          30
+        ],
+        [
+          "Seguimiento Macro",
+          5
+        ],
+        [
+          "Análisis Flash",
+          5,
+          {
+            "lista": true,
+            "dropLowest": {
+              "count": 2
+            }
+          }
+        ],
+        [
+          "Macro Influencers",
+          10
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Estadística II",
+      "sigla": "ENMES2505",
+      "url_fuente": "https://drive.google.com/file/d/138SnBd4u9X0RsVzADVMInteKtZnbTBb4/view?usp=drive_link",
+      "sha256": "0bf6073d76b6d079c82e4ecd573e37de3ec469ff78534cee55b25338d2bf1018",
+      "ubicacion": "Páginas 5 y 6: Evaluación; Exigencias para aprobar; Examen recuperativo",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "NF= 0,25· NSOL1 + 0,25· NSOL2 + 0,5· NC ≥ 3,95.",
+        "NC ≥ 3,95.",
+        "NSOL1 ≥ 3,45.",
+        "NSOL2 ≥ 3,45.",
+        "En total habrá 6 notas de controles (ver calendario). No se eliminará ninguna nota.",
+        "No tendremos examen. En cambio, tendremos la solemne 2 durante el período de exámenes de la FEN.",
+        "nota final igual al mínimo entre NF, NC, (NSOL1+NSOL2)/2 y 3,7."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla MES-250; el catálogo lo enlaza como ENMES2505.",
+        "Si repruebas, tu nota final es la más baja entre tu promedio ponderado, tu nota de Controles, el promedio de las dos solemnes y 3,7. La app solo aplica el tope de 3,7",
+        "Si cumples tres de las cuatro condiciones para aprobar puedes dar un Examen Recuperativo Oral: con 4,0 o más apruebas el curso con un 4,0, y con menos repruebas",
+        "Si faltas justificadamente a un control, lo recuperas con preguntas de la solemne siguiente; si faltas a una solemne, la recuperas en el Examen Recuperativo Oral"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne 1",
+          25,
+          {
+            "min": 3.45,
+            "cap": 3.7,
+            "exacto": true
+          }
+        ],
+        [
+          "Solemne 2",
+          25,
+          {
+            "min": 3.45,
+            "cap": 3.7,
+            "exacto": true
+          }
+        ],
+        [
+          "Controles",
+          50,
+          {
+            "slots": 6,
+            "slotLabel": "Control",
+            "min": 3.95,
+            "cap": 3.7,
+            "exacto": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Microeconomía I",
+      "sigla": "ENMIC3005",
+      "url_fuente": "https://drive.google.com/file/d/1kMe9alwQ5zPydKiAa3LhE6a1b-yTi3Mx/view?usp=drive_link",
+      "sha256": "6c38c2fc900d3973c108b3dc7d67be447ddb51a63b18b1ecdf75c3b7681b28a4",
+      "ubicacion": "Página 2: 3.1 Evaluaciones: fechas y ponderaciones",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "La evaluación del curso considera dos pruebas Solemne y un Examen.",
+        "Cada prueba Solemne pondera el 30% la nota final del curso, y el examen pondera el 40%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENMIC305; el catálogo lo enlaza como ENMIC3005.",
+        "El programa no trae mínimos, eximición ni reglas para inasistencias."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne 1",
+          30
+        ],
+        [
+          "Solemne 2",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Macroeconomía I",
+      "sigla": "ENMAC3005",
+      "url_fuente": "https://drive.google.com/file/d/1Ysw47Snsgl2lO8nAEHP2XoH5CM2HikiX/view?usp=drive_link",
+      "sha256": "517dcea1f68a2819e96ee99b2e21351263809b22433a1890137699cf2d3f6ba3",
+      "ubicacion": "Páginas 1 y 2: Evaluación",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "También se realizarán nueve controles en las fechas establecidas en la planificación del curso",
+        "La prueba solemne corresponderá a un 40% de la nota final, el examen a un 40% y el promedio de la nota de controles a un 20%.",
+        "Los estudiantes con asistencia a la clase de cátedra superior a 80% (79,50%) eliminarán las dos notas de controles más bajas."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no trae la sigla: ENMAC3005 es la del catálogo.",
+        "El programa es de una sección; dice que controles, solemne y examen son comunes con la otra.",
+        "Con más de 80% de asistencia a cátedra se eliminan tus dos peores controles, y entre 70% y 80% se elimina uno. Borra tú esas notas",
+        "Si faltas justificadamente a la solemne, su porcentaje pasa al examen",
+        "Un control al que faltas justificadamente se reemplaza por la nota de la solemne si era anterior a ella, o por la del examen. Sin justificar es un 1,0"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne",
+          40
+        ],
+        [
+          "Examen",
+          40
+        ],
+        [
+          "Controles",
+          20,
+          {
+            "slots": 9,
+            "slotLabel": "Control"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Historia Económica",
+      "sigla": "ENHEC3005",
+      "url_fuente": "https://drive.google.com/file/d/1DaWnAbLR8woI286D4neef7ufbwsEDk6g/view?usp=drive_link",
+      "sha256": "7315c9bc6229fa9937ce91c74d015714b1a53c9060a9c1e71270f524bab22380",
+      "ubicacion": "Páginas 2 y 3: 6. Asistencia; 7. Evaluación",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Controles (2) 30% (15% cada uno)",
+        "Cada control tiene una ponderación de 15% sobre la nota final de la asignatura.",
+        "Tiene una ponderación de 30% sobre la nota final de la asignatura",
+        "tiene una ponderación de 40% sobre la nota final de la asignatura."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENHEC300/01; el catálogo lo enlaza como ENHEC3005.",
+        "El programa es de la sección 01.",
+        "El programa pide 75% de asistencia a clases para rendir el examen y, si no, lo evalúa con 1,0. La pauta todavía no lo avisa.",
+        "La presentación oral voluntaria mueve tu nota de presentación al examen entre −2 y +5 décimas, y participar en los foros suma hasta 3 décimas más"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Control 1",
+          15
+        ],
+        [
+          "Control 2",
+          15
+        ],
+        [
+          "Solemne",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Microeconomía II",
+      "sigla": "ENMIC3505",
+      "url_fuente": "https://drive.google.com/file/d/11WDE73yvZet0aIiDSpnAIeaL3JZ1ut6R/view?usp=drive_link",
+      "sha256": "167cc105530542bd5307b1da5bc1b384644b97b6803abf2293b1edb2e5de1c06",
+      "ubicacion": "Página 3: IV. Evaluación",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Solemne 35 % Examen 35 % Tareas 20% Asistencia 10%",
+        "Que el promedio ponderado de todas las evaluaciones sea igual o superior a 4,0.",
+        "Que el promedio de la solemne y el examen supere el 3,5"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENMIC355; el catálogo lo enlaza como ENMIC3505.",
+        "El programa dice que el promedio debe «superar» 3,5; la pauta acepta el 3,5 justo.",
+        "La tabla dice «Tareas» y el texto habla de «la tarea», un trabajo aplicado: no fija cuántas son.",
+        "El programa no dice con qué nota repruebas si la solemne y el examen no promedian 3,5: la app te deja en 3,9",
+        "La nota de Asistencia es proporcional a las sesiones a las que vas, y las faltas a clases no se justifican",
+        "Si faltas justificadamente a la solemne o al examen das una prueba recuperativa acumulativa, más difícil, en el período de exámenes. Si faltas a las dos no puedes aprobar"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne",
+          35
+        ],
+        [
+          "Examen",
+          35
+        ],
+        [
+          "Tareas",
+          20
+        ],
+        [
+          "Asistencia",
+          10
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Macroeconomía III",
+      "sigla": "ENMAC4005",
+      "url_fuente": "https://drive.google.com/file/d/1m9mxn4ZgxoGDcws0G_erAANCQQeDJSol/view?usp=drive_link",
+      "sha256": "de48d1f5d8b0748919d4050f84ec6afc52a0f5e6f1d463af596e2a1bae29b413",
+      "ubicacion": "Páginas 2 y 3: 2. Evaluaciones; 3. Condiciones para aprobar el curso; 4. Metodología",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Controles de Lectura 25% Solemne 30% Examen 30% Trabajo Grupal 15%",
+        "el promedio simple entre Solemne y Examen debe ser mayor a 3.45.",
+        "De los controles de lectura se eliminará uno y se anunciarán con antelación."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no trae la sigla: ENMAC4005 es la del catálogo.",
+        "El programa no dice cuántos controles de lectura son: la pauta los deja como lista abierta.",
+        "El programa pide un promedio «mayor a» 3,45; la pauta acepta el 3,45 justo.",
+        "El mínimo de 4,0 en lo individual no sale del programa: es la regla general de FEN para trabajos grupales.",
+        "El programa no dice con qué nota repruebas si la solemne y el examen no promedian 3,45: la app te deja en 3,9",
+        "Necesitas 75% de asistencia presencial a cátedra y ayudantía para aprobar",
+        "Faltar sin justificar a una evaluación es un 1,0"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Controles de Lectura",
+          25,
+          {
+            "lista": true,
+            "dropLowest": {
+              "count": 1
+            }
+          }
+        ],
+        [
+          "Solemne",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ],
+        [
+          "Trabajo Grupal",
+          15
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Microeconomía IV",
+      "sigla": "ENMIC4505",
+      "url_fuente": "https://drive.google.com/file/d/104WPVcM7rF7hX9uvooOmg9aM-BAht21K/view?usp=drive_link",
+      "sha256": "1c5c362080929f1c9a40f20d4715dd442c2cfbfa0718fc5a323fa15377cbda05",
+      "ubicacion": "Páginas 1 y 2: III.2 Evaluación",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Controles de lectura (20%): En 3 controles se evaluará contenido de lecturas.",
+        "Controles sorpresa (10%)",
+        "Se implementarán 6-8 controles sorpresa a lo largo del semestre, y se borrará la peor nota.",
+        "Solemne (25%)",
+        "Examen (25%)",
+        "Tareas (20%): las tareas se realizan de manera grupal.",
+        "El promedio entre controles de lectura, controles sorpresa, solemne y examen debe ser igual o superior a nota 3.95."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENMIC455; el catálogo lo enlaza como ENMIC4505.",
+        "El programa dice «6-8» controles sorpresa y no fija el total: la pauta los deja como lista abierta.",
+        "Si faltas justificadamente a la solemne, su porcentaje pasa al examen",
+        "Si justificas la falta a un control de lectura, se te considera el promedio de los otros dos; si justificas dos, das un control recuperativo al final del semestre",
+        "Los controles sorpresa no se recuperan, y las tareas atrasadas no se reciben"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          20,
+          {
+            "slots": 3,
+            "slotLabel": "Control"
+          }
+        ],
+        [
+          "Controles sorpresa",
+          10,
+          {
+            "lista": true,
+            "dropLowest": {
+              "count": 1
+            }
+          }
+        ],
+        [
+          "Solemne",
+          25
+        ],
+        [
+          "Examen",
+          25
+        ],
+        [
+          "Tareas",
+          20,
+          {
+            "slots": 2,
+            "slotLabel": "Tarea"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Macroeconomía IV",
+      "sigla": "ENMAC4505",
+      "url_fuente": "https://drive.google.com/file/d/1XebhW6mrpG-SDlgyY182cH0ZlJliHlyz/view?usp=drive_link",
+      "sha256": "2217385ac8e4fdaa4e418057be90c50463a816b3220da05137bb9e759f6e6e60",
+      "ubicacion": "Página 5: 3. Evaluación",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "3 controles de lectura: 10% cada una",
+        "Tareas: 20%",
+        "Ensayo: 10%",
+        "Examen: 40%",
+        "Aprobación si promedio pruebas ≥ 4,0 & promedio ponderado ≥ 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENMAC 455/01; el catálogo lo enlaza como ENMAC4505.",
+        "Confianza media por la condición de aprobación, no por los pesos: el programa no define qué cuenta como «pruebas».",
+        "La cantidad de tareas (dos) sale del calendario del programa, no de la lista de ponderaciones.",
+        "Para aprobar necesitas, además del 4,0 final, promedio 4,0 o más en las pruebas. El programa no dice cómo se calcula ese promedio: la app usa tus evaluaciones individuales con sus ponderaciones",
+        "Necesitas más de 75% de asistencia para aprobar",
+        "Los controles que no rindas con justificación se acumulan al Examen",
+        "Las presentaciones de las tareas en clases pueden sumar o restar"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Control de Lectura 1",
+          10
+        ],
+        [
+          "Control de Lectura 2",
+          10
+        ],
+        [
+          "Control de Lectura 3",
+          10
+        ],
+        [
+          "Tareas",
+          20,
+          {
+            "slots": 2,
+            "slotLabel": "Tarea"
+          }
+        ],
+        [
+          "Ensayo",
+          10
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Investigación Operativa",
+      "sigla": "ENGIN3505",
+      "url_fuente": "https://drive.google.com/file/d/1pBITtssDnQiFeaEobOXpVG9FWervfu0W/view?usp=sharing",
+      "sha256": "1e01b4e7d9380966b9474ab4173903564046066c28a6c1612989651497be57e3",
+      "ubicacion": "Páginas 3 y 4: Metodología, evaluación y normativa básica",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "NC = (C1 + C2 + C3) /3",
+        "NTC = 0,3*TC1 + 0,7*TC2",
+        "NP=0.5*S1+0.3*NC+0,2*NTC",
+        "NF=0.4*EX + 0.6*NPE",
+        "La nota de eximición del examen es igual a NP>=5,5.",
+        "NEX>= 3.0",
+        "su nota final del curso será 3,8 reprobando automáticamente."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa cita la sigla ENOPE300; el catálogo lo enlaza como ENGIN3505.",
+        "El programa no escribe los pesos finales: salen de llevar sus fórmulas a la nota final (0,6×0,5=30%; 0,6×0,3÷3=6% por control; 0,6×0,2×0,3=3,6% y 0,6×0,2×0,7=8,4% los talleres).",
+        "La fórmula final usa la sigla NPE, que el programa no define: se lee como NP, la nota de presentación.",
+        "Si faltas justificadamente a la solemne, su nota se reemplaza por la del examen",
+        "Un control al que faltas justificadamente se reemplaza por la nota de una pregunta de la solemne, que elige el equipo docente",
+        "Faltar sin certificado médico y bono de la consulta es un 1,0 en esa evaluación"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne",
+          30
+        ],
+        [
+          "Control 1",
+          6
+        ],
+        [
+          "Control 2",
+          6
+        ],
+        [
+          "Control 3",
+          6
+        ],
+        [
+          "Taller Computacional 1",
+          3.6
+        ],
+        [
+          "Taller Computacional 2",
+          8.4
+        ],
+        [
+          "Examen",
+          40,
+          {
+            "min": 3,
+            "cap": 3.8
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Métodos Cuantitativos",
+      "sigla": "ENMEC3015",
+      "url_fuente": "https://drive.google.com/file/d/1FQJXmyWBqZHXmcuHjxZa65At8l31bNmR/view?usp=drive_link",
+      "sha256": "ac235ec0784cdb195101d00007a2bc3bc1fb732b5e5a7469753e47e2b572a418",
+      "ubicacion": "Página 2: Pautas de calificación; Solemne, examen, tareas y controles",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Solemne: 30%",
+        "Examen: 30%",
+        "Controles: 30%",
+        "Tareas: 10%",
+        "0,5NSOL+0,5NEX ≥ 3,45",
+        "NF=min{3,9; 0,30NSOL+0,30NEX+0,1NTAR+0,30NCONT}.",
+        "Tendremos tareas semanales. Tendremos 6 controles durante el semestre",
+        "se define por el promedio simple de las notas de los 4 mejores controles"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa se titula «MEC 310 Métodos Cuantitativos I»; el catálogo lo enlaza como ENMEC3015. No es la pauta de Métodos Cuantitativos I de Ing. Comercial.",
+        "La sigla ENMEC3015 no coincide con la MEC3005 que anota CREDITOS_FEN: queda por revisar.",
+        "El programa no dice cuántas tareas semanales son: la pauta las deja como lista abierta.",
+        "Si faltas a la solemne o a un control tienes una evaluación recuperativa oral después del examen. Solo se puede recuperar una"
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Solemne",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ],
+        [
+          "Controles",
+          30,
+          {
+            "slots": 6,
+            "slotLabel": "Control",
+            "dropLowest": {
+              "count": 2
+            }
+          }
+        ],
+        [
+          "Tareas",
+          10,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}
