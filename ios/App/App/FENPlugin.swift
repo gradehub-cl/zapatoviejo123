@@ -39,6 +39,7 @@ public class GradeHubFENPlugin: CAPPlugin, CAPBridgedPlugin {
 enum FENPolitica {
     static let inicio = URL(string: "https://docenciaweb.fen.uchile.cl/")!
     static let notasURL = URL(string: "https://registrocurricular.fen.uchile.cl/SecretariaEstudios/MisNotas")!
+    static let registroInicio = URL(string: "https://registrocurricular.fen.uchile.cl/")!
     static let hostDocencia = "docenciaweb.fen.uchile.cl"
     static let hostRegistro = "registrocurricular.fen.uchile.cl"
     // Páginas de inicio o cierre de sesión: nunca se leen.
@@ -58,7 +59,7 @@ enum FENPolitica {
         return !rutasSinLectura.contains(url.path.lowercased())
     }
     static func esDocencia(_ url: URL?) -> Bool { lecturaPermitida(url) && url?.host?.lowercased() == hostDocencia }
-    static func esRegistro(_ url: URL?) -> Bool { lecturaPermitida(url) && url?.host?.lowercased() == hostRegistro }
+    static func enRegistro(_ url: URL?) -> Bool { navegacionPermitida(url) && url?.host?.lowercased() == hostRegistro }
 
     // Cualquier página de Docencia Web ya cargada: el script pregunta por Mis
     // Cursos y solo ahí se sabe si hay sesión. Después de entrar, la FEN puede
@@ -151,16 +152,39 @@ for(const c of cursos){
 return {estado:'ok',cursos,solemnes,programas,forma:'clases:'+(zona?1:0)+' enlaces:'+mis.querySelectorAll('a[href*="DetalleCurso"]').length+' cursos:'+cursos.length+' tablas:'+solemnes.length+' programas:'+programas.length};
 """#
 
+    // Registro Curricular contestó con error al pedir las notas de entrada (cuenta
+    // real, 26-12-2026). Se usa la tabla de la página ya abierta y, si no está,
+    // se pasa por el inicio y se pide de nuevo. Devuelve los códigos que vio.
     static let scriptRegistro = #"""
 const ESP=new RegExp('['+String.fromCharCode(32,9,10,13,160)+']+','g');
 const T=s=>String(s==null?'':s).replace(ESP,' ').trim();
 const X=n=>{const w=n.ownerDocument.createTreeWalker(n,4),p=[];while(w.nextNode())p.push(w.currentNode.nodeValue);return T(p.join(' '));};
-const r=await fetch('/SecretariaEstudios/MisNotas',{credentials:'same-origin'});
-if(!r.ok)return {estado:'error'};
-const d=new DOMParser().parseFromString(await r.text(),'text/html');
-const t=d.querySelector('#tHistorialAlumno');
-if(!t)return {estado:d.querySelector('form[action*="ValidaAcceso"]')?'login':'vacio'};
-return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
+const NOTAS='/SecretariaEstudios/MisNotas',vio=[];
+let login=false,abrio=false;
+const pedir=async u=>{
+  try{
+    const r=await fetch(u,{credentials:'same-origin'});
+    vio.push(r.status);
+    if(!r.ok)return null;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html');
+    login=!!d.querySelector('form[action*="ValidaAcceso"]');
+    return d;
+  }catch(e){vio.push('red');return null;}
+};
+const tabla=d=>d&&d.querySelector('#tHistorialAlumno');
+const notas=async u=>{const d=await pedir(u);if(d&&!login)abrio=true;return tabla(d);};
+let t=tabla(document);
+if(t)vio.push('abierta');
+if(!t)t=await notas(NOTAS);
+if(!t){
+  const inicio=await pedir('/');
+  const a=inicio&&[...inicio.querySelectorAll('a[href*="MisNotas"]')][0];
+  const u=a?new URL(a.getAttribute('href'),location.origin):null;
+  t=await notas(u&&u.origin===location.origin?u.href:NOTAS);
+}
+const forma='notas:'+vio.join(',');
+if(!t)return {estado:login?'login':abrio?'vacio':'error',forma};
+return {estado:'ok',forma,notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
 """#
 }
 
@@ -178,6 +202,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     private var leyendo = false
     private var lecturasFallidas = 0
     private var irAlRegistro = false
+    private var porElInicio = false
     // Con usuario y clave: solo en memoria, y se borran en `terminar`.
     private var usuario: String?
     private var clave: String?
@@ -690,7 +715,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         actualizarLugar()
         if irAlRegistro {
-            if FENPolitica.esRegistro(webView.url) { leerRegistro() }
+            if FENPolitica.enRegistro(webView.url) { leerRegistro() }
             // Registro Curricular pidió entrar de nuevo: se trae lo que hay.
             else { anotar("registro:afuera"); terminarCon(notas: nil) }
             return
@@ -776,6 +801,15 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
             var dic: [String: Any] = [:]
             if case .success(let valor) = resultado, let d = valor as? [String: Any] { dic = d }
             let estado = dic["estado"] as? String ?? "excepcion"
+            if let forma = dic["forma"] as? String { self.anotar(String(forma.prefix(60))) }
+            if estado != "ok" && !self.porElInicio {
+                // Segunda y última vuelta: abrir el inicio de verdad, que puede
+                // preparar la sesión con sus propias redirecciones.
+                self.porElInicio = true
+                self.anotar("registro:" + estado + "-inicio")
+                self.webView.load(URLRequest(url: FENPolitica.registroInicio))
+                return
+            }
             self.anotar("registro:" + estado)
             self.terminarCon(notas: estado == "ok" ? FENPolitica.lista(dic["notas"]) : nil)
         }
