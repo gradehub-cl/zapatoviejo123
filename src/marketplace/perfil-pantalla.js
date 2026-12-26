@@ -93,6 +93,7 @@ async function guardarCampanaClase(anuncioId,datos){
 
 const CANALES_PERFIL=[['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Correo'],['','Ninguno']];
 const COLORES_TARJETA_PERFIL=['#0d7a6b','#1f5fbf','#6b4fbb','#b3362e','#a8660b','#2b2b30'];
+const NOMBRES_COLOR_TARJETA_PERFIL={'#0d7a6b':'Verde azulado','#1f5fbf':'Azul','#6b4fbb':'Violeta','#b3362e':'Rojo','#a8660b':'Ocre','#2b2b30':'Grafito'};
 function contactoPerfilHTML(p){
   const tipo=['whatsapp','instagram','email'].includes(p.contacto_tipo)?p.contacto_tipo:'';
   return `<fieldset class="profesor-linea pfe-contacto"><legend class="modal-label">Contacto directo</legend><div class="pfe-canales">
@@ -105,7 +106,7 @@ function tarjetaPerfilCamposHTML(p){
   const color=colorTarjetaDirectorio(p.color_tarjeta);
   return `<label class="modal-label" for="pf-etiqueta">Etiqueta</label><input id="pf-etiqueta" type="text" maxlength="28" value="${esc(p.etiqueta||'')}" placeholder="Clases particulares" aria-describedby="pf-etiqueta-error"><p id="pf-etiqueta-error" class="directorio-error" data-error-directorio="etiqueta" role="alert"></p>
     <p class="modal-label" id="pf-color-titulo">Color</p><div class="pfe-colores" role="group" aria-labelledby="pf-color-titulo">
-      ${COLORES_TARJETA_PERFIL.map(c=>`<button type="button" class="pfe-color" data-pf-color="${c}" style="--pfe-color:${c}" aria-label="Color ${c}" aria-pressed="${c===color}"></button>`).join('')}
+      ${COLORES_TARJETA_PERFIL.map(c=>`<button type="button" class="pfe-color" data-pf-color="${c}" style="--pfe-color:${c}" aria-label="${NOMBRES_COLOR_TARJETA_PERFIL[c]||'Color '+c}" aria-pressed="${c===color}"></button>`).join('')}
       <label class="pfe-color pfe-color-propio" title="Otro color"><span class="adm-oculto">Otro color</span><input id="pf-color" type="color" value="${color}"></label>
     </div><p class="directorio-error" data-error-directorio="color" role="alert"></p>`;
 }

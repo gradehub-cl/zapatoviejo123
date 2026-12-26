@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 56 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 57 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,56,'56 carreras con malla');
+assert.equal(conMalla.length,57,'57 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
@@ -82,10 +82,18 @@ assert.ok(usach.some(c=>c.n==='Licenciatura en Historia'&&c.malla==='USACH-LICEN
 assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[1].includes('Pueblos y Culturas Originarias de América')"),'Licenciatura en Historia trae su 1° del PDF');
 assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[7].includes('Neoliberalismo y Movimientos Sociales en Chile')"),'Licenciatura en Historia trae su 7° del PDF');
 assert.equal(run("semestresDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')"),8,'Licenciatura en Historia dura 8');
+const PQB="mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA')";
+assert.ok(usach.some(c=>c.n==='Pedagogía en Química y Biología'&&c.malla==='USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA'&&!c.semestres),'Pedagogía en Química y Biología declara su malla sin cambiar de nombre y sin semestres (dura 10)');
+assert.ok(run(PQB),'mallaDeCarrera encuentra Pedagogía en Química y Biología');
+assert.equal(run("Object.keys("+PQB+").join()"),'1,2,3,4,5,6,7,8,9,10','Pedagogía en Química y Biología trae los 10 semestres del PDF');
+assert.ok(run(PQB+"[1].includes('Aprendizaje Autónomo: Lectura y escritura científica')"),'Pedagogía en Química y Biología trae su 1° del PDF');
+assert.ok(run(PQB+"[10].includes('Práctica Profesional III: Enseñanza de la Química')"),'Pedagogía en Química y Biología trae su 10° del PDF');
+assert.ok(!run("Object.values("+PQB+").flat().some(r=>/electivo|Físicoqu|Curriculum/i.test(r))"),'Pedagogía en Química y Biología: sin electivos ni erratas del PDF');
+assert.equal(run("semestresDeCarrera('usach','USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA')"),11,'Pedagogía en Química y Biología dura 10 y no declara semestres: se ofrece el mínimo de 11');
 assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
 assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 56 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 57 mallas desde los PDF oficiales, 75 carreras declarables');

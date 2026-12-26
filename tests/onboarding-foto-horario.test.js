@@ -43,13 +43,18 @@ chk('sin universidad elegida no se ofrece',run('obTipo="estudiante";selectedTena
 console.log('\n=== Elegir la foto no carga los sugeridos de la malla ===');
 run('S.ramos=[];S.tenant=null;selectedTenant="uc";selectedCarrera=null;selectedCarreraNombre="Sintética";selectedSem=1;obRamos=[{nombre:"Ramo Sugerido Uno",manual:false},{nombre:"Ramo Sugerido Dos",manual:false}];_abiertos=[];_eventos=[];_resumen=null;');
 run('obSubirFotoHorario()');
-chk('la cuenta queda creada en la universidad elegida',run('S.onboardingDone===true&&S.tenant==="uc"'));
-chk('no agrega los ramos premarcados',run('S.ramos.length')===0);
 chk('abre la importación por foto con la universidad ya puesta',JSON.stringify(run('_abiertos'))==='["uc"]');
-chk('analítica distingue el camino sin texto del estudiante',run('JSON.stringify(_eventos.find(x=>x.e==="onboarding_complete").p)')==='{"semestre":1,"carrera":null,"con_malla":false,"ramos":0,"con_foto":true}');
-chk('no muestra el resumen antes de tiempo',run('_resumen')===null);
+chk('todavía no crea la cuenta',run('!S.onboardingDone')&&run('_eventos.length')===0);
 run('closeModal()');
-chk('si cancela, ve el resumen de "agrega tu primer ramo"',JSON.stringify(run('_resumen'))==='[0,0]');
+chk('si cancela, sigue en el paso de ramos y S queda como estaba',run('!S.onboardingDone&&S.tenant===null&&obHorario===null&&obRamos.length===2')&&run('_resumen')===null);
+run('obSubirFotoHorario();closeModal();obSubirFotoHorario();terminarOnboardingConHorario();');
+chk('al agregar lo leído, la cuenta queda creada en la universidad elegida',run('S.onboardingDone===true&&S.tenant==="uc"'));
+chk('no agrega los ramos premarcados',run('S.ramos.length')===0);
+chk('no vuelve a abrir la importación',run('_abiertos.length')===3);
+chk('analítica distingue el camino sin texto del estudiante',run('JSON.stringify(_eventos.find(x=>x.e==="onboarding_complete").p)')==='{"semestre":1,"carrera":null,"con_malla":false,"ramos":0,"con_foto":true}');
+chk('fuera del onboarding no hace nada',run('_eventos=[];terminarOnboardingConHorario()')===true&&run('_eventos.length')===0);
+chk('la opción es un botón de verdad dentro de la tarjeta',/<div class="ob-ficha-oferta[\s\S]*<button type="button" class="btn-contorno"[^>]*>Subir mi horario</.test(run('selectedTenant="fen";obFotoHorarioHTML()')));
+run('selectedTenant="uc";S.tenant=null;alAgregarRamo=null;alCancelarAgregarRamo=null;');
 
 console.log('\n=== Al agregar desde la foto, el resumen cuenta lo que quedó ===');
 run('_resumen=null;abrirFotoHorarioOnboarding();S.ramos=[{id:"a",nombre:"Ramo Sintético",categorias:[]}];var _despues=alAgregarRamo;_despues();');
@@ -59,7 +64,7 @@ run('alAgregarRamo=null;alCancelarAgregarRamo=null;');
 console.log('\n=== Cuenta existente: lo que ya tenía no se toca ===');
 const previo={id:'x1',nombre:'Ramo Previo',color:'#000',categorias:[{nombre:'Prueba',peso:100,notas:[6.1]}],seccion:3};
 run(`S.ramos=[${JSON.stringify(previo)}];S.onboardingDone=false;obRamos=[{nombre:"Ramo Sugerido Uno",manual:false}];`);
-run('obSubirFotoHorario()');
+run('obSubirFotoHorario();terminarOnboardingConHorario();');
 chk('conserva el ramo, su pauta, su nota y su sección',run('JSON.stringify(S.ramos)')===JSON.stringify([previo]));
 
 console.log('\n=== Sin foto, el camino de siempre ===');
