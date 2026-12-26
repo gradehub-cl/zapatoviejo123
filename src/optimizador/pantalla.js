@@ -276,10 +276,15 @@ function optOrdenarPlanB(c,sigla,lista){
 function optSoltar(ids){
   const partes=String(ids).split('+').map(x=>{const [tipo,...resto]=x.split('|');return {tipo,valor:resto.join('|')};});
   if(typeof track==='function')track('proximo_destrabar',{tipo:partes.map(x=>x.tipo).join('+')});
+  const foco=document.activeElement;
   for(const {tipo,valor} of partes){
     if(tipo==='quitar'){proximoQuitar(valor);if(_proximo.paso!=='todo')proximoPintarHorarios();}
     else proximoCambiarAjuste(tipo,valor);
   }
+  // El botón tocado se fue con el repintado: el foco sigue en los horarios, salvo
+  // que ya haya quedado en otro lugar (proximoQuitar lo deja en el buscador).
+  const caja=document.getElementById('px-horarios'),ahora=document.activeElement;
+  if(caja&&foco&&!foco.isConnected&&(!ahora||ahora===document.body)){caja.tabIndex=-1;caja.focus({preventScroll:true});}
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest?e.target.closest('[data-opt]'):null;
