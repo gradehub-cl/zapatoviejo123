@@ -254,6 +254,14 @@ function selectBloquesEditor(opciones,b,i){
 // Si el formulario cambió desde que se abrió, se pregunta antes de descartarlo;
 // recién ahí corre el `alCancelar` de quien abrió el editor.
 let _cancelarEditorHorario=null;
+// Qué le falta a un bloque que no pasó `bloqueHorarioValido`: el texto y los
+// campos por marcar, en el orden en que están en el formulario.
+function errorBloqueHorario(b,n){
+  const faltan=[[b.dias.length>0,'dia','el día'],[horaHorarioValida(b.inicio),'inicio','la hora de inicio'],[horaHorarioValida(b.fin),'fin','la hora de fin']].filter(([ok])=>!ok);
+  if(!faltan.length)return {texto:`Bloque ${n}: la hora de fin tiene que ser posterior a la de inicio.`,campos:['fin']};
+  const nombres=faltan.map(f=>f[2]),ultimo=nombres.pop();
+  return {texto:`Bloque ${n}: ${nombres.length?`faltan ${nombres.join(', ')} y`:'falta'} ${ultimo}.`,campos:faltan.map(f=>f[1])};
+}
 function editorHorarioAbierto(){
   return !!_cancelarEditorHorario&&document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .horario-editor');
 }
@@ -289,7 +297,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       </fieldset>`).join('')}</div>
       <datalist id="horario-tipos">${['Cátedra','Ayudantía','Laboratorio','Taller'].map(t=>`<option value="${t}">`).join('')}</datalist>
       <button type="button" class="horario-accion" data-agregar-bloque>+ Agregar bloque</button>
-      <p class="horario-error" role="alert" tabindex="-1"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-horario>Cancelar</button><button type="submit" class="btn-confirm">${esc(textoGuardar)}</button></div></form>`;
+      <p class="horario-error" id="horario-editor-error" role="alert" tabindex="-1"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-horario>Cancelar</button><button type="submit" class="btn-confirm">${esc(textoGuardar)}</button></div></form>`;
     caja.querySelector('[data-cancelar-horario]').addEventListener('click',cancelar);
     // Elegir un módulo llena inicio y fin; escribir la hora a mano deja el
     // selector en «Otra hora» si ya no calza con ningún módulo.
@@ -304,10 +312,19 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
     caja.querySelector('[data-agregar-bloque]').addEventListener('click',()=>{leer();bloques.push(nuevo());pintar();enfocarUltimo();});
     caja.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.push({...bloques[+b.dataset.copiar],id:uid(),dias:[...bloques[+b.dataset.copiar].dias],cambios:undefined});pintar();enfocarUltimo();}));
     caja.querySelectorAll('[data-quitar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.splice(+b.dataset.quitar,1);pintar();caja.querySelector('[data-agregar-bloque]').focus();}));
-    caja.querySelector('form').addEventListener('submit',e=>{
-      e.preventDefault();leer();const error=caja.querySelector('.horario-error');
+    const form=caja.querySelector('form'),error=caja.querySelector('.horario-error');
+    const limpiarError=()=>{error.textContent='';caja.querySelectorAll('[aria-invalid]').forEach(c=>{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby');});};
+    // `change` cubre el selector de módulo, que escribe las horas por código.
+    form.addEventListener('input',limpiarError);form.addEventListener('change',limpiarError);
+    form.addEventListener('submit',e=>{
+      e.preventDefault();leer();limpiarError();
       const indice=bloques.findIndex(b=>!bloqueHorarioValido(b));
-      if(indice!==-1){error.textContent=`Revisa el bloque ${indice+1}: elige al menos un día y una hora de fin posterior al inicio.`;error.focus();return;}
+      if(indice!==-1){
+        const {texto,campos}=errorBloqueHorario(bloques[indice],indice+1),fila=caja.querySelectorAll('[data-horario-bloque]')[indice];
+        error.textContent=texto;
+        campos.forEach(k=>{const c=fila.querySelector(k==='dia'?'.horario-dias':`[name=${k}]`);c.setAttribute('aria-invalid','true');c.setAttribute('aria-describedby','horario-editor-error');});
+        fila.querySelector(`[name=${campos[0]}]`).focus();return;
+      }
       const problema=alGuardar(copiarHorario(bloques));
       if(problema){error.textContent=problema;error.focus();}
     });
