@@ -44,6 +44,39 @@ console.log('\nLeer lo copiado');
   chk('otra cosa: nada',Object.keys(leer('hola 12345 y chao').porSigla).length===0);
 }
 
+console.log('\nPegadas desordenadas');
+{
+  // La forma medida en Chrome de Mac el 26-12-2026: la fila de FG trae el
+  // formato en su propia línea, y la última sala parece una sigla.
+  const FG=fila(90031,'TTF5004',2,'Tema Inventado','Rey Mauro',29,[['L-W:2','CLAS','AE107']],'Formacion Teologica').replace('Teologica\tPres','Teologica\n\nPres');
+  const todo=CAB+A+B+FG,base=JSON.stringify(leer(todo).porSigla).replace(/"vista[^,]*,/g,''),igual=t=>JSON.stringify(leer(t).porSigla).replace(/"vista[^,]*,/g,'')===base;
+  chk('área de FG y sala parecida a una sigla',leer(todo).porSigla.TTF5004[0].horario[0].sala==='AE107'&&leer(todo).porSigla.TTF5004[0].nombre==='Tema Inventado');
+  chk('una celda por línea',igual(todo.replace(/\t/g,'\n').replace(/\n+/g,'\n')));
+  chk('con barras, como tabla de texto',igual(CAB+(A+B+FG).replace(/[\t\n]+/g,' | ').replace(/Beta Luis/g,'Beta Luis')));
+  const corto=r=>Object.values(r.porSigla).flat().map(f=>[f.nrc,f.sigla,f.seccion,f.campus,f.vacantes_total,f.vacantes_disponibles,f.horario.map(h=>[h.dias.join(''),h.modulo,h.tipo,h.sala])]);
+  const una=leer(todo.replace(/\s+/g,' '));
+  chk('todo en una línea: mismas secciones, cupos y horarios',JSON.stringify(corto(una))===JSON.stringify(corto(leer(todo)))&&una.periodo==='2027-1');
+  chk('en una línea separa nombre y profe si el ramo tiene varias secciones',una.porSigla.QQQ5002[0].nombre==='Otro Ramo'&&una.porSigla.QQQ5002[1].profesores[0]==='Eta Leo');
+  chk('en una línea y con una sola sección no inventa profe',una.porSigla.TTF5004[0].profesores.length===0);
+  const medio=leer((A+B).slice((A+B).indexOf('Alfa')));
+  chk('parte a mitad de una fila: la avisa y lee el resto',medio.ilegibles===1&&medio.porSigla.TST5001.map(f=>f.seccion).join()==='2,3'&&medio.porSigla.QQQ5002.length===2);
+  const repetida=leer(B+A+B.replace('\t9\t','\t1\t'));
+  chk('repetida: queda lo último que se pegó',repetida.porSigla.QQQ5002.length===2&&repetida.porSigla.QQQ5002[0].vacantes_disponibles===1);
+  const wsp=leer('[26-12-26, 14:03:10] Ana P: '+A+'[26-12-26, 14:05:10] Ana P: '+B);
+  chk('mensajes de WhatsApp',wsp.porSigla.TST5001.length===3&&wsp.porSigla.QQQ5002.length===2);
+  const orden=leer('Nombre\tSigla\tSec\tNRC\tHorario\tProfesor\nOtro Ramo\tQQQ5002\t1\t90011\tM:1\tCLAS\tC1\tDelta Iris\t9 cupos\nOtro Ramo\tQQQ5002\t2\t90012\tL-W:2\tCLAS\tAE107\tEta Leo\tsin cupos').porSigla.QQQ5002;
+  chk('columnas en otro orden',orden.length===2&&orden[1].seccion===2&&orden[1].horario[0].sala==='AE107'&&orden[1].vacantes_disponibles===0&&orden[0].vacantes_disponibles===9&&orden[0].profesores[0]==='Delta Iris'&&orden[0].nombre==='Otro Ramo');
+  const mano=leer('QQQ5002 Otro Ramo\nsec 1, NRC 90011, M:1 CLAS C1, 9 cupos\nsec 2, NRC 90012, L-W:2 CLAS').porSigla.QQQ5002;
+  chk('escrito a mano; sin cupos escritos queda sin dato, no en cero',mano.map(f=>f.seccion).join()==='1,2'&&mano[0].horario[0].sala==='C1'&&mano[1].vacantes_disponibles===null);
+  const listas=CAB.replace('2027 Primer Semestre','2027 Primer Semestre\n2026 TAV\n2026 Segundo Semestre')+A;
+  chk('lista completa de semestres: no adivina, usa el marcado en el HTML',leer(listas).periodo===null&&leer(listas,'<option value="2026-3">x</option><option value="2027-1" selected="selected">').periodo==='2027-1');
+  ctx.__t=CAB.replace('2027 Primer','2026 Segundo')+A+CAB+B;
+  chk('dos semestres juntos: solo el que se está armando',run("(r=>r.periodo+[...r.porSigla.keys()])(leerBuscacursosPegado(__t,'',Date.now(),'2027-1'))")==='2027-1QQQ5002');
+  const antes=Date.now();
+  for(const x of ['L-','12345\n','TST5001 ','NRC ',' ','1 '])leer(x.repeat(600000/x.length));
+  chk('un texto enorme y ajeno no congela el equipo',Date.now()-antes<3000);
+}
+
 console.log('\nUsarlo en el armador');
 (async()=>{
   run("S={...S,tenant:'uc',ramos:[],historial:[],horariosGuardados:[]};_proximo=proximoEstadoInicial(proximoDueno());_proximoHayOferta={periodo:proximoPeriodo(),falta:true,hasta:Date.now()+1e6}");
