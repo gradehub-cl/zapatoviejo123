@@ -247,6 +247,15 @@ Object.entries(acentos).forEach(([key,a])=>{
   chk(`${key}: no se confunde con ramos ni semáforo`,
     [a.primary,a.darkPrimary].every(color=>[...vm.runInContext('COLORS',dark),'#2ecc40','#ffc94d','#ff5f7a'].every(c=>separaDe(color,c))));
 });
+// Dos acentos que se ven iguales son una opción de más (#1376: Azul e Índigo).
+// Mismo criterio que identidad contra ramos, en los dos modos.
+const claves=Object.keys(acentos);
+claves.forEach((k1,i)=>claves.slice(i+1).forEach(k2=>{
+  [['claro','primary'],['oscuro','darkPrimary']].forEach(([modo,campo])=>{
+    chk(`${k1} y ${k2} se distinguen en ${modo} (${acentos[k1][campo]} / ${acentos[k2][campo]})`,
+      separaDe(acentos[k1][campo],acentos[k2][campo]));
+  });
+}));
 vm.runInContext('S.acento="violeta";applyTheme()',dark);
 chk('applyTheme aplica la elección guardada',
   P['--primary']===acentos.violeta.darkPrimary&&P['--primary-fg']===acentos.violeta.darkPrimaryFg);
