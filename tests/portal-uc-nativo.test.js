@@ -252,6 +252,14 @@ await check('sin finales publicadas, en pleno semestre o con ramos en Inicio, si
     assert.equal(run(c,'pasosDeMiUC(_miucTodo)[0]'),'semestre',iso+' '+ramos);assert.equal(run(c,'_miucTodo.filas.some(f=>f.sinNota)'),false);
   }
 });
+await check('con ramos de 2027-1 en Inicio, la carga de 2026-2 no se mezcla con ellos',async()=>{
+  for(const [sigla,esperado] of [['QIM100E','pasados'],['MAT1620','semestre']]){
+    const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
+    run(c,`S.periodoRamos='2027-1';S.ramos=[{id:'r1',nombre:'Ramo sintético',sigla:'${sigla}',categorias:[]}]`);
+    await traerCierre(c,[]);
+    assert.equal(run(c,'pasosDeMiUC(_miucTodo)[0]'),esperado,sigla);
+  }
+});
 await check('los ramos traídos llevan el semestre de la Carga, no el que se declaró al entrar',async()=>{
   const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
   await traerCierre(c,[]);

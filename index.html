@@ -239,8 +239,6 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div id="auth-error" role="alert" aria-live="assertive" style="display:none;font-size:12px;color:var(--red);margin-top:10px;line-height:1.4;"></div>
     </div>
     <button class="btn-primary" id="auth-btn" onclick="submitAuth()">Iniciar sesión</button>
-    <!-- Luz del principal cuando el formulario está listo; fuera del botón porque su texto se reescribe. -->
-    <svg class="auth-laser" id="auth-laser" aria-hidden="true" focusable="false"></svg>
     <!-- La otra opción va como botón de contorno, justo bajo la
          principal: quien llega por primera vez tiene que encontrarla sin buscar. -->
     <button class="btn-contorno" id="auth-toggle" onclick="toggleAuthMode()">¿No tienes cuenta? Crea una</button>

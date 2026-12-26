@@ -176,15 +176,41 @@ function obOfreceMiUC(){
 function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
-  return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" onclick="obSubirFotoHorario()">
+  return `<div class="ob-ficha-oferta ob-horario-oferta">
       <strong>Sube tu horario</strong>
       <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu teléfono.</span>
-    </button>
+      <button type="button" class="btn-contorno" onclick="obSubirFotoHorario()">Subir mi horario</button>
+    </div>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
 function obSubirFotoHorario(){
   if(!obOfreceFotoHorario())return;
-  completeOnboarding({conFoto:true});
+  // La cuenta se crea recién al agregar lo leído (terminarOnboardingConHorario).
+  // Antes se creaba al abrir la hoja, y «Cancelar» dejaba a la persona en Inicio
+  // sin ramos en vez de devolverla a este paso (Lucas, 2026-12-25).
+  // El lector mira la universidad en S: se presta la elegida, sin guardar.
+  if(!obHorario)obHorario={tenant:S.tenant,carrera:S.carrera};
+  S.tenant=selectedTenant;S.carrera=selectedCarrera;
+  abrirFotoHorarioOnboarding();
+  alCancelarAgregarRamo=soltarHorarioOnboarding;
+}
+let obHorario=null;
+function soltarHorarioOnboarding(){
+  if(!obHorario)return;
+  S.tenant=obHorario.tenant;S.carrera=obHorario.carrera;obHorario=null;
+}
+// aplicarHorarioBuscacursos la llama con algo ya marcado para agregar.
+function terminarOnboardingConHorario(){
+  if(!obHorario)return true;
+  soltarHorarioOnboarding();
+  completeOnboarding({conFoto:true,yaLeido:true});
+  return !!S.onboardingDone;
+}
+// «Escribir mis ramos a mano», desde la hoja: el campo de este mismo paso.
+function obHorarioAMano(){
+  closeModal();
+  obManualOpen=true;obManualError='';renderObCoursePicker();
+  const campo=document.getElementById('ob-manual-name');if(campo)campo.focus();
 }
 // ─── MI UC EN EL ONBOARDING (Lucas, 24-12-2026) ─────────────────────────────
 // Primero se trae y recién después se crea la cuenta: si la persona cierra la

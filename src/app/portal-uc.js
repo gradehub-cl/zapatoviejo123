@@ -195,9 +195,12 @@ function periodoDeCargaMiUC(canvas,fecha=new Date()){
 // junto con la toma del siguiente, y las finales ya publicadas quedaban aparte
 // en el historial (Lucas, 2026-12-25). Con Inicio vacío, ese semestre va entero
 // a los pasados. Con ramos en Inicio no se toca nada: se archiva desde ahí.
-function cargaDeSemestreCerrado(periodo,filas,fecha=new Date()){
-  if((S.ramos||[]).length)return false;
+// Salvo que Inicio ya tenga los del semestre que viene (ingreso 2027 elegido
+// por error, o la toma ya cargada): ahí la carga vieja no se mezcla con ellos.
+function cargaDeSemestreCerrado(periodo,filas,fecha=new Date(),siglas=[]){
   const orden=ordenSemestre(etiquetaDeCodigo(periodo,'uc'));
+  if((S.ramos||[]).length)return !!orden&&!!S.periodoRamos&&ordenSemestre(etiquetaDeCodigo(S.periodoRamos,'uc'))>orden
+    &&!S.ramos.every(r=>siglas.includes(siglaRamoCanvas(r)));
   if(!orden||orden>=ordenSemestre(semestreEnCursoAvance({ramos:[]},fecha)))return false;
   return (filas||[]).some(f=>f.periodo&&ordenSemestre(f.periodo)===orden)||(S.historial||[]).some(h=>h&&ordenSemestre(h.label)===orden);
 }
@@ -264,7 +267,7 @@ function leerTodoMiUC(r){
   if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   const planTomas=planTomasUC(r.tomas||[]);
   const periodo=actuales?periodoDeCargaMiUC(r.canvas):null,label=periodo&&etiquetaDeCodigo(periodo,'uc');
-  const cerrado=!!periodo&&cargaDeSemestreCerrado(periodo,filas),sinNota=cerrado?ramosSinNotaDeCarga(codigos,filas,label,registro):[];
+  const cerrado=!!periodo&&cargaDeSemestreCerrado(periodo,filas,new Date(),siglas),sinNota=cerrado?ramosSinNotaDeCarga(codigos,filas,label,registro):[];
   _miucTodo={carga:actuales&&!cerrado?r.carga:'',filas:filas.concat(sinNota),omitidos,registro,periodo,siglas,cerrado,canvas:actuales&&!cerrado?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[],canvasSesion:r.canvasSesion};
   const delCerrado=cerrado?filas.filter(f=>f.periodo&&ordenSemestre(f.periodo)===ordenSemestre(label)).length:0;
   _miucTodo.resumen={actuales,pasados:filas.length-delCerrado,semestres:semestres-(delCerrado?1:0),porque,pasos,cerrado:cerrado?{label,ramos:delCerrado+sinNota.length,conNota:delCerrado}:null,textoTomas:planTomas.nuevas.length?textoPlanTomasUC(planTomas):''};
@@ -359,7 +362,7 @@ function revisarDistintosMiUC(){
 function guardarSemestreSoloMiUC(){
   const nuevos=_horarioUCReconocido||[],otros=[...(_horarioSeccionesUC||[]),...(_horarioClasesUC||[])];
   _miucFlujo.distintos=new Set(otros.filter(r=>!r.marcado).map(r=>r.sigla)).size;
-  const hay=nuevos.some(r=>r.marcado)||otros.some(r=>r.marcado)||canvasMiUCPendientes();
+  const hay=nuevos.some(r=>r.marcado)||otros.some(r=>r.marcado);
   if(!hay){seguirPasoMiUC('aldia');return;}
   if(!aplicarHorarioBuscacursos()&&pasoMiUC()==='semestre')seguirPasoMiUC('fallo');
 }

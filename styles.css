@@ -360,8 +360,11 @@ html.app-nativa,html.app-nativa body{overscroll-behavior-y:none;}
    el padding-top de .app. Con 100dvh solo, en la app iOS (y en la PWA
    instalada) el login medía unos 60 puntos de más y se podía arrastrar. En
    Safari ese margen vale 0 y nada cambia. */
-.ob-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px));padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;}
-.ob-icon{width:72px;height:72px;border-radius:20px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:20px;}
+.ob-wrap{display:flex;flex-direction:column;align-items:center;justify-content:safe center;flex-shrink:0;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px));padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));}
+/* `.ob-wrap` no se desplaza: lo hace la página (web) o la pantalla (app). Con
+   su propio scroll dentro del de la pantalla, el dedo movía a veces uno y a
+   veces el otro, y el centrado dejaba el logo arriba sin poder llegar a él. */
+.ob-icon{width:72px;height:72px;flex-shrink:0;border-radius:20px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:20px;}
 .ob-icon-logo{overflow:hidden;}
 /* La marca es transparente: la superficie sigue el modo elegido en Ajustes,
    también cuando contradice al sistema. Los tres colores del logo no cambian. */
@@ -606,7 +609,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .btn-primary:not(:disabled):active{transform:scale(.98);}
 .ob-note{font-size:0.8125rem;color:var(--fg3);text-align:center;margin-top:12px;letter-spacing:-.005em;}
 /* ONBOARDING POR PASOS */
-.ob-wrap-steps{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px));}
+.ob-wrap-steps{justify-content:flex-start;}
 /* Prueba A/B del orden del onboarding: a lo más 1,2 s sin mostrar el paso, para no cambiarlo ante los ojos. */
 #screen-onboard.ob-decidiendo .ob-wrap{visibility:hidden;}
 .ob-wrap-steps>.ob-icon{width:48px;height:48px;flex-shrink:0;margin-bottom:0;}
@@ -653,24 +656,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* En la entrada, la acción principal va en turquesa y la otra en contorno
    (Lucas, 2026-11-03): el color marca lo que esperamos que elija. */
 #screen-auth #auth-btn{background:var(--primary);color:var(--primary-fg);}
-/* El principal respira dos veces al llegar y se calla; al enfocar un campo se
-   detiene. Cuando el formulario queda listo se ilumina y dos puntos de luz
-   recorren su contorno, a velocidad pareja, hasta que se aprieta (al enviar
-   queda deshabilitado). revisarAuthListo mide el botón y fija el recorrido.
-   Sin movimiento: solo la luz, quieta. */
-#screen-auth #auth-btn{animation:auth-respira 2.6s ease-in-out .7s 2;transition:box-shadow var(--motion-base) var(--ease-out),transform var(--motion-press) var(--ease-standard);}
-#screen-auth:has(input:focus) #auth-btn{animation:none;}
-#screen-auth:has(input) #auth-btn.auth-listo:not(:disabled){box-shadow:0 0 0 12px color-mix(in srgb,var(--primary),transparent 100%),0 0 22px 2px color-mix(in srgb,var(--primary),transparent 50%);animation:auth-listo .9s var(--ease-out);}
-.auth-laser{position:absolute;overflow:visible;pointer-events:none;opacity:0;transition:opacity var(--motion-base) var(--ease-out);filter:blur(.5px) drop-shadow(0 0 4px var(--primary));}
-/* Cada punto son muchos trazos tenues centrados en el mismo lugar: los largos
-   son delgados y turquesa, los cortos gruesos y blancos. Sumados, el punto se
-   afina y se funde con el botón sin escalones. medirLaserAuth los crea. */
-.auth-laser rect{fill:none;stroke-linecap:round;stroke-dasharray:var(--laser-trazo) var(--laser-hueco);stroke-dashoffset:var(--laser-inicio);animation:auth-laser 9s linear infinite;}
-#screen-auth #auth-btn.auth-listo:not(:disabled)+.auth-laser{opacity:1;}
-@keyframes auth-respira{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary),transparent 100%);}50%{box-shadow:0 0 18px 3px color-mix(in srgb,var(--primary),transparent 65%);}}
-@keyframes auth-listo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary),transparent 45%),0 0 0 0 color-mix(in srgb,var(--primary),transparent 100%);}100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--primary),transparent 100%),0 0 22px 2px color-mix(in srgb,var(--primary),transparent 50%);}}
-@keyframes auth-laser{to{stroke-dashoffset:var(--laser-vuelta);}}
-@media(prefers-reduced-motion:reduce){#screen-auth #auth-btn,#screen-auth:has(input) #auth-btn.auth-listo:not(:disabled){animation:none;}.auth-laser{display:none;}}
+@keyframes bv-respira{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary),transparent 100%);}50%{box-shadow:0 0 18px 3px color-mix(in srgb,var(--primary),transparent 65%);}}
 .auth-legal{margin:14px 0 0;text-align:center;font-size:.75rem;line-height:1.5;color:var(--fg3);}
 .auth-footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;width:100%;}
 .auth-footer-links a,.auth-footer-btn{display:inline-flex;align-items:center;min-height:44px;color:var(--fg3);font-size:0.75rem;text-decoration:none;text-underline-offset:3px;}
@@ -678,6 +664,8 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* En la app el pie del login no manda a la web a quien ya bajó la app: quedan
    Términos, Privacidad y la entrada de profesores. */
 .app-nativa .auth-footer-links .auth-solo-web{display:none;}
+/* Términos y privacidad ya están enlazados en el aviso de arriba. */
+.app-nativa .auth-footer-links a{display:none;}
 @media(hover:hover) and (pointer:fine){.auth-footer-links a:hover,.auth-footer-btn:hover{color:var(--fg);text-decoration:underline;}}
 /* Tres cifras bajo el subtítulo del login: estudiantes, ramos, notas. Van en
    una banda suave, cada una con el número grande y la palabra chica, separadas
@@ -2478,6 +2466,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .app.tab-mode #screen-ramo.active{
   position:absolute;top:0;left:0;right:0;bottom:0;z-index:15;background:var(--bg2);
 }
+.app.tab-mode:not(.dragging)>:is(#screen-auth,#screen-onboard,#screen-reset).active{overflow-y:auto;}
 /* La ficha es un overlay absoluto: top:0 ignora el padding seguro de .app y
    deja Volver, Editar y Eliminar bajo el notch en la app instalada. */
 .app.tab-mode #screen-ramo.active{top:env(safe-area-inset-top,0px);}
@@ -2797,6 +2786,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
 .ob-ficha-oferta strong{font-size:0.9375rem;font-weight:700;letter-spacing:-.01em;}
 .ob-ficha-oferta span{font-size:0.8125rem;color:var(--fg2);line-height:1.4;}
+.ob-horario-oferta{cursor:default;margin:0 0 14px;}
+.ob-horario-oferta .btn-contorno{margin-top:10px;}
 .ob-ficha-oferta:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 
 /* Notas pegadas desde Excel: solo al terminar el onboarding y solo en la app.
@@ -9771,7 +9762,9 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
   .app-nativa.nativa-desplazando body #screen-home .home-clases-card:active{opacity:1;}
   .app-nativa.nativa-desplazando body #screen-agenda .ag-event-priority-sec>.ag-priority-card:active{background:var(--card);}
 }
-.app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+.app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;}
+/* Al desplazar, el texto se desvanece bajo la hora en vez de cortarse en seco. */
+.app-nativa #screen-auth::before,.app-nativa #screen-onboard::before,.app-nativa #screen-reset::before{content:"";position:sticky;top:0;z-index:2;flex:none;height:16px;margin-bottom:-16px;background:var(--bg2);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none;}
 /* Onboarding en la app: la lista de universidades o carreras llega hasta el
    botón Continuar en vez de cortarse a un tercio de pantalla con aire vacío
    abajo. 454 px es lo que ocupan arriba el logo, el título y el buscador, y
@@ -10209,7 +10202,7 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 .app-nativa #bienvenida .bv-textos p{margin:0;font-size:1.0625rem;line-height:1.4;color:var(--fg2);}
 .app-nativa #bienvenida .bv-abajo{display:flex;flex-direction:column;gap:4px;padding-top:20px;}
 .app-nativa #bienvenida .bv-principal{height:54px;border-radius:16px;background:var(--primary);color:var(--primary-fg);font-size:1.0625rem;font-weight:600;}
-.app-nativa #bienvenida[data-paso="3"] .bv-principal{animation:auth-respira 2.6s ease-in-out .8s 2;}
+.app-nativa #bienvenida[data-paso="3"] .bv-principal{animation:bv-respira 2.6s ease-in-out .8s 2;}
 .app-nativa #bienvenida .bv-cuenta{height:44px;background:transparent;color:var(--fg2);font-size:1rem;visibility:hidden;}
 .app-nativa #bienvenida[data-paso="3"] .bv-cuenta{visibility:visible;}
 .app-nativa #bienvenida .bv-sube{animation:bv-sube .6s var(--ease-out) var(--d,0s) both;}
