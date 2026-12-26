@@ -1076,6 +1076,12 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
    el semáforo, y la nota conserva su color. Queda un relleno tenue mientras el
    ramo siga cerrado; el barrido solo ocurre al cruzar de menos de 100 a 100. */
 html.app-nativa .ramo-row.has-progress.is-complete::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--ramo-tint) 7%,transparent);}
+/* Dentro de la tarjeta de Inicio llega a sus bordes: cortado a los 16px del
+   margen se veía como otra caja puesta encima. */
+html.app-nativa #home-ramos>.ramo-row.has-progress.is-complete::before{inset:0 -16px;border-radius:0;}
+html.app-nativa #home-ramos>.ramo-row.has-progress.is-complete:first-child::before{top:-4px;border-radius:14px 14px 0 0;}
+html.app-nativa #home-ramos>.ramo-row.has-progress.is-complete:last-child::before{bottom:-4px;border-radius:0 0 14px 14px;}
+html.app-nativa #home-ramos>.ramo-row.has-progress.is-complete:only-child::before{border-radius:14px;}
 html.app-nativa .ramo-row.just-completed::before{animation:ramo-cierre-relleno 1100ms var(--ease-out) var(--motion-fast) backwards;}
 @keyframes ramo-cierre-relleno{
   0%{clip-path:inset(0 100% 0 0);background-color:color-mix(in srgb,var(--ramo-tint) 16%,transparent);}
@@ -6419,7 +6425,7 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .fallo-carga b{display:block;color:var(--fg);font-weight:600;}
 .fallo-carga .clase-accion{color:var(--fg);}
 .fallo-carga .clase-accion:disabled{color:var(--fg2);cursor:default;}
-.rr-vacio{padding:16px;border:1px solid var(--border);border-radius:8px;margin-bottom:20px;}
+.rr-vacio{padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:20px;}
 .cat-hit-fila{border-bottom:1px solid var(--border);}
 .cat-hit-fila .cat-hit{width:100%;border-bottom:0;}
 .ramo-opinion{margin-top:14px;color:var(--fg2);font-size:.8125rem;line-height:1.5;}
@@ -8869,6 +8875,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-cifra>span{display:block;font-size:.6875rem;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 :root .rp-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
 :root .rp-etiqueta{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--muted);color:var(--fg2);font-size:.6875rem;font-weight:600;}
+:root .rp-hero .rp-etiqueta:not(.rp-no-coord),:root .rr-contenido>p>.rp-etiqueta:not(.rp-no-coord){background:color-mix(in srgb,var(--fg) 9%,transparent);}
 :root .rp-etiqueta.rp-no-coord{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);}
 :root .rp-comentarios{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:4px 0 20px;}
 :root .rp-comentarios li{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--muted);color:var(--fg);font-size:.8125rem;line-height:1.3;}
@@ -8925,7 +8932,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .fp-estrella-fondo{fill:color-mix(in srgb,var(--fg) 16%,transparent);}
 :root .fp-estrella-llena{fill:var(--estrella);}
 :root .fp-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px;}
-:root .fp-dato{padding:10px 12px;border:1px solid var(--border);border-radius:8px;min-width:0;}
+:root .fp-dato{background:var(--card);padding:10px 12px;border:1px solid var(--border);border-radius:8px;min-width:0;}
 :root .fp-dato b{display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .fp-dato b small{font-size:.75rem;font-weight:500;color:var(--fg2);}
 :root .fp-dato b.fp-con-punto::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rp-score);}
