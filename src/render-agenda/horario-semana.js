@@ -162,7 +162,7 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
   if(!b)return;
   const c=(b.cambios||{})[fecha],v=c&&!c.noVoy?c:{};
   const caja=document.getElementById('modal-content');
-  caja.innerHTML=`<form class="horario-editor horario-cambio-dia"><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
+  caja.innerHTML=`<form class="horario-editor horario-cambio-dia" novalidate><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
     <p class="modal-desc">${esc(r.nombre)} · ${esc(nombreFechaAgenda(fecha).toLowerCase())}. Las demás semanas no cambian.</p>
     <div class="horario-campos">
       <label class="horario-campo-ancho">Día<input type="date" name="fecha" required value="${esc(v.fecha||fecha)}"></label>
@@ -187,8 +187,8 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
 // Lunes a viernes siempre; sábado y domingo solo si hay clases o evaluaciones.
 function diasVisiblesSemana(ramos,eventos,lunes){
   const porDia=bloquesSemanaHorario(ramos,lunes),domingo=sumarDiasAgenda(lunes,6);
-  const evs=(eventos||[]).filter(e=>e&&e.fecha>=lunes&&e.fecha<=domingo);
-  return DIAS_HORARIO.filter(([k],i)=>!['S','D'].includes(k)||porDia.has(k)||evs.some(e=>e.fecha===sumarDiasAgenda(lunes,i)));
+  // Con algo el domingo va también el sábado: no se salta de viernes a domingo.
+  return DIAS_HORARIO.filter(([k],i)=>i<5||porDia.has(k)||porDia.has('D')||(eventos||[]).some(e=>e&&e.fecha>=sumarDiasAgenda(lunes,i)&&e.fecha<=domingo));
 }
 // La tira de días arriba del Horario: elige el día que se ve debajo.
 function tiraSemanaHTML(dias,lunes,sel,hoyIso){
