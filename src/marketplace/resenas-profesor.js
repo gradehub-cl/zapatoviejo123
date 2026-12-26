@@ -69,10 +69,14 @@ async function pintarResenasClase(caja){
   if(!datos){caja.hidden=true;return;}
   const pintar=()=>{
     caja.innerHTML=resenasClaseHTML(datos);caja.hidden=false;
-    caja.querySelector('[data-resenas-todas]')?.addEventListener('click',()=>{const l=caja.querySelector('.resenas-lista');const b=caja.querySelector('[data-resenas-todas]');if(l)l.outerHTML=listaResenasHTML(datos,{todas:true});b?.remove();});
+    caja.querySelector('[data-resenas-todas]')?.addEventListener('click',()=>{const l=caja.querySelector('.resenas-lista');const b=caja.querySelector('[data-resenas-todas]');if(l)l.outerHTML=listaResenasHTML(datos,{todas:true});b?.remove();
+      // El botón desaparece: el foco pasa a la primera reseña recién mostrada.
+      const nueva=caja.querySelectorAll('.resenas-lista li')[RESENAS_VISIBLES];if(nueva){nueva.tabIndex=-1;nueva.focus();}
+    });
     caja.querySelector('[data-resena-abrir]')?.addEventListener('click',abrir);
   };
-  const recargar=async()=>{try{const {data,error}=await supabaseClient.rpc('resenas_de_anuncio',{p_anuncio_id:id});if(!error&&data)datos=data;}catch(e){}pintar();};
+  // Solo tras publicar o borrar: el formulario enfocado se reemplaza, así que el foco vuelve al botón.
+  const recargar=async()=>{try{const {data,error}=await supabaseClient.rpc('resenas_de_anuncio',{p_anuncio_id:id});if(!error&&data)datos=data;}catch(e){}pintar();caja.querySelector('[data-resena-abrir]')?.focus({preventScroll:true});};
   const abrir=()=>{
     const boton=caja.querySelector('[data-resena-abrir]');if(!boton)return;
     const envoltura=document.createElement('div');envoltura.innerHTML=formularioResenaHTML(datos.mia);
