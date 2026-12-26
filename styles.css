@@ -5602,7 +5602,8 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .ramo-hero-label .ramo-profe{display:inline;font-size:inherit;margin:0;white-space:normal;}
 .ramo-hero-label .ramo-profe button{display:inline;max-width:none;}
 .ramo-titulo-bloque{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;}
-.ramo-titulo-bloque .topbar-title{line-height:1.2;}
+/* Hasta dos líneas: el final del nombre es lo que distingue «Cálculo I» de «Cálculo II». */
+.ramo-titulo-bloque .topbar-title{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.2;}
 .ramo-subtitulo{margin-top:1px;font-size:.75rem;line-height:1.2;color:var(--fg2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ramo-profe:empty{display:none;}
 .ramo-profe button{all:unset;display:inline-flex;align-items:center;gap:4px;max-width:100%;cursor:default;-webkit-tap-highlight-color:transparent;}
