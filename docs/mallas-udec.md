@@ -5,8 +5,8 @@ pero no traía carreras: quien la elegía escribía su carrera a mano (lo encont
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
 declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
 Concepción) trae malla, desde el 2026-12-25 también Derecho y Psicología y
-desde el 2026-12-26 Medicina (Campus Concepción): de las 92, **4 con malla y 88
-sin**; ver «Mallas cargadas».
+desde el 2026-12-26 Medicina y Odontología (Campus Concepción): de las 92, **5
+con malla y 87 sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -182,9 +182,42 @@ quien ya escribió los suyos a mano no pierde nada.
 - Solo Concepción: «Medicina Veterinaria» y «Medicina Veterinaria – Chillán»
   son otras carreras y siguen sin malla.
 
+### Odontología (Campus Concepción) — `UDEC-ODONTOLOGIA`
+
+- Ficha: [admision.udec.cl/odontologia](https://admision.udec.cl/odontologia/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-26:
+  `d7436aa3d869f487abb54631a6a43b930fe8d9e8c6f3fb8affbb9b590bd2b5ae`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio, mirado
+  de nuevo ese día antes de bajar, solo cierra `/wp-admin/`.
+- PDF: [Odontologia.pdf](https://admision.udec.cl/wp-content/uploads/2025/09/Odontologia.pdf)
+  («ODONTOLOGÍA · Facultad de Odontología», una página), leído el 2026-12-26
+  con `curl` desde el Mac. SHA-256:
+  `1cf8a58438f5133eab75b912482f52d4ef3ded98472505f8fa3fdf023ab7f98c`.
+- El PDF sí tiene capa de texto, pero con los casilleros revueltos y varios
+  números romanos escritos con «l» minúscula («Oclusión ll», «Cirugía Oral
+  lII»). Se leyó la grilla como imagen (`sips -s format png -Z 4000`),
+  columna por columna, y se cotejó con la capa de texto: coinciden en todos
+  los nombres. Todos los casilleros se leen sin dudas.
+- 70 casilleros en 11 semestres (SEM I a SEM XI, seis años); quedan **62
+  ramos**. La carrera lleva `semestres:11`.
+- Decisiones:
+  - Fuera los ocho «Electivos/Complementarios» (uno en cada semestre de 3.° a
+    10.°): no nombran un curso.
+  - Queda «Internado en Salud Familiar y Comunitaria» (11.°): tiene nota, como
+    los internados de Medicina y Enfermería. Las clínicas («Clínica Integrada
+    I» a «III») también quedan.
+  - Los números romanos con I mayúscula, como se ven en la imagen. Dobles
+    espacios del PDF («Fundamentos  de Patología») a uno. El resto, tal cual:
+    «Inglés Comunicativo I Nivel Básico» y «… II Nivel Básico Alto» con
+    mayúscula y romano, a diferencia de Medicina.
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: la UdeC no publica Odontología en Chillán ni Los Ángeles.
+
 ## Todavía sin malla
 
-Las otras 88:
+Las otras 87:
 
 **Campus Concepción**
 
@@ -238,7 +271,6 @@ Las otras 88:
 - Medicina Veterinaria
 - Nutrición y Dietética
 - Obstetricia y Puericultura
-- Odontología
 - Pedagogía en Artes Visuales
 - Pedagogía en Ciencias Naturales y Biología
 - Pedagogía en Ciencias Naturales y Física

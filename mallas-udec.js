@@ -2,8 +2,8 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Trae cuatro carreras del Campus Concepción: Enfermería, Derecho, Psicología y
-// Medicina.
+// Trae cinco carreras del Campus Concepción: Enfermería, Derecho, Psicología,
+// Medicina y Odontología.
 // Enfermería sale del PDF «Malla Enfermería 2023» que enlaza su ficha de
 // admisión (admision.udec.cl/enfermeria, pestaña «Malla Curricular», «Descarga
 // la malla aquí»), leído el 2026-12-23.
@@ -114,4 +114,26 @@ MALLAS_UDEC_EXTRA['UDEC-MEDICINA']={
   12:['Internado de Pediatría','Internado de Obstetricia y Ginecología'],
   13:['Internado de Cirugía','Internado de Salud Pública y Medicina Familiar'],
   14:['Internado de Medicina Interna','Internado de Neurología'],
+};
+
+// ─── Facultad de Odontología ──────────────────────────────────────────────────
+// Odontología del Campus Concepción. Sale del PDF «ODONTOLOGÍA · Facultad de
+// Odontología» que enlaza su ficha de admisión (admision.udec.cl/odontologia,
+// «Descarga la malla aquí»), leído el 2026-12-26. Dura 11 semestres (SEM I a
+// SEM XI). Fuera los ocho «Electivos/Complementarios» (3.° a 10.°), que no
+// nombran un curso. Queda el «Internado en Salud Familiar y Comunitaria» (11.°).
+// Los números romanos van con I mayúscula, como se ven en la imagen (la capa de
+// texto del PDF trae varios con «l» minúscula). El resto, tal cual.
+MALLAS_UDEC_EXTRA['UDEC-ODONTOLOGIA']={
+  1:['Biología Celular','Introducción a la Odontología','Innovación y Emprendimiento','Anatomía Descriptiva','Física Aplicada a la Odontología','Química General','Inglés Comunicativo I Nivel Básico'],
+  2:['Histología Humana','Odontología Integrada I','Salud Pública I','Fundamentos de Bioseguridad y Calidad en la Atención Clínica Odontológica','Anatomía Topográfica Cabeza y Cuello','Química Orgánica Básica','Inglés Comunicativo II Nivel Básico Alto'],
+  3:['Embriología e Histología Bucodentaria','Bioquímica en Odontología','Fisiología Celular y Neurociencia','Fundamentos de Materiales Dentales','Odontología Integrada II','Salud Pública II'],
+  4:['Fisiología de Sistemas','Microbiología e Inmunología','Odontología Integrada III','Fisiología Oral','Imagenología','Crecimiento y Desarrollo Craneofacial','Metodología de la Investigación'],
+  5:['Fisiopatología','Odontología Integrada IV','Oclusión I','Cariología','Fundamentos para el Diagnóstico de Salud Oral','Seguridad y Calidad en la Atención Clínica Odontológica'],
+  6:['Farmacología en Odontología','Odontología Integrada V','Oclusión II','Fundamentos de Patología','Anestesiología Oral','Diagnóstico Integrado'],
+  7:['Rehabilitación Oral','Endodoncia','Patología Oral I','Odontopediatría I','Proyecto de Investigación I','Periodoncia','Urgencias Odontológicas'],
+  8:['Patología Oral II','Odontología Legal y Forense','Ortodoncia','Odontopediatría II','Cirugía Oral I','Clínica Integrada I'],
+  9:['Clínica Integrada II','Odontopediatría III','Proyecto de Investigación II','Cirugía Oral II','Cuidados Paliativos y Odontogeriatría'],
+  10:['Clínica Integrada III','Odontopediatría IV','Cirugía Oral III','Gestión y Administración'],
+  11:['Internado en Salud Familiar y Comunitaria'],
 };
