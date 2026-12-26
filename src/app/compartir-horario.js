@@ -228,7 +228,7 @@ function usarHorarioCompartido(plan,ramos,mismaSeccion){
   if(!ramos.length)return;
   track('horario_compartido_usado',{ramos:ramos.length,misma_seccion:mismaSeccion});
   closeModal();
-  _proximo=proximoEstadoInicial(proximoDueno());
+  _proximo=proximoEstadoInicial(proximoDueno(),true);
   // Sin la oferta del período no se puede fijar una sección: se copian sus bloques.
   if(horarioCompartidoAMano(plan)||(mismaSeccion&&proximoSinOferta(plan.periodo))){
     _proximo.aMano=!proximoSoloManual();

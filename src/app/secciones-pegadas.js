@@ -34,8 +34,82 @@ function proximoLocalGuardar(plan=_proximo){
   }catch(e){}
 }
 function proximoLocalOlvidar(){
-  try{localStorage.removeItem(PROXIMO_LOCAL_KEY);}catch(e){}
+  try{localStorage.removeItem(PROXIMO_LOCAL_KEY);localStorage.removeItem(ARMADOR_KEY);localStorage.removeItem(ARMADOR_KEY+'_manual');}catch(e){}
   _proximo=proximoEstadoInicial();
+}
+// ── Lo que quedó a medio armar ──────────────────────────────────────────────
+// Ramos, ajustes y la grilla hecha a mano siguen ahí al cerrar o recargar
+// (Lucas, 2026-12-26). Solo en este equipo, de esta cuenta, universidad y
+// período; a la cuenta siguen yendo solo los planes guardados. Se escribe al
+// repintar y se borra al cerrar sesión. Todo lo leído se valida de nuevo.
+const ARMADOR_KEY='gradehub_armador';
+function armadorLeido(clave,dueno){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(clave)||'null');}catch(e){}
+  return d&&d.dueno===dueno&&d.tenant===S.tenant&&d.periodo===proximoPeriodo()?d:null;
+}
+function armadorEscribir(clave,de,datos){
+  try{
+    // Vacío, borra solo lo propio: abrir sin sesión no pisa lo de una cuenta.
+    if(!datos){if(armadorLeido(clave,de.dueno))localStorage.removeItem(clave);return;}
+    const t=JSON.stringify({dueno:de.dueno,tenant:de.tenant,periodo:de.periodo,...datos});
+    if(localStorage.getItem(clave)!==t)localStorage.setItem(clave,t);
+  }catch(e){}
+}
+function proximoBorrador(p=_proximo){
+  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos})=>({sigla,nombre,nota,requisitos})),cuantos:p.cuantos,seguros:[...p.seguros],
+    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes};
+}
+function armadorRecordar(){
+  const p=_proximo,m=_manual,dueno=proximoDueno();
+  if(p.dueno===dueno&&p.tenant===S.tenant){
+    const b=proximoBorrador(p),visto=p.guardado||(p.recien&&p.recien.firma===JSON.stringify(b)?p.recien.id:null);
+    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano,visto}:null);
+  }
+  if(m.dueno===dueno&&m.tenant===S.tenant)
+    armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
+}
+function armadorRetomar(plan){
+  Object.assign(plan,{tenant:S.tenant,periodo:proximoPeriodo()});
+  const d=armadorLeido(ARMADOR_KEY,plan.dueno);
+  if(!d)return plan;
+  const lista=x=>Array.isArray(x)?x.filter(t=>typeof t==='string').map(t=>t.slice(0,90)).slice(0,60):[],mods=armadorModulosValidos();
+  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_RAMOS)){
+    const sigla=r&&String(r.sigla||'');
+    if(!PROXIMO_SIGLA_RE.test(sigla||'')||plan.ramos.some(x=>x.sigla===sigla))continue;
+    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{})});
+  }
+  const esta=s=>plan.ramos.some(r=>r.sigla===s),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
+  for(const [s,f] of Object.entries(d.fijas&&typeof d.fijas==='object'?d.fijas:{})){
+    const [k,v]=Object.entries(f||{})[0]||[];
+    if(esta(s)&&(k==='nrc'?Number.isSafeInteger(v):['profe','evita'].includes(k)&&typeof v==='string'))plan.fijas[s]={[k]:v};
+  }
+  Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(lista(d.seguros).filter(esta)),
+    diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
+    campus:new Set(lista(d.campus)),formato:new Set(lista(d.formato)),bloqueos:new Set(lista(d.bloqueos).filter(x=>PROXIMO_DIAS_SEMANA.includes(x[0])&&mods[x.slice(1)])),
+    topes:d.topes===1?1:0,aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
+  return plan;
+}
+// En computador se vuelve al plan guardado que se estaba mirando.
+function proximoVolverAlVisto(){
+  const p=_proximo,id=p.visto;p.visto=null;
+  if(id&&!p.guardado&&proximoGuardados().some(g=>g.id===id&&!g.manual))p.guardado=id;
+}
+function armadorManualRetomar(m){
+  Object.assign(m,{tenant:S.tenant,periodo:proximoPeriodo()});
+  const d=armadorLeido(ARMADOR_KEY+'_manual',m.dueno);
+  if(!d||d.tabla!==armadorManualTabla().clave||!Array.isArray(d.ramos))return m;
+  const g=proximoGuardados().find(x=>x.id===d.guardado);
+  // La misma limpieza de un plan guardado, que exige al menos un bloque.
+  const ancla={sigla:'-',dia:'L',modulo:1},limpio=copiarHorariosGuardados([{id:'borrador',periodo:m.periodo,manual:true,
+    ramos:[...d.ramos.slice(0,PROXIMO_MAX_RAMOS)],bloques:Array.isArray(d.bloques)&&d.bloques.length?d.bloques:[{...ancla,sigla:d.ramos[0]?.sigla}]}])[0];
+  if(!limpio)return m;
+  if(!(Array.isArray(d.bloques)&&d.bloques.length))limpio.bloques=[];
+  _manual=m;
+  if(g)armadorManualCargar(g);
+  const firma=g?m.firma:'';
+  armadorManualCargar(limpio);
+  return Object.assign(m,{guardado:g?g.id:null,firma});
 }
 // Entre lo que trajo el servidor y lo pegado manda lo más nuevo, ramo por ramo.
 function proximoFilasVigentes(plan,periodo,sigla,servidor){
@@ -181,13 +255,20 @@ async function proximoSeLleno(sigla,nrc,planId=null){
     else conserva[r.sigla]=r.secciones.map(s=>Number(s.nrc));
   }
   Object.assign(p,{guardado:null,opcion:0,fijas});
-  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,movidos:false,plan:g?g.id:p.rearme?.plan||null};
+  // De los candidatos, se rearma con los mismos ramos de esta opción.
+  const toma=c.ramos.length<p.ramos.length?c.ramos.map(r=>r.sigla):null;
+  p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,toma,movidos:false,plan:g?g.id:p.rearme?.plan||null};
   // Mover otros ramos solo si sin eso no queda nada, o nada con cupos.
   const mejor=()=>{const c=proximoResultadoActual().resultado.combinaciones[0];return !c?0:armadorSinCupos(c)?1:2;};
   const quieto=mejor();
   if(quieto<2){
     Object.assign(p.rearme,{conserva:soloInscritos,movidos:true});
     if(quieto&&mejor()<2)Object.assign(p.rearme,{conserva,movidos:false,soloSinCupos:true});
+    // Y cambiar un ramo por otro de la lista, solo si con estos no hay cómo.
+    else if(toma&&!quieto&&!mejor()){
+      Object.assign(p.rearme,{toma:null,cambia:true});
+      if(!mejor())Object.assign(p.rearme,{toma,cambia:false});
+    }
   }
   proximoPintarHorarios();
   document.getElementById('pb-rearme')?.focus?.();
@@ -212,11 +293,11 @@ function proximoLlenasHTML(hay){
   const llenas=[...p.llenas.values()].filter(x=>suyas.has(x.sigla));
   if(!llenas.length)return '';
   const lista=proximoLista(llenas.map(x=>`secc. ${x.seccion} de ${x.sigla}`));
-  const otros=p.ramos.length>1;
+  const cuantos=(r?.toma||p.ramos).length,otros=cuantos>1;
   const texto=!r?'':!hay?(r.inscritos.length?`No queda otra forma de tomar ${r.sigla} sin topar con lo que ya inscribiste.`:'No queda otra forma de juntar estos ramos.')
-    :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
+    :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':r.cambia?'Con los mismos ramos no hay cómo: estas opciones cambian alguno por otro de tu lista.':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
     :r.inscritos.length?'Estas opciones mueven otros ramos, pero no lo que ya inscribiste.':'Estas opciones también mueven otros ramos.';
-  const puedeMover=r&&!r.movidos&&otros&&!r.soloSinCupos&&r.inscritos.length<p.ramos.length-1;
+  const puedeMover=r&&!r.movidos&&otros&&!r.soloSinCupos&&r.inscritos.length<cuantos-1;
   return `<div class="px-viejos pb-rearme" id="pb-rearme" role="status" tabindex="-1"><p class="px-viejos-titulo px-num">Sin la ${esc(lista)}</p>${texto?`<p>${esc(texto)}</p>`:''}
     <div class="pb-rearme-acciones">${puedeMover?'<button type="button" class="px-enlace" data-pb="mover">Ver más opciones moviendo otros ramos</button>':''}<button type="button" class="px-enlace" data-pb="limpiar">${llenas.length>1?'Quitar marcas':'Deshacer'}</button></div></div>`;
 }
