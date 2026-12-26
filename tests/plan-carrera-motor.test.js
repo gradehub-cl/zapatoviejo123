@@ -85,6 +85,22 @@ chk(`termina en el mínimo posible en ${iguales} de ${casos}`,iguales===casos&&p
 r=calc([T(true,{reprobado:true}),...Array.from({length:4},()=>T()),T(dep(1),{ideal:1}),T(dep(5),{ideal:2}),T(dep(6),{ideal:3})]);
 chk('un ramo reprobado se repite en el próximo semestre si se puede',r.pos[0]===0);
 
+// planRepartir descarta con planAporte sin recalcular el plan entero: el reparto
+// tiene que ser el mismo que si probara cada semestre con planIncomodidad.
+{
+  const sinAtajo=vm.runInContext('('+ctx.planRepartir.toString().replace(/\|\|!\(aporte\(t\)<[^)]*\)/,'')+')',ctx);
+  chk('la comparación de verdad quita el atajo',ctx.planRepartir.toString().includes('!(aporte(t)<')&&!sinAtajo.toString().includes('!(aporte(t)<'));
+  let iguales=0,movidos=0;const n=400;
+  for(let k=0;k<n;k++){
+    const t=Array.from({length:ent(4,30)},(_,i)=>T(i&&azar()<0.5?dep(ent(0,i-1),azar()<0.2):true,{creditos:[0,3,5,7.5,10,0.1][ent(0,5)],
+      ideal:azar()<0.1?undefined:ent(0,8),dificil:azar()<0.3,reprobado:azar()<0.1,atrasado:azar()<0.1,...(azar()<0.15?{dura:ent(2,3)}:{})}));
+    const o=O({tope:[15,24,30.5][ent(0,2)]}),antes=ctx.planCalcular(t,o,{repartir:false});
+    const con=ctx.planRepartir(antes.tareas,o,antes.pos).join(),sin=sinAtajo(antes.tareas,o,antes.pos).join();
+    if(con===sin)iguales++;if(sin!==antes.pos.join())movidos++;
+  }
+  chk(`el reparto es idéntico sin el atajo en ${iguales} de ${n} (${movidos} con cambios)`,iguales===n&&movidos>n/2);
+}
+
 // Una carrera entera en el teléfono: que no se note.
 const grande=[];for(let i=0;i<60;i++)grande.push(T(i>=6?dep(i-6):true,{ideal:Math.floor(i/6),dicta:i%7===0?1:null}));
 const ini=Date.now();r=calc(grande);
