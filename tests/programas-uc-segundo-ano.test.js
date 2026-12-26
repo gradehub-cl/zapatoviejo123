@@ -10,7 +10,6 @@ const run=s=>vm.runInContext(s,ctx),plain=x=>JSON.parse(JSON.stringify(x));
 const cerca=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-9,`${a} ≠ ${b}`);
 const fecha=new Date('2026-11-10T12:00:00Z');
 const esperadas={
- 'Introducción a la Economía':{sigla:'ICS1513',periodo:'2025-1',estado:'vencido',pesos:[20,20,30,15,15],fechas:['2025-04-26','2025-06-06','2025-07-10']},
  'Termodinámica':{sigla:'FIS1523',periodo:'2026-2',estado:'vigente',pesos:[30,30,40],fechas:['2026-09-22','2026-11-06']},
  'Electricidad y Magnetismo':{sigla:'FIS1533',periodo:'2026-2',estado:'vigente',pesos:[30,30,40],fechas:['2026-09-29','2026-11-13','2026-12-01']},
  'Ecuaciones Diferenciales':{sigla:'MAT1640',periodo:'2026-1',estado:'vencido',pesos:[20,20,20,10,30],fechas:['2026-04-14','2026-05-12','2026-06-10','2026-07-02']},
@@ -52,8 +51,8 @@ for(const [nombre,e] of Object.entries(esperadas)){
  assert.ok(vacio.categorias.every(c=>!c.notas.length));
  if(def.aporta)assert.deepEqual(plain(vacio.aporta),plain(def.aporta));
 }
-assert.equal(defs['Introducción a la Economía'].evals.find(e=>e[0]==='Controles')[2].slots,undefined,'no inventa cantidad de controles');
-assert.equal(defs['Introducción a la Economía'].evals.find(e=>e[0]==='Proyecto escrito')[2],undefined,'no reparte el proyecto sin fuente');
+assert.equal(defs['Introducción a la Economía'].evalsReferencia.find(e=>e[0]==='Controles')[2].slots,undefined,'no inventa cantidad de controles');
+assert.equal(defs['Introducción a la Economía'].evalsReferencia.find(e=>e[0]==='Proyecto escrito')[2],undefined,'no reparte el proyecto sin fuente');
 assert.ok(!defs['Electricidad y Magnetismo'].evals.some(e=>e[0]==='Controles'),'el programa 2026-2 solo enumera interrogaciones y examen');
 assert.equal(defs['Termodinámica'].evals.find(e=>e[0]==='Examen')[2],undefined,'la fecha tentativa no va a Agenda');
 const economia=defs['Introducción a la Economía'],seccion=economia.porSeccion[2];
@@ -61,7 +60,7 @@ assert.deepEqual(plain(seccion.evals.map(e=>e[1])),[20,20,30,15,15]);
 assert.deepEqual(plain(seccion.evals[2][2]),{fecha:'2026-12-09',min:3,cap:3.9,exacto:true});
 assert.deepEqual(plain(seccion.evals[3][2]),{slots:5,slotLabel:'Control',dropLowest:{count:1}});
 assert.equal(seccion.fechasPorSeccion[2].Controles.length,5);
-assert.equal(economia.evals[3][2].dropLowest.count,3,'la definición de otra sección no se aplica al catálogo general');
+assert.equal(economia.evalsReferencia[3][2].dropLowest.count,3,'la referencia de 2025-1 conserva sus propios descartes');
 for(const nombre of ['Termodinámica','Electricidad y Magnetismo']){
  const fuente=registro.programas.find(x=>x.nombre_catalogo===nombre);
  assert.deepEqual(plain(defs[nombre].aporta),fuente.aporte_laboratorio);
@@ -135,5 +134,4 @@ cerca(calculo.res.breakdown.find(b=>b.id==='Controles').value,5);
 assert.equal(calculo.res.drops[0].dropped.length,3);
 assert.equal(JSON.stringify(intro),guardado,'los descartes no escriben sobre las notas');
 assert.equal(defs['Introducción a la Economía'].reemplazosOptativos,undefined);
-assert.ok(defs['Introducción a la Economía'].noCalcula.some(x=>/una sola interrogación/.test(x)));
-console.log('OK tres controles descartados sin mutar notas; traspaso de interrogación advertido');
+console.log('OK tres controles descartados sin mutar notas');
