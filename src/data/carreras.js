@@ -983,6 +983,39 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Industrial (Coquimbo)',malla:'UCN-COQ-ICI',alias:['ICI','Industrial']},
     {n:'Ingeniería en Tecnologías de Información (Coquimbo)',malla:'UCN-COQ-ITI',alias:['ITI','Informática']},
   ],
+  // Universidad Bernardo O’Higgins: las 25 fichas de pregrado que enlaza
+  // admision.ubo.cl/carreras (leída el 25-12-2026), con el nombre del título de
+  // cada ficha tal como sale ahí. Diurna y vespertina comparten ficha (lo
+  // vespertino es una vía de ingreso), así que van una vez y sin jornada.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-ubo.md.
+  ubo:[
+    {n:'Derecho'},
+    {n:'Periodismo'},
+    {n:'Trabajo Social'},
+    {n:'Psicología'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Pedagogía en Educación Diferencial con Mención'},
+    {n:'Pedagogía en Educación Física, Deporte y Recreación para Enseñanza Básica y Media'},
+    {n:'Entrenador en Actividad Física y Deporte/Licenciatura en Ciencias de la Actividad Física y el Deporte'},
+    {n:'Contador Auditor'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Mecatrónica'},
+    {n:'Ingeniería en Informática'},
+    {n:'Ingeniería en Realidad Virtual y Diseño de Juegos Digitales'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Medio Ambiente y Sustentabilidad'},
+    {n:'Medicina'},
+    {n:'Medicina Veterinaria'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Enfermería'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Kinesiología'},
+    {n:'Nutrición y Dietética'},
+    {n:'Terapia Ocupacional'},
+    {n:'Fonoaudiología'},
+  ],
   // Las tres de la FEN no cambian: son las que ya eligieron cientos de cuentas.
   // El resto sale de admisionuchile.cl (sitemap de carreras y nombre de cada
   // ficha, leídos el 2026-11-26), salvo el Plan Común, que admisión no lista
