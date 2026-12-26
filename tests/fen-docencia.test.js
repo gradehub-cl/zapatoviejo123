@@ -263,6 +263,10 @@ await check('la clave solo se escribe en el formulario de la FEN, una vez, y no 
   assert.doesNotThrow(()=>new vm.Script('(async function(usuario,clave,enviar){\n'+login+'\n})'));
   assert.match(login,/u\.protocol==='https:'&&u\.host==='docenciaweb\.fen\.uchile\.cl'/);
   assert.match(login,/form\[action\*="ValidaAcceso"\]/);
+  // Clave mala (Lucas, 26-12-2026): se avisa sobre los campos y el segundo
+  // intento parte sin la sesión rechazada.
+  assert.match(swift,/\[cabeza, cajaError, tarjetaCampos/);
+  assert.match(swift,/guard repite else \{ partir\(\); return \}[\s\S]{0,60}stopLoading\(\)\s*almacen\.removeData/);
   assert.ok(!/fetch|XMLHttp|localStorage|console/.test(login));
   assert.ok(!/UserDefaults|Keychain|SecItem|print\(|NSLog/.test(swift));
   // Todas las páginas traen un campo de clave oculto (Código de Ética): el
