@@ -2,7 +2,8 @@
 
 Revisión del 2026-12-23 (#1445). Antes la UV se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora trae
-**49 carreras declarables, ninguna con malla**.
+**49 carreras declarables**. Desde el 2026-12-26 **una trae malla**: Derecho
+(ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -33,15 +34,57 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
   la opción.
 - «Ingeniería - Plan Común» va aparte de las ingenierías porque la página la
   lista como una carrera más.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su
-  `mallas-uv.js` y la fuente de cada PDF.
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR,
+  con su `mallas-uv.js` y la fuente de cada PDF.
 - Quien estudia algo que no está (vespertinos, ingresos especiales,
   propedéuticos, continuidad de estudios) sigue pudiendo escribir su carrera a
   mano.
 
+## Mallas cargadas
+
+Viven en `mallas-uv.js` (raíz), que se baja solo al elegir la UV
+(`ARCHIVO_MALLAS` en `src/app/catalogo-carga.js`) y que publica
+`.github/workflows/deploy.yml`. La malla solo sugiere los ramos del semestre:
+quien ya escribió los suyos a mano no pierde nada.
+
+### Derecho — `UV-DERECHO`
+
+- Ficha: [admision.uv.cl/carreras/derecho](https://admision.uv.cl/carreras/derecho),
+  bloque «Plan de estudios», botón «Descargar en PDF». SHA-256 del HTML leído
+  el 2026-12-26: `779a42feabef73ab20c9a05e5a63cf1b9a2c96d1fcfc32890de6ed4364daaae8`
+  (cambia con cualquier edición de la página).
+- PDF: [Derecho-UV.pdf](https://admision.uv.cl/images/planes/Derecho-UV.pdf)
+  (una página, «Derecho · Valparaíso, jornada diurna, presencial», Semestre 1
+  a 10), leído el 2026-12-26 con `curl -sL -A "Mozilla/5.0"` desde el Mac.
+  SHA-256: `10733b247efd362a0fbcb08a0de68630bc132b4f4c637bd01963e454aa45f2c7`
+  (el mismo que el 2026-12-25).
+- `robots.txt` de admision.uv.cl: `Disallow:` vacío, no cierra nada.
+- El PDF tiene capa de texto. Se leyó con PDFKit (texto y posición de cada
+  línea, para separar las columnas de 4.° y 6.°, que el texto plano mezcla) y
+  se comparó contra el PDF renderizado. Todos los casilleros se leen sin dudas.
+- 66 casilleros en 10 semestres; quedan **58 ramos**. Dura 10 semestres, el
+  valor por omisión, así que la carrera no lleva `semestres`.
+- Decisiones:
+  - Fuera los seis «Curso Electivo I*» a «VI*» (7.°, 8.° y 9.°): no nombran un
+    curso; la nota al pie dice que son electivos de tres líneas de
+    profundización (Público, Privado, Procesal y Penal).
+  - Fuera «Examen de Integración / Taller Remedial de Integración» (al pie de
+    6.°): es un hito con alternativa, no un ramo.
+  - «Clínica Jurídica» sale en 9.° y en 10.°: va una vez, en 9.°.
+  - Quedan los talleres y seminarios con nombre: Taller de Inglés I a III,
+    Taller de Integración I a III, Taller de Integración Perfil Sello UV I y
+    II, Seminario de Licenciatura I y II, Seminario Integración y Taller de
+    Inserción Profesional.
+  - El PDF viene en mayúsculas: los nombres van con mayúscula inicial en cada
+    palabra con contenido, como en las otras mallas, conservando los dos puntos
+    («Derecho Civil: Teoría del Acto Jurídico») y «UV». Por lo demás, tal cual,
+    con «Seminario Integración» sin «de».
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae.
+- Una sola ficha para la carrera; el PDF es el de Valparaíso, jornada diurna.
+
 ## Todavía sin malla
 
-Todas las 49:
+48 de las 49:
 
 - Arquitectura
 - Cine
@@ -65,7 +108,6 @@ Todas las 49:
 - Psicología
 - Sociología
 - Trabajo Social
-- Derecho
 - Nutrición y Dietética
 - Química y Farmacia
 - Pedagogía en Filosofía
