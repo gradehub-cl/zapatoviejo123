@@ -89,6 +89,57 @@ que rige el programa, se cambia el semestre de estos cinco.
 Además, **Mecánica** está en el 2° del folleto de Industrial, pero su carpeta de
 programas no lo trae (sí está en la de Computación). Va, como dice el folleto.
 
+## Siglas
+
+Revisión del 2026-12-25. **126 de los 136 ramos** llevan la sigla del campo
+«Código» del encabezado de su programa (`DCCB-00106` Cálculo I,
+`SSED-00102` Comunicación Efectiva I, `ECIN-00100` Proyecto Introducción a la
+Ingeniería). Están en `SIGLAS_UCN_EXTRA` de `mallas-ucn.js`, una tabla por
+carrera, y se escriben con el guion del programa (forma `AAAA-00000`).
+
+- **Fuente:** los programas de la carpeta «E. Mallas y programas de estudios /
+  Programas» del [listado de la Escuela](https://losvilos.ucn.cl/InstructivosEscuelaIngenieria/)
+  (`robots.txt` da 404). El inventario
+  [`programas.tsv`](investigacion/programas-universidades/ucn/programas.tsv)
+  sirvió de índice; los 135 programas de los ramos de la malla se volvieron a
+  bajar el 2026-12-25 (uno cada 3 s, todos con 200) y el código se leyó de cada
+  PDF. Los 130 que traen código completo coinciden con el inventario.
+- **Cada carrera con su carpeta.** El código es el del programa de esa carrera,
+  aunque otra lo tenga distinto: «Diálogo, Fe y Cultura» es `DCTE-00002` en
+  Computación y Tecnologías de Información, y `UNFV-02002` en Industrial.
+- **El cruce por nombre** es el de arriba: el TSV trae nombres pegados o como el
+  programa («Ing. y DesarrolloSustentable», «Diálogo, Fe - Cultura», «Inglés 1»),
+  y cada uno se emparejó con su casillero de la malla.
+- **Lista confirmada:** una línea `malla;ramo;código` por ramo con sigla,
+  ordenada por bytes (UTF-8) y terminada en salto de línea. SHA-256:
+  `7b1fa43fcd6f4a2627626ea5c253a1ea15543c406f6e8e0b8de542dd264a5a3d`
+  (`tests/ucn-siglas.test.js` la recalcula desde la tabla).
+- **Solo siglas, no créditos:** los SCT cambiarían el promedio general de simple
+  a ponderado, y esa es otra decisión.
+
+### Sin sigla
+
+Diez ramos quedan sin sigla en vez de adivinar:
+
+<!-- ucn-sin-sigla:inicio -->
+- `UCN-COQ-ICI` · Mecánica: no tiene programa en la carpeta de Industrial (no se
+  toma el de Computación).
+- `UCN-COQ-ICI` · Inglés I: el campo «Código» está en blanco.
+- `UCN-COQ-ICI` · Inglés II: el campo «Código» está en blanco.
+- `UCN-COQ-ICI` · Proyecto Diseño e Innovación: dice solo «ECIN».
+- `UCN-COQ-ICI` · Ciencia de Datos: dice «ECIN- XXXX».
+- `UCN-COQ-ICI` · Estadística Aplicada: dice `ECIN-00500`, igual que Economía.
+- `UCN-COQ-ICI` · Economía: dice `ECIN-00500`, igual que Estadística Aplicada.
+- `UCN-COQ-ICI` · Proyecto Formulación y Evaluación de Proyectos: dice
+  `ECIN-00903`, igual que Gestión de Capital Humano.
+- `UCN-COQ-ICI` · Gestión de Capital Humano: dice `ECIN-00903`, igual que
+  Proyecto Formulación y Evaluación de Proyectos.
+- `UCN-COQ-ITI` · Inglés II: dice «SSED-002184», con seis dígitos.
+<!-- ucn-sin-sigla:fin -->
+
+En los dos códigos repetidos uno de los programas está mal copiado, pero el PDF
+no dice cuál. Si la Escuela lo corrige, se agregan.
+
 ## Pendiente
 
 - **Créditos SCT.** Cada programa los declara y los folletos también; hoy la
