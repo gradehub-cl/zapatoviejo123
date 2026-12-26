@@ -158,7 +158,7 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   const parcial=sinFicha.__nodos['modal-content'].innerHTML;
   assert.match(parcial,/Semestres pasados:<\/b> no los trajimos\. La página de Avance Curricular de la UC respondió con un error/);
   assert.match(parcial,/Detalle para soporte: login:enviado &gt; carga:ok &gt; avance:sin-programas/);
-  assert.match(parcial,/Ahora lo revisas en un paso\. Cada paso se puede saltar/);
+  assert.match(parcial,/Todavía no guardamos nada/);assert.match(parcial,/Guardar todo/);assert.match(parcial,/Revisar el detalle/);
   assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,tomas:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
@@ -183,6 +183,83 @@ await check('Traer todo: las tomas de la UC se ven en el resumen y se guardan en
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(S.tomasRamos.map(t=>[t.fecha,t.hora]))')),[[anio+'-01-05','14:40'],[anio+'-01-12','10:20']]);
   assert.equal(run(c,'__guardo'),1);
   assert.match(c.__nodos['modal-content'].innerHTML,/Tu toma de ramos:<\/b> guardado/);
+});
+
+// Lucas, 25-12-2026: con el segundo semestre terminado y la mitad de las finales
+// publicadas, 2026-2 quedó «en curso» y, a la vez, a medias en el historial.
+function conReloj(c,iso){run(c,`Date=(R=>class extends R{constructor(...a){a.length?super(...a):super('${iso}')}static now(){return +new R('${iso}')}})(Date)`);}
+const FICHA_CIERRE=notas=>['Sigla\tSección\tCr.\tNombre Curso\tCalif(*)\tSem.\tAño\t(**)','MAT1610\t1\t10\tCálculo I\t6.2\t1\t2026\t',...notas].join('\n\n');
+const CARGA_CIERRE='Carga Académica\nMAT1620-3 Cálculo II\nFIS1514-2 Dinámica';
+const CANVAS_CIERRE='MAT1620 sis_course_id:202622-11111-MAT1620-3\nFIS1514 sis_course_id:202622-11112-FIS1514-2';
+async function traerCierre(c,notas){
+  c.__trae={tipo:'todo',carga:CARGA_CIERRE,canvas:CANVAS_CIERRE,ficha:FICHA_CIERRE(notas)};
+  run(c,'openModal=()=>{};closeModal=()=>{};save=()=>{};renderHome=()=>{};renderStats=()=>{};syncProfile=async()=>{};showToast=()=>{};cargarCursosUC=async()=>{}');
+  await run(c,'traerTodoDePortalUC()');
+}
+await check('un semestre que ya terminó entra entero a los pasados, con los ramos que esperan nota',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
+  run(c,`S.generacion=2027;S.careerSemestre=1;S.periodoRamos='2027-1';S.carrera=null`);
+  await traerCierre(c,['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t']);
+  assert.match(c.__nodos['modal-content'].innerHTML,/2026-2, que ya terminó:<\/b> 2 ramos, 1 con nota final/);
+  assert.equal(run(c,'JSON.stringify(pasosDeMiUC(_miucTodo))'),'["pasados"]','no se ofrece como «este semestre»');
+  run(c,'revisarTodoMiUC()');await new Promise(r=>setImmediate(r));
+  assert.match(c.__nodos['modal-content'].innerHTML,/Sin nota/);
+  run(c,'guardarAvanceCurricular()');
+  assert.equal(run(c,'S.ramos.length'),0);
+  assert.deepEqual(JSON.parse(run(c,'JSON.stringify(S.historial.map(h=>[h.label,h.ramos.map(r=>[r.sigla,r.avgOverride??null])]))')),
+    [['2026-2',[['MAT1620',5.4],['FIS1514',null]]],['2026-1',[['MAT1610',6.2]]]]);
+  assert.equal(run(c,'ramosSinFinalEntreSemestres().length'),1,'Inicio recuerda la que falta');
+  assert.equal(run(c,'S.generacion'),2026,'con ramos cursados no puede entrar el año siguiente');
+  assert.equal(run(c,'S.careerSemestre'),3,'cerrar 2026-2 sube de semestre, como archivar');
+  // La UC publica la que faltaba: se completa ese ramo y nada más.
+  await traerCierre(c,['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t','FIS1514\t2\t10\tDinámica\t4.8\t2\t2026\t']);
+  run(c,'revisarTodoMiUC()');await new Promise(r=>setImmediate(r));run(c,'guardarAvanceCurricular()');
+  assert.equal(run(c,'S.historial.length'),2);assert.equal(run(c,'S.historial[0].ramos.length'),2);
+  assert.equal(run(c,'S.historial[0].ramos[1].notaOficial'),4.8);assert.equal(run(c,'S.careerSemestre'),3,'no vuelve a subir');
+});
+// Lucas, 26-12-2026: confirmar paso por paso «nadie lo va a revisar».
+await check('Guardar todo guarda la toma y los semestres sin pasar por los pasos',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
+  await traerCierre(c,['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t']);
+  run(c,'pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=async()=>{};S.tomasRamos=[]');
+  c.__trae.tomas='05-ENE-2027\t05-ENE-2027\t14:40\t15:40';await run(c,'traerTodoDePortalUC()');
+  assert.equal(run(c,'S.historial.length+S.tomasRamos.length'),0,'el resumen no guarda');
+  run(c,'guardarTodoMiUC()');await new Promise(r=>setImmediate(r));
+  assert.equal(run(c,'S.historial.length'),2);assert.equal(run(c,'S.tomasRamos.length'),1);
+  assert.equal(run(c,'pasoMiUC()'),null,'termina solo');
+});
+await check('Guardar todo no pisa una sección distinta: la deja y lo dice',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-10-10T12:00:00Z');
+  await traerCierre(c,[]);
+  run(c,`_horarioUCReconocido=[];_horarioClasesUC=[];_horarioSeccionesUC=[{id:'r1',sigla:'MAT1620',antes:1,seccion:3,marcado:false}];
+    _miucFlujo={pasos:['semestre'],i:0,hecho:{},solo:true,distintos:0};guardarSemestreSoloMiUC()`);
+  const fin=c.__nodos['modal-content'].innerHTML;
+  assert.match(fin,/Un ramo tiene otra sección u horario en la UC\. Dejamos lo que ya tenías/);assert.match(fin,/Ver las diferencias/);
+});
+await check('Guardar todo sigue con lo demás si el catálogo no carga, y lo dice',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-10-10T12:00:00Z');
+  await traerCierre(c,[]);run(c,'reconocerHorarioBuscacursos=async()=>false');
+  run(c,'guardarTodoMiUC()');await new Promise(r=>setImmediate(r));
+  const fin=c.__nodos['modal-content'].innerHTML;
+  assert.match(fin,/Faltó una parte/);assert.match(fin,/Este semestre:<\/b> no pudimos guardarlo/);assert.match(fin,/Semestres pasados:<\/b> guardado/);assert.match(fin,/Intentar de nuevo/);
+  assert.equal(run(c,'S.historial.length'),1);assert.equal(run(c,'!!_miucTodo'),true,'queda lo leído para reintentar');
+});
+await check('sin finales publicadas, en pleno semestre o con ramos en Inicio, sigue siendo el actual',async()=>{
+  for(const [iso,notas,ramos] of [['2026-12-26T02:14:00Z',[],'[]'],['2026-10-10T12:00:00Z',['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t'],'[]'],
+    ['2026-12-26T02:14:00Z',['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t'],"[{id:'r1',nombre:'Cálculo II',sigla:'MAT1620',categorias:[]}]"]]){
+    const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,iso);run(c,`S.ramos=${ramos}`);
+    await traerCierre(c,notas);
+    assert.equal(run(c,'pasosDeMiUC(_miucTodo)[0]'),'semestre',iso+' '+ramos);assert.equal(run(c,'_miucTodo.filas.some(f=>f.sinNota)'),false);
+  }
+});
+await check('los ramos traídos llevan el semestre de la Carga, no el que se declaró al entrar',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
+  await traerCierre(c,[]);
+  run(c,`S.periodoRamos='2027-1';_miucFlujo={pasos:['semestre'],i:0,hecho:{}};S.ramos=[{id:'r1',nombre:'Cálculo II',sigla:'MAT1620',categorias:[]}]`);
+  run(c,"seguirPasoMiUC('guardado')");assert.equal(run(c,'periodoDeRamosActuales()'),'2026-2');
+  assert.equal(run(c,"periodoDeCargaMiUC({A:'sis_course_id:202720-1-A-1'})"),'2027-1');
+  assert.equal(run(c,"periodoDeCargaMiUC({A:'sis_course_id:202624-1-A-1'})"),'2027-v','24 es la TAV de enero siguiente');
+  assert.equal(run(c,"periodoDeCargaMiUC(null)"),'2026-2');
 });
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
@@ -312,13 +389,14 @@ await check('onboarding UC: sin nada traído no crea la cuenta; con ramos la cre
 });
 
 await check('el login automático comprueba la página y el destino del formulario antes de escribir',()=>{
-  const script=/static let scriptLogin = """\n([\s\S]*?)\n    """/.exec(leer('ios/App/App/PortalUCPolitica.swift'))[1];
+  const politica=leer('ios/App/App/PortalUCPolitica.swift');
+  const script=/avisoLogin = """\n([\s\S]*?)\n\n    """/.exec(politica)[1]+'\n'+/static let scriptLogin = avisoLogin \+ """\n([\s\S]*?)\n    """/.exec(politica)[1];
   const probar=({href='https://sso.uc.cl/cas/login?service=x',action='login',formaction=null,enviar=true}={})=>{
     class HTMLInputElement{set value(v){this.v=v;}get value(){return this.v||'';}dispatchEvent(){}}
     const user=new HTMLInputElement(),pw=new HTMLInputElement();let envios=0;
     const boton={getAttribute:n=>n==='formaction'?formaction:null,click(){envios++;}};
     pw.form={getAttribute:n=>n==='action'?action:null,querySelector:q=>q.startsWith('input[name=username]')?user:q.startsWith('button')?boton:null};
-    const estado=vm.runInNewContext(`(function(usuario,clave,enviar){${script}\n})`,{URL,HTMLInputElement,Event:class{},location:{href},document:{querySelector:()=>pw}})('sintetico','clave-sintetica',enviar);
+    const estado=vm.runInNewContext(`(function(usuario,clave,enviar){${script}\n})`,{URL,HTMLInputElement,Event:class{},location:{href},document:{body:{innerText:''},querySelector:()=>pw}})('sintetico','clave-sintetica',enviar);
     return {estado,escrito:user.value+pw.value,envios};
   };
   assert.deepEqual(probar(),{estado:'enviado',escrito:'sinteticoclave-sintetica',envios:1});
@@ -329,6 +407,18 @@ await check('el login automático comprueba la página y el destino del formular
   for(const caso of [{action:'https://ejemplo.com/'},{action:'http://sso.uc.cl/cas/login'},{action:'//ejemplo.com/x'},{action:'javascript:0'},{formaction:'https://ejemplo.com/'}])
     assert.deepEqual(probar(caso),{estado:'otro-destino',escrito:'',envios:0},JSON.stringify(caso));
   assert(/case "otro-sitio":[\s\S]{0,220}intentosLogin = max\(0, self\.intentosLogin - 1\)/.test(leer('ios/App/App/PortalUCPlugin.swift')),'esperar a que cargue el login no gasta el único intento');
+});
+
+await check('con la clave mala se avisa aunque la UC no cambie de página, y no se insiste',()=>{
+  const pol=leer('ios/App/App/PortalUCPolitica.swift'),plugin=leer('ios/App/App/PortalUCPlugin.swift');
+  const aviso=/avisoLogin = """\n([\s\S]*?)\n\n    """/.exec(pol)[1],script=/scriptLoginRechazado = avisoLogin \+ """\n([\s\S]*?)\n    """/.exec(pol)[1];
+  const ver=(texto,{antes=false,host='sso.uc.cl',pw=true}={})=>vm.runInNewContext(`(function(){${aviso}\n${script}\n})()`,{__ghAvisoAntes:antes,location:{protocol:'https:',host},document:{body:{innerText:texto},querySelector:()=>pw?{}:null}});
+  for(const t of ['Usuario o clave incorrectos','Credenciales inválidas','Invalid credentials.','Su cuenta está bloqueada'])assert.equal(ver(t),true,t);
+  assert.equal(ver('Ingresa tu usuario y clave'),false);
+  assert.equal(ver('Clave incorrecta',{antes:true}),false,'un texto que ya estaba no es un rechazo');
+  assert.equal(ver('Clave incorrecta',{host:'portal.uc.cl'}),false);assert.equal(ver('Clave incorrecta',{pw:false}),false);
+  assert(plugin.includes('self.enviosClave += 1')&&plugin.includes('self.vigilarLogin()')&&/enviosClaveMax\(yaEntro: Bool\) -> Int \{ yaEntro \? 4 : 2 \}/.test(pol),'los envíos de la clave tienen tope');
+  assert(/segundo >= PortalUCPolitica\.esperaLoginMax[\s\S]{0,120}claveRechazada\(/.test(plugin),'si la UC no responde, vuelve al formulario con un aviso');
 });
 
 if(process.platform==='darwin'&&fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPolitica.swift'))){

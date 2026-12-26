@@ -81,6 +81,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private var usuario: String?
     private var clave: String?
     private var intentosLogin = 0
+    // Cuántas veces se envió la clave escrita. No vuelve a cero con cada página:
+    // si la UC rechaza la clave pasando por otra dirección, no se insiste.
+    private var enviosClave = 0
+    private var esperaLogin = 0
     private let formulario = UIScrollView()
     private let campoUsuario = UITextField()
     private let campoClave = UITextField()
@@ -501,6 +505,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         usuario = u
         clave = c
         intentosLogin = 0
+        enviosClave = 0
         // La clave no queda escrita en la pantalla.
         campoClave.text = nil
         errorLogin.isHidden = true
@@ -544,7 +549,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     // los rechazó: no se reintenta (varios intentos fallidos bloquean la cuenta).
     private func entrarEnElLogin() {
         guard PortalUCPolitica.esLoginUC(webView.url), let u = usuario, let c = clave else { return }
-        let enviar = intentosLogin == 0
+        let enviar = intentosLogin == 0 && enviosClave < PortalUCPolitica.enviosClaveMax(yaEntro: cargaLista || resultadoTodo != nil)
         intentosLogin += 1
         webView.callAsyncJavaScript(PortalUCPolitica.scriptLogin, arguments: ["usuario": u, "clave": c, "enviar": enviar],
                                     in: nil, in: .defaultClient) { [weak self] resultado in
@@ -554,17 +559,52 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             self.anotar("login:" + (estado.isEmpty ? "error" : estado))
             switch estado {
             case "enviado":
-                break
+                self.enviosClave += 1
+                self.vigilarLogin()
             case "otro-sitio":
                 // La página del login todavía no carga: no se escribió nada y
                 // no cuenta como intento. Se entra cuando termine de cargar.
                 self.intentosLogin = max(0, self.intentosLogin - 1)
             case "form" where !enviar:
-                self.borrarCredenciales()
-                self.errorEnFormulario("La UC no aceptó ese usuario o clave. Revísalos e inténtalo de nuevo.")
+                self.claveRechazada()
             default:
                 // Otro paso de la UC (un código, un aviso): lo hace la persona.
                 self.revelar("La UC te pide un paso más. Complétalo acá y seguimos solos.")
+            }
+        }
+    }
+
+    private func claveRechazada(_ t: String = "La UC no aceptó ese usuario o clave. Revísalos e inténtalo de nuevo.") {
+        esperaLogin += 1
+        webView.stopLoading()
+        borrarCredenciales()
+        errorEnFormulario(t)
+    }
+    // Con la clave mala, la UC puede avisar en la misma página, sin cargar otra:
+    // nadie se enteraba y «Entrando a la UC…» quedaba dando vueltas (Lucas,
+    // 25-12-2026). Mientras siga en el login se mira una vez por segundo.
+    private func vigilarLogin(segundo: Int = 1, turno: Int? = nil) {
+        if turno == nil { esperaLogin += 1 }
+        let esta = turno ?? esperaLogin
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self = self, self.alTerminar != nil, esta == self.esperaLogin, self.usuario != nil, !self.velo.isHidden,
+                  PortalUCPolitica.esLoginUC(self.webView.url) else { return }
+            if segundo >= PortalUCPolitica.esperaLoginMax {
+                self.anotar("login:sin-respuesta")
+                self.claveRechazada("La UC no respondió. Revisa tu conexión, tu usuario y tu clave, e inténtalo de nuevo.")
+                return
+            }
+            // Cargando: la respuesta viene en camino y la lee entrarEnElLogin.
+            if self.webView.isLoading { self.vigilarLogin(segundo: segundo + 1, turno: esta); return }
+            self.webView.callAsyncJavaScript(PortalUCPolitica.scriptLoginRechazado, arguments: [:], in: nil, in: .defaultClient) { [weak self] resultado in
+                guard let self = self, self.alTerminar != nil, esta == self.esperaLogin, self.usuario != nil, !self.velo.isHidden,
+                      PortalUCPolitica.esLoginUC(self.webView.url) else { return }
+                if case .success(let valor) = resultado, valor as? Bool == true {
+                    self.anotar("login:rechazado")
+                    self.claveRechazada()
+                    return
+                }
+                self.vigilarLogin(segundo: segundo + 1, turno: esta)
             }
         }
     }
