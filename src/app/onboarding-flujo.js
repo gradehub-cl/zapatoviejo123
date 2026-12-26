@@ -146,7 +146,7 @@ function tituloUniversidadOnboarding(nombre){
   const primero=String(nombre||'').trim().split(/\s+/)[0]||'';
   return primero?`${primero}, ¿cuál es tu universidad?`:'¿Cuál es tu universidad?';
 }
-function completeOnboarding({conFoto=false,miUC=false}={}){
+function completeOnboarding({conFoto=false,miUC=false,yaLeido=false}={}){
   const name=document.getElementById('ob-name').value.trim();
   // UNA sola fuente de verdad para "¿se puede seguir?": la misma función que
   // decide si el botón va habilitado. Antes esta guarda derivaba su propia
@@ -216,7 +216,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
   if(typeof marcarCuentaNuevaCurso==='function'){marcarCuentaNuevaCurso(ramosOb.length);setTimeout(abrirCursoPendiente,1200);}
   enterApp();
-  if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
+  if(conFoto){if(!yaLeido)abrirFotoHorarioOnboarding(miUC);return;}
   const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
   mostrarRamosCargados(ramosOb.length,oficiales,(S.ramos||[]).filter(ramoSinNota).length);
 }
@@ -262,9 +262,9 @@ async function completarOnboardingProfesor(name){
     <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
   openModal();
 }
-// Recién creada la cuenta se abre la misma importación por foto de Inicio. Al
+// Desde el paso de ramos se abre la misma importación por foto de Inicio. Al
 // terminar se muestra el resumen de siempre, contando lo que quedó en el
-// semestre; si cancela, el de "agrega tu primer ramo desde Inicio".
+// semestre. Al cancelar se sigue en el paso de ramos (obSubirFotoHorario).
 function abrirFotoHorarioOnboarding(miUC=false){
   // Eligió Mi UC: trae todo (semestre y semestres pasados) con un login.
   if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}

@@ -172,8 +172,56 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
 run(`S.tenant='uc';`);assert.equal(run('avanceCurricularDisponible()'),true);
 run(`S.tenant='fen';`);assert.equal(run('avanceCurricularDisponible()'),false);
 
-// El catálogo puede terminar después de que la persona salió de la hoja o cambió de cuenta.
 (async()=>{
+  // Lo que no se reconoce queda marcado en su campo, y corregirlo borra la marca.
+  {
+    const el=(extra={})=>({value:'',textContent:'',innerHTML:'',disabled:false,hidden:false,atributos:{},enfoques:0,
+      setAttribute(k,v){this.atributos[k]=v;},removeAttribute(k){delete this.atributos[k];},
+      focus(){this.enfoques++;},...extra});
+    const original=ctx.document.getElementById;
+    const hoja=el(),campo=el(),boton=el(),aviso=el();
+    const els={'modal-content':hoja,'m-avance-texto':campo,'m-avance-leer':boton,'m-avance-texto-aviso':aviso,
+      modal:{classList:{contains:()=>true}}};
+    ctx.document.getElementById=id=>els[id]||null;
+    ctx.currentUser={id:'sintetico-1'};
+    run("S.tenant='uc';__openModal=openModal;openModal=()=>{};openAvanceCurricular();openModal=__openModal;");
+    const area=hoja.innerHTML.match(/<textarea id="m-avance-texto"[^>]*>/)[0];
+    assert.match(area,/aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso"/);
+    // Escribe como lo hace la persona: con la acción que declara el campo.
+    const accion=area.match(/data-al-escribir="([^"]+)"/)[1];
+    const args=JSON.parse(area.match(/data-args="([^"]+)"/)[1].replace(/&quot;/g,'"'));
+    const escribir=texto=>{campo.value=texto;run(`funcionDeAccion('${accion}')`)(...args.map(a=>a==='$this'?campo:a));};
+
+    let enfoques=0;
+    for(const [texto,mensaje] of [['hola, esto no es una ficha',/No reconocimos el texto/],['TST1000 Ramo sin nota',/No encontramos ramos con nota/]]){
+      escribir(texto);
+      assert.equal(boton.disabled,false);
+      await run('leerAvancePegado()');
+      assert.match(aviso.textContent,mensaje);
+      assert.equal(aviso.hidden,false);
+      assert.equal(campo.atributos['aria-invalid'],'true',texto);
+      assert.equal(campo.enfoques,++enfoques,'el foco vuelve al campo');
+      escribir(texto+' x');
+      assert.equal(campo.atributos['aria-invalid'],undefined);
+      assert.equal(aviso.textContent,'');
+      assert.equal(boton.disabled,false);
+    }
+    escribir('  ');
+    assert.equal(boton.disabled,true);
+
+    // Un texto válido llega a la revisión sin dejar marca.
+    escribir('202320 TST1000 Ramo sintético 10 5,5');
+    run('__revisiones=0;__render=renderRevisionAvance;__cargar=cargarCursosUC;cargarCursosUC=async()=>{};renderRevisionAvance=()=>{__revisiones++;};');
+    await run('leerAvancePegado()');
+    assert.equal(run('__revisiones'),1);
+    assert.equal(campo.atributos['aria-invalid'],undefined);
+    assert.equal(aviso.textContent,'');
+    assert.equal(campo.enfoques,enfoques);
+    run('renderRevisionAvance=__render;cargarCursosUC=__cargar;');
+    ctx.document.getElementById=original;
+  }
+
+  // El catálogo puede terminar después de que la persona salió de la hoja o cambió de cuenta.
   run("S.tenant='uc';");
   ctx.currentUser={id:'sintetico-1'};
   const campo={value:'202320 TST1000 Ramo sintético 10 5,5'};

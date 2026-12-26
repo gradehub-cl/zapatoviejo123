@@ -183,7 +183,7 @@ function pintarListaRamosProfes(){
     if(html===rpHtmlPintado)return;
     // Al repintar no se pierde el foco de quien navega con teclado o lector.
     const activo=typeof caja.contains==='function'&&caja.contains(document.activeElement)?document.activeElement:null;
-    const dato=activo&&['rpRamo','rpProfe','rpMasRamos','rpOpinar'].find(k=>activo.dataset?.[k]!==undefined),valor=dato&&activo.dataset[dato];
+    const dato=activo&&['rpRamo','rpProfe','rpMasRamos','rpOpinar','rpReintentar'].find(k=>activo.dataset?.[k]!==undefined),valor=dato&&activo.dataset[dato];
     caja.innerHTML=html;rpHtmlPintado=html;if(caja.dataset)caja.dataset.rpHtml='1';
     if(dato)[...caja.querySelectorAll('button')].find(b=>b.dataset[dato]===valor)?.focus({preventScroll:true});
   };
@@ -191,7 +191,8 @@ function pintarListaRamosProfes(){
   if(typeof currentUser==='undefined'||!currentUser){poner(rpVacio('Inicia sesión para ver cómo les fue a otros en cada ramo.'));return;}
   if(typeof OPINIONES_UNIVERSIDADES!=='undefined'&&!OPINIONES_UNIVERSIDADES.has(S.tenant)){poner(rpVacio('Todavía no tenemos opiniones ni notas de ramos de tu universidad.'));return;}
   const texto=rpConsulta.trim(),conProfes=normName(texto).length>=3,clave=[currentUser.id,S.tenant,texto].join('|');
-  if(rpProfes.clave!==clave){rpLimite=RP_POR_PAGINA;rpProfes={clave,estado:conProfes?'buscando':'',items:[]};
+  // Clave vacía = repetir la misma búsqueda: conserva los ramos ya ampliados.
+  if(rpProfes.clave!==clave){if(rpProfes.clave)rpLimite=RP_POR_PAGINA;rpProfes={clave,estado:conProfes?'buscando':'',items:[]};
     clearTimeout(rpTemporizador);if(conProfes)rpBuscarProfes(texto,clave);}
   pedirCatalogoOpiniones(texto,rpPedirRepintar);
   let ramos,titulo,hayMas=false;
@@ -212,7 +213,7 @@ function pintarListaRamosProfes(){
     +(ramos.length?`<h2 class="rp-grupo">${esc(titulo)}</h2>${ramos.map((r,i)=>tarjetaRamoProfesHTML(r,i)).join('')}`:'')
     +(hayMas?'<button type="button" class="docente-link rp-mas-ramos" data-rp-mas-ramos>Mostrar más ramos</button>':'')+aviso
     +(profes.length?`<h2 class="rp-grupo">Profes</h2><div class="px-resultados">${profes.map((x,i)=>`<button type="button" class="px-resultado bo-fila" data-rp-profe="${i}"><span class="bo-texto"><span class="bo-nombre">${esc(x.docente)}</span><span class="bo-detalle">${esc(x.ramos.map(r=>r.nombre).join(' · '))}</span></span>${CHEVRON_OPINIONES}</button>`).join('')}</div>`:'')
-    +(rpProfes.estado==='error'?rpVacio('No pudimos buscar profes. Revisa tu conexión.'):''));
+    +(rpProfes.estado==='error'?rpVacio('No pudimos buscar profes. Revisa tu conexión.')+'<button type="button" class="docente-link" data-rp-reintentar>Reintentar</button>':''));
   const estado=document.getElementById('rp-estado');
   if(estado){const t=!texto||(buscando&&!encontrados)?'':`${encontrados} ${encontrados===1?'ramo':'ramos'}${profes.length?` y ${profes.length} ${profes.length===1?'profe':'profes'}`:''}`;if(estado.textContent!==t)estado.textContent=t;}
 }
@@ -224,6 +225,12 @@ function tocarListaRamosProfes(e){
   else if(b.dataset.rpMasRamos!==undefined){
     const desde=rpLimite;rpLimite+=RP_POR_PAGINA;pintarListaRamosProfes();
     document.querySelector(`#rp-lista [data-rp-ramo="${desde}"]`)?.focus({preventScroll:true});
+  }
+  else if(b.dataset.rpReintentar!==undefined){
+    // El botón desaparece mientras busca: si tenía el foco, pasa al campo.
+    const conFoco=document.activeElement===b;
+    rpProfes={clave:'',estado:'',items:[]};pintarListaRamosProfes();
+    if(conFoco&&!document.querySelector('#rp-lista [data-rp-reintentar]'))document.getElementById('rp-buscar')?.focus({preventScroll:true});
   }
   else if(b.dataset.rpOpinar!==undefined&&rpPendientes?.ramos?.length)ofrecerCalificarRamosCerrados(rpPendientes.ramos,rpPendientes.periodo,{desde:'ramos_profes',avisar:true});
 }

@@ -7,6 +7,14 @@ function payloadCalificacion(contexto,estrellas,etiquetas,otros=[]){
 }
 // Etiquetas escritas: la misma sin tildes, mayúsculas ni espacios de más cuenta una.
 function normalEtiquetaEscrita(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
+// El error de «Otro» marca su campo y se asocia al mensaje, sin soltar el contador.
+// Sin texto se limpia, pero solo si el aviso era de este campo.
+function marcarErrorOtro(campo,mensaje,texto=''){
+  if(!texto&&!campo.hasAttribute('aria-invalid'))return;
+  const ids=(campo.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==mensaje.id);
+  if(texto){ids.push(mensaje.id);campo.setAttribute('aria-invalid','true');}else campo.removeAttribute('aria-invalid');
+  campo.setAttribute('aria-describedby',ids.join(' '));mensaje.textContent=texto;
+}
 // Las seis más cercanas; las seleccionadas permanecen aunque cambien las estrellas.
 // Con datos de este profesor (sug, de profesor_etiquetas_sugeridas): se quitan
 // las que nadie eligió y entran las dos más elegidas aunque no sean de esas
@@ -110,7 +118,7 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
           <div class="calif-chips">${PROFESOR_ETIQUETAS.map(e=>`<label class="calif-chip" data-valencia="${e.valencia}"><input type="checkbox" name="calif-etiqueta" value="${esc(e.id)}"${mias.has(e.id)?' checked':''}><span>${esc(e.texto)}</span></label>`).join('')}${escritas.map(t=>chipEscrita(t)).join('')}<label class="calif-chip calif-otro"><input type="checkbox" name="calif-etiqueta" value="otro"><span>Otro</span></label></div>
           <div class="calif-otro-campo" hidden><input type="text" class="calif-otro-texto" maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Tu etiqueta" aria-label="Escribe tu etiqueta" aria-describedby="calif-otro-cuenta"><span id="calif-otro-cuenta" class="calif-otro-cuenta">0/40</span><button type="button" class="docente-link" data-agregar>Agregar</button></div>
         </fieldset>
-        <p class="calif-error" role="alert"></p>
+        <p id="calif-error" class="calif-error" role="alert"></p>
         ${mia?'<button type="button" class="docente-link calif-borrar" data-borrar>Borrar mi calificación</button>':''}
         ${denunciarHTML}
         <div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div>
@@ -130,8 +138,15 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
       const chips=[...form.querySelectorAll('input[name=calif-etiqueta]')],n=chips.filter(x=>x.checked).length;
       chips.forEach(x=>{x.disabled=!x.checked&&n>=3;});
     };
-    // Desmarcar una escrita la quita: no queda como sugerencia.
-    form.addEventListener('change',e=>{if(e.target.matches('[data-escrita]:not([data-sugerida])')&&!e.target.checked)e.target.closest('label').remove();marcar();});marcar();
+    const textoOtro=form.querySelector('.calif-otro-texto'),otroChip=form.querySelector('.calif-otro input');
+    // Desmarcar una escrita la quita: no queda como sugerencia. El foco pasa a
+    // «Otro», después de marcar(), que lo habilita si estaba en el máximo.
+    form.addEventListener('change',e=>{
+      const quitada=e.target.matches('[data-escrita]:not([data-sugerida])')&&!e.target.checked;
+      if(quitada)e.target.closest('label').remove();
+      if(e.target===otroChip)marcarErrorOtro(textoOtro,mensaje);
+      marcar();if(quitada)otroChip.focus();
+    });marcar();
     // Sugerencias de este profesor: llegan después y no frenan el formulario.
     // Sin la RPC (SQL sin aplicar) queda como antes.
     (async()=>{
@@ -145,24 +160,23 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
         marcar();
       }catch(e){}
     })();
-    const textoOtro=form.querySelector('.calif-otro-texto'),otroChip=form.querySelector('.calif-otro input');
     const contar=()=>{form.querySelector('.calif-otro-cuenta').textContent=[...textoOtro.value].length+'/40';};
-    textoOtro.addEventListener('input',contar);
+    textoOtro.addEventListener('input',()=>{contar();marcarErrorOtro(textoOtro,mensaje);});
     const escritasMarcadas=()=>[...form.querySelectorAll('[data-escrita]:checked')].map(x=>x.value);
     // Lo escrito en «Otro» pasa a ser una etiqueta más; «Otro» vuelve a quedar libre.
     const agregarEscrita=()=>{
       const t=textoOtro.value.replace(/\s+/g,' ').trim();
-      if([...t].length<3){mensaje.textContent='Escribe tu etiqueta.';textoOtro.focus();return false;}
-      if([...t].length>40){mensaje.textContent='La etiqueta puede tener hasta 40 caracteres.';textoOtro.focus();return false;}
-      mensaje.textContent='';
+      if([...t].length<3){marcarErrorOtro(textoOtro,mensaje,'Escribe tu etiqueta.');textoOtro.focus();return null;}
+      if([...t].length>40){marcarErrorOtro(textoOtro,mensaje,'La etiqueta puede tener hasta 40 caracteres.');textoOtro.focus();return null;}
+      marcarErrorOtro(textoOtro,mensaje);mensaje.textContent='';
       // Si ya está (marcada o como sugerencia), se marca esa en vez de repetirla.
       const igual=[...form.querySelectorAll('[data-escrita]')].find(x=>normalEtiquetaEscrita(x.value)===normalEtiquetaEscrita(t));
       if(igual)igual.checked=true;else otroChip.closest('label').insertAdjacentHTML('beforebegin',chipEscrita(t));
       textoOtro.value='';contar();otroChip.checked=false;marcar();
-      return true;
+      return igual||otroChip.closest('label').previousElementSibling.querySelector('input');
     };
-    // El campo se cierra al agregar: el foco pasa a la etiqueta recién puesta.
-    const agregarYEnfocar=()=>{if(agregarEscrita()){const ultima=[...form.querySelectorAll('[data-escrita]')].pop();if(ultima)ultima.focus();}};
+    // El campo se cierra al agregar: el foco pasa a la etiqueta recién puesta o a la que ya estaba.
+    const agregarYEnfocar=()=>agregarEscrita()?.focus();
     form.querySelector('[data-agregar]').onclick=agregarYEnfocar;
     textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();agregarYEnfocar();}});
     form.querySelector('[data-cancelar]').onclick=cancelar;
@@ -192,7 +206,7 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
     const borrar=form.querySelector('[data-borrar]');
     if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu calificación?','Se quitarán tus estrellas y etiquetas.',()=>enviar([['profesor_calificacion_borrar',contexto]],'Borramos tu calificación'),{label:'Borrar',danger:true,focusCancel:true});
     form.onsubmit=e=>{
-      e.preventDefault();
+      e.preventDefault();marcarErrorOtro(textoOtro,mensaje);
       if(!estrellas()){mensaje.textContent='Elige de 1 a 5 estrellas.';form.querySelector('input[name=calif-estrellas]').focus();return;}
       if(otroChip.checked&&!agregarEscrita())return;
       const etiquetas=[...form.querySelectorAll('input[name=calif-etiqueta]:checked:not([data-escrita])')].map(x=>x.value).filter(x=>x!=='otro'),otros=escritasMarcadas();

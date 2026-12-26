@@ -607,7 +607,7 @@ function activarBuscadorRamosClase(form,campo){
   const pintarElegidas=()=>{
     const siglas=leer();
     elegidasCaja.innerHTML=siglas.map(sg=>`<span class="profesor-ramo-chip"><b>${esc(sg)}</b>${nombreDe(sg)?`<span>${esc(nombreDe(sg))}</span>`:''}<button type="button" data-quitar-sigla="${esc(sg)}" aria-label="Quitar ${esc(sg)}">×</button></span>`).join('');
-    elegidasCaja.querySelectorAll('[data-quitar-sigla]').forEach(b=>b.addEventListener('click',()=>escribir(leer().filter(x=>x!==b.dataset.quitarSigla))));
+    elegidasCaja.querySelectorAll('[data-quitar-sigla]').forEach(b=>b.addEventListener('click',()=>{escribir(leer().filter(x=>x!==b.dataset.quitarSigla));buscar.focus();}));
     // Con el máximo elegido no se reemplaza ninguno a escondidas: hay que
     // quitar uno para poner otro.
     const lleno=siglas.length>=MAX_RAMOS_POR_ANUNCIO;

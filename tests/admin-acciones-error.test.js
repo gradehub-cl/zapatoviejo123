@@ -73,7 +73,7 @@ const publicado='2026-09-01T00:00:00Z';
   const cambiar=new N({encuestaCambiar:'pausada'}),caja=new N({encuestaAdmin:'e1'},{'[data-encuesta-cambiar]':[cambiar]});
   const raiz=ctx.__enc=new N({},{'[data-encuesta-admin]':[caja]}),form=raiz.querySelector('.encuesta-crear form');
   form.elements=Object.fromEntries(['pregunta','tipo','opciones','publico','inicio','termino'].map(k=>[k,new N()]));
-  form.elements.tipo.value='texto';
+  Object.entries({tipo:'texto',pregunta:'Encuesta sintética',inicio:'2026-01-01',termino:'2099-01-01'}).forEach(([k,v])=>{form.elements[k].value=v;});
   await run('renderAdminEncuestas(__enc)');
   await probar('crear encuesta','admin_crear_encuesta',async()=>{
     await form.listeners.submit({preventDefault(){}});return raiz.querySelector('[data-crear-estado]').textContent;

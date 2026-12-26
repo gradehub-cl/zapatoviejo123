@@ -441,7 +441,7 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
 }
 function pintarOpiniones(caja,grupos,alVolver){
  const ramos=[],filas=grupos.flatMap(g=>g.filas);
- caja.innerHTML=grupos.filter(g=>g.filas.length||g.vacio).map(g=>`<p class="px-label">${esc(g.titulo)}</p>${g.filas.length?`<div class="px-resultados">${g.filas.map(f=>{ramos.push(f.r);return filaOpinionRamoHTML(f,ramos.length-1);}).join('')}</div>`:`<p class="bo-vacio">${esc(g.vacio)}</p>`}`).join('');
+ caja.innerHTML=grupos.filter(g=>g.filas.length||g.vacio).map(g=>`<p class="px-label">${esc(g.titulo)}</p>${g.filas.length?`<div class="px-resultados">${g.filas.map(f=>{ramos.push(f.r);return filaOpinionRamoHTML(f,ramos.length-1);}).join('')}</div>`:`<p class="bo-vacio">${esc(g.vacio)}</p>${g.reintentar?'<div class="modal-btns"><button type="button" class="btn-cancel" data-bo-reintentar>Reintentar</button></div>':''}`}`).join('');
  caja.querySelectorAll('[data-bo-ramo]').forEach(b=>b.addEventListener('click',()=>{
   const r=ramos[Number(b.dataset.boRamo)];if(!r)return;
   const volver=()=>abrirBuscarOpiniones({desde:'volver',alVolver});
@@ -464,6 +464,19 @@ function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
  let profes=conProfes?null:[];
  const pintar=()=>{
   if(!vigente())return;
+  // Al repintar se pierde el foco de «Reintentar»: sigue en el botón nuevo o,
+  // mientras busca, en el campo. Al campo solo si se llegó con teclado
+  // (:focus-visible): un toque también enfoca el botón en Chromium y abriría
+  // el teclado en Android.
+  const foco=document.activeElement,conFoco=!!foco?.matches?.('[data-bo-reintentar]');
+  let conTeclado=false;try{conTeclado=conFoco&&foco.matches(':focus-visible');}catch(e){}
+  pintarResultados();
+  const boton=caja.querySelector('[data-bo-reintentar]');
+  if(boton)boton.onclick=()=>buscarOpiniones(consultaBuscarOpiniones,{alVolver,inmediato:true});
+  if(boton&&conFoco)boton.focus();
+  else if(!boton&&conTeclado)document.getElementById('bo-buscar')?.focus();
+ };
+ const pintarResultados=()=>{
   pedirCatalogoOpiniones(texto,pintar);
   if(!texto){
    const {objetivo,ramos}=opinionesSugeridas();
@@ -478,9 +491,9 @@ function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
    if(parecidos.length)pintarOpiniones(caja,[{titulo:'¿Buscabas alguno de estos?',filas:parecidos}],alVolver);
    else caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?'No encontramos ramos ni profes con ese nombre. Prueba con la sigla o solo el apellido.':'Sigue escribiendo para buscar.')}</p>`;
   }else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos,vacio:!ramos.length&&catalogoOpinionesEnCamino()?'Buscando ramos…':''},
-   {titulo:'Profes',filas:lista,vacio:profes===null?'Buscando profes…':profes===false?'No pudimos buscar profes. Revisa tu conexión.':''}],alVolver);
+   {titulo:'Profes',filas:lista,vacio:profes===null?'Buscando profes…':profes===false?'No pudimos buscar profes. Revisa tu conexión.':'',reintentar:profes===false&&!!cliente}],alVolver);
   const total=ramos.length+lista.length;
-  if(estado)estado.textContent=buscando&&!total?'':`${total} ${total===1?'resultado':'resultados'}`;
+  if(estado)estado.textContent=!total&&buscando?'':!total&&profes===false?'No pudimos buscar profes.':`${total} ${total===1?'resultado':'resultados'}`;
  };
  const cuenta=currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
  if(conProfes&&!cliente)profes=false;
