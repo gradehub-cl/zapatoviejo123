@@ -245,7 +245,7 @@ function dibujarRamo(){
   document.getElementById('ramo-title').textContent=r.nombre;
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('ficha',r.id);
   const subtitulo=document.getElementById('ramo-subtitulo');
-  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
+  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
   const tieneOficial=notaRegistradaRamo(r)!==null;
   const exacto=tieneOficial?null:modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
@@ -287,13 +287,6 @@ function dibujarRamo(){
   if(soloEl)soloEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',exacto);pintarSoloCatedra();};
   const tp=r.categorias.reduce((a,c)=>a+c.peso,0);
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
-  // Enlace al curso en Canvas, si vino de Mi UC (portal-uc.js). Solo en la app.
-  const canvasEl=document.getElementById('ramo-canvas');
-  if(canvasEl){
-    const url=typeof urlCanvasDeRamo==='function'&&typeof enAppNativa==='function'&&enAppNativa()?urlCanvasDeRamo(r):'';
-    canvasEl.hidden=!url;
-    if(url)canvasEl.href=url;else canvasEl.removeAttribute('href');
-  }
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
     ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)}% ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
@@ -644,7 +637,7 @@ function dibujarRamo(){
           const n=Number.isInteger(valor)?valor:0;
           return `<div class="bonus-card mejoras-programa"><div class="mejoras-programa-campo"><span>${esc(b.pregunta)}</span><div class="faltas-ctrl">
             <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),-1)}" aria-label="Restar una décima de talleres"${n===0?' disabled':''}>−</button>
-            <span class="faltas-num" aria-live="polite">${n}<small>décimas</small></span>
+            <span class="faltas-num" aria-live="polite">${n}<small> ${n===1?'décima':'décimas'}</small></span>
             <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una décima de talleres"${n>=topeBonus(b)?' disabled':''}>+</button>
             </div></div><p>${esc(detalle||b.ayuda)}</p></div>`;
         }
