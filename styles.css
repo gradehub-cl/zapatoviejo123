@@ -2744,6 +2744,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .excel-asignar li{flex-wrap:wrap;padding:6px 0;}
 .excel-asignar select{min-height:44px;flex:1 1 160px;max-width:100%;}
 
+/* El armador de horarios ocupa el teléfono entero, como su pestaña entre
+   semestres: con ramos en curso se abría como una hoja y la semana quedaba
+   apretada (Lucas, 2026-12-25). HIG Modality: pantalla completa para una tarea
+   larga. El margen de la cámara va dentro de la hoja y de su barra pegada. */
+@media(max-width:767px){
+  #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos){height:100dvh;max-height:none;padding-top:calc(16px + env(safe-area-inset-top,0px));border:0;border-radius:0;box-shadow:none;}
+  #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos) .hoja-barra{top:calc(-16px - env(safe-area-inset-top,0px));margin-top:calc(-16px - env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));}
+  /* El armador a mano no lleva barra: esta franja evita leerlo bajo la hora. */
+  #modal .modal-sheet:has(.am-hoja)::before{content:"";position:sticky;z-index:5;top:calc(-16px - env(safe-area-inset-top,0px));display:block;height:env(safe-area-inset-top,0px);margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 16px;background:var(--fondo-hoja);}
+}
 /* Arma tu próximo semestre (solo app, UC). El semáforo marca solo el estado de
    requisitos (cumple / depende / falta) con un punto, no tiñe la fila. */
 .px-label{display:block;margin:12px 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg3);}
