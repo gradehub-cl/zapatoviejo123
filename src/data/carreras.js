@@ -590,6 +590,58 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica'},
     {n:'Odontología'},
   ],
+  // Universidad de Atacama: una opción por ficha de admision.uda.cl, desde
+  // «Carreras Profesionales» (24) y «Carreras Técnicas» (17), leídas el
+  // 25-12-2026. El nombre es el título de cada ficha. Las técnicas de Vallenar
+  // tienen ficha propia y van con la sede en el nombre; las de Copiapó, sin sede.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-uda.md.
+  uda:[
+    // Profesionales
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Minas'},
+    {n:'Ingeniería Civil en Metalurgia'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Ingeniería Comercial'},
+    {n:'Geología'},
+    {n:'Licenciatura en Educación y Pedagogía en Matemática'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación General Básica'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación Física'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación Parvularia'},
+    {n:'Licenciatura en Educación y Pedagogía en Inglés'},
+    {n:'Licenciatura en Traductología y Traductor e Intérprete Inglés-Español'},
+    {n:'Psicología'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en historia geografía ciencias sociales'},
+    {n:'Derecho'},
+    {n:'Trabajo Social'},
+    {n:'Nutrición y dietética'},
+    {n:'Enfermería'},
+    {n:'Kinesiología'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Medicina'},
+    {n:'Construcción Civil'},
+    {n:'Licenciatura en ciencias Mención Astronomía y Física o Medio Ambiente y Recursos Naturales o Paleontología'},
+    // Técnicas, Copiapó
+    {n:'Técnico Universitario en Metalurgia'},
+    {n:'Técnico Universitario en Administración de Empresas'},
+    {n:'Técnico Universitario en Auditor Contable y Tributario'},
+    {n:'Técnico Universitario en Minas'},
+    {n:'Técnico Universitario en Electricidad'},
+    {n:'Técnico Universitario en Automatización Industrial'},
+    {n:'Técnico Universitario en Mantención Mecánica de Equipos Industriales'},
+    {n:'Técnico en Enfermería de Nivel Superior'},
+    {n:'Técnico Universitario en Gestión de Personas'},
+    // Técnicas, sede Vallenar
+    {n:'Técnico Universitario en Mantención de Equipos Industriales – Vallenar'},
+    {n:'Técnico Universitario en Administración de Empresas – Vallenar'},
+    {n:'Técnico Universitario Asistente de Geología – Vallenar'},
+    {n:'Técnico Universitario en Automatización Industrial – Vallenar'},
+    {n:'Técnico Universitario en Metalurgia – Vallenar'},
+    {n:'Técnico Universitario en Minas – Vallenar'},
+    {n:'Técnico Universitario en Prevención de Riesgos – Vallenar'},
+    {n:'Técnico en Enfermería de Nivel Superior – Vallenar'},
+  ],
   // Universidad San Sebastián: las 33 carreras de admisión 2027
   // (admision.uss.cl/carreras, 14-12-2026); Tecnología Médica va por mención.
   // Malla de los PDF oficiales de cada carrera; Bachillerato
