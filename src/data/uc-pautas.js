@@ -507,32 +507,25 @@ const PRESETS_UC={
       'Si tienes 2 o más ausencias justificadas a sesiones con ticket, el equipo docente ajustará la regla de Participación; el programa no publica la fórmula de ese ajuste',
     ],
   },
-  // ICS1513 - 01 - 2025 - sección 4 - Programa, pp. 4-5. La versión de
-  // 2026-2 corresponde a otra sección y queda registrada aparte.
+  // No es coordinado: cada sección arma el suyo. Marcado el 2026-12-26 por lo
+  // que usan las personas, no por un documento: 21 llevaban tres pruebas de 20%.
+  // ICS1513 - 01 - 2025 - sección 4 - Programa, pp. 4-5. Era el de todos. Las
+  // secciones cambian cada semestre, así que no se carga a la sección 4 de hoy:
+  // queda como referencia que se ofrece.
+  // Los dos programas tienen los mismos nombres y pesos pero reglas distintas
+  // (tres controles eliminados o uno, tope del examen): por eso las reglas
+  // salen solo de la sección (`reglasPorSeccion`) y no de los pesos.
   'Introducción a la Economía':{
-    sigla:'ICS1513',periodo:'2025-1',creditos:10,
-    evals:[
-      ['Interrogación 1',20,{fecha:'2025-04-26'}],
-      ['Interrogación 2',20,{fecha:'2025-06-06'}],
-      ['Examen',30,{fecha:'2025-07-10'}],
+    sigla:'ICS1513',creditos:10,
+    coordinado:false,reglasPorSeccion:true,
+    evalsReferencia:[
+      ['Interrogación 1',20],
+      ['Interrogación 2',20],
+      ['Examen',30],
       ['Controles',15,{lista:true,dropLowest:{count:3}}],
       ['Proyecto escrito',15],
     ],
-    // No se declara como reemplazo optativo automático: normalize lo agrega
-    // también a cuentas anteriores con los mismos nombres y pesos, aunque
-    // sean de otro semestre. Esta pauta histórica no autoriza ese cambio.
-    noCalcula:[
-      'Puedes eliminar una sola interrogación, sin justificar, y pasar su 20% al examen. Este ajuste no se aplica automáticamente',
-    ],
-    reglasDelCurso:[
-      'Programa 2025-1, sección 4. Revisa que estas ponderaciones correspondan a tu curso',
-      'Se eliminan los tres peores controles. El programa no fija cuántos habrá; mientras agregas notas, el promedio es parcial',
-      'El proyecto tiene una etapa grupal y otra individual, pero este programa no publica sus pesos internos: ingresa la nota final del proyecto',
-      'El examen es obligatorio y no hay eximición. Si no asistes, la nota es 1,0, salvo que el curso apruebe el procedimiento de nota pendiente',
-    ],
     // ICS1513 - 02 - 2026 - Programa sección 2, pp. 1 y 4-5.
-    // Mientras el catálogo no seleccione pautas por sección, no se ofrece esta
-    // como pauta general. Las fechas de controles son las de esta sección.
     porSeccion:{
       2:{
         periodo:'2026-2',
