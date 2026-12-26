@@ -98,4 +98,5 @@ const filas = [
   assert.strictEqual(app.scripts[0].src, 'cursos-uc.js?v=prueba');
 
   console.log('OK: créditos pendientes consultan solo sus filas y conservan el fallback');
+  setImmediate(()=>process.exit(0)); // sin esperar los temporizadores de la app
 })().catch(e=>{console.error(e);process.exit(1)});

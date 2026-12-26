@@ -13,6 +13,11 @@
 // otro. Un test nuevo que escriba archivos debe usar su propia carpeta
 // temporal (fs.mkdtempSync), nunca una ruta fija del repo.
 //
+// Si carga la app con el setTimeout real, debe cerrar con process.exit: si no,
+// queda vivo hasta que venza el último temporizador de la app (30 s la carga
+// de un catálogo). --liftoff-only: V8 no optimiza el WASM de Postgres (PGlite)
+// en segundo plano; en procesos de un segundo eso costaba más que las consultas.
+//
 // Un archivo que no termina en --limite=<segundos> (300 por defecto) se corta
 // y sale en la lista de los que fallaron con «se pasó de N s», en vez de dejar
 // la suite pegada. Con --resumen, si pasa un minuto sin que termine ninguno,
@@ -60,6 +65,18 @@ archivos.sort((a, b) => (b === 'sintaxis.test.js') - (a === 'sintaxis.test.js'))
 
 const paralelo=args.includes('--serie')?1:Math.max(1,(os.availableParallelism?os.availableParallelism():os.cpus().length));
 
+// Ver tests/pglite-listo.js. Si la copia no se puede crear, cada test crea su base.
+const preparador=path.join(dir,'pglite-listo.js');
+let pgliteListo=null;
+async function prepararPglite(){
+  if(!archivos.some(f=>fs.readFileSync(path.join(dir,f),'utf8').includes('@electric-sql/pglite')))return;
+  const destino=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'gh-pglite-')),'base.tar');
+  process.on('SIGINT',()=>process.exit(130));
+  process.on('exit',()=>fs.rmSync(path.dirname(destino),{recursive:true,force:true}));
+  try{await require(preparador).guardar(destino);pgliteListo=destino;}
+  catch(e){console.log('Postgres sin copia lista ('+e.message.split('\n')[0].slice(0,200)+'): cada test crea la suya.');}
+}
+
 // Un test puede fallar de dos formas y NO se ven igual: puede terminar con
 // código 1 después de imprimir sus FAIL, o puede reventar antes de imprimir
 // nada. La segunda no deja ninguna línea que buscar en la salida, así que se
@@ -70,7 +87,8 @@ function correr(f){
   return new Promise(resolve=>{
     const partes=[];
     let pasado=false;
-    const hijo=spawn(process.execPath,[path.join(dir,f)],{stdio:['ignore','pipe','pipe']});
+    const hijo=spawn(process.execPath,['--liftoff-only',...(pgliteListo?['--require',preparador]:[]),path.join(dir,f)],
+      {stdio:['ignore','pipe','pipe'],env:pgliteListo?{...process.env,GH_PGLITE_LISTO:pgliteListo}:process.env});
     corriendo.add(f);
     const reloj=setTimeout(()=>{pasado=true;hijo.kill('SIGKILL');},limite*1000);
     hijo.stdout.on('data',d=>partes.push(d));
@@ -127,12 +145,14 @@ function correr(f){
     }
   };
   // sintaxis corre sola antes que el resto: si falla, su error es lo primero.
+  const preparado=prepararPglite();
   if(archivos[0]==='sintaxis.test.js'){
     resultados[0]=await correr(archivos[0]);
     terminados=proximo=1;
     ultimoTermino=Date.now();
     vaciar();
   }
+  await preparado;
   await Promise.all(Array.from({length:Math.min(paralelo,archivos.length)},trabajador));
   if(vigia)clearInterval(vigia);
   vaciar();
