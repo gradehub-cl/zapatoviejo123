@@ -513,7 +513,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Historia y Ciencias Sociales',malla:'USACH-PEDAGOGIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES'},
     {n:'Pedagogía en Inglés',malla:'USACH-PEDAGOGIA-EN-INGLES'},
     {n:'Pedagogía en Matemática y Computación',malla:'USACH-PEDAGOGIA-EN-MATEMATICA-Y-COMPUTACION'},
-    {n:'Pedagogía en Química y Biología'},
+    {n:'Pedagogía en Química y Biología',malla:'USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA'},
     {n:'Periodismo',malla:'USACH-PERIODISMO'},
     {n:'Psicología',malla:'USACH-PSICOLOGIA'},
     {n:'Publicidad',malla:'USACH-PUBLICIDAD',semestres:9},
