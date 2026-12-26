@@ -24,6 +24,37 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil (ingreso desde 2026)',malla:'UBB-CIVIL-2026',desdeIngreso:2026,
       alias:['Malla 2026','Plan 3']},
   ],
+  // UMCE (el Pedagógico): las carreras de pregrado de admision.umce.cl/carreras
+  // que tienen ficha propia en www.umce.cl/carreras/<slug>/ que responde 200,
+  // leídas el 2026-12-26. El nombre es el título de la ficha, no el de la
+  // tarjeta. Fuera: Artes Escénicas (su enlace da 404, sin ficha oficial) y las
+  // de prosecución. Todavía sin malla. Fuente: docs/mallas-umce.md.
+  umce:[
+    {n:'Psicología'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Administración Pública'},
+    {n:'Kinesiología'},
+    {n:'Terapia Ocupacional'},
+    {n:'Pedagogía en Artes Visuales'},
+    {n:'Pedagogía en Música'},
+    {n:'Dirección de Agrupaciones Musicales Instrumentales'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Química con Mención'},
+    {n:'Pedagogía en Biología con Mención'},
+    {n:'Pedagogía en Física con Mención'},
+    {n:'Pedagogía en Matemática con Mención'},
+    {n:'Pedagogía en Educación Básica con mención'},
+    {n:'Pedagogía en Educación Especial con Especialidad en Comunicación y Lenguaje, o Educación de las Personas Sordas o en Aprendizaje'},
+    {n:'Pedagogía en Educación Especial con especialidad en Personas Ciegas y Retos Múltiples'},
+    {n:'Pedagogía en Educación Especial con Especialidad en Discapacidad Mental y Desarrollo Cognitivo'},
+    {n:'Pedagogía en Educación Parvularia con Mención en Integración Curricular'},
+    {n:'Pedagogía en Filosofía'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Castellano'},
+    {n:'Pedagogía en Francés'},
+    {n:'Pedagogía en Alemán'},
+    {n:'Pedagogía en Historia y Geografía'},
+  ],
   // Carreras y vías verificadas en las mallas oficiales UAI. Cada licenciatura
   // o vía distinta tiene su propia opción: no se unen planes incompatibles.
   // Los códigos existentes se conservan; solo se precisa su nombre visible.
