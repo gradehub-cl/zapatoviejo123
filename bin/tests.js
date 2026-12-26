@@ -20,7 +20,8 @@
 //
 // Un archivo que no termina en --limite=<segundos> (300 por defecto) se corta
 // y sale en la lista de los que fallaron con «se pasó de N s», en vez de dejar
-// la suite pegada. Con --resumen, si pasa un minuto sin que termine ninguno,
+// la suite pegada. --parte=2/3 corre solo el segundo tercio de los archivos: así
+// lo reparten los workflows entre varias máquinas. Con --resumen, si pasa un minuto sin que termine ninguno,
 // se imprime cuáles siguen corriendo.
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -28,11 +29,11 @@ const os = require('os');
 const path = require('path');
 const args=process.argv.slice(2);
 if(args.includes('--help')){
-  console.log('Uso: npm test [-- --resumen] [-- --serie] [-- --limite=<segundos>] [-- palabra ...]. Sin palabras corre todos los tests; --resumen guarda el detalle en .cache/tests.log; --serie corre de a uno; --limite corta el archivo que tarde más que eso (300 s por defecto).');
+  console.log('Uso: npm test [-- --resumen] [-- --serie] [-- --limite=<segundos>] [-- --parte=<n>/<total>] [-- palabra ...]. Sin palabras corre todos los tests; --resumen guarda el detalle en .cache/tests.log; --serie corre de a uno; --limite corta el archivo que tarde más que eso (300 s por defecto); --parte corre solo esa fracción de los archivos.');
   process.exit(0);
 }
 const opciones=args.filter(a=>a.startsWith('--'));
-if(opciones.some(a=>a!=='--resumen'&&a!=='--serie'&&!a.startsWith('--limite='))){
+if(opciones.some(a=>a!=='--resumen'&&a!=='--serie'&&!a.startsWith('--limite=')&&!a.startsWith('--parte='))){
   console.error('Opción desconocida. Usa npm test -- --help.');
   process.exit(1);
 }
@@ -43,6 +44,16 @@ if(opcionLimite){
   limite=Number(valor);
   if(!/^\d+(\.\d+)?$/.test(valor)||!(limite>0)){
     console.error('--limite pide un número de segundos mayor que 0 (por ejemplo --limite=300); vino «'+valor+'».');
+    process.exit(1);
+  }
+}
+let parte=1,partes=1;
+const opcionParte=opciones.filter(a=>a.startsWith('--parte=')).pop();
+if(opcionParte){
+  const m=/^--parte=(\d+)\/(\d+)$/.exec(opcionParte);
+  parte=m?+m[1]:0;partes=m?+m[2]:0;
+  if(!(parte>=1&&parte<=partes)){
+    console.error('--parte pide <n>/<total>, por ejemplo --parte=1/3; vino «'+opcionParte.slice('--parte='.length)+'».');
     process.exit(1);
   }
 }
@@ -62,6 +73,9 @@ if(filtros.length){
 // `sintaxis` va primero a propósito: si un archivo de la app no parsea, todo lo
 // demás va a fallar por la misma causa y con mensajes peores.
 archivos.sort((a, b) => (b === 'sintaxis.test.js') - (a === 'sintaxis.test.js'));
+
+// Salteados y no en bloques: los lentos suelen ser vecinos (sync-*, pauta-*).
+if(partes>1)archivos=archivos.filter((_,i)=>i%partes===parte-1);
 
 const paralelo=args.includes('--serie')?1:Math.max(1,(os.availableParallelism?os.availableParallelism():os.cpus().length));
 
@@ -169,5 +183,5 @@ function correr(f){
     fallaron.forEach(f => console.log('  · ' + f));
     process.exit(1);
   }
-  console.log('Pasaron los ' + archivos.length + ' tests.');
+  console.log('Pasaron los ' + archivos.length + ' tests'+(partes>1?' de la parte '+parte+' de '+partes:'')+'.');
 })();
