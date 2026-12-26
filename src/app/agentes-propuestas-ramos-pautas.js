@@ -56,7 +56,11 @@ async function descartarRamosPropuestos(id){
 // Se agregan con el mismo camino que un ramo del catálogo, para que lleguen con
 // su pauta oficial, sus créditos y su origen. La sección viaja aparte porque el
 // catálogo no la conoce: la sabe el horario.
+// Mientras se espera al servidor la hoja sigue abierta y sus casillas apuntan a
+// la lista de antes: un segundo toque agregaría un ramo desmarcado.
+let _aplicandoRamosPropuestos=false;
 async function aplicarRamosPropuestos(){
+  if(_aplicandoRamosPropuestos)return;
   const propuesta=propuestasRamosAgente[0];
   if(!propuesta)return closeModal();
   const nuevos=propuesta.ramos.filter(r=>!ramoPropuestoYaEsta(r));
@@ -75,7 +79,8 @@ async function aplicarRamosPropuestos(){
   // La propuesta se marca resuelta en el servidor DESPUÉS de guardar los ramos:
   // si la red se cae, la persona ve sus ramos y la propuesta sigue pendiente,
   // que es el lado bueno del error. Al revés perdería las dos cosas.
-  try{await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:propuesta.id,p_accion:'aplicada'});}catch{}
+  _aplicandoRamosPropuestos=true;
+  try{await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:propuesta.id,p_accion:'aplicada'});}catch{}finally{_aplicandoRamosPropuestos=false;}
   propuestasRamosAgente=propuestasRamosAgente.filter(p=>p.id!==propuesta.id);
   track('ramos_agente_aplicados',{cantidad:puestos});
   closeModal();pintarRamosPropuestos();renderHome();
