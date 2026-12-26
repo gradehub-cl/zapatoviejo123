@@ -163,19 +163,16 @@ function obCatalogMeta(r){
 function obOfreceFotoHorario(){
   return obTipo!=='profesor'&&!!selectedTenant&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
-// En la UC, con la app que trae Mi UC, la primera opción es entrar a la UC y
-// traer la carga académica (portal-uc.js): sin pantallazos ni clave en GradeHub.
+// En la UC, con la app que trae Mi UC, hay un paso propio antes de este
+// (OB_PASO_MIUC). Quien entra el año siguiente todavía no tiene nada en la UC:
+// elige sus ramos como siempre.
 function obOfreceMiUC(){
-  return obOfreceFotoHorario()&&selectedTenant==='uc'&&typeof pluginPortalUC==='function'&&!!pluginPortalUC();
+  return obOfreceFotoHorario()&&selectedTenant==='uc'&&!(Number.isInteger(obGeneracion)&&obGeneracion>new Date().getFullYear())&&
+    typeof pluginPortalUC==='function'&&!!pluginPortalUC();
 }
 function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
-  if(obOfreceMiUC())return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario" data-args="[true]">
-      <strong>Trae tus ramos desde Mi UC</strong>
-      <span>Entras con tu cuenta UC y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave va solo a la UC, desde tu teléfono: no llega a GradeHub ni se guarda.</span>
-    </button>
-    <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
   return `<div class="ob-ficha-oferta ob-horario-oferta">
       <strong>Sube tu horario</strong>
       <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu dispositivo.</span>
@@ -183,9 +180,8 @@ function obFotoHorarioHTML(){
     </div>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
-function obSubirFotoHorario(miUC=false){
+function obSubirFotoHorario(){
   if(!obOfreceFotoHorario())return;
-  if(miUC&&obOfreceMiUC()){completeOnboarding({conFoto:true,miUC:true});return;}
   // La cuenta se crea recién al agregar lo leído (terminarOnboardingConHorario).
   // Antes se creaba al abrir la hoja, y «Cancelar» dejaba a la persona en Inicio
   // sin ramos en vez de devolverla a este paso (Lucas, 2026-12-25).
@@ -212,6 +208,37 @@ function obHorarioAMano(){
   closeModal();
   obManualOpen=true;obManualError='';renderObCoursePicker();
   const campo=document.getElementById('ob-manual-name');if(campo)campo.focus();
+}
+// ─── MI UC EN EL ONBOARDING (Lucas, 24-12-2026) ─────────────────────────────
+// Primero se trae y recién después se crea la cuenta: si la persona cierra la
+// página de la UC, la clave falla o no hay ramos, sigue en este paso y puede
+// elegirlos a mano. Lo traído pasa por los mismos pasos de «Traer todo».
+let obTrayendoMiUC=false;
+function obEstadoMiUC(texto){const e=document.getElementById('ob-miuc-estado');if(e)e.textContent=texto;}
+async function obTraerMiUC(){
+  if(obTrayendoMiUC||!obOfreceMiUC())return;
+  const cuenta=currentUser?.id;
+  obTrayendoMiUC=true;obEstadoMiUC('');obRender();
+  track('onboarding_mi_uc',{accion:'entrar'});
+  let r=null;
+  try{r=await traerDePortalUC('todo');}finally{obTrayendoMiUC=false;}
+  if(currentUser?.id!==cuenta||obStep!==OB_PASO_MIUC)return;
+  const pasos=r&&r.tipo==='todo'?leerTodoMiUC(r):0;
+  if(!pasos){
+    _miucTodo=null;
+    track('onboarding_mi_uc',{accion:r?'sin_ramos':'nada'});
+    obRender();
+    obEstadoMiUC(r?'No encontramos ramos en tu cuenta UC. Puedes intentarlo de nuevo o elegirlos a mano.'
+      :'No trajimos nada. Puedes intentarlo de nuevo o elegir tus ramos a mano.');
+    return;
+  }
+  track('onboarding_mi_uc',{accion:'traido'});
+  completeOnboarding({conFoto:true,miUC:true});
+}
+function obSaltarMiUC(){
+  if(obTrayendoMiUC)return;
+  track('onboarding_mi_uc',{accion:'a_mano'});
+  obStep=OB_TOTAL;obRender();
 }
 function renderObCoursePicker(){
   const box=document.getElementById('ob-course-picker');if(!box)return;

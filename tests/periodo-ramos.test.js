@@ -81,6 +81,12 @@ chk('enero sigue siendo 2026-2',(hoy('2027-01-10T10:00:00-03:00'),run('periodoDe
 hoy('2027-01-20T10:00:00-03:00');
 run(`S=normalize({...freshState(),tenant:'uc',periodoRamos:'2027-1',ramos:[{id:uid(),nombre:'Ramo sintético E',categorias:[{id:'c1',nombre:'Prueba',peso:100,notas:[]}]}],historial:[]});`);
 chk('un novato con ramos de 2027-1 no entra al Wrapped 2026-2',run('ramosWrapped()'),null);
+// Lucas, 25-12-2026: una cuenta nueva que trajo sus finales de Mi UC veía «ya
+// están todas tus notas» sin haber puesto ninguna.
+run(`S.historial=[{id:'h1',label:'2026-2',archivedAt:Date.now(),manual:true,gpa:5.4,ramos:[{id:'x1',nombre:'Ramo sintético F',avgOverride:5.4,categorias:[]}]}];`);
+chk('un 2026-2 cargado solo con notas finales no abre el Wrapped',run('ramosWrapped()'),null);
+run(`S.ramos=[];S.historial[0].ramos[0].categorias=[{id:'c1',nombre:'Prueba',peso:100,notas:[{id:'n1',valor:5.4}]}];`);
+chk('con evaluaciones adentro, sí',run('ramosWrapped().label'),'2026-2');
 
 console.log('\n=== Qué semestre arma el armador (ensayo de marzo, 22-12-2026) ===');
 const arma=(iso,extra)=>{hoy(iso+'T12:00:00-03:00');run(`S=normalize({...freshState(),tenant:'uc',onboardingDone:true,careerSemestre:3,...(${extra})});`);return [run('proximoPeriodo()'),run('proximoSemestreObjetivo(S)')];};

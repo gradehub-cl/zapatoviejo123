@@ -276,7 +276,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   const entrada=document.getElementById('m-horario-texto');
   if(!estado||(!deFoto&&!entrada))return false;
   const boton=document.getElementById('m-horario-reconocer');
-  if(!deFoto&&(!boton||boton.disabled))return false;
+  if(!deFoto&&boton&&boton.disabled)return false;
   if(!deFoto)_horarioTextoPegado=entrada.value;
   // El horario FEN escribe "ENMEM1505/02": la sigla de la tabla con EN
   // adelante y la sección tras una barra.
@@ -573,6 +573,8 @@ function pintarRevisionHorarioUC(){
       ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" data-accion="seguirTrasHorarioMiUC">Saltar este paso</button>':'<button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>'}`}
       ${partes?`<button type="button" class="btn-confirm" data-accion="aplicarHorarioBuscacursos">${textoBoton}</button>`:''}
     </div>`;
+  // «Guardar todo» de Mi UC (portal-uc.js): lo marcado se guarda sin este paso.
+  if(typeof guardaSoloMiUC==='function'&&guardaSoloMiUC('semestre'))guardarSemestreSoloMiUC();
 }
 // Corregir abre la misma hoja de edición de la ficha, pero lo editado vuelve a
 // la revisión: nada se guarda hasta Aplicar.
@@ -647,7 +649,8 @@ function aplicarHorarioBuscacursos(){
   if(horarios)track(fuenteHorarioFoto().horas||fuenteHorarioFoto().generico?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];_horarioTextoPegado='';
   const despues=puestos?alAgregarRamo:null;
-  const linkEsperando=typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
+  // En los pasos de Mi UC el link espera al cierre: la hoja sigue abierta.
+  const linkEsperando=!(typeof pasoMiUC==='function'&&pasoMiUC())&&typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
   alCancelarAgregarRamo=null;
   closeModal();renderHome();
   if(horarios&&typeof renderAgenda==='function'&&typeof currentTab!=='undefined'&&currentTab==='agenda')renderAgenda();
