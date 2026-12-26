@@ -136,9 +136,16 @@ function openModal(){
   fondoInerteModal(true);
   const sheet=document.querySelector('.modal-sheet');
   const contenido=document.getElementById('modal-content');
-  const titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
+  let titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
   // El título puede ser un encabezado propio con id «modal-titulo» y sin la
   // clase («Encuentra tu apoyo»): sin mirarlo, el diálogo se llamaba «Ventana».
+  // Si no hay ninguno de los dos, vale el primer encabezado a la vista: varias
+  // hojas traen su `h2` o `h3` sin la clase y VoiceOver las anunciaba como
+  // «Ventana» (#1376). Uno con `hidden`, o dentro de un `[hidden]`, no cuenta.
+  if(!titulo&&contenido&&typeof contenido.querySelectorAll==='function'){
+    titulo=[...contenido.querySelectorAll('h1,h2,h3,[role=heading]')]
+      .find(h=>!(typeof h.closest==='function'&&h.closest('[hidden]')))||null;
+  }
   if(sheet&&typeof sheet.setAttribute==='function'){
     if(titulo){
       if(!titulo.id)titulo.id='modal-titulo';
@@ -244,13 +251,14 @@ function clicEnElFondo(e){
 }
 document.addEventListener('mousedown',e=>{_clicEmpezoEnElFondo=esElFondoDelModal(e&&e.target);});
 // Escape y el clic con mouse en el fondo piden cerrar por acá. Lo que puede
-// tener cambios sin guardar (ponderaciones, horario, Ajustes) pregunta antes de
+// tener cambios sin guardar (ponderaciones, horario, reporte, Ajustes) pregunta antes de
 // descartarlos (#1376); el resto cierra directo, como siempre.
 // `pautaDraftInicial` solo existe desde que se abrió un editor de ponderaciones:
 // sin él no hay borrador contra el cual comparar, así que no se pregunta.
 function pedirCerrarModal(){
   if(typeof pautaManualAbierta==='function'&&pautaDraftInicial&&pautaManualAbierta())cancelarPautaManual();
   else if(typeof editorHorarioAbierto==='function'&&editorHorarioAbierto())cancelarEditorHorario();
+  else if(typeof reporteAbierto==='function'&&reporteAbierto())cancelarReporte();
   else if(typeof ajustesSinGuardar==='function'&&ajustesSinGuardar())
     showConfirm('¿Salir sin guardar?','Cambiaste datos en Ajustes y todavía no los guardas.',closeModal,{label:'Salir sin guardar',focusCancel:true});
   else closeModal();
