@@ -265,6 +265,23 @@ function planIncomodidad(tareas,o,pos){
   for(const t in dificiles)c+=0.35*(dificiles[t]-1)**2;
   return c;
 }
+// Lo que suma la tarea i a esa incomodidad si parte en t, con el resto quieto:
+// mover una sola no obliga a recalcular el plan entero.
+function planAporte(tareas,o,pos,i){
+  const x=tareas[i],dura=planDura(x),carga=[],dificiles=[],juntos=n=>n>0?0.35*(n-1)**2:0;
+  for(let j=0;j<tareas.length;j++){
+    if(j===i)continue;
+    const t=tareas[j];
+    for(let s=pos[j],fin=s+(t.dura||1);s<fin;s++)carga[s]=(carga[s]||0)+t.creditos;
+    if(t.dificil)dificiles[pos[j]]=(dificiles[pos[j]]||0)+1;
+  }
+  return t=>{
+    let c=Number.isFinite(x.ideal)?(x.reprobado||x.atrasado?0.5:0.08)*Math.abs(t-Math.max(0,x.ideal)):0;
+    for(let s=t;s<t+dura;s++){const w=carga[s]||0;c+=((w+x.creditos)/o.tope)**2-(w/o.tope)**2;}
+    if(x.dificil){const n=dificiles[t]||0;c+=juntos(n+1)-juntos(n);}
+    return c;
+  };
+}
 function planRepartir(tareas,o,pos0){
   const largo=planLargo(pos0,tareas),pos=[...pos0];
   // Un grupo que ya pasa el tope por sí solo no puede impedir el resto.
@@ -274,12 +291,13 @@ function planRepartir(tareas,o,pos0){
   for(let vuelta=0;vuelta<8;vuelta++){
     let mejora=false;
     for(let i=0;i<tareas.length;i++){
-      const antes=pos[i];let mejor=antes;
+      const antes=pos[i],aporte=planAporte(tareas,op,pos,i);let mejor=antes,suyo=aporte(antes);
       for(let t=0;t<=largo-planDura(tareas[i]);t++){
-        if(t===antes||op.excede.has(t))continue;
+        // El aporte solo descarta (con holgura para el redondeo); decide planIncomodidad.
+        if(t===antes||op.excede.has(t)||!(aporte(t)<suyo-1e-6+1e-9))continue;
         pos[i]=t;
         const c=planIncomodidad(tareas,op,pos);
-        if(c<costo-1e-6&&planValido(tareas,op,pos)){costo=c;mejor=t;mejora=true;}
+        if(c<costo-1e-6&&planValido(tareas,op,pos)){costo=c;mejor=t;suyo=aporte(t);mejora=true;}
       }
       pos[i]=mejor;
     }

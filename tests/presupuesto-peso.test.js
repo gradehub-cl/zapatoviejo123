@@ -45,7 +45,8 @@ const TOPES={
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
-  'hojas.js':19*KB,
+  // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
+  'hojas.js':21*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   'herramientas.js':26*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
