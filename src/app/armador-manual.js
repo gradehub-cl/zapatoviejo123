@@ -176,10 +176,12 @@ function armadorManualAbrir(volviendo=false){
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
       <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}</div>
-      <button type="button" class="px-cerrar" onclick="closeModal()" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     ${armadorManualCuerpoHTML()}
   </div>`;
+  // En la app la X se muda a la barra, fuera de .am-hoja: lleva su propio aviso.
+  caja.querySelector('.px-cerrar')?.addEventListener('click',()=>closeModal());
   openModal();
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
