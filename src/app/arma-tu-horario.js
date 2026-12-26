@@ -89,8 +89,15 @@ function armaHorarioConectarInscripcion(caja,g,repintar){
 }
 // Lo que identifica a un control de la caja antes y después de repintarla.
 function armaHorarioClaveFoco(x){return JSON.stringify([x.tagName,x.id,x.getAttribute('href'),{...x.dataset}]);}
+// La barra de la app se pliega a íconos y la pantalla usa todo el ancho mientras
+// se arma el horario en computador. Va como clase de <body>, no con :has(), que
+// obliga a revisar los estilos de toda la página en cada cambio.
+function reflejarArmador(tab=currentTab){
+  if(typeof document.body?.classList?.toggle==='function')document.body.classList.toggle('con-armador',tab==='agenda'&&armaHorarioActivo()&&typeof proximoEsAncho==='function'&&proximoEsAncho());
+}
 function pintarArmaHorario(){
   const activo=armaHorarioActivo();
+  reflejarArmador();
   ajustarPestanaArmaHorario(activo);
   if(!activo){
     // Sin esto, el armador incrustado dejaría sus ids repetidos al abrirlo como ventana.
