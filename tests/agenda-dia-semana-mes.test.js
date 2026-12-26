@@ -127,6 +127,10 @@ chk('lunes 00:00 → la de ese lunes',run(`semanaBaseAgenda(${LUN})`)===0);
 chk('miércoles → la actual',run(`semanaBaseAgenda(${AHORA})`)===0);
 run('S.ramos[1].categorias[1].fecha="2026-11-22"');
 chk('sábado con una evaluación el domingo → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+run(`agendaSemanaOffset=0;renderHorarioSemana(document.getElementById('agenda-body'),${SAB})`);
+{const c=get('agenda-body').innerHTML;
+chk('con prueba el domingo, el rango llega al domingo',/agenda-nav-titulo">16 – 22 de noviembre</.test(c));
+chk('y la tira muestra también el sábado, sin saltarse un día',/data-semana-dia="2026-11-21"/.test(c)&&/data-semana-dia="2026-11-22"/.test(c));}
 run('S.ramos[1].categorias[1].fecha="2026-11-10";S.ramos[0].horario.push({id:"bs",dias:["S"],inicio:"10:00",fin:"11:00",tipo:"Ayudantía"})');
 chk('sábado con ayudantía el sábado → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
 run('S.ramos[0].horario=S.ramos[0].horario.filter(b=>b.id!=="bs")');
@@ -249,6 +253,9 @@ const diaTerminado=run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false
 chk('hoy ya no pinta la clase de siempre',!/Cátedra · 08:20/.test(diaTerminado));
 chk('la evaluación de hoy sigue',/Control 4/.test(diaTerminado));
 chk('una semana pasada se ve como fue',run(`bloquesSemanaHorario(S.ramos,'2026-11-09',${AHORA})`).get('L')?.length===1);
+chk('en esa semana pasada no dice que tu horario ya no sale',run(`avisoSinClasesHTML('2026-11-15',${AHORA})`)==='');
+chk('el sábado, la semana de lunes a viernes ya pasó',run(`avisoSinClasesHTML('2026-11-20',new Date('2026-11-21T12:00:00-03:00'))`)==='');
+chk('en la de hoy y las que vienen, sí',['2026-11-22','2026-11-29'].every(d=>/Se terminaron las clases/.test(run(`avisoSinClasesHTML('${d}',${AHORA})`))));
 const resumenW=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
 chk('el widget no trae próxima clase',resumenW.proximaClase===null&&resumenW.clasesProximas.length===0);
 chk('y sabe por qué está vacío',resumenW.clasesTerminadas===true);
