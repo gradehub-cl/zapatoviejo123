@@ -5,7 +5,7 @@ require('./fijar-fecha')('2026-12-22'); // la toma 2027-1 todavía no parte
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..'),elementos={};
 function elemento(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return true}},
-  addEventListener(){},appendChild(){},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []}};}
+  addEventListener(){},appendChild(){},contains(){return false},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []}};}
 const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
   document:{getElementById:id=>elementos[id]||(elementos[id]=elemento()),querySelector:()=>elemento(),querySelectorAll:()=>[],
     createElement:elemento,addEventListener(){},documentElement:elemento(),body:elemento(),head:{appendChild(){}}},
@@ -131,6 +131,30 @@ console.log('\nCuando no hay horario');
   chk('si uno no alcanza, busca con dos',/Con dos cambios sí hay horario/.test(h)&&botones(h).length===1&&botones(h)[0][0]==='dia|L+hasta|');
   run("optSoltar('dia|L+hasta|')");
   chk('y el botón los aplica',run('proximoResultadoActual().resultado.combinaciones.length')===1);
+}
+{
+  // El botón tocado vive en #px-horarios: al repintar se va, y el foco con él.
+  const doc=ctx.document,body=doc.body,deId=doc.getElementById,topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2)];
+  let pasos=[],sinBuscador=false;
+  const enfocable=(id,extra={})=>Object.assign(elemento(),{isConnected:true,contains:()=>false,focus(o){pasos.push(['foco',id,o]);doc.activeElement=this;}},extra);
+  elementos['px-ajustes']=enfocable('px-ajustes');
+  const caja=enfocable('px-horarios'),buscar=enfocable('px-buscar');
+  let html='';
+  Object.defineProperty(caja,'innerHTML',{get:()=>html,set(v){html=v;pasos.push(['pinta']);const a=doc.activeElement;if(a&&a.enCaja){a.isConnected=false;doc.activeElement=body;}}});
+  Object.assign(elementos,{'px-horarios':caja,'px-buscar':buscar});
+  doc.getElementById=id=>id==='px-buscar'&&sinBuscador?null:deId(id);
+  const soltar=(filas,aj,id,foco=enfocable('boton',{enCaja:true}))=>{armar(filas,aj);pasos=[];doc.activeElement=foco;ctx.__id=id;run('optSoltar(__id)');return pasos.filter(x=>x[0]==='foco');};
+  let f=soltar(topan,'{}','topes|1');
+  chk('soltar un ajuste deja el foco en los horarios',doc.activeElement===caja&&caja.tabIndex===-1&&f.length===1&&f[0][2]?.preventScroll===true);
+  f=soltar(topan,"{paso:'todo'}",'quitar|TST1002');
+  chk('dejar un ramo para otro semestre lo conserva en el buscador',doc.activeElement===buscar&&f.length===1);
+  sinBuscador=true;soltar(topan,"{paso:'horarios'}",'quitar|TST1002');sinBuscador=false;
+  chk('en el celular, sin buscador a la vista, va a los horarios',doc.activeElement===caja);
+  f=soltar([sec('TST1001',1,['L','W'],2)],"{diasLibres:new Set(['L']),hasta:1}",'dia|L+hasta|');
+  chk('con dos cambios enfoca una sola vez, al final',doc.activeElement===caja&&f.length===1&&pasos.filter(x=>x[0]==='pinta').length===2&&pasos.at(-1)[0]==='foco');
+  const otro=enfocable('otro');f=soltar(topan,'{}','topes|1',otro);
+  chk('si el foco sigue en otro lugar, no lo mueve',doc.activeElement===otro&&!f.length);
+  doc.getElementById=deId;delete doc.activeElement;delete elementos['px-horarios'];delete elementos['px-ajustes'];delete elementos['px-buscar'];
 }
 {
   // Cada botón que se ofrece lleva a un horario de verdad.

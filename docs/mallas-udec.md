@@ -4,8 +4,9 @@ Revisión del 2026-12-23 (#1445). Antes la UdeC se podía elegir como instituci�
 pero no traía carreras: quien la elegía escribía su carrera a mano (lo encontró
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
 declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
-Concepción) trae malla, y desde el 2026-12-25 también Derecho (Campus
-Concepción): de las 92, **2 con malla y 90 sin**; ver «Mallas cargadas».
+Concepción) trae malla, desde el 2026-12-25 también Derecho y Psicología y
+desde el 2026-12-26 Medicina y Odontología (Campus Concepción): de las 92, **5
+con malla y 87 sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -105,9 +106,118 @@ quien ya escribió los suyos a mano no pierde nada.
   - El PDF dice «Información referencial. Podría ser modificada.»
 - Solo Concepción: «Derecho – Chillán» tiene su propia ficha y sigue sin malla.
 
+### Psicología (Campus Concepción) — `UDEC-PSICOLOGIA`
+
+- Ficha: [admision.udec.cl/psicologia](https://admision.udec.cl/psicologia/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-25:
+  `d6caeb446d0a5c9a93271e5432dfb16b16eded179fca8022a062e7aabcbf607e`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio solo
+  cierra `/wp-admin/`.
+- PDF: [Psicologia.pdf](https://admision.udec.cl/wp-content/uploads/2025/05/Psicologia.pdf)
+  («PSICOLOGÍA · Facultad de Ciencias Sociales», una página), leído el
+  2026-12-25 con `curl` desde el Mac. SHA-256:
+  `89b3f28ac68133efa165c5832cfb816f7aa7b36d318e67dc59cea92eedad28f3`.
+- El PDF no tiene capa de texto: se leyó la grilla como imagen
+  (`sips -s format png -Z 4000`, más recortes ampliados por año), columna por
+  columna. Todos los casilleros se leen sin dudas.
+- 49 casilleros en 10 semestres (SEM I a SEM X: 5, 6, 6, 6, 6, 6, 6, 4, 2 y 2);
+  quedan **45 ramos**. Dura 10 semestres, el valor por omisión, así que la
+  carrera no lleva `semestres`.
+- Decisiones:
+  - Fuera «Complementaria 1» (5.°) y «Electiva 1», «Electiva 2» y «Electiva 3»
+    (7.°, 9.° y 10.°): no nombran un curso.
+  - Quedan «Práctica Profesional I» (9.°) y «Práctica Profesional II» (10.°):
+    son los únicos ramos con nombre de esos semestres y llevan nota, como los
+    internados de Enfermería.
+  - Quedan también Seminario I y II, Asignatura Integradora I y II, Proyecto
+    Integrativo y Taller de Desarrollo Personal, que son ramos del plan.
+  - Todo tal cual se lee: con el guion de «Bases Biológicas del
+    Comportamiento-Psicología» y con el nivel en los de inglés («Inglés
+    Comunicativo I Nivel Básico», «Inglés Comunicativo II Nivel Elemental»).
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+
+### Medicina (Campus Concepción) — `UDEC-MEDICINA`
+
+- Ficha: [admision.udec.cl/medicina](https://admision.udec.cl/medicina/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-26:
+  `8050455f76ec34c73ff534209dade52eb103c9ddf9a25458a031b330c8fe292d`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio, mirado
+  de nuevo ese día antes de bajar, solo cierra `/wp-admin/`.
+- PDF: [Malla-Medicina.pdf](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Medicina.pdf)
+  («MEDICINA · Facultad de Medicina», una página), leído el 2026-12-26 con
+  `curl` desde el Mac. SHA-256:
+  `df01fcef141e3aa97cbe4f62a8e585079844b961e19b94f38b19c1f1849c3d5a`.
+- El PDF no tiene capa de texto: se leyó la grilla como imagen
+  (`sips -s format png -Z 4000` y `-Z 7000`, más recortes ampliados por
+  bloque de años), columna por columna. Todos los casilleros se leen sin dudas.
+- 48 casilleros en 14 semestres (SEM I a SEM XIV, siete años); quedan **45
+  ramos**. La carrera lleva `semestres:14`, como las otras Medicinas largas
+  (USACH, USS).
+- Decisiones:
+  - Fuera los dos «Electivo» (7.° y 9.°) y «Complementario» (8.°): no nombran
+    un curso.
+  - Quedan los siete internados (11.° a 14.°): tienen nota, como los de
+    Enfermería. «Internado de Especialidades» (11.°) es un solo ramo: la lista
+    que trae adentro (Dermatología, Medicina Legal, Oftalmología,
+    Otorrinolaringología, Urología, Anestesiología, Psiquiatría y Salud Mental;
+    Traumatología, Ortopedia y Rehabilitación) son sus rotaciones, «con
+    rotación de grupo» según la nota al pie, no ramos aparte.
+  - Dos casilleros ocupan dos columnas: «Anatomía Integrada» (I-II) y
+    «Especialidades Médicas» (IX-X). Van en el semestre en que empiezan (1.° y
+    9.°), como los anuales de la UChile.
+  - Los tres «Integrado» de 5.° año son trimestrales «con rotación de grupo»
+    (nota al pie). Van donde los dibuja el PDF: «Integrado de Obstetricia y
+    Ginecología» (1.er trimestre) e «Integrado de Pediatría» (2.° trimestre,
+    que empieza en IX) en 9.°, e «Integrado de Salud Mental» (3.er trimestre)
+    en 10.°. Quien rote en otro orden los mueve a mano: la malla solo sugiere.
+  - Sin los asteriscos que remiten a las notas al pie. El resto, tal cual: los
+    de inglés con minúscula y número («Inglés comunicativo 1 Nivel Básico»,
+    «… 2 Nivel Básico Alto», «… 3 Nivel Preintermedio») y «Fisiopatología
+    Medicina» sin «de».
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: «Medicina Veterinaria» y «Medicina Veterinaria – Chillán»
+  son otras carreras y siguen sin malla.
+
+### Odontología (Campus Concepción) — `UDEC-ODONTOLOGIA`
+
+- Ficha: [admision.udec.cl/odontologia](https://admision.udec.cl/odontologia/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-26:
+  `d7436aa3d869f487abb54631a6a43b930fe8d9e8c6f3fb8affbb9b590bd2b5ae`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio, mirado
+  de nuevo ese día antes de bajar, solo cierra `/wp-admin/`.
+- PDF: [Odontologia.pdf](https://admision.udec.cl/wp-content/uploads/2025/09/Odontologia.pdf)
+  («ODONTOLOGÍA · Facultad de Odontología», una página), leído el 2026-12-26
+  con `curl` desde el Mac. SHA-256:
+  `1cf8a58438f5133eab75b912482f52d4ef3ded98472505f8fa3fdf023ab7f98c`.
+- El PDF sí tiene capa de texto, pero con los casilleros revueltos y varios
+  números romanos escritos con «l» minúscula («Oclusión ll», «Cirugía Oral
+  lII»). Se leyó la grilla como imagen (`sips -s format png -Z 4000`),
+  columna por columna, y se cotejó con la capa de texto: coinciden en todos
+  los nombres. Todos los casilleros se leen sin dudas.
+- 70 casilleros en 11 semestres (SEM I a SEM XI, seis años); quedan **62
+  ramos**. La carrera lleva `semestres:11`.
+- Decisiones:
+  - Fuera los ocho «Electivos/Complementarios» (uno en cada semestre de 3.° a
+    10.°): no nombran un curso.
+  - Queda «Internado en Salud Familiar y Comunitaria» (11.°): tiene nota, como
+    los internados de Medicina y Enfermería. Las clínicas («Clínica Integrada
+    I» a «III») también quedan.
+  - Los números romanos con I mayúscula, como se ven en la imagen. Dobles
+    espacios del PDF («Fundamentos  de Patología») a uno. El resto, tal cual:
+    «Inglés Comunicativo I Nivel Básico» y «… II Nivel Básico Alto» con
+    mayúscula y romano, a diferencia de Medicina.
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: la UdeC no publica Odontología en Chillán ni Los Ángeles.
+
 ## Todavía sin malla
 
-Las otras 90:
+Las otras 87:
 
 **Campus Concepción**
 
@@ -158,11 +268,9 @@ Las otras 90:
 - Licenciatura en Historia
 - Licenciatura en Matemática
 - Licenciatura en Química-Químico
-- Medicina
 - Medicina Veterinaria
 - Nutrición y Dietética
 - Obstetricia y Puericultura
-- Odontología
 - Pedagogía en Artes Visuales
 - Pedagogía en Ciencias Naturales y Biología
 - Pedagogía en Ciencias Naturales y Física
@@ -175,7 +283,6 @@ Las otras 90:
 - Pedagogía en Inglés
 - Pedagogía en Matemáticas
 - Periodismo
-- Psicología
 - Química y Farmacia
 - Químico/a Analista
 - Sociología

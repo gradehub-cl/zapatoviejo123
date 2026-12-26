@@ -2,9 +2,11 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Trae dos carreras del Campus Concepción. Enfermería sale del PDF «Malla
-// Enfermería 2023» que enlaza su ficha de admisión (admision.udec.cl/enfermeria,
-// pestaña «Malla Curricular», «Descarga la malla aquí»), leído el 2026-12-23.
+// Trae cinco carreras del Campus Concepción: Enfermería, Derecho, Psicología,
+// Medicina y Odontología.
+// Enfermería sale del PDF «Malla Enfermería 2023» que enlaza su ficha de
+// admisión (admision.udec.cl/enfermeria, pestaña «Malla Curricular», «Descarga
+// la malla aquí»), leído el 2026-12-23.
 // Enfermería de Chillán y de Los Ángeles tienen su propia ficha y no se cargan
 // acá aunque se parezcan. Las demás carreras de la UdeC se declaran eligiendo el
 // nombre y agregando los ramos a mano.
@@ -58,4 +60,80 @@ MALLAS_UDEC_EXTRA['UDEC-DERECHO']={
   8:['Derecho Tributario I','Derecho Sucesorio','Proceso Penal','Delitos Contra la Propiedad','Expresión Jurídica II','Derecho Concursal'],
   9:['Derecho Tributario II','Derecho Internacional Privado y Comparado','Litigación','Derecho Ambiental','Investigación Jurídica','Derecho Urbano'],
   10:['Resolución Alternativa de Conflictos','Filosofía del Derecho'],
+};
+
+// ─── Facultad de Ciencias Sociales ────────────────────────────────────────────
+// Psicología del Campus Concepción. Sale del PDF «PSICOLOGÍA · Facultad de
+// Ciencias Sociales» que enlaza su ficha de admisión (admision.udec.cl/psicologia,
+// «Descarga la malla aquí»), leído como imagen el 2026-12-25.
+//
+// Fuera «Complementaria 1» (5.°) y «Electiva 1», «Electiva 2» y «Electiva 3»
+// (7.°, 9.° y 10.°), que no nombran un curso. Quedan «Práctica Profesional I» y
+// «Práctica Profesional II» (9.° y 10.°): son los únicos ramos con nombre de esos
+// semestres y llevan nota, como los internados de Enfermería. El resto, tal cual,
+// con el guion de «Bases Biológicas del Comportamiento-Psicología».
+MALLAS_UDEC_EXTRA['UDEC-PSICOLOGIA']={
+  1:['Bases Biológicas del Comportamiento-Psicología','Epistemología','Procesos Psicológicos','Bases Sociales del Comportamiento','Introducción a la Psicología'],
+  2:['Neurociencia','Ciclo Vital I','Introducción a la Psicología Social','Enfoques Psicológicos I','Taller de Desarrollo Personal','Inglés Comunicativo I Nivel Básico'],
+  3:['Salud Mental y Psicopatología I','Ciclo Vital II','Psicología de los Grupos','Psicología de la Personalidad','Enfoques Psicológicos II','Inglés Comunicativo II Nivel Elemental'],
+  4:['Salud Mental y Psicopatología II','Metodología Cualitativa de la Investigación','Problemas Psicosociales','Evaluación Psicológica','Psicología de la Familia y Pareja','Proyecto Integrativo'],
+  5:['Clínica Psicológica Cognitivo Conductual','Metodología Cuantitativa de la Investigación','Psicología Comunitaria','Evaluación en Niñez y Adolescencia','Psicología Organizacional y del Trabajo'],
+  6:['Clínica Psicológica Psicodinámica','Clínica Psicológica Humanista','Diseño de Proyectos de Investigación en Psicología','Evaluación Psicológica en Adultez','Psicología de los Recursos Humanos y Cambio Organizacional','Psicología Educacional I'],
+  7:['Clínica Psicológica Sistémica','Clínica Psicológica Infanto Juvenil','Seminario I','Psicología de la Salud','Psicología Educacional II'],
+  8:['Seminario II','Taller de Competencias de Investigación Aplicada','Asignatura Integradora I','Asignatura Integradora II'],
+  9:['Práctica Profesional I'],
+  10:['Práctica Profesional II'],
+};
+
+// ─── Facultad de Medicina ─────────────────────────────────────────────────────
+// Medicina del Campus Concepción. Sale del PDF «MEDICINA · Facultad de Medicina»
+// que enlaza su ficha de admisión (admision.udec.cl/medicina, «Descarga la malla
+// aquí»), leído como imagen el 2026-12-26. Dura 14 semestres (SEM I a SEM XIV).
+//
+// Fuera los dos «Electivo» (7.° y 9.°) y «Complementario» (8.°), que no nombran un
+// curso. Quedan los internados (11.° a 14.°), que tienen nota; «Internado de
+// Especialidades» es un solo ramo: su lista (Dermatología, Medicina Legal…) son
+// rotaciones dentro de él. Los casilleros que abarcan dos semestres van en el
+// primero: «Anatomía Integrada» (I-II) en 1.° y «Especialidades Médicas» (IX-X)
+// en 9.°. Los tres «Integrado» son trimestrales con rotación de grupo: van donde
+// los dibuja el PDF (1.er y 2.° trimestre en 9.°, 3.er trimestre en 10.°); quien
+// rote en otro orden los mueve a mano. Sin los asteriscos de nota al pie. El
+// resto, tal cual, con «Inglés comunicativo 1…» en minúscula y con número.
+MALLAS_UDEC_EXTRA['UDEC-MEDICINA']={
+  1:['Química General y Orgánica Básica','Biología Celular','Introducción a la Práctica Médica','Anatomía Integrada','Autocuidado y Desarrollo para el Rol Profesional'],
+  2:['Bioquímica y Biología Molecular','Histología Humana','Salud Pública y Promoción de la Salud'],
+  3:['Fisiología I','Embriología Humana','Bioética I: Relación Clínica','Herramientas Básicas para la Investigación','Microbiología','Inglés comunicativo 1 Nivel Básico'],
+  4:['Fisiología II','Inmunología','Investigación en Salud','Desarrollo Biopsicosocial y Salud Mental','Inglés comunicativo 2 Nivel Básico Alto'],
+  5:['Fisiopatología Medicina','Farmacología','Semiología','Patología General','Inglés comunicativo 3 Nivel Preintermedio'],
+  6:['Medicina Interna I','Anatomía Patológica','Taller de Integración Biomédica','Prevención Clínica y Salud Familiar'],
+  7:['Medicina Interna II','Geriatría y Gerontología','Epidemiología'],
+  8:['Administración en Salud','Patología Quirúrgica','Bioética II: Problemas Bioéticos al Final y al Inicio de la Vida'],
+  9:['Especialidades Médicas','Integrado de Obstetricia y Ginecología','Integrado de Pediatría'],
+  10:['Integrado de Salud Mental'],
+  11:['Internado de Especialidades'],
+  12:['Internado de Pediatría','Internado de Obstetricia y Ginecología'],
+  13:['Internado de Cirugía','Internado de Salud Pública y Medicina Familiar'],
+  14:['Internado de Medicina Interna','Internado de Neurología'],
+};
+
+// ─── Facultad de Odontología ──────────────────────────────────────────────────
+// Odontología del Campus Concepción. Sale del PDF «ODONTOLOGÍA · Facultad de
+// Odontología» que enlaza su ficha de admisión (admision.udec.cl/odontologia,
+// «Descarga la malla aquí»), leído el 2026-12-26. Dura 11 semestres (SEM I a
+// SEM XI). Fuera los ocho «Electivos/Complementarios» (3.° a 10.°), que no
+// nombran un curso. Queda el «Internado en Salud Familiar y Comunitaria» (11.°).
+// Los números romanos van con I mayúscula, como se ven en la imagen (la capa de
+// texto del PDF trae varios con «l» minúscula). El resto, tal cual.
+MALLAS_UDEC_EXTRA['UDEC-ODONTOLOGIA']={
+  1:['Biología Celular','Introducción a la Odontología','Innovación y Emprendimiento','Anatomía Descriptiva','Física Aplicada a la Odontología','Química General','Inglés Comunicativo I Nivel Básico'],
+  2:['Histología Humana','Odontología Integrada I','Salud Pública I','Fundamentos de Bioseguridad y Calidad en la Atención Clínica Odontológica','Anatomía Topográfica Cabeza y Cuello','Química Orgánica Básica','Inglés Comunicativo II Nivel Básico Alto'],
+  3:['Embriología e Histología Bucodentaria','Bioquímica en Odontología','Fisiología Celular y Neurociencia','Fundamentos de Materiales Dentales','Odontología Integrada II','Salud Pública II'],
+  4:['Fisiología de Sistemas','Microbiología e Inmunología','Odontología Integrada III','Fisiología Oral','Imagenología','Crecimiento y Desarrollo Craneofacial','Metodología de la Investigación'],
+  5:['Fisiopatología','Odontología Integrada IV','Oclusión I','Cariología','Fundamentos para el Diagnóstico de Salud Oral','Seguridad y Calidad en la Atención Clínica Odontológica'],
+  6:['Farmacología en Odontología','Odontología Integrada V','Oclusión II','Fundamentos de Patología','Anestesiología Oral','Diagnóstico Integrado'],
+  7:['Rehabilitación Oral','Endodoncia','Patología Oral I','Odontopediatría I','Proyecto de Investigación I','Periodoncia','Urgencias Odontológicas'],
+  8:['Patología Oral II','Odontología Legal y Forense','Ortodoncia','Odontopediatría II','Cirugía Oral I','Clínica Integrada I'],
+  9:['Clínica Integrada II','Odontopediatría III','Proyecto de Investigación II','Cirugía Oral II','Cuidados Paliativos y Odontogeriatría'],
+  10:['Clínica Integrada III','Odontopediatría IV','Cirugía Oral III','Gestión y Administración'],
+  11:['Internado en Salud Familiar y Comunitaria'],
 };

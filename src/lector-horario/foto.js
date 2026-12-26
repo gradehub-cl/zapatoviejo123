@@ -8,10 +8,16 @@
 // o cuatro cifras, con al menos dos letras de verdad— y el resto del texto no
 // se toca. Corregir no autoriza nada: la sigla igual tiene que existir en el
 // catálogo para proponerse.
-function normalizarTextoOcrHorario(texto){
+// Hay siglas UC que terminan en letra de verdad ("MAT251I", "BIO285L"): con
+// `existe`, si la sigla tal cual está en el catálogo, esa letra no se vuelve número.
+function normalizarTextoOcrHorario(texto,existe){
   return String(texto||'').toUpperCase().replace(/(^|[^A-Z0-9_])([A-Z01|]{3})([0-9OIL|]{3}[0-9OIL|D]?)([A-Z]?)(?=$|[^A-Z0-9_])/g,
-    (m,antes,letras,num,extra)=>/[A-Z].*[A-Z]/.test(letras)&&/\d/.test(num)
-      ?antes+letras.replace(/[1|]/g,'I').replace(/0/g,'O')+num.replace(/[OD]/g,'0').replace(/[IL|]/g,'1')+extra:m);
+    (m,antes,letras,num,extra)=>{
+      if(!/[A-Z].*[A-Z]/.test(letras)||!/\d/.test(num))return m;
+      const inicio=letras.replace(/[1|]/g,'I').replace(/0/g,'O'),cifras=num.replace(/[OD]/g,'0').replace(/[IL|]/g,'1');
+      const literal=inicio+cifras.slice(0,3)+num.slice(3);
+      return antes+(existe&&!extra&&/[OILD]/.test(num.slice(3))&&existe(literal)?literal:inicio+cifras+extra);
+    });
 }
 // La L y la I también se confunden entre letras ("LIC2233"). Si la sigla leída
 // no existe, se prueban esos cambios y se acepta solo si UNA variante existe
@@ -175,14 +181,14 @@ function codigosDeFotoHorario(lecturas,existe){
     const palabras=Array.isArray(lectura.palabras)?lectura.palabras:[];
     if(palabras.length){
       for(const p of palabras){
-        const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,'')).trim();
+        const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,''),existe).trim();
         const m=SIGLA_FOTO_RE.exec(t);
         if(!m)continue;
         const seccion=m[3]!==undefined?seccionValida(Number(m[3])):m[2]?seccionDebajo(p,palabras):null;
         anotar(m[1],seccion);
       }
     }else{
-      for(const m of normalizarTextoOcrHorario(lectura.texto).matchAll(PATRON_SIGLA_FOTO))
+      for(const m of normalizarTextoOcrHorario(lectura.texto,existe).matchAll(PATRON_SIGLA_FOTO))
         anotar(m[2],m[3]===undefined?null:seccionValida(Number(m[3])));
     }
   }
@@ -392,7 +398,7 @@ function celdasDeFotoHorario(lecturas,existe,tenant){
     // mano, una que exista. "BC25" tiene forma de sigla, pero es una sala.
     const anclas=[],siglaDe=new Map();
     palabras.forEach(p=>{
-      const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,'')).trim();
+      const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,''),existe).trim();
       let m=SIGLA_FOTO_RE.exec(t);
       // "11C1103-": con una sola letra de verdad, normalizar no se atreve. Con
       // el catálogo a mano, se prueba 1→I y 0→O en las letras y vale solo si
@@ -504,7 +510,7 @@ function bloquesDeFotoHorario(lecturas,existe){
     if(dias.size<2||!filas.length)continue;
     const cerca=(lista,d)=>lista.reduce((a,b)=>d(b)<d(a)?b:a);
     for(const p of palabras){
-      const m=SIGLA_FOTO_RE.exec(normalizarTextoOcrHorario(p.t.replace(/[.,;:)\]]+$/,'')).trim());
+      const m=SIGLA_FOTO_RE.exec(normalizarTextoOcrHorario(p.t.replace(/[.,;:)\]]+$/,''),existe).trim());
       if(!m)continue;
       const [dia,cab]=cerca([...dias],([,c])=>Math.abs(c.x0-p.x0));
       const fila=cerca(filas,f=>Math.abs(f.cy-p.cy));

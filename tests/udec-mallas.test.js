@@ -1,4 +1,4 @@
-// Las mallas de la UdeC: Enfermería y Derecho del Campus Concepción, de los PDF
+// Las mallas de la UdeC: Enfermería, Derecho, Psicología, Medicina y Odontología del Campus Concepción, de los PDF
 // que enlazan sus fichas de admisión (mallas-udec.js). Lo que no puede
 // pasar: que la carrera prometa una malla que no está, que el archivo no se pida
 // o no se publique, que entren los casilleros «Complementario» o un ramo
@@ -25,12 +25,14 @@ assert.match(scripts[0].src,/^mallas-udec\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-udec.js','utf8'),ctx);
 const MU=run('MALLAS_UDEC_EXTRA'),udec=run('CARRERAS_DECLARABLES.udec');
 
-// Dos carreras con malla (antes una: entró Derecho, #1445), ambas de Concepción.
+// Cinco carreras con malla (antes cuatro: entró Odontología, #1445), todas de Concepción.
 const conMalla=udec.filter(c=>'malla' in c);
-assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería'],'las de Campus Concepción, sin sufijo de sede');
-assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA']);
+assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería','Medicina','Odontología','Psicología'],'las de Campus Concepción, sin sufijo de sede');
+assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA','UDEC-MEDICINA','UDEC-ODONTOLOGIA','UDEC-PSICOLOGIA']);
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas son las que declaran las carreras');
-for(const c of conMalla)assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
+for(const c of conMalla.filter(c=>!['Medicina','Odontología'].includes(c.n)))assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
+assert.equal(udec.find(c=>c.n==='Medicina').semestres,14,'Medicina dura 14 semestres, SEM I a SEM XIV');
+assert.equal(udec.find(c=>c.n==='Odontología').semestres,11,'Odontología dura 11 semestres, SEM I a SEM XI');
 for(const n of ['Enfermería – Chillán','Enfermería – Los Ángeles','Derecho – Chillán'])
   assert.ok(!('malla' in udec.find(c=>c.n===n)),n+' tiene su propia ficha y sigue sin malla');
 
@@ -72,6 +74,68 @@ for(const [s,r] of [[2,'Derecho Romano II'],[2,'Introducción al Derecho II'],[4
 assert.ok(run("mallaDeCarrera('udec','UDEC-DERECHO')[6].includes('Contratos Civiles')"),'el cargador encuentra Derecho');
 assert.equal(run("mallaDeCarrera('uach','UDEC-DERECHO')"),null,'no se cruza con otra universidad');
 
+// Psicología (Concepción), del PDF «PSICOLOGÍA · Facultad de Ciencias Sociales».
+const p=MU['UDEC-PSICOLOGIA'],todosP=Object.values(p).flat();
+assert.equal(Object.keys(p).join(),'1,2,3,4,5,6,7,8,9,10','diez semestres, como el PDF');
+assert.equal(todosP.length,45,'49 casilleros menos «Complementaria 1» y las tres «Electiva»');
+assert.equal(new Set(todosP.map(r=>r.toLowerCase())).size,todosP.length,'sin repetidos');
+for(const r of todosP){
+  assert.doesNotMatch(r,/complementari|electiv/i,'no nombra un curso: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+}
+assert.equal(p[1][0],'Bases Biológicas del Comportamiento-Psicología','1.° parte con Bases Biológicas, con su guion');
+assert.ok(p[1].includes('Epistemología'),'1.° trae Epistemología');
+assert.ok(p[2].includes('Inglés Comunicativo I Nivel Básico'));
+assert.ok(p[3].includes('Inglés Comunicativo II Nivel Elemental'));
+assert.ok(p[8].includes('Taller de Competencias de Investigación Aplicada'));
+assert.deepEqual([...p[9]],['Práctica Profesional I'],'9.° es solo la práctica, sin «Electiva 2»');
+assert.deepEqual([...p[10]],['Práctica Profesional II'],'10.° es solo la práctica, sin «Electiva 3»');
+assert.ok(run("mallaDeCarrera('udec','UDEC-PSICOLOGIA')[10].includes('Práctica Profesional II')"),'el cargador encuentra Psicología');
+assert.equal(run("mallaDeCarrera('uach','UDEC-PSICOLOGIA')"),null,'no se cruza con otra universidad');
+assert.equal(run("mallaDeCarrera('udec','UAI-PSICOLOGIA')"),null,'ni recibe la Psicología de otra');
+
+// Medicina (Concepción), del PDF «MEDICINA · Facultad de Medicina».
+const med=MU['UDEC-MEDICINA'],todosM=Object.values(med).flat();
+assert.equal(Object.keys(med).join(),'1,2,3,4,5,6,7,8,9,10,11,12,13,14','catorce semestres, como el PDF');
+assert.equal(todosM.length,45,'48 casilleros menos los dos «Electivo» y «Complementario»');
+assert.equal(new Set(todosM.map(r=>r.toLowerCase())).size,todosM.length,'sin repetidos');
+for(const r of todosM){
+  assert.doesNotMatch(r,/complementari|electiv|\*/i,'no nombra un curso o trae la nota al pie: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+}
+assert.equal(med[1][0],'Química General y Orgánica Básica','1.° parte con Química General y Orgánica Básica');
+assert.ok(med[1].includes('Anatomía Integrada'),'Anatomía Integrada (I-II) va en su primer semestre');
+assert.ok(!med[2].includes('Anatomía Integrada'));
+assert.ok(med[3].includes('Inglés comunicativo 1 Nivel Básico'));
+assert.ok(med[8].includes('Bioética II: Problemas Bioéticos al Final y al Inicio de la Vida'));
+assert.ok(med[9].includes('Especialidades Médicas'),'Especialidades Médicas (IX-X) va en 9.°');
+assert.deepEqual([...med[10]],['Integrado de Salud Mental'],'10.° es el tercer trimestre');
+assert.deepEqual([...med[11]],['Internado de Especialidades'],'11.° es un solo internado, sin sus rotaciones');
+assert.deepEqual([...med[14]],['Internado de Medicina Interna','Internado de Neurología'],'14.° cierra con dos internados');
+assert.ok(run("mallaDeCarrera('udec','UDEC-MEDICINA')[14].includes('Internado de Neurología')"),'el cargador encuentra Medicina');
+assert.equal(run("mallaDeCarrera('uach','UDEC-MEDICINA')"),null,'no se cruza con otra universidad');
+assert.equal(run("mallaDeCarrera('udec','USACH-MEDICINA')"),null,'ni recibe la Medicina de otra');
+for(const n of ['Medicina Veterinaria','Medicina Veterinaria – Chillán'])
+  assert.ok(!('malla' in udec.find(c=>c.n===n)),n+' no hereda la malla de Medicina');
+
+// Odontología (Concepción), del PDF «ODONTOLOGÍA · Facultad de Odontología».
+const odo=MU['UDEC-ODONTOLOGIA'],todosO=Object.values(odo).flat();
+assert.equal(Object.keys(odo).join(),'1,2,3,4,5,6,7,8,9,10,11','once semestres, como el PDF');
+assert.equal(todosO.length,62,'70 casilleros menos los ocho «Electivos/Complementarios»');
+assert.equal(new Set(todosO.map(r=>r.toLowerCase())).size,todosO.length,'sin repetidos');
+for(const r of todosO){
+  assert.doesNotMatch(r,/complementari|electiv/i,'no nombra un curso: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+  assert.doesNotMatch(r,/ [IVX]*l[IVX]*( |$)/,'romano con «l» de la capa de texto: '+r);
+}
+assert.deepEqual([...odo[1]],['Biología Celular','Introducción a la Odontología','Innovación y Emprendimiento','Anatomía Descriptiva','Física Aplicada a la Odontología','Química General','Inglés Comunicativo I Nivel Básico'],'1.° tal como el PDF');
+assert.ok(odo[2].includes('Fundamentos de Bioseguridad y Calidad en la Atención Clínica Odontológica'));
+assert.ok(odo[10].includes('Cirugía Oral III'));
+assert.deepEqual([...odo[11]],['Internado en Salud Familiar y Comunitaria'],'11.° es el internado');
+assert.ok(run("mallaDeCarrera('udec','UDEC-ODONTOLOGIA')[11].includes('Internado en Salud Familiar y Comunitaria')"),'el cargador encuentra Odontología');
+assert.equal(run("mallaDeCarrera('uach','UDEC-ODONTOLOGIA')"),null,'no se cruza con otra universidad');
+assert.equal(run("mallaDeCarrera('udec','UCH-ODONTOLOGIA')"),null,'ni recibe la Odontología de otra');
+
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/\smallas-udec\.js\s/,'deploy.yml publica mallas-udec.js');
-console.log('OK UdeC: Enfermería ('+todos.length+') y Derecho ('+todosD.length+') de Concepción en 10 semestres, carga diferida y sin cruces');
+console.log('OK UdeC: Enfermería ('+todos.length+'), Derecho ('+todosD.length+'), Psicología ('+todosP.length+'), Medicina ('+todosM.length+', 14 semestres) y Odontología ('+todosO.length+', 11 semestres) de Concepción, carga diferida y sin cruces');

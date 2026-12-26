@@ -123,6 +123,8 @@
 #2054 solo-main functions/ga (proxy de GA)
 #2116 solo-main solo SQL (se aplica desde main)
 #2263 solo-main solo SQL (se aplica desde main)
+#2735 solo-main SQL (date_consensus.sql; el SQL se aplica desde main)
+#2740 solo-main SQL (consenso_periodo.sql)
 #2139 solo-main cron de Buscacursos (bin/, SQL y workflow)
 #2043 solo-main minificar dist/ en el deploy de la web
 #2048 solo-main minificar dist/ en el deploy de la web
@@ -175,11 +177,13 @@
 #1979 solo-main rediseño del panel de profes (#1971)
 #2211 solo-main Admin › Hoy no existe en ios
 #2212 solo-main «terminó hoy/ayer» de Admin › Clases y Por cobrar no existe en ios
+#2760 no-aplica mostrarQRInvitacion no existe en ios (alumnos-compartir.js de ios no tiene «Mostrar QR»)
 
 # Deploy, bin/ y functions/
 #2404 solo-main cron de Buscacursos (bin/)
 #2501 solo-main bin/divergencia.js (herramienta del repo)
 #2644 solo-main functions/mcp
+#2730 solo-main bin/minificar-dist.js (deploy)
 
 # Mismo cambio con otra PR en ios
 #2268 ya-esta ios lo tiene como #2269 (sync; pestanas.js no existe en ios)
