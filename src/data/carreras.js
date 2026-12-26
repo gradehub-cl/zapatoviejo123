@@ -633,8 +633,8 @@ const CARRERAS_DECLARABLES={
   // admision.uv.cl/carreras (leída el 23-12-2026), con el nombre tal como sale
   // ahí. Las que se dictan en más de una sede (Santiago, San Felipe, Viña del
   // Mar) comparten una sola ficha, así que van una vez y sin sede en el nombre.
-  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
-  // Fuente: docs/mallas-uv.md.
+  // Solo Derecho trae malla, en mallas-uv.js; en las demás quien estudia una
+  // la elige y arma sus ramos a mano. Fuente: docs/mallas-uv.md.
   uv:[
     {n:'Arquitectura'},
     {n:'Cine'},
@@ -658,7 +658,7 @@ const CARRERAS_DECLARABLES={
     {n:'Psicología'},
     {n:'Sociología'},
     {n:'Trabajo Social'},
-    {n:'Derecho'},
+    {n:'Derecho',malla:'UV-DERECHO'},
     {n:'Nutrición y Dietética'},
     {n:'Química y Farmacia'},
     {n:'Pedagogía en Filosofía'},
