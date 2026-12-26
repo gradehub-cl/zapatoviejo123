@@ -109,6 +109,7 @@ function abrirCompartirHorario(plan,{imagen=null,desde='armador'}={}){
     },
     async imagen(){
       let archivo=null;
+      decir('Preparando la imagen…');
       try{archivo=await imagen();}catch(e){}
       if(!archivo){decir('No pudimos crear la imagen');return;}
       try{
@@ -117,14 +118,22 @@ function abrirCompartirHorario(plan,{imagen=null,desde='armador'}={}){
           const url=URL.createObjectURL(archivo),a=document.createElement('a');
           a.href=url;a.download=archivo.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
         }
-        medir('imagen');
-      }catch(e){if(!e||e.name!=='AbortError')decir('No se pudo compartir la imagen');}
+        medir('imagen');decir('');
+      }catch(e){decir(e&&e.name==='AbortError'?'':'No se pudo compartir la imagen');}
     },
   };
-  d.addEventListener('click',e=>{
+  // Mientras una corre, otro toque no la repite. Sin `disabled`: el botón
+  // tocado perdería el foco. «Cerrar» y tocar fuera no pasan por la guarda.
+  let ocupado=false;
+  d.addEventListener('click',async e=>{
     if(e.target===d){cerrar();return;}
     const b=e.target.closest&&e.target.closest('[data-ch]');
-    if(b)acciones[b.dataset.ch]();
+    if(!b)return;
+    const accion=b.dataset.ch;
+    if(!['link','copiar','imagen'].includes(accion)){acciones[accion]();return;}
+    if(ocupado)return;
+    ocupado=true;
+    try{await acciones[accion]();}finally{ocupado=false;}
   });
   d.addEventListener('close',()=>d.remove());
   if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
