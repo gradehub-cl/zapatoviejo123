@@ -27,7 +27,11 @@ function elegirExigenciaRamo(valor){
   }
   modalExigencia=e;
   const caja=document.getElementById('m-ramo-exigencia');
+  // Redibujar borra el botón tocado: el foco pasa al que queda marcado. Desde
+  // «Otra» no se mueve, porque la persona ya va a otro control.
+  const enBoton=!!document.activeElement?.closest?.('#m-ramo-exigencia button');
   if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:['elegirExigenciaRamo'],etiqueta:'Exigencia de las pruebas',titulo:false});
+  if(enBoton)caja?.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
   describirExigenciaRamo();
   limpiarErrorCampo('m-ramo-exig-otra','m-ramo-exig-error');
 }

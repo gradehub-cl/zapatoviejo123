@@ -76,6 +76,11 @@ function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
     <div class="adm-hoy-vacio" data-hoy-vacio hidden><span aria-hidden="true">✓</span><b>Nada espera por ti</b><small>Postulaciones, centros, denuncias, cobros y comentarios al día.</small></div>
   </div>`;
 }
+// Una sección que no cargó conserva su título y deja repetir solo esa carga.
+function falloConTituloAdmin(caja,titulo,que,reintentar){
+  caja.innerHTML=titulo+'<div data-fallo-admin></div>';
+  pintarFalloCarga(caja.querySelector('[data-fallo-admin]'),que,reintentar);
+}
 // Suma lo visible: filas, denuncias y comentarios pendientes. Sin nada, el
 // estado vacío; el número también va en la pestaña y en el riel.
 function contarHoyAdmin(raiz){
@@ -90,7 +95,8 @@ function contarHoyAdmin(raiz){
   const cuenta=(k,n)=>{const c=hoy.querySelector(`[data-hoy-cuenta="${k}"]`);if(c)c.textContent=n?String(n):'';};
   cuenta('decide',decide);cuenta('comentarios',comentarios);
   const grupoDecide=hoy.querySelector('[data-hoy-decide]'),seccion=grupoDecide&&padre(grupoDecide);if(seccion)seccion.hidden=!decide;
-  const vacio=hoy.querySelector('[data-hoy-vacio]');if(vacio)vacio.hidden=total>0;
+  // Si algo no cargó, no se sabe si hay pendientes: «Nada espera por ti» sería falso.
+  const vacio=hoy.querySelector('[data-hoy-vacio]');if(vacio)vacio.hidden=total>0||[...hoy.querySelectorAll('[data-fallo-reintentar]')].some(visible);
   const tab=raiz.querySelector('[data-admin-area="hoy"]');
   if(tab){tab.innerHTML=`Hoy${total?` <span class="adm-hoy-n" aria-hidden="true">${total}</span>`:''}`;tab.setAttribute('aria-label',total?`Hoy, ${total} ${total===1?'pendiente':'pendientes'}`:'Hoy');}
   if(typeof marcarPendientesNavAdmin==='function')marcarPendientesNavAdmin(total);
@@ -159,9 +165,15 @@ async function pintarComentariosAdmin(raiz,{todos=false}={}){
     const {data,error}=await supabaseClient.rpc('admin_comentarios');
     if(version!==comentariosAdminVersion||!caja.isConnected)return;
     // Sin el SQL la sección no aparece: el panel sigue igual que antes.
-    if(error){caja.hidden=sqlClasesDesactualizado(error);if(!caja.hidden)lista.innerHTML='<p class="profesor-info" role="alert">No pudimos cargar los comentarios. Actualiza para intentar de nuevo.</p>';caja.dataset.pendientes='0';contarHoyAdmin(raiz);return;}
+    if(error)throw error;
     datos=data&&typeof data==='object'?data:{};
-  }catch(e){if(caja.isConnected){caja.hidden=false;lista.innerHTML='<p class="profesor-info" role="alert">No pudimos cargar los comentarios. Revisa tu conexión.</p>';}return;}
+  }catch(e){
+    if(version!==comentariosAdminVersion||!caja.isConnected)return;
+    caja.hidden=sqlClasesDesactualizado(e);caja.dataset.pendientes='0';
+    if(caja.hidden)lista.innerHTML='';
+    else pintarFalloCarga(lista,'los comentarios',()=>pintarComentariosAdmin(raiz,{todos}));
+    contarHoyAdmin(raiz);return;
+  }
   const pendientes=Array.isArray(datos.pendientes)?datos.pendientes:[];
   const total=Number(datos.total_pendientes)||pendientes.length;
   caja.dataset.pendientes=String(total);
@@ -237,17 +249,31 @@ function embudoAdminHTML(e){
   return barrasAdminHTML({titulo:'Dónde se quedan',resumen:`Estudiantes que crearon cuenta en los últimos ${n('dias')} días`,
     filas:[{nombre:'Crearon cuenta',valor:cuentas,texto:milesViz(cuentas)},paso('Eligieron universidad','con_universidad'),paso('Cargaron ramos','con_ramos'),paso('Anotaron una nota','con_nota')]});
 }
+const TARJETAS_CRECIMIENTO_ADMIN=[
+  {titulo:'Activas por universidad',que:'las cuentas activas por universidad',pedir:()=>supabaseClient.rpc('admin_crecimiento_universidades'),html:universidadesAdminHTML},
+  {titulo:'Dónde se quedan',que:'dónde se quedan las cuentas nuevas',pedir:()=>supabaseClient.rpc('admin_embudo_cuentas',{p_dias:30}),html:embudoAdminHTML}
+];
 async function pintarCrecimientoExtraAdmin(raiz){
   const caja=raiz.querySelector('#admin-crecimiento-extra');
   if(!caja||caja.dataset.cargado)return;
+  // Al volver a entrar se repite solo lo que falló; lo que ya llegó no se toca.
+  const fallidas=[...caja.querySelectorAll('[data-fallo-reintentar]')];
+  if(fallidas.length){fallidas.forEach(b=>b.click());return;}
   caja.dataset.cargado='1';
-  const [u,e]=await Promise.allSettled([supabaseClient.rpc('admin_crecimiento_universidades'),supabaseClient.rpc('admin_embudo_cuentas',{p_dias:30})]);
+  const pedir=async t=>{try{return await t.pedir();}catch(error){return {error};}};
+  const respuestas=await Promise.all(TARJETAS_CRECIMIENTO_ADMIN.map(pedir));
   if(!caja.isConnected)return;
-  const ok=r=>r.status==='fulfilled'&&r.value&&!r.value.error;
-  const sinSql=r=>r.status==='fulfilled'&&r.value&&sqlClasesDesactualizado(r.value.error);
-  if(sinSql(u)&&sinSql(e)){caja.hidden=true;return;}
-  const tarjeta=(r,html)=>`<section class="adm-tarjeta adm-embudo">${ok(r)?html(r.value.data):'<p class="profesor-info" role="alert">No pudimos cargar estas cifras. Actualiza para intentar de nuevo.</p>'}</section>`;
-  caja.innerHTML=tarjeta(u,universidadesAdminHTML)+tarjeta(e,embudoAdminHTML);
+  caja.innerHTML=TARJETAS_CRECIMIENTO_ADMIN.map(()=>'<section class="adm-tarjeta adm-embudo"></section>').join('');
+  const secciones=[...caja.querySelectorAll('section')];
+  const pintar=(i,{data,error})=>{
+    const t=TARJETAS_CRECIMIENTO_ADMIN[i],seccion=secciones[i];
+    if(!error)seccion.innerHTML=t.html(data);
+    else if(sqlClasesDesactualizado(error))seccion.remove(); // sin el SQL no hay nada que reintentar
+    else falloConTituloAdmin(seccion,`<h3>${esc(t.titulo)}</h3>`,t.que,async()=>{const r=await pedir(t);if(seccion.isConnected)pintar(i,r);});
+    caja.hidden=!caja.querySelector('section');
+    if(caja.querySelector('[data-fallo-reintentar]'))delete caja.dataset.cargado;else caja.dataset.cargado='1';
+  };
+  respuestas.forEach((r,i)=>pintar(i,r));
 }
 
 // ── Comunicar: encuestas y comunicado, tema de la app y Wrapped en temporada ──
@@ -315,9 +341,15 @@ async function pintarDenunciasAdmin(raiz){
   try{
     const {data,error}=await supabaseClient.rpc('admin_denuncias');
     if(!caja.isConnected)return;
-    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'La bandeja estará disponible cuando se aplique supabase/denuncias_bloqueos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    if(error)throw error;
     filas=gruposDenunciasAdmin(data);
-  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  }catch(e){
+    if(!caja.isConnected)return;
+    if(sqlClasesDesactualizado(e))caja.innerHTML=titulo+'<p class="profesor-info" role="alert">La bandeja estará disponible cuando se aplique supabase/denuncias_bloqueos.sql.</p>';
+    else falloConTituloAdmin(caja,titulo,'las denuncias',()=>pintarDenunciasAdmin(raiz));
+    // La caja parte escondida: sin esto el aviso no se veía.
+    ordenarDenunciasHoyAdmin(raiz);return;
+  }
   caja.innerHTML=titulo+(filas.length
     ?`<p class="admin-hig-nota">${filas.length} ${filas.length===1?'contenido denunciado':'contenidos denunciados'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${filas.map(denunciaAdminHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias pendientes.</p>');
@@ -387,9 +419,15 @@ async function pintarDenunciasUsuariosAdmin(raiz){
   try{
     const {data,error}=await supabaseClient.rpc('admin_denuncias_usuarios');
     if(!caja.isConnected)return;
-    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'Estará disponible cuando se aplique supabase/amigos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    if(error)throw error;
     grupos=gruposDenunciasUsuarios(data);
-  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  }catch(e){
+    if(!caja.isConnected)return;
+    if(sqlClasesDesactualizado(e))caja.innerHTML=titulo+'<p class="profesor-info" role="alert">Estará disponible cuando se aplique supabase/amigos.sql.</p>';
+    else falloConTituloAdmin(caja,titulo,'las denuncias de usuarios',()=>pintarDenunciasUsuariosAdmin(raiz));
+    // La caja parte escondida: sin esto el aviso no se veía.
+    ordenarDenunciasHoyAdmin(raiz);return;
+  }
   caja.innerHTML=titulo+(grupos.length
     ?`<p class="admin-hig-nota">${grupos.length} ${grupos.length===1?'cuenta denunciada':'cuentas denunciadas'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${grupos.map(denunciaUsuarioHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias de usuarios pendientes.</p>');

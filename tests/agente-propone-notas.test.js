@@ -155,6 +155,52 @@ const nota = (ramoRun, cat, slot) => {
   chk('la vaciada no se escribió', nota(a.run, 'c2') === undefined);
   chk('la otra sí', nota(a.run, 'c3', 0) === 6);
 
+  console.log('\n=== Un campo con algo que no es nota se avisa y no se guarda nada ===');
+  // Un campo de mentira que registra lo que la hoja le hace.
+  const campo = (value) => ({ value, attrs: {}, focus() { a.foco = this; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } });
+  const hoja = (valores) => valores.forEach((v, i) => { a.campos['prop-nota-' + i] = campo(v); a.campos['prop-nota-' + i + '-error'] = { textContent: '', hidden: true }; });
+  const invalido = i => a.campos['prop-nota-' + i].attrs['aria-invalid'] === 'true';
+  const error = i => a.campos['prop-nota-' + i + '-error'];
+  const guardar = async () => { a.ctx.guardarPropuestaNotasEditada('11111111-2222-3333-4444-555555555555'); await new Promise(r => setTimeout(r, 0)); };
+  const pendiente = () => a.resueltas.length === 0 && a.run('propuestasNotasAgente.length') === 1;
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  hoja(['7,8', '6,0']);
+  await guardar();
+  chk('no se escribió ninguna nota', nota(a.run, 'c2') === undefined && nota(a.run, 'c3', 0) === undefined);
+  chk('la propuesta sigue pendiente', pendiente());
+  chk('solo el inválido queda marcado', invalido(0) && !invalido(1) && error(1).hidden);
+  chk('su error dice el rango de la cuenta', !error(0).hidden && error(0).textContent.includes(a.run('rangoNotasTexto()')));
+  chk('y el foco queda en él', a.foco === a.campos['prop-nota-0']);
+  a.campos['prop-nota-0'].value = '5,8';
+  a.ctx.limpiarErrorCampo('prop-nota-0', 'prop-nota-0-error');
+  chk('al corregir se borra el error', !invalido(0) && error(0).hidden);
+  await guardar();
+  chk('y al guardar entran las dos', nota(a.run, 'c2') === 5.8 && nota(a.run, 'c3', 0) === 6);
+
+  a = app(fila([{ evaluacion: 'Interrogación 1', valor: 5 }, { evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  hoja([' ', 'abc', '0']);
+  await guardar();
+  chk('con varios inválidos se marcan todos, y el vacío no', !invalido(0) && invalido(1) && invalido(2) && pendiente());
+  chk('el foco va al primero inválido', a.foco === a.campos['prop-nota-1']);
+
+  // La hoja de verdad: cada campo trae su error enlazado y lo borra al escribir.
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }]));
+  const contenido = a.campos['modal-content'] = { innerHTML: '' };
+  a.ctx.abrirEditarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('la hoja enlaza cada campo con su error', /id="prop-nota-0"[^>]*aria-describedby="prop-nota-0-error"/.test(contenido.innerHTML) && /<p id="prop-nota-0-error" role="alert" hidden/.test(contenido.innerHTML));
+  chk('y lo borra al escribir', /data-al-escribir="limpiarErrorCampo" data-args-al-escribir="\[&quot;prop-nota-0&quot;,&quot;prop-nota-0-error&quot;\]"/.test(contenido.innerHTML));
+
+  console.log('\n=== En la USM (0 a 100) vale su escala ===');
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  a.run(`S.tenant='usm'`);
+  hoja(['85', '101']);
+  await guardar();
+  chk('85 vale y 101 no', !invalido(0) && invalido(1) && pendiente());
+  chk('el error dice entre 0 y 100', /entre 0 y 100/.test(error(1).textContent));
+  a.campos['prop-nota-1'].value = '100';
+  await guardar();
+  chk('corregido, se guardan 85 y 100', nota(a.run, 'c2') === 85 && nota(a.run, 'c3', 0) === 100);
+
   console.log('\n=== Rechazar no cambia ninguna nota ===');
   a = app(fila([{ evaluacion: 'Interrogación 1', valor: 2.0 }]));
   a.ctx.confirmarDescartarPropuestaNotas('11111111-2222-3333-4444-555555555555');

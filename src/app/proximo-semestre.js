@@ -1469,29 +1469,56 @@ function proximoRenombrarGuardado(id){
   if(!fila||!g)return;
   fila.innerHTML=`<label class="px-oculto" for="px-renombrar">Nombre del horario</label>
     <input type="text" id="px-renombrar" class="px-buscar px-renombrar" maxlength="60" value="${esc(g.nombre)}" autocomplete="off"
-      data-al-enter="proximoRenombrarListo" data-args-al-enter="${argsAccion(id,'$valor')}" data-al-salir="proximoRenombrarListo" data-args-al-salir="${argsAccion(id,'$valor')}"/>`;
+      data-al-enter="proximoRenombrarListo" data-args-al-enter="${argsAccion(id,'$valor','$evento')}" data-al-salir="proximoRenombrarListo" data-args-al-salir="${argsAccion(id,'$valor')}"/>`;
   const campo=document.getElementById('px-renombrar');
-  if(campo){campo.focus();campo.select?.();}
+  if(!campo)return;
+  // Cancela solo el nombre: sin frenarlo, el Escape global cierra la hoja.
+  campo.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    e.preventDefault();e.stopPropagation();
+    proximoRenombrarCerrar(id,true);
+  });
+  campo.focus();campo.select?.();
 }
-function proximoRenombrarListo(id,valor){
+// `enter`: el evento si se terminó con Enter; al salir del campo no viene.
+function proximoRenombrarListo(id,valor,enter){
+  // Sin esto, el mismo Enter aprieta el botón que recibe el foco.
+  enter?.preventDefault();
   const nombre=String(valor||'').replace(/\s+/g,' ').trim().slice(0,60);
   const g=proximoGuardados().find(x=>x.id===id);
   if(g&&nombre&&nombre!==g.nombre){
     S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);
     save();
   }
-  if(document.getElementById('px-renombrar')){proximoPintarGuardados();proximoPintarHorarios();}
+  proximoRenombrarCerrar(id,!!enter);
+}
+function proximoRenombrarCerrar(id,volver){
+  const campo=document.getElementById('px-renombrar');
+  if(!campo)return;
+  // Repintar saca el campo y eso dispara su focusout, que volvería a guardar.
+  campo.removeAttribute('data-al-salir');
+  proximoPintarGuardados();proximoPintarHorarios();
+  if(volver)document.querySelector(`#px-guardados [data-guardado="${idSeguro(id)}"] [data-accion="proximoRenombrarGuardado"]`)?.focus();
 }
 function proximoBorrarGuardado(id){
   const g=proximoGuardados().find(x=>x.id===id);
   if(!g)return;
   showConfirm(`¿Borrar «${g.nombre}»?`,'Se borra de todos tus dispositivos. Tus ramos y notas no cambian.',()=>{
+    const lugar=proximoGuardados().findIndex(x=>x.id===id);
     S.horariosGuardados=proximoGuardados().filter(x=>x.id!==id);
     if(_proximo.guardado===id)_proximo.guardado=null;
     save();
     showToast('Horario borrado');
     proximoPintarGuardados();
     proximoPintarHorarios();
+    // El botón que abrió la pregunta ya no existe: sigue el plan que quedó en su lugar.
+    const planes=document.querySelectorAll('#px-guardados .px-gd-abrir');
+    let destino=planes[Math.min(Math.max(lugar,0),planes.length-1)];
+    if(!destino){
+      destino=document.querySelector('#px-guardados-zona .px-col-titulo')||document.querySelector('#modal-content .modal-title');
+      if(destino)destino.tabIndex=-1;
+    }
+    destino?.focus();
   },{label:'Borrar',focusCancel:true});
 }
 function proximoPintarGuardados(){
