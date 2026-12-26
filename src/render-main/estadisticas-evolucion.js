@@ -16,7 +16,7 @@ function fechaNotaEvolucion(n,c){
 function textoFechaEvolucion(p){
   if(!p.fecha)return 'Sin fecha';
   if(p.origen==='evaluacion')return fechaCorta(p.fecha);
-  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short'}).format(new Date(p.tiempo));
+  return new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'short'}).format(new Date(p.tiempo));
 }
 // Cada paso consulta gpa sobre una copia con solo las notas conocidas hasta ahí.
 // Así se conservan créditos, compuertas, descartes y vínculos entre ramos.
@@ -53,9 +53,11 @@ function modeloEvolucionStats(){
 }
 function puntosRangoEvolucion(rango,notas,historial,ramos,actual,ahora=new Date()){
   if(rango!=='mes'&&rango!=='semana')return notas;
-  const inicio=rango==='mes'?new Date(ahora.getFullYear(),ahora.getMonth(),1):new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()-(ahora.getDay()+6)%7);
-  const fin=rango==='mes'?new Date(ahora.getFullYear(),ahora.getMonth()+1,1):new Date(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()+7);
-  return notas.filter(p=>p.tiempo!==null&&p.tiempo>=inicio.getTime()&&p.tiempo<fin.getTime());
+  // Se comparan días de Chile, no instantes: el reloj del teléfono puede estar en
+  // otra zona. El día 0 (1-1-1970) fue jueves; con +3 la semana parte el lunes.
+  const periodo=dia=>rango==='mes'?dia.slice(0,7):Math.floor((Date.parse(dia)/864e5+3)/7);
+  const hoy=periodo(fechaHorarioChile(ahora));
+  return notas.filter(p=>p.tiempo!==null&&periodo(p.origen==='evaluacion'?p.fecha:fechaHorarioChile(p.tiempo))===hoy);
 }
 function textoDeltaEvolucion(delta){
   if(delta===null)return 'Primer promedio';
