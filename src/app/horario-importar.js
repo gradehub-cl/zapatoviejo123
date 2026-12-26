@@ -72,6 +72,7 @@ function mostrarSalidaAManoHorario(){
   if(b)b.hidden=false;
 }
 function horarioAMano(){
+  if(typeof obHorario!=='undefined'&&obHorario){obHorarioAMano();return;}
   openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
 }
 // ─── EL LECTOR LLEGA DESPUÉS ────────────────────────────────────────────────
@@ -613,6 +614,8 @@ function aplicarHorarioBuscacursos(){
     .filter(c=>c.checked).map(c=>(_horarioClasesUC||[])[Number(c.dataset.i)]).filter(Boolean);
   const enlaces=typeof canvasMiUCPendientes==='function'?canvasMiUCPendientes():0;
   if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length&&!enlaces){showToast('No marcaste nada',true);return false;}
+  // En el onboarding, recién ahora se crea la cuenta (onboarding-ramos.js).
+  if(typeof terminarOnboardingConHorario==='function'&&!terminarOnboardingConHorario())return false;
   const puestos=agregarRamosPropuestos(marcados);
   let actualizados=0,horarios=0;
   // Se vuelve a buscar el ramo por id Y sigla: si entretanto se borró o se le
