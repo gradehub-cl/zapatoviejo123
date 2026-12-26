@@ -50,6 +50,8 @@ function proximoEstadoInicial(dueno=null,nuevo=false){
     vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},topes:0,aMano:false,deVuelta:false,
     // Tomar solo `cuantos` de los ramos (null: todos), con los `seguros` sí o sí.
     cuantos:null,seguros:new Set(),
+    // Ramos a los que puede faltar si topan, y qué opción va primero.
+    falta:new Set(),prioridad:'',
     // Ver secciones-pegadas.js.
     pegadas:new Map(),llenas:new Map(),rearme:null};
   if(!dueno)return plan;
@@ -244,6 +246,7 @@ function abrirProximoSemestre(volviendo=false){
     ${proximoBuscadorHTML()}
     <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
     <div id="px-cuantos"></div>
+    <div id="px-ajustes"></div>
     <div id="px-pegar"></div>
     <p id="px-limite" class="px-nota">${proximoLimiteTexto()}</p>
     <div class="modal-btns">
@@ -321,7 +324,7 @@ function proximoEscritorioHTML(incrustado=false){
         <button type="button" class="px-cerrar" data-accion="closeModal" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </header>`}
       <div class="px-cuerpo">
-        <section class="px-col px-col-ramos" data-vista="${_proximo.vista==='ajustes'&&_proximo.ramos.length?'ajustes':'ramos'}" aria-labelledby="px-ramos-titulo">
+        <section class="px-col px-col-ramos" data-vista="${proximoVistaCol(_proximo.vista)}" aria-labelledby="px-ramos-titulo">
           <div class="px-v-ramos">
           <h3 class="px-col-titulo" id="px-ramos-titulo">Tus ramos</h3>
           ${proximoBuscadorHTML()}
@@ -425,7 +428,7 @@ function proximoAgregar(sigla,nombre){
 }
 function proximoQuitar(sigla){
   _proximo.ramos=_proximo.ramos.filter(r=>r.sigla!==sigla);
-  _proximo.seguros.delete(sigla);
+  _proximo.seguros.delete(sigla);_proximo.falta.delete(sigla);
   _proximo.guardado=null;_proximo.opcion=0;_proximo.rearme=null;
   proximoPintarRamos();
   proximoRecargarHorarios();
@@ -653,7 +656,13 @@ function proximoAlternarDia(d,boton){
   if(_proximo.diasLibres.has(d))_proximo.diasLibres.delete(d);else _proximo.diasLibres.add(d);
   if(boton)boton.setAttribute('aria-pressed',String(_proximo.diasLibres.has(d)));
   _proximo.opcion=0;_proximo.guardado=null;
-  proximoPintarHorarios();
+  proximoTrasAjuste();
+}
+// Un ajuste se cambia mirando los horarios, eligiendo ramos o armándolo a mano.
+function proximoTrasAjuste(){
+  if(document.getElementById('px-horarios')){proximoPintarHorarios();return;}
+  proximoPintarAjustes();
+  if(document.getElementById('am-grilla-zona'))armadorManualPintarGrilla();else armadorRecordar();
 }
 // El motor que busca el mejor horario y dice por qué (src/optimizador/) se baja
 // al abrir el armador. Mientras no llega, o si no llega, propone armarHorarios.
@@ -695,11 +704,15 @@ function proximoPreferencias(p=_proximo){
 // hora de llegada y de salida, campus y modalidad. Campus y modalidad salen de
 // la oferta cargada y solo aparecen si hay más de uno. Quedan en el equipo
 // (armadorRecordar), no en la cuenta.
-function proximoHayAjustes(p=_proximo){return !!(p.diasLibres.size||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.fijas).length);}
+function proximoHayAjustes(p=_proximo){return !!(p.diasLibres.size||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||p.falta.size||p.prioridad||Object.keys(p.fijas).length);}
+// Sin ramos o sin oferta no hay horarios que mirar al lado: los ajustes van a la
+// vista, debajo de los ramos (Lucas, 2026-12-26: «no tengo ni un tipo de
+// configuración»). Con horarios, una cosa a la vez.
+function proximoVistaCol(v){return !_proximo.ramos.length||proximoSinOferta()?'ambas':v;}
 function proximoVista(v){
   _proximo.vista=v;
   const col=document.querySelector('.px-col-ramos');
-  if(col)col.dataset.vista=v;
+  if(col)col.dataset.vista=proximoVistaCol(v);
   proximoPintarAjustes();
 }
 function proximoCambiarAjuste(tipo,valor){
@@ -726,26 +739,30 @@ function proximoCambiarAjuste(tipo,valor){
   else if(tipo==='todocampus')p.campus=new Set();
   else if(tipo==='todoformato')p.formato=new Set();
   else if(tipo==='topes')p.topes=valor?1:0;
+  else if(tipo==='falta')alterna(p.falta,valor);
+  else if(tipo==='prioridad')p.prioridad=valor||'';
   else if(tipo==='cuantos')p.cuantos=n;
   else if(tipo==='seguro'){
     if(!p.seguros.has(valor)&&p.seguros.size>=proximoCuantos(p)){showToast(`Ya tienes ${p.seguros.size} con candado. Quita uno o sube cuántos vas a tomar.`);return;}
     alterna(p.seguros,valor);
   }
-  else if(tipo==='limpiar')Object.assign(p,{diasLibres:new Set(),desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},topes:0});
+  else if(tipo==='limpiar')Object.assign(p,{diasLibres:new Set(),desde:null,hasta:null,campus:new Set(),formato:new Set(),bloqueos:new Set(),fijas:{},topes:0,falta:new Set(),prioridad:''});
   p.opcion=0;p.guardado=null;
   const eleccion=tipo==='cuantos'||tipo==='seguro';
   if(tipo==='fija'||tipo==='limpiar'||eleccion)p.rearme=null;
   if(typeof track==='function')track('proximo_ajuste',{tipo});
   if(eleccion)proximoPintarRamos();
-  proximoPintarHorarios();
+  proximoTrasAjuste();
 }
 function proximoPintarAjustes(){
   const caja=document.getElementById('px-ajustes');
   if(!caja)return;
-  const p=_proximo,periodo=proximoPeriodo(),ancho=p.paso==='todo';
+  // `manual`: dentro del armador a mano. `antes`: todavía no hay horarios al lado.
+  const p=_proximo,periodo=proximoPeriodo(),manual=!!caja.closest?.('.am-hoja'),ancho=!manual&&p.paso==='todo';
+  const antes=manual||p.paso==='ramos'||(ancho&&proximoVistaCol(p.vista)==='ambas'),motor=!manual&&proximoOptimiza();
   const filas=p.ramos.flatMap(r=>p.secciones.get(periodo+'|'+r.sigla)||[]);
-  // Sin oferta no hay nada que ajustar: en el teléfono taparía el mensaje.
-  if(!ancho&&!filas.length&&p.estadoHorarios!=='cargando'&&!proximoHayAjustes(p)){caja.innerHTML=caja._html='';return;}
+  // Mirando horarios sin secciones, en el teléfono taparían el mensaje.
+  if(!ancho&&!antes&&!filas.length&&p.estadoHorarios!=='cargando'&&!proximoHayAjustes(p)){caja.innerHTML=caja._html='';return;}
   const distintos=k=>[...new Set(filas.map(f=>f[k]).filter(Boolean))].sort();
   const mods=Object.entries(armadorModulosValidos()).map(([m,h])=>[Number(m),h]).sort((a,b)=>a[0]-b[0]),tras=armadorModuloTrasAlmuerzo();
   const nombreDia=Object.fromEntries(DIAS_HORARIO),orden=p.ramos.map(r=>r.sigla);
@@ -753,7 +770,9 @@ function proximoPintarAjustes(){
   const grupo=(titulo,cuerpo,clase='')=>`<div class="px-aj-grupo" role="group" aria-label="${titulo}"><span class="px-label">${titulo}</span><div class="px-aj-ops${clase}">${cuerpo}</div></div>`;
   const elegir=(tipo,titulo,actual,i)=>`<label class="px-aj-hora"><span class="px-label">${titulo}</span><select class="px-aj-sel px-num" data-aj="${tipo}"><option value="">Da igual</option>${mods.map(([m,h])=>`<option value="${m}"${m===actual?' selected':''}>${esc(h[i])}</option>`).join('')}</select></label>`;
   const varios=(tipo,titulo,set)=>{const v=distintos(tipo);return v.length>1?grupo(titulo,v.map(x=>op(tipo,x,x,set.has(x))).join('')):'';};
-  const html=(ancho?`<h3 class="px-col-titulo">Tus ramos</h3>
+  const nota=manual?'En la grilla te marcamos las horas que no quieres.'
+    :proximoSinOferta()?`Queda guardado en este equipo. Cuando lleguen las secciones de ${periodo}, tus horarios salen así.`:'Tus horarios van a salir así.';
+  const html=(antes?`<h3 class="px-col-titulo px-aj-titulo">Configura tu horario</h3><p class="px-nota">${esc(nota)}</p>`:ancho?`<h3 class="px-col-titulo">Tus ramos</h3>
       <div class="px-aj-ramos">${p.ramos.map(r=>{
         const color=`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>${esc(r.sigla)}`;
         return typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()
@@ -764,13 +783,14 @@ function proximoPintarAjustes(){
       <h3 class="px-col-titulo px-aj-titulo">Ajusta tu horario</h3>`:'')
     +grupo('Día libre',PROXIMO_DIAS_SEMANA.map(d=>op('dia',d,d==='W'?'Mi':nombreDia[d].slice(0,2),p.diasLibres.has(d),nombreDia[d]+' libre')).join(''),' px-aj-dias')
     // En el teléfono el resto va plegado para que la grilla no quede lejos.
-    +(ancho?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
+    +(ancho?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||p.falta.size||p.prioridad||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
+    +(motor?optPrioridadHTML(p,op,grupo):'')
     +(tras?grupo('Jornada',op('manana','','Mañana',p.hasta===tras-1,'Solo en la mañana')+op('tarde','','Tarde',p.desde===tras,'Solo en la tarde')):'')
     +`<div class="px-aj-horas">${elegir('desde','Llegar desde',p.desde,0)}${elegir('hasta','Irme hasta',p.hasta,1)}</div>`
     +varios('campus','Campus',p.campus)+varios('formato','Modalidad',p.formato)
     +proximoFijarHTML(p,periodo)
     +proximoBloqueosHTML(p)
-    +(proximoOptimiza()?`<label class="opt-topes"><span>Aceptar un módulo con tope de clases</span><input type="checkbox" role="switch" data-aj="topes"${p.topes?' checked':''}/></label>`:'')
+    +(motor?optFaltaHTML(p,op,grupo)+`<label class="opt-topes"><span>Aceptar un módulo con tope de clases</span><input type="checkbox" role="switch" data-aj="topes"${p.topes?' checked':''}/></label>`:'')
     +(proximoHayAjustes()?'<button type="button" class="px-enlace px-aj-limpiar" data-aj="limpiar">Quitar ajustes</button>':'')+(ancho?'':'</details>');
   if(caja._html===html&&caja.firstChild)return;
   // Al repintar, el foco vuelve al mismo control para no perder el teclado.
@@ -839,7 +859,7 @@ function proximoBloqueosVivos(tabla){
     cambio=false;
     _proximo.opcion=0;_proximo.guardado=null;
     if(typeof track==='function')track('proximo_ajuste',{tipo:'bloqueo',horas:_proximo.bloqueos.size});
-    proximoPintarHorarios();
+    proximoTrasAjuste();
   };
   tabla.addEventListener('pointerdown',e=>{
     const b=e.target&&e.target.closest?e.target.closest('.px-bq'):null;
@@ -1374,7 +1394,7 @@ function proximoPintarEscritorio(caja){
 }
 function proximoPlanNuevo(){
   if(!_proximo.guardado)return;
-  Object.assign(_proximo,{guardado:null,deVuelta:false,ramos:[],diasLibres:new Set(),opcion:0,vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,rearme:null,cuantos:null,seguros:new Set()});
+  Object.assign(_proximo,{guardado:null,deVuelta:false,ramos:[],diasLibres:new Set(),opcion:0,vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,falta:new Set(),prioridad:'',rearme:null,cuantos:null,seguros:new Set()});
   document.querySelectorAll('.px-pantalla .px-dia').forEach(b=>b.setAttribute('aria-pressed','false'));
   proximoPintarRamos();
   proximoRecargarHorarios();
@@ -1492,7 +1512,7 @@ function proximoAbrirGuardado(id){
   // Un plan que salió de los candidatos de ahora no borra los demás.
   if(!(proximoCuantos()&&g.ramos.every(r=>_proximo.ramos.some(x=>x.sigla===r.sigla))))
     Object.assign(_proximo,{ramos:g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||''})),cuantos:null,seguros:new Set()});
-  Object.assign(_proximo,{diasLibres:new Set(g.diasLibres||[]),vista:'ajustes',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,rearme:null});
+  Object.assign(_proximo,{diasLibres:new Set(g.diasLibres||[]),vista:'ajustes',desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,falta:new Set(),prioridad:'',rearme:null});
   _proximo.opcion=0;
   if(veniaAMano)abrirProximoSemestre(true);
   if(typeof track==='function')track('proximo_horario_abierto',{ancho:_proximo.paso==='todo'});
