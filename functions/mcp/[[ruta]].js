@@ -127,14 +127,14 @@ function reglasDelRamo(r, calculo) {
     .map(g => {
       const sobre = g.type === 'group_min' ? (g.catIds || []).map(nombreDe).filter(Boolean) : [nombreDe(g.catId)].filter(Boolean);
       const tope = g.cap === 'self' ? 'la final queda en ese promedio' : Number.isFinite(g.cap) ? `la final queda en ${coma(g.cap)}` : 'no se aprueba';
-      return { nombre: g.nombre || sobre.join(', '), sobre, minimo: g.min, ...(g.cap != null ? { tope: g.cap } : {}),
-        texto: `${g.nombre || sobre.join(' + ')}: mínimo ${coma(g.min)}; si no, ${tope}.` };
+      return { nombre: g.nombre || sobre.join(', '), sobre, minimo: g.min, ...(g.promedio === 'simple' ? { promedio: 'simple' } : {}), ...(g.cap != null ? { tope: g.cap } : {}),
+        texto: `${g.nombre || sobre.join(' + ')}: ${g.promedio === 'simple' ? 'promedio simple ' : ''}mínimo ${coma(g.min)}; si no, ${tope}.` };
     });
   if (compuertas.length) out.compuertas = compuertas;
-  const conteos = (Array.isArray(r.gates) ? r.gates : []).filter(g => g && g.type === 'count_below').map(g => {
-    const sobre = (g.catIds || []).map(nombreDe).filter(Boolean);
+  const conteos = (Array.isArray(r.gates) ? r.gates : []).filter(g => g && (g.type === 'count_below' || g.type === 'groups_below')).map(g => {
+    const sobre = g.type === 'groups_below' ? (g.grupos || []).map(x => x.nombre) : (g.catIds || []).map(nombreDe).filter(Boolean);
     return { nombre: g.nombre || null, sobre, cantidad: g.cantidad, minimo: g.min, tope: g.cap,
-      texto: `${g.cantidad} o más de ${sobre.join(', ')} bajo ${coma(g.min)} reprueban: la final queda en ${coma(g.cap)}.` };
+      texto: `${g.cantidad} o más de ${sobre.join(', ')} bajo ${coma(g.min)} reprueban: la final ${g.cap === 'self' ? 'es la menor de ellas' : `queda en ${coma(g.cap)}`}.` };
   });
   if (conteos.length) out.reprobarPorCantidad = conteos;
   const parcial = (Array.isArray(r.gates) ? r.gates : []).find(g => g && g.type === 'redondeo_parcial');
