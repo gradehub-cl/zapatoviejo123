@@ -17,6 +17,28 @@
 // nombre inventado acá no falla, se queda en la base y después manda a
 // construir la malla equivocada.
 const CARRERAS_DECLARABLES={
+  // Universidad de Aysén: las 14 carreras de pregrado de la portada de
+  // admision.uaysen.cl (leída el 25-12-2026): «Nuevas Carreras Admisión 2027»
+  // y «Nuestras carreras», una por ficha, con el nombre de la tarjeta (igual al
+  // título de su ficha). Fuera el Programa de Formación Pedagógica, que es para
+  // profesionales y licenciados. Todavía sin malla: quien estudia una la elige
+  // y arma sus ramos a mano. Fuente: docs/mallas-uaysen.md.
+  uay:[
+    {n:'Tecnología Médica mención Imagenología y Física Médica'},
+    {n:'Enfermería'},
+    {n:'Obstetricia'},
+    {n:'Terapia Ocupacional'},
+    {n:'Ingeniería Forestal'},
+    {n:'Agronomía'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil en Energías Renovables'},
+    {n:'Trabajo Social'},
+    {n:'Psicología'},
+    {n:'Ingeniería Comercial'},
+    {n:'Derecho'},
+    {n:'Administración Pública'},
+  ],
   // Escuela de Ingeniería Civil UBB, campus Concepción: https://eic.ubiobio.cl/malla/
   ubio:[
     {n:'Ingeniería Civil (ingreso 2014–2025)',malla:'UBB-CIVIL-2014-2025',desdeIngreso:2014,hastaIngreso:2025,
@@ -156,6 +178,51 @@ const CARRERAS_DECLARABLES={
     {n:'Bachillerato de Obstetricia y Puericultura',malla:'UA-BACHILLERATO-DE-OBSTETRICIA-Y-PUERICULTURA'},
     {n:'Bachillerato de Odontología',malla:'UA-BACHILLERATO-DE-ODONTOLOGIA'},
     {n:'Bachillerato de Psicología',malla:'UA-BACHILLERATO-DE-PSICOLOGIA'},
+  ],
+  // Universidad Finis Terrae: las 36 carreras de pregrado de
+  // admision.finis.cl/carreras (leída el 25-12-2026), con el nombre tal como
+  // sale en la página. Una sola sede (Campus Providencia), una opción por
+  // carrera; los cuatro bachilleratos y el Doble Título van como opción. Queda
+  // fuera el Programa de Formación Pedagógica (es para titulados).
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-uft.md.
+  uft:[
+    {n:'Actuación y Creación Teatral'},
+    {n:'Administración Pública'},
+    {n:'Arquitectura'},
+    {n:'Bachillerato en Artes, Arquitectura y Diseño'},
+    {n:'Bachillerato en Ciencias Sociales'},
+    {n:'Bachillerato en Humanidades'},
+    {n:'Bachillerato en Medicina y Ciencias Biomédicas'},
+    {n:'Ciencia Política'},
+    {n:'Contador Auditor'},
+    {n:'Derecho'},
+    {n:'Dirección Editorial'},
+    {n:'Dirección y Gestión de Artes Culinarias'},
+    {n:'Diseño'},
+    {n:'Diseño de Moda & Management'},
+    {n:'Doble Título Publicidad y Diseño'},
+    {n:'Enfermería'},
+    {n:'Gestión Cultural y Patrimonio'},
+    {n:'Ingeniería Civil Biomédica'},
+    {n:'Ingeniería Civil en Inteligencia Artificial y Realidad Virtual'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática y Telecomunicaciones'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Artes Visuales'},
+    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Literatura'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Periodismo y Comunicación'},
+    {n:'Psicología'},
+    {n:'Publicidad'},
+    {n:'Sociología'},
   ],
   // UDP: las 48 fichas de admision.udp.cl (carrera-sitemap.xml), con el
   // nombre de cada una (og:title), leídas el 2026-11-26. Las menciones de
@@ -491,7 +558,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Historia y Ciencias Sociales',malla:'USACH-PEDAGOGIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES'},
     {n:'Pedagogía en Inglés',malla:'USACH-PEDAGOGIA-EN-INGLES'},
     {n:'Pedagogía en Matemática y Computación',malla:'USACH-PEDAGOGIA-EN-MATEMATICA-Y-COMPUTACION'},
-    {n:'Pedagogía en Química y Biología'},
+    {n:'Pedagogía en Química y Biología',malla:'USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA'},
     {n:'Periodismo',malla:'USACH-PERIODISMO'},
     {n:'Psicología',malla:'USACH-PSICOLOGIA'},
     {n:'Publicidad',malla:'USACH-PUBLICIDAD',semestres:9},
@@ -504,6 +571,52 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología en Mantenimiento Industrial'},
     {n:'Tecnología en Telecomunicaciones'},
     {n:'Terapia Ocupacional',malla:'USACH-TERAPIA-OCUPACIONAL',semestres:10},
+  ],
+  // UCSC: las 36 carreras de pregrado con ficha propia en
+  // admision.ucsc.cl/carreras (leída el 25-12-2026), con el nombre tal como
+  // sale ahí. Fuera: el Programa de Formación Pedagógica (para titulados o
+  // licenciados), la Prosecución de Estudios en Educación de Párvulos (para
+  // técnicos titulados) y las 18 del Instituto Tecnológico, cuya ficha vive en
+  // it.ucsc.cl. Una sola ficha por carrera aunque tenga varias sedes.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-ucsc.md.
+  ucsc:[
+    {n:'Arquitectura'},
+    {n:'Bachillerato en Ciencias y Humanidades'},
+    {n:'Biología Marina'},
+    {n:'Contador Auditor'},
+    {n:'Derecho'},
+    {n:'Dirección Audiovisual y Multimedia'},
+    {n:'Educación de Párvulos'},
+    {n:'Enfermería'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Eléctrica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil Geológica'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Ciencias Religiosas y Estudios Teológicos'},
+    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Historia'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Educación Básica mención Lenguaje, Comunicación y Ciencias Sociales; Profesor de Educación Básica mención Educación Matemática y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Física'},
+    {n:'Pedagogía en Educación Media en Biología y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Media en Inglés'},
+    {n:'Pedagogía en Educación Media en Lenguaje y Comunicación'},
+    {n:'Pedagogía en Educación Media en Matemática'},
+    {n:'Periodismo'},
+    {n:'Psicología'},
+    {n:'Química Ambiental'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Trabajo Social'},
   ],
   // USM: la oferta de pregrado diurna y vespertina que lista
   // usm.cl/admision/carreras (y /carreras-vespertinas), revisada el 2026-12-14,
@@ -748,6 +861,58 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica'},
     {n:'Odontología'},
   ],
+  // Universidad de Atacama: una opción por ficha de admision.uda.cl, desde
+  // «Carreras Profesionales» (24) y «Carreras Técnicas» (17), leídas el
+  // 25-12-2026. El nombre es el título de cada ficha. Las técnicas de Vallenar
+  // tienen ficha propia y van con la sede en el nombre; las de Copiapó, sin sede.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-uda.md.
+  uda:[
+    // Profesionales
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Minas'},
+    {n:'Ingeniería Civil en Metalurgia'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Ingeniería Comercial'},
+    {n:'Geología'},
+    {n:'Licenciatura en Educación y Pedagogía en Matemática'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación General Básica'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación Física'},
+    {n:'Licenciatura en Educación y Pedagogía en Educación Parvularia'},
+    {n:'Licenciatura en Educación y Pedagogía en Inglés'},
+    {n:'Licenciatura en Traductología y Traductor e Intérprete Inglés-Español'},
+    {n:'Psicología'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en historia geografía ciencias sociales'},
+    {n:'Derecho'},
+    {n:'Trabajo Social'},
+    {n:'Nutrición y dietética'},
+    {n:'Enfermería'},
+    {n:'Kinesiología'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Medicina'},
+    {n:'Construcción Civil'},
+    {n:'Licenciatura en ciencias Mención Astronomía y Física o Medio Ambiente y Recursos Naturales o Paleontología'},
+    // Técnicas, Copiapó
+    {n:'Técnico Universitario en Metalurgia'},
+    {n:'Técnico Universitario en Administración de Empresas'},
+    {n:'Técnico Universitario en Auditor Contable y Tributario'},
+    {n:'Técnico Universitario en Minas'},
+    {n:'Técnico Universitario en Electricidad'},
+    {n:'Técnico Universitario en Automatización Industrial'},
+    {n:'Técnico Universitario en Mantención Mecánica de Equipos Industriales'},
+    {n:'Técnico en Enfermería de Nivel Superior'},
+    {n:'Técnico Universitario en Gestión de Personas'},
+    // Técnicas, sede Vallenar
+    {n:'Técnico Universitario en Mantención de Equipos Industriales – Vallenar'},
+    {n:'Técnico Universitario en Administración de Empresas – Vallenar'},
+    {n:'Técnico Universitario Asistente de Geología – Vallenar'},
+    {n:'Técnico Universitario en Automatización Industrial – Vallenar'},
+    {n:'Técnico Universitario en Metalurgia – Vallenar'},
+    {n:'Técnico Universitario en Minas – Vallenar'},
+    {n:'Técnico Universitario en Prevención de Riesgos – Vallenar'},
+    {n:'Técnico en Enfermería de Nivel Superior – Vallenar'},
+  ],
   // Universidad San Sebastián: las 33 carreras de admisión 2027
   // (admision.uss.cl/carreras, 14-12-2026); Tecnología Médica va por mención.
   // Malla de los PDF oficiales de cada carrera; Bachillerato
@@ -789,6 +954,53 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica, mención Morfofisiopatología y Citodiagnóstico',alias:['Tecnólogo Médico']},
     {n:'Tecnología Médica, mención Oftalmología y Optometría',alias:['Tecnólogo Médico']},
     {n:'Terapia Ocupacional',malla:'USS-TERAPIA-OCUPACIONAL',semestres:10},
+  ],
+  // Universidad de La Serena: las 39 carreras de «Carreras por facultad» de
+  // admision.userena.cl (leída el 25-12-2026), con el nombre tal como sale ahí.
+  // Cada una tiene su ficha y su código DEMRE; solo Pedagogía en Educación
+  // General Básica tiene ficha por sede (La Serena y Ovalle), así que va dos
+  // veces con la sede en el nombre. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-userena.md.
+  userena:[
+    {n:'Química y Farmacia'},
+    {n:'Pedagogía en Matemáticas y Física'},
+    {n:'Enfermería'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Astronomía'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Biología y Ciencias Naturales'},
+    {n:'Química'},
+    {n:'Pedagogía en Matemáticas'},
+    {n:'Administración Pública'},
+    {n:'Auditoría'},
+    {n:'Derecho'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Administración de Empresas'},
+    {n:'Pedagogía en Historia y Geografía'},
+    {n:'Periodismo'},
+    {n:'Diseño'},
+    {n:'Licenciatura en Música'},
+    {n:'Pedagogía en Educación General Básica con mención en Lenguaje y Matemática (La Serena)'},
+    {n:'Pedagogía en Educación General Básica con mención en Lenguaje y Matemática (Ovalle)'},
+    {n:'Pedagogía en Castellano y Filosofía'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Musical'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Psicología'},
+    {n:'Traducción Inglés - Español'},
+    {n:'Ingeniería en Biotecnología con mención en Alimentos o Procesos Sustentables'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Arquitectura'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Civil de Minas'},
+    {n:'Ingeniería de Minas'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Ingeniería Mecánica'},
+    {n:'Medicina'},
   ],
   // Las 32 carreras, 6 bachilleratos y el Plan Común que la UDD lista en
   // udd.cl/admision-pregrado/carreras (revisada el 2026-10-31), con los nombres
@@ -1009,9 +1221,9 @@ const CARRERAS_DECLARABLES={
   // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal
   // como sale ahí. Chillán y Los Ángeles las publican con la sede en el nombre
   // («Enfermería – Chillán»), cada una con su ficha, y se declaran así, como
-  // las de Villarrica en la UC. Enfermería y Derecho (Concepción) traen malla,
-  // en mallas-udec.js; en las demás quien estudia una la elige y arma sus ramos
-  // a mano. Fuente: docs/mallas-udec.md.
+  // las de Villarrica en la UC. Enfermería, Derecho y Psicología (Concepción)
+  // traen malla, en mallas-udec.js; en las demás quien estudia una la elige y
+  // arma sus ramos a mano. Fuente: docs/mallas-udec.md.
   udec:[
     // Campus Concepción
     {n:'Administración Pública y Ciencia Política'},
@@ -1080,7 +1292,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Inglés'},
     {n:'Pedagogía en Matemáticas'},
     {n:'Periodismo'},
-    {n:'Psicología'},
+    {n:'Psicología',malla:'UDEC-PSICOLOGIA'},
     {n:'Química y Farmacia'},
     {n:'Químico/a Analista'},
     {n:'Sociología'},

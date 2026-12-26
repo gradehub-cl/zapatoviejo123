@@ -499,14 +499,22 @@ function armadorManualRenombrar(id){
   if(!g||!zona)return;
   zona.innerHTML=`<label class="px-label" for="am-renombrar">Nombre del plan</label><input type="text" id="am-renombrar" class="px-buscar" maxlength="60" value="${esc(g.nombre)}" autocomplete="off"/>`;
   const campo=document.getElementById('am-renombrar');
-  const listo=()=>{
-    if(!campo.isConnected)return;
+  // Al repintar se saca el campo y eso puede disparar otro blur: termina una vez.
+  let terminado=false;
+  const terminar=(guardar,volver)=>{
+    if(terminado||!campo.isConnected)return;
+    terminado=true;
     const nombre=String(campo.value||'').replace(/\s+/g,' ').trim().slice(0,60);
-    if(nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
+    if(guardar&&nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
     armadorManualPintar();armadorManualRefrescarPestana();
+    if(volver)document.querySelector('#am-grilla-zona [data-am="renombrar"]')?.focus();
   };
-  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();listo();}});
-  campo.addEventListener('blur',listo);
+  campo.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();terminar(true,true);}
+    // Cancela solo el nombre: sin frenarlo, el Escape global cierra la hoja.
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();terminar(false,true);}
+  });
+  campo.addEventListener('blur',()=>terminar(true,false));
   campo.focus();campo.select?.();
 }
 function armadorManualBorrar(id){
@@ -655,6 +663,7 @@ function armadorManualAdoptar(i){
   if(typeof vibrar==='function')vibrar('suave');
   showToast(x.seccion?`Pusimos el horario de la sección ${x.seccion}`:'Pusimos ese horario');
   armadorManualPintar();
+  document.querySelector('#am-grilla-zona [data-am="sugerencia"][aria-pressed="true"]')?.focus();
 }
 
 // ── Compartir ───────────────────────────────────────────────────────────────
