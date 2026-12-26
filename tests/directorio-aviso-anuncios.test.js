@@ -41,7 +41,7 @@ async function abrir({filas=perfiles,errorAnuncios=null}={}){
   v.buscar('zzz');assert.equal(v.estado.textContent,`${VACIO} ${AVISO}`,'sigue sin resultados');
   v.buscar('');v.filtrar('laboratorio');assert.equal(v.estado.textContent,`1 resultado. ${AVISO}`,'sigue al cambiar de categoría');
   v.filtrar('otro');assert.equal(v.estado.textContent,`${VACIO} ${AVISO}`);
-  v=await abrir({...falla,filas:[]});assert.equal(v.estado.textContent,`${VACIO} ${AVISO}`,'sin perfiles también avisa');
+  v=await abrir({...falla,filas:[]});assert.equal(v.estado.textContent,AVISO,'sin perfiles en la universidad queda solo el aviso (main deja vacío el conteo)');
 
   v=await abrir();
   assert.equal(v.estado.textContent,'3 resultados','con anuncios bien el texto no cambia');
