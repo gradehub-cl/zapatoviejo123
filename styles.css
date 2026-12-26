@@ -7692,7 +7692,7 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 #agenda-body .agenda-dia-ahora::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--fg);}
 #agenda-body .agenda-dia-vacio{padding:18px 0 6px;color:var(--fg2);font-size:.9375rem;}
 #agenda-body .agenda-dia-feriado{margin:14px 0 4px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
-#agenda-body .horario-terminadas{margin:12px 0 4px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
+#agenda-body .horario-terminadas{margin:12px 0 16px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
 #agenda-body .agenda-dia-proxima{display:block;width:100%;min-height:44px;margin-top:8px;padding:10px 0;border:0;border-top:1px solid var(--border);background:transparent;color:var(--fg);text-align:left;font:600 .875rem var(--font-ui);cursor:pointer;}
 #agenda-body :is(.agenda-dia-prueba,.agenda-dia-fila,.agenda-dia-proxima,.agenda-fila-eval):focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
 /* Una evaluación en una lista (Mes y Semana sin horario) */
@@ -8785,6 +8785,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .tuto-cuenta{font-size:.75rem;font-weight:600;color:var(--fg3);font-variant-numeric:tabular-nums;margin-bottom:4px;}
 .app-nativa .tuto-cuenta:empty{display:none;}
 .app-nativa .tuto-titulo{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:0 0 4px;}
+.app-nativa .tuto-titulo:focus{outline:none;}
 .app-nativa .tuto-texto{font-size:.9375rem;line-height:1.45;color:var(--fg2);margin:0;}
 .app-nativa .tuto-botones{display:flex;align-items:center;gap:4px;margin-top:10px;}
 .app-nativa .tuto-botones button{min-height:44px;min-width:44px;border:0;background:none;font:inherit;font-size:.9375rem;cursor:pointer;border-radius:12px;}
@@ -9079,7 +9080,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
-:root .home-tomas{margin:20px 20px 28px;}
+:root .home-tomas{margin:20px 20px 4px;}
 /* La bajada de una hoja: sin esto salía pegada al control que la sigue. */
 #modal-content>p.modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
 :root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--fg);}
