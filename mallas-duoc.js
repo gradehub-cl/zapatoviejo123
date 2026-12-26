@@ -727,7 +727,7 @@ MALLAS_DUOC_EXTRA['DUOC-TECNICO-EN-TURISMO-Y-HOSPITALIDAD']={
 // la malla en MAYÚSCULAS tiene que ser idéntico al de la tarjeta; lo que no
 // calce queda sin sigla (lista en el doc). Van por malla, como en la UCN, porque
 // el mismo nombre puede tener otro código en otra carrera.
-// Por ahora solo Auditoría; las otras 67 van de a una.
+// Por ahora Auditoría e Ingeniería en Informática; las otras 66 van de a una.
 // Solo siglas: los créditos (data-sct) cambiarían el promedio general de simple
 // a ponderado, y esa es otra decisión. Tampoco prerrequisitos (data-prereq).
 var SIGLAS_DUOC_EXTRA={};
@@ -746,4 +746,17 @@ SIGLAS_DUOC_EXTRA['DUOC-AUDITORIA']={
   'Gestión de Riesgo':'AUA1106', 'Formulación, Preparación y Evaluación de Proyectos':'FNA1104', 'Ética Profesional':'EAA1685',
   'Taller de Tributación Internacional':'TRA1107', 'Taller de Auditoría Forense':'AUA1107', 'Planificación Estrategica y Control de Gestión':'FNA1105',
   'Taller Aplicado: Auditoría , Control Interno y Riesgo':'TIA1102', 'Habilidades Comunicacionales para el Trabajo':'PLC2110',
+};
+SIGLAS_DUOC_EXTRA['DUOC-INGENIERIA-EN-INFORMATICA']={
+  'Fundamentos de Programación':'FPY1101', 'Bases de Innovación':'BIY1101', 'Introducción a Cloud Computing':'DSY1101',
+  'Nivelación Matemática':'MAT1111', 'Habilidades de Comunicación':'PLC1110', 'Desarrollo Orientado a Objetos':'DSY1102',
+  'Base de Datos Aplicada I':'BDY1101', 'Ingeniería de Requisitos':'RQY1101', 'Fundamentos de Antropología':'FCE1100',
+  'Inglés Elemental I':'INU3100', 'Matemática Aplicada':'MAT2121', 'Desarrollo Full Stack I':'DSY1103',
+  'Base de Datos Aplicada II':'BDY1102', 'Ingeniería de Software':'RQY1102', 'Inglés Elemental II':'INU4100',
+  'Desarrollo de Aplicaciones Móviles':'DSY1105', 'Desarrollo Full Stack II':'DSY1104', 'Taller de Base de Datos':'BDY1103',
+  'Ética para el Trabajo':'EAY4470', 'Estadística Descriptiva':'MAT4141', 'Inglés Intermedio I':'INU5100',
+  'Evaluación de Proyectos de Software':'GPY1101', 'Desarrollo Full Stack III':'DSY1106', 'Introducción a Herramientas Devops':'ISY1101',
+  'Gestion de Proyectos de Software':'GPY1102', 'Desarrollo Cloud Native I':'DSY1107', 'Seguridad y Calidad en el Desarrollo de Software':'ISY1102',
+  'Arquitecturas TI Contemporáneas':'ISY1103', 'Desarrollo Cloud Native II':'DSY1108', 'BPM Aplicado':'ISY1104',
+  'Ética Profesional':'EAY4615', 'Taller Aplicado de Software':'TSY1101', 'Taller de Tecnologias de Vanguardia':'TTY4617',
 };

@@ -1,7 +1,8 @@
 // Siglas Duoc UC, sacadas del `data-code` de cada tarjeta en la página de la
-// malla (por ahora solo Auditoría). Lo que no puede pasar: una sigla para un
-// ramo que no está en la malla, una sigla con otra forma, la misma sigla en dos
-// ramos, un ramo sin sigla que el doc no explique, que la sigla se le pegue a la
+// malla (por ahora Auditoría e Ingeniería en Informática). Lo que no puede
+// pasar: una sigla para un ramo que no está en la malla, una sigla con otra
+// forma, la misma sigla en dos ramos de la misma carrera (entre carreras sí
+// puede repetirse un ramo transversal), un ramo sin sigla que el doc no explique, que la sigla se le pegue a la
 // misma asignatura de otra carrera Duoc, o que una cuenta existente pierda notas,
 // pauta o reciba créditos al aparecer la sigla.
 const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require('node:assert/strict');
@@ -24,8 +25,8 @@ assert.equal(run(`siglaDeRamo({nombre:'Contabilidad I',origen:{tenant:'duoc',car
 vm.runInContext(fs.readFileSync(raiz+'mallas-duoc.js','utf8'),ctx);
 
 const SI=run('SIGLAS_DUOC_EXTRA'),MD=run('MALLAS_DUOC_EXTRA');
-assert.deepEqual(Object.keys(SI),['DUOC-AUDITORIA'],'una sola carrera por ahora');
-let total=0;const sinSigla=[];
+assert.deepEqual(Object.keys(SI),['DUOC-AUDITORIA','DUOC-INGENIERIA-EN-INFORMATICA'],'dos carreras por ahora');
+const porMalla={};let total=0;const sinSigla=[];
 for(const [malla,tabla] of Object.entries(SI)){
   assert.ok(MD[malla],'la malla existe: '+malla);
   const ramos=Object.values(MD[malla]).flat();
@@ -34,10 +35,10 @@ for(const [malla,tabla] of Object.entries(SI)){
     assert.match(s,/^[A-Z]{3}\d{4}$/,'forma del data-code de Duoc: '+s);
   }
   assert.equal(new Set(Object.values(tabla)).size,Object.keys(tabla).length,'sin la misma sigla en dos ramos: '+malla);
-  total+=Object.keys(tabla).length;
+  porMalla[malla]=Object.keys(tabla).length;total+=porMalla[malla];
   for(const n of new Set(ramos))if(!tabla[n])sinSigla.push(malla+' · '+n);
 }
-assert.equal(total,41,'los 41 ramos de Auditoría');
+assert.deepEqual(porMalla,{'DUOC-AUDITORIA':41,'DUOC-INGENIERIA-EN-INFORMATICA':33},'41 de Auditoría y 33 de Informática');
 
 // Los ramos sin sigla son exactamente los que explica el doc (hoy, ninguno).
 const doc=fs.readFileSync(raiz+'docs/mallas-duoc.md','utf8');
@@ -59,6 +60,17 @@ const sigla=(nombre,carrera)=>run(`siglaDeRamo(${JSON.stringify({nombre,origen:c
 assert.equal(sigla('Legislación Tributaria','DUOC-AUDITORIA'),'TRA1100');
 assert.equal(sigla('Fundamentos de Auditoría','DUOC-AUDITORIA'),'AUA1101');
 assert.equal(sigla('Taller Aplicado: Auditoría , Control Interno y Riesgo','DUOC-AUDITORIA'),'TIA1102');
+assert.equal(sigla('Fundamentos de Programación','DUOC-INGENIERIA-EN-INFORMATICA'),'FPY1101');
+assert.equal(sigla('Desarrollo Full Stack III','DUOC-INGENIERIA-EN-INFORMATICA'),'DSY1106');
+assert.equal(sigla('Gestion de Proyectos de Software','DUOC-INGENIERIA-EN-INFORMATICA'),'GPY1102');
+// Un ramo transversal puede tener el mismo código en las dos carreras o no:
+// cada una manda con su tabla.
+assert.equal(sigla('Nivelación Matemática','DUOC-INGENIERIA-EN-INFORMATICA'),'MAT1111');
+assert.equal(sigla('Nivelación Matemática','DUOC-AUDITORIA'),'MAT1111');
+assert.equal(sigla('Ética para el Trabajo','DUOC-INGENIERIA-EN-INFORMATICA'),'EAY4470');
+assert.equal(sigla('Ética para el Trabajo','DUOC-AUDITORIA'),'EAA1290');
+assert.equal(sigla('Fundamentos de Programación','DUOC-INGENIERIA-EN-INFRAESTRUCTURA-TECNOLOGICA'),null,
+  'Infraestructura comparte el ramo pero espera su propia revisión');
 assert.equal(sigla('Legislación Tributaria'),null,'sin carrera no se adivina');
 assert.equal(sigla('Legislación Tributaria','DUOC-CONTABILIDAD-GENERAL-MENCION-LEGISLACION-TRIBUTARIA'),null,
   'otra carrera con el mismo ramo espera su propia revisión');
@@ -81,13 +93,25 @@ assert.equal(ctx.propia.sigla,'MI-CONTA','la sigla que escribió la persona mand
 ctx.aMano={id:'r3',nombre:'Contabilidad I'};
 run("sellarDatosCatalogo(aMano,'duoc')");
 assert.equal(ctx.aMano.sigla,undefined,'un ramo escrito a mano no recibe sigla');
-for(const n of Object.values(MD['DUOC-AUDITORIA']).flat()){
-  ctx.r={id:'x',nombre:n,origen:{tenant:'duoc',carrera:'DUOC-AUDITORIA'},creditos:null};
+// Lo mismo con un ramo de Informática agregado antes de su tabla.
+const inf={id:'r4',nombre:'Base de Datos Aplicada I',origen:{tenant:'duoc',carrera:'DUOC-INGENIERIA-EN-INFORMATICA'},
+  categorias:[{nombre:'Pruebas',peso:60,notas:[{nombre:'P1',valor:6.1}]},{nombre:'Taller',peso:40,notas:[]}],creditos:null};
+const antesInf=JSON.stringify(inf.categorias);
+ctx.inf=inf;assert.equal(run("sellarDatosCatalogo(inf,'duoc')"),true);
+assert.equal(inf.sigla,'BDY1101');
+assert.equal(JSON.stringify(inf.categorias),antesInf,'no toca notas ni pauta (Informática)');
+assert.equal(inf.creditos,null,'no carga créditos (Informática)');
+assert.equal(run("sellarDatosCatalogo(inf,'duoc')"),false,'sellar de nuevo no cambia nada (Informática)');
+ctx.propiaInf={id:'r5',nombre:'Base de Datos Aplicada I',sigla:'BD-1',origen:{tenant:'duoc',carrera:'DUOC-INGENIERIA-EN-INFORMATICA'}};
+run("sellarDatosCatalogo(propiaInf,'duoc')");
+assert.equal(ctx.propiaInf.sigla,'BD-1','la sigla escrita a mano se queda (Informática)');
+for(const malla of Object.keys(SI))for(const n of Object.values(MD[malla]).flat()){
+  ctx.r={id:'x',nombre:n,origen:{tenant:'duoc',carrera:malla},creditos:null};
   run("sellarDatosCatalogo(r,'duoc')");
-  assert.equal(ctx.r.sigla,SI['DUOC-AUDITORIA'][n],'sigla al sellar: '+n);
-  assert.equal(ctx.r.creditos,null,'sin créditos: '+n);
+  assert.equal(ctx.r.sigla,SI[malla][n],'sigla al sellar: '+malla+' · '+n);
+  assert.equal(ctx.r.creditos,null,'sin créditos: '+malla+' · '+n);
 }
 
 // Otra universidad no cambia.
 assert.equal(run(`siglaDeRamo({nombre:'Finanzas',origen:{tenant:'ucn',carrera:'UCN-COQ-ICI'}},'ucn')`),null);
-console.log('OK Duoc: 41 siglas de Auditoría, desde el data-code de su malla');
+console.log('OK Duoc: 41 siglas de Auditoría y 33 de Informática, desde el data-code de su malla');
