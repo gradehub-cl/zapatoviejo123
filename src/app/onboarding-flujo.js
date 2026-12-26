@@ -282,14 +282,16 @@ function abrirFotoHorarioOnboarding(miUC=false){
 // Encendida para todo estudiante UC desde su 2.º semestre (Lucas, 2026-11-11).
 function ofertaFichaOnboardingHTML(){
   if(!(Number(S.careerSemestre)>1)||!avanceCurricularDisponible()||(S.historial||[]).length)return '';
-  if(typeof portalUCDisponible==='function'&&portalUCDisponible())return `<button type="button" class="ob-ficha-oferta" data-accion="abrirFichaDesdeMiUC">
+  if(typeof portalUCDisponible==='function'&&portalUCDisponible())return `<div class="ob-ficha-oferta">
       <strong>Carga todos tus semestres pasados de una</strong>
-      <span>Entras tú a la UC y traemos tu ficha académica para armar tu historial y tu PPA. Revisas todo antes de guardarlo.</span>
-    </button>`;
-  return `<button type="button" class="ob-ficha-oferta" data-accion="openAvanceCurricular">
+      <span>Entras tú a la UC y traemos tu ficha académica para armar tu historial y tu PPA. Te mostramos un resumen antes de guardar.</span>
+      <button type="button" class="btn-contorno" data-accion="abrirFichaDesdeMiUC">Traer desde Mi UC</button>
+    </div>`;
+  return `<div class="ob-ficha-oferta">
       <strong>Carga todos tus semestres pasados de una</strong>
       <span>Sube tu ficha académica en PDF y armamos tu historial y tu PPA.</span>
-    </button>`;
+      <button type="button" class="btn-contorno" data-accion="openAvanceCurricular">Subir mi ficha</button>
+    </div>`;
 }
 // Abre la hoja de semestres anteriores y, de una, la página de la UC.
 function abrirFichaDesdeMiUC(){
