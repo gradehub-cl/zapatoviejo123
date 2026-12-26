@@ -52,7 +52,7 @@ function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?
   const pasos=[
     {clave:'archivado',hecho:true,titulo:/^\d{4}-[12]$/.test(h.label||'')||!h.label?`Semestre ${h.label||'anterior'} archivado`:`${h.label} archivado`,
       detalle:[prom!==null&&prom!==undefined?`Promedio ${fmtPromedioGeneral(prom)}`:'',faltan&&faltan<n?`con ${n-faltan} de ${n} ramos`:`${n} ramo${n===1?'':'s'}`].filter(Boolean).join(faltan&&faltan<n?' ':' · ')},
-    {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:manual?'Elige tus ramos y ubícalos en los bloques de tu universidad.':'Ramos de tu malla, requisitos y secciones sin topes.'},
+    {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:manual?`Elige tus ramos y ubícalos en ${armadorManualGrillaTexto(estado)}.`:'Ramos de tu malla, requisitos y secciones sin topes.'},
     {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:parte?`${parte} de ${porInscribir.ramos.length} inscritos. Sigue con los que faltan.`:conNrc?'Copia los NRC y marca los que quedaron inscritos.':'Marca en tu plan los que quedaron inscritos.'},
     {clave:'cargar',hecho:false,titulo:'Carga tus ramos',detalle:'Con un toque, desde tu horario guardado.'},
   ];

@@ -17,6 +17,10 @@
 // de que la respuesta llegue, o después, no se pintan: los avisos de una cuenta
 // no pueden asomarse en el Inicio de otra.
 let avisosAgente={uid:null,filas:[]};
+// Ids que la persona descartó en esta sesión. La fila sigue en `filas` y solo no
+// se muestra: si la base falla, sale de acá y el aviso vuelve a su lugar, sin
+// tocar a los demás. Una carga que venía en camino tampoco lo revive.
+const avisosDescartados=new Set();
 // Horarios propuestos (proponer_horario). Con la cuenta, como los avisos.
 let propuestasHorarioAgente={uid:null,filas:[]};
 // Sección, créditos o nota final propuestos (proponer_datos_ramo).
@@ -60,7 +64,7 @@ async function cargarAvisosAgente(){
 function avisosAgenteVigentes(){
   if(!currentUser||avisosAgente.uid!==currentUser.id)return [];
   const hoy=fechaHorarioChile(new Date());
-  return avisosAgente.filas.filter(a=>a.vence>=hoy);
+  return avisosAgente.filas.filter(a=>a.vence>=hoy&&!avisosDescartados.has(a.id));
 }
 
 // «Hasta hoy», «Hasta mañana», «Hasta el jue 11». La fecha es del día en
@@ -157,20 +161,38 @@ function renderAgenteInicio(){
     </li>`).join('')}</ul>`:''}`;
 }
 
+// Descartar rehace el bloque y se lleva el botón que tenía el foco. Pasa a la ✕
+// que quedó en su lugar (la siguiente o, si era la última, la anterior); sin
+// avisos, a lo primero por revisar o a «Agregar ramo», que viene justo después.
+function enfocarTrasDescartar(i){
+  const caja=document.getElementById('home-agente');
+  const cerrar=[...caja.querySelectorAll('.home-agente-cerrar')];
+  const destino=cerrar[Math.min(i,cerrar.length-1)]||caja.querySelector('.home-agente-revisar')
+    ||[...document.querySelectorAll('#screen-home [data-accion="openAddRamoModal"]')].find(b=>b.getClientRects().length);
+  if(destino)destino.focus();
+}
+
 // Descartar se ve al tiro y se guarda después. Si la base falla, el aviso
 // vuelve: mejor que reaparezca a que la persona crea que lo sacó y no.
 async function descartarAvisoAgente(id){
-  if(!currentUser||avisosAgente.uid!==currentUser.id)return;
-  const uid=currentUser.id,antes=avisosAgente.filas;
-  avisosAgente={uid,filas:antes.filter(a=>a.id!==id)};
+  if(!currentUser||avisosAgente.uid!==currentUser.id||avisosDescartados.has(id))return;
+  const uid=currentUser.id,caja=document.getElementById('home-agente');
+  // -1 si el foco no estaba en la ✕ de este aviso: entonces no se mueve.
+  const i=[...caja.querySelectorAll('.home-agente-cerrar')].findIndex(b=>b===document.activeElement&&JSON.parse(b.dataset.args)[0]===id);
+  avisosDescartados.add(id);
   renderAgenteInicio();
+  if(i>=0)enfocarTrasDescartar(i);
   try{
     const {error}=await supabaseClient.rpc('descartar_aviso_agente',{p_id:id});
     if(error)throw error;
   }catch(e){
+    avisosDescartados.delete(id);
     if(currentUser&&currentUser.id===uid){
-      avisosAgente={uid,filas:antes};
+      // El foco no va al aviso que vuelve: se queda en el mismo control del
+      // bloque donde estaba, que este repintado reemplaza por uno igual.
+      const foco=caja.contains(document.activeElement)?document.activeElement.dataset:null;
       renderAgenteInicio();
+      if(foco)[...caja.querySelectorAll('button')].find(b=>b.dataset.accion===foco.accion&&b.dataset.args===foco.args)?.focus();
       showToast('No pudimos descartar el aviso. Intenta de nuevo.',true);
     }
   }
