@@ -109,7 +109,6 @@ Inventario revisado contra `main` e `ios` el 2026-12-22:
 | `https://gradehub.cl/?centro`, `?centro=CODIGO`, `?bienvenida=CODIGO` | `src/marketplace/centros.js` | Postular un centro de alumnos, unirse a su directiva y QR de bienvenida. Las apps publicadas hasta la 1.0.4 los perdían, así que por ahora el AASA los deja en Safari; al publicar la versión que los atiende, quitar esas tres exclusiones. |
 | `https://gradehub.cl/horario?de=usuario#<horario>` | `linkHorario`, `src/app/compartir-horario.js`; en la web, `horario.html` | El horario de la toma que alguien compartió. Se abre siempre en el navegador (no está en el AASA); «Ya tengo la app» usa `cl.gradehub.app://horario#<horario>`, que atiende `recibirHorarioCompartido`. |
 | `https://gradehub.cl/unirse#<token>` | `src/app/amigos-pantalla.js`; en la web, `unirse.html` | Invitación a un grupo; pide confirmar antes de entrar. También la atiende `recibirLinkAmigo`. |
-| `https://gradehub.cl/?centro`, `?centro=CODIGO` y `?bienvenida=CODIGO` | `src/marketplace/centros.js` | **Sin destino propio en la app:** el código se lee de `location.search`, así que en la web funciona, pero en la app el router los trata como Inicio y el código se pierde. |
 
 **No hay links HTTPS compartibles de una clase/anuncio, perfil de Apoyo o
 ficha de ramo que abran la app.** El catálogo navega mediante acciones internas; los contactos
@@ -231,7 +230,7 @@ sintéticos (cajas y píxeles) en `tests/horario-pantallazo.test.js`.
 
 **Semana en la Agenda (app y web).** `src/render-agenda/horario-semana.js` agrega
 «Evaluaciones | Horario», salvo en cuentas de profesor. Cambiar una clase un solo
-día es solo de la app. Lunes a viernes; sábado y domingo solo si hay clases o
+día funciona igual en la web y en la app. Lunes a viernes; sábado y domingo solo si hay clases o
 evaluaciones. Tocar una clase abre su hoja; «Agregar clase» elige ramo y abre la hoja de su horario.
 
 ### Payload aditivo, versión 1
@@ -498,8 +497,8 @@ raíz no: ahí vuelven el login web y la recuperación de contraseña, y Android
 antes del 15 no sabe excluirlos por parámetro. Sin red y sin nada en caché se ve
 `android/sin-conexion.html`.
 
-**Publicar en Play:** desde la rama `ios`, que tiene el código nativo al día
-(`main` se quedó en `versionCode` 2 y sin los plugins de Mi UC y FEN). Sube
+**Publicar en Play:** desde la rama `ios`, donde se edita el código nativo
+(`main` lleva una copia igual desde el 2026-12-23). Sube
 `versionCode` en `android/app/build.gradle` si ese número ya se usó en Play y corre
 `npm run android:play` en Terminal.app. Arma el `.aab` cargando gradehub.cl, lo
 firma con la clave de subida del TWA (`~/code/gradehub-android/gradehub-upload.keystore`,
