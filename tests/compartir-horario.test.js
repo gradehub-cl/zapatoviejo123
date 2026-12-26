@@ -79,6 +79,10 @@ const PLAN=`{tenant:'uc',periodo:'2027-1',ramos:[{sigla:'TST1001',nombre:'Cálcu
 
   a=app();a.entrar('uai');a.run("proximoPeriodo=()=>'2027-1'");guardar(a);a.run('abrirHorarioPendiente()');
   chk('de otra universidad: no trae sus ramos y lo dice',!a.ids['modal-content']?.innerHTML&&/otra universidad/.test(a.json('__toasts').join())&&a.json('_proximo.ramos').length===0);
+  a=app();a.entrar('uc');a.run("proximoPeriodo=()=>'2028-1'");guardar(a);a.run('abrirHorarioPendiente()');
+  chk('de otro semestre: lo avisa con los dos períodos y no pinta el horario',!a.ids['modal-content']?.innerHTML&&a.json('__toasts').join()==='Ese horario es de 2027\u20111. Arma el tuyo para 2028\u20111.'&&!('gradehub_horario_compartido' in a.guardado));
+  a=app();a.entrar('uc');a.run("proximoPeriodo=()=>'2027-1'");guardar(a);a.run('abrirHorarioPendiente()');
+  chk('del período correcto: se pinta y no hay toast',/con @cata/.test(a.ids['modal-content'].innerHTML)&&a.json('__toasts').length===0);
   a=app();a.entrar('uc');a.guardado.gradehub_horario_compartido=JSON.stringify({codigo,de:'',fecha:Date.now()-8*864e5});a.run('abrirHorarioPendiente()');
   chk('a la semana se olvida',!('gradehub_horario_compartido' in a.guardado)&&!a.ids['modal-content']?.innerHTML);
   chk('la app lo recibe por su propio esquema',a.run(`recibirHorarioCompartido('cl.gradehub.app://horario?de=cata#${codigo}')`)===true&&a.run("recibirHorarioCompartido('cl.gradehub.app://agenda')")===false);

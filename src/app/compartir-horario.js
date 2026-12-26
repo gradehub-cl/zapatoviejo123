@@ -185,6 +185,7 @@ function abrirHorarioPendiente(intento=0){
   if(!sirve){
     if(proximoSemestreDisponible())abrirProximoSemestre();
     if(plan.tenant!==S.tenant)showToast('Ese horario es de otra universidad. Arma el tuyo acá.');
+    else if(plan.periodo!==proximoPeriodo()&&proximoSemestreDisponible()){const sc=x=>String(x).replace(/-/g,'\u2011');showToast(`Ese horario es de ${sc(plan.periodo)}. Arma el tuyo para ${sc(proximoPeriodo())}.`);}
     return;
   }
   pintarHorarioPendiente(plan,de);

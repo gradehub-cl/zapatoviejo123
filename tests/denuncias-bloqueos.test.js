@@ -6,7 +6,7 @@ const funcion=(archivo,nombre)=>{const s=leer(archivo),i=s.indexOf(`async functi
 
 function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
   const llamadas=[];
-  const ctx={currentUser:usuario,console,Promise,Set,Map,JSON,Number,String,Array,Error,Date,encodeURIComponent,
+  const ctx={currentUser:usuario,console,Promise,Set,Map,JSON,Number,String,Array,Error,Date,Intl,encodeURIComponent,
     esc:s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),
     sqlClasesDesactualizado:e=>!!e&&['42883','PGRST202','42P01'].includes(e.code),
     supabaseClient:{rpc:async(nombre,args)=>{llamadas.push([nombre,args]);const r=respuestas.shift();if(r instanceof Error)throw r;return r||{data:[],error:null};}}};
@@ -86,6 +86,26 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(html,/2 denuncias/);assert.match(html,/«Texto sintético»/);assert.match(html,/UC · test101 · sección 1/);
     const pausado=ctx.denunciaAdminHTML({...grupos[0],autor_estado:'suspendido'});
     assert.doesNotMatch(pausado,/data-denuncia-pausar/);assert.match(pausado,/Profesor pausado/);
+  }
+
+  // La fecha va con hora de Chile en 24 h, no con la zona ni el formato del teléfono.
+  {
+    const {ctx}=contexto();
+    const base={total:1,motivos:['spam'],detalles:[]};
+    const adm=c=>ctx.denunciaAdminHTML({...base,tipo:'anuncio',anuncio_titulo:'X',creada:c});
+    const html=adm('2026-12-22T18:05:00Z');
+    assert.match(html,/15:05/);assert.doesNotMatch(html,/[ap]\. ?m\./);
+    assert.match(adm('2026-12-23T02:30:00Z'),/22 dic,? 23:30/,'madrugada UTC sigue siendo 22 dic en Chile');
+    assert.doesNotThrow(()=>adm('no es fecha'));assert.equal(ctx.fechaHoraDenunciaAdmin('no es fecha'),'');
+  }
+
+  // «Desde el…» usa el día de Chile, no el de la zona del teléfono (22:30 del 22 en Chile = 01:30Z del 23).
+  {
+    const {ctx}=contexto({respuestas:[{data:[{id:1,nombre:'Profe Sintético',perfiles:[],anuncios:[],creado:'2026-12-23T01:30:00Z'}],error:null}]});
+    const caja={isConnected:true,innerHTML:'',querySelectorAll:()=>[]};
+    ctx.document={getElementById:id=>id==='s-bloqueos'?caja:null};
+    await ctx.pintarBloqueosAjustes();
+    assert.match(caja.innerHTML,/Desde el 22 de diciembre/);
   }
 
   // Cableado: dónde aparece y dónde se filtra.

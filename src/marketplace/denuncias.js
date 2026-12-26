@@ -198,7 +198,7 @@ async function pintarBloqueosAjustes(){
   if(indice.error){pintarFalloCarga(caja,'a quiénes bloqueaste',pintarBloqueosAjustes);return;}
   if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';return;}
   caja.innerHTML=indice.lista.map(b=>`<div class="compartido-fila">
-      <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long'}))}</small></div>
+      <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}))}</small></div>
       <button type="button" class="agent-refresh" data-desbloquear="${esc(b.id)}" data-nombre="${esc(b.nombre)}">Desbloquear</button>
     </div>`).join('');
   caja.querySelectorAll('[data-desbloquear]').forEach(boton=>boton.addEventListener('click',async()=>{
@@ -227,6 +227,11 @@ function gruposDenunciasAdmin(filas){
   }
   return [...grupos.values()];
 }
+// Fecha de una denuncia con hora de Chile en 24 h (no la zona del teléfono).
+function fechaHoraDenunciaAdmin(iso){
+  const d=new Date(iso);if(!iso||isNaN(d))return '';
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d);
+}
 function denunciaAdminHTML(g){
   const o=g.opinion||{};
   const titulo=g.tipo==='anuncio'?(g.anuncio_titulo||'Anuncio sin título'):g.tipo==='perfil'?(g.autor_nombre||'Perfil'):(o.docente||'Docente');
@@ -241,7 +246,7 @@ function denunciaAdminHTML(g){
   ].join('');
   return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
     <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(fechaHoraDenunciaAdmin(g.creada))}</p>
     ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}

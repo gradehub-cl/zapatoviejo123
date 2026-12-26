@@ -29,25 +29,26 @@ function openEditHistRamoModal(histId,ramoId){
       Corrige el promedio final de este ramo en <b>${esc(h.label)}</b>. No se tocan sus evaluaciones.
     </p>
     <label class="modal-label" for="m-hist-avg">Promedio final (${rangoNotasEtiqueta()})</label>
-    <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-hist-avg" value="${enCampo!==null?fmtNota(enCampo):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4"/></div>
+    <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-hist-avg" value="${enCampo!==null?fmtNota(enCampo):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4" aria-describedby="m-hist-err"/></div>
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
     <button type="button" class="btn-cancel" onclick="abrirNotaOficialHistorial('${esc(histId)}','${esc(ramoId)}')">Usar nota del portal</button>
-    <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
+    <p id="m-hist-err" role="alert" hidden style="font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></p>
     <div class="modal-btns">
       ${restaurable?`<button class="btn-cancel" onclick="resetHistRamoAvg('${esc(histId)}','${esc(ramoId)}')">Restaurar</button>`:`<button class="btn-cancel" onclick="closeModal()">Cancelar</button>`}
       <button class="btn-confirm" onclick="confirmEditHistRamo('${esc(histId)}','${esc(ramoId)}')">Guardar</button>
     </div>`;
   openModal();
   setTimeout(()=>{const i=document.getElementById('m-hist-avg');if(i){i.focus();i.select();}},100);
-  document.getElementById('m-hist-avg').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditHistRamo(histId,ramoId);});
+  const campo=document.getElementById('m-hist-avg');
+  campo.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditHistRamo(histId,ramoId);});
+  campo.addEventListener('input',()=>limpiarErrorCampo('m-hist-avg','m-hist-err'));
 }
 
 function confirmEditHistRamo(histId,ramoId){
   const texto=document.getElementById('m-hist-avg').value;
   const v=parseNota(texto);
-  const err=document.getElementById('m-hist-err');
   if(isNaN(v)){
-    if(err){err.textContent='Escribe una nota '+rangoNotasTexto()+'.';err.style.display='block';}
+    mostrarErrorCampo('m-hist-avg','m-hist-err','Escribe una nota '+rangoNotasTexto()+'.');
     return;
   }
   const h=S.historial.find(x=>x.id===histId);if(!h)return;

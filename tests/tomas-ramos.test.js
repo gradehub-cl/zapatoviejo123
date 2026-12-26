@@ -10,8 +10,13 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 const fuente = leer('src/app/tomas-ramos.js');
 const persist = leer('src/app/persistencia-y-normalizacion.js');
 const copiar = persist.match(/function copiarTomasRamos[\s\S]*?\n\}/)[0];
-const ctx = { entre: true };
+const ctx = { entre: true, esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') };
 vm.createContext(ctx);
+// «Hoy» sale de fechaHorarioChile (src/app/horario-clases.js): se carga la de verdad, no una copia.
+const horario = leer('src/app/horario-clases.js');
+const trozo = re => horario.match(re)[0];
+vm.runInContext([trozo(/^const ZONA_HORARIO=.*$/m), trozo(/^const FORMATO_HORARIO_CHILE=[\s\S]*?\);$/m),
+  trozo(/^function partesHorarioChile\([\s\S]*?^\}$/m), trozo(/^function fechaHorarioChile\([\s\S]*?^\}$/m)].join('\n'), ctx);
 vm.runInContext(`var S={ramos:[]};var enVerano=()=>false,proximoPeriodo;function esCuentaProfesor(){return false;}
   function entreSemestresDisponible(e){return entre&&!(e.ramos||[]).length;}
   function periodoParaRamosNuevos(){return '2027-1';}
@@ -92,6 +97,18 @@ chk('con seis de un semestre anterior se puede anotar otra, y las viejas se suel
   S.tomasRamos=viejas.tomasRamos.map(t=>({...t,fecha:t.fecha.replace('2027','2020')}));
   guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:manana},hora:{value:'09:00'}});
   return S.tomasRamos.length===1&&S.tomasRamos[0].fecha===manana})()`) === true);
+// Avisos propios: sin fecha, ayer en Chile y sin hora no guardan; el form no usa la burbuja.
+const intento = (f, h) => run(`(()=>{const av=[],enf=[];save=()=>{};showToast=(m,e)=>av.push([m,e]);pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=()=>{};
+  S.tomasRamos=[];guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:${JSON.stringify(f)},focus:()=>enf.push('fecha')},hora:{value:${JSON.stringify(h)},focus:()=>enf.push('hora')}});
+  return JSON.stringify({n:S.tomasRamos.length,av,enf})})()`);
+const sinFecha = JSON.parse(intento('', '09:00'));
+chk('sin día no guarda y avisa el día', sinFecha.n === 0 && sinFecha.av[0][0] === 'Elige el día de tu toma' && sinFecha.av[0][1] === true && sinFecha.enf[0] === 'fecha');
+const ayer = JSON.parse(intento(run(`(d=>{d.setUTCDate(d.getUTCDate()-1);return fechaHorarioChile(d)})(new Date())`), '09:00'));
+chk('ayer en Chile no guarda', ayer.n === 0 && ayer.av[0][0] === 'Elige un día desde hoy' && ayer.enf[0] === 'fecha');
+const sinHora = JSON.parse(intento(ctx.manana, ''));
+chk('sin hora no guarda y avisa la hora', sinHora.n === 0 && sinHora.av[0][0] === 'Elige la hora de tu toma' && sinHora.enf[0] === 'hora');
+chk('mañana a las 09:00 guarda', JSON.parse(intento(ctx.manana, '09:00')).n === 1);
+chk('el formulario trae novalidate', /<form[^>]*\bnovalidate\b/.test(run('tomasFormHTML(null)')));
 // Las tomas que asigna la UC (23-12-2026). Texto sintético con la forma de la
 // página de Inscripción de cursos: tabla, y alrededor nombre y RUT que no se usan.
 ctx.pagina = ['Fechas de Inscripción de Cursos', '2026 TAV', '2027 Primer Semestre', 'Desde\tHasta\tHora Inicial\tHora Final',
@@ -112,6 +129,13 @@ chk('UC: nunca más de seis', run(`planTomasUC(Array.from({length:9},(_,i)=>({fe
 chk('UC: otra universidad no guarda', run(`(()=>{S.tenant='uai';const antesT=JSON.stringify(S.tomasRamos);return guardarTomasUC(leerTomasUC(pagina),'x')===0&&JSON.stringify(S.tomasRamos)===antesT})()`) === true);
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
+
+// Temporada de toma: el día es el de Chile, no el del teléfono (TZ del proceso).
+const temp = iso => run(`tomasTemporada(new Date('${iso}'))`);
+chk('temporada: 14-12 23:00 en Chile aún no', temp('2026-12-15T02:00:00Z') === false);
+chk('temporada: 15-12 01:00 en Chile ya sí', temp('2026-12-15T04:00:00Z') === true);
+chk('temporada: 31-07 en Chile sigue siendo julio', temp('2026-08-01T03:30:00Z') === true);
+chk('temporada: 30-06 en Chile aún no es julio', temp('2026-07-01T03:30:00Z') === false);
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

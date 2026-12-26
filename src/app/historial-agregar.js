@@ -119,10 +119,15 @@ function pasoNotasSemestreAnterior(){
     <p class="rep-balance" id="m-hist-aviso" role="status" aria-live="polite">${textoAvisoSemestreAnterior()}</p>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="histManual.paso=1;renderSemestreAnteriorModal()">Atr\u00e1s</button>
-      <button class="btn-confirm" onclick="guardarSemestreAnterior()">Guardar semestre</button>
+      <button class="btn-confirm" id="m-hist-guardar" onclick="guardarSemestreAnterior()" ${guardarSemestreAnteriorInactivo()?'disabled':''}>Guardar semestre</button>
     </div>`;
 }
 
+// Sin ninguna nota no hay nada que guardar. Con una nota mala el botón sigue
+// activo: al tocarlo se marcan los campos y el foco va al primero.
+function guardarSemestreAnteriorInactivo(){
+  return !notasValidasSemestreAnterior().length&&!histManual.ramos.some(notaMalSemestreAnterior);
+}
 function actualizarNotaSemestreAnterior(i,v){
   if(!histManual.ramos[i])return;
   histManual.ramos[i].nota=v;
@@ -131,6 +136,8 @@ function actualizarNotaSemestreAnterior(i,v){
   if(campo&&!notaMalSemestreAnterior(histManual.ramos[i]))campo.removeAttribute('aria-invalid');
   const el=document.getElementById('m-hist-aviso');
   if(el)el.textContent=textoAvisoSemestreAnterior();
+  const btn=document.getElementById('m-hist-guardar');
+  if(btn)btn.disabled=guardarSemestreAnteriorInactivo();
 }
 
 // La nota se lee con el mismo parser que el resto de la app: coma o punto, y

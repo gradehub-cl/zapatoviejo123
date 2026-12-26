@@ -2,6 +2,12 @@
 // este es un explicador, no un panel de métricas sin texto (brief de Lucas).
 // Solo presentación: estados y promedios vienen del motor existente.
 const numeroRegla=n=>String(n).replace('.',',');
+// Una nota de la pauta con el paso de la escala: min:4.0 se guarda como 4 y se
+// lee «4,0»; en la escala 0–100 sigue «55». Si trae más decimales («5,95»), tal cual.
+function notaRegla(n){
+  const d=escalaNotas().paso<1?1:0;
+  return Math.abs(n-Number(n.toFixed(d)))<1e-9?notaDeEscala(n):numeroRegla(n);
+}
 function notaEstadoRegla(n){
   if(!Number.isFinite(n))return '—';
   return Math.abs(n-gh_excelRound(n,1))<1e-8?nf(n):fmtPromedioExacto(n);
@@ -16,7 +22,7 @@ function fuenteReglasRamo(r,def){
 }
 function textoEximicionRegla(e){
   const regla=e.regla,examen=regla.etiqueta||regla.evaluacion||(regla.evaluaciones||[]).join(' y ');
-  let condicion=`Te eximes de ${examen} con ${numeroRegla(regla.min)} de presentación`;
+  let condicion=`Te eximes de ${examen} con ${notaRegla(regla.min)} de presentación`;
   if(Number.isInteger(regla.maxInasistencias))condicion+=regla.maxInasistencias===0?' y sin faltas':` y hasta ${regla.maxInasistencias} falta${regla.maxInasistencias===1?'':'s'}`;
   if(Number.isFinite(regla.asistencia))condicion+=` y ${numeroRegla(regla.asistencia)}% de asistencia`;
   if(regla.minimos?.length)condicion+=' y cumpliendo los mínimos de cada grupo';
@@ -37,7 +43,7 @@ function textoBonusRegla(b,r){
     return `${b.entrada==='confirmacion'?'Si confirmas esta actividad, se '+accion.toLowerCase():accion}${b.etapa==='previa'?' antes de calcular la presentación':''}, con tope ${nf(gh_reglasNota(r.origen?.tenant||S.tenant).grade_scale.max)}.`;
   }
   const destino=b.destino==='final'?'tu nota final':r.categorias.find(c=>c.id===b.destino)?.nombre||'la evaluación';
-  const condicion=b.si?` si el promedio de ${nombres(b.si.catIds)} supera ${numeroRegla(b.si.mayorQue)}`:'';
+  const condicion=b.si?` si el promedio de ${nombres(b.si.catIds)} supera ${notaRegla(b.si.mayorQue)}`:'';
   return b.entrada==='faltas'?`${b.hasta===0?'Sin faltas':`Con hasta ${b.hasta} falta${b.hasta===1?'':'s'}`}, sumas ${nf(b.suma)} a ${destino}${condicion}.`
     :`Las décimas que anotes se suman a ${destino}${condicion}${Number.isFinite(b.max)?`, hasta ${b.max} décima${b.max===1?'':'s'}`:''}.`;
 }
@@ -51,19 +57,19 @@ function modeloReglasRamo(r){
     const cats=(g.catIds||[g.catId]).map(id=>r.categorias.find(c=>c.id===id)).filter(Boolean);
     if(!cats.length||!Number.isFinite(g.min)||!(g.cap==='self'||Number.isFinite(g.cap)))return;
     const nombre=g.nombre||cats.map(c=>c.nombre).join(' y ');
-    const tope=g.cap==='self'?'el promedio de ese grupo':numeroRegla(g.cap);
+    const tope=g.cap==='self'?'el promedio de ese grupo':notaRegla(g.cap);
     const clave=x=>x.nombre||(x.type==='group_min'?'Requisito':r.categorias.find(c=>c.id===x.catId)?.nombre);
     const unica=(r.gates||[]).filter(x=>clave(x)===clave(g)&&x.min===g.min).length===1;
     const activa=unica&&activas.find(a=>a.nombre===clave(g)&&a.min===g.min);
     const efecto=activa?` Hoy se aplica este requisito: tope ${notaEstadoRegla(activa.cap)}.`:'';
-    agregar(nombre,`Si ${g.type==='group_min'?'el promedio de ':''}${nombre} queda bajo ${numeroRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
+    agregar(nombre,`Si ${g.type==='group_min'?'el promedio de ':''}${nombre} queda bajo ${notaRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],g.origen==='editor'?'De tus ponderaciones':fuente);
   });
   (r.gates||[]).filter(g=>g.type==='count_below').forEach(g=>{
     const nombres=(g.catIds||[]).map(id=>r.categorias.find(c=>c.id===id)?.nombre).filter(Boolean);
     if(nombres.length<g.cantidad||!Number.isFinite(g.min)||!Number.isFinite(g.cap))return;
     const activa=activas.find(a=>a.conteo&&a.min===g.min&&a.nombre===(g.nombre||'Evaluaciones bajo el mínimo'));
-    agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${numeroRegla(g.min)}, repruebas aunque el promedio apruebe: la final queda en ${numeroRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
+    agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${notaRegla(g.min)}, repruebas aunque el promedio apruebe: la final queda en ${notaRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],fuente);
   });
   const parcial=(r.gates||[]).find(g=>g.type==='redondeo_parcial');
@@ -76,15 +82,18 @@ function modeloReglasRamo(r){
   }
   (r.categorias||[]).filter(c=>c.puntosCasilla&&Number.isInteger(c.slots)&&c.slots>c.puntosCasilla.descontar).forEach(c=>{
     const p=c.puntosCasilla,div=c.slots-p.descontar;
-    agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${numeroRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);
+    agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${notaRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);
   });
   // Las compuertas implícitas vienen del reglamento. Solo se anuncia su estado
   // devuelto por el motor; no se replica la elección de examen ni su fórmula.
   activas.filter(a=>!(r.gates||[]).some(g=>g.min===a.min&&(g.nombre||r.categorias.find(c=>c.id===g.catId)?.nombre||'Requisito')===a.nombre))
     .forEach(a=>agregar(a.nombre,`Con ${notaEstadoRegla(a.actual)} en ${a.nombre}, el requisito vigente deja un tope de ${notaEstadoRegla(a.cap)}.`,[],'Del reglamento de tu universidad'));
   (r.categorias||[]).filter(c=>c.dropLowest).forEach(c=>{
-    const n=c.dropLowest.count,parte=Number.isInteger(n)?`${n} nota${n===1?'':'s'}`:c.dropLowest.fraction?`${numeroRegla(c.dropLowest.fraction*100)}% de las notas`:null;
-    if(parte&&(n>0||c.dropLowest.fraction>0))agregar(c.nombre,gh_descarteManual(r,S.tenant)?`${c.nombre}: puedes borrar ${parte}; tú eliges cuáles.`:`${c.nombre}: no cuentan las ${parte} más bajas; siempre queda al menos una.`,[],c.descarteOrigen==='editor'?'De tus ponderaciones':fuente);
+    const n=c.dropLowest.count,f=c.dropLowest.fraction,entero=Number.isInteger(n)&&n>0;
+    if(!entero&&!(f>0))return;
+    const borrar=entero?`${n} nota${n===1?'':'s'}; tú eliges ${n===1?'cuál':'cuáles'}`:`el ${numeroRegla(f*100)}% de las notas; tú eliges cuáles`;
+    const descarte=!entero?`no cuenta el ${numeroRegla(f*100)}% de las notas más bajas`:n===1?'no cuenta la nota más baja':`no cuentan las ${n} notas más bajas`;
+    agregar(c.nombre,gh_descarteManual(r,S.tenant)?`${c.nombre}: puedes borrar ${borrar}.`:`${c.nombre}: ${descarte}; siempre queda al menos una.`,[],c.descarteOrigen==='editor'?'De tus ponderaciones':fuente);
   });
   reglasBonusVigentes(r).forEach(b=>agregar(b.pregunta||'Bonus',textoBonusRegla(b,r),b.ayuda?[b.ayuda]:[]));
   reglasCalculadas(r).forEach(s=>agregar('Regla de cálculo',s));
@@ -105,7 +114,7 @@ function modeloReglasRamo(r){
         ['grupo','minimo'].includes(p.tipo)&&r.gates?.some(g=>g.ayuda===c&&g.min===p.min&&g.cap===p.cap)||
         p.tipo==='eximicion'&&ex?.regla.ayuda===c||p.tipo==='reemplazo'&&citaReemplazoCanvas(r)===c);
       if(coincide){
-        const fila=reglas.find(f=>f.citas.includes(c)||p.tipo==='descarte'&&f.titulo===p.nombre&&f.simple.includes('más bajas'));
+        const fila=reglas.find(f=>f.citas.includes(c)||p.tipo==='descarte'&&f.titulo===p.nombre&&f.simple.includes('más baja'));
         if(fila){fila.citas=[c];fila.fuente=origen;}
         else agregar('Regla del programa',descripcionReglaCanvas(p),[c],origen);
         return;
