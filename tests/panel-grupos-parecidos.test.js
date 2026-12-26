@@ -40,7 +40,7 @@ assert.match(ceros,/0 comparables</);
 const varios=run('grupoPreparadasHTML')({totalAlumnos:3,totalRamos:2,cambioMediana:0.4,percentiles:null,alumnos:[marcado('a1','r1'),marcado('a2','r1'),marcado('a3','r2')]});
 assert.match(varios,/3 alumnos en 2 ramos\./);
 
-const controles=[{value:'n1'},{value:'2.5'},{value:'3.5'},{disabled:false}];
+const controles=[{value:'n1'},{value:'2.5',min:'1',max:'7'},{value:'3.5',min:'1',max:'7'},{disabled:false}];
 const listeners={};
 const form={elements:{base:controles[0],minimo:controles[1],maximo:controles[2]},
   reportValidity:()=>true,querySelectorAll:()=>controles,addEventListener:(e,fn)=>{listeners[e]=fn;}};
@@ -65,6 +65,10 @@ const enviar=()=>listeners.submit({preventDefault(){}});
   await enviar();
   assert.equal(salida.textContent,'Las notas van de 1,0 a 7,0.');
   assert.equal(llamadas,0,'fuera de la escala no consulta');
+  ctx.escalaNotas=()=>({min:0,max:100,aprueba:55,paso:1});controles[2].value='50';
+  await enviar();
+  assert.equal(salida.textContent,'Las notas van de 1,0 a 7,0.','valida con el min/max del campo, no con escalaNotas()');
+  assert.equal(llamadas,0,'un rango que el campo no ofrece no consulta');
   controles[2].value='3.5';
   editando=true;
   await enviar();

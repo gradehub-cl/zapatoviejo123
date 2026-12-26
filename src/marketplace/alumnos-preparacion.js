@@ -86,8 +86,10 @@ function gruposParecidosFormularioHTML(al,r){
 function avisoRangoGrupos(minimo,maximo){
  const vacio=c=>!String(c.value).trim()||!Number.isFinite(Number(c.value));
  if(vacio(minimo)||vacio(maximo))return {texto:'Escribe la nota desde y la nota hasta.',campo:vacio(minimo)?minimo:maximo};
- const escala=escalaNotas(),fuera=c=>Number(c.value)<escala.min||Number(c.value)>escala.max;
- if(fuera(minimo)||fuera(maximo))return {texto:`Las notas van de ${fmtNota(escala.min)} a ${fmtNota(escala.max)}.`,campo:fuera(minimo)?minimo:maximo};
+ // Mismos límites que ofrece el campo (min/max del input), no escalaNotas():
+ // en ios el campo sigue fijo en 1–7 aunque la escala del tenant sea otra.
+ const desde=Number(minimo.min),hasta=Number(minimo.max),fuera=c=>Number(c.value)<Number(c.min)||Number(c.value)>Number(c.max);
+ if(fuera(minimo)||fuera(maximo))return {texto:`Las notas van de ${fmtNota(desde)} a ${fmtNota(hasta)}.`,campo:fuera(minimo)?minimo:maximo};
  return null;
 }
 function gruposParecidosResultadoHTML(x){
