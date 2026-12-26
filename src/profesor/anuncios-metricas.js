@@ -40,8 +40,9 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
         ?borradores.length
           ?`<div class="clase-lista">${borradores.map(a=>`<div class="clase-card"><div class="clase-card-top"><strong>${esc(a.titulo||'Sin título')}</strong><span class="clase-estado">Borrador</span></div><p class="clase-card-meta">Nadie lo ve todavía.</p><button type="button" class="clase-accion" data-borrador-pendiente="${esc(a.id)}">Seguir preparando</button></div>`).join('')}</div>`
           :'<p class="profesor-info">Todavía no tienes un borrador.</p><button type="button" class="btn-confirm" id="clase-nueva-pendiente">Preparar anuncio</button>'
-        :`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`)+
+        :'<div data-profesor-fallo></div>')+
       '</section></div>'+salida());
+    if(!mios.ok)pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tus borradores',()=>renderEspacioProfesor(raiz,{titulo}));
     const nueva=raiz.querySelector('#clase-nueva-pendiente');
     if(nueva)nueva.addEventListener('click',()=>renderBorradorProfesor(raiz,null,{pendiente:true}));
     if(typeof raiz.querySelectorAll==='function')raiz.querySelectorAll('[data-borrador-pendiente]').forEach(b=>b.addEventListener('click',()=>{
