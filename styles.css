@@ -2681,7 +2681,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .course-picker-search input::placeholder{color:var(--fg3);}
 .course-picker-search .ic{width:16px;height:16px;color:var(--fg3);flex-shrink:0;}
 
-.course-picker-result{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+.course-picker-result{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;
   padding:11px 13px;margin-top:6px;border:1px solid var(--border);background:var(--muted);
   border-radius:8px;cursor:pointer;font-family:var(--font-ui);
   transition:border-color var(--motion-fast),background var(--motion-fast),transform var(--motion-press);}
