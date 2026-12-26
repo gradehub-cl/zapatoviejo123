@@ -561,5 +561,5 @@ console.log('\nAmigos en el mismo ramo (Lucas, 2026-12-20)');
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
-if(fail)process.exit(1);
+setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app
 })();
