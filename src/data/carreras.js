@@ -1106,6 +1106,53 @@ const CARRERAS_DECLARABLES={
     {n:'Programa Académico de Bachillerato · Ciencias Naturales y Exactas',malla:'UCH-BACHILLERATO-CIENCIAS',semestres:4,alias:['Bachillerato']},
     {n:'Programa Académico de Bachillerato · Humanidades y Ciencias Sociales',malla:'UCH-BACHILLERATO-HUMANIDADES',semestres:4,alias:['Bachillerato']},
   ],
+  // Universidad Arturo Prat: las 37 carreras de «Oferta Académica PREGRADO» de
+  // www.admisionunap.cl/oferta-academica?oferta=1 (leída el 26-12-2026), con el
+  // nombre del enlace de la lista, que es el mismo título de cada ficha. Las de
+  // la Sede Victoria llevan la sede en el nombre; las de la Casa Central
+  // (Iquique), no. Todavía sin malla: quien estudia una la elige y arma sus
+  // ramos a mano. Fuente: docs/mallas-unap.md.
+  unap:[
+    // Casa Central (Iquique)
+    {n:'Medicina'},
+    {n:'Ingeniería Civil Metalúrgica'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil de Minas'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Arquitectura'},
+    {n:'Química y Farmacia'},
+    {n:'Psicología'},
+    {n:'Odontología'},
+    {n:'Kinesiología'},
+    {n:'Fonoaudiología'},
+    {n:'Enfermería'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Ingeniería Comercial'},
+    {n:'Contador Público y Auditor'},
+    {n:'Educación Parvularia'},
+    {n:'Pedagogía en Educación Física para el Pre-Escolar Básica y Media'},
+    {n:'Pedagogía en Inglés para Enseñanza Pre-Escolar Básica y Media'},
+    {n:'Pedagogía en Lengua Castellana y Comunicación'},
+    {n:'Pedagogía en Matemática y Física'},
+    {n:'Sociología'},
+    {n:'Traducción Inglés Castellano Inglés Mención Francés'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Educación Diferencial mención Dificultades de Aprendizaje'},
+    {n:'Derecho'},
+    {n:'Trabajo Social'},
+    {n:'Administración y Gestión Pública'},
+    {n:'Agronomía'},
+    {n:'Biología Marina'},
+    {n:'Ingeniería en Biotecnología'},
+    // Sede Victoria
+    {n:'Ingeniería Comercial con Mención Gestión Estratégica – Victoria'},
+    {n:'Enfermería – Victoria'},
+    {n:'Psicología – Victoria'},
+    {n:'Kinesiología – Victoria'},
+    {n:'Derecho – Victoria'},
+  ],
   uc:[
     // Sinónimos de búsqueda: admision.uc.cl/carreras/ingenieria/ y /actuacion/.
     {n:'Ingeniería Civil',malla:'ING-PC',alias:['Ingeniería','Ingeniería Plan Común','Ingeniería Civil Plan Común','Plan Común de Ingeniería']},
