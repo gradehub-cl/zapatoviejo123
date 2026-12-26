@@ -203,7 +203,8 @@ async function traerAmigos(opc,terminar){
     // «Agrega a tu primer amigo», como si no tuvieras a nadie.
     if(v===amigosVersion){
       if(!amigosListaCache)amigosErrorCarga=mensajeErrorAmigos(e);
-      else if(!opc.silencioso)showToast(mensajeErrorAmigos(e),true);
+      // Sin conexión ya lo dice el aviso de arriba y la lista guardada sigue ahí.
+      else if(!opc.silencioso&&!(typeof navigator!=='undefined'&&navigator.onLine===false))showToast(mensajeErrorAmigos(e),true);
     }
   }finally{amigosCargando=false;terminar();}
   if(v!==amigosVersion)return;

@@ -191,6 +191,9 @@ chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${
   chk('aviso y lista: un cero que no consta no se promete',/con lo que sabemos no se atrasa/.test(frase({seguro:false}))&&!/por prerrequisitos/.test(frase({seguro:false}))&&run("planAtrasoCorto(__x({seguro:false}))")==='Sin atraso a la vista'&&run('planAtrasoCorto(__x())')==='Sin atraso'&&/no es seguro/.test(run('planDudas(__x({seguro:false,unaVez:0})).join()'))&&run('planDudas(__x({unaVez:0})).length')===0);
   chk('aviso: si falta el dato lo dice y no promete',/No sabemos qué ramos lo piden/.test(frase({max:1}))&&/con lo que sabemos/.test(frase({max:1,respondido:true})));
   chk('aviso: si ya no alcanza la nota o cerró, no pide cuidarlo',!/cuidarlo/.test(frase({atraso:1,min:1,max:1},'[1.2]',90))&&/Si lo repites/.test(frase({atraso:1,min:1,max:1},'[3]',100)));
+  // «Si repruebas o botas un ramo» incluía los ya aprobados: eso ya no puede pasar.
+  const lista=n=>run(`(()=>{const v=S.ramos;S.ramos=[__va(${n})];try{return planImpactoHTML({impacto:[__x({nombre:'Zeta Dos',sigla:'TST1002'})]});}finally{S.ramos=v;}})()`);
+  chk('lista: un ramo que cerró aprobado no sale; reprobado o abierto, sí',lista('[5.5],100')===''&&/Zeta Dos/.test(lista('[3],100'))&&/Zeta Dos/.test(lista('[5.5],60'))&&/Zeta Dos/.test(lista('[]')));
   chk('ficha: el plan solo se baja si el ramo va reprobando con 20% evaluado',run(`(()=>{const d=planCarreraDisponible;planCarreraDisponible=()=>true;const v=[__va([3]),__va([5]),__va([]),__va([3],10)].map(rutaRamoAplica);planCarreraDisponible=d;return JSON.stringify(v);})()`)==='[true,false,false,false]');
 }
 armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});
