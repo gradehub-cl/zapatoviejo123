@@ -102,6 +102,47 @@ chk('créditos vacíos quedan sin créditos', editar('3', null, '').r.creditos =
 chk('créditos «0» se guardan: hay laboratorios sin créditos', editar('3', null, '0').r.creditos === 0);
 chk('créditos «8» se guardan', editar('3', null, '8').r.creditos === 8);
 
+// Exigencia «Otra» de Editar ramo (solo en la app). Ramo sintético con 60 %.
+function editarExigencia(otra, { guardada = 60, elegida = 60 } = {}) {
+  const k = arnes();
+  k.val(`S=normalize({ramos:[${JSON.stringify({ ...RAMO, seccion: 4, exigencia: guardada })}]});currentRamoId='r1';modalColor='#2563eb';modalExigencia=${elegida};`);
+  k.el('m-ramo-name').value = RAMO.nombre;
+  k.el('m-ramo-creditos').value = '10';
+  k.el('m-ramo-seccion').value = '4';
+  k.el('m-ramo-exig-otra').value = otra;
+  const antes = k.val('JSON.stringify(S.ramos[0])');
+  return { k, antes, resultado: k.val('confirmEditRamo()'), r: () => k.val('S.ramos[0]') };
+}
+console.log('\n=== Exigencia «Otra» ===');
+chk('un ramo con 60 % carga con 60 %', editarExigencia('').antes.includes('"exigencia":60'));
+for (const mala of ['150', '0', 'cien']) {
+  const { k, antes, resultado } = editarExigencia(mala);
+  chk(`«${mala}» no guarda nada y la hoja sigue abierta`, resultado === false && k.val('JSON.stringify(S.ramos[0])') === antes && k.val('S.ramos[0].exigencia') === 60);
+  chk(`y avisa en el campo («${mala}»)`, k.el('m-ramo-exig-otra').getAttribute('aria-invalid') === 'true' && k.el('m-ramo-exig-otra').focused &&
+    k.el('m-ramo-exig-error').hidden === false && /entre 1 y 99, como 55/.test(k.el('m-ramo-exig-error').textContent));
+}
+{
+  const { k, r } = editarExigencia('150');
+  k.val('limpiarErrorCampo("m-ramo-exig-otra","m-ramo-exig-error")');
+  chk('al escribir se borra la marca', !k.el('m-ramo-exig-otra').getAttribute('aria-invalid') && k.el('m-ramo-exig-error').hidden);
+  k.el('m-ramo-exig-otra').value = '55';
+  chk('corregida a 55 se guarda', k.val('confirmEditRamo()') !== false && r().exigencia === 55);
+}
+chk('«Otra» vacía guarda la opción elegida (60 %)', editarExigencia('').r().exigencia === 60);
+chk('«Otra» vacía con 50 % elegido vuelve a lo de siempre', editarExigencia('', { elegida: 50 }).r().exigencia === undefined);
+chk('una exigencia escrita y guardada antes no cambia si no se toca', editarExigencia('55,5', { guardada: 55.5, elegida: 55.5 }).r().exigencia === 55.5);
+{
+  const k = arnes();
+  k.val('modalExigencia=50;exigenciaOpcionesHTML=()=>"";');
+  k.val('elegirExigenciaRamo("150")');
+  chk('al salir del campo con 150 marca el error sin cambiar la elegida', k.val('modalExigencia') === 50 &&
+    k.el('m-ramo-exig-otra').getAttribute('aria-invalid') === 'true' && k.el('m-ramo-exig-error').hidden === false);
+  k.val('elegirExigenciaRamo("55")');
+  chk('y con 55 la elige, borra el error y une el campo al mensaje', k.val('modalExigencia') === 55 &&
+    !k.el('m-ramo-exig-otra').getAttribute('aria-invalid') && k.el('m-ramo-exig-error').hidden &&
+    k.el('m-ramo-exig-otra').getAttribute('aria-describedby') === 'm-ramo-exig-ayuda m-ramo-exig-error');
+}
+
 console.log('\n=== Ficha ===');
 const render = fs.readFileSync(raiz + 'render-main.js', 'utf8');
 chk('la ficha muestra la sección solo si hay una', /r\.seccion\?`Sección \$\{r\.seccion\}`:''/.test(render));
