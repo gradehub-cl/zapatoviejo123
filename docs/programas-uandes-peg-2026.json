@@ -1,0 +1,2229 @@
+{
+  "fuentes": "Página pública del Centro de Estudios Generales de la Universidad de los Andes (https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/), leída el 2026-12-25, cuando mostraba el 1° semestre 2027.",
+  "alcance": "Las 62 pautas de PRESETS_UANDES (56 cursos PEG y 6 versiones «siguiente»): 14 de 2027-1 cotejadas con la página y 48 de 2026-2 pendientes de fuente.",
+  "limitaciones": "En las entradas falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación. El catálogo se cargó leyendo la página el 2026-10-05, pero no quedó copia de esa lectura. En Wayback Machine hay tres capturas de la página en 2026 (13-05, 12-06 y 20-06); la última, https://web.archive.org/web/20260620015136/https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/, trae el 1° semestre 2026 y no sirve para 2026-2. Que un curso repita su pauta en otro semestre tampoco cuenta como fuente. Criterios del catálogo: «N pruebas 70 %» es un grupo de N casillas que suma 70 %, y cuando la página no dice cuántas notas son, va como lista abierta. Las citas traen solo la línea de ponderaciones; la asistencia exigida y la compuerta del examen no se documentan aquí.",
+  "programas": [
+    {
+      "nombre_catalogo": "Creación y Cuidado del Mundo",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "7729"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Reseña final clase a clase",
+          40
+        ],
+        [
+          "Prueba 1",
+          30
+        ],
+        [
+          "Prueba 2",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Desafíos Sociales del Cristianismo",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "4373"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Evaluación 1",
+          25
+        ],
+        [
+          "Evaluación 2",
+          25
+        ],
+        [
+          "Evaluación 3",
+          30
+        ],
+        [
+          "Participación y actividades en clases",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "La Iglesia",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "6375"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control 1",
+          30
+        ],
+        [
+          "Control 2",
+          35
+        ],
+        [
+          "Control 3",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "La Iglesia",
+      "periodo": "2027-1",
+      "area": "Teología III",
+      "nrc": [
+        "7223"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Teología III, «Cursos para el 1° Semestre 2027», La Iglesia, NRC 7223",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 10% participación, 30% prueba 1, 30% prueba 2 y 30% prueba 3"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Participación",
+          10
+        ],
+        [
+          "Prueba 1",
+          30
+        ],
+        [
+          "Prueba 2",
+          30
+        ],
+        [
+          "Prueba 3",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Los Vicios Capitales",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "2199",
+        "7944"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Ensayos",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Ensayo"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Los Vicios Capitales",
+      "periodo": "2027-1",
+      "area": "Teología III",
+      "nrc": [
+        "2411"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Teología III, «Cursos para el 1° Semestre 2027», Los Vicios Capitales, NRC 2411",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: Prueba 35%, presentación 35%, examen 30%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Prueba",
+          35
+        ],
+        [
+          "Presentación",
+          35
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Mundo: Realidad Divina",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "4135",
+        "6719"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Padres de la Iglesia",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "7818"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Prueba",
+          25
+        ],
+        [
+          "Control de lectura",
+          25
+        ],
+        [
+          "Análisis de textos en clase",
+          20
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Mundo, Trabajo y Redención",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "5440"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Bitácoras, Tareas semanales."
+      ],
+      "evaluaciones": [
+        [
+          "Bitácoras",
+          35,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Tareas semanales",
+          35,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Ensayo o examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Actualidad y Fe",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "7728"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Asistencia y participación",
+          35
+        ],
+        [
+          "Ensayo",
+          35
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Lectura del Apocalipsis",
+      "periodo": "2026-2",
+      "area": "Teología III",
+      "nrc": [
+        "6726"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control de lectura 1",
+          20
+        ],
+        [
+          "Control de lectura 2",
+          20
+        ],
+        [
+          "Prueba",
+          20
+        ],
+        [
+          "Examen oral",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Apreciación de la Arquitectura",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "5417"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Controles",
+          60,
+          {
+            "slots": 3,
+            "slotLabel": "Control"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Apreciación de la Arquitectura",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6538"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Apreciación de la Arquitectura, NRC 6538",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: Entrega 01: 25% | Entrega 02: 25% | Examen (no eximible): 20% | Nota asistencia: 30%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Entrega 01",
+          25
+        ],
+        [
+          "Entrega 02",
+          25
+        ],
+        [
+          "Examen",
+          20
+        ],
+        [
+          "Nota asistencia",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Apreciación de la Pintura Occidental",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "5320"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control",
+          50
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Apreciación de la Pintura Occidental",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7197"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Apreciación de la Pintura Occidental, NRC 7197",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% práctica x 2=50%, trabajo en grupo 25%, trabajo individual 25%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Prácticas",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Práctica"
+          }
+        ],
+        [
+          "Trabajo en grupo",
+          25
+        ],
+        [
+          "Trabajo individual",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Arte y Cultura Griega",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "1659"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Seminarios socráticos",
+          40,
+          {
+            "slots": 4,
+            "slotLabel": "Seminario socrático"
+          }
+        ],
+        [
+          "Prueba",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Cuento de Fantasía y Ficción",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6362"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "De Bach al Rock",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "1653"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "No lleva versión 2027-1: los pesos que publica la página para ese semestre suman 99,9 % (33,3 + 66,6) y no se redondean a mano."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Genios del Arte",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6358"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 3,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Poesía y Experiencia Humana",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "1658"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Revolución Artística del Renacimiento",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "1660"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Seminarios socráticos",
+          40,
+          {
+            "slots": 4,
+            "slotLabel": "Seminario socrático"
+          }
+        ],
+        [
+          "Prueba",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "El Impresionismo",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6702"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control",
+          50
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "El Impresionismo",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6541"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», El Impresionismo, NRC 6541",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% práctica x 2=50%, trabajo en grupo 25%, trabajo individual 25%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Prácticas",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Práctica"
+          }
+        ],
+        [
+          "Trabajo en grupo",
+          25
+        ],
+        [
+          "Trabajo individual",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "La Belleza en el Arte",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7933"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Bitácoras",
+          40,
+          {
+            "slots": 12,
+            "slotLabel": "Bitácora"
+          }
+        ],
+        [
+          "Trabajo final grupal",
+          40
+        ],
+        [
+          "Crítica de arte",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Libros: Interioridad (EDU)",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7738",
+        "7740",
+        "7739"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Cuestionarios semanales."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios semanales",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación",
+          25
+        ],
+        [
+          "Prácticas para el ensayo final",
+          20
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Vanguardias Artísticas del Siglo XX",
+      "periodo": "2026-2",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "6360"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          70,
+          {
+            "slots": 3,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Astronomía",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "6361",
+        "1614"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Cuestionarios."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles de lectura",
+          35,
+          {
+            "slots": 2,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Trabajo",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Biología Acuática",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "1608"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          60,
+          {
+            "slots": 3,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "De la Imprenta a Chat GTP",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "6367"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Controles",
+          40,
+          {
+            "slots": 2,
+            "slotLabel": "Control"
+          }
+        ],
+        [
+          "Participación",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Teoremas Matemáticos",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "6441"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Actividades semanales."
+      ],
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Actividades semanales",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Prueba",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Hacia el Espacio",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "7731"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Presentación noticia",
+          10
+        ],
+        [
+          "Examen final",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "El Mundo visto desde la Ciencia",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "1610"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Actividades semanales."
+      ],
+      "evaluaciones": [
+        [
+          "Control de lectura",
+          30
+        ],
+        [
+          "Actividades semanales",
+          30,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Prueba",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Sismología y Vulcanología",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "6365"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Evaluación clase a clase."
+      ],
+      "evaluaciones": [
+        [
+          "Evaluación clase a clase",
+          70,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Textos de Grandes Científicos",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "1606"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Bitácoras, Tareas semanales."
+      ],
+      "evaluaciones": [
+        [
+          "Bitácoras",
+          35,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Tareas semanales",
+          35,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Ensayo o examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Zoología",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "5392"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          60,
+          {
+            "slots": 3,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Cambio Climático",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "7743"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          63,
+          {
+            "slots": 3,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Asistencia y participación",
+          7
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Expediciones Científicas",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "7934"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Evaluaciones",
+          100,
+          {
+            "slots": 4,
+            "slotLabel": "Evaluación"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Problemáticas Urbanas",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "6464"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Trabajos individuales."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajos grupales",
+          60,
+          {
+            "slots": 3,
+            "slotLabel": "Trabajo grupal"
+          }
+        ],
+        [
+          "Trabajos individuales",
+          40,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Reconocimiento Natural de la Fertilidad",
+      "periodo": "2026-2",
+      "area": "Ciencias",
+      "nrc": [
+        "7747"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajo: avance",
+          20
+        ],
+        [
+          "Entrega final de trabajo y reflexión escrita",
+          80
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Actualidad Internacional",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "4011"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajo de investigación",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Entrega"
+          }
+        ],
+        [
+          "Controles",
+          30,
+          {
+            "slots": 3,
+            "slotLabel": "Control"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Arte y Política",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "5372"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Tareas, Controles."
+      ],
+      "evaluaciones": [
+        [
+          "Tareas",
+          50,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles",
+          10,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen (trabajo)",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandeza y Decadencia de Roma",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "6693"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajos",
+          40,
+          {
+            "slots": 2,
+            "slotLabel": "Trabajo"
+          }
+        ],
+        [
+          "Ensayo",
+          20
+        ],
+        [
+          "Examen (ensayo)",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Batallas de la Humanidad",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "1672"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control de lectura 1",
+          20
+        ],
+        [
+          "Control de lectura 2",
+          20
+        ],
+        [
+          "Prueba de materia",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Batallas de la Humanidad",
+      "periodo": "2027-1",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "2083"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Historia y Actualidad, «Cursos para el 1° Semestre 2027», Grandes Batallas de la Humanidad, NRC 2083",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 3 controles de lectura cada uno 15% | 1 prueba de materia 25% | Examen 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "«Controles de lectura» 45 % agrupa 3 notas de 15 % cada una: la página publica el peso de cada una."
+      ],
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          45,
+          {
+            "slots": 3,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Prueba de materia",
+          25
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Exploradores",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "1671"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          45,
+          {
+            "slots": 3,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Prueba",
+          25
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Visiones de la Historia",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "6366"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Participación",
+          10
+        ],
+        [
+          "Ensayos",
+          60,
+          {
+            "slots": 2,
+            "slotLabel": "Ensayo"
+          }
+        ],
+        [
+          "Examen oral",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "La Guerra del Pacífico",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "6369"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Control de lectura 1",
+          20
+        ],
+        [
+          "Control de lectura 2",
+          20
+        ],
+        [
+          "Prueba de materia",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Mitología Europea",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "1676"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026.",
+        "El catálogo deja como lista abierta, porque la página no decía cuántas notas son: Controles de lectura."
+      ],
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          45,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Prueba",
+          25
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Historia de las Revoluciones",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "7734"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Taller",
+          20
+        ],
+        [
+          "Ensayos",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Ensayo"
+          }
+        ],
+        [
+          "Examen oral",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Los Terremotos en Chile",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "7733"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Bitácora",
+          20
+        ],
+        [
+          "Control",
+          35
+        ],
+        [
+          "Participación",
+          10
+        ],
+        [
+          "Examen (trabajo final)",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "El mundo después de Roma",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "7735"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Primera evaluación",
+          10
+        ],
+        [
+          "Evaluaciones",
+          60,
+          {
+            "slots": 3,
+            "slotLabel": "Evaluación"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "De Emperatrices a Reinas",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "7936"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Solemne 1",
+          20
+        ],
+        [
+          "Control de lectura 1",
+          10
+        ],
+        [
+          "Control de lectura 2",
+          10
+        ],
+        [
+          "Trabajo",
+          20
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Héroes de la Historia de Chile",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "1674"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Controles de lectura",
+          45,
+          {
+            "slots": 3,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Prueba",
+          25
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Revelando el Nuevo Mundo",
+      "periodo": "2026-2",
+      "area": "Historia y Actualidad",
+      "nrc": [
+        "6433"
+      ],
+      "url_fuente": null,
+      "ubicacion": null,
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró una copia pública de la página con los cursos del 2° semestre 2026: hoy muestra el 1° semestre 2027 y la última captura de 2026 en Wayback Machine (2026-06-20) todavía muestra el 1° semestre 2026."
+      ],
+      "evaluaciones": [
+        [
+          "Taller de análisis de fuentes 1",
+          20
+        ],
+        [
+          "Taller de análisis de fuentes 2",
+          20
+        ],
+        [
+          "Actividades y participación en clase",
+          30
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "De la Imprenta a ChatGPT",
+      "periodo": "2027-1",
+      "area": "Ciencias",
+      "nrc": [
+        "6552"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Ciencias, «Cursos para el 1° Semestre 2027», De la Imprenta a ChatGPT, NRC 6552",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 2 controles de materia 20% en total, trabajo grupal 10%, 2 ejercicios individuales 40%, examen 30%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "evaluaciones": [
+        [
+          "Controles de materia",
+          20,
+          {
+            "slots": 2,
+            "slotLabel": "Control de materia"
+          }
+        ],
+        [
+          "Trabajo grupal",
+          10
+        ],
+        [
+          "Ejercicios individuales",
+          40,
+          {
+            "slots": 2,
+            "slotLabel": "Ejercicio individual"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "La Imagen de Dios en el Hombre",
+      "periodo": "2027-1",
+      "area": "Teología III",
+      "nrc": [
+        "4617",
+        "6557"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Teología III, «Cursos para el 1° Semestre 2027», La Imagen de Dios en la Persona Humana, NRC 4617, 6557",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 2 trabajos grupales hechos en clase 35% cada uno (el 50% de la nota de cada uno se obtiene con actividades hechas en clase) | Examen oral individual 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La página llama a este curso «La Imagen de Dios en la Persona Humana»; se ubicó por sus NRC.",
+        "«Trabajos grupales» 70 % agrupa 2 notas de 35 % cada una: la página publica el peso de cada una."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajos grupales",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Trabajo grupal"
+          }
+        ],
+        [
+          "Examen oral individual",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Trabajo y Redención (ODO)",
+      "periodo": "2027-1",
+      "area": "Teología III",
+      "nrc": [
+        "7876",
+        "7909"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Teología III, «Cursos para el 1° Semestre 2027», Trabajo y Redención (ODO), NRC 7876, 7909",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 2 trabajos 25% cada uno, asistencia y participación 20% y examen 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "«Trabajos» 50 % agrupa 2 notas de 25 % cada una: la página publica el peso de cada una."
+      ],
+      "evaluaciones": [
+        [
+          "Trabajos",
+          50,
+          {
+            "slots": 2,
+            "slotLabel": "Trabajo"
+          }
+        ],
+        [
+          "Asistencia y participación",
+          20
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Libros: Interioridad (ODO)",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7210",
+        "7212",
+        "7213",
+        "7963"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Grandes Libros: Interioridad (ODO), NRC 7210, 7212, 7213, 7963",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% cuestionarios semanales, 25% participación, 20% prácticas para el ensayo final, 30% examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La página no dice cuántas notas hay en: Cuestionarios semanales. Va como lista abierta."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios semanales",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación",
+          25
+        ],
+        [
+          "Prácticas para el ensayo final",
+          20
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Libros: Interioridad (PSI)",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7202",
+        "7203",
+        "7204",
+        "7209"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Grandes Libros: Interioridad (PSI), NRC 7202, 7203, 7204, 7209",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% cuestionarios semanales, 25% participación, 20% prácticas para el ensayo final, 30% examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La página no dice cuántas notas hay en: Cuestionarios semanales. Va como lista abierta."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios semanales",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación",
+          25
+        ],
+        [
+          "Prácticas para el ensayo final",
+          20
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Libros: Interioridad (ICOM)",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "8409",
+        "8410"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Grandes Libros: Interioridad (ICOM), NRC 8409, 8410",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% cuestionarios semanales, 25% participación, 20% prácticas para el ensayo final, 30% examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La página no dice cuántas notas hay en: Cuestionarios semanales. Va como lista abierta."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios semanales",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación",
+          25
+        ],
+        [
+          "Prácticas para el ensayo final",
+          20
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Grandes Libros: Interioridad (DER)",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "8412",
+        "8415",
+        "8416",
+        "8418",
+        "8420",
+        "8422"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Grandes Libros: Interioridad (DER), NRC 8412, 8415, 8416, 8418, 8420, 8422",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 25% cuestionarios semanales, 25% participación, 20% prácticas para el ensayo final, 30% examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La página no dice cuántas notas hay en: Cuestionarios semanales. Va como lista abierta."
+      ],
+      "evaluaciones": [
+        [
+          "Cuestionarios semanales",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación",
+          25
+        ],
+        [
+          "Prácticas para el ensayo final",
+          20
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Más allá del Señor de los Anillos",
+      "periodo": "2027-1",
+      "area": "Arte y Literatura",
+      "nrc": [
+        "7498"
+      ],
+      "url_fuente": "https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/",
+      "ubicacion": "Arte y Literatura, «Cursos para el 1° Semestre 2027», Más allá del Señor de los Anillos, NRC 7498",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ponderaciones: 2 pruebas (30% cada una) | Participación en clases (10%) | Examen final (30%)"
+      ],
+      "faltantes_y_ambiguedades": [
+        "«Pruebas» 60 % agrupa 2 notas de 30 % cada una: la página publica el peso de cada una."
+      ],
+      "evaluaciones": [
+        [
+          "Pruebas",
+          60,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Participación en clases",
+          10
+        ],
+        [
+          "Examen final",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}
