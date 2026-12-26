@@ -4,8 +4,8 @@ Revisión del 2026-12-23 (#1445). Antes la UdeC se podía elegir como instituci�
 pero no traía carreras: quien la elegía escribía su carrera a mano (lo encontró
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
 declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
-Concepción) trae malla, y desde el 2026-12-25 también Derecho (Campus
-Concepción): de las 92, **2 con malla y 90 sin**; ver «Mallas cargadas».
+Concepción) trae malla, y desde el 2026-12-25 también Derecho y Psicología
+(Campus Concepción): de las 92, **3 con malla y 89 sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -105,9 +105,41 @@ quien ya escribió los suyos a mano no pierde nada.
   - El PDF dice «Información referencial. Podría ser modificada.»
 - Solo Concepción: «Derecho – Chillán» tiene su propia ficha y sigue sin malla.
 
+### Psicología (Campus Concepción) — `UDEC-PSICOLOGIA`
+
+- Ficha: [admision.udec.cl/psicologia](https://admision.udec.cl/psicologia/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-25:
+  `d6caeb446d0a5c9a93271e5432dfb16b16eded179fca8022a062e7aabcbf607e`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio solo
+  cierra `/wp-admin/`.
+- PDF: [Psicologia.pdf](https://admision.udec.cl/wp-content/uploads/2025/05/Psicologia.pdf)
+  («PSICOLOGÍA · Facultad de Ciencias Sociales», una página), leído el
+  2026-12-25 con `curl` desde el Mac. SHA-256:
+  `89b3f28ac68133efa165c5832cfb816f7aa7b36d318e67dc59cea92eedad28f3`.
+- El PDF no tiene capa de texto: se leyó la grilla como imagen
+  (`sips -s format png -Z 4000`, más recortes ampliados por año), columna por
+  columna. Todos los casilleros se leen sin dudas.
+- 49 casilleros en 10 semestres (SEM I a SEM X: 5, 6, 6, 6, 6, 6, 6, 4, 2 y 2);
+  quedan **45 ramos**. Dura 10 semestres, el valor por omisión, así que la
+  carrera no lleva `semestres`.
+- Decisiones:
+  - Fuera «Complementaria 1» (5.°) y «Electiva 1», «Electiva 2» y «Electiva 3»
+    (7.°, 9.° y 10.°): no nombran un curso.
+  - Quedan «Práctica Profesional I» (9.°) y «Práctica Profesional II» (10.°):
+    son los únicos ramos con nombre de esos semestres y llevan nota, como los
+    internados de Enfermería.
+  - Quedan también Seminario I y II, Asignatura Integradora I y II, Proyecto
+    Integrativo y Taller de Desarrollo Personal, que son ramos del plan.
+  - Todo tal cual se lee: con el guion de «Bases Biológicas del
+    Comportamiento-Psicología» y con el nivel en los de inglés («Inglés
+    Comunicativo I Nivel Básico», «Inglés Comunicativo II Nivel Elemental»).
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+
 ## Todavía sin malla
 
-Las otras 90:
+Las otras 89:
 
 **Campus Concepción**
 
@@ -175,7 +207,6 @@ Las otras 90:
 - Pedagogía en Inglés
 - Pedagogía en Matemáticas
 - Periodismo
-- Psicología
 - Química y Farmacia
 - Químico/a Analista
 - Sociología
