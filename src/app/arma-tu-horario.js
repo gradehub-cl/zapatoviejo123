@@ -87,6 +87,8 @@ function armaHorarioConectarInscripcion(caja,g,repintar){
   caja.querySelectorAll('[data-ah-ins]').forEach(x=>x.addEventListener('change',()=>{proximoMarcarInscrito(g.id,x.dataset.ahIns,x.checked);repintar();
     document.getElementById('ah-ins-'+x.dataset.ahI)?.focus();}));
 }
+// Lo que identifica a un control de la caja antes y después de repintarla.
+function armaHorarioClaveFoco(x){return JSON.stringify([x.tagName,x.id,x.getAttribute('href'),{...x.dataset}]);}
 function pintarArmaHorario(){
   const activo=armaHorarioActivo();
   ajustarPestanaArmaHorario(activo);
@@ -122,12 +124,16 @@ function pintarArmaHorario(){
     cuerpo=`<h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
       ${tomaEsHoy()?inscripcion+horario:horario+inscripcion}`;
   }
+  // Repintar (al elegir un plan o cuando llegan los cupos) borra el control
+  // enfocado: si sigue existiendo, el foco vuelve a él; si estaba fuera, no se toca.
+  const enfocado=document.activeElement,claveFoco=enfocado&&enfocado!==caja&&caja.contains(enfocado)?armaHorarioClaveFoco(enfocado):null;
   caja.innerHTML=`${segmentos}${cuerpo}${typeof enAppNativa==='function'&&enAppNativa()?'<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>':''}`;
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
   caja.querySelectorAll('[data-ah-nuevo]').forEach(b=>b.addEventListener('click',armaHorarioNuevo));
   caja.querySelector('[data-ah-cambiar]')?.addEventListener('click',()=>armaHorarioCambiar(g?.id));
   caja.querySelector('[data-ah-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'pestana'));
   if(g)armaHorarioConectarInscripcion(caja,g,pintarArmaHorario);
+  if(claveFoco)[...caja.querySelectorAll('button,input,a')].find(x=>armaHorarioClaveFoco(x)===claveFoco)?.focus({preventScroll:true});
   if(g&&!g.manual)armaHorarioTraerCupos(g);
   return true;
 }
