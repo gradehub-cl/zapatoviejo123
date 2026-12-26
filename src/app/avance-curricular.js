@@ -124,8 +124,9 @@ function ramosHistorialAvance(filas){
 // 2026-12-23). No entran al historial desde acá: rellenan la hoja de archivar,
 // donde se revisan y se guardan. Los «agregados al final» son de otro semestre.
 // → {label, notas: Map(id del ramo → nota), total} o null. No escribe nada.
+const PORTAL_NOTAS={uc:'La UC',fen:'La FEN'};
 function notasUCDelSemestre(filas,label=etiquetaCierreRamos()){
-  if(S.tenant!=='uc'||!(S.ramos||[]).length)return null;
+  if(!PORTAL_NOTAS[S.tenant]||!(S.ramos||[]).length)return null;
   const orden=ordenSemestre(label);if(orden===null)return null;
   const porSigla=new Map((filas||[]).filter(f=>ordenSemestre(f.periodo)===orden&&notaPortalValida(f.nota)).map(f=>[f.sigla,f.nota]));
   const dudosos=ramosDudososCierre(),propios=S.ramos.filter(r=>dudosos.get(r.id)!==false);
@@ -135,8 +136,8 @@ function notasUCDelSemestre(filas,label=etiquetaCierreRamos()){
 // Con todas publicadas se ofrece archivar; con algunas, solo se cuenta.
 function notasUCListas(){return !!(avance.finales&&avance.finales.notas.size===avance.finales.total);}
 function textoNotasUC(f){
-  return f.notas.size===f.total?`La UC ya publicó tus notas finales de ${f.label}. Después las revisas para archivar el semestre.`
-    :`La UC publicó ${f.notas.size} de ${f.total} notas finales de ${f.label}. Cuando estén todas, tráelas de nuevo para archivar el semestre.`;
+  return f.notas.size===f.total?`${PORTAL_NOTAS[S.tenant]} ya publicó tus notas finales de ${f.label}. Después las revisas para archivar el semestre.`
+    :`${PORTAL_NOTAS[S.tenant]} publicó ${f.notas.size} de ${f.total} notas finales de ${f.label}. Cuando estén todas, tráelas de nuevo para archivar el semestre.`;
 }
 let avance={filas:[],bloqueadas:[],omitidos:0};
 let versionLecturaAvance=0;
@@ -238,11 +239,13 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
   if(!vigente())return;
   // El nombre y los créditos oficiales salen del catálogo. Sin él (sin conexión)
   // quedan el nombre leído y créditos en null, igual que un ramo escrito a mano.
-  await cargarCursosUC();
+  // Solo en la UC: una sigla de la FEN puede calzar con la de otro curso UC.
+  const deLaUC=S.tenant==='uc';
+  if(deLaUC)await cargarCursosUC();
   if(!vigente())return;
   const actual=semestreEnCursoAvance();
   const conDatos=filas.map(r=>{
-    const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
+    const fila=deLaUC?cursoUcCompleto(null,r.sigla):null,nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.
     const creditos=typeof r.creditos==='number'?r.creditos:(creditosDe(nombre,S.tenant,null,r.sigla)??null);
     return {...r,nombre,creditos,completar:!!ramoEsperandoNota(r,S.historial),marcada:true};
@@ -300,7 +303,7 @@ function renderRevisionAvance(){
       ${filas?'Compara con tu portal y desmarca lo que no calce. Se agregan como semestres nuevos a tu historial.':'No hay semestres nuevos para agregar.'}
     </p>
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
-    ${esperan?`<p class="settings-help">La UC todavía no publica ${esperan===1?'la nota final de un ramo':`la nota final de ${esperan} ramos`}. ${esperan===1?'Lo guardamos':'Los guardamos'} igual y pones la nota cuando salga.</p>`:''}
+    ${esperan?`<p class="settings-help">${PORTAL_NOTAS[S.tenant]||'Tu universidad'} todavía no publica ${esperan===1?'la nota final de un ramo':`la nota final de ${esperan} ramos`}. ${esperan===1?'Lo guardamos':'Los guardamos'} igual y pones la nota cuando salga.</p>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
     ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
     ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
@@ -309,6 +312,7 @@ function renderRevisionAvance(){
       ${pasoMiUCAca&&!algoQueGuardar?'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>':'<button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>'}
     </div>`;
   actualizarBotonAvance();
+  if(typeof vestirPasoFEN==='function')vestirPasoFEN('pasados');
   // «Guardar todo» de Mi UC (portal-uc.js): lo marcado se guarda sin este paso.
   if(!propuesta&&typeof guardaSoloMiUC==='function'&&guardaSoloMiUC('pasados')){
     if(algoQueGuardar)guardarAvanceCurricular();else seguirPasoMiUC('aldia');
@@ -353,9 +357,11 @@ function guardarAvanceCurricular(){
     total+=ramos.length;
     insertarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),manual:true,gpa:gpa(ramos),ramos});
   }
-  if(typeof ajustarSemestreConMiUC==='function')ajustarSemestreConMiUC([...porSemestre.values()].flat());
+  // Lo que se está trayendo de Mi UC o de la FEN puede corregir el ingreso.
+  const deFEN=typeof traidoFEN==='function'?traidoFEN():null,traido=deFEN||(typeof _miucTodo!=='undefined'?_miucTodo:null);
+  if(typeof ajustarSemestreConMiUC==='function')ajustarSemestreConMiUC([...porSemestre.values()].flat(),deFEN||undefined);
   if(porSemestre.size||total||registro)save();
-  if(porSemestre.size&&typeof _miucTodo!=='undefined'&&_miucTodo&&_miucTodo.ingresoCorregido&&typeof syncProfile==='function')syncProfile();
+  if(porSemestre.size&&traido&&traido.ingresoCorregido&&typeof syncProfile==='function')syncProfile();
   track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(finales?{finales:finales.notas.size}:{}),...(avance.propuesta?{agente:true}:{})});
   // Primero se guarda y después se marca la propuesta: si la red falla, la
   // persona tiene sus semestres y la propuesta se cierra sola al volver.

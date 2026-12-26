@@ -147,7 +147,7 @@ function prepararArchivoSemestre(){
   const pendientes=filas.filter(f=>f.pendiente&&!f.dudoso),listos=filas.filter(f=>!f.pendiente&&!f.dudoso),aparte=filas.filter(f=>f.dudoso);
   caja.innerHTML=`<div class="modal-title">Archivar ${esc(label)}</div>
     ${label===etiquetaPeriodoRamos()?'':`<p class="cierre-intro">${esc(etiquetaPeriodoRamos())} todavía no empieza: ${S.ramos.length===1?'este ramo se suma':'estos ramos se suman'} a tu ${esc(label)} ya archivado.</p>`}
-    <p class="cierre-intro">${archivoSemestreNotas.deUC?'Estas son las notas finales que publicó la UC. Revísalas antes de archivar.':'Revisa tus notas finales. Si tu portal dice otra, tócala y cámbiala.'}</p>
+    <p class="cierre-intro">${archivoSemestreNotas.deUC?`Estas son las notas finales que publicó ${(PORTAL_NOTAS[S.tenant]||'tu universidad').replace(/^La/,'la')}. Revísalas antes de archivar.`:'Revisa tus notas finales. Si tu portal dice otra, tócala y cámbiala.'}</p>
     <form id="form-cierre-semestre" class="cierre-form" novalidate>
     <div class="cierre-resumen"><div><span class="cierre-resumen-label">Promedio del semestre</span><span class="cierre-resumen-detalle" id="cierre-resumen-detalle"></span></div><output class="cierre-resumen-nota" id="cierre-promedio" for="${S.ramos.map((r,i)=>'cierre-oficial-'+i).join(' ')}">—</output></div>
     ${pendientes.length?`<h3 class="cierre-grupo-titulo">Por completar</h3><ul class="cierre-lista cierre-grupo" role="list">${pendientes.map(f=>f.html).join('')}</ul>

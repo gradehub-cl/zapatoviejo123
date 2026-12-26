@@ -11,6 +11,16 @@ function pluginPortalUC(){
 }
 function portalUCDisponible(){return !esCuentaProfesor()&&S.tenant==='uc'&&!!pluginPortalUC();}
 
+// El botón de las pantallas nativas (Mi UC y FEN) usa el color principal del
+// tema de la persona.
+function tonoBotonPrincipal(){
+  try{
+    const b=document.createElement('button');b.className='btn-primary';b.hidden=true;document.body.appendChild(b);
+    const e=getComputedStyle(b),t={color:e.backgroundColor,colorTexto:e.color};
+    b.remove();return t;
+  }catch(e){return {};}
+}
+
 let _portalUCAbierto=false;
 // Devuelve lo traído o null si se canceló, falló o cambió la cuenta mientras
 // tanto. Una sola ventana a la vez.
@@ -20,8 +30,7 @@ async function traerDePortalUC(destino){
   _portalUCAbierto=true;
   const cuenta=currentUser?.id,tenant=S.tenant,estado=S;
   try{
-    // El botón de la pantalla nativa usa el color principal del tema de la persona.
-    const tono=(()=>{try{const b=document.createElement('button');b.className='btn-primary';b.hidden=true;document.body.appendChild(b);const e=getComputedStyle(b),t={color:e.backgroundColor,colorTexto:e.color};b.remove();return t;}catch(e){return {};}})();
+    const tono=tonoBotonPrincipal();
     // Canvas sin token: con la cuenta de GradeHub, el plugin deja la sesión de
     // Canvas en memoria. En «Traer todo», solo si Canvas no está conectado.
     const canvas=typeof pluginCanvas==='function'?pluginCanvas():null;
@@ -214,8 +223,8 @@ function ramosSinNotaDeCarga(codigos,filas,label,registro){
 // Los ramos recién traídos son del semestre de la carga. Una cuenta creada con
 // el ingreso del año siguiente tiene sellado 2027-1, y los de 2026-2 quedaban
 // como de ese semestre. Solo si todos los de Inicio están en la carga.
-function sellarPeriodoDeMiUC(){
-  const t=_miucTodo,p=t&&t.periodo;
+function sellarPeriodoDeMiUC(t=_miucTodo){
+  const p=t&&t.periodo;
   if(!p||!/-[12]$/.test(p)||!(S.ramos||[]).length||S.periodoRamos===p)return;
   const siglas=new Set(t.siglas||[]);
   if(!S.ramos.every(r=>siglas.has(siglaRamoCanvas(r))))return;
@@ -223,8 +232,9 @@ function sellarPeriodoDeMiUC(){
 }
 // Al guardar los semestres pasados: el año de ingreso no puede ser futuro si
 // ya hay ramos con nota, y cerrar el semestre sube al siguiente, como archivar.
-function ajustarSemestreConMiUC(filas){
-  const t=_miucTodo;if(!t||pasoMiUC()!=='pasados')return;
+// La FEN usa las dos con lo suyo (fen-docencia.js).
+function ajustarSemestreConMiUC(filas,t=pasoMiUC()==='pasados'?_miucTodo:null){
+  if(!t)return;
   const hoy=new Date(),anios=filas.filter(f=>!f.sinNota).map(f=>(parseEtiquetaSemestre(f.periodo)||{}).anio).filter(Number.isInteger);
   if(anios.length&&Number.isInteger(S.generacion)&&S.generacion>hoy.getFullYear()){
     S.generacion=Math.min(...anios);
