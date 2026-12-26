@@ -2,8 +2,8 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Trae cinco carreras del Campus Concepción: Enfermería, Derecho, Psicología,
-// Medicina y Odontología.
+// Trae seis carreras del Campus Concepción: Enfermería, Derecho, Psicología,
+// Medicina, Odontología e Ingeniería Comercial.
 // Enfermería sale del PDF «Malla Enfermería 2023» que enlaza su ficha de
 // admisión (admision.udec.cl/enfermeria, pestaña «Malla Curricular», «Descarga
 // la malla aquí»), leído el 2026-12-23.
@@ -136,4 +136,23 @@ MALLAS_UDEC_EXTRA['UDEC-ODONTOLOGIA']={
   9:['Clínica Integrada II','Odontopediatría III','Proyecto de Investigación II','Cirugía Oral II','Cuidados Paliativos y Odontogeriatría'],
   10:['Clínica Integrada III','Odontopediatría IV','Cirugía Oral III','Gestión y Administración'],
   11:['Internado en Salud Familiar y Comunitaria'],
+};
+
+// ─── Facultad de Ciencias Económicas y Administrativas ────────────────────────
+// Ingeniería Comercial del Campus Concepción. Sale del PDF «INGENIERÍA
+// COMERCIAL · Facultad de Ciencias Económicas y Administrativas» que enlaza su
+// ficha de admisión (admision.udec.cl/ingenieria-comercial, «Descarga la malla
+// aquí»), leído el 2026-12-26. Dura 10 semestres. Desde el 7.° el PDF se parte
+// en dos líneas (Administración de Empresas y Ciencias Económicas): solo va el
+// tronco común, que en el 7.° son los dos ramos que ambas repiten; del 8.° al
+// 10.° no hay ramos comunes. Fuera «Formación General I» y «II» y los electivos
+// de licenciatura y profesionales, que no nombran un curso.
+MALLAS_UDEC_EXTRA['UDEC-INGENIERIA-COMERCIAL']={
+  1:['Gestión de Empresas','Cálculo I','Economía I','Álgebra I','Derecho Corporativo I'],
+  2:['Gestión de Personas I','Cálculo II','Economía II','Álgebra II','Contabilidad I'],
+  3:['Microeconomía I','Cálculo III','Tecnologías de la Información I','Estadística I','Contabilidad II'],
+  4:['Macroeconomía I','Cálculo Financiero','Tecnologías de la Información II','Contabilidad de Costos','Inglés Comunicativo I Nivel Principiante','Estadística II'],
+  5:['Finanzas I','Gestión de Marketing I','Derecho Corporativo II','Microeconomía II','Inglés Comunicativo II Nivel Elemental','Métodos Cuantitativos'],
+  6:['Finanzas II','Gestión de Operaciones','Econometría I','Macroeconomía II','Inglés Comunicativo III Nivel Básico','Administración Estratégica I'],
+  7:['Evaluación de Proyectos','Inglés Comunicativo IV Nivel Básico Alto'],
 };
