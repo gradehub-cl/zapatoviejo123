@@ -160,7 +160,7 @@ function abrirTutorial(pantalla,pasos){
     <div class="tuto-burbuja" role="dialog" aria-modal="true" aria-labelledby="tuto-titulo" aria-describedby="tuto-texto">
       <span class="tuto-flecha" aria-hidden="true"></span>
       <div class="tuto-cuenta" id="tuto-cuenta"></div>
-      <h2 class="tuto-titulo" id="tuto-titulo"></h2>
+      <h2 class="tuto-titulo" id="tuto-titulo" tabindex="-1"></h2>
       <p class="tuto-texto" id="tuto-texto"></p>
       <div class="tuto-botones">
         <button type="button" class="tuto-saltar" data-tuto="saltar">Saltar</button>
@@ -195,7 +195,8 @@ function teclaTutorial(e){
     // El foco no sale de la burbuja (es un diálogo modal).
     const bs=[..._tutorial.capa.querySelectorAll('button:not([hidden])')];
     const i=bs.indexOf(document.activeElement);
-    e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus();
+    // Desde el título (i=-1), Mayús+Tab va al último botón.
+    e.preventDefault();bs[(Math.max(i,e.shiftKey?0:-1)+(e.shiftKey?-1:1)+bs.length)%bs.length].focus();
   }
 }
 function pasoTutorial(delta){
@@ -226,7 +227,9 @@ function mostrarPasoTutorial(){
   ubicarTutorial();
   // Cada paso entra con un fundido corto (sin movimiento con Reducir movimiento).
   c.querySelectorAll('.tuto-foco,.tuto-burbuja').forEach(x=>{x.style.animation='none';void x.offsetWidth;x.style.animation='';});
-  c.querySelector('[data-tuto="siguiente"]').focus({preventScroll:true});
+  // El foco va al título, como en la bienvenida: así VoiceOver lee el paso y
+  // el botón no aparece con un anillo que nadie pidió.
+  c.querySelector('#tuto-titulo').focus({preventScroll:true});
 }
 function ubicarTutorial(){
   const t=_tutorial;if(!t)return;

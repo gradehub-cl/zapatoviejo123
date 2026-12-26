@@ -160,7 +160,7 @@ function dibujarHome(){
   const modo=gpaMode(S.ramos);
   const periodoActual=etiquetaPeriodoRamos();
   const detalleActual=`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'}`
-    +(modo==='creditos'?` · ${cr} créditos`:'');
+    +(modo==='creditos'?` · ${cr} ${Number(cr)===1?'crédito':'créditos'}`:'');
   // El costado derecho del promedio estaba vacío. Llevar aquí el contexto que
   // ya aparecía debajo equilibra el bloque sin inventar otra estadística.
   gpaSub.innerHTML=`<strong>${esc(periodoActual)}</strong><span>${detalleActual}</span>`;
@@ -237,7 +237,7 @@ function dibujarHome(){
     if(ne){
       const cuando=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`En ${ne.daysUntil} días`;
       const fecha=[ne.date.getFullYear(),String(ne.date.getMonth()+1).padStart(2,'0'),String(ne.date.getDate()).padStart(2,'0')].join('-');
-      insightsEl.innerHTML=fila(ne.ramo,'Próxima evaluación',ne.nombre,`${ne.ramo.nombre} · ${fechaCorta(fecha)}`,`<strong class="home-insight-value">${cuando}</strong>`);
+      insightsEl.innerHTML=fila(ne.ramo,'Próxima evaluación',ne.nombre,`${ne.ramo.nombre} · ${fechaCorta(fecha).replace(/ /g,'\u00a0')}`,`<strong class="home-insight-value">${cuando}</strong>`);
     }else if(lg){
       insightsEl.innerHTML=fila(lg.ramo,'Última nota',nombreNotaCasilla(lg.ramo,lg.cat,lg.nota),`Última nota · ${lg.ramo.nombre}${lg.cuando.fecha?' · '+textoFechaEvolucion(lg.cuando):''}`,
         `<strong class="home-insight-value nota" style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong>`);

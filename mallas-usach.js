@@ -807,3 +807,24 @@ MALLAS_USACH_EXTRA['USACH-LICENCIATURA-EN-HISTORIA']={
   7:['Globalización y Emancipaciones Contemporáneas','Neoliberalismo y Movimientos Sociales en Chile','Seminario de Construcción Historiográfica I','Diseño y Evaluación de la Gestión Cultural'],
   8:['Seminario de Construcción Historiográfica II'],
 };
+
+// Pedagogía en Química y Biología · 2026-09/16043_PEDAGOGIA EN QUIMICA Y BIOLOGIA.pdf
+// («PLAN DE ESTUDIOS Resolución N° 6467 año 2024»). Leído el 2026-12-25
+// mirando la página 2: la capa de texto cruza columnas. Fuera Electivo I y II.
+// Quedan las prácticas con nombre (Inicial, intermedia, Integrada I–II,
+// Profesional I–III), los dos «Formación Integral:» con nombre, «Proyecto
+// Integrado de Investigación» y «Trabajo de Titulación». Erratas corregidas:
+// «Físicoquímica» → «Fisicoquímica», «Curriculum» → «Currículum»,
+// «ciencia,tecnología» → «ciencia, tecnología».
+MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA']={
+  1:['Química General I','Matemáticas I','Biología General','Aprendizaje Autónomo: Lectura y escritura científica','Inglés I'],
+  2:['Química General II','Matemáticas II','Biología Celular','Historia, sociedad y filosofía de la ciencia','Inglés II'],
+  3:['Química Inorgánica','Física','Biología Vegetal','Formación Integral: Pensamiento científico y pensamiento científico escolar','Inglés III'],
+  4:['Química Orgánica I','Fisicoquímica I','Biología Animal','Práctica Inicial: Reflexión y Construcción de la Identidad Docente en el Aula','Psicología del Aprendizaje de las Ciencias','Inglés IV'],
+  5:['Química Orgánica II','Fisicoquímica II','Biología humana y salud','Didáctica de las Ciencias: indagación e investigación científica escolar','Práctica intermedia: Gestión pedagógica y responsabilidad profesional del profesorado'],
+  6:['Bioquímica','Genética y Herencia','Didáctica de la Biología','Práctica Integrada I: Diseño y planeación Didáctica en Ciencias','Currículum para la enseñanza de las Ciencias','Formación Integral: Inclusión, Género y Diversidad en las Enseñanzas de las Ciencias'],
+  7:['Perspectivas sobre ciencia, tecnología e innovación','Ecología','Didáctica de la Química','Práctica Integrada II: Interdisciplinaria en Ciencias Naturales','Evaluación para el Aprendizaje de las Ciencias','Entornos Digitales para el aprendizaje de las Ciencias'],
+  8:['Educación Científica global y ciudadana','Procesos de diversificación Biológica','Práctica Profesional I: Intervención interdisciplinaria en el aula de Ciencias','Metodología de la Investigación Educacional','Desarrollo profesional docente, liderazgo educativo y convivencia escolar'],
+  9:['Práctica Profesional II: Enseñanza de la Biología','Proyecto Integrado de Investigación'],
+  10:['Práctica Profesional III: Enseñanza de la Química','Trabajo de Titulación'],
+};
