@@ -23,7 +23,9 @@ const {minificarJs,minificarCss}=require('../bin/minificar-dist.js');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
 const TOPES={
-  'data.js':65*KB,
+  // +1 KB (26-12-2026): las 45 carreras de la UFRO (#2857), solo nombres; no
+  // se puede diferir hasta partir data.js por universidad (mejora 23).
+  'data.js':66*KB,
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
