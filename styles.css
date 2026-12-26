@@ -9353,7 +9353,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-revisar>#notas-propuestas{padding:0;background:none;}
 #screen-ramo.ficha-v2 .ficha-revisar .prop-notas-card{margin:0 0 8px;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;}
 /* Evaluaciones. */
-#screen-ramo.ficha-v2 .ficha-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:0 20px;}
+#screen-ramo.ficha-v2 .ficha-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:24px;padding:0 20px;}
 #screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar{display:inline-flex;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;justify-content:flex-end;}
 #screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
