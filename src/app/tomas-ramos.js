@@ -112,12 +112,16 @@ function miniPlanHTML(g){
   }
   return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
 }
+// El error va bajo su campo. Sin role="alert": el toast ya lo anuncia.
+function tomasErrorHTML(id){
+  return `<p id="${id}" hidden style="margin:6px 0 0;font-size:0.8125rem;line-height:1.4;color:var(--red);"></p>`;
+}
 function tomasFormHTML(t){
   const min=fechaHorarioChile(new Date());
   return `<form class="tomas-form" novalidate data-tomas-form="${esc(t?t.id:'nueva')}">
     <div class="tomas-form-campos">
-      <label>Día<input type="date" name="fecha" required min="${min}" value="${esc(t?t.fecha:'')}"></label>
-      <label>Hora<input type="time" name="hora" required step="300" value="${esc(t?t.hora:'09:00')}"></label>
+      <div><label>Día<input type="date" id="tomas-fecha" name="fecha" aria-describedby="tomas-fecha-error" required min="${min}" value="${esc(t?t.fecha:'')}"></label>${tomasErrorHTML('tomas-fecha-error')}</div>
+      <div><label>Hora<input type="time" id="tomas-hora" name="hora" aria-describedby="tomas-hora-error" required step="300" value="${esc(t?t.hora:'09:00')}"></label>${tomasErrorHTML('tomas-hora-error')}</div>
     </div>
     <div class="tomas-form-botones">
       ${t?'<button type="button" class="tomas-quitar" data-tomas-quitar>Quitar</button>':'<button type="button" class="tomas-quitar" data-tomas-cancelar>Cancelar</button>'}
@@ -188,9 +192,10 @@ function pintarTomasInicio(ver=tomasDisponible()){
   caja.querySelectorAll('[data-tomas-editar]').forEach(b=>b.addEventListener('click',()=>{tomasEditando=b.dataset.tomasEditar;pintarTomasInicio();enfocarFormTomas();}));
   caja.querySelector('[data-tomas-agregar]')?.addEventListener('click',()=>{tomasEditando='nueva';pintarTomasInicio();enfocarFormTomas();});
   caja.querySelector('[data-tomas-uc]')?.addEventListener('click',()=>void traerTomasUC());
-  caja.querySelector('[data-tomas-cancelar]')?.addEventListener('click',()=>{tomasEditando=null;pintarTomasInicio();});
-  caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
-  caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
+  caja.querySelector('[data-tomas-cancelar]')?.addEventListener('click',()=>{tomasEditando=null;pintarTomasInicio();enfocarTomas();});
+  caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>{quitarToma(tomasEditando);enfocarTomas();});
+  caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();const id=guardarToma(ev.target);if(id)enfocarTomas(id);});
+  for(const id of ['tomas-fecha','tomas-hora'])document.getElementById(id)?.addEventListener('input',()=>limpiarErrorCampo(id,id+'-error'));
   caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
   caja.querySelector('[data-tomas-armar]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_armar',{});abrirPlanDeToma();});
   caja.querySelector('[data-tomas-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'inicio'));
@@ -217,31 +222,41 @@ function enfocarFormTomas(){
   const f=document.querySelector('#home-tomas [data-tomas-form] input[name=fecha]');
   if(f&&typeof f.focus==='function')f.focus();
 }
+// Guardar, cancelar y quitar rehacen la tarjeta y el botón tocado desaparece:
+// el foco pasa a la fila de esa toma, a «Agregar» o a la primera fila. Se llama
+// solo desde esos botones; los demás repintados no mueven el foco.
+function enfocarTomas(id){
+  const caja=document.getElementById('home-tomas');if(!caja)return;
+  const filas=[...caja.querySelectorAll('[data-tomas-editar]')];
+  (filas.find(b=>b.dataset.tomasEditar===id)||caja.querySelector('[data-tomas-agregar]')||filas[0])?.focus();
+}
 function nuevoIdToma(){
   return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
+// Devuelve el id de la toma guardada, o nada si falta un dato.
 function guardarToma(form){
   const fecha=form.fecha&&form.fecha.value,hora=form.hora&&form.hora.value;
   const t={fecha,hora:typeof hora==='string'?hora.slice(0,5):''};
   // Avisos propios en español (sin la burbuja del navegador): el form lleva novalidate.
-  const avisa=(campo,msg)=>{if(campo&&typeof campo.focus==='function')campo.focus();showToast(msg,true);};
+  const avisa=(campo,msg)=>{if(campo&&campo.id&&typeof mostrarErrorCampo==='function')mostrarErrorCampo(campo.id,campo.id+'-error',msg);if(campo&&typeof campo.focus==='function')campo.focus();showToast(msg,true);};
   if(typeof fecha!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){avisa(form.fecha,'Elige el día de tu toma');return;}
   if(fecha<fechaHorarioChile(new Date())){avisa(form.fecha,'Elige un día desde hoy');return;}
   if(!t.hora){avisa(form.hora,'Elige la hora de tu toma');return;}
   if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
-  const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
+  const id=form.dataset.tomasForm,guardada=id==='nueva'?nuevoIdToma():id,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
   if(id==='nueva'){
     // Al anotar una nueva se sueltan las de semestres anteriores: el calendario
     // suscrito y el tope de seis cuentan la lista guardada.
     const vigentes=new Set(tomasOrdenadas().map(x=>x.id)),quedan=lista.filter(x=>vigentes.has(x.id));
     if(quedan.length>=TOMAS_MAX)return;
-    S.tomasRamos=[...quedan,{id:nuevoIdToma(),...t}];
+    S.tomasRamos=[...quedan,{id:guardada,...t}];
   }else S.tomasRamos=lista.map(x=>x.id===id?{...x,...t}:x);
   tomasEditando=null;
   save();
   if(typeof track==='function')track('toma_guardada',{nueva:id==='nueva',total:S.tomasRamos.length});
   pintarTomasInicio();
   void pedirPermisoAvisosTomas();
+  return guardada;
 }
 function quitarToma(id){
   S.tomasRamos=(Array.isArray(S.tomasRamos)?S.tomasRamos:[]).filter(x=>x.id!==id);
