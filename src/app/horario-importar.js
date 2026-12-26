@@ -223,7 +223,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   const entrada=document.getElementById('m-horario-texto');
   if(!estado||(!deFoto&&!entrada))return false;
   const boton=document.getElementById('m-horario-reconocer');
-  if(!deFoto&&(!boton||boton.disabled))return false;
+  if(!deFoto&&boton&&boton.disabled)return false;
   if(!deFoto)_horarioTextoPegado=entrada.value;
   // El horario FEN escribe "ENMEM1505/02": la sigla de la tabla con EN
   // adelante y la sección tras una barra.
@@ -522,6 +522,8 @@ function pintarRevisionHorarioUC(){
       ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}`}
       ${partes||enlaces?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${partes?textoBoton:'Guardar los enlaces'}</button>`:''}
     </div>`;
+  // «Guardar todo» de Mi UC (portal-uc.js): lo marcado se guarda sin este paso.
+  if(typeof guardaSoloMiUC==='function'&&guardaSoloMiUC('semestre'))guardarSemestreSoloMiUC();
 }
 // Corregir abre la misma hoja de edición de la ficha, pero lo editado vuelve a
 // la revisión: nada se guarda hasta Aplicar.
