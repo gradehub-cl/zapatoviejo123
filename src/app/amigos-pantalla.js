@@ -202,7 +202,8 @@ async function traerAmigos(opc,terminar){
     // «Agrega a tu primer amigo», como si no tuvieras a nadie.
     if(v===amigosVersion){
       if(!amigosListaCache)amigosErrorCarga=mensajeErrorAmigos(e);
-      else if(!opc.silencioso)showToast(mensajeErrorAmigos(e),true);
+      // Sin conexión ya lo dice el aviso de arriba y la lista guardada sigue ahí.
+      else if(!opc.silencioso&&!(typeof navigator!=='undefined'&&navigator.onLine===false))showToast(mensajeErrorAmigos(e),true);
     }
   }finally{amigosCargando=false;terminar();}
   if(v!==amigosVersion)return;
@@ -601,12 +602,19 @@ function revisarUsername(valor){
   if(!n){est.textContent='';return;}
   if(!/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(n)||/[._]{2}/.test(n)){est.textContent=TEXTO_USERNAME.invalido;return;}
   est.textContent='Revisando…';
+  const cambio=()=>document.getElementById('amigos-username')?.value.trim().replace(/^@+/,'').toLowerCase()!==n;
   _usernameTimer=setTimeout(async()=>{
     try{
       const r=await rpcAmigos('amigos_username_disponible',{p_username:n});
-      if(document.getElementById('amigos-username')?.value.trim().replace(/^@+/,'').toLowerCase()!==n)return;
+      if(cambio())return;
       est.textContent=TEXTO_USERNAME[r]||'';est.classList.toggle('libre',r==='disponible');ok.disabled=r!=='disponible';
-    }catch(e){mostrarErrorUsername(e);}
+    }catch(e){
+      if(cambio())return;
+      // Sin respuesta no se sabe si está libre: el botón sirve de reintento,
+      // porque fijar_username lo valida otra vez en el servidor.
+      ok.disabled=false;
+      mostrarErrorUsername(e);
+    }
   },350);
 }
 // El error va en rojo (nunca con el verde de «Disponible»). Si la sesión ya no
@@ -1450,16 +1458,21 @@ function asistenciaSalaHTML(d,ev){
   return `<div class="grupo-voy-fila" role="group" aria-label="¿Vas a la sala?">${boton(true,'Voy')}${boton(false,'No puedo')}</div>
     <p class="grupo-voy-quienes" aria-live="polite">${esc(linea)}</p>`;
 }
+// Una respuesta a la vez por sala: si se cruzan dos, puede quedar la vieja.
+const salasRespondiendo=new Set();
 async function marcarVoy(d,reserva,va){
-  const antes=(d.asist||[]).slice(),mia=antes.find(a=>a.reserva===reserva&&a.yo);
+  if(salasRespondiendo.has(reserva))return;
+  const mia=(d.asist||[]).find(a=>a.reserva===reserva&&a.yo);
   const ev=eventosGrupo(d.cal).find(e=>e.id===reserva);
   const actual=mia?mia.va:(ev?.yo?true:null),nuevo=actual===va?null:va;
-  d.asist=antes.filter(a=>!(a.reserva===reserva&&a.yo));
-  if(nuevo!==null)d.asist.push({reserva,yo:true,va:nuevo});
+  const poner=mio=>{d.asist=[...(d.asist||[]).filter(a=>!(a.reserva===reserva&&a.yo)),...(mio?[mio]:[])];};
+  poner(nuevo===null?null:{reserva,yo:true,va:nuevo});
   pintarActividadGrupo(d);
   if(typeof vibrar==='function')vibrar('seleccion');
+  salasRespondiendo.add(reserva);
   try{await rpcAmigos('marcar_asistencia_reserva',{p_reserva:reserva,p_va:nuevo});}
-  catch(e){if(d===amigosGrupoDetalle){d.asist=antes;pintarActividadGrupo(d);showToast(mensajeErrorAmigos(e),true);}}
+  catch(e){if(d===amigosGrupoDetalle){poner(mia);pintarActividadGrupo(d);showToast(mensajeErrorAmigos(e),true);}}
+  finally{salasRespondiendo.delete(reserva);}
 }
 // Lo que llegó desde tu última visita a este grupo. Solo en este teléfono: es
 // una comodidad, no un dato tuyo (no va en gradehub_v1 ni en la nube).
@@ -1974,7 +1987,7 @@ function pintarActividadGrupo(d){
     d.html=contenido;caja.innerHTML=contenido;
     if(previo){
       const target=previo.dataset;
-      const equivalente=[...caja.querySelectorAll('[data-amigos]')].find(b=>target.amigos&&b.dataset.amigos===target.amigos&&b.dataset.prueba===target.prueba&&b.dataset.reserva===target.reserva);
+      const equivalente=[...caja.querySelectorAll('[data-amigos]')].find(b=>target.amigos&&b.dataset.amigos===target.amigos&&b.dataset.prueba===target.prueba&&b.dataset.reserva===target.reserva&&b.dataset.va===target.va);
       (equivalente||caja.querySelector('h1'))?.focus({preventScroll:true});
     }
   }

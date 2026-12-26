@@ -116,7 +116,12 @@ function quitarRamoHistRename(id){
 
 function repintarSelectorHistRename(){
   const box=document.getElementById('m-hist-sem-ren');
-  if(box)box.innerHTML=selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename');
+  if(box){
+    // Repintar borra el control recién usado: el foco vuelve a su equivalente.
+    const foco=document.activeElement,conFoco=box.contains(foco),enAnio=conFoco&&foco.matches('.sem-picker-anio');
+    box.innerHTML=selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename');
+    if(conFoco)box.querySelector(enAnio?'.sem-picker-anio':'.sem-btn[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
   const pv=document.getElementById('m-hist-preview');
   if(pv)pv.innerHTML=`Quedará como <b>${esc(etiquetaHistRename())}</b>`;
 }

@@ -27,7 +27,7 @@ function nodo(id){
   if(!nodos.has(id)){const n=new Nodo();n.id=id;nodos.set(id,n)}
   return nodos.get(id);
 }
-let nativo=true,conectado=true,fallar=false,denegado=false,pausa;
+let nativo=true,conectado=true,fallar=false,denegado=false,cortado=false,pausa;
 const solicitudes=[],almacen=new Map();
 const cursos=[{id:42,course_code:'SYN100-2'},{id:43,course_code:'SYN101-1'}]
   .map(c=>({...c,term:{name:'2026 Segundo Semestre'}}));
@@ -42,7 +42,8 @@ const puente={
     if(path==='courses')return {data:cursos};
     assert.deepEqual({...params},{only_announcements:'true',per_page:50});
     if(pausa)await pausa;
-    if(denegado&&path.includes('/42/'))throw Object.assign(Error('Curso restringido'),{code:401});
+    if(denegado&&path.includes('/42/'))throw Object.assign(Error('Curso restringido'),{code:denegado});
+    if(cortado&&path.includes('/42/'))throw Object.assign(Error('Sin red'),{code:0});
     if(fallar)throw Error('Canvas fuera de línea');
     return {data:path.includes('/42/')?avisos:[{title:'Bibliografía',texto:'Ya está en el módulo.',posted_at:'2026-11-12T17:00:00Z'}]};
   }
@@ -100,10 +101,42 @@ const boton=(padre,texto)=>padre.todos('button').find(b=>b.textContent===texto);
   assert.ok(!almacen.has('gradehub_canvas_avisos_desde_sintetica-a'),'desconectar olvida también desde cuándo');
   almacen.set('gradehub_canvas_avisos_desde_sintetica-a',String(Date.parse('2026-11-01T00:00:00Z')));
   conectado=true;fallar=true;await verFicha();assert.match(ficha.todos('p')[0].textContent,/No pudimos/);
-  fallar=false;denegado=true;await verInicio();
+  fallar=false;denegado=401;await verInicio();
   assert.ok(boton(inicio,'1 aviso nuevo'),'un permiso denegado en un curso conserva los demás');
   assert.match(inicio.todos('p')[0].textContent,/No pudimos actualizar/);
-  denegado=false;let liberar;pausa=new Promise(r=>liberar=r);
+  // Si el curso niega sus anuncios con la conexión vigente, reintentar no sirve.
+  for(denegado of [401,403]){
+    await verInicio();await verFicha();
+    assert.match(inicio.todos('p')[0].textContent,/No pudimos actualizar/);
+    assert.match(ficha.todos('p')[0].textContent,/No pudimos cargar los avisos de este ramo/);
+    assert.ok(!boton(inicio,'Reintentar')&&!boton(ficha,'Reintentar'),'sin botón con '+denegado);
+  }
+  // Sin red en un solo curso: se reintenta desde Inicio y desde la ficha.
+  denegado=false;
+  for(const [caja,ver] of [[inicio,verInicio],[ficha,verFicha]]){
+    run('limpiarAvisosCanvas(false)');cortado=true;await ver();
+    if(caja===inicio){
+      assert.ok(boton(inicio,'1 aviso nuevo'),'los avisos de los otros ramos siguen');
+      boton(inicio,'1 aviso nuevo').onclick();
+      assert.ok(!boton(nodo('modal-content'),'Reintentar'),'la hoja no lleva el botón');
+      run('cacheAvisosCanvas.leidos.clear()');await ver();
+    }
+    const reintentar=boton(caja,'Reintentar');
+    assert.ok(reintentar,'un curso sin red se puede reintentar');
+    // Si vuelve a fallar, queda otro botón para tocar.
+    let espera=reintentar.onclick();
+    assert.ok(reintentar.disabled,'se apaga al tocarlo');await espera;
+    assert.ok(boton(caja,'Reintentar')&&!boton(caja,'Reintentar').disabled);
+    // Si no se sabe si hay conexión no se repinta: el botón vuelve a servir.
+    const mismo=boton(caja,'Reintentar');conectado=undefined;await mismo.onclick();
+    assert.ok(boton(caja,'Reintentar')===mismo&&!mismo.disabled,'no queda apagado');conectado=true;
+    cortado=false;await mismo.onclick();
+    assert.ok(!boton(caja,'Reintentar')&&!caja.todos('p').some(p=>/No pudimos/.test(p.textContent)),'se va el error');
+    if(caja===inicio)assert.ok(boton(inicio,'3 avisos nuevos'));
+    else assert.equal(ficha.todos('article').length,2);
+  }
+  run('limpiarAvisosCanvas(false)');
+  let liberar;pausa=new Promise(r=>liberar=r);
   const pendiente=verFicha();await new Promise(setImmediate);
   await run('olvidarCanvasCuenta()');run("currentUser={id:'sintetica-b'}");liberar();await pendiente;
   assert.ok(ficha.hidden);assert.equal(ficha.childElementCount,0);
