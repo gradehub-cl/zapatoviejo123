@@ -201,11 +201,16 @@ Hoy declaran algo propio (la fuente de cada regla está al lado, en
   decimal aproximando dos; nada autoriza redondear un grupo antes de ponderar) y
   `examenFinal`. Sus normativas por facultad (exámenes 70/30 en Salud, eximición
   en Medicina, etc.) se cargan como reglas de cada pauta, no del tenant.
-- **UDD:** `examenFinal`.
+- **UDD:** `examenFinal`. Lleva `pesoHabitual:[30,50]`, que no entra al cálculo:
+  solo sirve para avisar de una pauta sin examen.
 - **FEN:** `descarte_manual` y `descarte_redondeo:'arriba'`.
 - **UAI:** `promedioAcademico`, qué ramos no entran al promedio general.
 - **USM:** escala de 0 a 100; se aprueba con 55. No supongas 1 a 7 ni 4,0 en
   código compartido: pídeselo a `gh_reglasNota`.
+- **UDP:** `promedioGeneral.aproximado`, el aviso de que su promedio oficial se
+  pondera por sesiones y el de GradeHub es aproximado. No entra al cálculo:
+  `gh_reglasNota` no lo copia y lo lee `descripcionMetodoGpa`
+  (`src/app/adaptadores-calculo.js`).
 
 ### Cuentas de estudiante y de profesor
 
@@ -245,28 +250,38 @@ UDD, UDP y UNAB, las demás universidades chilenas y varios institutos
 marcados `registroBasico`) y «Otra institución» (`otra`). El tenant `fen` es toda
 la Universidad de Chile, no solo la FEN: conserva ese id por las cuentas que ya
 existían. Lo que las separa no es el selector sino cuánto contenido tienen
-detrás. Contado el 2026-12-22 desde `src/data/`; recuéntalo antes de citarlo:
+detrás. Contado el 2026-12-25 desde `src/data/` y
+`mallas-*.js`; recuéntalo antes de citarlo:
 
 | | Carreras declarables | Con malla | Ramos únicos en mallas | Con pauta |
 |---|---|---|---|---|
-| UC | 94 | 94 | 1.643, más el catálogo completo | 112 |
-| U. de Chile (`fen`) | 97 | 97 | 2.534 (87 en las tres mallas FEN) | 26, todas de la FEN |
-| UAI | 27 | 27 | 544 | 11 |
-| UAndes | 36 | 36 | 914 | 52 (cursos PEG) |
-| UDD | 47 (una por mención o sede donde la malla cambia) | 46 | 1.203 | 23 (Psicología y Arquitectura) |
+| UC | 94 | 94 | 1.643, más el catálogo completo | 109 |
+| U. de Chile (`fen`) | 97 | 97 | 2.534 (88 en las tres mallas FEN) | 26 de la FEN, más 70 de la Facultad de Medicina (`PRESETS_UCHILE`) |
+| UAI | 29 | 29 | 529 | 11 |
+| UAndes | 40 | 40 | 944 | 52 (cursos PEG) |
+| UDD | 63 (una por mención o sede donde la malla cambia) | 62 | 1.400 | 67 (44 de Derecho; el resto, Psicología y Arquitectura) |
 | UACh | 1 (Derecho) | 1 | 51 | 23 |
 | UDP | 49 | 49 | 1.138 | 0 |
-| UNAB | 60 | 55 | 1.517 | 0 |
-| PUCV | 89 | 82 | 2.084 | 0 |
-| USACH | 75 | 53 | 1.716 | 0 |
-| USM | 77 | 69 | 1.389 | 0 |
+| UNAB | 66 | 61 | 1.619 | 0 |
+| PUCV | 90 | 86 | 2.106 | 0 |
+| USACH | 75 | 56 | 1.844 | 0 |
+| USM | 77 | 71 | 1.383 | 0 |
 | Duoc UC | 91 | 68 | 1.111 | 0 |
 | USS | 36 | 31 | 988 | 0 |
+| UdeC | 92 | 2 | 97 | 0 |
+| UV | 49 | 0 | 0 | 0 |
 | UCN | 3 | 3 | 86 | 0 |
 | U. del Bío-Bío | 2 | 2 | 93 | 0 |
 
 «Con pauta» cuenta solo las que pasan la regla de abajo. Las demás instituciones
-no tienen carreras cargadas: la persona arma sus ramos a mano.
+no tienen carreras cargadas: la persona arma sus ramos a mano. «Ramos únicos»
+cuenta nombres distintos, escritos tal cual, en todas las mallas cargadas.
+
+Las pautas de cada universidad están en `PRESETS_POR_TENANT`
+(`src/data/pautas-por-universidad.js`). Las de la U. de Chile fuera de la FEN no:
+van por carrera en `PRESETS_UCHILE` (`src/data/uchile-pautas.js`) y se buscan por
+el nombre exacto del ramo en su malla. Un ramo común a varias carreras cuenta
+una vez por cada una.
 
 **Una pauta que deja la mitad o más del ramo en grupos sin cantidad** (por
 ejemplo "Evaluaciones sumativas 60%" sin decir cuántas) no se carga ni se
