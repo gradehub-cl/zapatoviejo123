@@ -74,6 +74,12 @@ function proximoRearmeGuardarHTML(i){
   return g?`<button type="button" class="btn-confirm px-guardar" data-pb="actualizar" data-i="${Number(i)}">Actualizar ${esc(g.nombre)}</button>`:'';
 }
 function proximoRepintarPlanes(){proximoPintarHorarios();proximoPintarGuardados();}
+// Repintar borra el botón tocado: el foco vuelve a «Se llenó» del mismo ramo (o
+// al primero, sin sigla). La pestaña y el armador pueden tener el mismo botón;
+// solo el de la pestaña lleva data-plan.
+function proximoEnfocarLlena(sigla=null,planId=null){
+  [...document.querySelectorAll('[data-pb="llena"]')].find(b=>(b.dataset.plan||null)===planId&&(!sigla||b.dataset.sigla===sigla))?.focus?.({preventScroll:true});
+}
 // En el plan guardado, la sección llena cede su lugar a otra del mismo horario:
 // así el NRC a la vista, el aviso y los ramos que se cargan después son los que
 // de verdad se inscriben.
@@ -91,7 +97,7 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   let g=planId?proximoGuardados().find(x=>x.id===planId):proximoGuardadoVisto();
   if(!n||(planId&&!g))return;
   if(p.llenas.has(n)){
-    p.llenas.delete(n);p.rearme=null;proximoLocalGuardar(p);proximoRepintarPlanes();
+    p.llenas.delete(n);p.rearme=null;proximoLocalGuardar(p);proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
     return;
   }
   const opcion=g?null:proximoResultadoActual().resultado.combinaciones[p.opcion];
@@ -109,16 +115,20 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   if(otra){
     if(g)proximoCambiarSeccion(g,sigla,otra);
     else{p.rearme=null;if(p.fijas[sigla]&&Number(p.fijas[sigla].nrc)===n){p.fijas={...p.fijas};delete p.fijas[sigla];}}
-    proximoRepintarPlanes();
+    proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
     showToast(g?`${g.nombre} ahora usa la sección ${otra.seccion}, con el mismo horario`:`Usa la sección ${otra.seccion}: tiene el mismo horario`);
     return;
   }
   // Un plan guardado sin la oferta a mano: queda marcada, con su plan B a la vista.
   const conOferta=()=>g.periodo===periodo&&g.ramos.every(r=>proximoTieneSecciones(p,periodo,r.sigla));
+  const tocado=document.activeElement;
   if(g&&!conOferta()&&g.periodo===periodo)await proximoCargarSecciones(p,periodo,g.ramos.map(r=>r.sigla));
   if(p!==_proximo||!p.llenas.has(n))return;
   if(g&&!conOferta()){
+    // Si mientras cargaba pasó a otro control, el foco se queda ahí.
+    const sigue=[tocado,document.body].includes(document.activeElement);
     proximoRepintarPlanes();
+    if(sigue)proximoEnfocarLlena(sigla,planId);
     showToast(ramo.planB?.length?'Marcada llena. Prueba con su plan B':'Marcada llena. Pega las secciones de BuscaCursos para rearmar');
     return;
   }
@@ -153,12 +163,14 @@ function proximoRearmeMover(){
   r.conserva=Object.fromEntries(Object.entries(r.conserva).filter(([s])=>r.inscritos.includes(s)));
   r.movidos=true;_proximo.opcion=0;
   proximoPintarHorarios();
+  document.getElementById('pb-rearme')?.focus?.({preventScroll:true});
 }
 function proximoLlenasLimpiar(){
   const p=_proximo,suyas=new Set(p.ramos.map(r=>r.sigla));
   p.llenas.forEach((x,nrc)=>{if(suyas.has(x.sigla))p.llenas.delete(nrc);});
   Object.assign(p,{rearme:null,opcion:0});
   proximoLocalGuardar(p);proximoPintarHorarios();
+  proximoEnfocarLlena();
 }
 // Qué se marcó lleno y qué pasó con el resto. `hay`: quedó alguna opción.
 function proximoLlenasHTML(hay){
