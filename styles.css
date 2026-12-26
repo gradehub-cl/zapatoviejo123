@@ -9812,8 +9812,9 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
 /* El simulador ocupa la pantalla entera: con el tope de arriba le faltaban
    74 pt y asomaba la barra de pestañas por debajo. */
+@media(max-width:767px){.app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;}}
 @media(max-width:767px){
-  .app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;padding-bottom:0;border-radius:0;}
+  .app-nativa #modal .modal-sheet:has(.sim-cats){padding-bottom:0;border-radius:0;}
   /* La lista llega al borde de abajo: con los botones arriba, terminaba cortada a
      media fila sobre una franja vacía. El aire del final va dentro de la lista. */
   .app-nativa .sim-cats{margin-bottom:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:none;border-radius:14px 14px 0 0;}
