@@ -58,7 +58,7 @@ async function pedirCodigoClase(id,boton){
     caja.innerHTML=`<button type="button" class="catalogo-codigo-valor" aria-label="Copiar el código ${esc(codigo)}"><b>${esc(codigo)}</b><small>Copiar</small></button><small role="status">Díselo al escribirle.</small>`;
     boton.replaceWith(caja);
     caja.querySelector('button').addEventListener('click',async()=>{
-      try{await navigator.clipboard.writeText(codigo);if(typeof showToast==='function')showToast('Código copiado');}catch(e){}
+      try{await navigator.clipboard.writeText(codigo);if(typeof showToast==='function')showToast('Código copiado');}catch(e){if(typeof showToast==='function')showToast('No pudimos copiarlo. Anota el código: '+codigo,true);}
     });
     if(fila)fila.classList.add('catalogo-codigo-abierto');
   }catch(e){boton.disabled=false;boton.removeAttribute('aria-busy');}

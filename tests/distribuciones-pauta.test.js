@@ -318,4 +318,5 @@ assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fi
   filoCargada.pautaHuella = run('huellaPauta')(filoCargada.categorias);
   assert.equal(run('cambioDePauta')(filoCargada), null, 'y no se le ofrece cambiar ni borrar nada');
   console.log('distribuciones-pauta: OK');
+  setImmediate(()=>process.exit(0)); // sin esperar los temporizadores de la app
 })().catch(e => { console.error(e); process.exit(1); });
