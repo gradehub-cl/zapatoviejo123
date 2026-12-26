@@ -199,8 +199,8 @@ async function probarPasoSeccion(){
 }
 async function probarFotoSeccion(){
   console.log('\n=== La misma foto del horario dentro de Calificar ===');
-  const preparar=(lecturas=[{texto:'ABC1234-3 XYZ5678-8'}])=>{
-    const f=flujoSeccion({sigla:'ABC1234'});let leidas=0;
+  const preparar=(lecturas=[{texto:'ABC1234-3 XYZ5678-8'}],sigla='ABC1234')=>{
+    const f=flujoSeccion({sigla});let leidas=0;
     f.ctx.leerFotoOcr=async(_file,progreso)=>{leidas++;progreso(.5);return lecturas;};
     f.foto.files=[{type:'image/png',size:200000}];f.foto.value='foto';
     return {...f,leer:()=>f.foto.onchange(),leidas:()=>leidas};
@@ -218,6 +218,10 @@ async function probarFotoSeccion(){
     chk('sin una sección inequívoca conserva lo escrito y avisa',f.input.value==='7'&&/No pudimos identificar la sección de ABC1234/.test(f.estado.textContent)&&f.eventos.length===0);
   }
   f=preparar([{texto:'ABC1234-3 ABC1234-3 ABC1234-8'}]);await f.leer();chk('usa la votación del lector existente',f.input.value==='3');
+  f=preparar([{texto:'LIC2233-3'}],'IIC2233');await f.leer();
+  chk('reconoce la sigla aunque el lector lea la I como L',f.input.value==='3'&&/IIC2233 · Sección 3/.test(f.estado.textContent));
+  f=preparar([{texto:'LIC9999-3'}],'IIC2233');await f.leer();
+  chk('no toma la sigla de otro ramo',f.input.value===''&&/No pudimos identificar la sección de IIC2233/.test(f.estado.textContent));
   for(const archivo of [{type:'application/pdf',size:10},{type:'image/png',size:21*1024*1024}]){
     f=preparar();f.foto.files=[archivo];await f.leer();chk('comparte la validación de tipo y tamaño sin leer ni guardar',f.leidas()===0&&f.eventos.length===0&&/Elige una imagen|pesa demasiado/.test(f.estado.textContent)&&!f.boton.disabled);
   }
