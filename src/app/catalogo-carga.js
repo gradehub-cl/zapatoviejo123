@@ -289,10 +289,7 @@ function cursoUcCompleto(nombre,sigla){
   // sigla y sus créditos al agregarlo.
   const extra=cursosUcExtra()||_cursosUcRemotos;
   const ns=normName(sigla||''),nn=normName(nombre||'');
-  const fila=extra.find(f=>{
-    if(!Array.isArray(f))return false;
-    return (ns&&normName(f[0]||'')===ns)||(!ns&&nn&&normName(f[1]||'')===nn);
-  });
+  const {siglas,nombres}=indiceUcExacto(extra),fila=ns?siglas.get(ns):nombres.get(nn);
   if(fila||!nn)return fila||null;
   // Los que la malla abrevia están en una tabla propia: sirven aunque el
   // catálogo completo no haya llegado, y solo si la sigla no dice otra cosa.
@@ -306,6 +303,20 @@ function cursoUcCompleto(nombre,sigla){
   // Tectonismo…» de la malla es «Geomorfología I: Tectonismo…» del catálogo).
   // Solo si es uno: un nombre que calza con dos siglas queda sin dato.
   return indiceUcSinPuntuacion(extra).get(sinPuntuacion(nombre))||null;
+}
+// La primera fila de cada sigla y de cada nombre, armado una vez por lista: el
+// plan de la carrera pregunta por cada ramo de la malla.
+let _indiceUcExacto={lista:null,largo:0};
+function indiceUcExacto(lista){
+  if(_indiceUcExacto.lista===lista&&_indiceUcExacto.largo===lista.length)return _indiceUcExacto;
+  const siglas=new Map(),nombres=new Map();
+  for(const f of lista){
+    if(!Array.isArray(f))continue;
+    const s=normName(f[0]||''),n=normName(f[1]||'');
+    if(s&&!siglas.has(s))siglas.set(s,f);
+    if(n&&!nombres.has(n))nombres.set(n,f);
+  }
+  return _indiceUcExacto={lista,largo:lista.length,siglas,nombres};
 }
 // Índice por nombre sin puntuación, armado una vez por lista: recorrer 13.000
 // filas con una expresión regular en cada consulta sí se notaría en Inicio.

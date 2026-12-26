@@ -1,0 +1,654 @@
+{
+ "generado": "2026-12-25",
+ "fuente": "catalogo.uc.cl · programa institucional · sección Evaluación (copiado de docs/catalogo-uc-inventory.json)",
+ "alcance": "institutional_program (sin semestre, sección ni NRC)",
+ "cargados": [
+  {
+   "sigla": "TTF036",
+   "nombre": "La Biblia de Jesús",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF036",
+   "leido": "2026-09-21T22:29:46.565Z",
+   "evaluationHash": "a8c8560e03a0b0346842ae2f183b1bb9417cdf2d73bf35c6a5e6ebb2cd4e06c4",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Presentacion oral Diagnostica\n-Infografia digital: 20%\n-Corto de video: 20%\n-Talleres de lectura biblica Formativa\n-Aplicacion de lectura biblica: 30%\n-Ensayo: 30%",
+   "evals": [
+    [
+     "Infografía digital",
+     20
+    ],
+    [
+     "Corto de video",
+     20
+    ],
+    [
+     "Aplicación de lectura bíblica",
+     30
+    ],
+    [
+     "Ensayo",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF109",
+   "nombre": "La Belleza de la Fragilidad Humana",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF109",
+   "leido": "2026-09-21T22:30:44.641Z",
+   "evaluationHash": "df8c21b6ec8ded24a2a4b85ab16ac99496fba4d6c7b133818b89dd584c3d0727",
+   "textoFuente": "V.EVALUACION DE APRENDIZAJES\n-Fichas de lectura: 30%\n-Relatos autobiograficos: 30%\n-Texto autoetnografico: 40%",
+   "evals": [
+    [
+     "Fichas de lectura",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Relatos autobiográficos",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Texto autoetnográfico",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF115",
+   "nombre": "Virgen María y Feminismo: ¿Diálogo o Confrontación?",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF115",
+   "leido": "2026-09-21T22:30:48.815Z",
+   "evaluationHash": "ba8512026462e966a0b1fd93721ec94b53014387a2ac39f06ef91f998e4b03a0",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Control personal de contenido y lecturas: 20%\n-Tareas grupales: 30%\n-Pre-entrega del trabajo del video: 10%\n-Presentacion y exposicion del video final: 40%",
+   "evals": [
+    [
+     "Control personal de contenido y lecturas",
+     20
+    ],
+    [
+     "Tareas grupales",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Pre-entrega del trabajo del video",
+     10
+    ],
+    [
+     "Presentación y exposición del video final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF116",
+   "nombre": "Arquitectura Sacra",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF116",
+   "leido": "2026-09-21T22:30:49.624Z",
+   "evaluationHash": "90487d856806e8a94a55e7f05f30d529ed084d87d6e6fe11b685ad4dbdf341eb",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba escrita: 30%\n-Informe analisis de caso individual: 15%\n-Informe de analisis de caso grupal: 15%\n-Ensayo final: 40%",
+   "evals": [
+    [
+     "Prueba escrita",
+     30
+    ],
+    [
+     "Informe análisis de caso individual",
+     15
+    ],
+    [
+     "Informe de análisis de caso grupal",
+     15
+    ],
+    [
+     "Ensayo final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF118",
+   "nombre": "Esperanza Cristiana, Muerte y Más Allá",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF118",
+   "leido": "2026-09-21T22:30:50.494Z",
+   "evaluationHash": "202b9957ae7c95e200655de62929270b5927bb19fa2cb6cb28393f67c77b08de",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Tareas grupales en clases: 40%\n-Presentacion grupal: 20%\n-Co evaluacion: 20%\n-Informe de sintesis y sistematizacion: 20%",
+   "evals": [
+    [
+     "Tareas grupales en clases",
+     40,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Presentación grupal",
+     20
+    ],
+    [
+     "Co evaluación",
+     20
+    ],
+    [
+     "Informe de síntesis y sistematización",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF202",
+   "nombre": "Búsquedas Religiosas y Cristianismo",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF202",
+   "leido": "2026-09-21T22:30:52.323Z",
+   "evaluationHash": "099e0ddf5308f6b34a4457881c61bb88043fedbed92349e25e2c5b387dc2ec7a",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Sintesis de debates: 40%\n-Controles de lectura: 30%\n-Prueba: 30%",
+   "evals": [
+    [
+     "Síntesis de debates",
+     40,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Controles de lectura",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Prueba",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF205",
+   "nombre": "¿Quién Es Jesús de Nazareth?",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF205",
+   "leido": "2026-09-21T22:30:57.448Z",
+   "evaluationHash": "121c3bcae5335a3a759ee056ce7f244891e9d6a71b953501d07bc6c611976456",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Infografia grupal: 30%\n-Produccion escrita: 30%\n-Podcast: 40%",
+   "evals": [
+    [
+     "Infografía grupal",
+     30
+    ],
+    [
+     "Producción escrita",
+     30
+    ],
+    [
+     "Podcast",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF206",
+   "nombre": "El Padrenuestro: la Oración de Jesús",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF206",
+   "leido": "2026-09-21T22:31:00.537Z",
+   "evaluationHash": "d3449ff6d5cc09c7c9f3c23af5465fe7041d190dc0379dc2e1d20e84d3afe3f1",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informes investigacion: 20%\n-Informes de lectura: 30%\n-Controles escritos: 30%\n-Presentacion oral (final): 20%",
+   "evals": [
+    [
+     "Informes investigación",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Informes de lectura",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Controles escritos",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Presentación oral (final)",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF207",
+   "nombre": "Doctrina Social de la Iglesia",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF207",
+   "leido": "2026-09-21T22:31:01.480Z",
+   "evaluationHash": "9fc0d151a459bdd2d0fdc415560c4f0d7212c974d1643337a7af0baf6e2820ad",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Pruebas: 40%\n-Controles de lectura: 20%\n-Ensayos: 40%",
+   "evals": [
+    [
+     "Pruebas",
+     40,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Controles de lectura",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Ensayos",
+     40,
+     {
+      "lista": true
+     }
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF208",
+   "nombre": "Fe y Razón: Una Perspectiva Histórica",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF208",
+   "leido": "2026-09-21T22:31:02.502Z",
+   "evaluationHash": "a882a529c9f5a08dfeb67f6c1be3a1a791158ffb0976e087986b1edfc8e33afe",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Pruebas: 30%\n-Informes de lectura: 30%\n-Trabajo grupal: 40%",
+   "evals": [
+    [
+     "Pruebas",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Informes de lectura",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Trabajo grupal",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF210",
+   "nombre": "Experiencia Creyente y Secularismo",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF210",
+   "leido": "2026-09-21T22:31:04.263Z",
+   "evaluationHash": "9c9cca559f91c11f3312ecce00b3cbb8a7be1c9e306f8cf54e58e06e4d7de680",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Prueba de desarrollo: 30%\n-Tareas: 20%\n-Produccion audiovisual grupal: 10%\n-Ensayo: 40%",
+   "evals": [
+    [
+     "Prueba de desarrollo",
+     30
+    ],
+    [
+     "Tareas",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Producción audiovisual grupal",
+     10
+    ],
+    [
+     "Ensayo",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF211",
+   "nombre": "Para Pensar la Muerte",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF211",
+   "leido": "2026-09-21T22:31:05.108Z",
+   "evaluationHash": "7f7a951c7ec5d2de8a3ff64fec04168a502a7e9f2a50a384c1ff4b5a110b7ec0",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\nEvaluacion formativa\n-Ensayo\nEvaluacion sumativa\n-Ensayos individuales: 60%\n-Interrogaciones grupales: 40%",
+   "evals": [
+    [
+     "Ensayos individuales",
+     60,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Interrogaciones grupales",
+     40,
+     {
+      "lista": true
+     }
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF213",
+   "nombre": "Espiritualidad Laical y Cultura Moderna",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF213",
+   "leido": "2026-09-21T22:31:06.819Z",
+   "evaluationHash": "33f66fb378d1889d16f9618223981d5841cde0d392ecd553f92f673627877c0c",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Evaluaciones formativas\nEvaluacion sumativa\n-Controles de lecturas: 50%\n-Pruebas: 20%\n-Informe escrito grupal: 30%",
+   "evals": [
+    [
+     "Controles de lecturas",
+     50,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Pruebas",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Informe escrito grupal",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF215",
+   "nombre": "Teología y Ecología",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF215",
+   "leido": "2026-09-21T22:31:08.521Z",
+   "evaluationHash": "eccdca57f9a6b22ebae608f9f792b567d853ab347be483abb9415e8a961e885f",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Evaluacion diagnostica\nEvaluacion sumativa\n-Presentacion sintesis de contenidos: 30%\n-Informe escrito: 35%\n-Analisis de caso grupal: 35%",
+   "evals": [
+    [
+     "Presentación síntesis de contenidos",
+     30
+    ],
+    [
+     "Informe escrito",
+     35
+    ],
+    [
+     "Análisis de caso grupal",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF216",
+   "nombre": "¿Creer o No Creer?",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF216",
+   "leido": "2026-09-21T22:31:09.367Z",
+   "evaluationHash": "6d09511e608789c71c9976c548a99922dceb323f0dbc55aadd0c112e1fd37bde",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Pruebas: 40%\n-Informes de lectura: 20%\n-Trabajo grupal: 30%\n-Asistencia: 10%",
+   "evals": [
+    [
+     "Pruebas",
+     40,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Informes de lectura",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Trabajo grupal",
+     30
+    ],
+    [
+     "Asistencia",
+     10
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF217",
+   "nombre": "¿Es Necesaria la Iglesia?",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF217",
+   "leido": "2026-09-21T22:31:10.210Z",
+   "evaluationHash": "112e7e08f1bdbdd1ed5bdc7c1358963fd64728b1d090994f1a6693372f972cfa",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\n-Pruebas: 40%\n-Trabajo grupal(entrevistas y analisis): 35%\n-Ensayo individual: 25%",
+   "evals": [
+    [
+     "Pruebas",
+     40,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Trabajo grupal (entrevistas y análisis)",
+     35
+    ],
+    [
+     "Ensayo individual",
+     25
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF218",
+   "nombre": "Lectura Contemporánea de la Biblia",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF218",
+   "leido": "2026-09-21T22:31:11.049Z",
+   "evaluationHash": "eb75a59e1edee2c8ed7738bffabdbafb34622b0a3c232546cc43cec9c9415248",
+   "textoFuente": "V. ESTRATEGIAS EVALUATIVAS\n- Presentaciones grupales: 30%\n- Analisis de casos individual: 40%\n- Ensayo final: 30%",
+   "evals": [
+    [
+     "Presentaciones grupales",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Análisis de casos individual",
+     40
+    ],
+    [
+     "Ensayo final",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF219",
+   "nombre": "Existencia Humana y la Búsqueda de Sentido",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF219",
+   "leido": "2026-09-21T22:31:11.962Z",
+   "evaluationHash": "f2fa59c22aafbf7369fa32fcf13d6e1bf89c4f46519d7a5259cfa101bbb03f30",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba escrita: 30%\n-Informe de analisis de caso grupal: 30%\n-Ensayo final: 40%",
+   "evals": [
+    [
+     "Prueba escrita",
+     30
+    ],
+    [
+     "Informe de análisis de caso grupal",
+     30
+    ],
+    [
+     "Ensayo final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF220",
+   "nombre": "Teología del Cuerpo Humano",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF220",
+   "leido": "2026-09-21T22:31:12.792Z",
+   "evaluationHash": "89f05141939bc4363e6505b6da2bdf9e7e953154306dda49c05da952b6d60ff0",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Presentaciones grupales: 60%\n-Analisis de casos individual: 25%\n-Ensayo final: 15%",
+   "evals": [
+    [
+     "Presentaciones grupales",
+     60,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Análisis de casos individual",
+     25
+    ],
+    [
+     "Ensayo final",
+     15
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF222",
+   "nombre": "Cristianismo y Crisis Ecológica",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF222",
+   "leido": "2026-09-21T22:31:14.486Z",
+   "evaluationHash": "f961099bb2507f5b83cd51d6a2763adf7c808b3f071938bd5f6a77c8867a4a6d",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\nEvaluacion formativa\n-Evaluacion diagnostica\nEvaluacion sumativa\n-Controles de lectura: 50%\n-Evaluacion de pares: 20%\n-Portafolio: 30%",
+   "evals": [
+    [
+     "Controles de lectura",
+     50,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Evaluación de pares",
+     20
+    ],
+    [
+     "Portafolio",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF225",
+   "nombre": "Fe y Ciencia",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF225",
+   "leido": "2026-09-21T22:31:17.090Z",
+   "evaluationHash": "2378560adfadf1075f02a057e218f7cf8c421b4b2c47aaf2622bd87e33404bea",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\nEvaluacion diagnostica formativa\nEvaluacion sumativa\n-Control escrito de contenidos: 35%\n-Ensayo: 30%\n-Trabajo colaborativo y exposicion: 35%",
+   "evals": [
+    [
+     "Control escrito de contenidos",
+     35
+    ],
+    [
+     "Ensayo",
+     30
+    ],
+    [
+     "Trabajo colaborativo y exposición",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF226",
+   "nombre": "Religión y Política",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF226",
+   "leido": "2026-09-21T22:31:17.928Z",
+   "evaluationHash": "9050148934092150763f038e4d93e28620917469ebff5a95ed512dca9db9e6fc",
+   "textoFuente": "VI.ESTRATEGIAS EVALUATIVAS\nEvaluacion diagnostica\nEvaluacion sumativa\n-Pruebas: 60%\n-Exposiciones grupales: 30%\n-Participacion en el curso: 10%",
+   "evals": [
+    [
+     "Pruebas",
+     60,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Exposiciones grupales",
+     30,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Participación en el curso",
+     10
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF232",
+   "nombre": "Teología Feminista: Un Signo de los Tiempos",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF232",
+   "leido": "2026-09-21T22:31:22.241Z",
+   "evaluationHash": "e917316b69bba2d4f11825e3bb617f619c422c9bb87089bf4861f582d84e26c3",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Tareas: 20%\n-Control de lectura: 25%\n-Analisis de casos: 25%\n-Portafolio: 10%\n-Presentacion oral grupal: 20%",
+   "evals": [
+    [
+     "Tareas",
+     20,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Control de lectura",
+     25
+    ],
+    [
+     "Análisis de casos",
+     25
+    ],
+    [
+     "Portafolio",
+     10
+    ],
+    [
+     "Presentación oral grupal",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF233",
+   "nombre": "Teología y Literatura",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF233",
+   "leido": "2026-09-21T22:31:23.097Z",
+   "evaluationHash": "77f68c599df80180df75ca576ef31e6055f7d56bdd22ae4aaa38913ce52aa572",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informe de lectura: 15%\n-Ejercicios grupales: 60%\n-Relectura final individual: 25%",
+   "evals": [
+    [
+     "Informe de lectura",
+     15
+    ],
+    [
+     "Ejercicios grupales",
+     60,
+     {
+      "lista": true
+     }
+    ],
+    [
+     "Relectura final individual",
+     25
+    ]
+   ]
+  }
+ ]
+}
