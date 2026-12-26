@@ -2754,7 +2754,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos){height:100dvh;max-height:none;padding-top:calc(16px + env(safe-area-inset-top,0px));border:0;border-radius:0;box-shadow:none;}
   #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos) .hoja-barra{top:calc(-16px - env(safe-area-inset-top,0px));margin-top:calc(-16px - env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));}
   /* El armador a mano no lleva barra: esta franja evita leerlo bajo la hora. */
-  #modal .modal-sheet:has(.am-hoja)::before{content:"";position:sticky;z-index:5;top:calc(-16px - env(safe-area-inset-top,0px));display:block;height:env(safe-area-inset-top,0px);margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 16px;background:var(--fondo-hoja);}
+  #modal .modal-sheet:has(.am-hoja):not(:has(.hoja-barra))::before{content:"";position:sticky;z-index:5;top:calc(-16px - env(safe-area-inset-top,0px));display:block;height:env(safe-area-inset-top,0px);margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 16px;background:var(--fondo-hoja);}
 }
 /* Arma tu próximo semestre (solo app, UC). El semáforo marca solo el estado de
    requisitos (cumple / depende / falta) con un punto, no tiñe la fila. */
@@ -7959,6 +7959,7 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .grupo-nombre:focus-visible,.grupo-salir:focus-visible,.grupo-opcion:focus-visible,.amigos-elegido:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .amigo-texto small+small{color:var(--fg3);}
 .amigo-lista-der{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+#modal .amigo-lista-der>.amigo-chip{background:var(--card);}
 .amigo-nota{min-width:44px;padding:3px 10px;border-radius:999px;box-sizing:border-box;font-size:.8125rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
 .amigo-nota.good{background:var(--green-bg);color:var(--green);}
 .amigo-nota.warn{background:var(--yellow-bg);color:var(--yellow);}
@@ -8283,7 +8284,7 @@ button.amigos-cifra:active{opacity:.55;}
 .amigos-perfil-user{font-size:.875rem;color:var(--fg2);overflow-wrap:anywhere;}
 .amigos-perfil .amigo-ahora{margin:4px 0 0;font-size:.875rem;}
 .amigos-perfil-botones{display:flex;gap:8px;margin-top:12px;}
-.amigos-perfil-botones .amigo-boton{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border:0;background:var(--muted);font-size:.875rem;}
+.amigos-perfil-botones .amigo-boton{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 12px;border:0;background:var(--card);font-size:.875rem;}
 @media (max-width:360px){.amigos-cifras .amigos-cifra{flex:1 1 0;min-width:0;}.amigos-cifras .amigos-cifra small{white-space:normal;text-align:center;}}
 .grupo-actividad .grupo-solo{margin:8px 16px 0;}
 .amigos-perfil-botones .amigo-boton.principal{background:var(--primary);color:var(--primary-fg);}
@@ -8370,7 +8371,7 @@ button.amigos-cifra:active{opacity:.55;}
 .amigos-aviso-push .cal-icono .ic{fill:none;}
 /* Insignia de solicitudes sobre el ícono, como en iOS. */
 .nav-item .nav-icon{position:relative;}
-.nav-insignia{position:absolute;top:-4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;font:700 .6875rem/17px var(--font-ui);text-align:center;font-variant-numeric:tabular-nums;}
+.nav-insignia{position:absolute;top:-4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#d4304b;color:#fff;font:700 .6875rem/17px var(--font-ui);text-align:center;font-variant-numeric:tabular-nums;}
 /* Con barra lateral el nombre va al lado del ícono: el número no lo tapa. */
 @media(min-width:1024px){html:not(.app-nativa) .nav-insignia{top:-7px;left:calc(50% - 1px);}}
 
@@ -9879,7 +9880,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    ahí el ramo elegido. Celdas de 44 pt mínimo (HIG: Layout, hit targets), el
    color de cada ramo es el mismo del armador UC (tonos fríos, sin semáforo). */
 .am-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
-.am-cab .modal-desc{margin-bottom:12px;}
+.am-cab .modal-desc{margin-bottom:16px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
 .am-cab-desc{margin:0 0 12px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
 .am-ramos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
 .am-ramo{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:8px;background:var(--card);padding-right:10px;}
@@ -9903,7 +9904,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* La columna de ramos en computador es angosta: el NRC va bajo el nombre. */
 @media(min-width:1024px){:root .am-inscripcion .ah-ramo{grid-template-columns:auto 1fr;}:root .am-inscripcion .px-nrc-btn{grid-column:2;justify-self:start;}}
 .am-opcional{font-weight:400;color:var(--fg3);}
-.am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+.am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
 .am-seccion-zona input[type=text].am-nrc{width:120px;}
 .am-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px;}
 .am-campos .am-bc{margin-left:0;}
@@ -10588,7 +10589,7 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .app-nativa .hoja-barra-izq,.app-nativa .hoja-barra-der{display:flex;min-width:44px;}
 .app-nativa .hoja-barra button{flex:none;width:auto;min-width:44px;height:44px;margin:0;border:0;border-radius:22px;box-shadow:none;background-image:none;}
 .app-nativa .hoja-cerrar,.app-nativa .hoja-volver{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;font-size:0;background:color-mix(in srgb,var(--fg) 9%,var(--fondo-hoja));color:var(--fg);}
-.app-nativa .hoja-volver>*{display:none;}
+.app-nativa .hoja-volver>*,.app-nativa .hoja-cerrar>.ic{display:none;}
 .app-nativa .hoja-cerrar::before,.app-nativa .hoja-volver::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:var(--ic-hoja) center/contain no-repeat;mask:var(--ic-hoja) center/contain no-repeat;}
 .app-nativa .hoja-cerrar{--ic-hoja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");}
 .app-nativa .hoja-volver{--ic-hoja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");}
