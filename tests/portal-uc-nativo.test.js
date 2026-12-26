@@ -217,6 +217,16 @@ await check('un semestre que ya terminó entra entero a los pasados, con los ram
   assert.equal(run(c,'S.historial.length'),2);assert.equal(run(c,'S.historial[0].ramos.length'),2);
   assert.equal(run(c,'S.historial[0].ramos[1].notaOficial'),4.8);assert.equal(run(c,'S.careerSemestre'),3,'no vuelve a subir');
 });
+await check('la final que solo sale en el seguimiento también se usa, y cerrar dice hasta dónde llegó',async()=>{
+  const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
+  await traerCierre(c,['MAT1620\t3\t10\tCálculo II\t5.4\t2\t2026\t']);
+  run(c,`leerAvanceCurricular=()=>({filas:[{sigla:'FIS1514',nombre:'Dinámica',nota:4.8,creditos:10,periodo:'2026-2'},{sigla:'AAA1000',nombre:'Otro',nota:5,creditos:10,periodo:'2026-2'}],omitidos:0})`);
+  c.__trae.seguimiento='x';await run(c,'traerTodoDePortalUC()');
+  assert.deepEqual(JSON.parse(run(c,"JSON.stringify(_miucTodo.filas.filter(f=>f.periodo==='2026-2').map(f=>[f.sigla,f.nota,!!f.sinNota]))")),[['MAT1620',5.4,false],['FIS1514',4.8,false]]);
+  c.__ev=[];run(c,'track=(n,p)=>__ev.push([n,p])');c.__trae={cancelado:true,pasos:'login:enviado > reintento;jsessionid=x'};
+  assert.equal(await run(c,"traerDePortalUC('todo')"),null);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.__ev)),[['portal_uc_cancelado',{destino:'todo',pasos:'login:enviado > reintento'}]]);
+});
 // Lucas, 26-12-2026: confirmar paso por paso «nadie lo va a revisar».
 await check('Guardar todo guarda la toma y los semestres sin pasar por los pasos',async()=>{
   const c=contexto({plugin:{abrir:async()=>c.__trae}});conReloj(c,'2026-12-26T02:14:00Z');
@@ -426,6 +436,12 @@ await check('con la clave mala se avisa aunque la UC no cambie de página, y no 
   assert.equal(ver('Clave incorrecta',{antes:true}),false,'un texto que ya estaba no es un rechazo');
   assert.equal(ver('Clave incorrecta',{host:'portal.uc.cl'}),false);assert.equal(ver('Clave incorrecta',{pw:false}),false);
   assert(plugin.includes('self.enviosClave += 1')&&plugin.includes('self.vigilarLogin()')&&/enviosClaveMax\(yaEntro: Bool\) -> Int \{ yaEntro \? 4 : 2 \}/.test(pol),'los envíos de la clave tienen tope');
+  // Volver a probar en la misma ventana parte de cero: sesión, topes y lo leído.
+  const entrar=/func entrarConClave\(\)[\s\S]*?\n    \}\n/.exec(plugin)[0],reinicio=/func reiniciarLectura\(\)[\s\S]*?\n    \}\n/.exec(plugin)[0];
+  assert(/reiniciarLectura\(\)/.test(entrar)&&/guard repite[\s\S]*almacen\.removeData\([\s\S]*completionHandler: partir/.test(entrar),'el segundo intento no hereda la sesión rechazada');
+  for(const v of ['intentosLogin','enviosClave','intentosCarga','vueltasCarga','vueltasAvance','reiniciosAvance','consultas','pruebasCanvas'])assert(reinicio.includes(v+' = 0'),v);
+  assert(/vigilarEntrada\(este\)/.test(entrar)&&/esperaEntradaMax\)[\s\S]{0,300}claveRechazada\(/.test(plugin),'entrar no queda pensando sin avisar');
+  assert(/bloques: \[UIView\] = \[cabeza, cajaError, tarjeta\(campos\)/.test(plugin)&&/scrollRectToVisible\(cajaError/.test(plugin),'el error queda a la vista');
   assert(/segundo >= PortalUCPolitica\.esperaLoginMax[\s\S]{0,120}claveRechazada\(/.test(plugin),'si la UC no responde, vuelve al formulario con un aviso');
 });
 
