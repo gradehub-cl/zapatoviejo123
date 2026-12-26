@@ -73,13 +73,24 @@ function gruposParecidosFormularioHTML(al,r){
  return `<details class="est-tarjeta-grande fap-grupos" data-grupos-parecidos>
    <summary><strong>Alumnos que partieron igual</strong></summary>
    <p>Elige una evaluación y un rango de nota. Se comparan evaluaciones posteriores con fecha en ambos grupos.</p>
-   <form>
+   <form novalidate>
      <label>Evaluación de partida<select name="base">${bases.map(e=>`<option value="${esc(e.nota_id)}">${esc(e.nombre)}</option>`).join('')}</select></label>
      <div class="fap-grupos-rango"><label>Nota desde<input name="minimo" type="number" min="1" max="7" step="0.1" value="2.5" required></label><label>Nota hasta<input name="maximo" type="number" min="1" max="7" step="0.1" value="3.5" required></label></div>
      <button type="submit" class="est-control">Comparar grupo</button>
    </form>
    <div data-grupos-resultado role="status"></div>
  </details>`;
+}
+// Avisos del rango en español, sin la burbuja del navegador: devuelve el texto
+// y el campo donde va el foco, o null si el rango se puede consultar.
+function avisoRangoGrupos(minimo,maximo){
+ const vacio=c=>!String(c.value).trim()||!Number.isFinite(Number(c.value));
+ if(vacio(minimo)||vacio(maximo))return {texto:'Escribe la nota desde y la nota hasta.',campo:vacio(minimo)?minimo:maximo};
+ // Mismos límites que ofrece el campo (min/max del input), no escalaNotas():
+ // en ios el campo sigue fijo en 1–7 aunque la escala del tenant sea otra.
+ const desde=Number(minimo.min),hasta=Number(minimo.max),fuera=c=>Number(c.value)<Number(c.min)||Number(c.value)>Number(c.max);
+ if(fuera(minimo)||fuera(maximo))return {texto:`Las notas van de ${fmtNota(desde)} a ${fmtNota(hasta)}.`,campo:fuera(minimo)?minimo:maximo};
+ return null;
 }
 function gruposParecidosResultadoHTML(x){
  if(!x?.disponible||!Number.isInteger(x.gradehub?.n)||x.gradehub.n<5||!Number.isInteger(x.propios?.n)||x.propios.n<1)return '<p>No hay suficientes estudiantes con notas y fechas en este rango. Prueba con un rango más amplio u otra evaluación de partida.</p>';
@@ -95,8 +106,10 @@ function enlazarGruposParecidos(caja,al,r,rpc,vigente,puedeSalirFicha){
  form.addEventListener('input',()=>{salida.textContent='Vuelve a comparar para aplicar la selección.';});
  form.addEventListener('submit',async evento=>{
   evento.preventDefault();
-  if(consultando||!puedeSalirFicha()||!sigue()||!form.reportValidity())return;
-  const {base,minimo,maximo}=form.elements,desde=Number(minimo.value),hasta=Number(maximo.value);
+  if(consultando||!puedeSalirFicha()||!sigue())return;
+  const {base,minimo,maximo}=form.elements,aviso=avisoRangoGrupos(minimo,maximo);
+  if(aviso){salida.textContent=aviso.texto;aviso.campo.focus?.();return;}
+  const desde=Number(minimo.value),hasta=Number(maximo.value);
   if(desde>hasta){salida.textContent='El mínimo no puede superar el máximo.';return;}
   consultando=true;
   const controles=[...form.querySelectorAll('input,select,button')];
