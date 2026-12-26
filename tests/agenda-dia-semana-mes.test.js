@@ -127,6 +127,10 @@ chk('lunes 00:00 → la de ese lunes',run(`semanaBaseAgenda(${LUN})`)===0);
 chk('miércoles → la actual',run(`semanaBaseAgenda(${AHORA})`)===0);
 run('S.ramos[1].categorias[1].fecha="2026-11-22"');
 chk('sábado con una evaluación el domingo → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+run(`agendaSemanaOffset=0;renderHorarioSemana(document.getElementById('agenda-body'),${SAB})`);
+{const c=get('agenda-body').innerHTML;
+chk('con prueba el domingo, el rango llega al domingo',/agenda-nav-titulo">16 – 22 de noviembre</.test(c));
+chk('y la tira muestra también el sábado, sin saltarse un día',/data-semana-dia="2026-11-21"/.test(c)&&/data-semana-dia="2026-11-22"/.test(c));}
 run('S.ramos[1].categorias[1].fecha="2026-11-10";S.ramos[0].horario.push({id:"bs",dias:["S"],inicio:"10:00",fin:"11:00",tipo:"Ayudantía"})');
 chk('sábado con ayudantía el sábado → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
 run('S.ramos[0].horario=S.ramos[0].horario.filter(b=>b.id!=="bs")');

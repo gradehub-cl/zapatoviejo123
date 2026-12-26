@@ -15,7 +15,7 @@ assert.match(css,/\.app\.tab-mode\{overflow-x:hidden;overflow-x:clip;\}/,'.app r
 for(const [,sel,cuerpo] of css.matchAll(/([^{}]*)\{([^{}]*)\}/g))
   if(/will-change:(?!auto)/.test(cuerpo))
     assert.doesNotMatch(sel.replace(/\/\*[\s\S]*?\*\//g,''),/\.(ramo-row|insight-card|stat-card|ag-row|ag-priority-card|eval-row|eval-group)(?![\w-])/,'las filas y tarjetas de una lista no van en capas propias');
-// Una lista dentro de una hoja que se desplaza le pasa el dedo al llegar a su final.
-assert.match(css,/#s-tenant-grid\{overscroll-behavior:auto;\}/,'la lista de universidades de Ajustes no atrapa el dedo');
+// Una lista dentro de una hoja o página que se desplaza le pasa el dedo al llegar a su final.
+assert.doesNotMatch(css.match(/#tenant-grid,#s-tenant-grid,#carrera-grid\{[^}]*\}/)[0],/overscroll-behavior/,'las listas de universidades y carreras no atrapan el dedo');
 assert.doesNotMatch(css.match(/\.cat-results\{[^}]*\}/)[0],/overscroll-behavior/,'tampoco la de Agregar ramo');
 console.log('OK scroll pegado: el rebote se queda en cada pantalla y el documento no se lleva el dedo');
