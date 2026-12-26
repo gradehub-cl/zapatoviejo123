@@ -1,4 +1,4 @@
-// Las mallas de la UdeC: Enfermería, Derecho, Psicología, Medicina y Odontología del Campus Concepción, de los PDF
+// Las mallas de la UdeC: Enfermería, Derecho, Psicología, Medicina, Odontología e Ingeniería Comercial del Campus Concepción, de los PDF
 // que enlazan sus fichas de admisión (mallas-udec.js). Lo que no puede
 // pasar: que la carrera prometa una malla que no está, que el archivo no se pida
 // o no se publique, que entren los casilleros «Complementario» o un ramo
@@ -25,10 +25,10 @@ assert.match(scripts[0].src,/^mallas-udec\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-udec.js','utf8'),ctx);
 const MU=run('MALLAS_UDEC_EXTRA'),udec=run('CARRERAS_DECLARABLES.udec');
 
-// Cinco carreras con malla (antes cuatro: entró Odontología, #1445), todas de Concepción.
+// Seis carreras con malla (antes cinco: entró Ingeniería Comercial, #1445), todas de Concepción.
 const conMalla=udec.filter(c=>'malla' in c);
-assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería','Medicina','Odontología','Psicología'],'las de Campus Concepción, sin sufijo de sede');
-assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA','UDEC-MEDICINA','UDEC-ODONTOLOGIA','UDEC-PSICOLOGIA']);
+assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería','Ingeniería Comercial','Medicina','Odontología','Psicología'],'las de Campus Concepción, sin sufijo de sede');
+assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA','UDEC-INGENIERIA-COMERCIAL','UDEC-MEDICINA','UDEC-ODONTOLOGIA','UDEC-PSICOLOGIA']);
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas son las que declaran las carreras');
 for(const c of conMalla.filter(c=>!['Medicina','Odontología'].includes(c.n)))assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
 assert.equal(udec.find(c=>c.n==='Medicina').semestres,14,'Medicina dura 14 semestres, SEM I a SEM XIV');
@@ -136,6 +136,27 @@ assert.ok(run("mallaDeCarrera('udec','UDEC-ODONTOLOGIA')[11].includes('Internado
 assert.equal(run("mallaDeCarrera('uach','UDEC-ODONTOLOGIA')"),null,'no se cruza con otra universidad');
 assert.equal(run("mallaDeCarrera('udec','UCH-ODONTOLOGIA')"),null,'ni recibe la Odontología de otra');
 
+// Ingeniería Comercial (Concepción), del PDF «INGENIERÍA COMERCIAL · Facultad de
+// Ciencias Económicas y Administrativas». Dura 10 semestres, pero desde el 7.° se
+// parte en dos líneas: solo va el tronco común (1.° a 6.° y lo que ambas repiten en 7.°).
+const ic=MU['UDEC-INGENIERIA-COMERCIAL'],todosI=Object.values(ic).flat();
+assert.equal(Object.keys(ic).join(),'1,2,3,4,5,6,7','tronco común: 1.° a 7.°; del 8.° al 10.° cada línea tiene lo suyo');
+assert.equal(todosI.length,35,'1.° a 6.° sin «Formación General I», más los dos comunes del 7.°');
+assert.equal(new Set(todosI.map(r=>r.toLowerCase())).size,todosI.length,'sin repetidos');
+for(const r of todosI){
+  assert.doesNotMatch(r,/complementari|electiv|formación general/i,'no nombra un curso: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+}
+for(const r of ['Gestión de Marketing II','Tópicos en Microeconomía','Econometría II','Trabajo Profesional en Administración','Trabajo Profesional en Economía I'])
+  assert.ok(!todosI.includes(r),'ramo de una sola línea, no del tronco común: '+r);
+assert.deepEqual([...ic[1]],['Gestión de Empresas','Cálculo I','Economía I','Álgebra I','Derecho Corporativo I'],'1.° tal como el PDF');
+assert.deepEqual([...ic[6]],['Finanzas II','Gestión de Operaciones','Econometría I','Macroeconomía II','Inglés Comunicativo III Nivel Básico','Administración Estratégica I'],'6.°, el último antes de que se separen');
+assert.deepEqual([...ic[7]],['Evaluación de Proyectos','Inglés Comunicativo IV Nivel Básico Alto'],'7.°: lo que repiten las dos líneas');
+assert.ok(run("mallaDeCarrera('udec','UDEC-INGENIERIA-COMERCIAL')[4].includes('Cálculo Financiero')"),'el cargador encuentra Ingeniería Comercial');
+assert.equal(run("mallaDeCarrera('uach','UDEC-INGENIERIA-COMERCIAL')"),null,'no se cruza con otra universidad');
+for(const n of ['Ingeniería Comercial – Chillán','Ingeniería Comercial – Los Ángeles','Ingeniería Civil Industrial'])
+  assert.ok(!('malla' in udec.find(c=>c.n===n)),n+' sigue sin malla');
+
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/\smallas-udec\.js\s/,'deploy.yml publica mallas-udec.js');
-console.log('OK UdeC: Enfermería ('+todos.length+'), Derecho ('+todosD.length+'), Psicología ('+todosP.length+'), Medicina ('+todosM.length+', 14 semestres) y Odontología ('+todosO.length+', 11 semestres) de Concepción, carga diferida y sin cruces');
+console.log('OK UdeC: Enfermería ('+todos.length+'), Derecho ('+todosD.length+'), Psicología ('+todosP.length+'), Medicina ('+todosM.length+', 14 semestres), Odontología ('+todosO.length+', 11 semestres) e Ingeniería Comercial ('+todosI.length+', tronco común) de Concepción, carga diferida y sin cruces');
