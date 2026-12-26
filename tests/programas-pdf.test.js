@@ -53,6 +53,62 @@ async function probarWeb(){
  ejec("enAppIOS=()=>false");assert.equal(detalle(),'El PDF o las fotos de cada página','Android');
  console.log('PASS PDF web: tarjeta, formulario y ficha vacía; profesor, sin sesión y programa cargado siguen fuera; texto por dispositivo');
 }
+// «Actualizar estado»: si falla avisa y el foco vuelve al botón; si resulta pasa
+// a la acción nueva. DOM mínimo con foco: un nodo apagado, oculto o retirado lo pierde.
+async function probarActualizarEstado(){
+ const cuerpo={},pantalla={activa:true};let activo=cuerpo,avisos=[],pasos=[];
+ const nodoDe=(attrs='',padre=null)=>{const oyentes={};let html='',hijos=[],apagado=false;
+  const n={padre,attrs,style:{},dataset:{},hidden:/ hidden/.test(attrs),get disabled(){return apagado;},set disabled(v){apagado=v;if(v&&activo===n)activo=cuerpo;},textContent:'',setAttribute(){},
+   get isConnected(){return !padre||(padre.hijos().includes(n)&&padre.isConnected);},hijos:()=>hijos,
+   get innerHTML(){return html;},set innerHTML(v){html=v;hijos=[];n.insertAdjacentHTML('',v);},
+   insertAdjacentHTML(_,v){for(const m of v.matchAll(/<(\w+)([^>]*)>([^<]*)/g)){const h=nodoDe(m[2],n);h.tag=m[1];h.textContent=m[3];hijos.push(h);}},
+   querySelector(q){const va=h=>q[0]==='.'?(h.attrs.match(/class="([^"]*)"/)?.[1].split(' ')||[]).includes(q.slice(1)):q[0]==='['?h.attrs.includes(q.slice(1,-1)):h.tag===q;
+    for(const h of hijos){if(va(h))return h;const d=h.querySelector(q);if(d)return d;}return null;},
+   closest:()=>pantalla.activa?{}:null,addEventListener(t,f){oyentes[t]=f;},click(){return oyentes.click();},
+   focus(){if(n.isConnected&&!n.disabled&&!n.hidden)activo=n;}};return n;};
+ const caja=nodoDe(),lista={insertAdjacentElement(){caja.nextElementSibling=lista;}},otro=nodoDe();
+ const c={console,setTimeout(f,ms){pasos.push({f,ms});return pasos.length;},clearTimeout(){},__avisos:avisos,
+  document:{body:cuerpo,visibilityState:'visible',getElementById:id=>id==='cat-list'?lista:id==='ramo-programa-pdf'?caja:null,
+   get activeElement(){if(activo!==cuerpo&&(!activo.isConnected||activo.disabled||activo.hidden))activo=cuerpo;return activo;}}};
+ vm.createContext(c);vm.runInContext(leer('src/app/programas-pdf.js'),c);const ej=x=>vm.runInContext(x,c);
+ ej(`var S={tenant:'udd'},currentUser,currentRamoId,supabaseClient={rpc:(n,p)=>__rpc(n,p)},ramo={id:'ramo-a',categorias:[{}]};
+  esCuentaProfesor=()=>false;ramoTieneProgramaCargado=()=>false;siglaDeRamo=()=>'SYN100';periodoReporte=()=>'2026-2';seccionReporte=()=>1;
+  showToast=(texto,error)=>__avisos.push([texto,error]);lecturasProgramaPedidas.add('envio');`);
+ const turno=()=>new Promise(r=>setImmediate(r)),foco=()=>c.document.activeElement.textContent;
+ let envio,lectura;
+ c.__rpc=async n=>n==='mis_programas_enviados'?envio():n==='estado_programa_curso'?{data:'pendiente'}:lectura();
+ const bueno=()=>({data:[{id:'envio',estado:'pendiente',periodo:'2026-2'}]}),lee=estado=>()=>({data:{estado}}),lista2=()=>({data:{propuesta:{evaluaciones:[]}}});
+ const boton=()=>caja.querySelector('.programa-pdf-actualizar');
+ const abrir=async fase=>{ej("programasFichaCache.clear();currentUser={id:'cuenta-a'};currentRamoId='ramo-a'");pantalla.activa=true;avisos.length=0;pasos=[];activo=cuerpo;envio=bueno;lectura=lee(fase);ej('pintarProgramaPdfRamo(ramo)');await turno();assert.ok(boton());assert.equal(activo,cuerpo,'abrir la ficha no mueve el foco');};
+ // Toca el botón y deja la consulta en espera hasta llamar a soltar().
+ const tocar=()=>{let soltar;const espera=new Promise(r=>{soltar=r;});const b=boton(),previo=envio;envio=()=>espera.then(previo);b.focus();const fin=b.click();assert.equal(b.disabled,true);return {b,terminar:async()=>{soltar();await fin;envio=previo;}};};
+
+ for(const [caso,falla] of [['error',()=>({error:{message:'sin red'}})],['lanza',()=>{throw Error('sin red');}]]){
+  await abrir('procesando');envio=falla;const {b,terminar}=tocar();await terminar();
+  assert.equal(avisos.length,1,caso+': avisa');assert.match(avisos[0][0],/No pudimos actualizar.*intenta de nuevo/);assert.equal(avisos[0][1],true);
+  assert.equal(b.disabled,false,caso+': botón encendido');assert.equal(c.document.activeElement,b,caso+': foco en el mismo botón');
+  // Si la persona ya está en otro control, avisa sin quitarle el foco.
+  const t=tocar();otro.focus();await t.terminar();assert.equal(avisos.length,2);assert.equal(activo,otro);
+ }
+ for(const [fase,siguiente,texto] of [['procesando',lista2,'Revisar ponderaciones'],['revision',lee('revision'),'Armar ponderaciones'],['procesando',lee('procesando'),'Actualizar estado']]){
+  await abrir(fase);lectura=siguiente;const {b,terminar}=tocar();await terminar();await turno();
+  assert.equal(foco(),texto);assert.notEqual(activo,b,'es el botón nuevo');assert.equal(avisos.length,0);
+ }
+ // La lectura llega después de repintar: respeta el foco que la persona movió.
+ {await abrir('procesando');let llegar;lectura=()=>new Promise(r=>{llegar=()=>r(lista2());});const {terminar}=tocar();await terminar();otro.focus();llegar();await turno();
+  assert.ok(caja.querySelector('.programa-pdf-principal'));assert.equal(activo,otro);}
+ // Al esperar, la persona movió el foco: repintar tampoco se lo quita.
+ {await abrir('procesando');lectura=lista2;const {terminar}=tocar();otro.focus();await terminar();await turno();assert.equal(activo,otro);}
+ // La consulta de cada 6 segundos sigue en silencio.
+ {await abrir('procesando');const cada6=pasos.find(p=>p.ms===6000);assert.ok(cada6);lectura=()=>({error:{}});cada6.f();await turno();assert.equal(avisos.length,0);assert.equal(activo,cuerpo);}
+ {await abrir('procesando');lectura=lista2;pasos.find(p=>p.ms===6000).f();await turno();assert.ok(caja.querySelector('.programa-pdf-principal'));assert.equal(activo,cuerpo);}
+ // Otro ramo, otra cuenta u otra pantalla durante la espera: ni aviso ni foco.
+ for(const cambio of ["currentRamoId='ramo-b'","currentUser={id:'cuenta-b'}",'pantalla'])for(const respuesta of [()=>({error:{}}),bueno]){
+  await abrir('procesando');envio=respuesta;const {terminar}=tocar();cambio==='pantalla'?pantalla.activa=false:ej(cambio);await terminar();await turno();
+  assert.equal(avisos.length,0,cambio);assert.equal(c.document.activeElement,cuerpo,cambio);
+ }
+ console.log('PASS PDF «Actualizar estado»: aviso y foco al fallar, foco en la acción nueva, consultas automáticas en silencio y cambio de ramo o cuenta');
+}
 (async()=>{
  const validar=run('validarProgramaPdf');await assert.rejects(validar(new Blob(['esto no es pdf']),lector(true)),/no es un PDF/);
  await assert.rejects(validar({size:10485761},lector(true)),/10 MB/);
@@ -88,5 +144,6 @@ async function probarWeb(){
  assert.throws(()=>armar(Array(11).fill({bytes:jpeg,ancho:1,alto:1})),/entre 1 y 10/);assert.throws(()=>armar([]),/entre 1 y 10/);
  assert.equal(run('esFotoPrograma')({type:'',name:'IMG_0001.HEIC'}),true);assert.equal(run('esPdfPrograma')({type:'',name:'programa.PDF'}),true);assert.equal(run('esFotoPrograma')({type:'application/pdf',name:'a.pdf'}),false);
  await probarWeb();
+ await probarActualizarEstado();
  console.log('PASS PDF cliente: cabecera/tamaño/texto/escaneo, SHA, duplicado, respuesta perdida, limpieza de carrera, estados, cuenta antigua y borrado fallido');
 })().catch(e=>{console.error(e);process.exitCode=1;});

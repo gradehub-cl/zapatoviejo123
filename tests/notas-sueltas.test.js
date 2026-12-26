@@ -167,5 +167,24 @@ console.log('\n[Ubicar]');
   const c=conRamo({categorias:programa(),notasSueltas:[A]},'r=>{const h=ubicarNotasSueltas(r,[["a","c1|"]]);r.categorias[0].notas[0].valor=6;return deshacerUbicarNotas(r,h);}');
   chk('si la nota cambió, deshacer no la pierde',c===false);
 }
+console.log('\n[Lugar repetido]');
+{
+  // Hoja mínima: dos selects, el párrafo del error y el botón.
+  const campo=id=>{const at={'aria-describedby':'m-lugar-error'},oye=[];return {value:'c1|',dataset:{suelta:id},at,
+    setAttribute:(k,v)=>{at[k]=String(v);},removeAttribute:k=>{delete at[k];},addEventListener:(_,f)=>oye.push(f),focus(){},cambiar(v){this.value=v;oye.forEach(f=>f());}};};
+  const campos=[campo('a'),campo('b')],els={},el=id=>els[id]||(els[id]={hidden:true,textContent:'',innerHTML:''});
+  const antes=ctx.document;
+  ctx.document={getElementById:el,querySelectorAll:()=>campos};
+  ctx.__a=estado({categorias:programa(),notasSueltas:[suelta('a','Certamen 1',5.2),suelta('b','Control 1',4.1)]});
+  js(`S=normalize(__a);var __o=openModal,__t=track;openModal=()=>{};track=()=>{};abrirUbicarNotas('r');`);
+  campos.forEach(c=>{c.value='c1|';});
+  const previo=js('JSON.stringify(S.ramos[0])');
+  js(`confirmarUbicarNotas('r')`);
+  chk('el select repetido queda marcado y asociado al error',campos[1].at['aria-invalid']==='true'&&campos[1].at['aria-describedby']==='m-lugar-error'&&els['m-lugar-error'].hidden===false,campos[1].at);
+  chk('no se guarda nada',js('JSON.stringify(S.ramos[0])')===previo);
+  campos[0].cambiar('c2|');
+  chk('al cambiar un select se quita la marca y se esconde el error',campos.every(c=>!('aria-invalid' in c.at)&&c.at['aria-describedby']==='m-lugar-error')&&els['m-lugar-error'].hidden===true,campos.map(c=>c.at));
+  js('openModal=__o;track=__t;');ctx.document=antes;
+}
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
