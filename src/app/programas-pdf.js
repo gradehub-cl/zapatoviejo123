@@ -58,7 +58,7 @@ function ponerTarjetaProgramaPdf(caja,titulo,texto){
   caja.querySelector('.programa-pdf-titulo').textContent=titulo;
   caja.querySelector('.programa-pdf-estado').textContent=texto;
 }
-function pintarProgramaPdfRamo(r){
+function pintarProgramaPdfRamo(r,conFoco=false){
   // La tarjeta va justo antes de las evaluaciones, que es lo que el programa
   // llena: arriba competía con el promedio, que es lo primero que se mira.
   const lista=document.getElementById('cat-list'),origen=lista||document.getElementById('pauta-periodo');
@@ -89,8 +89,18 @@ function pintarProgramaPdfRamo(r){
       return entrada;
     }catch{return null;}
   };
-  const actualizar=async()=>{
-    if(await consultarEnvio()&&vigente())pintarProgramaPdfRamo(r);
+  const actualizar=async boton=>{
+    boton.disabled=true;
+    const entrada=await consultarEnvio();
+    boton.disabled=false;
+    if(!vigente())return;
+    // Al apagarse, el botón suelta el foco: se devuelve solo si la persona sigue
+    // en la ficha y no lo llevó a otra parte mientras esperaba.
+    const enFicha=!!caja.closest('.screen.active'),foco=document.activeElement;
+    const devolver=enFicha&&(!foco||foco===document.body||foco===boton);
+    if(entrada){pintarProgramaPdfRamo(r,devolver);return;}
+    if(enFicha)showToast('No pudimos actualizar el estado. Revisa tu conexión e intenta de nuevo.',true);
+    if(devolver)boton.focus({preventScroll:true});
   };
   const mostrar=entrada=>{
     const programa=entrada?.programa,actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
@@ -106,7 +116,7 @@ function pintarProgramaPdfRamo(r){
     if(boton.hidden&&!actual){caja.hidden=true;return;}
     boton.textContent=actual?.estado==='descartado'?'Subir otro programa':'Subir programa';
     caja.hidden=false;
-    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
+    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar,conFoco);
   };
   // Lo último conocido se muestra al tiro, así la tarjeta no parpadea al
   // repintar la ficha; pasado medio minuto se vuelve a consultar.
@@ -131,13 +141,15 @@ function htmlSugerenciaProgramaPdf(p){
     +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
     +(avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'');
 }
-function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
+function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false){
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
   const seccion=seccionReporte(r)??(programa?.periodo===periodo?programa.seccion:null);
   const datos={tenant,sigla,periodo,seccion};
   const botonSubir=caja.querySelector('.programa-pdf-boton'),estado=caja.querySelector('.programa-pdf-estado');
   const vista=caja.querySelector('[data-programa-vista]');
-  let timer=null,consultando=false;
+  let timer=null,consultando=false,enfocado=null;
+  // La acción principal va primero en la vista; sin ella queda «Actualizar estado».
+  const enfocar=()=>{enfocado=vista.querySelector('button')||botonSubir;enfocado.focus({preventScroll:true});};
 
   // Un ramo sin sigla (U sin catálogo) se consulta por el propio envío.
   const pedirVista=()=>sigla?supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(datos)):
@@ -158,7 +170,12 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
         if(vigente())void consultar(turnos);
         return;
       }
+      // Tras «Actualizar estado», la primera lectura puede cambiar el botón: el
+      // foco pasa al nuevo si seguía ahí. Las consultas automáticas no lo mueven.
+      const seguia=enfocado&&document.activeElement===enfocado;
       mostrar(data);
+      if(seguia)enfocar();
+      enfocado=null;
       if(data?.estado==='procesando'&&turnos>0&&document.visibilityState!=='hidden'&&caja.closest('.screen.active')){
         timer=setTimeout(()=>{if(document.visibilityState!=='hidden'&&caja.closest('.screen.active'))void consultar(turnos-1);},6000);
       }
@@ -200,13 +217,11 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
       vista.insertAdjacentHTML('beforeend','<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>');
     }else vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>';
     const botonActualizar=vista.querySelector('.programa-pdf-actualizar');
-    botonActualizar.addEventListener('click',async()=>{
-      botonActualizar.disabled=true;
-      try{await actualizar();}finally{botonActualizar.disabled=false;}
-    });
+    botonActualizar.addEventListener('click',()=>actualizar(botonActualizar));
   };
 
   mostrar(null);
+  if(conFoco)enfocar();
   void consultar();
 }
 function abrirSugerenciaProgramaPdf(r,propuesta,vigente,envio=null){

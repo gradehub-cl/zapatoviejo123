@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 56 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 57 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -47,8 +47,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino,
   Ingeniería de Ejecución en Metalurgia,
-  Licenciatura en Lingüística Aplicada a la Traducción,
-  Pedagogía en Química y Biología.
+  Licenciatura en Lingüística Aplicada a la Traducción.
 - PDF vacío de ramos: Plan Común de Informática y Comercial.
 - Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
 
@@ -58,7 +57,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 19 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 18 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -75,6 +74,7 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
 | Pedagogía en Educación General Básica | `2026-09/16056_PEDAGOGÍA GRAL. BÁSICA_500.pdf` (Resolución en tramitación) | 2026-12-22 | `bdbc2cde6ab2824e` | 10 |
 | Pedagogía en Educación Física | `2026-09/16095_PEDAGOGÍA EN EDUCACIÓN FÍSICA_500.pdf` (Resolución N° 538 año 2024) | 2026-12-23 | `8f689507a1d4a388` | 10 |
 | Licenciatura en Historia | `2026-07/16058_LICENCIATURA EN HISTORIA.pdf` (Resolución N° 6851 año 2019) | 2026-12-25 | `efc151151a4b617c` | 8 |
+| Pedagogía en Química y Biología | `2026-09/16043_PEDAGOGIA EN QUIMICA Y BIOLOGIA.pdf` (Resolución N° 6467 año 2024) | 2026-12-25 | `fa61866e84aad347` | 10 |
 
 - Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
   «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
@@ -160,6 +160,21 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   → «Historiográfica/Historiográfico»; «La Modernidad y los Orígenes Europeos
   del capitalismo» → «…del Capitalismo» (como «Expansión Mundial del
   Capitalismo»). Mayúsculas y «Elite» sin tilde como en el PDF.
+- Pedagogía en Química y Biología: la página 1 es la portada (código DEMRE
+  16043, 10 semestres, diurno); la malla está en la 2. La capa de texto cruza
+  columnas: se dibujó la página con PDFKit a 4000 px y se leyó casillero por
+  casillero, con recortes por semestre; en la imagen no se cruza nada. Fuera
+  «Electivo I/II» (9.° y 10.°). Quedan las prácticas, porque todas tienen
+  nombre de curso («Práctica Inicial: Reflexión y Construcción…», «Práctica
+  intermedia: Gestión pedagógica…», Integrada I–II y Profesional I–III), los
+  dos «Formación Integral:» con nombre (3.° y 6.°; no son los electivos sin
+  nombre de Medicina), «Proyecto Integrado de Investigación» (9.°) y «Trabajo
+  de Titulación» (10.°, como en Ingeniería de Alimentos). El PDF dice 10
+  semestres y la malla llega al 10: no declara `semestres`. Erratas
+  corregidas: «Físicoquímica I/II» → «Fisicoquímica I/II» (como en la
+  revisión), «Curriculum» → «Currículum», «ciencia,tecnología» → «ciencia,
+  tecnología». Mayúsculas como en el PDF («Práctica intermedia», «Biología
+  humana y salud»).
 
 ## Notas de la revisión
 
