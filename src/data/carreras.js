@@ -533,6 +533,42 @@ const CARRERAS_DECLARABLES={
     {n:'Administración en Turismo y Hospitalidad',malla:'DUOC-ADMINISTRACION-EN-TURISMO-Y-HOSPITALIDAD',semestres:8},
     {n:'Técnico en Turismo y Hospitalidad',malla:'DUOC-TECNICO-EN-TURISMO-Y-HOSPITALIDAD',semestres:4},
   ],
+  // Universidad Academia de Humanismo Cristiano: las 28 carreras de pregrado de
+  // «Todas las carreras (A–Z)» de admision2027.academia.cl/carreras (leída el
+  // 25-12-2026), una por ficha /pregrado/<slug>/ y con el nombre de su <h1> tal
+  // como viene. Las vespertinas tienen ficha propia y van aparte. Fuera: Advance,
+  // postgrados y educación continua. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-uahc.md.
+  uahc:[
+    {n:'Animación Digital'},
+    {n:'Antropología'},
+    {n:'Arquitectura'},
+    {n:'Artes y Oficios'},
+    {n:'Ciencia Política y Relaciones Internacionales'},
+    {n:'Cine y Artes Audiovisuales'},
+    {n:'Composición Musical'},
+    {n:'Danza'},
+    {n:'Derecho'},
+    {n:'Derecho Vespertino'},
+    {n:'Diseño en Artes Escénicas'},
+    {n:'Enfermería'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería en Informática y Ciencia de Datos'},
+    {n:'Interpretación Musical'},
+    {n:'Kinesiología'},
+    {n:'Medicina'},
+    {n:'Medicina Veterinaria'},
+    {n:'Obstetricia'},
+    {n:'Producción Musical'},
+    {n:'Psicología'},
+    {n:'Psicología Vespertina'},
+    {n:'Química y Farmacia'},
+    {n:'Teatro'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Trabajo Social'},
+    {n:'Trabajo Social Vespertino'},
+  ],
   // Universidad de Valparaíso: las 49 carreras de «Carreras Admisión 2027» de
   // admision.uv.cl/carreras (leída el 23-12-2026), con el nombre tal como sale
   // ahí. Las que se dictan en más de una sede (Santiago, San Felipe, Viña del
