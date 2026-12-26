@@ -205,7 +205,7 @@ function openSettings(){
       <p class="settings-help" id="s-semana-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
-      <div class="modo-grid" id="s-modo-grid"></div>
+      <div class="modo-grid" id="s-modo-grid" role="radiogroup" aria-label="Claro u oscuro"></div>
       <label class="modal-label accent-picker-label">Color de acento</label>
       <div class="accent-grid" id="s-acento-grid" role="radiogroup" aria-label="Color de acento"></div>
       <label class="modal-label accent-picker-label">Fondo</label>
@@ -408,6 +408,7 @@ function openSettings(){
         const b=document.createElement('button');
         b.type='button';
         b.className='modo-opt'+(modoColor()===val?' sel':'');
+        b.setAttribute('role','radio');b.setAttribute('aria-checked',modoColor()===val?'true':'false');
         b.innerHTML=`<span class="modo-opt-name">${esc(nom)}</span>${sub?`<span class="modo-opt-sub">${esc(sub)}</span>`:''}`;
         b.onclick=()=>setModo(val);
         g.appendChild(b);

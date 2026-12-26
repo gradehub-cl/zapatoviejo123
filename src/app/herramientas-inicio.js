@@ -44,7 +44,9 @@ const ACCIONES_HERRAMIENTAS={
 };
 // Lo de la toma de ramos (armador y buscar ramos y profes) solo para quien
 // terminó el semestre, o sea sin ramos en curso (Lucas, 2026-12-17).
-function terminoSemestre(estado=S){return !(estado.ramos||[]).length;}
+// Con los ramos sin archivar también, si el semestre ya terminó, y en TAV: la
+// toma es en enero y quien no archivó no encontraba el armador (2026-12-26).
+function terminoSemestre(){return !(S.ramos||[]).length||['terminado','entre','verano'].includes(momentoSemestre());}
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
   const termino=terminoSemestre();
