@@ -270,8 +270,10 @@ function semanaBaseAgenda(ahora=new Date(),ramos=S.ramos||[],eventos=agendaEvent
   const hoyIso=isoHoyAgenda(ahora),k=claveDiaAgenda(hoyIso);
   if(k!=='S'&&k!=='D')return 0;
   const quedan=k==='S'?['S','D']:['D'];
-  const domingo=sumarDiasAgenda(lunesAgenda(hoyIso),6);
-  const clases=(ramos||[]).some(r=>copiarHorario(r.horario).some(b=>b.dias.some(d=>quedan.includes(d))));
+  const lunes=lunesAgenda(hoyIso),domingo=sumarDiasAgenda(lunes,6);
+  // Las clases que de verdad quedan, las mismas que pinta la grilla: sin las de
+  // un semestre terminado o un feriado, y con las que se movieron a este sábado.
+  const porDia=bloquesSemanaHorario(ramos,lunes,ahora),clases=quedan.some(d=>porDia.has(d));
   const evs=(eventos||[]).some(e=>e&&e.fecha>=hoyIso&&e.fecha<=domingo);
   return clases||evs?0:1;
 }
