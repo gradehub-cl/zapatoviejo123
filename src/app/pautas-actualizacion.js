@@ -56,8 +56,12 @@ function firmaReglasCalculo(r){
 // nombre— y no por `nombre`, que es solo la etiqueta y no mueve ninguna nota.
 function requisitosDeGrupo(r){
   const nombres=new Map((r.categorias||[]).map(c=>[c.id,normName(c.nombre)]));
-  return (r.gates||[]).filter(g=>g.type==='group_min').map(g=>({nombre:g.nombre||'Requisito',min:g.min,efecto:g.efecto||'tope',
-    clave:JSON.stringify([g.min,g.cap,g.efecto||'tope',g.redondearPonderado||false,(g.catIds||[]).map(id=>nombres.get(id)).filter(Boolean).sort()])}));
+  const evals=ids=>(ids||[]).map(id=>nombres.get(id)).filter(Boolean).sort();
+  return (r.gates||[]).filter(g=>g.type==='group_min'||g.type==='groups_below').map(g=>g.type==='groups_below'
+    ?{nombre:g.nombre,min:g.min,efecto:'conteo',regla:`Con ${g.cantidad} o más ${g.etiqueta||'partes'} bajo ${Number.isInteger(g.min)?nf(g.min):notaConComa(g.min)}, ${g.cap==='self'?'la final es la menor de ellas':'repruebas'}`,
+      clave:JSON.stringify([g.type,g.cantidad,g.min,g.cap,(g.grupos||[]).map(x=>evals(x.catIds))])}
+    :{nombre:g.nombre||'Requisito',min:g.min,efecto:g.efecto||'tope',promedio:g.promedio==='simple'?'promedio simple':'promedio',
+      clave:JSON.stringify([g.min,g.cap,g.efecto||'tope',g.redondearPonderado||false,evals(g.catIds),...(g.promedio==='simple'?['simple']:[])])});
 }
 function pautaOficialIntacta(r){
   if(!r.origen?.tenant||!r.pautaHuella||r.consensoRespaldos||r.pautaSugerida?.aceptada||pautaEditada(r))return false;
@@ -108,8 +112,8 @@ function cambioDePauta(r){
   // evaluaciones ya salen en la lista, y decir "nuevo" y "deja de exigirse" del
   // mismo requisito se lee como un error.
   const mismoRequisito=(g,otros)=>oficial!==actual&&otros.some(x=>x.nombre===g.nombre&&x.min===g.min&&x.efecto===g.efecto);
-  reqLlegan.filter(g=>!mismoRequisito(g,reqSeVan)).forEach(g=>cambios.push({tipo:'regla',nombre:`Nuevo requisito: ${g.nombre} con promedio ${minimo(g)} o más${g.efecto==='reemplazar'?'; si no lo cumples, la final es la nota de ese requisito':''}`}));
-  reqSeVan.filter(g=>!mismoRequisito(g,reqLlegan)).forEach(g=>cambios.push({tipo:'regla',nombre:`Deja de exigirse: ${g.nombre} con promedio ${minimo(g)} o más`}));
+  reqLlegan.filter(g=>!mismoRequisito(g,reqSeVan)).forEach(g=>cambios.push({tipo:'regla',nombre:g.regla?`Nueva regla: ${g.regla}`:`Nuevo requisito: ${g.nombre} con ${g.promedio} ${minimo(g)} o más${g.efecto==='reemplazar'?'; si no lo cumples, la final es la nota de ese requisito':''}`}));
+  reqSeVan.filter(g=>!mismoRequisito(g,reqLlegan)).forEach(g=>cambios.push({tipo:'regla',nombre:g.regla?`Deja de aplicarse: ${g.regla}`:`Deja de exigirse: ${g.nombre} con ${g.promedio} ${minimo(g)} o más`}));
   antes.forEach((peso,nom)=>{
     if(!despues.has(nom))cambios.push({tipo:'se-va',nombre:nom,antes:peso});
     else if(r2(despues.get(nom))!==r2(peso))cambios.push({tipo:'peso',nombre:nom,antes:peso,despues:despues.get(nom)});

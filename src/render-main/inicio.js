@@ -73,7 +73,9 @@ function dibujarHome(){
   const tagsEl=document.getElementById('gpa-tags');
   const deltaEl=document.getElementById('gpa-delta');
   const first=(S.userName||'').split(' ')[0]||'';
-  document.getElementById('home-greeting').innerHTML=`${fraseInicio()}${first?', <span class="greet-name">'+esc(first)+'</span>':''}`;
+  medirMomento();
+  const terminado=S.ramos.length&&momentoSemestre()==='terminado';
+  document.getElementById('home-greeting').innerHTML=`${terminado?'Cerrando '+esc(periodoSinCorte(etiquetaPeriodoRamos())):fraseInicio()}${first?', <span class="greet-name">'+esc(first)+'</span>':''}`;
   refreshAvatar();
   // Glifo de la universidad junto al wordmark
   const bg=document.getElementById('brand-glyph');
@@ -375,6 +377,10 @@ function pintarHorarioGuardadoInicio(){
 const CLAVE_SEMESTRE_NUEVO_VISTO='gradehub_semestre_nuevo_visto';
 function claveSemestreNuevoVisto(){return (typeof currentUser!=='undefined'&&currentUser?.id||'local')+'|'+periodoActual();}
 function semestreNuevoDescartado(){try{return localStorage.getItem(CLAVE_SEMESTRE_NUEVO_VISTO)===claveSemestreNuevoVisto();}catch(e){return false;}}
+// La misma tarjeta pregunta si lo agregado en enero es de TAV (momento-semestre.js).
+const CLAVE_VERANO_NO='gradehub_verano_no';
+function claveVeranoNo(){return cuentaCierreVisto()+'|'+finDeVerano();}
+function veranoDescartado(){try{return localStorage.getItem(CLAVE_VERANO_NO)===claveVeranoNo();}catch(e){return false;}}
 function descartarSemestreNuevo(){
   try{localStorage.setItem(CLAVE_SEMESTRE_NUEVO_VISTO,claveSemestreNuevoVisto());}catch(e){}
   if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'siguen'});
@@ -392,11 +398,19 @@ function renderSemestreNuevoInicio(){
   const caja=document.getElementById('home-semestre-nuevo');if(!caja)return;
   // En la web también (2026-12-19): ahí quedaban ramos de 2026-2 mezclados con
   // los de 2027-1 y el promedio del semestre nuevo partía con notas viejas.
-  const texto=!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
+  const texto=esCuentaProfesor()?null:(!veranoDescartado()&&textoPreguntaVerano())||(!semestreNuevoDescartado()&&textoSemestreNuevo())||null;
   if(!texto){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
   caja.innerHTML=`<h2 id="semestre-nuevo-titulo">${esc(texto.titulo)}</h2><p>${esc(texto.detalle)}</p>
-    <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">Mis ramos siguen</button></div>`;
+    <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">${texto.verano?'No':'Mis ramos siguen'}</button></div>`;
+  if(texto.verano){
+    caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>responderVerano(true));
+    caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',()=>{
+      try{localStorage.setItem(CLAVE_VERANO_NO,claveVeranoNo());}catch(e){}
+      responderVerano(false);
+    });
+    return;
+  }
   caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>{if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'archivar'});prepararArchivoSemestre();});
   caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',descartarSemestreNuevo);
 }

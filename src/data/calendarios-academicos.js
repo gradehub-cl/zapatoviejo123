@@ -84,3 +84,26 @@ const CALENDARIOS_ACADEMICOS={
     ]
   }
 };
+// Cuándo termina de verdad cada semestre, la inscripción de ramos y el verano
+// (2026-12-26). Los usa momento-semestre.js. `clases` es el último día de clases y
+// `fin` el último del período, con exámenes incluidos. Solo fechas publicadas:
+// - UC: calendarios 2026 (act. 24-08-2026) y 2027 de registrosacademicos.uc.cl.
+// - UAndes: uandes.cl/estudiantes/informacion-academica/calendario-academico.
+//   Publica cuándo parte la toma, no cuándo cierra: sin `tomas`.
+// - UDD: calendarios 2026 de Santiago y Concepción (mismas fechas) y 2027 de Santiago.
+// La U. de Chile cambia por facultad y el de la UAI no se lee con certeza: quedan
+// con la regla general.
+const PERIODOS_OFICIALES={
+  uc:{
+    semestres:{'2026-2':{clases:'2026-11-27',fin:'2026-12-16'},'2027-1':{fin:'2027-07-13'},'2027-2':{fin:'2027-12-15'}},
+    tomas:[{desde:'2027-01-04',hasta:'2027-01-18'},{desde:'2027-07-21',hasta:'2027-07-31'}],
+    verano:{desde:'2026-12-21',hasta:'2027-01-29'}
+  },
+  uandes:{
+    semestres:{'2026-2':{fin:'2026-12-04'},'2027-1':{clases:'2027-06-25',fin:'2027-07-09'},'2027-2':{clases:'2027-11-19',fin:'2027-12-03'}}
+  },
+  udd:{
+    semestres:{'2026-2':{clases:'2026-11-24',fin:'2026-12-07'},'2027-1':{clases:'2027-06-26',fin:'2027-07-10'},'2027-2':{clases:'2027-11-27',fin:'2027-12-11'}},
+    verano:{desde:'2026-12-28',hasta:'2027-01-28'}
+  }
+};

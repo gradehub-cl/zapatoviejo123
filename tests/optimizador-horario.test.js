@@ -277,5 +277,51 @@ console.log('\nTamaño real: 5 a 8 ramos con hasta 20 secciones');
   chk('cuando acepta un margen o se corta, el resultado queda dentro de él',mirados>0&&fuera===0);
 }
 
+console.log('\nTomar N entre los candidatos: 150 ofertas contra fuerza bruta');
+{
+  const grupos=(xs,n)=>n===0?[[]]:xs.flatMap((x,i)=>grupos(xs.slice(i+1),n-1).map(r=>[x,...r]));
+  let mal=[],malos=0,sin=0,minimos=0,repetidas=0;
+  for(let i=0;i<150;i++){
+    const M=entre(3,5),N=entre(1,M-1),o=oferta(M,4,{campus:i%4===0,modulos:i%3?8:4});
+    const seguros=i%2?o.siglas.slice(0,entre(0,N)):[],pref={opiniones:o.opiniones,maximo:5,cuantos:N,seguros};
+    if(i%5===1)pref.diasLibres=[uno(['L','M','W','J','V'])];
+    if(i%7===0)pref.maxTopes=1;
+    const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref);
+    const todas=grupos(o.siglas,N).filter(g=>seguros.every(s=>g.includes(s))).flatMap(g=>ingenuo({...o,siglas:g},pref).todas).sort((a,b)=>a.costo-b.costo);
+    if(!todas.length){sin++;if(r.combinaciones.length)mal.push(i);continue;}
+    if(r.incompleto||r.margen||!r.combinaciones.length||!cerca(r.combinaciones[0].costo,todas[0].costo)){mal.push(i+':'+r.combinaciones[0]?.costo+'≠'+todas[0].costo);continue;}
+    if(r.minimos.dias!==Math.min(...todas.map(t=>t.dias))||!cerca(r.minimos.horas,Math.min(...todas.map(t=>t.horas))))minimos++;
+    for(const c of r.combinaciones){
+      const suya=todas.find(t=>t.nrcs.length===c.ramos.length&&c.ramos.every(x=>t.nrcs.includes(x.secciones[0].nrc)));
+      if(!suya||!cerca(suya.costo,c.costo)||c.ramos.length!==N||!seguros.every(s=>c.ramos.some(x=>x.sigla===s)))malos++;
+    }
+    if(new Set(r.combinaciones.map(c=>c.ramos.map(x=>x.secciones[0].nrc).join())).size!==r.combinaciones.length)repetidas++;
+  }
+  chk(`la primera es la óptima entre todos los grupos de ramos (${sin} sin solución)`,mal.length===0||console.log(mal.slice(0,5)));
+  chk('los mínimos de días y ventanas miran todos los grupos',minimos===0);
+  chk('cada opción toma N ramos, lleva los seguros y cuesta lo que dice la definición',malos===0);
+  chk('y ninguna se repite',repetidas===0);
+}
+{
+  const base=[sec('TST2001',1,[b(['L','W'],2)]),sec('TST2002',1,[b(['L','W'],3)]),sec('TST2003',1,[b(['L','W'],2)])],siglas=['TST2001','TST2002','TST2003','TST2004'];
+  const con=(cuantos,seguros=[],mas={})=>ctx.optimizarHorarios(base,siglas,{cuantos,seguros,...mas});
+  const r=con(2);
+  chk('un candidato sin secciones no bloquea: queda saltado',r.combinaciones.length===2&&r.sinSecciones.length===0&&r.saltados.join()==='TST2004');
+  const s=con(2,['TST2004']);
+  chk('uno con candado y sin secciones sí bloquea, y es el único que se nombra',!s.combinaciones.length&&s.sinSecciones.join()==='TST2004');
+  chk('si no alcanzan los que tienen secciones, se dice',!ctx.optimizarHorarios(base.slice(0,1),siglas,{cuantos:2}).combinaciones.length);
+  chk('dos con candado que topan: no hay horario, aunque otros sí calcen',!con(2,['TST2001','TST2003']).combinaciones.length&&!con(2,['TST2001','TST2003']).sinSecciones.length);
+  chk('sin elegir cuántos, todo sigue igual: el que falta bloquea',ctx.optimizarHorarios(base,siglas,{}).sinSecciones.join()==='TST2004');
+  chk('soltar un candado destraba',ctx.optimizarSoltando([{id:'a',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001']}},{id:'b',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001','TST2003']}}]).map(x=>x.id).join()==='a');
+}
+{
+  let pasos=0,vacias=0,peor=0;
+  for(let i=0;i<4;i++){
+    const o=oferta(8,30),t=Date.now(),r=ctx.optimizarHorarios(o.secciones,o.siglas,{opiniones:o.opiniones,maximo:5,cuantos:4+i%3});
+    pasos=Math.max(pasos,r.nodos);if(!r.combinaciones.length)vacias++;peor=Math.max(peor,Date.now()-t);
+  }
+  chk(`8 candidatos con 30 secciones: siempre responde y con tope de pasos (${pasos} pasos, ${peor} ms)`,vacias===0&&pasos<30000);
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

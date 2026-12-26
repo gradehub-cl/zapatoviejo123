@@ -37,19 +37,22 @@ async function traerDePortalUC(destino){
     const libre=destino==='todo'&&canvas&&cuenta?await canvas.estado().then(e=>e?.cuentaUC===true&&e.conectado!==true,()=>false):false;
     const r=await plugin.abrir({destino,...tono,...(destino==='canvas'||libre?{cuenta}:{})});
     if(currentUser?.id!==cuenta||S.tenant!==tenant||S!==estado)return null;
+    // Cerrar a medio camino dice hasta dónde llegó, sin datos de la persona.
+    if(r&&r.cancelado&&typeof r.pasos==='string'&&r.pasos)track('portal_uc_cancelado',{destino,pasos:pasosLimpiosMiUC(r.pasos)});
     if(!r||r.cancelado)return null;
     if(r.tipo==='canvas'&&r.conectado===true)return {tipo:'canvas'};
     if(r.tipo==='texto'&&typeof r.texto==='string'&&r.texto.trim())return {tipo:'texto',texto:r.texto};
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',canvasSesion:r.canvasSesion===true,carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/;[^\s>]*/g,'').replace(/[^\w:>./ -]/g,'').slice(0,600):''};
+      const todo={tipo:'todo',canvasSesion:r.canvasSesion===true,carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?pasosLimpiosMiUC(r.pasos):''};
       return todo.carga||todo.ficha||todo.seguimiento||todo.tomas.length?todo:null;
     }
     return null;
   }catch(e){return null;}
   finally{_portalUCAbierto=false;}
 }
+function pasosLimpiosMiUC(t){return t.replace(/;[^\s>]*/g,'').replace(/[^\w:>./ -]/g,'').slice(0,600);}
 function blobDeBase64Pdf(b64){
   const bin=atob(b64),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -254,15 +257,21 @@ function leerTodoMiUC(r){
   // no tapa a las otras (build 27: «ficha:si > seguimiento:si» y cero ramos).
   const lecturas=[r.ficha&&leerFichaPegada(r.ficha),r.seguimiento&&leerAvanceCurricular(r.seguimiento),r.ficha&&leerAvanceCurricular(r.ficha)].filter(Boolean);
   const lectura=lecturas.find(l=>l.filas&&l.filas.length)||lecturas[0]||{filas:[],omitidos:0};
-  const filas=lectura.filas||[],omitidos=lectura.omitidos||0;
+  let filas=lectura.filas||[];const omitidos=lectura.omitidos||0;
   const codigos=r.carga?extraerCodigosHorarioBuscacursos(r.carga.replace(/\//g,'-')).filter(c=>c.seccion!=null):[];
   const siglas=[...new Set(codigos.map(c=>c.sigla))],actuales=siglas.length;
-  const semestres=new Set(filas.map(f=>f.periodo)).size;
   // `pasos` no trae datos de la persona: solo por qué estados pasó la app.
   // Y la forma del texto (cuántas siglas y columnas), nunca su contenido.
+  const periodo=actuales?periodoDeCargaMiUC(r.canvas):null,label=periodo&&etiquetaDeCodigo(periodo,'uc');
+  // La nota puede salir en una lectura y no en la otra: se busca en las dos
+  // antes de dejar un ramo sin nota (Lucas, 2026-12-26).
+  if(label){
+    const orden=ordenSemestre(label),deEse=f=>f.periodo&&ordenSemestre(f.periodo)===orden,tiene=new Set(filas.filter(deEse).map(f=>f.sigla));
+    for(const l of lecturas)for(const f of l.filas||[])if(deEse(f)&&siglas.includes(f.sigla)&&!tiene.has(f.sigla)){tiene.add(f.sigla);filas=filas.concat(f);}
+  }
+  const semestres=new Set(filas.map(f=>f.periodo)).size;
   const forma=t=>t?`${(t.match(/^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}\b/gm)||[]).length}s/${(t.match(/\t/g)||[]).length}t/${t.length}c`:'-';
   const pasos=((typeof r.pasos==='string'?r.pasos.slice(0,600):'')+((r.ficha||r.seguimiento)&&!filas.length?` | ficha ${forma(r.ficha)} seg ${forma(r.seguimiento)}`:'')).trim();
-  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:(r.tomas||[]).length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,...(r.canvasSesion?{canvas:true}:{}),pasos});
   if(r.canvasSesion&&typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
     :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'
@@ -276,8 +285,9 @@ function leerTodoMiUC(r){
   const ppaSeguimiento=registro&&registro.ppa?null:(typeof ppaDeFicha==='function'?ppaDeFicha(r.seguimiento):null);
   if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   const planTomas=planTomasUC(r.tomas||[]);
-  const periodo=actuales?periodoDeCargaMiUC(r.canvas):null,label=periodo&&etiquetaDeCodigo(periodo,'uc');
   const cerrado=!!periodo&&cargaDeSemestreCerrado(periodo,filas,new Date(),siglas),sinNota=cerrado?ramosSinNotaDeCarga(codigos,filas,label,registro):[];
+  const conFila=c=>new RegExp('^[ \\t]*'+c+'\\b','m').test(r.ficha||'');
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:(r.tomas||[]).length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,...(r.canvasSesion?{canvas:true}:{}),...(sinNota.length?{sin_nota:sinNota.length,sin_nota_en_ficha:sinNota.filter(f=>conFila(f.sigla)).length}:{}),pasos});
   _miucTodo={carga:actuales&&!cerrado?r.carga:'',filas:filas.concat(sinNota),omitidos,registro,periodo,siglas,cerrado,canvas:actuales&&!cerrado?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[],canvasSesion:r.canvasSesion};
   const delCerrado=cerrado?filas.filter(f=>f.periodo&&ordenSemestre(f.periodo)===ordenSemestre(label)).length:0;
   _miucTodo.resumen={actuales,pasados:filas.length-delCerrado,semestres:semestres-(delCerrado?1:0),porque,pasos,cerrado:cerrado?{label,ramos:delCerrado+sinNota.length,conNota:delCerrado}:null,textoTomas:planTomas.nuevas.length?textoPlanTomasUC(planTomas):''};
@@ -305,7 +315,7 @@ function pintarResumenMiUC(){
   if(!t||!t.resumen||!modal)return;
   const {actuales,pasados,semestres,porque,pasos,textoTomas,cerrado}=t.resumen,registro=t.registro;
   const lineas=[
-    cerrado?`<li><b>${esc(cerrado.label)}, que ya terminó:</b> ${cerrado.ramos} ${cerrado.ramos===1?'ramo':'ramos'}, ${cerrado.conNota===cerrado.ramos?'con su nota final':`${cerrado.conNota} con nota final`}</li>`:actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
+    cerrado?`<li><b>${esc(cerrado.label)}, que ya terminó:</b> ${cerrado.ramos} ${cerrado.ramos===1?'ramo':'ramos'}, ${cerrado.conNota===cerrado.ramos?'con su nota final':!cerrado.conNota?'y la UC todavía no muestra sus notas finales':`${cerrado.conNota} con nota final. En ${cerrado.ramos-cerrado.conNota===1?'el otro':'los otros'} la UC todavía no la muestra`}</li>`:actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
     pasados?`<li><b>${cerrado?'Semestres anteriores':'Semestres pasados'}:</b> ${pasados} ${pasados===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:cerrado?'':`<li><b>Semestres pasados:</b> ${registro?'ninguno con nota. Sí trajimos lo que la UC da por aprobado o tu PPA oficial.':'no los trajimos. '+esc(porque)}</li>`,
     ...(textoTomas?[`<li><b>Tu toma de ramos:</b> ${esc(textoTomas)}</li>`]:[]),
     ...(t.canvasSesion&&!cerrado?['<li><b>Canvas:</b> conectado hasta que cierres la app. Al final puedes traer tus notas</li>']:[])
