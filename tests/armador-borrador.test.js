@@ -105,7 +105,7 @@ console.log('\nConfigurar sin oferta');
   chk('dice que se aplica cuando lleguen las secciones',html().includes('Cuando lleguen las secciones de 2027-1'));
   a.run("proximoCambiarAjuste('dia','V')");
   chk('elegirlo lo marca y lo recuerda',/data-valor="V" aria-pressed="true"/.test(html())&&JSON.parse(guardado.get('gradehub_armador')).dias.join()==='V');
-  chk('en computador van a la vista con los ramos, no detrás de un botón',a.run("proximoVistaCol('ramos')")==='ambas');
+  chk('en computador «Configurar» está siempre arriba de la columna, con cuántas hay puestas',a.run('proximoEscritorioHTML(true)').includes('data-seg="ajustes">Configurar<')&&a.run('proximoAjustesPuestos()')===1);
   a.run("proximoAgregar('TST1001','Ramo Uno');proximoArmarAMano()");
   chk('a mano, la grilla marca el viernes',/am-celda-fuera" data-am="celda" data-dia="V"/.test(a.run('armadorManualGrillaHTML()'))&&!/am-celda-fuera" data-am="celda" data-dia="J"/.test(a.run('armadorManualGrillaHTML()')));
   a.run("armadorManualTocar('V',2)");
@@ -115,6 +115,38 @@ console.log('\nConfigurar sin oferta');
   a.run("proximoVolverAOferta();for(const s of ['TST1002','TST1003'])proximoAgregar(s,s)");
   chk('«¿Cuántos vas a tomar?» también se ve sin oferta',a.run('typeof optCuantosHTML==="undefined"')||a.run('optCuantosHTML()').includes('Todos (3)'));
   guardado.clear();
+}
+
+console.log('\nComputador sin oferta: la grilla desde el principio');
+{
+  const sin="_proximoHayOferta={periodo:proximoPeriodo(),falta:true,hasta:Infinity};",con="_proximoHayOferta.falta=false;";
+  const recordado=()=>JSON.parse(guardado.get('gradehub_armador'));
+  let a=abrirApp();a.run(sin+"_proximo=proximoEstadoInicial(proximoDueno());proximoElegirArmador()");
+  chk('entra solo al armador a mano',a.run('_proximo.aMano&&_proximo.auto'));
+  a.run("armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');proximoCambiarAjuste('falta','TST1002')");
+  chk('los ramos de la grilla son también los del armador con oferta',a.run("_proximo.ramos.map(r=>r.sigla).join()")==='TST1001,TST1002');
+  chk('mientras no ubique nada, no queda anotado que lo eligió',recordado().aMano===false&&recordado().ramos.length===2);
+  a.run("armadorManualQuitar('TST1002')");
+  chk('quitar uno lo quita de los dos, con su ajuste',a.run('_proximo.ramos.length')===1&&a.run('_proximo.falta.size')===0);
+  a.run(con+'proximoElegirArmador()');
+  chk('al llegar la oferta pasa solo, con sus ramos',a.run('!_proximo.aMano&&_proximo.ramos[0].sigla')==='TST1001');
+
+  a=abrirApp();a.run(sin+"_proximo=proximoEstadoInicial(proximoDueno());proximoElegirArmador();armadorManualTocar('L',1)");
+  chk('con clases ubicadas sí queda anotado',recordado().aMano===true);
+  a=abrirApp();a.run("_proximo=proximoEstadoInicial(proximoDueno());"+sin+'proximoElegirArmador();armadorManualPreparar();'+con+'proximoElegirArmador()');
+  chk('y al llegar la oferta no se le quita la grilla',a.run('_proximo.aMano')===true&&a.run('_manual.bloques.length')===1);
+
+  a=abrirApp();guardado.clear();a.run(sin+"_proximo=proximoEstadoInicial(proximoDueno());_proximo.guardado='x';proximoElegirArmador()");
+  chk('mirando un plan guardado con secciones, se queda ahí',a.run('_proximo.aMano')===false);
+  a=abrirApp();a.run("S.tenant='udp';_proximo=proximoEstadoInicial(proximoDueno());proximoElegirArmador()");
+  chk('en otra U no cambia nada',a.run('_proximo.auto')===false);
+  guardado.clear();
+}
+{
+  const a=abrirApp(),planes="armadorPlanesHTML(null,id=>`data-id=\"${id}\"`,'data-nuevo')";
+  chk('sin planes se ve cuál se está armando',/Plan A <span[^>]*>sin guardar/.test(a.run(planes))&&!a.run(planes).includes('data-nuevo'));
+  a.run("S.horariosGuardados=[{id:'g1',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]");
+  chk('mirando uno guardado ofrece otro nuevo',/data-id="g1" aria-pressed="true"/.test(a.run(planes.replace('null','S.horariosGuardados[0]')))&&a.run(planes.replace('null','S.horariosGuardados[0]')).includes('+ Nuevo'));
 }
 
 console.log('\nCerrar sesión');

@@ -179,6 +179,7 @@ function showTab(tab,alTocar){
     if(Math.abs(currentTabIdx-de)>1&&NAV_TABS[de])saltarPestanas(de,currentTabIdx);
     else setTabTransforms(currentTabIdx,0);
     const nb=document.getElementById('nav-'+tab);if(nb){nb.classList.add('active');nb.setAttribute('aria-current','page');}
+    if(typeof reflejarArmador==='function')reflejarArmador(tab);
     // aria-expanded solo con barra lateral: abajo no hay nada que desplegar.
     const conRiel=typeof matchMedia==='function'&&matchMedia('(min-width:1024px)').matches;
     if(typeof document.querySelectorAll==='function')document.querySelectorAll('[data-nav-grupo]').forEach(g=>{

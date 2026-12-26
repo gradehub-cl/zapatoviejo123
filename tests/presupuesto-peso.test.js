@@ -73,9 +73,9 @@ const TOPES={
 // grilla a mano. main estaba en 754,5 y suma 1,4. No se difiere: hay que leerlo
 // antes de pintar, en todas las U; elegir cuántos ramos y los cupos del semestre
 // pasado sí van en optimizador.js.
-// +1 KB (26-12-2026): vuelve la luz de «Crear cuenta» que Lucas pidió reponer.
-// main estaba en 756,6 y suma 0,8. Es la pantalla de entrada: no se difiere.
-const TOPE_AL_ABRIR=758*KB;
+// +2 KB (26-12-2026): el armador de computador en tres columnas, también a mano y
+// en todas las U. main estaba en 756,8 y suma 1,3: es la pantalla y sus estilos.
+const TOPE_AL_ABRIR=759*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
