@@ -9256,7 +9256,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* ─── Ficha de ramo, rediseño 2026-12 (Lucas) ──────────────────────────────
    Listas agrupadas al estilo de iOS (HIG «Lists and tables»: grupos con
    encabezado y filas de al menos 44 pt): sección y profe bajo el título, el
-   resumen en una tarjeta, «Para revisar», evaluaciones con cuánto vale cada
+   resumen en una tarjeta, avisos, evaluaciones con cuánto vale cada
    casilla del ramo y la nota en un cuadrado de 44 pt (vacío: el mismo cuadrado
    con un +), y «Sobre el ramo». El semáforo tiñe solo notas y la etiqueta de
    estado; el avance es neutro. */
@@ -9275,9 +9275,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-docente:not(:has(>span:not(:empty))){display:none;}
 #screen-ramo.ficha-v2 .ficha-docente>span:not(:empty)~span:not(:empty)::before{content:'·';margin:0 6px;color:var(--fg3);}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe{display:flex;flex:1;min-width:0;}
-/* Enlace al curso en Canvas traído de Mi UC (solo app). HIG: 44 pt de alto. */
-#screen-ramo .ramo-canvas-enlace:not([hidden]){display:flex;align-items:center;min-height:44px;margin:8px 16px 0;padding:0 16px;border-radius:var(--ficha-radio,12px);background:var(--card);color:var(--primary);font:inherit;font-size:.9375rem;text-decoration:none;}
-#screen-ramo .ramo-canvas-enlace:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button{display:flex;flex:1;align-items:center;gap:6px;min-width:0;cursor:pointer;position:static;}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button::after{content:'';position:absolute;inset:0;min-width:0;height:auto;transform:none;border-radius:var(--ficha-radio);}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button:focus-visible{outline:none;}
@@ -9325,9 +9322,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ramo-actions:not(:has(>.ramo-action:not([hidden]):not([style*="none"]))){display:none;}
 #screen-ramo.ficha-v2 .ramo-hero:not(:has(.ramo-actions>.ramo-action:not([hidden]):not([style*="none"]))){padding-bottom:16px;}
 #screen-ramo.ficha-v2 .ramo-opinion{margin:0 -18px;padding:0 18px;border-top:1px solid var(--border);}
-/* Para revisar: lo que pide una decisión, en tarjetas iguales; sin nada, no existe. */
-#screen-ramo.ficha-v2 .ficha-revisar{margin-top:24px;padding:0 16px;}
-#screen-ramo.ficha-v2 .ficha-revisar>.ficha-sec-titulo{margin:0 4px 8px;}
+/* Avisos del ramo, sin título (Lucas, 2026-12-25): lo que pide una decisión, en tarjetas iguales; sin nada, no existe. */
+#screen-ramo.ficha-v2 .ficha-revisar{margin-top:12px;padding:0 16px;}
 #screen-ramo.ficha-v2 .ficha-revisar:not(:has(>div:not([hidden]):not([style*="display: none"]):not([style*="display:none"]))){display:none;}
 #screen-ramo.ficha-v2 .ficha-revisar>div:not(.prop-wrap){width:auto;margin:0 0 8px;padding:12px 14px;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;}
 #screen-ramo.ficha-v2 .ficha-revisar>#notas-propuestas{padding:0;background:none;}

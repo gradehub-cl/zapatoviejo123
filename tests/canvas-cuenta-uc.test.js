@@ -37,6 +37,24 @@ await check('con un build nuevo se entra con la cuenta UC; el token queda como a
   assert.match(caja.innerHTML,/Canvas conectado/);assert.match(caja.innerHTML,/hasta que cierres la app/);
   assert.equal(await run('canvasAgenteDesdeApp()'),false,'la sesión no se ofrece al agente: necesita un token');
 });
+await check('un solo «volver»: la flecha retrocede un paso o, desde Herramientas, sale',async()=>{
+  const {ctx,nodo,run}=contexto({estado:async()=>({conectado:false,cuentaUC:true}),abrir:async()=>null});
+  const caja=nodo('s-canvas'),sinBoton=()=>assert.doesNotMatch(caja.innerHTML,/>Volver</);
+  ctx.getComputedStyle=()=>({display:'inline-flex'});
+  await run("pintarCanvasAjustes({accion:'notas'})");
+  assert.match(caja.innerHTML,/Entrar con mi cuenta UC/);sinBoton();
+  assert.equal(run('volverEnCanvas()'),false,'entrando directo, la flecha cierra');
+  nodo('s-canvas-con-token').onclick();
+  assert.match(caja.innerHTML,/type="password"/);sinBoton();
+  assert.equal(run('volverEnCanvas()'),true);assert.match(caja.innerHTML,/Entrar con mi cuenta UC/);
+  assert.equal(run('volverEnCanvas()'),false);
+  await run('pintarCanvasAjustes()');nodo('s-canvas-solo-conectar').onclick();
+  assert.equal(run('volverEnCanvas()'),true);await new Promise(r=>setTimeout(r));
+  assert.match(caja.innerHTML,/Importar a GradeHub/);assert.equal(run('volverEnCanvas()'),false);
+  // En pantallas anchas Ajustes esconde la flecha: ahí sí va el botón.
+  ctx.getComputedStyle=()=>({display:'none'});
+  nodo('s-canvas-solo-conectar').onclick();assert.match(caja.innerHTML,/>Volver</);
+});
 await check('un build anterior sigue pidiendo el token',async()=>{
   const {nodo,run}=contexto({estado:async()=>({conectado:false}),abrir:async()=>null});
   await run('pintarCanvasAjustes()');
