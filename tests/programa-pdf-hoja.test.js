@@ -62,6 +62,44 @@ const CONTRASTE=`(()=>{const rgb=c=>c.match(/[\\d.]+/g).slice(0,3).map(Number);c
  await evaluar(`(()=>{const r=document.querySelector('.programa-pdf-form').elements.ramo;r.value='Curso sintético';r.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  const corregido=await evaluar(`(()=>{const f=document.querySelector('.programa-pdf-form');return {error:f.querySelector('.programa-pdf-error').textContent,invalido:f.elements.ramo.hasAttribute('aria-invalid')};})()`);
  chk('al escribir se borran el aviso y aria-invalid',corregido.error===''&&!corregido.invalido);
+ // Sigla, período y sección: cada uno marca solo su campo, con su mensaje, y no
+ // se consulta al servidor. «change» es lo que dispara la comprobación.
+ await evaluar(`window.consultasQA=0;(()=>{const rpc=supabaseClient.rpc;supabaseClient.rpc=(n,...a)=>{if(n==='estado_programa_curso')consultasQA++;return rpc(n,...a);};})();
+  window.escribirQA=(k,v,eventos=['input','change'])=>{const n=document.querySelector('.programa-pdf-form').elements[k];n.value=v;eventos.forEach(e=>n.dispatchEvent(new Event(e,{bubbles:true})));};
+  window.marcadosQA=()=>{const f=document.querySelector('.programa-pdf-form'),e=f.querySelector('.programa-pdf-error');return {
+   campos:[...f.querySelectorAll('[aria-invalid="true"]')].map(n=>n.name).join(),error:e.textContent,abierto:f.querySelector('[data-programa-datos]').open,
+   unidos:[...f.querySelectorAll('[aria-invalid="true"]')].every(n=>n.getAttribute('aria-describedby')===e.id),
+   borde:[...f.querySelectorAll('[aria-invalid="true"]')].every(n=>getComputedStyle(n).boxShadow!=='none'),
+   elegir:!f.querySelector('.programa-pdf-elegir').hidden,foco:document.activeElement?.name||'',consultas:consultasQA};};`);
+ const elegirVisible="!document.querySelector('.programa-pdf-elegir').hidden";
+ const casos=[['periodo','2026-3','2026-2',/período.*2026-2/],['seccion','0','2',/sección.*entre 1 y 999/],['sigla','SYN#100','SYN100',/sigla.*letras, números y guiones/]];
+ for(const [campo,malo,bueno,mensaje] of casos){
+  await evaluar("consultasQA=0;document.querySelector('[data-programa-datos]').open=false;document.querySelector('.programa-pdf-form').elements.carrera.focus()");
+  const focoAntes=await evaluar("marcadosQA().foco");
+  await evaluar(`escribirQA('${campo}','${malo}')`);const m=await evaluar('marcadosQA()');
+  chk(campo+' malo marca solo su campo, unido al aviso y a la vista',m.campos===campo&&m.unidos&&m.borde&&m.abierto);
+  chk(campo+' malo dice qué escribir y nada de los otros: '+m.error,mensaje.test(m.error)&&casos.filter(c=>c[0]!==campo).every(c=>!c[3].test(m.error)));
+  chk(campo+' malo no consulta, no ofrece el archivo ni mueve el foco',m.consultas===0&&!m.elegir&&m.foco===focoAntes);
+  await evaluar(`escribirQA('${campo}','${bueno}',['input'])`);const c=await evaluar('marcadosQA()');
+  chk(campo+' corregido borra la marca y el aviso',c.campos===''&&c.error==='');
+  await evaluar(`escribirQA('${campo}','${malo}',['input'])`);
+  chk(campo+': si vuelve a quedar malo, vuelve la marca',(await evaluar('marcadosQA()')).campos===campo);
+  await evaluar(`escribirQA('${campo}','${bueno}')`);await esperar(elegirVisible);
+  chk(campo+' corregido se vuelve a comprobar una vez',(await evaluar('marcadosQA()')).consultas===1);
+ }
+ // Los espacios de la sigla se quitan antes de validar: «SYN 100» sirve.
+ await evaluar("consultasQA=0;escribirQA('sigla','SYN 100')");await esperar(elegirVisible);
+ const espacios=await evaluar('marcadosQA()');
+ chk('la sigla con espacios sigue sirviendo',espacios.campos===''&&espacios.consultas===1);
+ await evaluar("escribirQA('periodo','2026');escribirQA('seccion','1000')");
+ const dos=await evaluar('marcadosQA()');
+ chk('con dos malos quedan marcados los dos, con los dos avisos',dos.campos==='periodo,seccion'&&/período/.test(dos.error)&&/sección/.test(dos.error));
+ await evaluar("escribirQA('periodo','2026-2')");
+ const queda=await evaluar('marcadosQA()');
+ chk('al corregir uno queda el otro con su aviso',queda.campos==='seccion'&&!/período/.test(queda.error)&&/sección/.test(queda.error));
+ await evaluar("(()=>{const r=document.querySelector('.programa-pdf-form').elements.ramo;r.value='';r.form.requestSubmit();})();escribirQA('ramo','Curso sintético')");
+ const conRamo=await evaluar('marcadosQA()');
+ chk('corregir el Ramo no borra el aviso de la sección',conRamo.campos==='seccion'&&/sección/.test(conRamo.error));
 }catch(e){fail++;console.log('  FAIL '+e.message);}
  finally{chrome.kill();server.close();try{fs.rmSync(perfil,{recursive:true,force:true});}catch{}}
  console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
