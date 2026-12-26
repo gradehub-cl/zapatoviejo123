@@ -66,7 +66,7 @@ async function verPreparacionCompartida(id){
  // El modal conserva su HTML al cerrarse: además del nodo hay que mirar si sigue abierto.
  const vigente=()=>currentUser?.id===cuenta&&estado.isConnected&&document.getElementById('modal').classList.contains('open');
  try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(!vigente())return;
-  estado.innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p>${r.marcas?.length?`<ul>${r.marcas.map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul>`:'<p>Tu profe todavía no marca evaluaciones en este ramo.</p>'}</section>`).join('')||'<p>Tu profe todavía no marca evaluaciones.</p>';
+  estado.innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p>${r.marcas?.length?`<ul>${r.marcas.map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul>`:'<p>Tu profe todavía no marca evaluaciones en este ramo.</p>'}</section>`).join('')||'<p>Ya no tienes en tu cuenta los ramos que compartiste.</p>';
  }catch(e){if(!vigente())return;
   estado.innerHTML='<p>Puedes dejar de compartir desde Ajustes.</p>';
   pintarFalloCarga(fallo,'las marcas',()=>verPreparacionCompartida(id));

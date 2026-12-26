@@ -44,7 +44,7 @@ const pendiente=()=>{let soltar;const p=new Promise(r=>{soltar=r;});return {p,so
 
  for(const data of [{ramos:[]},{}]){
   const h=hoja([{data}]);await h.ver();
-  assert.equal(h.estado().innerHTML,'<p>Tu profe todavía no marca evaluaciones.</p>');
+  assert.equal(h.estado().innerHTML,'<p>Ya no tienes en tu cuenta los ramos que compartiste.</p>');
  }
 
  for(const vacio of [{ramo_id:'r2',manual:false,marcas:[]},{ramo_id:'r2',manual:false}]){
@@ -67,6 +67,6 @@ const pendiente=()=>{let soltar;const p=new Promise(r=>{soltar=r;});return {p,so
  // Cerrar y abrir de nuevo: la respuesta vieja no pisa la hoja nueva.
  const a=pendiente(),b=pendiente(),h=hoja([a.p,b.p]),primera=h.ver();h.ctx.closeModal();const segunda=h.ver();
  a.soltar({error:{code:'RED'}});await primera;assert.equal(h.fallo().innerHTML,'');
- b.soltar({data:{ramos:[]}});await segunda;assert.match(h.estado().innerHTML,/todavía no marca/);
+ b.soltar({data:{ramos:[]}});await segunda;assert.match(h.estado().innerHTML,/Ya no tienes en tu cuenta los ramos/);
  console.log('PASS preparadas-compartidas');
 })().catch(e=>{console.error(e);process.exitCode=1;});
