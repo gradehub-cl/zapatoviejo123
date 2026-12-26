@@ -58,5 +58,20 @@ eq('con su propia sigla también', creditosDe('Fund. Filosóficos del Derecho', 
 eq('con otra sigla no se usa', cursoUcCompleto('Fund. Filosóficos del Derecho', 'XXX0000'), null);
 eq('uno dudoso sigue sin dato', creditosDe('Taller de Montaje', 'uc', null, null, 'UC-ACTUACION'), null);
 
+// El índice por sigla y por nombre responde lo mismo que recorrer el catálogo:
+// la primera fila que calza.
+{
+  const filas = val('cursosUcExtra()'), normal = val('normName'), distintas = [];
+  const porSigla = new Map(), porNombre = new Map();
+  for (const f of [...filas].reverse()) { porSigla.set(normal(f[0]), f); porNombre.set(normal(f[1]), f); }
+  for (const f of filas) {
+    if (cursoUcCompleto(null, f[0]) !== porSigla.get(normal(f[0])) || cursoUcCompleto(f[1], null) !== porNombre.get(normal(f[1]))) distintas.push(f[0]);
+  }
+  eq(`las ${filas.length > 10000 ? 'más de 10.000' : filas.length} filas del catálogo salen por sigla y por nombre`, distintas.length, 0);
+  const repetidos = val('indiceUcExacto')([null, ['TST1', 'Ramo Ficticio', 5], ['TST2', 'ramo ficticio', 10], ['TST1', 'Otro Ficticio', 15], ['', '', 1]]);
+  eq('de un nombre o una sigla repetida queda la primera fila', [repetidos.nombres.get('ramo ficticio')[2], repetidos.siglas.get('tst1')[2]].join(), '5,5');
+  eq('lo vacío no entra al índice', repetidos.nombres.has('') || repetidos.siglas.has(''), false);
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if (fail) process.exit(1);
