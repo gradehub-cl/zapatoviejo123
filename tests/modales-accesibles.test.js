@@ -6,9 +6,9 @@
 // campo—, la asociación se hace una vez al abrir y no plantilla por plantilla.
 //
 // Lo que se prueba acá es esa función, porque tiene la única decisión con
-// filo: cuándo NO tocar una etiqueta. El resto del arreglo —que el modal se
-// anuncie con su título y que el foco vuelva a quien lo abrió— son tres líneas
-// cada uno y se verificaron en el navegador.
+// filo: cuándo NO tocar una etiqueta, y el nombre de la hoja: su título o, si
+// no tiene, su primer encabezado a la vista. Que el foco vuelva a quien la
+// abrió son tres líneas y se verificó en el navegador.
 const fs = require('fs'), vm = require('vm');
 const raiz = __dirname + '/../';
 const src = ['data.js', 'engine.js', 'app.js', 'render-agenda.js']
@@ -72,6 +72,68 @@ chk('una etiqueta sin campo detrás no revienta ni inventa un for', lSola.getAtt
 let explota = false;
 try { etiquetar({}); etiquetar(null); } catch (e) { explota = true; }
 chk('un contenedor incompleto no tumba la apertura del modal', !explota);
+
+console.log('\n=== La hoja se llama por su encabezado (#1376) ===');
+// Un DOM mínimo: elementos con atributos, padre e hijos, y lo justo de
+// selectores para lo que busca `openModal`.
+function el(tag, attrs, hijos) {
+  const e = { tagName: tag.toUpperCase(), attrs: Object.assign({}, attrs || {}), children: hijos || [], parent: null,
+    get id() { return this.attrs.id || ''; }, set id(v) { this.attrs.id = v; },
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    removeAttribute(k) { delete this.attrs[k]; },
+    hasAttribute(k) { return k in this.attrs; },
+    calza(sel) {
+      return sel.split(',').some(s => {
+        s = s.trim();
+        if (s[0] === '.') return (this.attrs.class || '').split(' ').includes(s.slice(1));
+        if (s[0] === '#') return this.attrs.id === s.slice(1);
+        if (s === '[hidden]') return 'hidden' in this.attrs;
+        if (s === '[role=heading]') return this.attrs.role === 'heading';
+        return this.tagName === s.toUpperCase();
+      });
+    },
+    todos() { return this.children.flatMap(h => [h, ...h.todos()]); },
+    querySelectorAll(sel) { return this.todos().filter(n => n.calza(sel)); },
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+    closest(sel) { for (let n = this; n; n = n.parent) if (n.calza && n.calza(sel)) return n; return null; },
+  };
+  e.children.forEach(h => { h.parent = e; });
+  return e;
+}
+const sheet = el('div', { class: 'modal-sheet', 'aria-label': 'Ventana' });
+const overlay = { classList: { add() {}, remove() {}, contains() { return false; } } };
+let contenido = null;
+ctx.document.getElementById = id => id === 'modal' ? overlay : id === 'modal-content' ? contenido : stub;
+ctx.document.querySelector = s => s === '.modal-sheet' ? sheet : stub;
+const abrir = vm.runInContext('openModal', ctx);
+const abrirCon = c => { contenido = c; abrir(); };
+
+const conClase = el('h3', { class: 'modal-title' });
+abrirCon(el('div', {}, [el('h2', { id: 'otro' }), conClase]));
+chk('con .modal-title manda ese título, como antes', sheet.getAttribute('aria-labelledby') === 'modal-titulo' && conClase.id === 'modal-titulo');
+chk('y no queda aria-label', !sheet.hasAttribute('aria-label'));
+
+const h2 = el('h2');
+abrirCon(el('div', {}, [el('p'), h2]));
+chk('solo un h2 sin id: recibe id y la hoja lo nombra', h2.id === 'modal-titulo' && sheet.getAttribute('aria-labelledby') === 'modal-titulo');
+chk('sin aria-label que compita', !sheet.hasAttribute('aria-label'));
+
+const h2Oculto = el('h2', { hidden: '' }), h3 = el('h3', { id: 'tit-calendario' });
+abrirCon(el('div', {}, [h2Oculto, el('section', { hidden: '' }, [el('h1')]), h3]));
+chk('salta el h2 oculto y el h1 dentro de [hidden]: toma el h3', sheet.getAttribute('aria-labelledby') === 'tit-calendario');
+chk('al oculto no le pone id', h2Oculto.id === '');
+
+const rol = el('div', { role: 'heading', 'aria-level': '2' });
+abrirCon(el('div', {}, [rol]));
+chk('también vale un [role=heading]', rol.id === 'modal-titulo' && sheet.getAttribute('aria-labelledby') === 'modal-titulo');
+
+abrirCon(el('div', {}, [el('p'), el('button')]));
+chk('sin encabezado sigue diciendo «Ventana»', sheet.getAttribute('aria-label') === 'Ventana');
+chk('y al reabrir no queda pegado el aria-labelledby anterior', !sheet.hasAttribute('aria-labelledby'));
+
+abrirCon(el('div', {}, [el('h2', { id: 'nuevo' })]));
+chk('al reabrir con encabezado, se va el «Ventana» anterior', sheet.getAttribute('aria-labelledby') === 'nuevo' && !sheet.hasAttribute('aria-label'));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);
