@@ -9829,7 +9829,7 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 .app-nativa .sim-cat:last-child{border-radius:0 0 14px 14px;}
 /* En iPad y con el teléfono acostado es una ventana al centro: sin el aire de la
    hora arriba y con las cuatro esquinas iguales. */
-@media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:34px;}}
+@media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:36px;}}
 /* Calculadora de notas a pantalla completa: fondo gris y tarjetas, como la ficha
    de ramo (Lucas, 24-12-2026). La nota lleva el color de las notas. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
