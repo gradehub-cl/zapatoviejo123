@@ -108,6 +108,50 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(caja.innerHTML,/Desde el 22 de diciembre/);
   }
 
+  // Al desbloquear, el foco pasa al siguiente botón o al texto vacío; una pintada normal no lo mueve.
+  {
+    const prof=id=>({id,nombre:`Profe Sintético ${id}`,perfiles:[],anuncios:[],creado:'2026-12-20T15:00:00Z'});
+    const lista=(...ids)=>({data:ids.map(prof),error:null}),ok={data:true,error:null};
+    const montar=respuestas=>{
+      const {ctx,llamadas}=contexto({respuestas}),focos=[];
+      const nodo=(etiqueta,dataset={})=>({etiqueta,dataset,disabled:false,isConnected:true,matches:s=>s===etiqueta,
+        addEventListener(tipo,f){if(tipo==='click')this.clic=f;},focus(op){focos.push([this,op]);}});
+      let html='',botones=[],parrafo=null;
+      const caja={isConnected:true,get innerHTML(){return html;},
+        set innerHTML(v){html=v;
+          botones=[...v.matchAll(/data-desbloquear="([^"]*)" data-nombre="([^"]*)"/g)].map(m=>nodo('button',{desbloquear:m[1],nombre:m[2]}));
+          parrafo=/<p[ >]/.test(v)?nodo('p'):null;},
+        querySelector:s=>s==='p'?parrafo:botones[0]||null,querySelectorAll:()=>botones};
+      ctx.document={getElementById:id=>id==='s-bloqueos'?caja:null};ctx.showToast=()=>{};
+      let reintento=null;ctx.pintarFalloCarga=(c,que,f)=>{reintento=f;};
+      return {ctx,llamadas,focos,caja,reintento:()=>reintento};
+    };
+    const asentar=()=>new Promise(r=>setImmediate(r));
+
+    const dos=montar([lista(1,2),ok,lista(2)]);
+    await dos.ctx.pintarBloqueosAjustes();
+    assert.equal(dos.focos.length,0,'una pintada normal no mueve el foco');
+    await dos.caja.querySelectorAll()[0].clic();await asentar();
+    assert.equal(dos.llamadas[1][1].p_bloqueo,1);
+    assert.equal(dos.focos.length,1);
+    assert.equal(dos.focos[0][0],dos.caja.querySelectorAll()[0]);assert.equal(dos.focos[0][0].dataset.desbloquear,'2');
+    assert.equal(dos.focos[0][0].tabIndex,undefined,'el botón ya es enfocable');assert.equal(dos.focos[0][1].preventScroll,true);
+
+    const uno=montar([lista(1),ok,lista()]);
+    await uno.ctx.pintarBloqueosAjustes();
+    await uno.caja.querySelectorAll()[0].clic();await asentar();
+    assert.match(uno.caja.innerHTML,/No has bloqueado a ningún profesor\./);
+    assert.equal(uno.focos.length,1);assert.equal(uno.focos[0][0].etiqueta,'p');assert.equal(uno.focos[0][0].tabIndex,-1);
+
+    // «Reintentar» la llama sin argumentos o con el evento del clic: pinta igual y no enfoca.
+    for(const args of [[],[{type:'click'}]]){
+      const falla=montar([{data:null,error:{code:'500'}},lista(1)]);
+      await falla.ctx.pintarBloqueosAjustes();
+      await falla.reintento()(...args);
+      assert.equal(falla.caja.querySelectorAll().length,1);assert.equal(falla.focos.length,0);
+    }
+  }
+
   // Cableado: dónde aparece y dónde se filtra.
   {
     const catalogo=leer('src/marketplace/catalogo.js'),directorio=leer('src/marketplace/directorio.js');
