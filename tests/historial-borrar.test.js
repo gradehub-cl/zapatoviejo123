@@ -13,7 +13,7 @@ const saca=n=>(app.match(new RegExp('\\nfunction '+n+'\\([\\s\\S]*?\\n\\}'))||['
 
 // Se arma el mínimo que estas funciones tocan: el estado y los avisos.
 let guardados=0,toasts=[],pedidos=[];
-const campo={value:'',style:{},focus(){},setAttribute(){},insertAdjacentHTML(){},remove(){}},campos={};
+const campo={value:'',style:{},focus(){},setAttribute(){},removeAttribute(){},insertAdjacentHTML(){},remove(){}},campos={};
 const ctx={
   S:{tenant:'uc',historial:[
     {id:'a',label:'2024-1',manual:true,ramos:[{id:'r1'},{id:'r2'}]},
@@ -25,7 +25,7 @@ const ctx={
   esc:v=>String(v),NOMBRE_MAX:80,COLORS:['#456789'],uid:()=> 'nuevo-'+(++ctx.__uid),__uid:0,
   normName:v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
   creditosDe:nombre=>nombre==='Taller anterior'?20:null,enfocarEnHoja:el=>{if(el&&el.focus)el.focus();},
-  document:{getElementById:id=>campos[id]||campo},openModal:()=>{},
+  avisoErrorNativo:()=>{},document:{getElementById:id=>campos[id]||campo,querySelectorAll:()=>[]},openModal:()=>{},
   histRamoAvg:r=>typeof r.avgOverride==='number'?r.avgOverride:null,
   nf:(n,d)=>n.toFixed(d==null?1:d),calificacionConceptual:()=>null,
   escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaPortalValida:v=>typeof v==='number'&&v>=1&&v<=7,rangoNotasTexto:()=>'entre 1,0 y 7,0',
@@ -57,7 +57,7 @@ console.log('\n=== Y se le puede corregir de qué semestre es ===');
  'aniosSemestre','selectorSemestreHTML','openRenombrarHistModal','repintarSelectorHistRename',
  'setAnioHistRename','setPeriodoHistRename','confirmRenombrarHist','semester',
  'alternarBuscadorHistRename','limpiarErrorHistRename','agregarRamoHistRename','quitarRamoHistRename',
- 'ordenSemestre','insertarEnHistorial','etiquetaHistRename'].forEach(n=>{
+ 'ordenSemestre','insertarEnHistorial','etiquetaHistRename','mostrarErrorCampo','limpiarErrorCampo'].forEach(n=>{
   const src=saca(n);
   if(!src){console.log('  FAIL falta la función '+n);fail++;return;}
   vm.runInContext(src,ctx);
@@ -135,7 +135,7 @@ campos['m-hist-ren-nueva-'+nuevoId].value='8';
 corre("confirmRenombrarHist('b')");
 chk('una nota nueva fuera de escala tampoco guarda nada',JSON.stringify(b)===antesAgregar&&/Taller anterior/.test(campo.textContent));
 corre('limpiarErrorHistRename()');
-chk('al corregir no deja un error anterior visible',campo.textContent===''&&campo.style.display==='none');
+chk('al corregir no deja un error anterior visible',campo.textContent===''&&campo.hidden===true);
 campos['m-hist-ren-nueva-'+nuevoId].value='6,1';
 const guardadosAntes=guardados;
 corre("confirmRenombrarHist('b')");

@@ -327,6 +327,7 @@ function openSettings(){
     const search=document.getElementById('settings-search');
     search.oninput=()=>{settingsSearch=search.value;renderSettingsNav();};
     const back=document.querySelector('.settings-back');if(back)back.onclick=()=>{
+      if(activeSection==='canvas'&&volverEnCanvas())return;
       // Si se entró desde afuera a esta misma sección, volver es cerrar.
       if(volverA&&activeSection===directSection){pedirCerrarModal();return;}
       const previous=activeSection;activeSection='';renderSettings();
