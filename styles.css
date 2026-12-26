@@ -9312,12 +9312,17 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+#screen-ramo.ficha-v2 .ramo-actions>.calif-accion{gap:6px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action .ic{width:16px;height:16px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 #screen-ramo.ficha-v2 .ramo-actions:not(:has(>.ramo-action:not([hidden]):not([style*="none"]))){display:none;}
 #screen-ramo.ficha-v2 .ramo-hero:not(:has(.ramo-actions>.ramo-action:not([hidden]):not([style*="none"]))){padding-bottom:16px;}
 #screen-ramo.ficha-v2 .ramo-opinion{margin:0 -18px;padding:0 18px;border-top:1px solid var(--border);}
+/* La línea que separa ya la pone el contenedor, de borde a borde. */
+#screen-ramo.ficha-v2 .ramo-opinion-invitacion{border-top:0;}
+/* En dos líneas, el centrado dejaba la bandera sola en el borde. */
+#screen-ramo.ficha-v2 .rep-link{justify-content:flex-start;gap:10px;padding:11px 18px;text-align:left;}
 /* Avisos del ramo, sin título (Lucas, 2026-12-25): lo que pide una decisión, en tarjetas iguales; sin nada, no existe. */
 #screen-ramo.ficha-v2 .ficha-revisar{margin-top:12px;padding:0 16px;}
 #screen-ramo.ficha-v2 .ficha-revisar:not(:has(>div:not([hidden]):not([style*="display: none"]):not([style*="display:none"]))){display:none;}
