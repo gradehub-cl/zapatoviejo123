@@ -120,6 +120,9 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   ctx.fetch=async()=>({ok:false,json:async()=>({error:'La UC no nos deja leer las fechas por ahora. Prueba mañana.'})});
   run('S.ramos[0].categorias[0].fecha=undefined');ctx.__avisos.length=0;await run('traerFechasDeLaUC()');
   chk('si la UC nos frena, lo dice',ctx.__avisos.at(-1)[1]&&/Prueba mañana/.test(ctx.__avisos.at(-1)[0]));
+  ctx.fetch=async()=>{throw new TypeError('Load failed');};
+  ctx.__avisos.length=0;await run('traerFechasDeLaUC()');
+  chk('sin conexión, avisa en español y no muestra «Load failed»',JSON.stringify(ctx.__avisos.at(-1))===JSON.stringify(['No pudimos leer las fechas de la UC. Revisa tu conexión e intenta de nuevo.',true])&&!ctx.__avisos.some(a=>/Load failed/.test(a[0])));
   run(`S.tenant='fen'`);chk('solo en la UC',run('fechasUCDisponible()')===false);
   chk('el deploy publica la función',/functions\/fechas-uc\.js/.test(leer('.github/workflows/deploy.yml')));
 })().catch(e=>{console.error(e);process.exit(1);}).finally(()=>{console.log(`\n${ok} OK, ${fail} FAIL`);if(fail)process.exit(1);});
