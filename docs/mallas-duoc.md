@@ -66,6 +66,76 @@ Técnico en Prevención de Riesgos Laborales también son bimestrales.
 - Ingeniería Industrial (online)
 - Ingeniería en Minas (online)
 
+## Siglas
+
+Revisión del 2026-12-26. Por ahora dos carreras, **74 ramos** con el código de
+su tarjeta. Están en `SIGLAS_DUOC_EXTRA` de `mallas-duoc.js`, una tabla por
+carrera, como en la UCN. Las otras 66 mallas siguen sin sigla y se agregan de a
+una.
+
+### Auditoría
+
+**Auditoría** (`DUOC-AUDITORIA`): sus **41 ramos** (`TRA1100` Legislación
+Tributaria, `CCA1101` Contabilidad I, `AUA1101` Fundamentos de Auditoría).
+
+- **Fuente:** la misma página de la malla,
+  [004-auditoria.html](https://malla.duoc.cl/mallas/administracion-negocios/004-auditoria.html),
+  atributo `data-code` de cada tarjeta. `robots.txt` da 404 (visto de nuevo el
+  2026-12-26). Se bajó con `curl` el 2026-12-26, una petición a la vez; respondió
+  200 con SHA-256
+  `bb9e8d1610aeee15459f35f3ac82d4edb53d309bfe4602216ce66625d2a79301`, el mismo
+  de la tabla de abajo: la página no cambió desde que se cargó la malla.
+- **42 `data-code`, 41 códigos.** Uno de los 42 está en el script de la página
+  (`data-code="'+code+'"`), no en una tarjeta. Las cuatro tarjetas sin código
+  son las que la malla deja fuera (Práctica Profesional, Formación Cristiana y
+  las dos Formación Optativa).
+- **El cruce es por nombre exacto:** el ramo de la malla, pasado a MAYÚSCULAS,
+  tiene que ser idéntico al de la tarjeta. Los 41 calzan. Los nombres de la malla
+  no se tocaron: siguen tal como los escribe la página «Auditoría Tributaría»,
+  «Planificación Estrategica y Control de Gestión» y «Taller Aplicado:
+  Auditoría , Control Interno y Riesgo».
+
+### Ingeniería en Informática
+
+**Ingeniería en Informática** (`DUOC-INGENIERIA-EN-INFORMATICA`): sus **33
+ramos** (`FPY1101` Fundamentos de Programación, `BDY1101` Base de Datos Aplicada
+I, `DSY1106` Desarrollo Full Stack III).
+
+- **Fuente:** la misma página de la malla,
+  [050-ing-informatica.html](https://malla.duoc.cl/mallas/informatica-telecomunicaciones/050-ing-informatica.html),
+  atributo `data-code` de cada tarjeta. `robots.txt` da 404. Se bajó con `curl`
+  el 2026-12-26, una petición a la vez; respondió 200 con SHA-256
+  `f3fa32e5fd11126bea38578765bf614a375d97d4b983fa9aaaa207e5fd8ff618`, el mismo
+  de la tabla de abajo: la página no cambió desde que se cargó la malla.
+- **35 `data-code`, 34 códigos.** Uno de los 35 está en el script de la página
+  (`data-code="'+code+'"`), no en una tarjeta. La única tarjeta sin ramo en la
+  malla es Práctica Profesional (`PPY4616`), que la malla deja fuera.
+- **El cruce es por nombre exacto**, igual que en Auditoría. Los 33 calzan. Los
+  nombres de la malla no se tocaron: siguen tal como los escribe la página
+  «Gestion de Proyectos de Software» y «Taller de Tecnologias de Vanguardia».
+- **Ramos transversales:** comparten código con Auditoría Nivelación Matemática
+  (`MAT1111`), Habilidades de Comunicación (`PLC1110`) y Fundamentos de
+  Antropología (`FCE1100`); en cambio Ética para el Trabajo (`EAY4470`) y Ética
+  Profesional (`EAY4615`) tienen otro código que en Auditoría. Por eso cada
+  carrera tiene su tabla.
+
+### Las dos carreras
+
+- **Lista confirmada:** una línea `malla;ramo;código` por ramo con sigla, de
+  las dos carreras juntas, ordenada por bytes (UTF-8) y terminada en salto de
+  línea. SHA-256:
+  `7a5b959eb76be7cc45969ba625425e4e5d34e0cbeb64e41b105a5ff9a4e8fa94`
+  (`tests/duoc-siglas.test.js` la recalcula desde la tabla).
+- **Solo siglas:** ni créditos (`data-sct`), que cambiarían el promedio general
+  de simple a ponderado, ni prerrequisitos (`data-prereq`). Eso es otra decisión.
+
+### Sin sigla
+
+Ni en Auditoría ni en Informática queda un ramo sin sigla.
+
+<!-- duoc-sin-sigla:inicio -->
+<!-- duoc-sin-sigla:fin -->
+
 ## Pendiente
 
 - **Publicidad**: la página tiene 8 columnas pero solo trae asignaturas en las

@@ -1256,9 +1256,10 @@ const CARRERAS_DECLARABLES={
   // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal
   // como sale ahí. Chillán y Los Ángeles las publican con la sede en el nombre
   // («Enfermería – Chillán»), cada una con su ficha, y se declaran así, como
-  // las de Villarrica en la UC. Enfermería, Derecho, Psicología, Medicina y
-  // Odontología (Concepción) traen malla, en mallas-udec.js; en las demás quien
-  // estudia una la elige y arma sus ramos a mano. Fuente: docs/mallas-udec.md.
+  // las de Villarrica en la UC. Enfermería, Derecho, Psicología, Medicina,
+  // Odontología e Ingeniería Comercial (Concepción) traen malla, en
+  // mallas-udec.js; en las demás quien estudia una la elige y arma sus ramos a
+  // mano. Fuente: docs/mallas-udec.md.
   udec:[
     // Campus Concepción
     {n:'Administración Pública y Ciencia Política'},
@@ -1300,7 +1301,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Mecánica'},
     {n:'Ingeniería Civil Metalúrgica'},
     {n:'Ingeniería Civil Química'},
-    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería Comercial',malla:'UDEC-INGENIERIA-COMERCIAL'},
     {n:'Ingeniería en Biotecnología Marina y Acuicultura'},
     {n:'Ingeniería en Biotecnología Vegetal'},
     {n:'Ingeniería en Conservación de Recursos Naturales'},

@@ -106,6 +106,7 @@ function siglasExtraDe(tenant){
   if(tenant==='usm'&&typeof SIGLAS_USM_EXTRA!=='undefined')return SIGLAS_USM_EXTRA;
   if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   if(tenant==='ucn'&&typeof SIGLAS_UCN_EXTRA!=='undefined')return SIGLAS_UCN_EXTRA;
+  if(tenant==='duoc'&&typeof SIGLAS_DUOC_EXTRA!=='undefined')return SIGLAS_DUOC_EXTRA;
   return null;
 }
 // Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica

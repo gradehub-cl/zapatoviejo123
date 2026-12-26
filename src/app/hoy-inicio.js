@@ -184,17 +184,15 @@ function lineaHoyInicio(ahora=new Date(),antes=null){
   const hoy=fechaHorarioChile(ahora),dia=Math.floor(Date.parse(hoy)/864e5);
   // Entre las que aplican hoy: con dos o más, nunca sale la de ayer.
   const rotar=lecturas=>{const l=lecturas.filter(Boolean);return l[dia%l.length]||null;};
-  const ramos=S.ramos||[],mes=Number(hoy.slice(5,7)),verano=enVerano(ahora);
+  const ramos=S.ramos||[];
   if(!ramos.length)return entreSemestresDisponible(S,ahora.getTime())&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoySubioSemestre(),hoyCarrera(),hoyMejorSemestre(),hoyAnio(hoy),hoyMejorRamo()]):null;
   const eventos=agendaEvents().filter(e=>estadoEventoAgenda(e,undefined,ahora)==='por_venir');
   const prueba=hoyEvaluacion(eventos,hoy);
   if(prueba&&prueba.dias<=1)return prueba;
   const nuevo=hoyLogro(hoy)||hoyRegreso(hoy,antes,ahora);
   if(nuevo)return nuevo;
-  // En enero y febrero, los ramos sin archivar son de un semestre que terminó.
-  // En diciembre y julio terminó para quien ya tiene todas sus notas.
-  const receso=!verano&&(mes<=2||semestreDeRamosTerminado(S,ahora)||(mes===12||mes===7)&&ramos.every(r=>ramoProgress(r).pct===100));
-  if(receso)return prueba||rotar([hoyVuelta(hoy),hoyAprobados(),hoyCarrera(),hoyMejorNota(),hoyAnio(hoy)]);
+  // Terminado el semestre (momento-semestre.js) no se habla de lo que queda.
+  if(semestreYaTermino(ahora))return prueba||rotar([hoyVuelta(hoy),hoyAprobados(),hoyCarrera(),hoyMejorNota(),hoyAnio(hoy)]);
   return hoyFeriado(hoy)||hoyClases(ahora)||prueba
     ||rotar([hoySubida(ahora),...ramos.map(hoyRamo),hoySemanasCargadas(eventos,hoy),hoyMejorNota()]);
 }
