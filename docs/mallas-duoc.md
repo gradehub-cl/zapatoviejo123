@@ -66,6 +66,44 @@ Técnico en Prevención de Riesgos Laborales también son bimestrales.
 - Ingeniería Industrial (online)
 - Ingeniería en Minas (online)
 
+## Siglas
+
+Revisión del 2026-12-26. Por ahora solo **Auditoría** (`DUOC-AUDITORIA`): sus
+**41 ramos** llevan el código de su tarjeta (`TRA1100` Legislación Tributaria,
+`CCA1101` Contabilidad I, `AUA1101` Fundamentos de Auditoría). Están en
+`SIGLAS_DUOC_EXTRA` de `mallas-duoc.js`, una tabla por carrera, como en la UCN.
+Las otras 67 mallas siguen sin sigla y se agregan de a una.
+
+- **Fuente:** la misma página de la malla,
+  [004-auditoria.html](https://malla.duoc.cl/mallas/administracion-negocios/004-auditoria.html),
+  atributo `data-code` de cada tarjeta. `robots.txt` da 404 (visto de nuevo el
+  2026-12-26). Se bajó con `curl` el 2026-12-26, una petición a la vez; respondió
+  200 con SHA-256
+  `bb9e8d1610aeee15459f35f3ac82d4edb53d309bfe4602216ce66625d2a79301`, el mismo
+  de la tabla de abajo: la página no cambió desde que se cargó la malla.
+- **42 `data-code`, 41 códigos.** Uno de los 42 está en el script de la página
+  (`data-code="'+code+'"`), no en una tarjeta. Las cuatro tarjetas sin código
+  son las que la malla deja fuera (Práctica Profesional, Formación Cristiana y
+  las dos Formación Optativa).
+- **El cruce es por nombre exacto:** el ramo de la malla, pasado a MAYÚSCULAS,
+  tiene que ser idéntico al de la tarjeta. Los 41 calzan. Los nombres de la malla
+  no se tocaron: siguen tal como los escribe la página «Auditoría Tributaría»,
+  «Planificación Estrategica y Control de Gestión» y «Taller Aplicado:
+  Auditoría , Control Interno y Riesgo».
+- **Lista confirmada:** una línea `malla;ramo;código` por ramo con sigla,
+  ordenada por bytes (UTF-8) y terminada en salto de línea. SHA-256:
+  `e37e3889f523f8b969c906fa8a4d155dcf447b326f77c0fca1718b025a8c4d78`
+  (`tests/duoc-siglas.test.js` la recalcula desde la tabla).
+- **Solo siglas:** ni créditos (`data-sct`), que cambiarían el promedio general
+  de simple a ponderado, ni prerrequisitos (`data-prereq`). Eso es otra decisión.
+
+### Sin sigla
+
+En Auditoría no queda ningún ramo sin sigla.
+
+<!-- duoc-sin-sigla:inicio -->
+<!-- duoc-sin-sigla:fin -->
+
 ## Pendiente
 
 - **Publicidad**: la página tiene 8 columnas pero solo trae asignaturas en las

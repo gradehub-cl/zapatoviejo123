@@ -5,8 +5,8 @@ pero no traía carreras: quien la elegía escribía su carrera a mano (lo encont
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
 declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
 Concepción) trae malla, desde el 2026-12-25 también Derecho y Psicología y
-desde el 2026-12-26 Medicina y Odontología (Campus Concepción): de las 92, **5
-con malla y 87 sin**; ver «Mallas cargadas».
+desde el 2026-12-26 Medicina, Odontología e Ingeniería Comercial (Campus
+Concepción): de las 92, **6 con malla y 86 sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -215,9 +215,59 @@ quien ya escribió los suyos a mano no pierde nada.
   - El PDF dice «Información referencial. Podría ser modificada.»
 - Solo Concepción: la UdeC no publica Odontología en Chillán ni Los Ángeles.
 
+### Ingeniería Comercial (Campus Concepción) — `UDEC-INGENIERIA-COMERCIAL`
+
+- Ficha: [admision.udec.cl/ingenieria-comercial](https://admision.udec.cl/ingenieria-comercial/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-26:
+  `82c6d77acb7a955f9114350ace27d3897e43ed5bc5a0b2a4cfdfe26ac743b2fa`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio, mirado
+  de nuevo ese día antes de bajar, solo cierra `/wp-admin/`.
+- PDF: [Malla-Ingenieria-Comercial.pdf](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Ingenieria-Comercial.pdf)
+  («INGENIERÍA COMERCIAL · Facultad de Ciencias Económicas y
+  Administrativas», una página), leído el 2026-12-26 con `curl` desde el Mac.
+  SHA-256:
+  `75fb6421eeff8fcb7d722416c60a5c6d150c7f1cbb85d4945c5d562055127c2d`.
+- Se leyó como imagen (`sips -s format png -Z 4000`), casillero por casillero,
+  con acercamientos de cada bloque. Todos los casilleros se leen sin dudas.
+- 10 semestres (SEM I a SEM X, cinco años): sin `semestres`, el valor por
+  omisión.
+- Del 1.° al 6.° la grilla es una sola. Desde el 7.° el PDF la parte en dos
+  líneas, cada una con su grado: «Licenciado en Cs. de la Administración de
+  Empresas» y «Licenciado en Ciencias Económicas». No se inventa una opción
+  por línea: se carga el tronco común y lo propio de cada línea queda acá.
+- En el 7.° las dos líneas repiten tres casilleros: «Evaluación de
+  Proyectos», «Inglés Comunicativo IV Nivel Básico Alto» y «Formación General
+  II». Los dos primeros entran en el 7.° (el tercero sale, ver abajo). Del 8.°
+  al 10.° no hay nada común: esos semestres no traen ramos sugeridos y se
+  agregan a mano.
+- Quedan **35 ramos** (1.° a 7.°).
+- Decisiones:
+  - Fuera «Formación General I» (3.°) y «Formación General II» (7.°): son
+    cupos de formación general que el estudiante elige, no nombran un curso,
+    igual que los complementarios.
+  - Fuera los «Electivo de Licenciatura» y «Electivo Profesional» de las dos
+    líneas: no nombran un curso.
+  - Lo propio de cada línea, sin cargar:
+    - Administración de Empresas: 7.° «Gestión de Marketing II», «Gestión de
+      Personas II»; 8.° «Administración Estratégica II», «Metodología de la
+      Investigación en Administración»; 10.° «Trabajo Profesional en
+      Administración».
+    - Ciencias Económicas: 7.° «Tópicos en Microeconomía», «Tópicos en
+      Macroeconomía»; 8.° «Econometría II», «Metodología de la Investigación
+      en Economía»; 9.° «Trabajo Profesional en Economía I»; 10.° «Trabajo
+      Profesional en Economía II».
+  - Nombres tal cual la imagen, con los saltos de línea de cada casillero
+    unidos con un espacio.
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: «Ingeniería Comercial – Chillán» e «Ingeniería Comercial –
+  Los Ángeles» tienen su propia ficha y siguen sin malla; «Ingeniería Civil
+  Industrial» es otra carrera.
+
 ## Todavía sin malla
 
-Las otras 87:
+Las otras 86:
 
 **Campus Concepción**
 
@@ -258,7 +308,6 @@ Las otras 87:
 - Ingeniería Civil Mecánica
 - Ingeniería Civil Metalúrgica
 - Ingeniería Civil Química
-- Ingeniería Comercial
 - Ingeniería en Biotecnología Marina y Acuicultura
 - Ingeniería en Biotecnología Vegetal
 - Ingeniería en Conservación de Recursos Naturales
