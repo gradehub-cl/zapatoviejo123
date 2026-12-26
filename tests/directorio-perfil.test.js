@@ -50,5 +50,30 @@ assert(run(`tarjetaDirectorioHTML({etiqueta:'<script>',color_tarjeta:'#777777'},
   ctx.supabaseClient={from:()=>({update(){return this},eq(){return this},select(){return this},maybeSingle:()=>new Promise(r=>resolver=r)})};
   const escritura=run(`guardarPerfilProfesor(${JSON.stringify(base)})`);ctx.currentUser={id:'otra-cuenta'};resolver({data:{nombre_publico:'Cuenta anterior'},error:null});
   assert.equal((await escritura).ok,false);assert.equal(run('perfilProfesorCache.nombre_publico'),'Cuenta nueva','no contamina caché al cambiar cuenta durante el guardado');
+  // Logo del profe: «Quitar» espera la respuesta y no se cruza con una subida.
+  {
+    const escuchas={};let quitarOk=null,subirOk=null,llamadasQuitar=0;
+    const el=()=>({disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(t,f){this.f=f}});
+    const quitar=el(),archivo={...el(),files:[{name:'logo.png'}],value:'x'},aviso={textContent:''};
+    const caja={isConnected:true,innerHTML:'',querySelector(q){return q==='.profesor-logo-quitar'?quitar:q==='input[type=file]'?archivo:q==='.profesor-estado'?aviso:{}}};
+    ctx.caja=caja;ctx.document={dispatchEvent(){}};ctx.CustomEvent=function(){};
+    ctx.perfilProfesorActual=async()=>({ok:true,perfil:{logo_id:'l',logo_path:'a.png',logo_aprobado_path:'a.png'}});
+    ctx.urlFlyerClase=()=>new Promise(()=>{});
+    ctx.quitarLogoProfesor=()=>{llamadasQuitar++;return new Promise(r=>quitarOk=r)};
+    ctx.subirLogoProfesor=()=>new Promise(r=>subirOk=r);
+    await run('renderLogoProfesor(caja)');
+    const clic=quitar.f();quitar.f();
+    assert.equal(llamadasQuitar,1,'dos toques seguidos mandan un solo quitar');
+    assert.equal(quitar.disabled,true);assert.equal(quitar.attrs['aria-busy'],'true');
+    quitarOk({ok:false,error:'No pudimos quitar el logo.'});await clic;
+    assert.equal(quitar.disabled,false);assert.equal(quitar.attrs['aria-busy'],undefined);
+    assert.equal(aviso.textContent,'No pudimos quitar el logo.');
+    // Mientras sube un logo, «Quitar» queda deshabilitado; si falla, se rehabilita.
+    const subida=archivo.f({target:archivo});
+    assert.equal(quitar.disabled,true,'no se puede quitar mientras se sube');
+    await quitar.f();assert.equal(llamadasQuitar,1,'un clic durante la subida no llama a quitar');
+    subirOk({ok:false,error:'Archivo muy pesado.'});await subida;
+    assert.equal(quitar.disabled,false);assert.equal(aviso.textContent,'Archivo muy pesado.');
+  }
   console.log('PASS: validación, contraste ≥4,5, cuenta existente sin SQL, tarjeta compartida y cambio de cuenta');
 })().catch(e=>{console.error(e);process.exitCode=1});
