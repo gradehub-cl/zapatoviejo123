@@ -26,17 +26,21 @@ assert.equal(avance(),30,'sin cantidad, dos controles dan por evaluado todo el 3
 
 // Leer la cantidad: vacío, inválido, menor que lo que ya hay, válido.
 // Esta lista ya tiene dos notas: puede seguir abierta (listaAbiertaPermitida).
-const leer=v=>{el('m-cat-cantidad').value=v;el('m-cat-error').hidden=true;return run("leerCantidadVarias(__r.categorias[0],true)");};
+const leer=v=>{el('m-cat-cantidad').value=v;el('m-cat-cantidad-error').hidden=true;el('m-cat-error').hidden=true;return run("leerCantidadVarias(__r.categorias[0],true)");};
 el('m-cat-cantidad').value='';assert.equal(run("leerCantidadVarias({notas:[]},false)"),false,'una nueva sin cantidad no se guarda');
 assert.equal(leer(''),null,'vacío = no sé todavía');
 assert.equal(leer('  '),null);
-assert.equal(leer('1'),false);assert.equal(el('m-cat-error').hidden,false,'muestra el error');
+assert.equal(leer('1'),false);assert.equal(el('m-cat-cantidad-error').hidden,false,'muestra el error bajo «¿Cuántas son?»');
+assert.equal(el('m-cat-error').hidden,true,'el error del nombre no se usa para la cantidad');
+assert.equal(el('m-cat-cantidad')['aria-invalid'],'true');
+run("limpiarErrorCampo('m-cat-cantidad','m-cat-cantidad-error')");
+assert.equal(el('m-cat-cantidad-error').hidden,true,'al corregir se borra');assert.equal(el('m-cat-cantidad')['aria-invalid'],undefined);
 assert.equal(leer('abc'),false);
 assert.equal(leer('31'),false);
 assert.equal(leer('2,5'),false);
 run("__r.categorias[0].notas.push({id:'c',nombre:'Control 3',valor:4,peso:1})");
 assert.equal(leer('2'),false,'no puede quedar con menos casillas que notas');
-assert.match(el('m-cat-error').textContent,/Ya tiene 3 notas/);
+assert.match(el('m-cat-cantidad-error').textContent,/Ya tiene 3 notas/);
 assert.equal(leer('5'),5);
 
 // Fijar 5: las tres notas pasan a las casillas 0, 1 y 2, sin perder nada.
@@ -68,6 +72,12 @@ assert.doesNotMatch(run("cantidadVariasHTML({notas:[]},true,false)"),/id="m-cat-
 assert.match(run("cantidadVariasHTML({notas:[]},false,false)"),/id="m-cat-cantidad-fila" hidden/);
 assert.match(run("cantidadVariasHTML({notas:[]},true,false)"),/placeholder="Ej: 4"/);
 assert.match(run("cantidadVariasHTML({notas:[]},true,true)"),/placeholder="No sé todavía"/);
+// El error de la cantidad vive bajo su campo y se limpia al escribir, también
+// en «Agregar evaluación», que reusa este HTML (de #2460).
+const htmlCantidad=run("cantidadVariasHTML({notas:[]},true,false)");
+assert.match(htmlCantidad,/<p id="m-cat-cantidad-error"[^>]*role="alert"[^>]*hidden/);
+assert.match(htmlCantidad,/aria-describedby="m-cat-cantidad-ayuda m-cat-cantidad-error"/);
+assert.match(htmlCantidad,/oninput="limpiarErrorCampo\('m-cat-cantidad','m-cat-cantidad-error'\)"/);
 
 // Una fecha por casilla: solo se escriben las que cambian, y una fila vacía no
 // crea notas ni marca fechas quitadas.

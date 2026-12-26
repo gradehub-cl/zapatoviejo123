@@ -57,8 +57,7 @@ function agendaPendientesHTML(items,ahora=new Date()){
     <div class="ag-list-hd"><span class="section-hd-title">Pendientes</span><span class="ag-count">${items.length}</span>${
       items.filter(p=>p.tipo==='sin-fecha').length>1?'<button type="button" class="ag-poner-fechas" data-agenda-action="poner-fechas">Poner fechas</button>':''}</div>
     <div class="seccion-lista ag-pendientes-lista">${visibles.map((p,i)=>{const fila=filaPendiente(p);return plegada&&i===AGENDA_RESTANTES_VISIBLES?fantasma(fila):fila;}).join('')}
-    ${plegada?`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes">Ver ${ocultas} más</button>`
-      :ocultas>0?'<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes">Ver menos</button>':''}
+    ${ocultas>0?`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-pendientes" aria-expanded="${!plegada}">${plegada?`Ver ${ocultas} más`:'Ver menos'}</button>`:''}
     </div>
   </section>`;
   function filaPendiente(p){return p.tipo==='recorregir'?`<article class="ag-recorreccion-row">

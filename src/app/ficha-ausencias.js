@@ -44,6 +44,8 @@ function entrarDesde(el,sentido){
   if(el&&raiz&&raiz.classList&&raiz.classList.contains('app-nativa'))el.classList.add('nav-'+sentido);
 }
 function openRamo(id){
+  const ficha=document.getElementById('screen-ramo');
+  const yaAbierta=currentRamoId===id&&ficha.classList.contains('active');
   currentRamoId=id;
   const r=S.ramos.find(x=>x.id===id);
   track('view_ramo',{del_catalogo:!!(r&&r.origen)});
@@ -52,6 +54,10 @@ function openRamo(id){
     ['home','stats','agenda'].forEach(s=>document.getElementById('screen-'+s).classList.remove('active'));
     document.getElementById('screen-ramo').classList.add('active');
     renderRamo();
+    // Todos los ramos usan la misma pantalla: sin esto, uno se abría a la altura
+    // en que quedó el anterior, con el promedio fuera de la vista.
+    const scroll=yaAbierta||!ficha.querySelector?null:ficha.querySelector('.scroll');
+    if(scroll)scroll.scrollTop=0;
     if(typeof tutorialPantalla==='function')tutorialPantalla('ramo');
   });
 }

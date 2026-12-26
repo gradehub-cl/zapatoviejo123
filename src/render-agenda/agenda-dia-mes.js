@@ -45,7 +45,7 @@ function textoSobreColorAgenda(color){
   const m=/^#([0-9a-f]{6})$/i.exec(String(color||'').trim());if(!m)return '';
   const lin=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
   const n=parseInt(m[1],16),L=0.2126*lin(n>>16&255)+0.7152*lin(n>>8&255)+0.0722*lin(n&255);
-  return 1.05/(L+0.05)>=(L+0.05)/0.05?'#ffffff':'#111113';
+  return 1.05/(L+0.05)>=(L+0.05)/0.0556?'#ffffff':'#111113';
 }
 // ‹ etiqueta › y «Hoy» cuando no se está en hoy. Botones de 44 pt.
 // `nota`: una línea chica sobre la etiqueta («La semana que viene»).

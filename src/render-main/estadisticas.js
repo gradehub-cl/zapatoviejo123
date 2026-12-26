@@ -150,7 +150,7 @@ function dibujarStats(){
       const titular=o.veredicto==='pesimista'?`Eres pesimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} mejor de lo que crees`
         :o.veredicto==='optimista'?`Eres optimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} peor de lo que crees`
         :o.veredicto==='acierto'?'Tienes buen olfato: lo que sientes es lo que te sacas'
-        :`Faltan ${3-o.pares} prueba${3-o.pares===1?'':'s'} para tu veredicto`;
+        :`${3-o.pares===1?'Falta 1 prueba':`Faltan ${3-o.pares} pruebas`} para tu veredicto`;
       piezas.olfato=`
         <div class="section-hd" style="padding:20px 20px 8px;">
           <span class="section-hd-title">Tu olfato</span>

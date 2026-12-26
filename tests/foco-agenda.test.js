@@ -302,6 +302,12 @@ chk('una evaluación rendida explica la nota registrada, no una meta que ya no n
   /Nota registrada/.test(detalleRendido) && /5,4/.test(detalleRendido) && !/para aprobar/.test(detalleRendido));
 chk('una evaluación rendida mantiene la próxima evaluación a mano',
   /Después/.test(detalleRendido) && /siguiente/.test(detalleRendido));
+const detalleRendidoUltimo=detalleEvaluacionAgendaHTML ? detalleEvaluacionAgendaHTML(eventoRendido,[]) : '';
+chk('una rendida sin nada después no se llama «pendiente»',
+  !/última evaluación pendiente/.test(detalleRendidoUltimo) && /No hay evaluaciones pendientes con fecha después de esta/.test(detalleRendidoUltimo));
+const detallePendienteUltimo=detalleEvaluacionAgendaHTML ? detalleEvaluacionAgendaHTML(detalleSiguiente,[detalleSiguiente]) : '';
+chk('la última pendiente conserva su texto',
+  /Es la última evaluación pendiente con fecha/.test(detallePendienteUltimo));
 // "Después" desde una rendida usa la cronología de la Agenda: sin hora es fin del día.
 const conHora=(nombre,fecha,hora,pendiente=true)=>({...evento(nombre,30,10),fecha,hora,pending:pendiente});
 const rendidaManana={...conHora('rendida-10',iso(4),'10:00',false),notas:[{id:'n-r10',nombre:'I1',valor:5,peso:1}]};

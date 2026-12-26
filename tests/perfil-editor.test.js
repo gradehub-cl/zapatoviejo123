@@ -58,4 +58,9 @@ ctx.__p2={...ctx.__p,universidades:['uc','uai'],ramos_siglas:['TST100','TST200',
   assert.equal(run("nombresRamosParaClases('uai').MAT1100"),undefined,'solo para la UC');
 }
 assert.equal(run("buscarRamosParaClase({MAT1620:'Cálculo II',FIS1514:'Dinámica'},'mat16',[])[0].nombre"),'Cálculo II','por sigla dice el nombre');
+const camposHTML=run("tarjetaPerfilCamposHTML({})");
+assert.doesNotMatch(camposHTML,/aria-label="[^"]*#[0-9a-f]{6}/i,'VoiceOver no lee el código hex del color');
+assert.match(camposHTML,/aria-label="Azul"/,'cada color dice su nombre');
+assert.equal((camposHTML.match(/data-pf-color=/g)||[]).length,6);
+assert.equal(run("COLORES_TARJETA_PERFIL.every(c=>!!NOMBRES_COLOR_TARJETA_PERFIL[c])"),true,'todo color tiene nombre');
 console.log('PASS perfil: teléfono, contacto, color, íconos, vista previa y búsqueda por sigla');

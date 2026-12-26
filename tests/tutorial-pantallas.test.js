@@ -91,6 +91,7 @@ console.log('\n=== HIG ===');
 chk('botones de 44 pt',/\.app-nativa \.tuto-botones button\{[^}]*min-height:44px;min-width:44px/.test(css));
 chk('respeta reducir movimiento',/prefers-reduced-motion:reduce\)\{\s*\.app-nativa \.tuto-foco,\.app-nativa \.tuto-burbuja\{animation:none;\}/.test(css));
 chk('es un diálogo modal con título',/role="dialog" aria-modal="true" aria-labelledby="tuto-titulo"/.test(fuente));
+chk('el foco va al título, sin anillo sobre «Siguiente»',/id="tuto-titulo" tabindex="-1"/.test(fuente)&&/querySelector\('#tuto-titulo'\)\.focus/.test(fuente)&&/ \.tuto-titulo:focus\{outline:none;\}/.test(css));
 chk('Escape lo cierra',/e\.key==='Escape'/.test(fuente));
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

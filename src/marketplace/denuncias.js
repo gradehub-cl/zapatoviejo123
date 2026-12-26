@@ -189,14 +189,21 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 });
 
 // ─── Ajustes → Datos y cuenta ───────────────────────────────────────────────
-async function pintarBloqueosAjustes(){
+async function pintarBloqueosAjustes({enfocar=false}={}){
   const caja=document.getElementById('s-bloqueos');
   if(!caja||!currentUser)return;
+  // Al desbloquear, la lista se rehace y el botón tocado desaparece: el foco pasa al siguiente o al texto vacío.
+  const ponerFoco=()=>{
+    const d=enfocar&&(caja.querySelector('[data-desbloquear]')||caja.querySelector('p'));
+    if(!d)return;
+    if(!d.matches('button'))d.tabIndex=-1;
+    d.focus({preventScroll:true});
+  };
   olvidarBloqueos();
   const indice=await bloqueosVigentes();
   if(!caja.isConnected)return;
   if(indice.error){pintarFalloCarga(caja,'a quiénes bloqueaste',pintarBloqueosAjustes);return;}
-  if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';return;}
+  if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';ponerFoco();return;}
   caja.innerHTML=indice.lista.map(b=>`<div class="compartido-fila">
       <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}))}</small></div>
       <button type="button" class="agent-refresh" data-desbloquear="${esc(b.id)}" data-nombre="${esc(b.nombre)}">Desbloquear</button>
@@ -210,9 +217,10 @@ async function pintarBloqueosAjustes(){
       // Sus anuncios pueden volver a recomendarse: Inicio vuelve a preguntar.
       if(typeof anunciosRecomendacion!=='undefined')anunciosRecomendacion={tenant:null,lista:null,pidiendo:false};
       showToast(`Desbloqueaste a ${boton.dataset.nombre}.`);
-      pintarBloqueosAjustes();
+      pintarBloqueosAjustes({enfocar:true});
     }catch(e){if(boton.isConnected)boton.disabled=false;showToast('No pudimos desbloquear. Intenta de nuevo.',true);}
   }));
+  ponerFoco();
 }
 
 // ─── Administración (lista + segundo factor) ────────────────────────────────

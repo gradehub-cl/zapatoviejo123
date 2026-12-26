@@ -179,7 +179,8 @@ function anotarEnvioIncierto(uid,data){
   _enviosInciertos=puntas([..._enviosInciertos.filter(e=>e.uid===uid&&e.data!==data),{uid,data}],6);
   // Al disco solo si S quedó guardada tal cual: junto a una S sin esos cambios,
   // al reabrir se leería que se borraron acá.
-  try{if(localStorage.getItem(STORAGE_KEY)===JSON.stringify(S))escribirBaseEnDisco();}catch(e){}
+  // Se compara el contenido: lo adoptado de otra pestaña queda normalizado acá y no en el disco.
+  try{const disco=localStorage.getItem(STORAGE_KEY);if(disco===JSON.stringify(S)||igualSync(localNormalizadoSync(JSON.parse(disco)),S))escribirBaseEnDisco();}catch(e){}
 }
 // `true` si la nube es justo el envío propio: no hay nada ajeno que juntar.
 function reconocerEnvioPropio(uid,cloud){
@@ -573,6 +574,12 @@ function fusionarObjetoSync(b,l,n,gana){
       ?fusionarConjuntoSync(b[k],l[k],n[k]):fusionarValorSync(b[k],l[k],n[k],gana);
     else if(k in l){if(!(k in b&&igualSync(l[k],b[k])))out[k]=l[k];}  // la nube lo quitó sin que acá se tocara: se va
     else if(!(k in b&&igualSync(n[k],b[k])))out[k]=n[k];
+  }
+  // La fecha cambió en los dos lados desde la última versión en común: viaja con
+  // su hora y su origen. Como con las notas, ponerla le gana a quitarla.
+  if('fecha' in b&&![[l,n],[l,b],[n,b]].some(([x,y])=>(x.fecha||null)===(y.fecha||null))){
+    const g=!l.fecha?n:!n.fecha||gana==='local'?l:n;
+    for(const k of ['fecha','fechaOrigen','fechaQuitada','hora','horaOrigen','horaQuitada'])if(k in g)out[k]=g[k];else delete out[k];
   }
   if(Array.isArray(l.categorias)&&Array.isArray(n.categorias)&&(l.pautaSugerida||n.pautaSugerida||b.pautaSugerida))
     conciliarPautaSugeridaSync(b,l,n,out,gana);
