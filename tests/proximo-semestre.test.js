@@ -277,7 +277,9 @@ console.log('\nPantalla con Supabase de mentira');
   chk('y aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   run("S={...S,tenant:'uc'}");
   chk('en la UC aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
-  run("S={...S,ramos:[{id:'r-en-curso',nombre:'Ramo en curso',categorias:[]}]}");
+  run("S={...S,ramos:[{id:'r-en-curso',nombre:'Ramo en curso',categorias:[{id:'ex',nombre:'Examen',peso:100,notas:[],fecha:'2026-12-29'}]}]}");
+  // Regla afinada (Lucas 26-12): «en curso» es con algo por rendir. El 22-12 la
+  // UC ya terminó: sin pruebas pendientes sale aunque no haya archivado.
   chk('con ramos en curso no aparece en las herramientas',!plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'||c==='opiniones'));
   run("S={...S,ramos:_ramosPrueba}");
   delete ctx.window.Capacitor;
