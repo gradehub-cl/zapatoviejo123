@@ -60,10 +60,17 @@ function comparacionPreparadasHTML(m){
 function grupoPreparadasHTML(g){return `<section class="preparacion-panel"><h2>Por evaluaciones marcadas</h2><p>${g.totalAlumnos} ${g.totalAlumnos===1?'alumno':'alumnos'} en ${g.totalRamos} ${g.totalRamos===1?'ramo':'ramos'}. Cambio mediano: ${g.cambioMediana===null?'No disponible':esc(conSignoPanel(g.cambioMediana))+' puntos'}. No es una comparación por fecha.</p>${percentilesPanelHTML(g.percentiles,{grupo:true,manual:true})}${g.alumnos.map(m=>`<div><button type="button" data-ver-alumno="${esc(m.id)}" data-alumno-ramo="${esc(m.ramoId)}"><b>${esc(m.nombre)} · ${esc(m.ramo)}</b>${m.sigla?` <small class="ah-fila-sigla">${esc(m.sigla)}</small>`:''}</button>${comparacionPreparadasHTML(m)}</div>`).join('')}</section>`;}
 async function verPreparacionCompartida(id){
  const cuenta=currentUser?.id,caja=document.getElementById('modal-content');if(!cuenta||!caja)return;
- caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><p role="status">Consultando…</p><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';caja.querySelector('button').onclick=closeModal;openModal();
- try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(currentUser?.id!==cuenta||!caja.querySelector('[data-preparacion-volver]'))return;
-  caja.querySelector('[role=status]').innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p><ul>${(r.marcas||[]).map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul></section>`).join('');
- }catch(e){if(currentUser?.id===cuenta&&caja.querySelector('[role=status]'))caja.querySelector('[role=status]').textContent='No pudimos cargar las marcas. Intenta de nuevo; puedes dejar de compartir desde Ajustes.';}
+ caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><div data-preparacion-fallo></div><div role="status">Consultando…</div><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';
+ caja.querySelector('[data-preparacion-volver]').onclick=closeModal;openModal();
+ const estado=caja.querySelector('[role=status]'),fallo=caja.querySelector('[data-preparacion-fallo]');
+ // El modal conserva su HTML al cerrarse: además del nodo hay que mirar si sigue abierto.
+ const vigente=()=>currentUser?.id===cuenta&&estado.isConnected&&document.getElementById('modal').classList.contains('open');
+ try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(!vigente())return;
+  estado.innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p>${r.marcas?.length?`<ul>${r.marcas.map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul>`:'<p>Tu profe todavía no marca evaluaciones en este ramo.</p>'}</section>`).join('')||'<p>Tu profe todavía no marca evaluaciones.</p>';
+ }catch(e){if(!vigente())return;
+  estado.innerHTML='<p>Puedes dejar de compartir desde Ajustes.</p>';
+  pintarFalloCarga(fallo,'las marcas',()=>verPreparacionCompartida(id));
+ }
 }
 
 function gruposParecidosFormularioHTML(al,r){
