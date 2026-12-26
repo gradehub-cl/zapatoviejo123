@@ -565,10 +565,9 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   </div>
   <div class="scroll">
     <!-- Ficha de ramo (rediseño 2026-12): sección y profe bajo el título, el
-         resumen en una tarjeta, lo que pide atención en «Para revisar», las
+         resumen en una tarjeta, lo que pide atención en tarjetas sin título, las
          evaluaciones como listas agrupadas y «Sobre el ramo» al final. -->
     <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-profe" class="ramo-profe"></span></div>
-    <a id="ramo-canvas" class="ramo-canvas-enlace" hidden target="_blank" rel="noopener noreferrer">Abrir en Canvas<span aria-hidden="true"> ↗</span></a>
     <div class="ramo-hero">
       <div class="ficha-lbl" id="ramo-hero-lbl">Promedio hasta ahora</div>
       <div class="ramo-hero-num-row">
@@ -588,8 +587,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     </div>
     <!-- Lo que pide una decisión va primero: propuestas de un agente,
          eximición y recuperativo, cambios de programa; después los avisos. -->
-    <section class="ficha-revisar" id="ficha-revisar" aria-labelledby="ficha-revisar-titulo">
-      <h2 class="ficha-sec-titulo" id="ficha-revisar-titulo">Para revisar</h2>
+    <section class="ficha-revisar" id="ficha-revisar" aria-label="Avisos del ramo">
       <div id="notas-propuestas" style="display:none;"></div>
       <div id="eximicion-warning" style="display:none;"></div>
       <div id="recuperativo-warning" style="display:none;"></div>
