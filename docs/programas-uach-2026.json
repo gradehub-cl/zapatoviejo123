@@ -1,0 +1,864 @@
+{
+  "fuentes": "Los 23 programas en PDF que publica la Facultad de Ciencias Jurídicas y Sociales en derecho.uach.cl/programas-y-mallas, bajados el 2026-12-25. Su SHA-256 es el mismo que registra docs/investigacion/programas-universidades/uach/programas.tsv; los PDF no están en el repo.",
+  "alcance": "Las 23 pautas PRESETS_UACH (Derecho, Valdivia y Puerto Montt), todas cotejadas con su programa.",
+  "limitaciones": "El preset guarda el peso sobre la nota final (presentación × parcial) y la cita trae el peso dentro de la nota de presentación a examen (NPE): «NPE 65%» con dos pruebas de 50% son 32,5 y 32,5. Los dos ramos sin examen citan directo el peso final. Las citas son texto extraído del PDF, con los saltos de línea unidos y sus erratas; si una lista sigue en la página siguiente, la ubicación nombra las dos. Los programas son de un período concreto y cambian cada semestre. En una entrada falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación contra el programa. La nota mínima de presentación y la falta de eximición salen del reglamento, no de estos programas: ver docs/mallas-uach.md.",
+  "programas": [
+    {
+      "nombre_catalogo": "Sistema Jurídico",
+      "codigos": [
+        "DPRI050-23",
+        "ICJU050-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2020/01/SISTEMA_JURIDICO_2025_VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), páginas 7 y 8 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Control Parcial 1 Prueba escrita integrada por preguntas destinadas a evaluar memorización y comprensión de contenidos como la aplicación de estos. 32% 70%",
+        "Control Parcial 2 Prueba escrita integrada por preguntas destinadas a evaluar memorización y comprensión de contenidos como la aplicación de estos. 33%",
+        "Control Parcial 3 Prueba oral 35%",
+        "Examen Final Evaluación con contenidos teóricos y los aprendizajes prácticos adquiridos a lo largo de la asignatura 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "Es una tabla: el 70% es la celda de «% Nota final» que comparten los tres controles, no parte del Control Parcial 1."
+      ],
+      "periodo": "2025-1",
+      "evaluaciones": [
+        [
+          "Control Parcial 1",
+          22.4
+        ],
+        [
+          "Control Parcial 2",
+          23.1
+        ],
+        [
+          "Control Parcial 3",
+          24.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Historia del Derecho",
+      "codigos": [
+        "DPRI055-23",
+        "ICJU055-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1411-HISTORIA-DEL-DERECHO.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 7 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primera Evaluación: 35%",
+        "Segunda Evaluación: 30%",
+        "Tercera Evaluación: 35%",
+        "NPE 70% y EF 30%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Primera Evaluación",
+          24.5
+        ],
+        [
+          "Segunda Evaluación",
+          21
+        ],
+        [
+          "Tercera Evaluación",
+          24.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Jurisdicción",
+      "codigos": [
+        "DPUB065-23",
+        "ICJU065-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1405-JURISDICCION.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 15 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Cada una de estas dos evaluaciones tiene una ponderación de un 50%.",
+        "NPE 70% y EF 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La primera evaluación puede ser una interrogación oral o un ensayo escrito: lo decide el profesor en la primera sesión."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Evaluaciones parciales",
+          70,
+          {
+            "slots": 2,
+            "slotLabel": "Evaluación"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Razonamiento Jurídico",
+      "codigos": [
+        "DPRI075-23",
+        "ICJU075-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1233-RAZONAMIENTO-JURIDICO2025V1-RevLM.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), páginas 9 y 10 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Exposición / participación en clase práctica: 20%",
+        "Primera prueba parcial (preguntas de desarrollo y caso o análisis de sentencia): 40%",
+        "Segunda prueba parcial (preguntas de desarrollo y caso o análisis de sentencia): 40%",
+        "La nota de presentación a examen pondera un 70% de la nota final, el 30% restante corresponde al examen oral final."
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Exposición y participación en clase práctica",
+          14
+        ],
+        [
+          "Primera prueba parcial",
+          28
+        ],
+        [
+          "Segunda prueba parcial",
+          28
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Conceptos Fundamentales de Derecho Privado",
+      "codigos": [
+        "DPRI090-23",
+        "ICJU090-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/CONCEPTOS-FUNDAMENTALES-DE-Do-PRIVADO_2026_VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 6 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Prueba I escrita: 50% de la NPE",
+        "Prueba II oral: 50% de la NPE",
+        "NPE 70% y EF 30%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2026-2",
+      "evaluaciones": [
+        [
+          "Prueba I",
+          35
+        ],
+        [
+          "Prueba II",
+          35
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Constitucional Orgánico",
+      "codigos": [
+        "DPUB085-23",
+        "ICJU085-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1228-DERECHO-CONSTITUCIONAL-ORGANICO2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 11 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primera evaluación: 50 % de la NPE",
+        "Segunda evaluación: 50% de la NPE",
+        "NPE 70% y EF30%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Primera evaluación",
+          35
+        ],
+        [
+          "Segunda evaluación",
+          35
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Introducción a la Profesión Jurídica",
+      "codigos": [
+        "DPUB083-25",
+        "ICJU084-24"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1206-INTRODUCCION-A-LA-PROFESION-JURIDICA2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), páginas 6 y 7 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Reporte de salida a terreno (30 %)",
+        "Control escrito (30%)",
+        "Asistencia (40%)",
+        "Por las características de la asignatura, esta no contempla examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "Sin examen: los pesos citados ya son sobre la nota final."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Reporte de salida a terreno",
+          30
+        ],
+        [
+          "Control escrito",
+          30
+        ],
+        [
+          "Asistencia",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Acto Jurídico",
+      "codigos": [
+        "DPRI115-23",
+        "ICJU115-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/ACTO-JURIDICO_2026_VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 10 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Nota de presentación a examen (NPE): 65% de la nota final.",
+        "Prueba I: 50% De la NPE",
+        "Prueba II: 50%. De la NPE",
+        "Examen final: 35% de la nota final"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Prueba I",
+          32.5
+        ],
+        [
+          "Prueba II",
+          32.5
+        ],
+        [
+          "Examen",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Bienes",
+      "codigos": [
+        "DPRI144-23",
+        "ICJU144-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/BIENES_2026-VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 12 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "una escrita de desarrollo con ponderación de 50% de nota presentación a examen y otra oral con ponderación de 50% de la nota de presentación",
+        "La nota de presentación a examen tiene una ponderación de 65% en la nota final.",
+        "Examen final oral, con ponderación de 35% en la nota final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2026-2",
+      "evaluaciones": [
+        [
+          "Prueba escrita",
+          32.5
+        ],
+        [
+          "Prueba oral",
+          32.5
+        ],
+        [
+          "Examen",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Internacional de los Derechos Humanos",
+      "codigos": [
+        "DPUB128-23",
+        "ICJU128-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1209-DERECHO-INTERNACIONAL-DE-LOS-DERECHOS-HUMANOS2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 9 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Un control de lectura que versará sobre los temas revisados en las dos primeras unidades del curso (40%).",
+        "Una prueba parcial sobre algunos de los contenidos correspondientes a las unidades 3 a 5 del curso (40%).",
+        "Un trabajo grupal en el que se analice críticamente jurisprudencia del sistema interamericano (especialmente unidad 6) (20%)",
+        "NPE65% y EF 35%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Control de lectura",
+          26
+        ],
+        [
+          "Prueba parcial",
+          26
+        ],
+        [
+          "Trabajo grupal",
+          13
+        ],
+        [
+          "Examen",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Económico",
+      "codigos": [
+        "DPUB129-23",
+        "ICJU129-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1222-DERECHO-ECONOMICO2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 7 del PDF",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "Control de lectura: 50% NPE. Se realizará a los largo del semestre al menos 1 control de lectura.",
+        "Prueba: 50%.",
+        "La nota de presentación a examen ponderará al equivalente del 65% de la nota Final y la nota obtenida en el examen final oral ponderará el35% de la nota final"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF.",
+        "«Al menos 1 control de lectura»: el programa no fija cuántos ni cómo se reparten el 50%; el preset los deja como lista abierta."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Control de lectura",
+          32.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Prueba",
+          32.5
+        ],
+        [
+          "Examen",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Procesal Constitucional",
+      "codigos": [
+        "DPUB140-23",
+        "ICJU140-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1213-DERECHO-PROCESAL-CONSTITUCIONAL2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 7 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Una interrogación oral a mitad de semestre sobre las unidades analizadas a esa fecha. 50% de la NPE",
+        "Una prueba escrita que versará sobre los contenidos de la asignatura indicados previamente por la o el profesor responsable. 50% de la NPE",
+        "NPE 65% EF 35%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Interrogación oral",
+          32.5
+        ],
+        [
+          "Prueba escrita",
+          32.5
+        ],
+        [
+          "Examen",
+          35
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Bases del Derecho Administrativo",
+      "codigos": [
+        "DPUB204-23",
+        "ICJU204-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/BASES-DEL-DERECHO-ADMINISTRATIVO_2026_VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 8 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primera evaluación parcial: Prueba escrita: 50% de la nota de presentación a examen.",
+        "Segunda evaluación parcial: Prueba escrita: 50% de la nota de presentación a examen.",
+        "la que equivale a un 60% de la nota final de la asignatura; y el examen final a un 40% de la nota final."
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Primera evaluación parcial",
+          30
+        ],
+        [
+          "Segunda evaluación parcial",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Contratos",
+      "codigos": [
+        "DPRI218-23",
+        "ICJU218-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/CONTRATOS_2026-VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 9 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Nota de presentación a examen (NPE): 60% de la nota final.",
+        "Prueba I: 50% De la NPE.",
+        "Prueba II: 50%. De la NPE.",
+        "Examen final oral: 40% de la nota final"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2026-2",
+      "evaluaciones": [
+        [
+          "Prueba I",
+          30
+        ],
+        [
+          "Prueba II",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Tributario",
+      "codigos": [
+        "DPUB214-23",
+        "ICJU214-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1219-DERECHO-TRIBUTARIO2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 8 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Dos evaluaciones individuales escritas parciales (40 % cada una de la nota de presentación a examen)",
+        "Dos evaluaciones grupales escritas parciales (10% cada una de la nota de presentación a examen)",
+        "Examen oral (40% de la nota final de la asignatura)"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF.",
+        "La lista no escribe el peso de la presentación: el 60% es lo que resta del examen de 40%."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Evaluaciones individuales escritas",
+          48,
+          {
+            "slots": 2,
+            "slotLabel": "Evaluación individual"
+          }
+        ],
+        [
+          "Evaluaciones grupales escritas",
+          12,
+          {
+            "slots": 2,
+            "slotLabel": "Evaluación grupal"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Control y Responsabilidad de la Administración",
+      "codigos": [
+        "DPUB216-23",
+        "ICJU216-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/2026/10/CONTROL-Y-RESPONSABILIDAD-DE-LA-ADMINISTRACION_2026-VD.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 9 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primera evaluación parcial: Prueba escrita: 50% de la nota de presentación a examen.",
+        "Segunda evaluación parcial: Prueba escrita: 50% de la nota de presentación a examen.",
+        "la que equivale a un 60% de la nota final de la asignatura; y el examen final a un 40% de la nota final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF."
+      ],
+      "periodo": "2026-2",
+      "evaluaciones": [
+        [
+          "Primera evaluación parcial",
+          30
+        ],
+        [
+          "Segunda evaluación parcial",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Regulaciones Ambientales y de Recursos Naturales",
+      "codigos": [
+        "DPUB220-23",
+        "ICJU220-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1215-REGULACIONES-AMBIENTALES-Y-DE-RECURSOS-NATURALES2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 9 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Cada una de las pruebas escritas tendrá una ponderación de 35% cada una y el trabajo un 30%.",
+        "NPE 60% y EF 40%"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Pruebas escritas",
+          42,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba escrita"
+          }
+        ],
+        [
+          "Trabajo grupal de investigación",
+          18
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Redacción de Contratos",
+      "codigos": [
+        "DPRI222-23",
+        "ICJU222-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1388-REDACCION-DE-CONTRATOS.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 7 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Dichas actividades de evaluación se ponderarán en un 60% y 40%, respectivamente.",
+        "Prueba escrita, con una ponderación de 40% sobre la nota de presentación a examen",
+        "Trabajo escrito, con una ponderación de un 40% sobre la nota de presentación a examen.",
+        "con una ponderación de un 20% sobre la nota de presentación a examen."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El comentario del preset no trae los códigos; salen del encabezado del PDF.",
+        "El 20% es de «Participación en clases, exposiciones, realización de trabajos prácticos y visita a notaría o conservador de bienes raíces»; el programa no reparte ese peso entre las actividades."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Prueba escrita",
+          24
+        ],
+        [
+          "Trabajo escrito",
+          24
+        ],
+        [
+          "Participación y trabajos prácticos",
+          12
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Resolución de Conflictos del Trabajo",
+      "codigos": [
+        "DPRI231-23",
+        "ICJU231-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1212-RESOLUCION-DE-CONFLICTOS-DEL-TRABAJO2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 8 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Dos evaluaciones que ponderan 50% cada una para así obtener la Nota de Presentación a Examen",
+        "la Nota de Presentación a Examen equivale a un 60% de la Nota Final de la Asignatura, correspondiendo el 40% restante al Examen Final"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice de qué tipo son las dos evaluaciones."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Evaluaciones parciales",
+          60,
+          {
+            "slots": 2,
+            "slotLabel": "Evaluación"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Títulos de Crédito e Insolvencia",
+      "codigos": [
+        "DPRI232-23",
+        "ICJU232-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1221-TITULOS-DE-CREDITO-E-INSOLVENCIA2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 11 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primera prueba (ponderación50%)",
+        "Taller práctico ejecutado en clases (ponderación 50%)",
+        "equivalente a una ponderación de un 60% y la evaluación del examen final (EF) tiene la ponderación de un 40%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La lista nombra «Primera prueba» y más abajo dice que la primera evaluación puede ser una interrogación oral o un ensayo escrito, según decida el profesor."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Primera prueba",
+          30
+        ],
+        [
+          "Taller práctico",
+          30
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho y Procedimientos de Familia",
+      "codigos": [
+        "DPRI233-23",
+        "ICJU233-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1220-DERECHO-Y-PROCEDIMIENTOS-DE-FAMILIA2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 16 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "dos pruebas escritas con ponderación de 50% cada una de la nota de presentación a examen.",
+        "La nota de presentación a examen tiene una ponderación de 60% en la nota final.",
+        "Examen final oral, con ponderación de 40% en la nota final."
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Pruebas escritas",
+          60,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho y Procedimientos de Consumo",
+      "codigos": [
+        "DPRI244-23",
+        "ICJU244-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1232-DERECHO-Y-PROCEDIMIENTOS-DE-CONSUMO2025V1.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 7 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales (NPE) 60% de la nota final",
+        "Prueba parcial 50% (sustituible) Prueba parcial 50% (sustituible)",
+        "Examen final 40% de la nota final"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Pruebas parciales",
+          60,
+          {
+            "slots": 2,
+            "slotLabel": "Prueba parcial"
+          }
+        ],
+        [
+          "Examen",
+          40
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Litigación Penal",
+      "codigos": [
+        "DPUB254-23",
+        "ICJU254-23"
+      ],
+      "url_fuente": "https://derecho.uach.cl/_wp/wp-content/uploads/documentos/1214-LITIGACION-PENAL2025V1modificaciones-2do-semestre-2025.pdf",
+      "ubicacion": "Evaluaciones (fechas y ponderaciones), página 9 del PDF",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluación 1: 25% control de lectura",
+        "Evaluación 2: 50% participación en talleres",
+        "Evaluación 3: 25% informe de juicio oral.",
+        "Por tratarse de un ramo eminentemente práctico, el curso no tiene examen final."
+      ],
+      "faltantes_y_ambiguedades": [
+        "Sin examen: los pesos citados ya son sobre la nota final.",
+        "Para aprobar, la Evaluación 3 exige además entregar la ficha de visita a tribunales; el preset no modela esa condición."
+      ],
+      "periodo": "2025-2",
+      "evaluaciones": [
+        [
+          "Control de lectura",
+          25
+        ],
+        [
+          "Participación en talleres",
+          50
+        ],
+        [
+          "Informe de juicio oral",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}

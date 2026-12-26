@@ -194,7 +194,7 @@ function openAvanceCurricular(){
     <details class="horario-texto-alt">
       <summary>Pegar texto de ${esc(fuente.portal)}</summary>
       <p class="settings-help" id="m-avance-texto-ayuda">Copia la tabla de ramos con sus encabezados desde «${esc(fuente.pestanaFicha)}». También puedes copiar la página de «${esc(fuente.pestanaAvance)}» con los ramos que ya cursaste.</p>
-      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-avance-leer&quot;,&quot;$this&quot;]"></textarea>
+      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" data-al-escribir="alEscribirAvancePegado" data-args="[&quot;$this&quot;]"></textarea>
       <button type="button" class="btn-cancel" id="m-avance-leer" disabled data-accion="leerAvancePegado">Revisar texto</button>
       <p class="settings-help" id="m-avance-texto-aviso" role="status" aria-live="polite"></p>
     </details>
@@ -204,18 +204,22 @@ function openAvanceCurricular(){
   openModal();
 }
 
+function alEscribirAvancePegado(campo){
+  habilitarSiHayTexto('m-avance-leer',campo);
+  limpiarErrorCampo('m-avance-texto','m-avance-texto-aviso');
+}
+
 async function leerAvancePegado(){
   const campo=document.getElementById('m-avance-texto');
   if(!campo)return;
   const ficha=leerFichaPegada(campo.value);
   const {filas,omitidos,registro}=ficha||leerAvanceCurricular(campo.value);
   if(!filas.length&&!copiarRegistroUC(registro)){
-    const aviso=document.getElementById('m-avance-texto-aviso');
     // Distingue "no hay notas" (copió solo los ramos en curso) de "no es el avance".
     const conSiglas=ficha||campo.value.match(SIGLA_AVANCE_RE);
-    if(aviso)aviso.textContent=conSiglas
+    mostrarErrorCampo('m-avance-texto','m-avance-texto-aviso',conSiglas
       ?'No encontramos ramos con nota. Copia la tabla de los ramos cursados con sus encabezados.'
-      :'No reconocimos el texto. Copia la tabla de la ficha o la página de Seguimiento Curricular.';
+      :'No reconocimos el texto. Copia la tabla de la ficha o la página de Seguimiento Curricular.');
     return;
   }
   const vigente=iniciarLecturaAvance(()=>document.getElementById('m-avance-texto')===campo);
