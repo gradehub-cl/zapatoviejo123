@@ -31,6 +31,12 @@ const contacto=run("contactoPerfilHTML({contacto_tipo:'instagram',contacto_valor
 assert.match(contacto,/value="instagram" checked/,'una cuenta con Instagram como contacto lo conserva');
 assert.match(run('contactoPerfilHTML({})'),/value="" checked/,'sin contacto parte en Ninguno');
 assert.match(run("tarjetaPerfilCamposHTML({color_tarjeta:'#1f5fbf'})"),/data-pf-color="#1f5fbf"[^>]*aria-pressed="true"/);
+// VoiceOver nombra cada color; no lee el hex.
+const campos=run('tarjetaPerfilCamposHTML({})');
+assert.doesNotMatch(campos,/aria-label="[^"]*#[0-9a-f]{6}/);
+assert.match(campos,/aria-label="Azul"/);
+assert.equal((campos.match(/data-pf-color=/g)||[]).length,6);
+assert.ok(run('COLORES_TARJETA_PERFIL.every(c=>NOMBRES_COLOR_TARJETA_PERFIL[c])'));
 assert.match(run("iconoCanalPerfil('whatsapp')"),/fill="currentColor"/);
 ctx.__p={nombre_publico:'Sintética',presentacion:'x',ramos_siglas:['TST100'],contacto_tipo:'whatsapp',contacto_valor:'+56 9 1234 5678'};
 assert.match(run("perfilPublicoHTML(__p,null,{TST100:'Ramo de prueba'})"),/TST100<\/strong><span>Ramo de prueba/,'la lista entera usa los nombres del buscador');
