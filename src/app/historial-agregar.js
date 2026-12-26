@@ -80,7 +80,11 @@ function renderBusquedaSemestreAnterior(q,{editar=false}={}){
   const h=editar&&S.historial.find(x=>x.id===histRename.id);
   const elegidos=editar?[...(h?.ramos||[]),...histRename.nuevos]:histManual.ramos;
   const agregar=editar?'agregarRamoHistRename':'agregarRamoSemestreAnterior';
-  const res=searchCatalog(texto,S.tenant,S.carrera,8)
+  // Los ramos de su malla van en el orden de la malla, tengan o no pauta: acá solo
+  // se anota la nota final. Así Microeconomía sale I, II, III y IV.
+  const hallados=searchCatalog(texto,S.tenant,S.carrera,1);
+  const res=hallados.filter(c=>c.propio).sort((a,b)=>a._s-b._s||(a.semestre||0)-(b.semestre||0))
+    .concat(hallados.filter(c=>!c.propio))
     .filter(c=>!elegidos.some(r=>r&&normName(r.nombre)===normName(c.nombre))).slice(0,8);
   box.innerHTML=(!res.length&&catalogoUcEnCamino(S.tenant)
       ?'<p class="course-picker-reassurance">Buscando en el catálogo de la UC…</p>':'')
