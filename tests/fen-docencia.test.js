@@ -147,15 +147,21 @@ await check('programas: solo PDF de ramos sin ponderaciones',()=>{
 });
 
 await check('el puente: cancelar, errores o resultados raros no traen nada',async()=>{
-  for(const r of [{cancelado:true},null,{tipo:'texto',texto:'x'},{tipo:'fen'},{tipo:'fen',cursos:'x',notas:{}}]){
+  for(const r of [{cancelado:true},null,{tipo:'texto',texto:'x'}]){
     const c=contexto({plugin:{abrir:async()=>r}});
     assert.equal(await run(c,'traerDeFEN()'),null,JSON.stringify(r));
+  }
+  // Entró y no había nada que leer: el resumen lo dice, con el detalle para soporte.
+  for(const r of [{tipo:'fen'},{tipo:'fen',cursos:'x',notas:{},pasos:7}]){
+    const c=contexto({plugin:{abrir:async()=>r}});
+    assert.deepEqual(json(await run(c,'traerDeFEN()')),{cursos:[],solemnes:[],notas:[],programas:[],pasos:''},JSON.stringify(r));
   }
   const c=contexto({plugin:{abrir:async()=>{throw new Error('Ya está abierto')}}});
   assert.equal(await run(c,'traerDeFEN()'),null);
   const pedidos=[];const d=contexto({plugin:{abrir:async a=>{pedidos.push(a);return {tipo:'fen',cursos:CURSOS,solemnes:[],notas:NOTAS,programas:[]}}}});
+  run(d,`getComputedStyle=()=>({backgroundColor:'rgb(1, 2, 3)',color:'rgb(4, 5, 6)'})`);
   const t=json(await run(d,'traerDeFEN()'));
-  assert.deepEqual(json(pedidos),[{}],'la web no elige URL ni script');
+  assert.ok(Object.keys(pedidos[0]).every(k=>['color','colorTexto'].includes(k)),'solo el color del tema: la web no elige URL ni script');
   assert.equal(t.cursos.length,4);assert.equal(t.notas.length,NOTAS.length);
 });
 
@@ -167,13 +173,75 @@ await check('si cambia la cuenta mientras Docencia Web está abierto, se descart
   assert.equal(await p,null);
 });
 
-await check('los pasos siguen en orden y terminan',()=>{
+// Lo que trajo la FEN, sin tocar la pantalla. La fecha de hoy se fija acá.
+const leerTodo=(c,hoy,extra='')=>{
+  c.HOY=hoy;
+  run(c,`__D=Date;Date=class extends __D{constructor(...a){a.length?super(...a):super(HOY);}static now(){return +new __D(HOY);}};${extra}`);
+  return json(run(c,`leerTodoFEN(${JSON.stringify({cursos:CURSOS,solemnes:SOLEMNES.map(t=>t.filter(f=>!/2099/.test(f[0]))),notas:NOTAS.slice(0,-2),programas:[],pasos:'x'})})`));
+};
+await check('semestre con finales publicadas y sin exámenes: va entero a los pasados',()=>{
+  const t=leerTodo(contexto(),'2026-12-26T15:00:00Z',`S.ramos=[];S.historial=[];`);
+  assert.equal(t.periodo,'2026-2');assert.equal(t.cerrado,true);assert.deepEqual(t.ramos,[]);
+  assert.deepEqual(t.resumen.cerrado,{label:'2026-2',ramos:2,conNota:2});assert.equal(t.resumen.pasados,2);
+});
+await check('en medio del semestre los ramos van a Inicio',()=>{
+  const t=leerTodo(contexto(),'2026-10-14T15:00:00Z',`S.ramos=[];S.historial=[];`);
+  assert.equal(t.cerrado,false);assert.deepEqual(t.ramos.map(r=>r.codigo),['TST2005','TST3506']);
+});
+await check('con un examen por delante el semestre no está cerrado',()=>{
+  const c=contexto();leerTodo(c,'2026-12-26T15:00:00Z',`S.ramos=[];S.historial=[];`);
+  const t=json(run(c,`leerTodoFEN(${JSON.stringify({cursos:CURSOS,solemnes:SOLEMNES,notas:NOTAS,programas:[],pasos:''})})`));
+  assert.equal(t.cerrado,false);assert.equal(t.evaluaciones.length,3);
+});
+await check('lo que falta publicar queda sin nota; lo reconocido o retirado no espera ninguna',()=>{
+  const c=contexto();leerTodo(c,'2026-12-26T15:00:00Z',`S.ramos=[];S.historial=[];`);
+  const sin=(situacion)=>json(run(c,`leerTodoFEN(${JSON.stringify({cursos:CURSOS,solemnes:[],programas:[],pasos:'',
+    notas:[['Primavera 2026'],NOTAS[6],['TST3506/11','INGLÉS IV',situacion,'','4','','O','','']]})})`)).filas.filter(f=>f.sinNota).map(f=>[f.sigla,f.nombre]);
+  assert.deepEqual(sin('INSCRITA'),[['TST3506','Inglés IV']]);
+  assert.deepEqual(sin('RETIRADA'),[]);assert.deepEqual(sin('APROBADA'),[]);
+});
+await check('con ramos en Inicio, los de otro semestre no se mezclan',()=>{
+  const c=contexto();leerTodo(c,'2026-12-26T15:00:00Z',`S.historial=[];S.ramos=[{id:'r1',nombre:'Gestión de la Prueba',sigla:'TST2005',categorias:[]}];S.periodoRamos='2026-2';`);
+  const cursos=CURSOS.concat({catedra:'ENTST7001',seccion:'1',periodo:'20271',texto:'ENTST7001/01 - Otoño 2027 RAMO QUE VIENE CAT: Lun 8:30 - 9:50 P-1'});
+  const t=json(run(c,`leerTodoFEN(${JSON.stringify({cursos,solemnes:[],notas:[],programas:[],pasos:''})})`));
+  assert.equal(t.periodo,'2026-2');assert.deepEqual(t.siglas,['TST2005','TST3506']);assert.equal(t.resumen.otros,1);
+});
+await check('«Guardar todo» sigue si una parte falla y se detiene si cierran la hoja',async()=>{
+  const preparar=hoja=>{const c=contexto();
+    run(c,`var pasos=[],fin=0;openModal=()=>{};pintarFinFEN=()=>{fin++;};console={error(){}};
+      _fenTodo={ramos:[1],evaluaciones:[1],filas:[1],programas:[]};
+      GUARDAR_PASO_FEN.semestre=async()=>{pasos.push('semestre');throw new Error('sin red');};
+      GUARDAR_PASO_FEN.fechas=async()=>{pasos.push('fechas');return ${hoja};};
+      GUARDAR_PASO_FEN.pasados=async()=>{pasos.push('pasados');return 'guardado';};`);return c;};
+  let c=preparar("'aldia'");await run(c,'guardarTodoFEN()');
+  assert.deepEqual(json(run(c,'pasos')),['semestre','fechas','pasados']);
+  assert.deepEqual(json(run(c,'_fenTodo.hecho')),{semestre:'fallo',fechas:'aldia',pasados:'guardado'});assert.equal(run(c,'fin'),1);
+  c=preparar('null');await run(c,'guardarTodoFEN()');
+  assert.deepEqual(json(run(c,'pasos')),['semestre','fechas']);assert.equal(run(c,'_fenTodo'),null);assert.equal(run(c,'fin'),0);assert.equal(run(c,'_fenGuardando'),false);
+});
+await check('el detalle avanza, se salta lo vacío y «Volver» no rebota',()=>{
   const c=contexto();
-  run(c,`var vistos=[];_fenTodo={pasos:[()=>{vistos.push('a');return true;},()=>{vistos.push('b');return false;},()=>{vistos.push('c');return true;}]};`);
-  assert.equal(run(c,'seguirImportacionFen()'),true);assert.deepEqual(json(run(c,'vistos')),['a']);
-  assert.equal(run(c,'seguirImportacionFen()'),true);assert.deepEqual(json(run(c,'vistos')),['a','b','c'],'un paso vacío pasa al siguiente');
-  assert.equal(run(c,'seguirImportacionFen()'),false);assert.equal(run(c,'_fenTodo'),null);
+  run(c,`var vistos=[],fin=0;openModal=()=>{};pintarFinFEN=()=>{fin++;_fenFlujo=null;};sellarPeriodoDeMiUC=()=>{};
+    _fenTodo={ramos:[1],evaluaciones:[1],filas:[1],programas:[],resumen:{}};pintarResumenFEN=()=>vistos.push('resumen');
+    ABRIR_PASO_FEN.semestre=()=>{vistos.push('s');return true;};ABRIR_PASO_FEN.fechas=()=>false;ABRIR_PASO_FEN.pasados=()=>{vistos.push('p');return true;};`);
+  run(c,'revisarTodoFEN()');assert.equal(run(c,'seguirImportacionFen()'),true);
+  assert.deepEqual(json(run(c,'vistos')),['s','p']);
+  run(c,'volverPasoFEN()');run(c,'volverPasoFEN()');assert.deepEqual(json(run(c,'vistos')),['s','p','s','resumen']);
+  run(c,`revisarTodoFEN();seguirPasoFEN();seguirPasoFEN()`);assert.equal(run(c,'fin'),1);
+  assert.deepEqual(json(run(c,'_fenTodo.hecho')),{semestre:'saltado',fechas:'aldia',pasados:'saltado'});
   assert.equal(run(c,'seguirImportacionFen()'),false,'sin importación no hace nada');
+});
+
+await check('la clave solo se escribe en el formulario de la FEN, una vez, y no se guarda',()=>{
+  const swift=leer('ios/App/App/FENPlugin.swift'),login=/static let scriptLogin = #"""\n([\s\S]*?)\n"""#/.exec(swift)[1];
+  assert.doesNotThrow(()=>new vm.Script('(async function(usuario,clave,enviar){\n'+login+'\n})'));
+  assert.match(login,/u\.protocol==='https:'&&u\.host==='docenciaweb\.fen\.uchile\.cl'/);
+  assert.match(login,/form\[action\*="ValidaAcceso"\]/);
+  assert.ok(!/fetch|XMLHttp|localStorage|console/.test(login));
+  assert.ok(!/UserDefaults|Keychain|SecItem|print\(|NSLog/.test(swift));
+  // Todas las páginas traen un campo de clave oculto (Código de Ética): el
+  // inicio de sesión se reconoce por su formulario, no por ese campo.
+  assert.ok(!/querySelector\('input\[type="password"\]'\)/.test(swift+leer('android/app/src/main/java/cl/gradehub/app/GradeHubFEN.java')));
 });
 
 await check('Swift y Java corren el mismo script, sin barras invertidas',()=>{

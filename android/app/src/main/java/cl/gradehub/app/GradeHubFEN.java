@@ -76,7 +76,10 @@ public final class GradeHubFEN extends Plugin {
         String ruta = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.ROOT);
         return !RUTAS_SIN_LECTURA.contains(ruta);
     }
-    static boolean esDocencia(String url) { return lecturaPermitida(url) && HOST_DOCENCIA.equalsIgnoreCase(Uri.parse(url).getHost()); }
+    // Docencia Web en cualquiera de sus páginas: la lectura pide sola Mis Cursos
+    // y solo ahí se sabe si hay sesión. Después de entrar, la FEN puede dejar a
+    // la persona en la misma dirección del inicio de sesión.
+    static boolean enDocencia(String url) { return navegacionPermitida(url) && HOST_DOCENCIA.equalsIgnoreCase(Uri.parse(url).getHost()); }
     static boolean esRegistro(String url) { return lecturaPermitida(url) && HOST_REGISTRO.equalsIgnoreCase(Uri.parse(url).getHost()); }
     static String host(String url) {
         String h = url == null ? null : Uri.parse(url).getHost();
@@ -242,7 +245,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
         if (getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, fondo, true)) pie.setBackgroundColor(fondo.data);
         else pie.setBackgroundColor(Color.WHITE);
         TextView aviso = new TextView(getContext());
-        aviso.setText("Tu clave la recibe la FEN. GradeHub no lee la página de inicio de sesión.");
+        aviso.setText("Tu clave la recibe la FEN. GradeHub no la ve ni la guarda.");
         aviso.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         Button traer = new Button(getContext());
         traer.setText("Traer lo que encontramos");
@@ -279,6 +282,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
             r.put("solemnes", lista(doc, "solemnes"));
             r.put("programas", lista(doc, "programas"));
             if (notas != null) r.put("notas", notas);
+            r.put("pasos", "android > docencia:ok > " + doc.optString("forma", "") + " > registro:" + (notas != null ? "ok" : "no"));
             terminar.accept(r);
         };
 
@@ -310,7 +314,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
         };
 
         java.util.function.Consumer<Boolean> leerDocencia = automatico -> {
-            if (leyendo[0] || docencia[0] != null || !esDocencia(web.getUrl())) return;
+            if (leyendo[0] || docencia[0] != null || !enDocencia(web.getUrl())) return;
             leyendo[0] = true;
             traer.setEnabled(false);
             if (!automatico) aviso.setText("Buscando tus cursos…");
@@ -318,7 +322,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
                 leyendo[0] = false;
                 if (r == null || !"ok".equals(r.optString("estado", ""))) {
                     if (!automatico) aviso.setText("Todavía no encontramos tus cursos. Entra con tu cuenta FEN y espera un momento.");
-                    traer.setEnabled(esDocencia(web.getUrl()));
+                    traer.setEnabled(enDocencia(web.getUrl()));
                     return;
                 }
                 docencia[0] = r;
@@ -361,8 +365,8 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
                 if (terminado[0]) return;
                 cargando.setVisibility(View.GONE);
                 direccion.setText("🔒 " + host(actual));
-                traer.setEnabled(docencia[0] != null || esDocencia(actual));
-                if (docencia[0] == null && esDocencia(actual)) leerDocencia.accept(true);
+                traer.setEnabled(docencia[0] != null || enDocencia(actual));
+                if (docencia[0] == null && enDocencia(actual)) leerDocencia.accept(true);
                 else if (irAlRegistro[0] && esRegistro(actual)) leerRegistro.run();
                 else if (irAlRegistro[0] && !lecturaPermitida(actual)) terminarCon.accept(null);
             }
