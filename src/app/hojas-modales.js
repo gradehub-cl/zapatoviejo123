@@ -33,7 +33,8 @@ function armarBarraDeHoja(c){
   // web está oculto: ahí la barra lleva Cerrar, no un Volver que no lleva a nada.
   const atras=c.querySelector('.settings-back');
   const atrasOculto=atras&&typeof getComputedStyle==='function'&&getComputedStyle(atras).display==='none';
-  const izq=(atrasOculto?null:atras)||c.querySelector('.settings-cerrar')
+  // El armador a mano trae su propia X: en la barra queda a la vista al bajar.
+  const izq=(atrasOculto?null:atras)||c.querySelector('.settings-cerrar,.am-cab .px-cerrar')
     ||enFila.find(b=>cancelar(b)&&HOJA_CERRAR.test(txt(b)))||enFila.find(b=>cancelar(b)&&HOJA_VOLVER.test(txt(b)));
   const confirmables=enFila.filter(b=>b!==izq&&b.classList.contains('btn-confirm')&&HOJA_CONFIRMAR.test(txt(b)));
   const der=c.querySelector('.settings-save')||(confirmables.length===1?confirmables[0]:null);

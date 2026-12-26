@@ -365,6 +365,7 @@ function abrirUbicarNotas(ramoId){
   const contar=()=>{
     const n=campos.filter(c=>c.value&&c.value!=='no').length,ok=document.getElementById('m-lugar-ok');
     document.getElementById('m-lugar-error').hidden=true;
+    campos.forEach(c=>c.removeAttribute('aria-invalid'));
     ok.textContent=n?`Ubicar ${n} ${n===1?'nota':'notas'}`:'Guardar';ok.disabled=!campos.some(c=>c.value);
   };
   campos.forEach(c=>c.addEventListener('change',contar));contar();
@@ -416,7 +417,7 @@ function confirmarUbicarNotas(ramoId){
   const campos=[...document.querySelectorAll('#modal-content select[data-suelta]')],vistos=new Set();
   for(const c of campos){
     if(c.value&&c.value!=='no'&&!c.value.endsWith('|lista')&&vistos.has(c.value)){
-      const e=document.getElementById('m-lugar-error');e.textContent='Elegiste el mismo lugar para dos notas. Cambia una.';e.hidden=false;c.focus();return;
+      const e=document.getElementById('m-lugar-error');e.textContent='Elegiste el mismo lugar para dos notas. Cambia una.';e.hidden=false;c.setAttribute('aria-invalid','true');c.focus();return;
     }
     vistos.add(c.value);
   }

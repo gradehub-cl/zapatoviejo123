@@ -151,7 +151,7 @@ for(const [cats,esperada] of [[[cat('Nota',100)],55],[[cat('Rendida',20,32),cat(
   assert(m,'en la USM la sombra existe ('+esperada+')');assert.equal(m.necesaria,esperada);
   assert.equal(run('nfNecesaria(notaNecesariaParaAprobar(r).valor)'),String(esperada),'la sombra y la ficha dicen la misma cifra');
 }
-assert.equal(run('textoEstadoSombra(modeloNotasSombra(r))'),'Necesitas 70 en cada evaluación pendiente.');
+assert.equal(run('textoEstadoSombra(modeloNotasSombra(r))'),'Necesitas 70 en el examen.','con una sola pendiente se nombra');
 m=cargarUSM(curso([cat('Rendida',20,32),cat('Prueba',40),cat('Examen',40)]));
 assert.equal(run('textoEstadoSombra(modeloNotasSombra(r))'),'Necesitas 61 en cada evaluación pendiente.');
 ctx.__m={...m,sesion:{abierta:null}};assert.match(run("botonNotaSombraHTML(__m,__m.pendientes[0])"),/necesitas 61\. /);

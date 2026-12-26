@@ -45,6 +45,16 @@ ctx.__historial=[{anuncio_id:'aviso-sintetico',publicacion:'anterior',dia:'2026-
  {anuncio_id:'aviso-sintetico',publicacion:'actual',dia:'2026-10-31',vistas:3}];
 run('enlazarAdminEditorial(__raiz,__historial,null,__noche)');listeners.click();
 assert.match(destino.innerHTML,/<strong>503<\/strong>/,'el gráfico sí incluye ambas publicaciones desde el inicio');
+// Cambiar la métrica rehace el gráfico: el foco vuelve al botón nuevo (HIG
+// Focus and selection). El primer pintado y el período no lo mueven.
+const metricaBoton=nodo(),focos=[];let tocar;
+metricaBoton.dataset.admMetrica='contactos';metricaBoton.addEventListener=(tipo,fn)=>{tocar=fn;};
+destino.querySelectorAll=s=>s==='[data-adm-metrica]'?[metricaBoton]:[];
+destino.querySelector=s=>({focus(o){focos.push([s,o.preventScroll]);}});
+run('enlazarAdminEditorial(__raiz,__historial,null,__noche)');listeners.click();
+assert.deepEqual(focos,[],'pintar o cambiar el período no mueve el foco');
+tocar();
+assert.deepEqual(focos,[['[data-adm-metrica="contactos"]',true]]);
 // Compara con el período anterior solo si el historial lo cubre entero.
 ctx.__previo=[{dia:'2026-10-18',vistas:10},{dia:'2026-10-27',vistas:20}];
 assert.equal(run("comparacionAlcanceAdmin(__previo,'7',__noche).vistas"),10);
