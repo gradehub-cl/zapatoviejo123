@@ -203,7 +203,8 @@ async function traerAmigos(opc,terminar){
     // «Agrega a tu primer amigo», como si no tuvieras a nadie.
     if(v===amigosVersion){
       if(!amigosListaCache)amigosErrorCarga=mensajeErrorAmigos(e);
-      else if(!opc.silencioso)showToast(mensajeErrorAmigos(e),true);
+      // Sin conexión ya lo dice el aviso de arriba y la lista guardada sigue ahí.
+      else if(!opc.silencioso&&!(typeof navigator!=='undefined'&&navigator.onLine===false))showToast(mensajeErrorAmigos(e),true);
     }
   }finally{amigosCargando=false;terminar();}
   if(v!==amigosVersion)return;
@@ -1450,16 +1451,21 @@ function asistenciaSalaHTML(d,ev){
   return `<div class="grupo-voy-fila" role="group" aria-label="¿Vas a la sala?">${boton(true,'Voy')}${boton(false,'No puedo')}</div>
     <p class="grupo-voy-quienes" aria-live="polite">${esc(linea)}</p>`;
 }
+// Una respuesta a la vez por sala: si se cruzan dos, puede quedar la vieja.
+const salasRespondiendo=new Set();
 async function marcarVoy(d,reserva,va){
-  const antes=(d.asist||[]).slice(),mia=antes.find(a=>a.reserva===reserva&&a.yo);
+  if(salasRespondiendo.has(reserva))return;
+  const mia=(d.asist||[]).find(a=>a.reserva===reserva&&a.yo);
   const ev=eventosGrupo(d.cal).find(e=>e.id===reserva);
   const actual=mia?mia.va:(ev?.yo?true:null),nuevo=actual===va?null:va;
-  d.asist=antes.filter(a=>!(a.reserva===reserva&&a.yo));
-  if(nuevo!==null)d.asist.push({reserva,yo:true,va:nuevo});
+  const poner=mio=>{d.asist=[...(d.asist||[]).filter(a=>!(a.reserva===reserva&&a.yo)),...(mio?[mio]:[])];};
+  poner(nuevo===null?null:{reserva,yo:true,va:nuevo});
   pintarActividadGrupo(d);
   if(typeof vibrar==='function')vibrar('seleccion');
+  salasRespondiendo.add(reserva);
   try{await rpcAmigos('marcar_asistencia_reserva',{p_reserva:reserva,p_va:nuevo});}
-  catch(e){if(d===amigosGrupoDetalle){d.asist=antes;pintarActividadGrupo(d);showToast(mensajeErrorAmigos(e),true);}}
+  catch(e){if(d===amigosGrupoDetalle){poner(mia);pintarActividadGrupo(d);showToast(mensajeErrorAmigos(e),true);}}
+  finally{salasRespondiendo.delete(reserva);}
 }
 // Lo que llegó desde tu última visita a este grupo. Solo en este teléfono: es
 // una comodidad, no un dato tuyo (no va en gradehub_v1 ni en la nube).
@@ -1553,7 +1559,7 @@ function abrirPonerFecha(id,eventoId){
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">Poner fecha</h2>
     <p class="grupo-para">${esc(x.nombre)} · ${esc(mia.r.nombre)}. ${esc(quien)} la puso para ${esc(paraCuandoGrupo(x.fecha,x.hora))}.${!x.hora&&clase?' Te sugerimos la hora de tu clase.':''}</p>
-    <form id="grupo-fecha-form" class="amigos-grupo-form">
+    <form id="grupo-fecha-form" class="amigos-grupo-form" novalidate>
       <label class="modal-label" for="grupo-fecha-dia">Día</label>
       <input id="grupo-fecha-dia" class="amigos-grupo-nombre" type="date" required value="${esc(x.fecha)}">
       <label class="modal-label" for="grupo-fecha-hora">Hora <small>(opcional)</small></label>
@@ -1641,7 +1647,7 @@ function abrirReservaNueva(id,pre={}){
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">Anotar sala</h2>
     ${pre.para?`<p class="grupo-para">${esc(pre.para)}</p>`:''}
-    <form id="amigos-reserva-form" class="amigos-grupo-form">
+    <form id="amigos-reserva-form" class="amigos-grupo-form" novalidate>
       <label class="modal-label" for="amigos-reserva-lugar">Dónde</label>
       <input id="amigos-reserva-lugar" class="amigos-grupo-nombre" type="text" maxlength="60" required autocomplete="off" placeholder="Sala B-12, Biblioteca San Joaquín">
       <label class="modal-label" for="amigos-reserva-fecha">Día</label>
@@ -1662,7 +1668,13 @@ function abrirReservaNueva(id,pre={}){
     const form=ev.currentTarget;
     if(form.hasAttribute('aria-busy'))return;
     const v=k=>document.getElementById('amigos-reserva-'+k).value;
-    if(!v('lugar').trim()){showToast('Escribe dónde',true);return;}
+    // novalidate: los avisos son nuestros, en español, y no la burbuja del navegador.
+    const falta=(k,m)=>{document.getElementById('amigos-reserva-'+k).focus();showToast(m,true);};
+    if(!v('lugar').trim()){falta('lugar','Escribe dónde');return;}
+    const dia=v('fecha');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)){falta('fecha','Elige un día');return;}
+    if(dia<hoy||dia>max){falta('fecha',`Elige un día entre hoy y el ${fechaCorta(max)}`);return;}
+    if(!v('inicio')||!v('fin')){falta(v('inicio')?'fin':'inicio','Elige la hora de inicio y de término');return;}
     if(v('fin')<=v('inicio')){document.getElementById('amigos-reserva-fin').focus();showToast('La hora de término debe ser posterior a la de inicio.',true);return;}
     // Sin código no se manda p_codigo: la llamada queda igual que antes.
     const codigo=v('codigo').trim().replace(/\s+/g,' ');
@@ -1970,7 +1982,7 @@ function pintarActividadGrupo(d){
     d.html=contenido;caja.innerHTML=contenido;
     if(previo){
       const target=previo.dataset;
-      const equivalente=[...caja.querySelectorAll('[data-amigos]')].find(b=>target.amigos&&b.dataset.amigos===target.amigos&&b.dataset.prueba===target.prueba&&b.dataset.reserva===target.reserva);
+      const equivalente=[...caja.querySelectorAll('[data-amigos]')].find(b=>target.amigos&&b.dataset.amigos===target.amigos&&b.dataset.prueba===target.prueba&&b.dataset.reserva===target.reserva&&b.dataset.va===target.va);
       (equivalente||caja.querySelector('h1'))?.focus({preventScroll:true});
     }
   }

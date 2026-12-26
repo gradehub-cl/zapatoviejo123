@@ -316,12 +316,41 @@ function activarBuscadorRamosPerfil(form,{sufijo='',universidades=null,cambio=nu
   if(typeof cargarCursosUC==='function'&&(!universidades||universidades.includes('uc')))cargarCursosUC().then(ok=>{if(ok&&form.isConnected)reindexar();}).catch(()=>{});
   return ()=>indice;
 }
+// Cada campo de validarPerfilProfesor y validarPerfilDirectorio marca su propio
+// control; uno que no calza no se marca, para no culpar a otro (de #2476).
+const CAMPOS_ERROR_PERFIL={nombre:'#pf-nombre',presentacion:'#pf-descripcion',instagram:'#pf-instagram',web:'#pf-web',
+  etiqueta:'#pf-etiqueta',color:'#pf-color',contacto:'#pf-contacto',universidades:'[name="pf-uni"]',categorias:'[name="pf-categoria"]'};
+const erroresPerfilVisibles=new WeakMap();
+function campoErrorPerfil(form,campo){
+  if(campo==='ramos')return form.querySelector('[data-pf-asignar]')||form.querySelector('[data-pf-ramos-editor] input[type=search]');
+  return CAMPOS_ERROR_PERFIL[campo]?form.querySelector(CAMPOS_ERROR_PERFIL[campo]):null;
+}
+function tocaCampoErrorPerfil(campo,el){
+  if(!el)return false;
+  if(campo==='ramos')return !!el.closest?.('[data-pf-ramos-editor]');
+  if(campo==='universidades'||campo==='categorias')return el.name===(campo==='universidades'?'pf-uni':'pf-categoria');
+  return '#'+el.id===CAMPOS_ERROR_PERFIL[campo];
+}
+// Al corregir el campo marcado se borran su aviso y su aria-invalid; lo demás queda.
+function limpiarErrorPerfilAlCorregir(e){
+  const form=e.currentTarget,valido=erroresPerfilVisibles.get(form);
+  if(!valido||!tocaCampoErrorPerfil(valido.campo,e.target))return;
+  erroresPerfilVisibles.delete(form);
+  form.querySelectorAll('[data-error-directorio]').forEach(el=>{if(el.dataset.errorDirectorio===valido.campo)el.textContent='';});
+  form.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
+  const estado=form.querySelector('.profesor-estado');
+  if(estado&&estado.textContent===valido.error)estado.textContent='';
+}
 function mostrarErrorPerfilDirectorio(form,valido){
   form.querySelectorAll('[data-error-directorio]').forEach(el=>{el.textContent=valido&&el.dataset.errorDirectorio===valido.campo?valido.error:'';});
   form.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
-  if(!valido)return;
-  const id={etiqueta:'etiqueta',color:'color',contacto:'contacto',universidades:'ramos-buscar'}[valido.campo];
-  const campo=valido.campo==='ramos'?(form.querySelector('[data-pf-asignar]')||form.querySelector('[data-pf-ramos-editor] input[type=search]')):id?form.querySelector('#pf-'+id):form.querySelector('[name="pf-categoria"]');
+  if(!form.dataset.errorPerfilEnlazado){
+    form.dataset.errorPerfilEnlazado='1';
+    form.addEventListener('input',limpiarErrorPerfilAlCorregir);form.addEventListener('change',limpiarErrorPerfilAlCorregir);
+  }
+  if(!valido){erroresPerfilVisibles.delete(form);return;}
+  erroresPerfilVisibles.set(form,valido);
+  const campo=campoErrorPerfil(form,valido.campo);
   if(campo){campo.setAttribute('aria-invalid','true');campo.focus();}
 }
 let quitarLogoPreviaDirectorio=null;
