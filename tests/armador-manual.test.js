@@ -88,5 +88,5 @@ chk('la grilla de la pestaña usa el nombre corto',/px-b-sigla">Cálculo I</.tes
   const puestos=run('__puestos')||[];
   chk('cargar el plan trae los tres ramos',puestos.length===3);
   chk('la sección escrita a mano llega al ramo',puestos[2]?.seccion===4&&puestos[0]?.seccion===null);
-  console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
+  console.log(`\n${ok} ok, ${fail} fail`);setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app
 })();
