@@ -155,6 +155,10 @@ function armadorManualTraer(ramos,sigue=false){
 function armadorManualVolverHTML(){
   return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>${_proximoHayOferta.falta&&proximoPuedePegar()?'<button type="button" class="px-enlace am-volver" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`;
 }
+// Inicio y la Agenda no prometen bloques que el armador después dice no tener.
+function armadorManualGrillaTexto(estado=S){
+  return armadorManualTabla(estado).generica?'una grilla por horas':'los bloques de tu universidad';
+}
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
   return t.generica
