@@ -632,6 +632,53 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica, mención Oftalmología y Optometría',alias:['Tecnólogo Médico']},
     {n:'Terapia Ocupacional',malla:'USS-TERAPIA-OCUPACIONAL',semestres:10},
   ],
+  // Universidad de La Serena: las 39 carreras de «Carreras por facultad» de
+  // admision.userena.cl (leída el 25-12-2026), con el nombre tal como sale ahí.
+  // Cada una tiene su ficha y su código DEMRE; solo Pedagogía en Educación
+  // General Básica tiene ficha por sede (La Serena y Ovalle), así que va dos
+  // veces con la sede en el nombre. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-userena.md.
+  userena:[
+    {n:'Química y Farmacia'},
+    {n:'Pedagogía en Matemáticas y Física'},
+    {n:'Enfermería'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Astronomía'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Biología y Ciencias Naturales'},
+    {n:'Química'},
+    {n:'Pedagogía en Matemáticas'},
+    {n:'Administración Pública'},
+    {n:'Auditoría'},
+    {n:'Derecho'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Administración de Empresas'},
+    {n:'Pedagogía en Historia y Geografía'},
+    {n:'Periodismo'},
+    {n:'Diseño'},
+    {n:'Licenciatura en Música'},
+    {n:'Pedagogía en Educación General Básica con mención en Lenguaje y Matemática (La Serena)'},
+    {n:'Pedagogía en Educación General Básica con mención en Lenguaje y Matemática (Ovalle)'},
+    {n:'Pedagogía en Castellano y Filosofía'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Musical'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Psicología'},
+    {n:'Traducción Inglés - Español'},
+    {n:'Ingeniería en Biotecnología con mención en Alimentos o Procesos Sustentables'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Arquitectura'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Civil de Minas'},
+    {n:'Ingeniería de Minas'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Ingeniería Mecánica'},
+    {n:'Medicina'},
+  ],
   // Las 32 carreras, 6 bachilleratos y el Plan Común que la UDD lista en
   // udd.cl/admision-pregrado/carreras (revisada el 2026-10-31), con los nombres
   // tal como salen ahí. Concepción no tiene carreras propias: las doce que
