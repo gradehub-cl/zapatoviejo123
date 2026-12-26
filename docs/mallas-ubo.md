@@ -38,10 +38,13 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
 - «Entrenador en Actividad Física y Deporte/Licenciatura en Ciencias de la
   Actividad Física y el Deporte» es una sola ficha y una sola carrera: va con su
   título completo, barra incluida.
-- **Jornadas.** Las 25 fichas dicen «Jornada: Diurna». Lo vespertino
-  (`/vias-de-admision/admision-directa-vespertina/`) es una vía de ingreso, no
-  una ficha de carrera, así que ninguna carrera tiene opción «(vespertino)».
-  Quien entró por vespertino elige la misma carrera.
+- **Jornadas.** 22 fichas dicen solo «Jornada: Diurna». Tres, Derecho,
+  Psicología y Kinesiología, dicen «Jornada Diurna Vespertina (postulación
+  directa en la UBO)»: la jornada diurna y la vespertina comparten la misma
+  ficha, con el mismo título. Lo vespertino entra por
+  `/vias-de-admision/admision-directa-vespertina/`, no tiene ficha propia, así
+  que ninguna carrera tiene opción «(vespertino)». Quien estudia Derecho,
+  Psicología o Kinesiología vespertina elige la misma carrera.
 - **Sedes.** La página no separa sedes: una ficha por carrera.
 - Ingeniería en Informática es la única ficha sin código DEMRE a la vista; la
   página la lista como las demás, así que va.
