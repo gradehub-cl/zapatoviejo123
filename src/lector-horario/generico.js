@@ -54,6 +54,26 @@ function rangoDeTexto(t){
 }
 const sinHorasTexto=t=>String(t||'').replace(/\d{1,2}(?:[:.]\d{2})\s*(?:a\.?\s?m\.?|p\.?\s?m\.?)?(?:\s*(?:-|–|—|a|hasta)\s*\d{1,2}(?:[:.]\d{2})\s*(?:a\.?\s?m\.?|p\.?\s?m\.?)?)?/gi,' ');
 
+// «08:30 hrs.», «09:50h»: la unidad pegada a una hora no es parte del nombre.
+const sinUnidadHoraTexto=t=>t.replace(/(\d{1,2}[:.]\d{2})\s*(?:hrs?|hs|h)(?![\p{L}\d])\.?/giu,'$1');
+// Los días cortos con mayúscula inicial («Mié», «Ma-Ju», «Lu Mi») pasan a
+// mayúsculas y separados, que es como los reconoce partesDeTextoHorario:
+// • «Lun», «Mié», «Jue», «Vie» y «Sáb», siempre.
+// • «Mar», solo con un rango de horas y si no es «del Mar».
+// • Los de dos letras, solo de a dos o más: unidos por guion o barra, o
+//   seguidos y pegados a una hora. «Mi» suelto es parte del nombre.
+const DIA_CORTO_TEXTO='(?:'+['Lun','Lu','(?<!(?:[dD]?el|[dD]e|[aA]l)\\s)Mar','Ma','Mié','Mie','Mi','Jue','Ju','Vie','Vi','Sáb','Sab','Sa','Dom','Do',
+  'LUN','LU','MAR','MA','MIÉ','MIE','MI','JUE','JU','VIE','VI','SÁB','SAB','SA','DOM','DO'].join('|')+')(?!\\p{L})\\.?';
+const DIAS_UNIDOS_RE=new RegExp(`(?<![\\p{L}\\d/–-])${DIA_CORTO_TEXTO}(?:[/–-]${DIA_CORTO_TEXTO})+(?![\\p{L}/])(?!-\\p{L})`,'gu');
+const DIAS_SEGUIDOS=`(?<!\\p{L})${DIA_CORTO_TEXTO}(?:(?:[\\s·|,;/–-]+|\\sy\\s)${DIA_CORTO_TEXTO})+`;
+const DIAS_JUNTO_A_HORA_RE=new RegExp(`${DIAS_SEGUIDOS}(?=[\\s·|,;:(–-]*\\d{1,2}[:.]\\d{2})|(?<=\\d[:.]\\d{2}(?:\\s*[aApP]\\.?\\s?[mM]\\.?)?[\\s·|,;:)–-]*)${DIAS_SEGUIDOS}`,'gu');
+function diasCortosEnMayusculas(t,conRango){
+  const separar=m=>' '+m.replace(/\sy\s|[^\p{L}]+/gu,' ').toUpperCase()+' ';
+  t=t.replace(DIAS_UNIDOS_RE,separar);
+  if(conRango)t=t.replace(DIAS_JUNTO_A_HORA_RE,separar).replace(/(?<!\p{L})(?<!(?:[dD]?el|[dD]e|[aA]l)\s)Mar(?!\p{L})/gu,'MAR');
+  return t.replace(/(?<!\p{L})(?:Lun|Mi[ée]|Jue|Vie|S[áa]b)(?!\p{L})/gu,m=>m.toUpperCase());
+}
+
 // El tipo de clase con la palabra que usa cada universidad: la UChile dice
 // «Auxiliar», otras «Ayudantía» o «Clase». Se guarda tal cual. Se compara sin
 // tildes y con un error de letra, porque el lector lee «Cétedra» o «Ayudantia».
@@ -79,14 +99,18 @@ function tipoGenerico(t){
 }
 // Un código de ramo con su sección: «MA1101-3», «QUIM100 - 5», «ENABC1234/04»,
 // «MAT 1101». El lector cambia la O por un cero dentro de las letras
-// («EC01001»): con al menos dos letras de verdad, se corrige.
-const CODIGO_GENERICO_RE=/(^|[^A-Z0-9])([A-Z][A-Z0]{1,5})[ ]?(\d[\dO]{2,4}[A-Z]?)(?:\s*[-/]\s*(\d{1,3}))?(?![A-Z0-9])/;
+// («EC01001»): con al menos dos letras de verdad, se corrige. La sección de
+// tres cifras puede llevar la letra de la jornada («PGY1121-003D», Duoc).
+const CODIGO_GENERICO_RE=/(^|[^A-Z0-9])([A-Z][A-Z0]{1,5})[ ]?(\d[\dO]{2,4}[A-Z]?)(?:\s*[-/]\s*(\d{3}[A-Z]|\d{1,3}))?(?![A-Z0-9])/;
 function codigoDeTexto(t){
   const m=CODIGO_GENERICO_RE.exec(String(t||''));
   if(!m||(m[2].replace(/0/g,'').length<=1)||/^(SALA|AULA|LAB|AUD|SEC|SECC|GRUPO)$/.test(m[2]))return null;
-  return {codigo:m[2].replace(/0/g,'O')+m[3].replace(/O/g,'0'),seccion:m[4]===undefined?null:seccionValida(Number(m[4])),texto:m[0].slice(m[1].length)};
+  return {codigo:m[2].replace(/0/g,'O')+m[3].replace(/O/g,'0'),seccion:m[4]===undefined?null:seccionValida(parseInt(m[4],10)),texto:m[0].slice(m[1].length)};
 }
-const SECCION_TEXTO_RE=/(?:^|[^\p{L}])sec\p{L}{0,5}\.?\s*:?\s*(\d{1,3})(?!\d)/iu;
+// «Sección 2», «Sec. 003D» o «Paralelo 3» (USM, PUCV, UdeC).
+const SECCION_TEXTO_RE=/(?:^|[^\p{L}])(?:sec\p{L}{0,5}|paralelo)\.?\s*:?\s*(\d{1,3})(?:[A-Z](?![\p{L}\d]))?(?!\d)/iu;
+// El número de inscripción de Banner («NRC 12345», «CRN: 12345») no es un código de ramo.
+const NRC_TEXTO_RE=/(?<![\p{L}\d])(?:NRC|CRN)\s*:?\s*\d+/giu;
 // La sala solo con su palabra delante: «Sala 304», «Sala: B01», «Lab. C-11»,
 // «Aud. Price». Sin palabra, «A-203» podría ser cualquier código.
 const SALA_TEXTO_RE=/\b(sala|aula|auditorio|aud\.?|lab\.?|laboratorio)\s*:?\s*([A-Z0-9][A-Z0-9-]{0,7}(?:\s[A-Z][a-z]+)?)(?=$|[\s,;·|)])/i;
@@ -94,9 +118,9 @@ const SALA_TEXTO_RE=/\b(sala|aula|auditorio|aud\.?|lab\.?|laboratorio)\s*:?\s*([
 // Lo que dice una celda o una línea de lista, separado en sus partes. Lo que
 // sobra, sin horas, días, código, sección, tipo ni sala, es el nombre.
 function partesDeTextoHorario(texto){
-  let t=String(texto||'').replace(/\s+/g,' ').trim();
+  let t=sinUnidadHoraTexto(String(texto||'').replace(/\s+/g,' ').trim()).replace(NRC_TEXTO_RE,' ');
   const rango=rangoDeTexto(t);
-  t=sinHorasTexto(t);
+  t=sinHorasTexto(diasCortosEnMayusculas(t,!!rango));
   const cod=codigoDeTexto(t);
   let codigo=null,seccion=null;
   if(cod&&/[A-Z]{2}/.test(cod.texto)){codigo=cod.codigo;seccion=cod.seccion;t=t.replace(cod.texto,' ');}
