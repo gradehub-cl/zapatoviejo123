@@ -539,6 +539,7 @@ function proximoPintarRamos(){
   const elegidas=_proximo.ramos.map(r=>r.sigla);
   lista.innerHTML=_proximo.ramos.map(proximoRamoHTML).join('');
   proximoAmigosCargar();
+  proximoPreguntarCompartidas();
   if(typeof asegurarDificultadBreve==='function'&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles())
     asegurarDificultadBreve(S.tenant,_proximo.ramos.map(x=>claveCalificarRamo({sigla:x.sigla})),proximoPintarRamos);
   const sug=document.getElementById('px-sugeridos');
@@ -594,7 +595,8 @@ async function proximoCargarSecciones(plan,periodo,siglas){
       const {data,error}=await proximoConEspera(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:s}));
       // Si falla al refrescar, queda lo que ya había (con su hora a la vista).
       if(error)return proximoTieneSecciones(plan,periodo,s);
-      plan.secciones.set(periodo+'|'+s,proximoFilasVigentes(plan,periodo,s,data));
+      const filas=Array.isArray(data)&&data.length?data:await proximoTraerCompartidas(cliente,periodo,s);
+      plan.secciones.set(periodo+'|'+s,proximoFilasVigentes(plan,periodo,s,filas));
       if(Array.isArray(data)&&data.length&&_proximoHayOferta.periodo===periodo)_proximoHayOferta.falta=false;
       plan.seccionesHora.set(periodo+'|'+s,Date.now());
       return true;
@@ -842,6 +844,7 @@ function proximoBloqueosVivos(tabla){
 function proximoCuposFrescura(filas,ahora=Date.now()){
   const t=proximoCuposHora(filas);
   if(!t)return '';
+  if(proximoSonCompartidas(filas))return `Secciones que pegaron otros estudiantes, ${proximoCuando(t,ahora)}. Confírmalas en BuscaCursos.`;
   if(proximoSonPegadas(filas))return `Cupos de cuando los pegaste, ${proximoCuando(t,ahora)}.`;
   const min=Math.max(0,Math.floor((ahora-t)/60000));
   if(min<1)return 'Cupos de BuscaCursos actualizados recién.';

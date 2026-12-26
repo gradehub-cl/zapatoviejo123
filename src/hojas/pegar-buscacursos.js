@@ -169,15 +169,18 @@ function abrirPegarBuscacursos(){
   if(_proximo.aMano)for(const r of _manual.ramos)if(PROXIMO_SIGLA_RE.test(r.sigla)&&_proximo.ramos.length<PROXIMO_MAX_RAMOS&&!_proximo.ramos.some(x=>x.sigla===r.sigla))_proximo.ramos.push({sigla:r.sigla,nombre:r.nombre===r.sigla?'':r.nombre});
   let aviso=null;
   if(typeof track==='function')track('proximo_pegar_abierto',{ramos:_proximo.ramos.length});
+  const deOtros=s=>{const f=_proximo.secciones.get(periodo+'|'+s);return proximoSonCompartidas(f)?f:null;};
   const conteo=s=>{
-    const filas=_proximo.pegadas.get(periodo+'|'+s);
+    const filas=_proximo.pegadas.get(periodo+'|'+s)||deOtros(s);
     if(!filas)return null;
     const libres=filas.filter(f=>f.vacantes_disponibles>0).length,total=filas.length===1?'1 sección':filas.length+' secciones';
+    if(!_proximo.pegadas.has(periodo+'|'+s))return `${total} de otros estudiantes`;
     return filas.every(f=>f.vacantes_disponibles===null)?`${total} · sin dato de cupos`:`${total} · ${libres} con cupos ${proximoCuando(proximoCuposHora(filas))}`;
   };
   const recibir=(texto,html)=>{
     if(!String(texto||'').trim())return;
-    const r=aplicarBuscacursosPegado(leerBuscacursosPegado(texto,html,Date.now(),proximoPeriodo()));
+    const leido=leerBuscacursosPegado(texto,html,Date.now(),proximoPeriodo()),r=aplicarBuscacursosPegado(leido);
+    void proximoCompartirPegadas(leido);
     aviso=r.error?{error:true,texto:r.error}:{texto:r.ok};
     pintar();
     contenido.querySelector('#pb-aviso')?.focus();
@@ -190,10 +193,10 @@ function abrirPegarBuscacursos(){
     else proximoVerHorarios();
   };
   const pintar=()=>{
-    const ramos=_proximo.ramos,listos=ramos.filter(r=>_proximo.pegadas.has(periodo+'|'+r.sigla)).length,todos=ramos.length>0&&listos===ramos.length;
+    const ramos=_proximo.ramos,listos=ramos.filter(r=>_proximo.pegadas.has(periodo+'|'+r.sigla)||deOtros(r.sigla)).length,todos=ramos.length>0&&listos===ramos.length;
     const tactil=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
     contenido.innerHTML=`<div class="modal-title">Pega tus secciones</div>
-      <p class="modal-desc">Tú copias lo que ves en BuscaCursos y te armamos los horarios. Se lee en tu equipo: a tu cuenta van solo los planes que guardes.</p>
+      <p class="modal-desc">Tú copias lo que ves en BuscaCursos y te armamos los horarios. Las secciones que pegas también les sirven a otros estudiantes, sin tu nombre.</p>
       <ol class="pb-pasos">
         <li>${ramos.length?'Abre cada ramo':`Busca un ramo de ${esc(periodo)} en <a class="px-enlace" href="https://buscacursos.uc.cl/?cxml_semestre=${esc(periodo)}" target="_blank" rel="noopener">BuscaCursos</a>`}.</li>
         <li>${tactil?'Mantén apretado un texto de la página, elige «Seleccionar todo» y «Copiar».':'Selecciona la página completa (Ctrl+A o ⌘A) y cópiala (Ctrl+C o ⌘C).'}</li>
