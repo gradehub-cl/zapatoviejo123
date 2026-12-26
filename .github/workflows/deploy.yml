@@ -24,7 +24,26 @@ permissions:
   contents: read
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    # Tres máquinas a la vez. El total sale de la lista: agregar un 4 basta.
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests
+        run: npm test -- --parte=${{ matrix.parte }}/${{ strategy.job-total }}
+
   deploy:
+    # Si falla una sola parte, este job no corre y no se publica nada.
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -33,11 +52,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      # También ensambla los siete JS que se publican (script `prepare`).
       - name: Dependencias fijadas
         run: npm ci
-
-      - name: Tests
-        run: npm test
 
       # CACHE_NAME y los assets salen de acá, no del repo. Si esto no corre,
       # un HTML nuevo puede pedir un JS viejo desde cache y dejar la app a
