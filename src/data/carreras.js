@@ -46,6 +46,37 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil (ingreso desde 2026)',malla:'UBB-CIVIL-2026',desdeIngreso:2026,
       alias:['Malla 2026','Plan 3']},
   ],
+  // UMCE (el Pedagógico): las carreras de pregrado de admision.umce.cl/carreras
+  // que tienen ficha propia en www.umce.cl/carreras/<slug>/ que responde 200,
+  // leídas el 2026-12-26. El nombre es el título de la ficha, no el de la
+  // tarjeta. Fuera: Artes Escénicas (su enlace da 404, sin ficha oficial) y las
+  // de prosecución. Todavía sin malla. Fuente: docs/mallas-umce.md.
+  umce:[
+    {n:'Psicología'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Administración Pública'},
+    {n:'Kinesiología'},
+    {n:'Terapia Ocupacional'},
+    {n:'Pedagogía en Artes Visuales'},
+    {n:'Pedagogía en Música'},
+    {n:'Dirección de Agrupaciones Musicales Instrumentales'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Química con Mención'},
+    {n:'Pedagogía en Biología con Mención'},
+    {n:'Pedagogía en Física con Mención'},
+    {n:'Pedagogía en Matemática con Mención'},
+    {n:'Pedagogía en Educación Básica con mención'},
+    {n:'Pedagogía en Educación Especial con Especialidad en Comunicación y Lenguaje, o Educación de las Personas Sordas o en Aprendizaje'},
+    {n:'Pedagogía en Educación Especial con especialidad en Personas Ciegas y Retos Múltiples'},
+    {n:'Pedagogía en Educación Especial con Especialidad en Discapacidad Mental y Desarrollo Cognitivo'},
+    {n:'Pedagogía en Educación Parvularia con Mención en Integración Curricular'},
+    {n:'Pedagogía en Filosofía'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Castellano'},
+    {n:'Pedagogía en Francés'},
+    {n:'Pedagogía en Alemán'},
+    {n:'Pedagogía en Historia y Geografía'},
+  ],
   // Carreras y vías verificadas en las mallas oficiales UAI. Cada licenciatura
   // o vía distinta tiene su propia opción: no se unen planes incompatibles.
   // Los códigos existentes se conservan; solo se precisa su nombre visible.
@@ -707,6 +738,46 @@ const CARRERAS_DECLARABLES={
     {n:'Técnico Universitario en Robótica y Mecatrónica',malla:'USM-TECNICO-UNIVERSITARIO-EN-ROBOTICA-Y-MECATRONICA',semestres:4},
     {n:'Técnico Universitario en Telecomunicaciones y Redes',malla:'USM-TECNICO-UNIVERSITARIO-EN-TELECOMUNICACIONES-Y-REDES',semestres:4},
   ],
+  // UTEM: las 32 carreras de pregrado de utem.cl/oferta-academica/pregrado/
+  // carreras (leída el 25-12-2026), con el nombre tal como sale en su tarjeta.
+  // Cada una tiene una sola ficha (www.utem.cl/carreras/<slug>/), sin sedes
+  // aparte. Fuera, las dos «Prosecución de estudios», que son continuidad.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-utem.md.
+  utem:[
+    {n:'Ingeniería Civil Matemática'},
+    {n:'Ingeniería Civil Química'},
+    {n:'Ingeniería en Biotecnología'},
+    {n:'Química Industrial'},
+    {n:'Química y Farmacia'},
+    {n:'Diseño en Comunicación Visual'},
+    {n:'Diseño Industrial'},
+    {n:'Trabajo Social'},
+    {n:'Bachillerato en Ciencias de la Ingeniería'},
+    {n:'Ingeniería Civil Biomédica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Ciencia de Datos'},
+    {n:'Ingeniería Civil en Computación mención Informática'},
+    {n:'Ingeniería Civil en Mecánica'},
+    {n:'Ingeniería en Geomensura'},
+    {n:'Ingeniería en Informática'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Industrial'},
+    {n:'Administración Pública'},
+    {n:'Derecho'},
+    {n:'Psicología'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Bibliotecología y Documentación'},
+    {n:'Contador Público y Auditor'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Comercio Internacional'},
+    {n:'Ingeniería en Gestión Turística'},
+    {n:'Ingeniería Civil en Minas'},
+    {n:'Arquitectura'},
+    {n:'Ingeniería Civil en Obras Civiles'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Civil en Prevención de Riesgos y Medioambiente'},
+  ],
   // Duoc UC: las 91 carreras del índice oficial de mallas (malla.duoc.cl,
   // 14-12-2026). Las presenciales traen su malla; las online (FOL) van por
   // bimestres y se declaran sin malla. Menciones y versiones Dual son opciones
@@ -803,6 +874,42 @@ const CARRERAS_DECLARABLES={
     {n:'Técnico en Bioanálisis Clínico, Medicina Transfusional e Imagenología',malla:'DUOC-TECNICO-EN-BIOANALISIS-CLINICO-MEDICINA-TRANSFUSIONAL-E-IMAGENOLOGIA',semestres:4},
     {n:'Administración en Turismo y Hospitalidad',malla:'DUOC-ADMINISTRACION-EN-TURISMO-Y-HOSPITALIDAD',semestres:8},
     {n:'Técnico en Turismo y Hospitalidad',malla:'DUOC-TECNICO-EN-TURISMO-Y-HOSPITALIDAD',semestres:4},
+  ],
+  // Universidad Academia de Humanismo Cristiano: las 28 carreras de pregrado de
+  // «Todas las carreras (A–Z)» de admision2027.academia.cl/carreras (leída el
+  // 25-12-2026), una por ficha /pregrado/<slug>/ y con el nombre de su <h1> tal
+  // como viene. Las vespertinas tienen ficha propia y van aparte. Fuera: Advance,
+  // postgrados y educación continua. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-uahc.md.
+  uahc:[
+    {n:'Animación Digital'},
+    {n:'Antropología'},
+    {n:'Arquitectura'},
+    {n:'Artes y Oficios'},
+    {n:'Ciencia Política y Relaciones Internacionales'},
+    {n:'Cine y Artes Audiovisuales'},
+    {n:'Composición Musical'},
+    {n:'Danza'},
+    {n:'Derecho'},
+    {n:'Derecho Vespertino'},
+    {n:'Diseño en Artes Escénicas'},
+    {n:'Enfermería'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería en Informática y Ciencia de Datos'},
+    {n:'Interpretación Musical'},
+    {n:'Kinesiología'},
+    {n:'Medicina'},
+    {n:'Medicina Veterinaria'},
+    {n:'Obstetricia'},
+    {n:'Producción Musical'},
+    {n:'Psicología'},
+    {n:'Psicología Vespertina'},
+    {n:'Química y Farmacia'},
+    {n:'Teatro'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Trabajo Social'},
+    {n:'Trabajo Social Vespertino'},
   ],
   // Universidad de Valparaíso: las 49 carreras de «Carreras Admisión 2027» de
   // admision.uv.cl/carreras (leída el 23-12-2026), con el nombre tal como sale
@@ -1481,6 +1588,39 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil en Computación e Informática (Coquimbo)',malla:'UCN-COQ-ICCI',alias:['ICCI','Informática','Computación']},
     {n:'Ingeniería Civil Industrial (Coquimbo)',malla:'UCN-COQ-ICI',alias:['ICI','Industrial']},
     {n:'Ingeniería en Tecnologías de Información (Coquimbo)',malla:'UCN-COQ-ITI',alias:['ITI','Informática']},
+  ],
+  // Universidad Bernardo O’Higgins: las 25 fichas de pregrado que enlaza
+  // admision.ubo.cl/carreras (leída el 25-12-2026), con el nombre del título de
+  // cada ficha tal como sale ahí. Diurna y vespertina comparten ficha (lo
+  // vespertino es una vía de ingreso), así que van una vez y sin jornada.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-ubo.md.
+  ubo:[
+    {n:'Derecho'},
+    {n:'Periodismo'},
+    {n:'Trabajo Social'},
+    {n:'Psicología'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Pedagogía en Educación Diferencial con Mención'},
+    {n:'Pedagogía en Educación Física, Deporte y Recreación para Enseñanza Básica y Media'},
+    {n:'Entrenador en Actividad Física y Deporte/Licenciatura en Ciencias de la Actividad Física y el Deporte'},
+    {n:'Contador Auditor'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Mecatrónica'},
+    {n:'Ingeniería en Informática'},
+    {n:'Ingeniería en Realidad Virtual y Diseño de Juegos Digitales'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Medio Ambiente y Sustentabilidad'},
+    {n:'Medicina'},
+    {n:'Medicina Veterinaria'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Enfermería'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Kinesiología'},
+    {n:'Nutrición y Dietética'},
+    {n:'Terapia Ocupacional'},
+    {n:'Fonoaudiología'},
   ],
   // Las tres de la FEN no cambian: son las que ya eligieron cientos de cuentas.
   // El resto sale de admisionuchile.cl (sitemap de carreras y nombre de cada
