@@ -1,0 +1,2424 @@
+{
+  "fuentes": "Programas validados que la Facultad de Medicina de la U. de Chile publica sin iniciar sesión en http://dpi.med.uchile.cl/programa/programas_validados.php, período 2026.1. Las 38 páginas se bajaron de nuevo el 2026-12-25 y su SHA-256 calza con la tabla de docs/mallas-uchile.md.",
+  "alcance": "Los 38 programas que usan las 70 pautas de PRESETS_UCHILE: primer semestre de las ocho carreras de la Facultad de Medicina, contando las cinco menciones de Tecnología Médica.",
+  "limitaciones": "Las citas llevan el porcentaje que publica la página; « | » separa sus columnas. Con examen, el peso de la pauta es el publicado × 0,7, porque la presentación vale 70 % y el examen 30 %: un certamen de 30 % queda en 21. Sin examen, el peso es el publicado. Física I (TMA01002) reparte cada unidad en 0,7, 0,2 y 0,1. Los programas son del primer semestre de 2026 y no prueban los de 2027. Las páginas traen nombres de docentes: no se guardan copias ni se citan nombres. En una entrada falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación.",
+  "programas": [
+    {
+      "codigo": "CBA0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Matemáticas"
+        },
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Matemáticas"
+        },
+        {
+          "carrera": "UCH-OBSTETRICIA",
+          "ramo": "Matemáticas"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=CBA0102&periodof=2026.1",
+      "sha256": "a82e8b62fb0e51dc83cb20c9176b50e26f66a18188d7e66e8fcdc1cb0a96f3ec",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 2 | 30.00 %",
+        "Promedio Talleres Grupales | 20.00 %",
+        "Certamen 1 | 30.00 %",
+        "Portafolio | 10.00 %",
+        "Trabajo Práctico | 10.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.00",
+        "Nota de presentación, debe ser mayor o igual a 5.00. Además se debe cumplir: Nota Certamen 1, Nota Certamen 2, Promedio Trabajos Grupales, Portafolio y Trabajo Práctico, mayor o igual a 4.00."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Talleres grupales» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Talleres grupales",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Portafolio",
+          7
+        ],
+        [
+          "Trabajo práctico",
+          7
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "CBA0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Matemáticas y estadística"
+        },
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Matemáticas y estadística"
+        },
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Matemáticas y estadística"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=CBA0103&periodof=2026.1",
+      "sha256": "e6cd6c112be9928d1929b8d0376f354106cb1df5b04d00d488e83a01e592dfd6",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 30.00 %",
+        "Certamen 2 | 30.00 %",
+        "Promedio Talleres Grupales | 10.00 %",
+        "Portafolio | 10.00 %",
+        "Trabajo Práctico | 10.00 %",
+        "Informe estadístico | 10.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.00",
+        "Nota de presentación, debe ser mayor o igual a 5.00. Además se debe cumplir: Nota Certamen 1, Nota Certamen 2, Promedio Trabajos Grupales, Informe Estadístico, Portafolio y Trabajo Práctico, mayor o igual a 4.00."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Talleres grupales» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Talleres grupales",
+          7,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Portafolio",
+          7
+        ],
+        [
+          "Trabajo práctico",
+          7
+        ],
+        [
+          "Informe estadístico",
+          7
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "CBA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-OBSTETRICIA",
+          "ramo": "Química general y orgánica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=CBA0104&periodof=2026.1",
+      "sha256": "50bdd97c6417fac83123d3e1f5fd0cd17197373584113c9da7fd9bb615cdfa62",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1. Química General | 20.00 %",
+        "Certamen 2. Química General | 25.00 %",
+        "Certamen 3. Química Orgánica | 25.00 %",
+        "Controles de seminarios, TBL y trabajo práctico 1. | 30.00 %",
+        "Se realizarán en total 12 controles. NO SE ELIMINARÁ NOTAS DE PRUEBA.",
+        "Promedio ponderado de los 3 certámenes igual o sobre 4,00.",
+        "Promedio de las pruebas de seminarios, trabajo práctico y TBL igual o sobre 4,00."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          20
+        ],
+        [
+          "Certamen 2",
+          25
+        ],
+        [
+          "Certamen 3",
+          25
+        ],
+        [
+          "Controles de seminarios, talleres y trabajo práctico",
+          30,
+          {
+            "slots": 12,
+            "slotLabel": "Control"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "CBA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Química general y orgánica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=CBA0105&periodof=2026.1",
+      "sha256": "417f8606cd876af20fb223ba370a10c131a5a6ac985799c5c8701beaa6275592",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Promedio semestral de controles de seminarios y trabajos prácticos. | 30.00 %",
+        "Certamen-2 | 20.00 %",
+        "Certamen-3 | 20.00 %",
+        "Certamen-1 | 20.00 %",
+        "Evaluación de presentación oral en grupo | 10.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.00",
+        "correspondientes en total a 13 pruebas breves de desarrollo individuales",
+        "Será de carácter obligatoria y reprobatoria.",
+        "Si la nota de presentación es igual o inferior a 3.44, el(la) estudiante pierde el derecho a evaluación",
+        "En este caso la calificación final del curso será igual a la nota de presentación.",
+        "No tener nota inferior a 4,0 en ninguno de los tres certámenes.",
+        "No tener nota promedio de los trabajos prácticos / seminarios inferior a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El examen es reprobatorio, pero el programa no dice con qué nota final queda quien lo reprueba: la app la deja en 3,9.",
+        "No dice qué pasa con una presentación entre 3,45 y 3,49."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Controles de seminarios y trabajos prácticos",
+          21,
+          {
+            "slots": 13,
+            "slotLabel": "Control"
+          }
+        ],
+        [
+          "Certamen 1",
+          14
+        ],
+        [
+          "Certamen 2",
+          14
+        ],
+        [
+          "Certamen 3",
+          14
+        ],
+        [
+          "Presentación oral en grupo",
+          7
+        ],
+        [
+          "Examen",
+          30,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "CBA0106",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Química general y orgánica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=CBA0106&periodof=2026.1",
+      "sha256": "444ebdfc78c668bbb9b89b67efb2654550ce8c9ea50aea23733ba5271399e50c",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 23.00 %",
+        "Certamen 2 | 23.00 %",
+        "Certamen 3 | 23.00 %",
+        "Controles de seminarios, laboratorio y TBL | 31.00 %",
+        "Promedio ponderado de los 3 certámenes igual o superior a 4,00.",
+        "Promedio de las pruebas de seminarios, laboratorios y TBL igual o superior a 4,00"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9.",
+        "La pauta deja «Controles de seminarios, laboratorio y talleres» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          23
+        ],
+        [
+          "Certamen 2",
+          23
+        ],
+        [
+          "Certamen 3",
+          23
+        ],
+        [
+          "Controles de seminarios, laboratorio y talleres",
+          31,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "ENA0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Biología y genética"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=ENA0102&periodof=2026.1",
+      "sha256": "f934ca9583824090bcbd38b04c406ab6f2cee61e847d5b8c55fbe9dc782023ca",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 17.00 %",
+        "Certamen 2 | 17.00 %",
+        "Certamen 3 | 17.00 %",
+        "Certamen 4 | 17.00 %",
+        "Certamen 5 | 17.00 %",
+        "Controles TPs y seminarios | 15.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Final de curso | 30.00%",
+        "Nota mínima para eximirse: 5",
+        "No tener nota inferior a 4,0 en ninguno de los cinco certámenes.",
+        "No tener nota promedio de los trabajos prácticos / seminarios inferior a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Controles de trabajos prácticos y seminarios» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          11.9
+        ],
+        [
+          "Certamen 2",
+          11.9
+        ],
+        [
+          "Certamen 3",
+          11.9
+        ],
+        [
+          "Certamen 4",
+          11.9
+        ],
+        [
+          "Certamen 5",
+          11.9
+        ],
+        [
+          "Controles de trabajos prácticos y seminarios",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "ENA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Salud y sociedad"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=ENA0104&periodof=2026.1",
+      "sha256": "6ef53978e3edebe5e8638ddf1bf1d92016562e12854addcd16bc3efe37daa6b6",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Portafolio I | 30.00 %",
+        "Portafolio II | 25.00 %",
+        "Salud y Comunicaciones | 30.00 %",
+        "coevaluación de pares | 15.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Portafolio I",
+          30
+        ],
+        [
+          "Portafolio II",
+          25
+        ],
+        [
+          "Salud y comunicaciones",
+          30
+        ],
+        [
+          "Coevaluación de pares",
+          15
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "ENA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Educación y enfermería"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=ENA0105&periodof=2026.1",
+      "sha256": "f95ba2020fbc62c83dff5f764b912f24b6d82757aad2ee7eec8dc86d20dc8d51",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Prueba | 50.00 %",
+        "Análisis de un diagnóstico educativo | 40.00 %",
+        "Paradigmas y modelos de educación | 10.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Prueba",
+          50
+        ],
+        [
+          "Análisis de un diagnóstico educativo",
+          40
+        ],
+        [
+          "Paradigmas y modelos de educación",
+          10
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "ENA0106",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-ENFERMERIA",
+          "ramo": "Disciplina y profesión de enfermería"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=ENA0106&periodof=2026.1",
+      "sha256": "26b3a3baba0408ec2b221fdcd0ea515e231229afdae0bd79698d974b7e792e00",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Prueba unidad 1 | 20.00 %",
+        "Trabajo historia de la Enfermería | 20.00 %",
+        "Trabajo integrador “Rol del profesional de Enfermería y fundamentos disciplinares\" | 10.00 %",
+        "Talleres de Autoconocimiento, Unidad 2 | 30.00 %",
+        "Prueba Unidad III | 15.00 %",
+        "Bioseguridad y Técnica de lavado de manos | 5.00 %",
+        "Unidad 2: Las actividades evaluadas son obligatorias y fundamentales para aprobar el curso. Su no realización implica reprobar la asignatura."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta deja «Talleres de autoconocimiento (Unidad 2)» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Prueba Unidad 1",
+          20
+        ],
+        [
+          "Trabajo de historia de la enfermería",
+          20
+        ],
+        [
+          "Trabajo integrador: rol profesional y fundamentos disciplinares",
+          10
+        ],
+        [
+          "Talleres de autoconocimiento (Unidad 2)",
+          30,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Prueba Unidad 3",
+          15
+        ],
+        [
+          "Bioseguridad y lavado de manos",
+          5
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "FOA0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Anatomía"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=FOA0102&periodof=2026.1",
+      "sha256": "0ca2d9c7b5b39c06c113a4e4c19e53722ab044e62c00627438589de48ce668f7",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 22.00 %",
+        "Certamen 2 | 22.00 %",
+        "Certamen 3 | 24.00 %",
+        "Controles de trabajos prácticos | 25.00 %",
+        "Seminario de Bases anatómicas de casos clínicos | 7.00 %",
+        "Ponderan 60% teorico y 40% práctico"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta deja «Controles de trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          22
+        ],
+        [
+          "Certamen 2",
+          22
+        ],
+        [
+          "Certamen 3",
+          24
+        ],
+        [
+          "Controles de trabajos prácticos",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Seminario de casos clínicos",
+          7
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "FOA0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Introducción a la fonoaudiología"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=FOA0103&periodof=2026.1",
+      "sha256": "3d1f43d3065d593bad9f85ee5be37dddbf341b50d97541fcf0ce175ff2e0a10c",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 20.00 %",
+        "Certamen 2 | 20.00 %",
+        "Certamen 3 | 20.00 %",
+        "Pasos Clínicos | 10.00 %",
+        "AVM | 10.00 %",
+        "ECOE | 10.00 %",
+        "Controles | 10.00 %"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta deja «Controles de lectura» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          20
+        ],
+        [
+          "Certamen 2",
+          20
+        ],
+        [
+          "Certamen 3",
+          20
+        ],
+        [
+          "Pasos clínicos",
+          10
+        ],
+        [
+          "Trabajo AVM",
+          10
+        ],
+        [
+          "ECOE",
+          10
+        ],
+        [
+          "Controles de lectura",
+          10,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "FOA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Morfosintaxis española"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=FOA0104&periodof=2026.1",
+      "sha256": "e3bd5c40bf33d46f04e5f619c7d927be7f77b24228b1fe6ba7f3d9740a6445f9",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Prueba 1: : Palabras funcionales y de contenido | 20.00 %",
+        "Prueba 2: Análisis TEGE | 20.00 %",
+        "Prueba 3: Análisis funcional de oraciones | 20.00 %",
+        "Prueba 4: Análisis Sintaxis Compleja | 20.00 %",
+        "Prueba 5: Análisis morfológico y sintáctico integrado. | 20.00 %",
+        "Si el/la estudiante obtiene una calificación inferior a 4,0 en la evaluación recuperativa de una unidad, no acreditará el logro de los resultados de aprendizaje de dicha unidad, lo que implicará la reprobación del curso"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Prueba 1: palabras funcionales y de contenido",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Prueba 2: análisis TEGE",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Prueba 3: análisis funcional de oraciones",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Prueba 4: sintaxis compleja",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Prueba 5: análisis morfológico y sintáctico",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "FOA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-FONOAUDIOLOGIA",
+          "ramo": "Fonética y fonología españolas"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=FOA0105&periodof=2026.1",
+      "sha256": "d260f0f35cc6a648f4f8044facd60d9334d4c4fa7c3891cd87ec6ef26820cc7b",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen U1 | 20.00 %",
+        "Controles U1 | 10.00 %",
+        "Certamen U2 | 20.00 %",
+        "Taller 1 U2 | 5.00 %",
+        "Taller 2 U2 | 10.00 %",
+        "Taller 3 U2 | 15.00 %",
+        "Trabajo de Indagación | 20.00 %",
+        "Para aprobar: ≥4,0 en Certamen Individual U1 y en U2.",
+        "nota final del certamen = mayor entre 1ª y recuperativa"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9.",
+        "La pauta deja «Controles Unidad 1» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen Unidad 1",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Controles Unidad 1",
+          10,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Certamen Unidad 2",
+          20,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ],
+        [
+          "Taller 1",
+          5
+        ],
+        [
+          "Taller 2",
+          10
+        ],
+        [
+          "Taller 3",
+          15
+        ],
+        [
+          "Trabajo de indagación",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "KIA0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Fundamentos de la kinesiología"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=KIA0102&periodof=2026.1",
+      "sha256": "005718d41fbf0b1c83b7134adbc296ef0d887bc79004e60f5a6f4f3a2f6c450c",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Búsqueda bibliográfica y sistematización de la información. | 10.00 %",
+        "Kinesiología: del pasado al presente | 15.00 %",
+        "Kinesiología: del presente al futuro | 15.00 %",
+        "Pitch: ¿Qué es la Kinesiología? | 20.00 %",
+        "Seminario ¿Conociendo las Especialidades de la Kinesiología | 10.00 %",
+        "La Kinesiología y su aporte a la salud de la población. | 30.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Búsqueda bibliográfica y sistematización",
+          10
+        ],
+        [
+          "Kinesiología: del pasado al presente",
+          15
+        ],
+        [
+          "Kinesiología: del presente al futuro",
+          15
+        ],
+        [
+          "Pitch: ¿qué es la kinesiología?",
+          20
+        ],
+        [
+          "Seminario de especialidades",
+          10
+        ],
+        [
+          "Aporte a la salud de la población",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "KIA0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Anatomía estructural I"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=KIA0103&periodof=2026.1",
+      "sha256": "ade4529d03d15571bbc92b45cbfd0f75c36257db4046ee0221410e5930f7a46a",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "Certamen 1 | 25.00 %",
+        "Certamen 2 | 25.00 %",
+        "Certamen 3 | 25.00 %",
+        "Promedio Controles | 25.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen Final | 30.00%",
+        "Nota mínima para eximirse: 5.00",
+        "Los casos en que la nota de presentación esté en el rango de 3.95 a 3.99 tendrán dos",
+        "Los casos en que la nota de presentación esté en el rango de 3.45 a 3.49 tendrán una única",
+        "No tener nota inferior a 4,0 en ninguno de los tres certámenes.",
+        "No tener nota promedio de los trabajos prácticos a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "Los rangos publicados (3,95 a 3,99 y 3,45 a 3,49) no dicen qué pasa entre medio; la app lo avisa.",
+        "A la condición de los trabajos prácticos le falta una palabra («promedio de los trabajos prácticos a 4,0»): se leyó como promedio no inferior a 4,0.",
+        "La pauta deja «Controles» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          17.5
+        ],
+        [
+          "Certamen 2",
+          17.5
+        ],
+        [
+          "Certamen 3",
+          17.5
+        ],
+        [
+          "Controles",
+          17.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "KIA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Histología y embriología"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=KIA0104&periodof=2026.1",
+      "sha256": "cc37384311d62c8f65621d35e5c911c25e879ae98fd98c708a8361a7152c442c",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen Teórico-práctico 1 | 25.00 %",
+        "Certamen Teórico-práctico 2 | 25.00 %",
+        "Certamen Teórico-práctico 3 | 25.00 %",
+        "Promedio controles TP | 20.00 %",
+        "guía TP | 5.00 %",
+        "promedio de al menos 9 controles de entrada a TP",
+        "Promedio de certámenes≥ 4,0 con máximo un certamen con nota entre 3,50 y 3,99; promedio de controles de trabajos prácticos ≥ 4.00."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9.",
+        "La pauta deja «Controles de trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen teórico-práctico 1",
+          25,
+          {
+            "min": 3.5,
+            "cap": 3.9,
+            "exacto": true
+          }
+        ],
+        [
+          "Certamen teórico-práctico 2",
+          25,
+          {
+            "min": 3.5,
+            "cap": 3.9,
+            "exacto": true
+          }
+        ],
+        [
+          "Certamen teórico-práctico 3",
+          25,
+          {
+            "min": 3.5,
+            "cap": 3.9,
+            "exacto": true
+          }
+        ],
+        [
+          "Controles de trabajos prácticos",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Guía de trabajos prácticos",
+          5
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "KIA0106",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-KINESIOLOGIA",
+          "ramo": "Biología celular y molecular"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=KIA0106&periodof=2026.1",
+      "sha256": "d3f05f93cf0820fd53605f826a9515e1d8c01421dc4305a85a8d5b9553c3b97e",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "certamen 1 | 23.00 %",
+        "Certamen 2 | 23.00 %",
+        "Certamen 3 | 23.00 %",
+        "Certámenes de talleres de actividades prácticas y de seminario | 31.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen final | 30.00%",
+        "Nota mínima para eximirse: 5.00",
+        "3 pruebas de desarrollo cuya ponderación conjunta es del 31%",
+        "Nota mínima para eximirse: 5,00 (con 4,99 NO se exime)",
+        "No tener nota inferior a 4,0 en ninguno de los tres certámenes teóricos.",
+        "No tener nota promedio de los certámenes de talleres de trabajos prácticos / seminarios inferior a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          16.1
+        ],
+        [
+          "Certamen 2",
+          16.1
+        ],
+        [
+          "Certamen 3",
+          16.1
+        ],
+        [
+          "Certámenes de talleres y seminarios",
+          21.7,
+          {
+            "slots": 3
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "MED0101",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-MEDICINA",
+          "ramo": "Matemáticas"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=MED0101&periodof=2026.1",
+      "sha256": "800d838f515ae4271c480258683bea13fa8c1b42e35283592af5b7763b926fa9",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Trabajo Practico | 10.00 %",
+        "Certamen 1 | 25.00 %",
+        "Certamen 2 | 25.00 %",
+        "Certamen 3 | 25.00 %",
+        "Promedio de Controles | 15.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.0",
+        "Certamen 1 mayor o igual a 4.00 Certamen 2 mayor o igual a 4.00 Certamen 3 mayor o igual a 4.00 Promedio de Controles mayor o igual a 4.00 Trabajo Práctico mayor o igual a 4.00"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Controles» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Trabajo práctico",
+          7
+        ],
+        [
+          "Certamen 1",
+          17.5
+        ],
+        [
+          "Certamen 2",
+          17.5
+        ],
+        [
+          "Certamen 3",
+          17.5
+        ],
+        [
+          "Controles",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "MED0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-MEDICINA",
+          "ramo": "Anatomía I"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=MED0102&periodof=2026.1",
+      "sha256": "933a566a8b10de41e02e48023229c75e4f762f19c96a3366ec3db8604dcb541e",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Primer certamen Teórico / Práctico | 20.00 %",
+        "Segundo certamen Teórico / Práctico | 20.00 %",
+        "Tercer certamen teórico / práctico | 20.00 %",
+        "Controles de Trabajo Práctico | 20.00 %",
+        "Control de seminario | 15.00 %",
+        "Presentación de casos clínicos | 5.00 %",
+        "Tener promedio simple de certámenes igual o superior a 3.95",
+        "No sobrepasar el 20% de inasistencias permitidas.",
+        "La nota final será el promedio entre el PP y la CAs."
+      ],
+      "faltantes_y_ambiguedades": [
+        "Quien no cumple el mínimo de certámenes o de asistencia queda con el promedio entre 1,0 y su ponderado. La app solo la deja en 3,9 y lo avisa.",
+        "La pauta deja «Controles de trabajos prácticos», «Control de seminario» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Primer certamen teórico-práctico",
+          20
+        ],
+        [
+          "Segundo certamen teórico-práctico",
+          20
+        ],
+        [
+          "Tercer certamen teórico-práctico",
+          20
+        ],
+        [
+          "Controles de trabajos prácticos",
+          20,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Control de seminario",
+          15,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Presentación de casos clínicos",
+          5
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "MED0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-MEDICINA",
+          "ramo": "Química general y orgánica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=MED0103&periodof=2026.1",
+      "sha256": "1f16c0021de858ccdbd372f6a778b8add2a6f535716015d2bd22678f4ac55762",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 30.00 %",
+        "Certamen 2 | 30.00 %",
+        "Pruebas de Seminario | 40.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen Ordinario | 30.00%",
+        "Nota mínima para eximirse: 5.5",
+        "sin notas bajo 4 en ninguno de los 2 certámenes ni en el promedio de notas de seminario",
+        "Una oportunidad: quienes tengan nota de presentación entre 3,50 a 3,94. Reprobación: nota de presentación menor a 3,49."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "Los rangos publicados (3,50 a 3,94 y menor a 3,49) no dicen qué pasa con 3,49 exacto.",
+        "La pauta deja «Pruebas de seminario» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Pruebas de seminario",
+          28,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "MED0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-MEDICINA",
+          "ramo": "Introducción a la profesión médica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=MED0104&periodof=2026.1",
+      "sha256": "934b759c441e537babb6c72953f55e0073796e84c862bf54b3a520a50989b15a",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen Unidad de Curso de vida y comunicación efectiva | 30.00 %",
+        "Certamen Unidad de primeros auxilios y signos vitales | 20.00 %",
+        "Certamen Unidad “Ser médica/o en la Universidad de Chile” | 20.00 %",
+        "Trabajo grupal Unidad “ser médica/o en la Universidad de Chile” | 15.00 %",
+        "Evaluación práctica Unidad primeros auxilios y signos vitales | 15.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.0",
+        "con nota de presentación entre 3,50 y 3,94 solo tendrá derecho a una oportunidad, y con nota de presentación igual o inferior a 3,44 perderá el derecho a evaluación final, quedando reprobado/a con esa nota como calificación final del curso"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "No dice qué pasa con una presentación entre 3,45 y 3,49."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen curso de vida y comunicación efectiva",
+          21
+        ],
+        [
+          "Certamen primeros auxilios y signos vitales",
+          14
+        ],
+        [
+          "Certamen ser médica/o en la Universidad de Chile",
+          14
+        ],
+        [
+          "Trabajo grupal ser médica/o",
+          10.5
+        ],
+        [
+          "Evaluación práctica de primeros auxilios",
+          10.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "MED0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-MEDICINA",
+          "ramo": "Medicina, persona y sociedad"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=MED0105&periodof=2026.1",
+      "sha256": "d9dd27d949082ec34ff5e10370a767259444a57a19db8d000d5aa651d8f16a91",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 20.00 %",
+        "Certamen 2 | 30.00 %",
+        "Trabajo 1: Trayectorias de Salud Familiar y Transformaciones Sociosanitarias en Chile | 15.00 %",
+        "Trabajo 2: Itinerarios Terapéuticos y Aspectos Subjetivos de los PSEAC (Grupal) | 15.00 %",
+        "Controles de lectura (Individual) y trabajos prácticos | 20.00 %",
+        "Nota final igual o superior a 4,0, sin aproximación",
+        "Obtener un promedio igual o superior a 4,0 en los certámenes del curso."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice con qué nota queda quien no cumple un mínimo: la app la deja en 3,9.",
+        "La pauta deja «Controles de lectura y trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          20
+        ],
+        [
+          "Certamen 2",
+          30
+        ],
+        [
+          "Trabajo 1: trayectorias de salud familiar",
+          15
+        ],
+        [
+          "Trabajo 2: itinerarios terapéuticos",
+          15
+        ],
+        [
+          "Controles de lectura y trabajos prácticos",
+          20,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "NUA0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Histología"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=NUA0103&periodof=2026.1",
+      "sha256": "ade2b9ba7cc3b2cbde0d4a773bfeefe60ba73af582a35498166b2d3d235f2ab9",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1. Unidad 1 | 15.00 %",
+        "Certámen 2. Unidad 1 | 15.00 %",
+        "Certamen 3, Unidad 2 | 15.00 %",
+        "Certámen 4. Unidad 2 | 15.00 %",
+        "Seminarios | 20.00 %",
+        "Control | 20.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen teórico y práctico | 30.00%",
+        "Nota mínima para eximirse: 5",
+        "No tener nota inferior a 4,0 en ninguno de los cuatro certámenes.",
+        "No tener nota promedio de los trabajos prácticos / seminario inferior a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Seminarios», «Controles de trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1 (Unidad 1)",
+          10.5
+        ],
+        [
+          "Certamen 2 práctico (Unidad 1)",
+          10.5
+        ],
+        [
+          "Certamen 3 (Unidad 2)",
+          10.5
+        ],
+        [
+          "Certamen 4 práctico (Unidad 2)",
+          10.5
+        ],
+        [
+          "Seminarios",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles de trabajos prácticos",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "NUA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Anatomía"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=NUA0104&periodof=2026.1",
+      "sha256": "492e3d4b33685d7b51083a8f1082dbb00463fe12776b123d7599aa8b9c3cf8de",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen teórico 1 | 15.00 %",
+        "Certamen práctico 1 | 10.00 %",
+        "Certamen teórico 2 | 20.00 %",
+        "Certamen práctico 2 | 10.00 %",
+        "Certamen teórico 3 | 20.00 %",
+        "Certamen práctico 3 | 10.00 %",
+        "Bitácora Anatómica | 15.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen teórico 1",
+          15
+        ],
+        [
+          "Certamen práctico 1",
+          10
+        ],
+        [
+          "Certamen teórico 2",
+          20
+        ],
+        [
+          "Certamen práctico 2",
+          10
+        ],
+        [
+          "Certamen teórico 3",
+          20
+        ],
+        [
+          "Certamen práctico 3",
+          10
+        ],
+        [
+          "Bitácora anatómica",
+          15
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "NUA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Bases disciplinares y ética"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=NUA0105&periodof=2026.1",
+      "sha256": "bd585044119a6b3036070e2fd50b64df1081976de40722a84c8c6b47b195cc25",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Presentación búsqueda bibliográfica | 15.00 %",
+        "Informe búsqueda bibliográfica | 15.00 %",
+        "Antropometría en la FacMed | 15.00 %",
+        "Visitas en terreno | 15.00 %",
+        "Presentación experiencia en terreno | 15.00 %",
+        "Evaluación de pares - visitas en terreno | 5.00 %",
+        "Portafolio | 20.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Presentación de búsqueda bibliográfica",
+          15
+        ],
+        [
+          "Informe de búsqueda bibliográfica",
+          15
+        ],
+        [
+          "Antropometría en la FacMed",
+          15
+        ],
+        [
+          "Visitas en terreno",
+          15
+        ],
+        [
+          "Presentación de la experiencia en terreno",
+          15
+        ],
+        [
+          "Evaluación de pares de las visitas",
+          5
+        ],
+        [
+          "Portafolio",
+          20
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "NUA0106",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-NUTRICION",
+          "ramo": "Alimentos I"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=NUA0106&periodof=2026.1",
+      "sha256": "7cde6deef9083fb8c1cd73029dd335864411f6ca57c05533b2973c336d173793",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Presentación de Seminario | 10.00 %",
+        "Certámenes | 60.00 %",
+        "Controles de unidad y laboratorios | 20.00 %",
+        "Visita a terreno | 10.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.0",
+        "Reprobatorio: escrito u oral",
+        "Se considerará eximición con nota igual o superior a 5,0 (Sin notas inferiores a 4.0 en los certámenes y promedio de controles)."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El examen es reprobatorio, pero el programa no dice con qué nota final queda quien lo reprueba: la app la deja en 3,9.",
+        "La pauta deja «Controles de unidad y laboratorios» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Presentación de seminario",
+          7
+        ],
+        [
+          "Certámenes",
+          42,
+          {
+            "slots": 3
+          }
+        ],
+        [
+          "Controles de unidad y laboratorios",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Visita a terreno",
+          7
+        ],
+        [
+          "Examen",
+          30,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "OBA0102",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-OBSTETRICIA",
+          "ramo": "Biología y genética"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=OBA0102&periodof=2026.1",
+      "sha256": "bd3b2e8f8f8f0b54c0ec37c71006283ab1b7f5a5a492e1edcf783b878ca43bed",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "Certamen 1 (clases 1-8) | 16.00 %",
+        "Certamen 2 (clases 9-17) | 16.00 %",
+        "Certamen 3 (clases 18-27) | 32.00 %",
+        "ABP | 10.00 %",
+        "Informe ABP Biología | 5.00 %",
+        "Informe ABP | 5.00 %",
+        "Promedio controles de Seminarios y, trabajos prácticos | 16.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "carácter reprobatorio",
+        "Nota de presentación a examen (1ª oportunidad) ≥ 5,0",
+        "Ningún certamen < 4,0",
+        "2ª oportunidad: nota ≥ 3,49 y ≤ 3,94.",
+        "Curso no posee exención de examen."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El examen es reprobatorio, pero el programa no dice con qué nota final queda quien lo reprueba: la app la deja en 3,9.",
+        "Se contradice en la eximición: dice «Curso no posee exención de examen» y a la vez pide 5,0 de presentación. No se carga y la app lo avisa.",
+        "El segundo informe se publica solo como «Informe ABP»; su observación dice que es de Genética.",
+        "El rango de una sola oportunidad de examen parte en 3,49; el aviso de la app dice 3,50.",
+        "La pauta deja «Controles de seminarios y trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          11.2
+        ],
+        [
+          "Certamen 2",
+          11.2
+        ],
+        [
+          "Certamen 3",
+          22.4
+        ],
+        [
+          "ABP",
+          7
+        ],
+        [
+          "Informe ABP biología",
+          3.5
+        ],
+        [
+          "Informe ABP genética",
+          3.5
+        ],
+        [
+          "Controles de seminarios y trabajos prácticos",
+          11.2,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "OBA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-OBSTETRICIA",
+          "ramo": "Fundamentos humanistas para la atención en salud sexual y reproductiva"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=OBA0104&periodof=2026.1",
+      "sha256": "5c628fe87908b31912925182e16d3f1828a2ed3778b4cf23aa49760d8437e33e",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "TBL. | 25.00 %",
+        "Estudio de caso evaluado. | 25.00 %",
+        "Presentación oral. | 25.00 %",
+        "Informe reflexivo. | 25.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen 1° oprotunidad | 30.00%",
+        "Nota mínima para eximirse: 5.25"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Taller TBL",
+          17.5
+        ],
+        [
+          "Estudio de caso (seminario)",
+          17.5
+        ],
+        [
+          "Presentación oral",
+          17.5
+        ],
+        [
+          "Informe reflexivo",
+          17.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "OBA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-OBSTETRICIA",
+          "ramo": "Demografía y epidemiología"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=OBA0105&periodof=2026.1",
+      "sha256": "ed2de5275c0bf460bcf1b613cc91e44129ae01c85a8b8487bef6c60395d180f9",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certámen Unidad de Demografía | 20.00 %",
+        "Certámen Unidad de Epidemiología | 20.00 %",
+        "Debate | 20.00 %",
+        "Trabajo Grupal Integrado | 20.00 %",
+        "Controles de lectura dirigida | 20.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen | 30.00%",
+        "Nota mínima para eximirse: 5.3",
+        "Examen reprobatorio.",
+        "Todas las ausencias a actividades obligatorias han sido justificadas debidamente",
+        "Todas sus notas parciales son superiores o iguales a 4.0.",
+        "Si la nota de presentación es igual o inferior a 3.44, el(la) estudiante reprueba el curso."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El examen es reprobatorio, pero el programa no dice con qué nota final queda quien lo reprueba: la app la deja en 3,9.",
+        "No dice qué pasa con una presentación entre 3,45 y 3,49.",
+        "La eximición también exige inasistencias justificadas: la app no registra asistencia y pide confirmarlo.",
+        "La pauta deja «Controles de lectura dirigida» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen de demografía",
+          14
+        ],
+        [
+          "Certamen de epidemiología",
+          14
+        ],
+        [
+          "Debate",
+          14
+        ],
+        [
+          "Trabajo grupal integrado",
+          14
+        ],
+        [
+          "Controles de lectura dirigida",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TMA01001",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TECMED",
+          "ramo": "Tecnología médica y salud"
+        },
+        {
+          "carrera": "UCH-TECMED-BIOANALISIS",
+          "ramo": "Tecnología médica y salud"
+        },
+        {
+          "carrera": "UCH-TECMED-IMAGENOLOGIA",
+          "ramo": "Tecnología médica y salud"
+        },
+        {
+          "carrera": "UCH-TECMED-MORFO",
+          "ramo": "Tecnología médica y salud"
+        },
+        {
+          "carrera": "UCH-TECMED-OFTALMOLOGIA",
+          "ramo": "Tecnología médica y salud"
+        },
+        {
+          "carrera": "UCH-TECMED-OTORRINO",
+          "ramo": "Tecnología médica y salud"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TMA01001&periodof=2026.1",
+      "sha256": "9306d6e43782e7a1028437f9d97cd381d04e8d9911dc238a00b66f20ad84259d",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Unidad 1: POGIL (guía) | 10.00 %",
+        "Unidad 1: Taller integrativo ABP | 20.00 %",
+        "Unidad 1: POGIL (presentación) | 20.00 %",
+        "Unidad 2: Bitácora De Autoconocimiento y Emociones | 20.00 %",
+        "Unidad 1 y 2: Presentación de Póster Educativo a la Comunidad | 30.00 %"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "POGIL: guía",
+          10
+        ],
+        [
+          "Taller integrativo ABP",
+          20
+        ],
+        [
+          "POGIL: presentación",
+          20
+        ],
+        [
+          "Bitácora de autoconocimiento y emociones",
+          20
+        ],
+        [
+          "Póster educativo a la comunidad",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TMA01002",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TECMED",
+          "ramo": "Física I"
+        },
+        {
+          "carrera": "UCH-TECMED-BIOANALISIS",
+          "ramo": "Física I"
+        },
+        {
+          "carrera": "UCH-TECMED-IMAGENOLOGIA",
+          "ramo": "Física I"
+        },
+        {
+          "carrera": "UCH-TECMED-MORFO",
+          "ramo": "Física I"
+        },
+        {
+          "carrera": "UCH-TECMED-OFTALMOLOGIA",
+          "ramo": "Física I"
+        },
+        {
+          "carrera": "UCH-TECMED-OTORRINO",
+          "ramo": "Física I"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TMA01002&periodof=2026.1",
+      "sha256": "acd97a0c90f454a972a964da29ba0fc95c12006a055111c379763f96e55e1f06",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "Evaluación de la Unidad 1 | 33.33 %",
+        "Evaluación de la Unidad 2 | 33.33 %",
+        "Evaluación de la Unidad 3 | 33.33 %",
+        "U1 = 0.7*C1 + 0.2*PCS_U1 + 0.1*TP_U1",
+        "U2 = 0.7*C2 + 0.2*PCS_U2 + 0.1*TP_U2",
+        "U3 = 0.7*C3 + 0.2*PCS_U3 + 0.1*TP_U3",
+        "Si existe a lo más una Unidad con nota inferior a 3,95, y dicha nota se encuentra entre 3,85 y 3,94, la Nota Final se calculará como el promedio simple de las tres Unidades: N.F. = (U1 + U2 + U3) / 3",
+        "Si existen dos o más Unidades con nota inferior a 3,95, la Nota Final corresponderá a la nota de la Unidad con menor calificación: N.F. = MenorNota(U1,U2,U3)."
+      ],
+      "faltantes_y_ambiguedades": [
+        "Publica 33,33 % por unidad y la suma da 99,99 %. El peso de cada nota es 33,33 % por 0,7, 0,2 y 0,1, y la diferencia de redondeo va al Certamen Unidad 1 (23,34).",
+        "La regla de «la final es la menor de las unidades» cuando dos o más quedan bajo 3,95 no se calcula; la app lo avisa.",
+        "No dice qué pasa si una sola unidad queda bajo 3,85: la app la da por reprobada y lo avisa.",
+        "La pauta deja «Controles de seminario Unidad 1», «Controles de seminario Unidad 2», «Controles de seminario Unidad 3» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen Unidad 1",
+          23.34
+        ],
+        [
+          "Controles de seminario Unidad 1",
+          6.67,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo práctico Unidad 1",
+          3.33
+        ],
+        [
+          "Certamen Unidad 2",
+          23.33
+        ],
+        [
+          "Controles de seminario Unidad 2",
+          6.67,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo práctico Unidad 2",
+          3.33
+        ],
+        [
+          "Certamen Unidad 3",
+          23.33
+        ],
+        [
+          "Controles de seminario Unidad 3",
+          6.67,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo práctico Unidad 3",
+          3.33
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TMA01003",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TECMED",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TECMED-BIOANALISIS",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TECMED-IMAGENOLOGIA",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TECMED-MORFO",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TECMED-OFTALMOLOGIA",
+          "ramo": "Química general y orgánica"
+        },
+        {
+          "carrera": "UCH-TECMED-OTORRINO",
+          "ramo": "Química general y orgánica"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TMA01003&periodof=2026.1",
+      "sha256": "00aeefeec97476d87a85609953a4d7af5d7550242f330569d5f78e66632af684",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 15.00 %",
+        "Certamen 2 | 20.00 %",
+        "Certamen 3 | 25.00 %",
+        "Pruebas de seminario, Pruebas de Trabajos prácticos e Informes de Trabajos Práctico | 40.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen de Primera Oportunidad y Segunda Oportunidad | 30.00%",
+        "Nota mínima para eximirse: 5",
+        "Este es de carácter obligatoria y reprobatorio.",
+        "Si la nota de presentación al examen es igual o inferior a 3.44, el o la estudiante pierde el derecho a evaluación",
+        "En este caso la calificación final del curso será igual a la nota de presentación.",
+        "No tener nota inferior a 4,0 en ninguno de los tres certámenes.",
+        "No tener nota promedio de los trabajos prácticos / seminarios inferior a 4,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El examen es reprobatorio, pero el programa no dice con qué nota final queda quien lo reprueba: la app la deja en 3,9.",
+        "No dice qué pasa con una presentación entre 3,45 y 3,49.",
+        "La pauta deja «Seminarios, trabajos prácticos e informes» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          10.5
+        ],
+        [
+          "Certamen 2",
+          14
+        ],
+        [
+          "Certamen 3",
+          17.5
+        ],
+        [
+          "Seminarios, trabajos prácticos e informes",
+          28,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30,
+          {
+            "min": 4,
+            "cap": 3.9
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TMA01004",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TECMED",
+          "ramo": "Biología celular y molecular"
+        },
+        {
+          "carrera": "UCH-TECMED-BIOANALISIS",
+          "ramo": "Biología celular y molecular"
+        },
+        {
+          "carrera": "UCH-TECMED-IMAGENOLOGIA",
+          "ramo": "Biología celular y molecular"
+        },
+        {
+          "carrera": "UCH-TECMED-MORFO",
+          "ramo": "Biología celular y molecular"
+        },
+        {
+          "carrera": "UCH-TECMED-OFTALMOLOGIA",
+          "ramo": "Biología celular y molecular"
+        },
+        {
+          "carrera": "UCH-TECMED-OTORRINO",
+          "ramo": "Biología celular y molecular"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TMA01004&periodof=2026.1",
+      "sha256": "a39d2365fba2832a2ef706ba04438cbd2d20ea03d2b03752d38f3d14b20fcc57",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 23.00 %",
+        "Certamen 2 | 23.00 %",
+        "Certamen 3 | 23.00 %",
+        "Controles de los Trabajos Prácticos | 20.00 %",
+        "Presentación de artículo científico | 11.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5",
+        "Nota de presentación a examen final (NPEF) entre 3,45 - 3,94: Solo da derecho a Examen 2 (pierde el 1).",
+        "NPEF < 3,45: Reprobación directa.",
+        "Nota Examen 1 < 4,0: Debe rendir Examen 2.",
+        "no tener nota inferior a 4,0 en ninguno de los certámenes; b) promedio de controles de trabajos prácticos igual o superior a 4,0 y c) asistencia y participación en la presentación del artículo científico"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "El programa da derecho a examen desde 3,45 de presentación; el aviso de la app dice 3,50.",
+        "La eximición también exige asistir a la presentación del artículo científico: la app pide confirmarlo.",
+        "La pauta deja «Controles de trabajos prácticos» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          16.1
+        ],
+        [
+          "Certamen 2",
+          16.1
+        ],
+        [
+          "Certamen 3",
+          16.1
+        ],
+        [
+          "Controles de trabajos prácticos",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Presentación de artículo científico",
+          7.7
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TMA01005",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TECMED",
+          "ramo": "Matemáticas I"
+        },
+        {
+          "carrera": "UCH-TECMED-BIOANALISIS",
+          "ramo": "Matemáticas I"
+        },
+        {
+          "carrera": "UCH-TECMED-IMAGENOLOGIA",
+          "ramo": "Matemáticas I"
+        },
+        {
+          "carrera": "UCH-TECMED-MORFO",
+          "ramo": "Matemáticas I"
+        },
+        {
+          "carrera": "UCH-TECMED-OFTALMOLOGIA",
+          "ramo": "Matemáticas I"
+        },
+        {
+          "carrera": "UCH-TECMED-OTORRINO",
+          "ramo": "Matemáticas I"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TMA01005&periodof=2026.1",
+      "sha256": "9340190430cd4f59ad7f8320c526659461f978ab945b9a4799335144148c4865",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1 | 25.00 %",
+        "Certamen 2 | 25.00 %",
+        "Certamen 3 | 25.00 %",
+        "Trabajo Práctico | 10.00 %",
+        "Promedio de Controles | 15.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | | 30.00%",
+        "Nota mínima para eximirse: 5.0",
+        "Certamen 1 mayor o igual a 4.00 Certamen 2 mayor o igual a 4.00 Certamen 3 mayor o igual a 4.00 Trabajo Practico mayor o igual a 4.00 Promedio de Controles mayor o igual a 4.00"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Controles» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          17.5
+        ],
+        [
+          "Certamen 2",
+          17.5
+        ],
+        [
+          "Certamen 3",
+          17.5
+        ],
+        [
+          "Trabajo práctico",
+          7
+        ],
+        [
+          "Controles",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TOA0103",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Bases psicosociales de la ocupación"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TOA0103&periodof=2026.1",
+      "sha256": "0b72eab41883dc295d0fa2704fece9e382dcadfc99ef2059409e374a031e258c",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Control breve en trios rotativos | 35.00 %",
+        "Certamen 1 | 20.00 %",
+        "Certamen 2 | 20.00 %",
+        "Guías educativas en DDHH y TO | 25.00 %",
+        "Nota Presentación Examen: | 70.00%",
+        "Examen: | Examen final oral | 30.00%",
+        "Nota mínima para eximirse: 5.5",
+        "Se establecerá un mínimo y se borrará la nota más baja",
+        "Notas parciales sobre 4.0"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice si el examen es reprobatorio: la app cuenta su 30 % y lo avisa.",
+        "La pauta deja «Controles breves en tríos», «Guías educativas en DD.HH. y terapia ocupacional» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Controles breves en tríos",
+          24.5,
+          {
+            "lista": true,
+            "dropLowest": {
+              "count": 1
+            }
+          }
+        ],
+        [
+          "Certamen oral 1",
+          14
+        ],
+        [
+          "Certamen oral 2",
+          14
+        ],
+        [
+          "Guías educativas en DD.HH. y terapia ocupacional",
+          17.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TOA0104",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Fundamentos de la terapia ocupacional"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TOA0104&periodof=2026.1",
+      "sha256": "656bcd27466253d9aae509f3843134aa24e6fe75710651ff0d29bd476b0c007f",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Microensayo | 20.00 %",
+        "Presentación oral grupal | 40.00 %",
+        "Evaluaciones individuales | 40.00 %"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta deja «Evaluaciones individuales» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Microensayo",
+          20
+        ],
+        [
+          "Presentación oral grupal",
+          40
+        ],
+        [
+          "Evaluaciones individuales",
+          40,
+          {
+            "lista": true
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TOA0105",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Procesos creativos y autoconocimiento"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TOA0105&periodof=2026.1",
+      "sha256": "3a4fd2681b4f8dfd536b0500d898f13be67defba65c3f077329af4f30c96d0fa",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluación Unidad 2 | 10.00 %",
+        "Evaluación de unidad 1 | 10.00 %",
+        "Cuestionarios de integración teórica-práctica con uso de IA | 30.00 %",
+        "Evaluación Unidad 3 | 10.00 %",
+        "Bitácora Unidad 1, 2 y 3. | 30.00 %",
+        "Bitacora global del desempeño | 10.00 %"
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta deja «Cuestionarios de integración con uso de IA» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Evaluación Unidad 1",
+          10
+        ],
+        [
+          "Evaluación Unidad 2",
+          10
+        ],
+        [
+          "Evaluación Unidad 3",
+          10
+        ],
+        [
+          "Cuestionarios de integración con uso de IA",
+          30,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Bitácora de las unidades 1, 2 y 3",
+          30
+        ],
+        [
+          "Bitácora global del desempeño",
+          10
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "codigo": "TOA0106",
+      "ramos_catalogo": [
+        {
+          "carrera": "UCH-TERAPIA-OCUPACIONAL",
+          "ramo": "Anatomía"
+        }
+      ],
+      "url_fuente": "http://dpi.med.uchile.cl/programa/api/nm_web.php?curso=TOA0106&periodof=2026.1",
+      "sha256": "b30222b5e26f224c5b6072b1714194f4b09eac5f555f0371d4b58b03414bb80e",
+      "ubicacion": "Estrategias de Evaluación; Asistencia, Recuperaciones y otros requisitos de Aprobación; Condiciones adicionales para eximirse",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "CERTAMEN 1 | 20.00 %",
+        "CERTAMEN 2 | 25.00 %",
+        "CERTAMEN 3 | 30.00 %",
+        "CONTROLES DE TRABAJOS PRACTICOS | 15.00 %",
+        "Presentaciones orales | 5.00 %",
+        "Trabajo practico Actividad integrativa | 5.00 %",
+        "Son 9 controles de entrada previo al trabajo practico.",
+        "El o la estudiante no podrá tener promedio inferior a 3,95 en los certámenes teórico/práctico",
+        "La Nota Final (que se enviará a acta final de calificación) será el promedio entre la \"Nota ponderada\" y la \"Calificación de asistencia y otras"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa sí dice qué nota queda: con promedio de certámenes bajo 3,95 o más de 15 % de inasistencias, la final es el promedio entre la nota ponderada y 1,0. La app la deja en 3,9 y su aviso dice que el programa no lo indica: queda por corregir en la pauta.",
+        "La pauta deja «Presentaciones orales» como lista de notas, sin fijar cuántas son."
+      ],
+      "periodo": "2026-1",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          20
+        ],
+        [
+          "Certamen 2",
+          25
+        ],
+        [
+          "Certamen 3",
+          30
+        ],
+        [
+          "Controles de trabajos prácticos",
+          15,
+          {
+            "slots": 9,
+            "slotLabel": "Control"
+          }
+        ],
+        [
+          "Presentaciones orales",
+          5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Actividad integrativa (body paint)",
+          5
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}
