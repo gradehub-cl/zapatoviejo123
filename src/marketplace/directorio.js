@@ -139,7 +139,7 @@ async function abrirDirectorioClases(){
     const pagados=enBanners?[]:anunciosDestacadosDirectorio(anuncios,input.value,categoria,nombres);
     const activos=enBanners?anunciosActivosDirectorio(anuncios,input.value,categoria,nombres):[];
     const n=grupos.destacados.length+grupos.normales.length+pagados.length+activos.length;
-    estado.textContent=n?`${n} ${n===1?'resultado':'resultados'}`:'No encontramos perfiles con estos filtros.';
+    estado.textContent=n?`${n} ${n===1?'resultado':'resultados'}`:perfiles.length||input.value.trim()||categoria?'No encontramos perfiles con estos filtros.':'';
     resultados.setAttribute('aria-busy','false');
     const tarjetas=p=>p.map(x=>tarjetaDirectorioHTML(x)).join('');
     resultados.innerHTML=`${activos.length?`<section class="directorio-seccion directorio-banners" aria-labelledby="directorio-banners-titulo"><h2 id="directorio-banners-titulo">Anuncios activos</h2>${activos.map(bannerDirectorioHTML).join('')}</section>`:''}${pagados.length||grupos.destacados.length?`<section class="directorio-seccion"><h2>Destacados</h2><p class="profesor-info">Publicidad · espacios destacados</p><div class="directorio-grilla">${pagados.map(a=>`<div class="directorio-publicidad">${tarjetaCatalogoClase(a)}</div>`).join('')}${tarjetas(grupos.destacados)}</div></section>`:''}

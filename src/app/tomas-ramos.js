@@ -26,8 +26,8 @@ let _tomasFirmaAvisos=null;
 // de la toma 2027-1, 21-12): en TAV hasta el 1 de marzo.
 const TOMAS_ANTICIPO_DIAS=45;
 function tomasTemporada(fecha=new Date()){
-  const m=fecha.getMonth();
-  return (m===11&&fecha.getDate()>=15)||m===0||m===6;
+  const [,mes,dia]=fechaHorarioChile(fecha).split('-').map(Number);
+  return (mes===12&&dia>=15)||mes===1||mes===7;
 }
 function tomasDisponible(estado=S,ahora=Date.now()){
   if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;

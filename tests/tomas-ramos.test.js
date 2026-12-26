@@ -130,5 +130,12 @@ chk('UC: otra universidad no guarda', run(`(()=>{S.tenant='uai';const antesT=JSO
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 
+// Temporada de toma: el día es el de Chile, no el del teléfono (TZ del proceso).
+const temp = iso => run(`tomasTemporada(new Date('${iso}'))`);
+chk('temporada: 14-12 23:00 en Chile aún no', temp('2026-12-15T02:00:00Z') === false);
+chk('temporada: 15-12 01:00 en Chile ya sí', temp('2026-12-15T04:00:00Z') === true);
+chk('temporada: 31-07 en Chile sigue siendo julio', temp('2026-08-01T03:30:00Z') === true);
+chk('temporada: 30-06 en Chile aún no es julio', temp('2026-07-01T03:30:00Z') === false);
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
