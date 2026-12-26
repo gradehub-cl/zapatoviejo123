@@ -4,8 +4,9 @@ Revisión del 2026-12-23 (#1445). Antes la UdeC se podía elegir como instituci�
 pero no traía carreras: quien la elegía escribía su carrera a mano (lo encontró
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
 declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
-Concepción) trae malla, y desde el 2026-12-25 también Derecho y Psicología
-(Campus Concepción): de las 92, **3 con malla y 89 sin**; ver «Mallas cargadas».
+Concepción) trae malla, desde el 2026-12-25 también Derecho y Psicología y
+desde el 2026-12-26 Medicina (Campus Concepción): de las 92, **4 con malla y 88
+sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -137,9 +138,53 @@ quien ya escribió los suyos a mano no pierde nada.
     al pie son los ponderadores de admisión, no notas).
   - El PDF dice «Información referencial. Podría ser modificada.»
 
+### Medicina (Campus Concepción) — `UDEC-MEDICINA`
+
+- Ficha: [admision.udec.cl/medicina](https://admision.udec.cl/medicina/),
+  botón «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-26:
+  `8050455f76ec34c73ff534209dade52eb103c9ddf9a25458a031b330c8fe292d`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio, mirado
+  de nuevo ese día antes de bajar, solo cierra `/wp-admin/`.
+- PDF: [Malla-Medicina.pdf](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Medicina.pdf)
+  («MEDICINA · Facultad de Medicina», una página), leído el 2026-12-26 con
+  `curl` desde el Mac. SHA-256:
+  `df01fcef141e3aa97cbe4f62a8e585079844b961e19b94f38b19c1f1849c3d5a`.
+- El PDF no tiene capa de texto: se leyó la grilla como imagen
+  (`sips -s format png -Z 4000` y `-Z 7000`, más recortes ampliados por
+  bloque de años), columna por columna. Todos los casilleros se leen sin dudas.
+- 48 casilleros en 14 semestres (SEM I a SEM XIV, siete años); quedan **45
+  ramos**. La carrera lleva `semestres:14`, como las otras Medicinas largas
+  (USACH, USS).
+- Decisiones:
+  - Fuera los dos «Electivo» (7.° y 9.°) y «Complementario» (8.°): no nombran
+    un curso.
+  - Quedan los siete internados (11.° a 14.°): tienen nota, como los de
+    Enfermería. «Internado de Especialidades» (11.°) es un solo ramo: la lista
+    que trae adentro (Dermatología, Medicina Legal, Oftalmología,
+    Otorrinolaringología, Urología, Anestesiología, Psiquiatría y Salud Mental;
+    Traumatología, Ortopedia y Rehabilitación) son sus rotaciones, «con
+    rotación de grupo» según la nota al pie, no ramos aparte.
+  - Dos casilleros ocupan dos columnas: «Anatomía Integrada» (I-II) y
+    «Especialidades Médicas» (IX-X). Van en el semestre en que empiezan (1.° y
+    9.°), como los anuales de la UChile.
+  - Los tres «Integrado» de 5.° año son trimestrales «con rotación de grupo»
+    (nota al pie). Van donde los dibuja el PDF: «Integrado de Obstetricia y
+    Ginecología» (1.er trimestre) e «Integrado de Pediatría» (2.° trimestre,
+    que empieza en IX) en 9.°, e «Integrado de Salud Mental» (3.er trimestre)
+    en 10.°. Quien rote en otro orden los mueve a mano: la malla solo sugiere.
+  - Sin los asteriscos que remiten a las notas al pie. El resto, tal cual: los
+    de inglés con minúscula y número («Inglés comunicativo 1 Nivel Básico»,
+    «… 2 Nivel Básico Alto», «… 3 Nivel Preintermedio») y «Fisiopatología
+    Medicina» sin «de».
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: «Medicina Veterinaria» y «Medicina Veterinaria – Chillán»
+  son otras carreras y siguen sin malla.
+
 ## Todavía sin malla
 
-Las otras 89:
+Las otras 88:
 
 **Campus Concepción**
 
@@ -190,7 +235,6 @@ Las otras 89:
 - Licenciatura en Historia
 - Licenciatura en Matemática
 - Licenciatura en Química-Químico
-- Medicina
 - Medicina Veterinaria
 - Nutrición y Dietética
 - Obstetricia y Puericultura

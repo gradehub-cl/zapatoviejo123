@@ -2,7 +2,8 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Trae tres carreras del Campus Concepción: Enfermería, Derecho y Psicología.
+// Trae cuatro carreras del Campus Concepción: Enfermería, Derecho, Psicología y
+// Medicina.
 // Enfermería sale del PDF «Malla Enfermería 2023» que enlaza su ficha de
 // admisión (admision.udec.cl/enfermeria, pestaña «Malla Curricular», «Descarga
 // la malla aquí»), leído el 2026-12-23.
@@ -82,4 +83,35 @@ MALLAS_UDEC_EXTRA['UDEC-PSICOLOGIA']={
   8:['Seminario II','Taller de Competencias de Investigación Aplicada','Asignatura Integradora I','Asignatura Integradora II'],
   9:['Práctica Profesional I'],
   10:['Práctica Profesional II'],
+};
+
+// ─── Facultad de Medicina ─────────────────────────────────────────────────────
+// Medicina del Campus Concepción. Sale del PDF «MEDICINA · Facultad de Medicina»
+// que enlaza su ficha de admisión (admision.udec.cl/medicina, «Descarga la malla
+// aquí»), leído como imagen el 2026-12-26. Dura 14 semestres (SEM I a SEM XIV).
+//
+// Fuera los dos «Electivo» (7.° y 9.°) y «Complementario» (8.°), que no nombran un
+// curso. Quedan los internados (11.° a 14.°), que tienen nota; «Internado de
+// Especialidades» es un solo ramo: su lista (Dermatología, Medicina Legal…) son
+// rotaciones dentro de él. Los casilleros que abarcan dos semestres van en el
+// primero: «Anatomía Integrada» (I-II) en 1.° y «Especialidades Médicas» (IX-X)
+// en 9.°. Los tres «Integrado» son trimestrales con rotación de grupo: van donde
+// los dibuja el PDF (1.er y 2.° trimestre en 9.°, 3.er trimestre en 10.°); quien
+// rote en otro orden los mueve a mano. Sin los asteriscos de nota al pie. El
+// resto, tal cual, con «Inglés comunicativo 1…» en minúscula y con número.
+MALLAS_UDEC_EXTRA['UDEC-MEDICINA']={
+  1:['Química General y Orgánica Básica','Biología Celular','Introducción a la Práctica Médica','Anatomía Integrada','Autocuidado y Desarrollo para el Rol Profesional'],
+  2:['Bioquímica y Biología Molecular','Histología Humana','Salud Pública y Promoción de la Salud'],
+  3:['Fisiología I','Embriología Humana','Bioética I: Relación Clínica','Herramientas Básicas para la Investigación','Microbiología','Inglés comunicativo 1 Nivel Básico'],
+  4:['Fisiología II','Inmunología','Investigación en Salud','Desarrollo Biopsicosocial y Salud Mental','Inglés comunicativo 2 Nivel Básico Alto'],
+  5:['Fisiopatología Medicina','Farmacología','Semiología','Patología General','Inglés comunicativo 3 Nivel Preintermedio'],
+  6:['Medicina Interna I','Anatomía Patológica','Taller de Integración Biomédica','Prevención Clínica y Salud Familiar'],
+  7:['Medicina Interna II','Geriatría y Gerontología','Epidemiología'],
+  8:['Administración en Salud','Patología Quirúrgica','Bioética II: Problemas Bioéticos al Final y al Inicio de la Vida'],
+  9:['Especialidades Médicas','Integrado de Obstetricia y Ginecología','Integrado de Pediatría'],
+  10:['Integrado de Salud Mental'],
+  11:['Internado de Especialidades'],
+  12:['Internado de Pediatría','Internado de Obstetricia y Ginecología'],
+  13:['Internado de Cirugía','Internado de Salud Pública y Medicina Familiar'],
+  14:['Internado de Medicina Interna','Internado de Neurología'],
 };
