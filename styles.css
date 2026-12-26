@@ -9371,6 +9371,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .eval-group-hd>.ic,#screen-ramo.ficha-v2 .eval-group-hd>svg{width:18px;height:18px;color:var(--fg3);}
 #screen-ramo.ficha-v2 .eval-group-body{margin:0;padding:0;}
 #screen-ramo.ficha-v2 .eval-group-body>.eval-sub,#screen-ramo.ficha-v2 .ficha-serie-lista>.eval-row{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-height:60px;margin:0;padding:8px 16px;border:0;border-top:1px solid var(--border);border-radius:0;background:none;box-shadow:none;}
+/* Con una falta justificada, el aviso va abajo y no aplasta el nombre. */
+#screen-ramo.ficha-v2 .ficha-serie-lista>.eval-row:has(>.ausencia-estado){flex-wrap:wrap;padding-bottom:12px;}
 #screen-ramo.ficha-v2 .eval-sub-open{flex:1;align-items:flex-start;}
 #screen-ramo.ficha-v2 .eval-sub-name{font-size:1rem;font-weight:400;}
 #screen-ramo.ficha-v2 .eval-sub-fecha{color:var(--fg3);font-size:.8125rem;}
