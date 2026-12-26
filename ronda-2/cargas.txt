@@ -1,0 +1,13 @@
+despues dark 1 verde css-ok carga antes { 12.66 46.32 82.14 } despues { 14.16 40.39 77.29 }
+a dark 1 verde css-ok carga antes { 8.71 35.30 73.51 } despues { 5.89 29.67 68.80 }
+b dark 1 verde css-ok carga antes { 5.89 29.67 68.80 } despues { 7.87 26.22 65.07 }
+c dark 1 verde css-ok carga antes { 7.88 25.92 64.73 } despues { 7.95 22.82 61.14 }
+antes dark 1 verde css-ok carga antes { 7.95 22.82 61.14 } despues { 7.12 19.98 57.48 }
+despues light 1 verde css-ok carga antes { 7.12 19.98 57.48 } despues { 9.55 18.52 54.39 }
+antes light 1 verde css-ok carga antes { 7.66 17.21 52.67 } despues { 8.20 15.91 49.78 }
+c dark 2 verde css-ok carga antes { 7.79 15.69 49.51 } despues { 6.38 14.02 46.77 }
+b dark 2 verde css-ok carga antes { 9.07 14.45 46.73 } despues { 18.96 15.81 45.00 }
+a dark 2 verde css-ok carga antes { 11.85 14.32 42.78 } despues { 11.08 13.87 40.54 }
+despues dark 2 verde css-ok carga antes { 7.71 12.72 39.04 } despues { 6.47 11.45 36.77 }
+antes dark 2 verde css-ok carga antes { 6.47 11.45 36.77 } despues { 6.59 10.70 34.91 }
+antes dark 0 salida=0 css-ok carga antes { 12.35 85.52 103.69 } despues { 13.17 72.28 97.49 }
