@@ -72,6 +72,19 @@ assert.ok(malla('UCH-HISTORIA',1).includes('Sociedades indígenas en América'),
 assert.equal(run("creditosDe('Anatomía I','fen',null,null,'UCH-MEDICINA')"),6,'SCT del PDF');
 assert.equal(run("mallaDeCarrera('udd','UCH-MEDICINA')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('fen').some(c=>c.malla==='UCH-PSICOLOGIA'&&coincideBusquedaCarrera(c,'psicolog'))"));
+// Psicología: SCT del «Plan de Formación» de FACSO (docs/mallas-uchile.md), sin
+// tocar ramos, semestres ni siglas.
+{
+  const psi=CU['UCH-PSICOLOGIA'],todos=Object.values(psi).flat();
+  const sct=n=>todos.find(([x])=>x===n)?.[2];
+  assert.equal(sct('Filosofía'),5,'Psicología: Filosofía 5 SCT');
+  assert.equal(sct('Inglés I'),3,'Psicología: Inglés I 3 SCT');
+  assert.equal(sct('Teorías y sistemas psicológicos'),4,'Psicología: Teorías y sistemas psicológicos 4 SCT');
+  for(const s of [1,2,3,4])for(const [n,,c] of psi[s])assert.equal(typeof c,'number','Psicología '+s+'°: '+n+' sin SCT');
+  assert.ok(todos.every(r=>r[1]===null),'Psicología: las siglas siguen en null');
+  assert.deepEqual(Object.fromEntries(Object.entries(psi).map(([s,r])=>[s,r.length])),{1:6,2:6,3:7,4:7,5:5,7:1,8:1,9:1,10:1},'Psicología: los mismos ramos por semestre');
+  assert.equal(run("creditosDe('Psicología del desarrollo I','fen',null,null,'UCH-PSICOLOGIA')"),5,'el SCT llega al ramo por nombre');
+}
 assert.ok(malla('UCH-VETERINARIA',10).includes('Internado de medicina veterinaria'),'Veterinaria: internados en 10°');
 assert.ok(malla('UCH-VETERINARIA',2).includes('Estructura macroscópica del organismo animal')&&!malla('UCH-VETERINARIA',3).includes('Estructura macroscópica del organismo animal'),'Veterinaria: la unidad anual queda en su primer semestre');
 assert.equal(malla('UCH-BACHILLERATO',3),undefined,'Bachillerato general: solo lo común a las dos menciones');
