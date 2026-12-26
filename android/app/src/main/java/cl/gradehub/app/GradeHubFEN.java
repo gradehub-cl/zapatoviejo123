@@ -94,11 +94,13 @@ public final class GradeHubFEN extends Plugin {
 const ESP=new RegExp('['+String.fromCharCode(32,9,10,13,160)+']+','g');
 const T=s=>String(s==null?'':s).replace(ESP,' ').trim();
 const X=n=>{const w=n.ownerDocument.createTreeWalker(n,4),p=[];while(w.nextNode())p.push(w.currentNode.nodeValue);return T(p.join(' '));};
-const leer=async u=>{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)return null;return new DOMParser().parseFromString(await r.text(),'text/html');};
+const leer=async u=>{try{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)return null;return new DOMParser().parseFromString(await r.text(),'text/html');}catch(e){return null;}};
 const filas=t=>[...t.querySelectorAll('tr')].slice(0,300).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)));
 const mis=await leer('/Home/MisCursos');
-if(!mis||mis.querySelector('form[action*="ValidaAcceso"]')||mis.querySelector('input[type="password"]'))return {estado:'login'};
-const caja=mis.querySelector('#misClases')||mis.body;
+if(!mis)return {estado:'error'};
+if(mis.querySelector('form[action*="ValidaAcceso"]'))return {estado:'login'};
+const zona=mis.querySelector('#misClases');
+const caja=zona&&zona.querySelector('a[href*="DetalleCurso"]')?zona:mis.body;
 const vistos={},cursos=[];
 for(const a of caja.querySelectorAll('a[href*="DetalleCurso"]')){
   const u=new URL(a.getAttribute('href'),location.origin);
@@ -121,8 +123,9 @@ for(const c of cursos){
   if(!a)continue;
   const u=new URL(a.getAttribute('href'),location.origin);
   if(u.origin!==location.origin)continue;
-  const r=await fetch(u.href,{credentials:'same-origin'});
-  if(!r.ok)continue;
+  let r=null;
+  try{r=await fetch(u.href,{credentials:'same-origin'});}catch(e){}
+  if(!r||!r.ok)continue;
   const b=await r.blob();
   if(b.size>4194304||total+b.size>10485760)continue;
   const ini=new Uint8Array(await b.slice(0,4).arrayBuffer());
@@ -131,7 +134,7 @@ for(const c of cursos){
   total+=b.size;
   programas.push({catedra:c.catedra,seccion:c.seccion,periodo:c.periodo,base64});
 }
-return {estado:'ok',cursos,solemnes,programas};
+return {estado:'ok',cursos,solemnes,programas,forma:'clases:'+(zona?1:0)+' enlaces:'+mis.querySelectorAll('a[href*="DetalleCurso"]').length+' cursos:'+cursos.length+' tablas:'+solemnes.length+' programas:'+programas.length};
 """;
 
     static final String SCRIPT_REGISTRO = """
@@ -142,7 +145,7 @@ const r=await fetch('/SecretariaEstudios/MisNotas',{credentials:'same-origin'});
 if(!r.ok)return {estado:'error'};
 const d=new DOMParser().parseFromString(await r.text(),'text/html');
 const t=d.querySelector('#tHistorialAlumno');
-if(!t)return {estado:d.querySelector('input[type="password"]')?'login':'vacio'};
+if(!t)return {estado:d.querySelector('form[action*="ValidaAcceso"]')?'login':'vacio'};
 return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
 """;
 
