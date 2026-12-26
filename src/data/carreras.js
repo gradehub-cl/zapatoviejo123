@@ -347,6 +347,52 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología en Telecomunicaciones'},
     {n:'Terapia Ocupacional',malla:'USACH-TERAPIA-OCUPACIONAL',semestres:10},
   ],
+  // UCSC: las 36 carreras de pregrado con ficha propia en
+  // admision.ucsc.cl/carreras (leída el 25-12-2026), con el nombre tal como
+  // sale ahí. Fuera: el Programa de Formación Pedagógica (para titulados o
+  // licenciados), la Prosecución de Estudios en Educación de Párvulos (para
+  // técnicos titulados) y las 18 del Instituto Tecnológico, cuya ficha vive en
+  // it.ucsc.cl. Una sola ficha por carrera aunque tenga varias sedes.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-ucsc.md.
+  ucsc:[
+    {n:'Arquitectura'},
+    {n:'Bachillerato en Ciencias y Humanidades'},
+    {n:'Biología Marina'},
+    {n:'Contador Auditor'},
+    {n:'Derecho'},
+    {n:'Dirección Audiovisual y Multimedia'},
+    {n:'Educación de Párvulos'},
+    {n:'Enfermería'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Eléctrica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil Geológica'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Ciencias Religiosas y Estudios Teológicos'},
+    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Historia'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Educación Básica mención Lenguaje, Comunicación y Ciencias Sociales; Profesor de Educación Básica mención Educación Matemática y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Física'},
+    {n:'Pedagogía en Educación Media en Biología y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Media en Inglés'},
+    {n:'Pedagogía en Educación Media en Lenguaje y Comunicación'},
+    {n:'Pedagogía en Educación Media en Matemática'},
+    {n:'Periodismo'},
+    {n:'Psicología'},
+    {n:'Química Ambiental'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Trabajo Social'},
+  ],
   // USM: la oferta de pregrado diurna y vespertina que lista
   // usm.cl/admision/carreras (y /carreras-vespertinas), revisada el 2026-12-14,
   // con el nombre de cada ficha. Las civiles, Comercial, Arquitectura y Diseño
