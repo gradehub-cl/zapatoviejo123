@@ -24,7 +24,7 @@ const ARMADOR_MANUAL_DIAS=['L','M','W','J','V','S'];
 let _manual=armadorManualEstado();
 
 function armadorManualEstado(dueno=null){
-  return {dueno,ramos:[],bloques:[],activo:null,tipo:'CLAS',guardado:null,firma:'',verSabado:false};
+  return {dueno,...(dueno?{tenant:S.tenant,periodo:proximoPeriodo()}:{}),ramos:[],bloques:[],activo:null,tipo:'CLAS',guardado:null,firma:'',verSabado:false};
 }
 // Toda U con cuenta de estudiante que no sea la UC (ahí manda BuscaCursos).
 function armadorManualDisponible(estado=typeof S!=='undefined'?S:null){
@@ -116,7 +116,7 @@ function armadorManualResumen(bloques){
 // ── Abrir ───────────────────────────────────────────────────────────────────
 function armadorManualPreparar(){
   const dueno=proximoDueno();
-  if(_manual.dueno!==dueno)_manual=armadorManualEstado(dueno);
+  if(_manual.dueno!==dueno)_manual=armadorManualRetomar(armadorManualEstado(dueno));
   armadorManualCargarConsenso();
   // Las mallas de casi todas las U viven en un archivo aparte: al llegar, el
   // buscador y las sugerencias de la malla se completan solos.
@@ -424,6 +424,7 @@ function armadorManualPintarGrilla(){
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
     ${fuente}`;
   armadorManualPintarInscripcion(cambios?null:g);
+  armadorRecordar();
 }
 // Con el plan guardado: junto a los ramos en computador y el día de la toma; en
 // el teléfono, si no, bajo la grilla.

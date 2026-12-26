@@ -69,7 +69,11 @@ const TOPES={
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
 // simple y conteo de unidades). main estaba en 754,0 de 754; suman 0,4 y van en
 // el motor, que se necesita para mostrar cualquier promedio.
-const TOPE_AL_ABRIR=755*KB;
+// +2 KB (26-12-2026): el armador recuerda en el equipo los ramos, los ajustes y la
+// grilla a mano. main estaba en 754,5 y suma 1,4. No se difiere: hay que leerlo
+// antes de pintar, en todas las U; elegir cuántos ramos y los cupos del semestre
+// pasado sí van en optimizador.js.
+const TOPE_AL_ABRIR=757*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
