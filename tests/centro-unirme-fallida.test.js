@@ -39,6 +39,25 @@ const unirme=async r=>{respuesta=r;hoja.innerHTML='';await ctx.unirmeACentro('AB
   assert.equal(hoja.dataset.centro,'c1');assert.equal(recargas,1);
   assert.equal(aperturas,pedidos.length);
   assert(pedidos.every(p=>p.join()==='centro_unirme,ABCDEFGHIJ'));
+  // «Reintentar» de verdad: el clic pasa por el manejador de data-accion de ios.
+  const h=src.indexOf("if(typeof funcionDeAccion!=='function'"),hFin=src.indexOf('\n});',h)+4;
+  assert(h>0&&hFin>h);
+  const nombres=/const permitidas=\{([^}]*)\}/.exec(src.slice(h,hFin))[1].split(',');
+  for(const n of nombres)if(!(n in ctx))ctx[n]=()=>{};
+  let alClic=null;ctx.document.addEventListener=(tipo,fn)=>{if(tipo==='click')alClic=fn;};
+  vm.runInContext(src.slice(h,hFin),ctx);
+  assert(alClic,'el manejador de clics de ios se registra');
+  boton=null;html=await unirme(async()=>({data:null,error:{message:'Internal Server Error'}}));
+  const args=/data-accion="unirmeACentro" data-args='([^']*)'/.exec(html)[1].replace(/&quot;/g,'"');
+  const reintentar={dataset:{accion:'unirmeACentro'},getAttribute:n=>n==='data-args'?args:null};
+  let viaje;const antes=pedidos.length;
+  respuesta=()=>(viaje=Promise.resolve({data:{centro:'c2'},error:null}));
+  alClic({target:{closest:sel=>sel==='[data-accion]'?reintentar:null}});
+  assert.equal(pedidos.length,antes+1,'«Reintentar» vuelve a llamar a centro_unirme');
+  await viaje;await new Promise(r=>setImmediate(r));
+  assert.match(hoja.innerHTML,/Ya eres parte de la directiva/);
+  assert.equal(hoja.dataset.centro,'c2');
+  assert(pedidos.every(p=>p.join()==='centro_unirme,ABCDEFGHIJ'));
   // El tope que reconoce la app es el que lanza el SQL.
   assert.match(fs.readFileSync(__dirname+'/../supabase/centros_alumnos.sql','utf8'),/raise exception 'la directiva tiene el máximo de 15 personas'/);
   console.log('PASS centro-unirme-fallida');
