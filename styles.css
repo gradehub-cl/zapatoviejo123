@@ -8272,8 +8272,8 @@ html.app-nativa .grupo-ficha .grupo-salir .ic{flex:none;}
 /* Amigos según la maqueta #1428: Grupos y Tus amigos como control segmentado
    (HIG: Segmented controls), Solicitudes con su número (HIG: Badges) y un
    buscador junto a la acción de crear (HIG: Search fields). */
-html.app-nativa .amigos-barra{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px;border-bottom:1px solid var(--border);}
-html.app-nativa .amigos-pestanas{display:flex;gap:20px;min-width:0;}
+html.app-nativa .amigos-barra{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 8px;margin-top:8px;border-bottom:1px solid var(--border);}
+html.app-nativa .amigos-pestanas{display:flex;gap:20px;}
 html.app-nativa .amigos-pestana{position:relative;min-height:44px;padding:8px 2px 10px;border:0;background:none;color:var(--fg2);font:600 1rem var(--font-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 html.app-nativa .amigos-pestana[aria-selected="true"]{color:var(--fg);font-weight:700;}
 html.app-nativa .amigos-pestana[aria-selected="true"]::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
