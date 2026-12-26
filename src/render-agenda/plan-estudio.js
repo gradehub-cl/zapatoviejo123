@@ -307,6 +307,6 @@ function pintarHojaPlan(foco=null){
     Object.keys(p.hechas).forEach(x=>{if(!vivas.has(x)||!Object.keys(p.hechas[x]).length)delete p.hechas[x];});
   },`[data-plan-hecha="${c.dataset.planHecha}"]`)));
   if(hoja)hoja.scrollTop=alto;
-  if(foco)caja.querySelector(foco)?.focus({preventScroll:true});
+  if(foco){let el=caja.querySelector(foco);if(el?.disabled&&el.dataset.planPaso)el=caja.querySelector('[data-plan-paso]:not([disabled])');el?.focus({preventScroll:true});}
 }
 function abrirPlanEstudio(){pintarHojaPlan();openModal();track('plan_estudio_abierto',{});}

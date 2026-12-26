@@ -52,7 +52,9 @@ const TOPES={
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
   // total al abrir no cambia de tope.
-  'render-agenda.js':23*KB,
+  // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
+  // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
+  'render-agenda.js':23.1*KB,
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
