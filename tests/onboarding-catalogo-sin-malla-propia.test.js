@@ -26,7 +26,7 @@ const run=s=>vm.runInContext(s,ctx);
   }
   // Paso 3: sin catálogo, el campo para escribir la carrera va abierto y con
   // su propio texto; con catálogo, «Otra carrera» no aparece en la web.
-  run("selectedTenant='utem';initCarreraGrid();");
+  run("selectedTenant='umag';initCarreraGrid();");
   assert.equal(porId('ob-otra-carrera').open,true,'sin catálogo, el campo de carrera va abierto');
   assert.equal(porId('ob-otra-carrera').hidden,false);
   assert.equal(porId('ob-carrera-sub').textContent,'Escribe el nombre de tu carrera.');

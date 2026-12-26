@@ -436,6 +436,46 @@ const CARRERAS_DECLARABLES={
     {n:'Técnico Universitario en Robótica y Mecatrónica',malla:'USM-TECNICO-UNIVERSITARIO-EN-ROBOTICA-Y-MECATRONICA',semestres:4},
     {n:'Técnico Universitario en Telecomunicaciones y Redes',malla:'USM-TECNICO-UNIVERSITARIO-EN-TELECOMUNICACIONES-Y-REDES',semestres:4},
   ],
+  // UTEM: las 32 carreras de pregrado de utem.cl/oferta-academica/pregrado/
+  // carreras (leída el 25-12-2026), con el nombre tal como sale en su tarjeta.
+  // Cada una tiene una sola ficha (www.utem.cl/carreras/<slug>/), sin sedes
+  // aparte. Fuera, las dos «Prosecución de estudios», que son continuidad.
+  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
+  // Fuente: docs/mallas-utem.md.
+  utem:[
+    {n:'Ingeniería Civil Matemática'},
+    {n:'Ingeniería Civil Química'},
+    {n:'Ingeniería en Biotecnología'},
+    {n:'Química Industrial'},
+    {n:'Química y Farmacia'},
+    {n:'Diseño en Comunicación Visual'},
+    {n:'Diseño Industrial'},
+    {n:'Trabajo Social'},
+    {n:'Bachillerato en Ciencias de la Ingeniería'},
+    {n:'Ingeniería Civil Biomédica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Ciencia de Datos'},
+    {n:'Ingeniería Civil en Computación mención Informática'},
+    {n:'Ingeniería Civil en Mecánica'},
+    {n:'Ingeniería en Geomensura'},
+    {n:'Ingeniería en Informática'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Industrial'},
+    {n:'Administración Pública'},
+    {n:'Derecho'},
+    {n:'Psicología'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Bibliotecología y Documentación'},
+    {n:'Contador Público y Auditor'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Comercio Internacional'},
+    {n:'Ingeniería en Gestión Turística'},
+    {n:'Ingeniería Civil en Minas'},
+    {n:'Arquitectura'},
+    {n:'Ingeniería Civil en Obras Civiles'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Civil en Prevención de Riesgos y Medioambiente'},
+  ],
   // Duoc UC: las 91 carreras del índice oficial de mallas (malla.duoc.cl,
   // 14-12-2026). Las presenciales traen su malla; las online (FOL) van por
   // bimestres y se declaran sin malla. Menciones y versiones Dual son opciones
