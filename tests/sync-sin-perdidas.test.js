@@ -816,6 +816,26 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     chk('y se conserva lo que cambió la versión antigua',nube.filas.get('u1').userName==='Desde la 1.0.1');
   }
 
+  console.log('\n=== Quitar una fecha en un dispositivo mientras en el otro se cambia ===');
+  for(const [caso,edicion,espera] of [
+    ['la fecha',"marcarFechaUsuario(c,'2026-10-18','10:00')",['2026-10-18','10:00','B1','usuario']],
+    ['solo la hora',"marcarFechaUsuario(c,'2026-10-17','11:30')",['2026-10-17','11:30','B1','usuario']],
+    ['solo la sala',"c.sala='C9'",['2026-10-17','10:00','C9','usuario']],
+    ['nada',"c.nombre+=' x'",[null,null,null,null]],
+  ])for(const primero of ['quita','cambia']){
+    const nube=crearNube(),inicial=estadoInicial();
+    Object.assign(inicial.ramos[0].categorias[0],{fecha:'2026-10-17',hora:'10:00',sala:'B1',fechaOrigen:'usuario',horaOrigen:'usuario'});
+    nube.filas.set('u1',inicial);
+    const quita=dispositivo(nube),cambia=dispositivo(nube);
+    await quita.entrar('u1');await cambia.entrar('u1');
+    const editar=(d,codigo)=>d.run(`{const c=S.ramos[0].categorias[0];${codigo};save();clearTimeout(_syncTimer);_syncTimer=null;}`);
+    editar(quita,"marcarFechaUsuario(c,'','');asignarSalaEvaluacion(c,null)");editar(cambia,edicion);
+    for(const d of primero==='quita'?[quita,cambia]:[cambia,quita])await d.subir();
+    const c=nube.filas.get('u1').ramos[0].categorias[0],queda=[c.fecha,c.hora,c.sala,c.fechaOrigen].map(x=>x??null);
+    chk(`cambió ${caso}, sube primero quien ${primero}: ${queda.map(x=>x??'—').join(' ')}`,
+      JSON.stringify(queda)===JSON.stringify(espera)&&c.fechaQuitada===(espera[0]===null));
+  }
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
