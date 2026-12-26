@@ -25,7 +25,10 @@ let _tomasFirmaAvisos=null;
 // anotada en los próximos 45 días. Antes se escondía justo esos días (revisión
 // de la toma 2027-1, 21-12): en TAV hasta el 1 de marzo.
 const TOMAS_ANTICIPO_DIAS=45;
+// Con la inscripción oficial publicada, manda esa: en la UC cierra el 18 de enero.
 function tomasTemporada(fecha=new Date()){
+  const oficial=typeof tomaOficial==='function'?tomaOficial(fecha):undefined;
+  if(oficial!==undefined)return !!oficial;
   const [,mes,dia]=fechaHorarioChile(fecha).split('-').map(Number);
   return (mes===12&&dia>=15)||mes===1||mes===7;
 }
@@ -157,7 +160,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
       <p class="tomas-fecha">${esc(textoFechaToma(prox))}</p>
       <p class="tomas-falta px-num">${esc(textoFaltaToma(prox,ahora))} · ${esc(prox.nombre)}</p>`
     :`<p class="tomas-fecha tomas-fecha-vacia">¿Cuándo es tu toma de ramos?</p>
-      <p class="tomas-falta">Anota el día y la hora de cada toma y te avisamos en el celular.</p>`;
+      <p class="tomas-falta">${typeof textoTomaOficial==='function'?esc(textoTomaOficial()):''}Anota el día y la hora de cada toma y te avisamos en el celular.</p>`;
   const lista=futuras.map(t=>tomasEditando===t.id?`<li class="tomas-item editando">${tomasFormHTML(t)}</li>`
     :`<li class="tomas-item"><button type="button" class="tomas-fila" data-tomas-editar="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${esc(textoFechaToma(t))}. Cambiar">
         <span class="tomas-nombre">${esc(t.nombre)}</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta(t))}</span><span class="chevron-r" aria-hidden="true">›</span></button></li>`).join('');
