@@ -2932,6 +2932,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-ramos,.px-aj-ops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .px-aj-ramo{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:.8125rem;font-weight:600;}
 .px-aj-titulo,.px-aj-grupo,.px-aj-horas{margin-top:20px;}
+.px-aj-titulo+.px-nota{margin:4px 0 0;}
 .px-aj-grupo .px-label,.px-aj-hora .px-label{margin:0 0 6px;}
 .px-aj-op,.px-aj-sel{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
 .px-aj-op[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--card);}
@@ -2939,6 +2940,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-horas,.px-aj-dias{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .px-aj-dias{grid-template-columns:repeat(5,1fr);gap:4px;}
 .px-aj-dias .px-aj-op{min-width:0;padding:0;}
+.px-aj-dos{display:grid;grid-template-columns:1fr 1fr;}
+.px-aj-dos .px-aj-op{min-width:0;padding:4px;}
 .px-aj-sel{width:100%;padding:0 8px;}
 .px-aj-limpiar{margin-top:16px;}
 .px-aj-mas{margin:12px 0;}
@@ -9957,6 +9960,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-celda{display:flex;flex-direction:column;gap:2px;width:100%;min-height:48px;padding:2px;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:8px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);color:var(--fg);font:inherit;cursor:pointer;}
 .am-celda:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-celda:has(.am-b){border-style:solid;border-color:transparent;background:none;}
+.am-celda-fuera,.am-celda-fuera:has(.am-b){background:color-mix(in srgb,var(--fg) 16%,transparent);}
 .px-tope .am-celda{border:2px solid var(--yellow);}
 @media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
 .am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
