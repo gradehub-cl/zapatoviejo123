@@ -28,7 +28,9 @@ const TOPES={
   // +1 KB (26-12-2026): las 39 carreras de la ULS (#2781), solo nombres; mismo
   // motivo que la UFRO.
   // Las 32 carreras de la UTEM (#2796) caben en ese mismo +1 KB (66,3 KB).
-  'data.js':67*KB,
+  // +1 KB (26-12-2026): las 37 carreras de la UNAP (#2914), solo nombres; mismo
+  // motivo que la UFRO.
+  'data.js':68*KB,
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
