@@ -98,3 +98,4 @@ ramos=terminar();nc=ramos.find(r=>r.nombre===NC);
 assert.equal('seccion' in nc,false);assert.equal(nc.categorias.length,0);assert.equal(ramos.find(r=>r.nombre===CO).categorias.length,2);
 
 console.log('PASS onboarding por sección: selector solo en la app y solo en no coordinados, secciones 5/6/4/ninguna, carrera sin código, sugerido sin sigla, manual, homónimo, coordinado y web sin cambios');
+setImmediate(()=>process.exit(0)); // sin esperar los temporizadores de la app

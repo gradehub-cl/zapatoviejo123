@@ -37,14 +37,20 @@ const PANTALLAS={
 };
 const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'gh-axe-'));
 const chrome=spawn(ejecutable,['--headless','--no-sandbox','--no-proxy-server','--remote-debugging-pipe','--no-first-run','--no-default-browser-check','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+perfil,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
-let seq=0,buf='',sessionId;const pend=new Map();
+let seq=0,buf='';const pend=new Map();
 chrome.stdio[4].on('data',c=>{buf+=c;let i;while((i=buf.indexOf('\0'))!==-1){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);const p=pend.get(m.id);if(p){pend.delete(m.id);m.error?p.rej(Error(JSON.stringify(m.error))):p.res(m.result);}}});
 chrome.on('exit',c=>{for(const p of pend.values())p.rej(Error('Chrome salió '+c));});
-const cdp=(method,params={},global=false)=>new Promise((res,rej)=>{const id=++seq;pend.set(id,{res,rej});chrome.stdio[3].write(JSON.stringify({id,method,params,...(!global&&sessionId?{sessionId}:{})})+'\0');});
-const evaluar=async e=>{const r=await cdp('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
-// Mientras la página navega, Chrome responde «Inspected target navigated or
-// closed» o «Cannot find context»: se espera y se vuelve a preguntar.
-const esperar=async e=>{for(let i=0;i<100;i++){try{if(await evaluar(e))return;}catch{}await delay(100);}throw Error('Timeout: '+e);};
+const enviar=(method,params={},sessionId)=>new Promise((res,rej)=>{const id=++seq;pend.set(id,{res,rej});chrome.stdio[3].write(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})})+'\0');});
+// Cada modo va en su propia página, con su propio localStorage, y los dos a la vez.
+async function abrirPagina(){
+ const {browserContextId}=await enviar('Target.createBrowserContext'),{targetId}=await enviar('Target.createTarget',{url:'about:blank',browserContextId});
+ const {sessionId}=await enviar('Target.attachToTarget',{targetId,flatten:true}),cdp=(method,params)=>enviar(method,params,sessionId);
+ const evaluar=async e=>{const r=await cdp('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
+ // Mientras la página navega, Chrome responde «Inspected target navigated or
+ // closed» o «Cannot find context»: se espera y se vuelve a preguntar.
+ const esperar=async e=>{for(let i=0;i<100;i++){try{if(await evaluar(e))return;}catch{}await delay(100);}throw Error('Timeout: '+e);};
+ return {cdp,evaluar,esperar};
+}
 const NAVEGANDO=/navigated or closed|Cannot find context|Execution context was destroyed/;
 // Contraste propio: axe deja como «incompleto» el texto sobre fondos semitransparentes.
 // Los controles deshabilitados quedan fuera, como dice WCAG 1.4.3.
@@ -69,10 +75,10 @@ return malos})()`;
 const FUERA=`[...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n=>{if(n.disabled||n.closest('[inert],[hidden]'))return false;const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return false;const b=n.getBoundingClientRect();return b.width>0&&(b.right<=0||b.left>=innerWidth)}).map(n=>n.id||n.className||n.tagName).slice(0,5)`;
 (async()=>{const fallas=[];let saltado=false;try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
- const {targetInfos}=await cdp('Target.getTargets',{},true);({sessionId}=await cdp('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true},true));
- await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBypassServiceWorker',{bypass:true});await cdp('Network.setBlockedURLs',{urls:['https://*','http://*.invalid/*']});
- await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- for(const modo of ['claro','oscuro']){
+ const revisar=async modo=>{
+  const {cdp,evaluar,esperar}=await abrirPagina();
+  await cdp('Page.enable');await cdp('Emulation.setFocusEmulationEnabled',{enabled:true});await cdp('Network.enable');await cdp('Network.setBypassServiceWorker',{bypass:true});await cdp('Network.setBlockedURLs',{urls:['https://*','http://*.invalid/*']});
+  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'},{name:'prefers-reduced-motion',value:'reduce'}]});
   for(const [nombre,abrir] of Object.entries(PANTALLAS)){
    // Un tropiezo de navegación en Actions no es un hallazgo: hasta 3 intentos.
@@ -96,7 +102,10 @@ const FUERA=`[...document.querySelectorAll('a[href],button,input,select,textarea
    contraste.forEach(x=>fallas.push(donde+' contraste '+x));
    console.log((v.length||fuera.length||contraste.length?'FAIL ':'OK   ')+donde);
   }
- }
+ };
+ // Si un modo se cae, el otro igual termina de revisar sus pantallas.
+ const caidos=(await Promise.allSettled(['claro','oscuro'].map(revisar))).filter(x=>x.status==='rejected').map(x=>x.reason);
+ if(caidos.length)throw caidos.find(e=>!NAVEGANDO.test(String(e&&e.message)))||caidos[0];
 }catch(e){
  // Si Chrome sigue tropezando con la navegación después de 3 intentos, es la
  // máquina, no la app: se avisa y no se frena el deploy (14-12-2026).
