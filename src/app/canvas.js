@@ -83,6 +83,32 @@ const ACCIONES_CANVAS={
 let _canvasConCuentaUC=false;
 function canvasConCuentaUC(){return _canvasConCuentaUC&&typeof portalUCDisponible==='function'&&portalUCDisponible();}
 const AVISO_AJUSTES_CANVAS='<p class="canvas-aviso" id="s-canvas-estado" role="status" aria-atomic="true"></p>';
+// La pantalla de conexión no trae su propio «Volver»: con la flecha de arriba
+// eran dos, y cada uno llevaba a otra parte (Lucas, 2026-12-25). La flecha
+// retrocede un paso si se llegó desde el menú de Canvas o desde la otra forma de
+// conectar; si se entró directo desde Herramientas, sale. El botón de abajo queda
+// solo donde Ajustes no muestra la flecha (índice y detalle lado a lado).
+function pasoAtrasCanvas(caja,paso){
+  caja.pasoAtras=paso;
+  const flecha=document.querySelector('#modal.open .settings-back');
+  if(!flecha)return;
+  if(!flecha.dataset.destino)flecha.dataset.destino=flecha.getAttribute('aria-label')||'Volver';
+  flecha.setAttribute('aria-label',paso?'Volver':flecha.dataset.destino);
+}
+function volverEnCanvas(){
+  const paso=document.getElementById('s-canvas')?.pasoAtras;
+  if(!paso)return false;
+  paso();
+  return true;
+}
+function botonVolverCanvas(){
+  const flecha=document.querySelector('#modal.open .settings-back');
+  return flecha&&typeof getComputedStyle==='function'&&getComputedStyle(flecha).display!=='none'?'':'<button type="button" class="btn-cancel" id="s-canvas-volver">Volver</button>';
+}
+function engancharVolverCanvas(caja){
+  const boton=caja.querySelector('#s-canvas-volver');
+  if(boton)boton.onclick=()=>{if(!volverEnCanvas())pintarCanvasAjustes({enfocar:true});};
+}
 function conexionCanvasConCuentaUC(caja,accion){
   caja.innerHTML=`<div class="canvas-token">
     <h3 id="s-canvas-titulo" tabindex="-1">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
@@ -91,12 +117,16 @@ function conexionCanvasConCuentaUC(caja,accion){
     <button type="button" class="btn-confirm canvas-conectar" id="s-canvas-uc">Entrar con mi cuenta UC</button>
     <p id="s-canvas-privacidad">Tu clave va solo a la UC. GradeHub lee Canvas desde este teléfono y no cambia nada ahí. La conexión dura hasta que cierres la app.</p>
     <button type="button" class="btn-cancel" id="s-canvas-con-token">Usar un token, que queda guardado</button>
-    <button type="button" class="btn-cancel" id="s-canvas-volver">Volver</button>
+    ${botonVolverCanvas()}
   </div>`;
   const entrar=caja.querySelector('#s-canvas-uc');
   entrar.onclick=()=>conectarCanvasConCuentaUC(caja,entrar,accion);
-  caja.querySelector('#s-canvas-con-token').onclick=()=>formularioConexionCanvas(caja,accion,true);
-  caja.querySelector('#s-canvas-volver').onclick=()=>pintarCanvasAjustes({enfocar:true});
+  const anterior=caja.pasoAtras;
+  caja.querySelector('#s-canvas-con-token').onclick=()=>{
+    pasoAtrasCanvas(caja,()=>{pasoAtrasCanvas(caja,anterior);conexionCanvasConCuentaUC(caja,accion);});
+    formularioConexionCanvas(caja,accion,true);
+  };
+  engancharVolverCanvas(caja);
   caja.querySelector('#s-canvas-titulo').focus({preventScroll:true});
 }
 async function conectarCanvasConCuentaUC(caja,boton,accion){
@@ -126,10 +156,15 @@ function formularioConexionCanvas(caja,accion,conToken=false){
     ${AVISO_AJUSTES_CANVAS}
     <p id="s-canvas-privacidad">El token queda cifrado solo en este teléfono. Podrás volver a usar Canvas sin pegarlo otra vez.</p>
     <button type="submit" class="btn-confirm canvas-conectar" id="s-canvas-conectar">${accion?'Conectar y continuar':'Conectar Canvas'}</button>
-    <button type="button" class="btn-cancel" data-accion="cancelarTokenCanvas" data-args="[&quot;$this&quot;]">Volver</button>
+    ${botonVolverCanvas()}
   </form>`;
   caja.dataset.accionCanvas=accion||'';
+  engancharVolverCanvas(caja);
   caja.querySelector('#s-canvas-token').focus();
+}
+function conectarDesdeMenuCanvas(caja,accion){
+  pasoAtrasCanvas(caja,()=>pintarCanvasAjustes({enfocar:true}));
+  formularioConexionCanvas(caja,accion);
 }
 async function pintarCanvasAjustes({enfocar=false,accion}={}){
   const caja=document.getElementById('s-canvas');
@@ -137,6 +172,7 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
   if(!caja||!plugin)return;
   const cuenta=currentUser.id,estado=S;
   const vigente=()=>!!caja.closest('#modal.open')&&currentUser?.id===cuenta&&S===estado;
+  pasoAtrasCanvas(caja,null);
   let conectado,sesion;
   try{({conectado,sesion}=leerEstadoCanvas(await plugin.estado()));}
   catch(e){
@@ -167,12 +203,12 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
     ${conectado?'<button type="button" class="canvas-desconectar" id="s-canvas-desconectar">Desconectar Canvas</button>':'<button type="button" class="btn-cancel" id="s-canvas-solo-conectar">Solo conectar Canvas</button>'}`;
   for(const boton of caja.querySelectorAll('[data-canvas-importar]')){
     const clave=boton.dataset.canvasImportar;
-    boton.onclick=()=>conectado?ejecutarImportacionCanvas(boton,ACCIONES_CANVAS[clave].importar):formularioConexionCanvas(caja,clave);
+    boton.onclick=()=>conectado?ejecutarImportacionCanvas(boton,ACCIONES_CANVAS[clave].importar):conectarDesdeMenuCanvas(caja,clave);
   }
   const desconectar=caja.querySelector('#s-canvas-desconectar');
   if(desconectar)desconectar.onclick=()=>{if(desconectar.getAttribute('aria-disabled')!=='true')desconectarCanvas();};
   const soloConectar=caja.querySelector('#s-canvas-solo-conectar');
-  if(soloConectar)soloConectar.onclick=()=>formularioConexionCanvas(caja,'');
+  if(soloConectar)soloConectar.onclick=()=>conectarDesdeMenuCanvas(caja,'');
   if(enfocar)caja.querySelector('#s-canvas-titulo').focus({preventScroll:true});
   if(conectado&&accion&&Object.hasOwn(ACCIONES_CANVAS,accion)){
     const boton=caja.querySelector(`[data-canvas-importar="${accion}"]`);
@@ -209,7 +245,7 @@ async function avisarErrorLecturaCanvas(error,mensaje){
   if(cuenta!==currentUser?.id||estado!==S)return;
   if(caja&&!caja.closest?.('#modal.open'))return;
   if(conectado!==false){avisoCanvas(conectado?'Canvas no dio acceso a esos datos.':mensaje,true);return;}
-  if(caja)formularioConexionCanvas(caja,caja.querySelector('[data-canvas-buscando]')?.dataset.canvasImportar);
+  if(caja)conectarDesdeMenuCanvas(caja,caja.querySelector('[data-canvas-buscando]')?.dataset.canvasImportar);
   if(!caja||caja.closest?.('#modal.open'))avisoCanvas('El acceso de Canvas venció o fue revocado. Vuelve a conectar Canvas para seguir.',true);
 }
 async function falloLecturaOpcionalCanvas(error){
@@ -221,11 +257,6 @@ async function falloLecturaOpcionalCanvas(error){
 function enviarTokenCanvas(evento){
   evento.preventDefault();
   conectarCanvas();
-}
-function cancelarTokenCanvas(boton){
-  const form=boton.form;
-  if(form){form.reset();form.remove();}
-  pintarCanvasAjustes({enfocar:true});
 }
 async function conectarCanvas(){
   if(!canvasDisponible())return;
