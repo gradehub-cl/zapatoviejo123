@@ -1,0 +1,2708 @@
+{
+  "fuentes": "24 PDF públicos de la UDD, bajados y leídos el 2026-12-25: 23 programas de asignatura de www.udd.cl y el Reglamento de Asistencia y de Evaluaciones de la Carrera de Derecho (escaneado, leído a la vista).",
+  "alcance": "Las 67 pautas PRESETS_UDD: 23 cotejadas con su programa y 44 de Derecho, con el art. 7 del reglamento de la carrera.",
+  "limitaciones": "Los programas no son de una sección ni de un semestre: periodo dice cuándo se subió el PDF. Las citas traen el peso dentro de las parciales (70% de la nota final) y evaluaciones, el peso sobre la nota final. En las tablas, « | » separa las columnas. Las entradas de Derecho documentan la regla general de la carrera, no el programa de cada ramo.",
+  "programas": [
+    {
+      "nombre_catalogo": "Procesos Psicológicos",
+      "sigla": "SPF115",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/06/spf115.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 certámenes acumulativos: 25% y 35%.",
+        "Trabajo grupal teórico-práctico: 15%.",
+        "Controles de lectura y ejercicios de aplicación: 25%.",
+        "Examen: 30 % de la nota final del curso"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Controles de lectura y ejercicios."
+      ],
+      "periodo": "Subido el 2025-06-19",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          17.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Trabajo grupal",
+          10.5
+        ],
+        [
+          "Controles de lectura y ejercicios",
+          17.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Fundamentos Filosóficos de la Psicología",
+      "sigla": "SFF118",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/sff118_fundamentos-filosoficos-de-la-psicologia.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 4 y 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "1 Certamen: 70 %.",
+        "Trabajo y/o ejercicio: 30%",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajo y/o ejercicio."
+      ],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen",
+          49
+        ],
+        [
+          "Trabajo y/o ejercicio",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Fundamentos Epistemológicos de la Psicología",
+      "sigla": "SFS111",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/sfs111_fundamentos-epistemologicos-de-la-psicologia.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "1 Certamen: 70 %.",
+        "trabajo y/o ejercicio: 30%",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajo y/o ejercicio."
+      ],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen",
+          49
+        ],
+        [
+          "Trabajo y/o ejercicio",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Fundamentos Socioculturales de la Psicología",
+      "sigla": "SCC114",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/scc114_fundamentos-socioculturales-de-la-psicologia.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 certámenes acumulativos: 35% cada uno.",
+        "Controles de lectura y/o ejercicios prácticos: 30 %",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Controles de lectura y/o ejercicios prácticos."
+      ],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          24.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Controles de lectura y/o ejercicios prácticos",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Coloquios de Actualidad en Psicología",
+      "sigla": "SCA119",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/sca119-_coloquios-de-actualidad-en-psicologia.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 4 y 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "Certamen 1 (30%)",
+        "Certamen 2 (40%)",
+        "Bitácora individual 30% (15% trabajo a lo largo del semestre, 15% entrega al final del semestre)",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          28
+        ],
+        [
+          "Bitácora: trabajo del semestre",
+          10.5
+        ],
+        [
+          "Bitácora: entrega final",
+          10.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teorías Psicodinámicas",
+      "sigla": "STS122",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/sts-122_teorias-psicodinamicas-semestral.pdf",
+      "ubicacion": "E. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "2 certámenes (35% de la nota de presentación a examen).",
+        "Trabajos y controles de lectura (30% de la nota de presentación a examen).",
+        "1 examen escrito (pondera un 30 % de la nota final del curso).",
+        "no existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajos y controles de lectura.",
+        "El programa escribe «2 certámenes (35%)» sin «cada uno»; se lee como 35% por certamen porque es lo único que suma 100% con el 30% de trabajos y controles."
+      ],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          24.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Trabajos y controles de lectura",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Neurociencia",
+      "sigla": "SNC123",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/snc123_neurociencia_td.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 Certámenes: 35% y 35%.",
+        "1 Ejercicio de Aprendizaje Basado en Problemas (informe problemática de casos): 10%.",
+        "4 Controles de lectura y/o de clases: 20%.",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "Subido el 2026-06-11",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          24.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Ejercicio de aprendizaje basado en problemas",
+          7
+        ],
+        [
+          "Controles de lectura",
+          14,
+          {
+            "slots": 4,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teorías Humanistas",
+      "sigla": "STH129",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/sth129_teorias-humanistas.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "1 certamen (70% de la evaluación parcial)",
+        "1 trabajo (30% de la evaluación parcial)",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "Subido el 2026-06-11",
+      "evaluaciones": [
+        [
+          "Certamen",
+          49
+        ],
+        [
+          "Trabajo",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teorías Sistémicas",
+      "sigla": "STS210",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/sts210_teorias-sistemicas.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 Certámenes: 35% cada uno.",
+        "Controles de lectura (4): 10%",
+        "Análisis de un caso a través de diferentes modelos/ escuelas del enfoque sistémico: 20%",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          24.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Controles de lectura",
+          7,
+          {
+            "slots": 4,
+            "slotLabel": "Control de lectura"
+          }
+        ],
+        [
+          "Análisis de caso",
+          14
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Habilidades Profesionales Interpersonales",
+      "sigla": "SHI214",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/11/shi214_habilidades-profesionales-interpersonales.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso, siendo evaluaciones de proceso.",
+        "2 certámenes acumulativos: 60%",
+        "Trabajos prácticos en Taller: 30%",
+        "Autoevaluación de Participación y Aprendizaje: 10%",
+        "Examen: 30 % de la nota final del curso, corresponde a un reporte escrito."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajos prácticos en taller.",
+        "El programa da el 60% a los dos certámenes juntos; el preset los deja como dos casillas iguales."
+      ],
+      "periodo": "Subido el 2025-11-25",
+      "evaluaciones": [
+        [
+          "Certámenes",
+          42,
+          {
+            "slots": 2,
+            "slotLabel": "Certamen"
+          }
+        ],
+        [
+          "Trabajos prácticos en taller",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Autoevaluación",
+          7
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Psicología Educacional en Contextos Actuales",
+      "sigla": "SCA312",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/06/sca312.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 certámenes: 30% cada uno",
+        "Trabajo grupal teórico-práctico: 15%",
+        "Controles de lectura: 10%",
+        "Ejercicios de aplicación: 15%.",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Controles de lectura; Ejercicios de aplicación."
+      ],
+      "periodo": "Subido el 2025-06-19",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Trabajo grupal",
+          10.5
+        ],
+        [
+          "Controles de lectura",
+          7,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Ejercicios de aplicación",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Técnicas Cualitativas de Investigación en Psicología",
+      "sigla": "STC324",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/06/stc324.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 Certámenes acumulativos (55% entre ambos)",
+        "Ejercicios de aplicación y controles de lectura (15%)",
+        "Proyecto de investigación (trabajo grupal teórico-práctico) (30%)",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ejercicios y controles de lectura.",
+        "El programa da el 55% a los dos certámenes juntos; el preset los deja como dos casillas iguales."
+      ],
+      "periodo": "Subido el 2025-06-19",
+      "evaluaciones": [
+        [
+          "Certámenes",
+          38.5,
+          {
+            "slots": 2,
+            "slotLabel": "Certamen"
+          }
+        ],
+        [
+          "Ejercicios y controles de lectura",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Proyecto de investigación",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Diagnóstico Neuropsicológico",
+      "sigla": "SDN321",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/sdn321_diagnostico-neuropsicologico.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 6 y 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 Certámenes o entregas de los avances en la evaluación: 25% y 25%.",
+        "Informe: 30%",
+        "Controles de lectura y ejercicios de aplicación en ayudantía: 20%.",
+        "Examen: 30 % de la nota final del curso",
+        "no existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Controles de lectura y ejercicios."
+      ],
+      "periodo": "Subido el 2026-06-11",
+      "evaluaciones": [
+        [
+          "Certamen o avance 1",
+          17.5
+        ],
+        [
+          "Certamen o avance 2",
+          17.5
+        ],
+        [
+          "Informe",
+          21
+        ],
+        [
+          "Controles de lectura y ejercicios",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Diagnóstico Psicológico en la Adultez",
+      "sigla": "SDA423",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/sda423_diagnostico-psicologico-en-la-adultez.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 7 y 8",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Certamen 1: 30%, modalidad escrita.",
+        "Certamen 2: 35%, modalidad escrita.",
+        "Ejercicios de aplicación de entrevista e instrumentos.: 15%",
+        "Controles bibliográficos: 20%.",
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "Examen: 30 % de la nota final del curso",
+        "no existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ejercicios de entrevista e instrumentos; Controles bibliográficos."
+      ],
+      "periodo": "Subido el 2026-06-11",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Ejercicios de entrevista e instrumentos",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Controles bibliográficos",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Políticas Públicas y Problemáticas en Contextos Psicosociales",
+      "sigla": "SPP425",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/spp425_politicas-publicas-y-problematicas-en-contextos-psicosociales.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 5 y 6",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota Final del curso:",
+        "2 certámenes acumulativos: 25% y 25%.",
+        "Trabajo grupal semestral: 30%.",
+        "Evaluación de proceso: 20%.",
+        "Examen: 30 % de la nota final del curso",
+        "no existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [],
+      "periodo": "Subido el 2026-06-11",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          17.5
+        ],
+        [
+          "Certamen 2",
+          17.5
+        ],
+        [
+          "Trabajo grupal",
+          21
+        ],
+        [
+          "Evaluación de proceso",
+          14
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Gestión del Cambio en la Institución Educativa",
+      "sigla": "SGE424",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/06/sge424.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 certámenes: 30% cada uno",
+        "Trabajo grupal teórico-práctico: 15%",
+        "Controles de lectura: 10%",
+        "Ejercicios de aplicación: 15%.",
+        "Examen: 30 % de la nota final del curso",
+        "No existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Controles de lectura; Ejercicios de aplicación."
+      ],
+      "periodo": "Subido el 2025-06-19",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Trabajo grupal",
+          10.5
+        ],
+        [
+          "Controles de lectura",
+          7,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Ejercicios de aplicación",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Gestión e Intervención en Organizaciones",
+      "sigla": "SGO426",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2025/06/sgo426.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Evaluaciones parciales: 70% de la nota final del curso.",
+        "2 certámenes: 30% cada uno",
+        "Trabajo grupal teórico-práctico: 15%",
+        "Ayudantía y controles de lectura: 10%",
+        "Análisis de casos: 15%.",
+        "Examen: 30 % de la nota final del curso",
+        "no existe eximición a examen"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ayudantía y controles de lectura; Análisis de casos."
+      ],
+      "periodo": "Subido el 2025-06-19",
+      "evaluaciones": [
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Trabajo grupal",
+          10.5
+        ],
+        [
+          "Ayudantía y controles de lectura",
+          7,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Análisis de casos",
+          10.5,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Componentes de la Matemática",
+      "sigla": "AAM113",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/07/aam113_componentes-de-la-matematica_2024.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ejercicios, controles, tareas semanales | 30%",
+        "Participación ayudantía | 10%",
+        "Certamen 1 | 30%",
+        "Certamen 2 | 30%",
+        "Nota presentación (evaluaciones sumativas) | 70%",
+        "Examen final | 30%",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ejercicios, controles y tareas."
+      ],
+      "periodo": "Subido el 2026-07-06",
+      "evaluaciones": [
+        [
+          "Ejercicios, controles y tareas",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Participación en ayudantía",
+          7
+        ],
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Arquitectura Moderna Siglo XX",
+      "sigla": "AAH215",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/07/aah215_arquitectura-moderna-y-siglo-xx.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 6",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Conjunto de tareas o entregas relacionadas a lecturas | 40%",
+        "Certamen 1 | 30%",
+        "Certamen 2 | 30%",
+        "Nota presentación (evaluaciones sumativas) | 70%",
+        "Examen final | 30%",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Tareas y entregas de lecturas.",
+        "El programa titula el ramo «Arquitectura Moderna y Siglo XX»; el catálogo usa el nombre de la malla."
+      ],
+      "periodo": "Subido el 2026-07-06",
+      "evaluaciones": [
+        [
+          "Tareas y entregas de lecturas",
+          28,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Sustentabilidad",
+      "sigla": "AAS323",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/aas323_sustentabilidad.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 6",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Conjunto de trabajos y tareas | 40%",
+        "Certamen 1 | 30%",
+        "Certamen 2 | 30%",
+        "Nota presentación (evaluaciones sumativas) | 70%",
+        "Examen final | 30%",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajos y tareas."
+      ],
+      "periodo": "Subido el 2026-06-09",
+      "evaluaciones": [
+        [
+          "Trabajos y tareas",
+          28,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Diseño y Laboratorio Estructural: Sismoresistencia",
+      "sigla": "ATE322",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/ate322_diseno-y-laboratorio-estructural-sismo-resistencia.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, pp. 5 y 6",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ejercicios individuales | 20%",
+        "Trabajo grupal | 20%",
+        "Certamen 1 | 30%",
+        "Certamen 2 | 30%",
+        "Nota presentación (evaluaciones sumativas) | 70%",
+        "Examen final | 30%",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ejercicios individuales."
+      ],
+      "periodo": "Subido el 2026-06-09",
+      "evaluaciones": [
+        [
+          "Ejercicios individuales",
+          14,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Trabajo grupal",
+          14
+        ],
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Instalaciones Constructivas",
+      "sigla": "AAI412",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/aai412.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 6",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Conjunto de trabajos | 40 %",
+        "Certamen 1 | 30 %",
+        "Certamen 2 | 30 %",
+        "La nota de presentación pondera el 70% y el examen pondera el 30% de la nota final del curso.",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0.",
+        "Este curso tiene como requisito que el estudiante tenga un 65% de asistencia a las clases."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Trabajos.",
+        "El programa pide 65% de asistencia; el aviso del preset dice que la asistencia la define la Dirección de Carrera y no menciona ese 65%."
+      ],
+      "periodo": "Subido el 2026-06-09",
+      "evaluaciones": [
+        [
+          "Trabajos",
+          28,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Certamen 1",
+          21
+        ],
+        [
+          "Certamen 2",
+          21
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Apreciación, Evaluación y Crítica Arquitectónica",
+      "sigla": "AAA426",
+      "url_fuente": "https://www.udd.cl/wp-content/uploads/2026/06/aaa426_-apreciacion-evaluacion-y-critica-arquitectonica.pdf",
+      "ubicacion": "F. Estrategias de Evaluación, p. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Ensayos y/o trabajos | 30%",
+        "Certamen 1 | 35%",
+        "Certamen 2 | 35%",
+        "Nota presentación (evaluaciones sumativas) | 70%",
+        "Examen final | 30%",
+        "La nota obtenida en el examen no podrá ser inferior a 3,0."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no dice cuántas evaluaciones hay en: Ensayos y/o trabajos."
+      ],
+      "periodo": "Subido el 2026-06-09",
+      "evaluaciones": [
+        [
+          "Ensayos y/o trabajos",
+          21,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Certamen 1",
+          24.5
+        ],
+        [
+          "Certamen 2",
+          24.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Romano",
+      "sigla": "DER117",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teoría General del Derecho",
+      "sigla": "DEG116",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Historia del Derecho",
+      "sigla": "DEH119",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Fundamentos y Bases Constitucionales",
+      "sigla": "DEC118",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Evolución de las Instituciones Jurídicas",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Instituciones Políticas",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Filosofía del Derecho",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Bases Constitucionales",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teoría de la Ley y Sujetos de Derecho",
+      "sigla": "DCC126",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Procesal Orgánico",
+      "sigla": "DDP126",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derechos Fundamentales",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Teoría del Acto Jurídico",
+      "sigla": "DCC216",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Normas Comunes de Procedimiento",
+      "sigla": "DNP212",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Acciones y Órganos Constitucionales",
+      "sigla": "DEO213",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Regulación Económica",
+      "sigla": "DEN217",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Regulación Económica I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Regulación Económica II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derechos Reales",
+      "sigla": "DCC226",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Procedimientos Ordinarios",
+      "sigla": "DPP223",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Administrativo I",
+      "sigla": "DEA224",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Internacional Público",
+      "sigla": "DEI225",
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Obligaciones",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Procedimientos Ejecutivos",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Administrativo II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho del Trabajo I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho del Trabajo II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal Parte General I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal Parte General II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal Parte Especial",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Penal III",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Contratos",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Recursos Procesales",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Ambiental",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Responsabilidad Civil",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Procesal Penal",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Comercial I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Comercial II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Comercial III",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Tributario I",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Tributario II",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho de Familia",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "nombre_catalogo": "Derecho Sucesorio",
+      "sigla": null,
+      "url_fuente": "https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf",
+      "ubicacion": "Reglamento de la carrera, art. 7",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Se rendirá un certamen en el semestre por cada asignatura, cuya nota tendrá una ponderación de un 50% de la nota de presentación a examen.",
+        "El porcentaje restante estará formado por el promedio de las notas que obtengan los alumnos en cualquiera de los sistemas de evaluación que el profesor determine.",
+        "La nota final de la asignatura, estará dada por el promedio resultante de la nota de presentación con la obtenida por el alumno en el examen final respectivo, cada una de ellas ponderadas en un 50%."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El reglamento no dice cuántas son las otras evaluaciones: las fija cada profesor.",
+        "La Dirección de Carrera puede complementar el art. 7 con un memorándum, que no se ha visto.",
+        "El preset no trae sigla."
+      ],
+      "periodo": "Vigente desde el 2025-03-01 (DR N° 23/25)",
+      "evaluaciones": [
+        [
+          "Certamen",
+          25
+        ],
+        [
+          "Otras evaluaciones",
+          25,
+          {
+            "lista": true
+          }
+        ],
+        [
+          "Examen",
+          50
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}
