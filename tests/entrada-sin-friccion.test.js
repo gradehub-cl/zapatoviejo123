@@ -38,11 +38,11 @@ chk('principal, luego crear/iniciar, luego olvidé mi contraseña y el aviso',or
 chk('la otra opción es un botón de contorno',/class="btn-contorno" id="auth-toggle"/.test(html));
 chk('el contorno va en el color del texto, sin turquesa',/\.btn-contorno\{[^}]*border:1\.5px solid var\(--fg\)[^}]*color:var\(--fg\)/.test(css));
 chk('el principal de la entrada es turquesa con su tinta',/#screen-auth #auth-btn\{background:var\(--primary\);color:var\(--primary-fg\);\}/.test(css));
-chk('el principal respira dos veces al llegar y se calla',/#screen-auth #auth-btn\{[^}]*animation:auth-respira [^;}]* 2;/.test(css));
-chk('y se apaga con movimiento reducido',/prefers-reduced-motion:reduce\)\{#screen-auth #auth-btn,[^{]*\{animation:none/.test(css));
-chk('listo: el principal queda iluminado hasta que se aprieta',/#screen-auth:has\(input\) #auth-btn\.auth-listo:not\(:disabled\)\{box-shadow:/.test(css));
-chk('dos puntos de luz recorren el contorno, fuera del texto del botón',/id="auth-btn"[^>]*>[^<]*<\/button>\s*<!--[\s\S]*?-->\s*<svg class="auth-laser" id="auth-laser" aria-hidden="true" focusable="false"><\/svg>/.test(html)&&/#auth-btn\.auth-listo:not\(:disabled\)\+\.auth-laser\{opacity:1;\}/.test(css));
-chk('el láser se apaga con movimiento reducido',/prefers-reduced-motion:reduce\)\{[^@]*\.auth-laser\{display:none;\}/.test(css));
+// Lucas, 2026-12-25 en su iPhone: la luz del botón con los campos llenos se veía
+// rarísima. El principal va sólido y quieto, sin halo ni puntos de luz.
+chk('el principal no se ilumina ni se anima solo',!/auth-(listo|laser|respira)/.test(css+html+sesion)&&!/#screen-auth #auth-btn\{[^}]*(animation|box-shadow)/.test(css));
+chk('el logo no se encoge',/\.ob-icon\{[^}]*flex-shrink:0/.test(css));
+chk('hay una sola zona que se desplaza y nada queda cortado arriba',!/\.ob-wrap\{[^}]*overflow-y/.test(css)&&/\.ob-wrap\{[^}]*justify-content:safe center/.test(css)&&/\.app-nativa #screen-auth,[^{]*\{overflow-y:auto/.test(css));
 chk('mide al menos 44 pt',/\.btn-contorno\{[^}]*min-height:44px/.test(css));
 
 console.log('\n=== Entrada de profesor ===');
@@ -65,27 +65,6 @@ chk('el onboarding parte como profesor si entró por ahí',/consumirEntradaProfe
 // Una cuenta que ya existía no pasa por el onboarding: la intención no puede
 // quedar esperando y marcar como profesor a la próxima cuenta del dispositivo.
 chk('entrar a la app la olvida',/function enterApp\(\)\{[\s\S]{0,300}guardarEntradaProfesor\(false\)/.test(sesion));
-
-console.log('\n=== El halo de «listo» ===');
-{
-  const campos={'auth-user':{value:''},'auth-pass':{value:''},'auth-pass2':{value:''}};
-  const clases=new Set();
-  const btn={classList:{toggle:(c,si)=>si?clases.add(c):clases.delete(c)}};
-  const h=arnes();
-  h.ctx.document.getElementById=id=>id==='auth-btn'?btn:campos[id]||null;
-  h.run("authMode='signup'");
-  h.run('revisarAuthListo()');
-  chk('vacío no está listo',!clases.has('auth-listo'));
-  campos['auth-user'].value='ana@ejemplo.cl';campos['auth-pass'].value='clave1234';campos['auth-pass2'].value='clave123';
-  h.run('revisarAuthListo()');
-  chk('crear cuenta con contraseñas distintas no está listo',!clases.has('auth-listo'));
-  campos['auth-pass2'].value='clave1234';
-  h.run('revisarAuthListo()');
-  chk('correo y contraseñas iguales: listo',clases.has('auth-listo'));
-  h.run("authMode='login'");campos['auth-pass'].value='abc';
-  h.run('revisarAuthListo()');
-  chk('al iniciar sesión no se exige el mínimo',clases.has('auth-listo'));
-}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
