@@ -10014,7 +10014,9 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 
 /* Barra de pestañas: cápsula de vidrio con borde de luz y la pestaña activa
    como una gota más clara. Al tocar, el ícono se hunde apenas. */
-.app-nativa .bottom-nav{border:.5px solid var(--vidrio-borde);background:var(--vidrio-relleno);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);box-shadow:inset 0 1px 0 var(--vidrio-luz),inset 0 -1px 0 rgba(0,0,0,.04),var(--vidrio-sombra);}
+/* Menos color en el filtro que los botones: al pasar sobre bloques de la
+   semana, la barra se teñía entera y parecía una luz rara. */
+.app-nativa .bottom-nav{--vidrio-filtro:blur(24px) saturate(40%);border:.5px solid var(--vidrio-borde);background:var(--vidrio-relleno);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);box-shadow:inset 0 1px 0 var(--vidrio-luz),inset 0 -1px 0 rgba(0,0,0,.04),var(--vidrio-sombra);}
 .app-nativa .bottom-nav .nav-item.active,.app-nativa .bottom-nav .nav-item.nav-bajo-dedo{background:var(--vidrio-activo);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
 .app-nativa .bottom-nav .nav-item.active .nav-icon{color:var(--fg);}
 .app-nativa .bottom-nav .nav-icon{transition:transform var(--motion-press) var(--ease-out);}
