@@ -129,19 +129,22 @@ function postularComoProfesor(){
 function renderPostulacionProfesor(raiz){
   raiz.innerHTML=`<div class="modal-title" id="modal-titulo">Postula para ofrecer clases</div>
     <p class="profesor-info">Tu cuenta de estudiante sigue igual. Un miembro de nuestro equipo revisará tu postulación. Mientras esperas, podrás preparar un borrador de anuncio.</p>
-    <form class="profesor-form" id="profesor-postular">
+    <form class="profesor-form" id="profesor-postular" novalidate>
       <label class="modal-label" for="profesor-nombre">Nombre público</label><input id="profesor-nombre" type="text" maxlength="100" minlength="2" required autocomplete="name">
       <label class="modal-label" for="profesor-presentacion">Qué ramos enseñas y qué experiencia tienes</label><textarea id="profesor-presentacion" minlength="20" maxlength="1500" required></textarea>
       <p class="profesor-info">Nadie verá tus notas. Cada anuncio que prepares necesitará otra aprobación.</p>
       <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
-      <p class="profesor-estado" role="status" aria-live="polite"></p>
+      <p class="profesor-estado" id="profesor-estado" role="status" aria-live="polite"></p>
     </form>`;
   const form=raiz.querySelector('#profesor-postular'),estado=form.querySelector('.profesor-estado');
   let enviando=false;
+  const campos=['#profesor-nombre','#profesor-presentacion'].map(q=>form.querySelector(q));
+  const limpiarMarca=c=>{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby');};
+  campos.forEach(c=>c.addEventListener('input',()=>limpiarMarca(c)));
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(enviando)return;
-    if(!form.reportValidity())return;
+    campos.forEach(limpiarMarca);
     enviando=true;
     const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Enviando postulación…';
     const resultado=await postularProfesor(form.querySelector('#profesor-nombre').value,form.querySelector('#profesor-presentacion').value);
@@ -156,7 +159,10 @@ function renderPostulacionProfesor(raiz){
       return;
     }
     estado.textContent=resultado.error;boton.disabled=false;enviando=false;
-    if(resultado.campo)form.querySelector(resultado.campo==='nombre'?'#profesor-nombre':'#profesor-presentacion').focus();
+    if(resultado.campo){
+      const campo=form.querySelector(resultado.campo==='nombre'?'#profesor-nombre':'#profesor-presentacion');
+      campo.setAttribute('aria-invalid','true');campo.setAttribute('aria-describedby','profesor-estado');campo.focus();
+    }
   });
 }
 
