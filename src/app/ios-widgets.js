@@ -133,7 +133,7 @@ function necesitaEnEscala(n){
 }
 function resumenParaWidgets(ahora){
   ahora=ahora||new Date();
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  const hoy=fechaHorarioChile(ahora);
   const sigla=r=>(typeof siglaDeRamo==='function'?siglaDeRamo(r):null)||null;
   const g=gpa(S.ramos);
   const ramos=S.ramos.map(r=>{

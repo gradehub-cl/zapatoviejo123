@@ -2,9 +2,10 @@
 // de las otras universidades: solo le sirve a quien estudia en la Universidad de
 // Concepción.
 //
-// Trae dos carreras del Campus Concepción. Enfermería sale del PDF «Malla
-// Enfermería 2023» que enlaza su ficha de admisión (admision.udec.cl/enfermeria,
-// pestaña «Malla Curricular», «Descarga la malla aquí»), leído el 2026-12-23.
+// Trae tres carreras del Campus Concepción: Enfermería, Derecho y Psicología.
+// Enfermería sale del PDF «Malla Enfermería 2023» que enlaza su ficha de
+// admisión (admision.udec.cl/enfermeria, pestaña «Malla Curricular», «Descarga
+// la malla aquí»), leído el 2026-12-23.
 // Enfermería de Chillán y de Los Ángeles tienen su propia ficha y no se cargan
 // acá aunque se parezcan. Las demás carreras de la UdeC se declaran eligiendo el
 // nombre y agregando los ramos a mano.
@@ -58,4 +59,27 @@ MALLAS_UDEC_EXTRA['UDEC-DERECHO']={
   8:['Derecho Tributario I','Derecho Sucesorio','Proceso Penal','Delitos Contra la Propiedad','Expresión Jurídica II','Derecho Concursal'],
   9:['Derecho Tributario II','Derecho Internacional Privado y Comparado','Litigación','Derecho Ambiental','Investigación Jurídica','Derecho Urbano'],
   10:['Resolución Alternativa de Conflictos','Filosofía del Derecho'],
+};
+
+// ─── Facultad de Ciencias Sociales ────────────────────────────────────────────
+// Psicología del Campus Concepción. Sale del PDF «PSICOLOGÍA · Facultad de
+// Ciencias Sociales» que enlaza su ficha de admisión (admision.udec.cl/psicologia,
+// «Descarga la malla aquí»), leído como imagen el 2026-12-25.
+//
+// Fuera «Complementaria 1» (5.°) y «Electiva 1», «Electiva 2» y «Electiva 3»
+// (7.°, 9.° y 10.°), que no nombran un curso. Quedan «Práctica Profesional I» y
+// «Práctica Profesional II» (9.° y 10.°): son los únicos ramos con nombre de esos
+// semestres y llevan nota, como los internados de Enfermería. El resto, tal cual,
+// con el guion de «Bases Biológicas del Comportamiento-Psicología».
+MALLAS_UDEC_EXTRA['UDEC-PSICOLOGIA']={
+  1:['Bases Biológicas del Comportamiento-Psicología','Epistemología','Procesos Psicológicos','Bases Sociales del Comportamiento','Introducción a la Psicología'],
+  2:['Neurociencia','Ciclo Vital I','Introducción a la Psicología Social','Enfoques Psicológicos I','Taller de Desarrollo Personal','Inglés Comunicativo I Nivel Básico'],
+  3:['Salud Mental y Psicopatología I','Ciclo Vital II','Psicología de los Grupos','Psicología de la Personalidad','Enfoques Psicológicos II','Inglés Comunicativo II Nivel Elemental'],
+  4:['Salud Mental y Psicopatología II','Metodología Cualitativa de la Investigación','Problemas Psicosociales','Evaluación Psicológica','Psicología de la Familia y Pareja','Proyecto Integrativo'],
+  5:['Clínica Psicológica Cognitivo Conductual','Metodología Cuantitativa de la Investigación','Psicología Comunitaria','Evaluación en Niñez y Adolescencia','Psicología Organizacional y del Trabajo'],
+  6:['Clínica Psicológica Psicodinámica','Clínica Psicológica Humanista','Diseño de Proyectos de Investigación en Psicología','Evaluación Psicológica en Adultez','Psicología de los Recursos Humanos y Cambio Organizacional','Psicología Educacional I'],
+  7:['Clínica Psicológica Sistémica','Clínica Psicológica Infanto Juvenil','Seminario I','Psicología de la Salud','Psicología Educacional II'],
+  8:['Seminario II','Taller de Competencias de Investigación Aplicada','Asignatura Integradora I','Asignatura Integradora II'],
+  9:['Práctica Profesional I'],
+  10:['Práctica Profesional II'],
 };

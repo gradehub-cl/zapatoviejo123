@@ -100,14 +100,31 @@ async function gruposAvisosCanvas(c,ramoId){
     }catch(e){
       if(!vigenteAvisosCanvas(c))break;
       // Un curso puede denegar anuncios con un token que sigue vigente.
-      if(Number(e?.code)===401&&await estadoConexionCanvas()===false)throw e;
-      grupos.push({ramo,id,error:true,avisos:[]});
+      const codigo=Number(e?.code);
+      const conectado=codigo===401||codigo===403?await estadoConexionCanvas():undefined;
+      if(codigo===401&&conectado===false)throw e;
+      // Denegado con la conexión vigente: volver a pedirlo no cambia nada.
+      grupos.push({ramo,id,error:true,denegado:conectado===true,avisos:[]});
     }
   }
   return grupos;
 }
 function nodoAvisoCanvas(tipo,texto){
   const el=document.createElement(tipo);if(texto!=null)el.textContent=texto;return el;
+}
+// Para cuando falla la lectura de algún curso y el resto sí cargó. Va dentro de un
+// div: en Inicio, un botón suelto toma el aspecto de la fila «avisos nuevos».
+function reintentarAvisosCanvas(vista,ramoId){
+  const linea=nodoAvisoCanvas('div'),boton=nodoAvisoCanvas('button','Reintentar');
+  boton.type='button';boton.className='avisos-canvas-todos';
+  boton.onclick=async()=>{
+    boton.disabled=true;boton.textContent='Cargando…';
+    await pintarAvisosCanvas(vista,ramoId);
+    // Si no se repintó (no se supo si hay conexión), se puede volver a tocar.
+    boton.disabled=false;boton.textContent='Reintentar';
+  };
+  linea.append(boton);
+  return linea;
 }
 function filaAvisoCanvas(aviso,curso,fechas,contexto){
   const fila=nodoAvisoCanvas('article');
@@ -178,13 +195,14 @@ const AVISOS_FICHA_CANVAS=3;
 function pintarListaAvisosCanvas(caja,grupos,contexto,cuantos=()=>Infinity){
   caja.replaceChildren();
   let ocultos=0;
-  for(const {id,ramo,avisos:todos,error} of grupos){
+  for(const {id,ramo,avisos:todos,error,denegado} of grupos){
     const avisos=todos.slice(0,cuantos(todos));
     ocultos+=todos.length-avisos.length;
     if(todos.length&&!avisos.length)continue;
     caja.append(nodoAvisoCanvas('h3',caja.id==='avisos-canvas-ficha'?'Avisos de Canvas':ramo.nombre));
     if(!avisos.length){
       caja.append(nodoAvisoCanvas('p',error?'No pudimos cargar los avisos de este ramo.':'Este curso aún no tiene avisos.'));
+      if(error&&!denegado&&caja.id==='avisos-canvas-ficha')caja.append(reintentarAvisosCanvas('ficha',ramo.id));
       continue;
     }
     const propuestas=propuestasAnunciosCanvas(avisos,ramo,new Date());
@@ -280,6 +298,7 @@ async function pintarAvisosCanvas(vista,ramoId){
         caja.append(boton);
       }
       if(grupos.some(g=>g.error))caja.append(nodoAvisoCanvas('p','No pudimos actualizar todos los avisos de Canvas.'));
+      if(grupos.some(g=>g.error&&!g.denegado))caja.append(reintentarAvisosCanvas('inicio'));
     }
     caja.hidden=!caja.childElementCount;
   }catch(e){

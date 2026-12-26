@@ -947,3 +947,9 @@ SIGLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-TELEMATICA']={
   'Redes Ópticas WDM':'TEL317', 'Economía I-A':'ICS733', 'Memoria Multidisciplinaria: Transversal I':'IWG396',
   'Memoria Multidisciplinaria: Innovación':'IWG397', 'Memoria Multidisciplinaria: Transversal II':'IWG398', 'Memoria Multidisciplinaria: Emprendimiento':'IWG399',
 };
+SIGLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-ELECTRONICA']={
+  'Teoría de Redes Eléctricas I':'ELO102', 'Teoría de Redes Eléctricas II':'ELO103', 'Análisis de Sistemas Lineales':'ELO104',
+  'Electrónica A':'ELO106', 'Electrónica B':'ELO108', 'Sistemas Digitales':'ELO211',
+  'Campos Electromagnéticos':'ELO250', 'Laboratorio de Comunicaciones':'ELO241', 'Control Automático I':'ELO270',
+  'Laboratorio de Control Automático':'ELO271', 'Sistemas Electromecánicos':'ELO281', 'Proyectos Electrónicos':'ELO302',
+};
