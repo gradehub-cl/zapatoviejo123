@@ -133,13 +133,6 @@ function copiarCanvasCursosUC(v){
   });
   return Object.keys(cursos).length?{periodo:v.periodo,cursos}:null;
 }
-// Cuántos enlaces traídos de Mi UC faltan por guardar entre los ramos que ya
-// están en el semestre: con todos al día no hay nada más que marcar, y el
-// enlace se perdía.
-function canvasMiUCPendientes(){
-  if(!_canvasMiUC||S.tenant!=='uc')return 0;
-  return (S.ramos||[]).filter(r=>{const s=siglaRamoCanvas(r);return s&&_canvasMiUC[s]&&urlCanvasDeRamo(r)!=='https://cursos.canvas.uc.cl/courses/'+_canvasMiUC[s];}).length;
-}
 // Se llama al guardar el semestre traído de Mi UC, antes de save().
 function guardarCanvasDeMiUC(){
   const cursos=_canvasMiUC;_canvasMiUC=null;
@@ -151,7 +144,8 @@ function guardarCanvasDeMiUC(){
   if(limpio)S.canvasCursosUC=limpio;
   return limpio?Object.keys(limpio.cursos).length:0;
 }
-// El enlace al curso de Canvas de un ramo del semestre, o ''.
+// El enlace al curso de Canvas de un ramo del semestre, o ''. Hoy ninguna
+// pantalla lo muestra (Lucas, 2026-12-25); el dato guardado no se toca.
 function urlCanvasDeRamo(r){
   const c=S.tenant==='uc'?S.canvasCursosUC:null;
   if(!c||!r||!(S.ramos||[]).includes(r)||typeof periodoDeRamosActuales!=='function'||c.periodo!==periodoDeRamosActuales())return '';
