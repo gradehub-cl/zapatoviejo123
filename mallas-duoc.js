@@ -719,3 +719,31 @@ MALLAS_DUOC_EXTRA['DUOC-TECNICO-EN-TURISMO-Y-HOSPITALIDAD']={
   3:['Diseño de Experiencias Turísticas','Marketing Digital para Empresas y Destinos Turísticos','Procesos Operativos de Empresas de Turismo y Hotelería','Inglés Intermedio I para Turismo'],
   4:['Prototipado e Implementación de Experiencias','Canal de Comercialización para Turismo y Hoteleria','Supervisión Operaciones en Turismo y Hotelería','Práctica de Turismo y Hospitalidad','Eat 6680 - Etica para el Trabajo','Ingles Intermedio II para Turismo'],
 };
+
+// ─── Siglas, por carrera ─────────────────────────────────────────────────────
+// Salen del `data-code` de cada asignatura en la misma página de la malla
+// (malla.duoc.cl), bajada de nuevo el 2026-12-26 con el mismo SHA-256 que
+// docs/mallas-duoc.md. Se emparejan por nombre exacto de la página: el nombre de
+// la malla en MAYÚSCULAS tiene que ser idéntico al de la tarjeta; lo que no
+// calce queda sin sigla (lista en el doc). Van por malla, como en la UCN, porque
+// el mismo nombre puede tener otro código en otra carrera.
+// Por ahora solo Auditoría; las otras 67 van de a una.
+// Solo siglas: los créditos (data-sct) cambiarían el promedio general de simple
+// a ponderado, y esa es otra decisión. Tampoco prerrequisitos (data-prereq).
+var SIGLAS_DUOC_EXTRA={};
+SIGLAS_DUOC_EXTRA['DUOC-AUDITORIA']={
+  'Legislación Tributaria':'TRA1100', 'Contabilidad I':'CCA1101', 'Administración y Economía':'FNA1101',
+  'Habilidades de Comunicación':'PLC1110', 'Nivelación Matemática':'MAT1111', 'Impuesto a las Ventas y Servicios':'TRA1102',
+  'Contabilidad II':'CCA1102', 'Fundamentos de Costos':'CCA1103', 'Herramientas Tecnológicas I para la Contabilidad':'TCA1101',
+  'Fundamentos de Antropología':'FCE1100', 'Taller de Renta I':'TRA1103', 'Contabilidad III':'CCA1104',
+  'Presupuesto':'CCA1105', 'Taller Procedimientos Laborales, de Contratación y Remuneraciones':'CCA1106', 'Introducción a las Finanzas':'FNA1102',
+  'Herramientas Tecnológicas II para la Contabilidad':'TCA1102', 'Taller de Renta II':'TRA1104', 'Contabilidad IV':'CCA1107',
+  'Taller de Presupuesto y Contabilidad Gubernamental':'CCA1108', 'Taller ERP Contable':'CCA1109', 'Ética para el Trabajo':'EAA1290',
+  'Herramientas de Análisis para la Gestión':'MAT4121', 'Taller Tributario Contable':'TRA1105', 'Costo para la Toma de Decisiones':'CCA1110',
+  'Fundamentos de Auditoría':'AUA1101', 'Aplicaciones de la Estadística':'MAT4131', 'Auditoría Interna':'AUA1102',
+  'Auditoría Tributaría':'AUA1103', 'Gobierno Corporativo y Compliance':'AUA1104', 'Finanzas':'FNA1103',
+  'Big Data e Inteligencia de Negocios':'GAA1106', 'Taller de Reorganización Empresarial':'TRA1106', 'Auditoría Externa':'AUA1105',
+  'Gestión de Riesgo':'AUA1106', 'Formulación, Preparación y Evaluación de Proyectos':'FNA1104', 'Ética Profesional':'EAA1685',
+  'Taller de Tributación Internacional':'TRA1107', 'Taller de Auditoría Forense':'AUA1107', 'Planificación Estrategica y Control de Gestión':'FNA1105',
+  'Taller Aplicado: Auditoría , Control Interno y Riesgo':'TIA1102', 'Habilidades Comunicacionales para el Trabajo':'PLC2110',
+};
