@@ -75,6 +75,8 @@ function agregarReporteFila(){
 }
 function quitarReporteFila(i){
   quitarFilaReporte(reporteDraft,i);openReportModal(reporteRamoId,true);
+  // La hoja se rehace y el botón tocado desaparece: el foco pasa a la fila que ocupa su lugar.
+  setTimeout(()=>{const j=Math.min(Number(i),reporteDraft.length-1);const campo=j>=0?document.getElementById(`m-rep-nombre-${j}`):document.getElementById('modal-content').querySelector('[data-accion="agregarReporteFila"]');if(campo)campo.focus();},0);
 }
 
 // La sección acompaña al reporte para distinguir ramos no coordinados, donde

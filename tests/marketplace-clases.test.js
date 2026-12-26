@@ -121,6 +121,13 @@ vm.runInContext(`
       !subido.path.includes('nombre-original')&&ctx.operaciones[2][1].includes('dddddddd'));
     const firmada=await val(`urlFlyerClase('${uid}/${ad}/cccccccc-cccc-4ccc-cccc-cccccccccccc.png')`);
     chk('la URL temporal del flyer vence pronto',firmada==='firmada'&&ctx.operaciones.at(-1)[1]===60);
+    ctx.operaciones.length=0;
+    vm.runInContext(`supabaseClient.storage={from(){return {upload(){
+      return Promise.resolve({error:{message:'new row violates row-level security policy',statusCode:'403'}});}};}}`,ctx);
+    const rechazado=await val(`subirFlyerClase('${ad}',flyerArchivo)`);
+    chk('si el flyer no sube, el aviso sale en español y no toca el borrador',
+      !rechazado.ok&&!/row-level|violates/.test(rechazado.error)&&/no pudimos subir el flyer/i.test(rechazado.error)&&
+      !ctx.operaciones.some(o=>o[0]==='update'));
     vm.runInContext('supabaseClient=clienteAntes',ctx);
   }
   await val("cargarAnunciosClases('uc')");

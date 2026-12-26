@@ -23,7 +23,12 @@ const {minificarJs,minificarCss}=require('../bin/minificar-dist.js');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
 const TOPES={
-  'data.js':65*KB,
+  // +1 KB (26-12-2026): las 45 carreras de la UFRO (#2857), solo nombres; no
+  // se puede diferir hasta partir data.js por universidad (mejora 23).
+  // +1 KB (26-12-2026): las 39 carreras de la ULS (#2781), solo nombres; mismo
+  // motivo que la UFRO.
+  // Las 32 carreras de la UTEM (#2796) caben en ese mismo +1 KB (66,3 KB).
+  'data.js':67*KB,
   'engine.js':26*KB,
   'app.js':346*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
@@ -45,14 +50,17 @@ const TOPES={
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
-  'hojas.js':19*KB,
+  // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
+  'hojas.js':21*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   'herramientas.js':26*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
   // total al abrir no cambia de tope.
-  'render-agenda.js':23*KB,
+  // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
+  // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
+  'render-agenda.js':23.1*KB,
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
