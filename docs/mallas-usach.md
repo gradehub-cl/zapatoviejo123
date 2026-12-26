@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 48 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 56 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -43,13 +43,12 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
 ## Sin malla (se declaran y los ramos se agregan a mano)
 
 - PDF que no se pudo leer como texto o con columnas que se cruzan:
-  Análisis y Gestión de Procesos Productivos, Diseño Industrial, Ingeniería de
-  Alimentos, Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
-  Física y Matemática (1.er semestre mezclado), Contador Vespertino, Gestión de
-  Personas, Ingeniería de Ejecución en Metalurgia, Ingeniería Estadística,
-  Licenciatura en Historia, Licenciatura en Lingüística Aplicada a la
-  Traducción, Medicina, Pedagogía en Educación Física, Pedagogía en Educación
-  General Básica, Pedagogía en Química y Biología y Terapia Ocupacional.
+  Análisis y Gestión de Procesos Productivos, Diseño Industrial,
+  Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
+  Física y Matemática (1.er semestre mezclado), Contador Vespertino,
+  Ingeniería de Ejecución en Metalurgia,
+  Licenciatura en Lingüística Aplicada a la Traducción,
+  Pedagogía en Química y Biología.
 - PDF vacío de ramos: Plan Común de Informática y Comercial.
 - Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
 
@@ -59,8 +58,108 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 27 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 19 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
+
+## Mallas agregadas después
+
+Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
+
+| Carrera | PDF | Leído | SHA-256 (16) | Semestres |
+|---|---|---|---|---|
+| Terapia Ocupacional | `2026-09/16099_TERAPIA OCUPACIONAL_600.pdf` (Resolución N° 6496 año 2023) | 2026-12-17 | `ee547aba27818af2` | 10 |
+| Ingeniería Estadística | `2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf` (Resolución N° 4125 año 2025) | 2026-12-18 | `413b2dfcdd43bde3` | 10 |
+| Ingeniería de Alimentos | `2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf` (Resolución N° 9388 año 2016) | 2026-12-19 | `0aa6ea56b140daea` | 10 |
+| Gestión de Personas | `2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf` (Plan de estudios 7186 año 2024) | 2026-12-21 | `6887eaa3f0cd409c` | 9 |
+| Medicina | `2026-09/16091_MEDICINA_.pdf` (Resolución en tramitación) | 2026-12-21 | `b5090c0767daf16b` | 14 |
+| Pedagogía en Educación General Básica | `2026-09/16056_PEDAGOGÍA GRAL. BÁSICA_500.pdf` (Resolución en tramitación) | 2026-12-22 | `bdbc2cde6ab2824e` | 10 |
+| Pedagogía en Educación Física | `2026-09/16095_PEDAGOGÍA EN EDUCACIÓN FÍSICA_500.pdf` (Resolución N° 538 año 2024) | 2026-12-23 | `8f689507a1d4a388` | 10 |
+| Licenciatura en Historia | `2026-07/16058_LICENCIATURA EN HISTORIA.pdf` (Resolución N° 6851 año 2019) | 2026-12-25 | `efc151151a4b617c` | 8 |
+
+- Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
+  «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
+  Prácticas Profesionales (Salud, Educación/Trabajo, Comunidad y
+  Territorio/Justicia), que en el PDF ocupan juntas los semestres 9 y 10: van
+  en 9, donde empiezan, y la carrera declara `semestres:10`. Erratas
+  corregidas: Estratégias → Estrategias (Prácticas III y IV), «Accesibilidad y
+  Ssistencias Tecnológicas» → «Accesibilidad y Asistencias Tecnológicas».
+  «Procesos de Salud Enfermedad…» va sin guion, como en el PDF.
+- Ingeniería Estadística: fuera «Electivo I–IV». Quedan Taller I y II,
+  Inducción Laboral y Seminario de Tesis I y II. El PDF dice 10 semestres y
+  la malla llega al 10: no declara `semestres` (regla de 10–11 de arriba).
+  Errata corregida: «Ingles II» → «Inglés II» (los otros tres Inglés llevan tilde).
+- Ingeniería de Alimentos: fuera «Electivo de Especialización I/II» y
+  «Práctica Profesional» (10.°, sin nombre). Quedan «Inducción Laboral
+  (Práctica Inicial)» y Trabajo de Titulación I y II. El PDF dice 10
+  semestres y la malla llega al 10: no declara `semestres`. Sin erratas que
+  corregir. Este PDF sí trae capa de texto (se bajó directo, sin pasar por el
+  navegador): la lectura de la página se cotejó con ella, casillero por
+  casillero.
+- Gestión de Personas: fuera «Práctica Profesional» y «Electivo» (9.°, sin
+  nombre). Quedan «Seminario de Titulación» (9.°), «Proyecto de Titulación»
+  (8.°) y «Taller de Integración Gestión de Personas». Las barras verticales
+  «Grado de Licenciatura…» y «Título Profesional…» no son ramos. El PDF trae
+  9 semestres: declara `semestres:9`. Los nombres van como en el PDF: solo
+  «Gestión I: Bienestar Organizacional y Calidad de Vida» lleva dos puntos;
+  «Gestión II Capacitación», «Gestión III Reclutamiento y Selección» y
+  «Gestión IV Compensaciones y Desempeño» van sin ellos. Sin erratas que
+  corregir.
+- Medicina: el PDF dice «PROGRAMA DE ESTUDIOS Resolución en tramitación. El
+  plan de estudio sujeto a confirmación.»; hay que volver a mirarlo cuando la
+  resolución salga. Fuera «Formación Integral I/II/III» (2.°–4.°): son los
+  electivos de formación integral, como el «Electivo de Formación Integral»
+  de Terapia Ocupacional. Quedan los seis Internados (11.°–14.°, tienen nota)
+  y «Seminario de Integración Básico - Clínica» (8.°). «Clínica de
+  Especialidades» ocupa los semestres 9 y 10 juntos: va en 9, donde empieza.
+  Las barras «Bachiller en Ciencias de la Salud», «Licenciatura en Medicina» y
+  «Título Médico Cirujano» no son ramos. El PDF trae 14 semestres: declara
+  `semestres:14`. Nombres, guiones y mayúsculas como en el PDF (también la
+  «m» minúscula de «Fundamentos Bioquímicos de la medicina» y «Psiquiatría
+  Infanto-juvenil»). Sin erratas que corregir.
+- Pedagogía en Educación General Básica: la página 1 es la portada (10
+  semestres, diurno); la malla está en la 2. Como Medicina, dice «Resolución
+  en tramitación. El plan de estudio sujeto a confirmación.»: volver a mirarlo
+  cuando salga. **Solo lo común:** desde el 7.° la malla se parte por mención
+  («Lenguaje y Comunicación/Historia y Ciencias Sociales» o
+  «Matemáticas/Ciencias Naturales») en los casilleros «Mención I. A y B
+  (Ampliación hacia otras disciplinas)», «Mención II. A y B: Interdisciplina»,
+  «Mención III. A y B: Diseño Proyecto Integración» y «Proyecto de Integración
+  A y B: Implementación»; quedan fuera y no hay opción por mención (mismo
+  criterio que Comercial y Tecnología Médica). Fuera también «Electivo I–IV»,
+  «Formación Integral II» y «Curso Cultural de Formación Integral» (electivos
+  de formación integral, como en Medicina) y la línea de prácticas sin nombre
+  de curso: Práctica Inicial, Intermedia I–II, Avanzada I–II y Profesional
+  I–II. Quedan «Seminario de Grado» (8.°) y «Seminario de Título I/II». El 1.er
+  semestre trae dos casilleros iguales, «Filosofía y Ética de la Educación y
+  las Infancias»: va una vez (no se adivina cuál era el otro). El PDF dice 10
+  semestres y la malla llega al 10: no declara `semestres`. Erratas
+  corregidas: «Enfoque Sociocognitivos…» → «Enfoques Sociocognitivos…»,
+  «Fenómenos Biólogicos» → «Fenómenos Biológicos». Mayúsculas como en el PDF
+  («Escuela básica», «La oralidad», «Infancia y formación…»).
+- Pedagogía en Educación Física: la página 1 es la portada (10 semestres,
+  diurno); la malla está en la 2. No se parte por mención. Fuera «Electivo
+  I–VI» y la línea de prácticas sin nombre de curso: Práctica Inicial I–II,
+  Intermedia I–II, Avanzada I–II y Profesional I–II (mismo criterio que
+  Pedagogía Básica). Quedan «Diseño de Proyecto de Investigación de Grado»
+  (7.°) y «Seminario de Proyecto de Investigación de Grado» (8.°). El PDF dice
+  10 semestres y la malla llega al 10: no declara `semestres`. Errata
+  corregida: «Danzas Folcloricas» → «Danzas Folclóricas».
+- Licenciatura en Historia: la página 1 es la portada (8 semestres, diurno,
+  «con Mención en Gestión Cultural»); la malla está en la 2. La capa de texto
+  sale mezclada entre columnas: se leyó la página como imagen, casillero por
+  casillero. Los rótulos de semestre salen como glifos rotos; el orden va por
+  las dos columnas de cada año. Fuera «Electivo de Profundización I–III»,
+  «Electivo América I/II», «Electivo Chile I/II», «Electivo de Gestión
+  Cultural: Gestión Cultural Comunitaria/Sector Público/Patrimonio» (8.°) y
+  «Curso de Formación Integral I–III» (electivos de formación integral, como
+  en Medicina). Quedan Inglés I–IV, Escritura Académica I/II, Taller de
+  Investigación I/II y Seminario de Construcción Historiográfica I/II. El 8.°
+  es casi todo electivos: queda solo el Seminario II. Declara `semestres:8`.
+  Erratas corregidas: «Métodos para la Producción Histográfica», «…Construcción
+  del Conocimiento Histográfico» y «Seminario de Construcción Histográfica I/II»
+  → «Historiográfica/Historiográfico»; «La Modernidad y los Orígenes Europeos
+  del capitalismo» → «…del Capitalismo» (como «Expansión Mundial del
+  Capitalismo»). Mayúsculas y «Elite» sin tilde como en el PDF.
 
 ## Notas de la revisión
 

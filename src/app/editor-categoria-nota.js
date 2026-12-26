@@ -101,11 +101,14 @@ const CANTIDAD_VARIAS_MAX=30;
 function cantidadVariasHTML(cat,visible,permiteVacio){
   return `<div id="m-cat-cantidad-fila" ${visible?'':'hidden'} style="margin:-4px 0 14px;">
       <label class="modal-label" for="m-cat-cantidad">¿Cuántas son?</label>
-      <div class="modal-input"><input type="text" inputmode="numeric" id="m-cat-cantidad" maxlength="2" placeholder="${permiteVacio?'No sé todavía':'Ej: 4'}" autocomplete="off" aria-describedby="m-cat-cantidad-ayuda m-cat-error"/></div>
+      <div class="modal-input"><input type="text" inputmode="numeric" id="m-cat-cantidad" maxlength="2" placeholder="${permiteVacio?'No sé todavía':'Ej: 4'}" autocomplete="off" aria-describedby="m-cat-cantidad-ayuda m-cat-cantidad-error" oninput="limpiarErrorCampo('m-cat-cantidad','m-cat-cantidad-error')"/></div>
       <p id="m-cat-cantidad-ayuda" style="margin:-6px 0 0;font-size:0.8125rem;color:var(--fg3);line-height:1.35;">${permiteVacio?'Con la cantidad, el avance cuenta solo las que ya rendiste y cada una puede tener su fecha.':'Si después son más, las agregas con «+ Agregar nota».'}</p>
+      <p id="m-cat-cantidad-error" class="exigencia-ayuda error" role="alert" hidden></p>
     </div>`;
 }
 // null = sin cantidad; false = error mostrado; número = cantidad válida.
+// El error sale bajo «¿Cuántas son?», no bajo el nombre, y se borra al escribir
+// (oninput, así sirve también en «Agregar evaluación») (de #2460).
 function leerCantidadVarias(cat,permiteVacio){
   const input=document.getElementById('m-cat-cantidad');
   const texto=String(input&&input.value||'').trim();
@@ -116,7 +119,7 @@ function leerCantidadVarias(cat,permiteVacio){
   if(!texto)error='Escribe cuántas notas son (2 o más). Si después son más, las agregas con «+ Agregar nota».';
   else if(!Number.isInteger(n)||n<2||n>CANTIDAD_VARIAS_MAX)error=`Escribe un número entre 2 y ${CANTIDAD_VARIAS_MAX}${permiteVacio?', o déjalo vacío si aún no sabes':''}.`;
   else if(n<notas)error=`Ya tiene ${notas} notas: la cantidad tiene que ser ${notas} o más.`;
-  if(error){editCatError=error;mostrarErrorCampo('m-cat-cantidad','m-cat-error',error);return false;}
+  if(error){editCatError=error;mostrarErrorCampo('m-cat-cantidad','m-cat-cantidad-error',error);return false;}
   return n;
 }
 // Una fecha por casilla. «Agregar fecha» de la Agenda abre esta misma hoja, y
