@@ -93,8 +93,10 @@ async function aplicarConsensoAuto(){
     await asegurarMallasCoordinacion(S.tenant);
   let puestas=0;
   for(const r of (S.ramos||[])){
+    // Con pauta o requisitos, ponerConsensoEnRamo no hace nada: no se consulta.
+    if((r.categorias||[]).length||(r.gates||[]).length)continue;
     const especifico=await cargarConsenso(S.tenant,periodoReporte(r),seccionReporte(r));
-    if(!(r.categorias||[]).length&&(especifico||[]).some(c=>c.ramo_key===claveReporte(r)))
+    if((especifico||[]).some(c=>c.ramo_key===claveReporte(r)))
       await prepararEvidenciaCoordinacion(r);
     if(ponerConsensoEnRamo(r,especifico||[]))puestas++;
   }
