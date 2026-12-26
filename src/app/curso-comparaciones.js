@@ -1,4 +1,5 @@
 const _consensoPorTenant=new Map();
+const _consensoEnCurso=new Map(); // la misma consulta a medio camino se comparte
 function claveCacheConsenso(tenant,periodo,seccion){return [tenant,periodo,seccion||''].join('|');}
 function consensoVigenteParaRamo(c,r){return c.periodo===periodoReporte(r)&&(c.seccion==null||c.seccion===seccionReporte(r));}
 async function cargarConsenso(tenant,periodo,seccion=null){
@@ -7,14 +8,19 @@ async function cargarConsenso(tenant,periodo,seccion=null){
   if(!supabaseClient||!currentUser||!tenant)return null;
   const key=claveCacheConsenso(tenant,periodo,seccion);
   if(_consensoPorTenant.has(key))return _consensoPorTenant.get(key);
-  try{
-    const {data,error}=await supabaseClient.rpc('catalog_consensus_periodo',{p_tenant:tenant,p_periodo:periodo,p_seccion:seccion});
-    if(error)throw error;
-    // Un reporte anterior al 2026-11-28 puede traer el número en arábigo: se lee
-    // con la misma clave que claveReporte, esté o no aplicada la migración.
-    const filas=(data||[]).map(f=>({...f,ramo_key:numeroFinalRomano(f.ramo_key)}));
-    _consensoPorTenant.set(key,filas);return filas;
-  }catch(e){return null;}
+  if(_consensoEnCurso.has(key))return _consensoEnCurso.get(key);
+  const pedido=(async()=>{
+    try{
+      const {data,error}=await supabaseClient.rpc('catalog_consensus_periodo',{p_tenant:tenant,p_periodo:periodo,p_seccion:seccion});
+      if(error)throw error;
+      // Un reporte anterior al 2026-11-28 puede traer el número en arábigo: se lee
+      // con la misma clave que claveReporte, esté o no aplicada la migración.
+      const filas=(data||[]).map(f=>({...f,ramo_key:numeroFinalRomano(f.ramo_key)}));
+      _consensoPorTenant.set(key,filas);return filas;
+    }catch(e){return null;}
+  })();
+  _consensoEnCurso.set(key,pedido);pedido.then(()=>_consensoEnCurso.delete(key));
+  return pedido;
 }
 function consensoCargado(tenant){return _consensoPorTenant.get(claveCacheConsenso(tenant,periodoReporte(null),null))||null;}
 

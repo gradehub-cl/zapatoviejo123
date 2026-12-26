@@ -1,6 +1,6 @@
 // La UdeC ya se podía elegir como institución, pero sin carreras: había que
 // escribirla a mano (auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae
-// las 92 de admision.udec.cl/carreras-udec; solo Enfermería trae malla. Lo que no puede
+// las 92 de admision.udec.cl/carreras-udec; Enfermería y Derecho traen malla. Lo que no puede
 // pasar: un nombre repetido, una carrera que prometa una malla que no existe, o
 // que una cuenta que escribió su carrera a mano pierda algo al aparecer la lista.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
@@ -23,8 +23,8 @@ assert.ok(Array.isArray(udec),'la UdeC tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='udec')"),'la UdeC se ofrece al elegir universidad');
 assert.equal(udec.length,92,'74 de Concepción, 7 de Chillán y 11 de Los Ángeles');
 assert.equal(new Set(udec.map(c=>c.n)).size,udec.length,'sin nombres repetidos');
-// Cada malla va en su propia PR; la primera es Enfermería (Concepción), probada en udec-mallas.test.js.
-assert.deepEqual([...udec.filter(c=>'malla' in c).map(c=>c.n)],['Enfermería'],'solo Enfermería de Concepción trae malla');
+// Cada malla va en su propia PR: Enfermería y Derecho (Concepción), probadas en udec-mallas.test.js.
+assert.deepEqual([...udec.filter(c=>'malla' in c).map(c=>c.n)],['Derecho','Enfermería'],'solo Derecho y Enfermería de Concepción traen malla');
 for(const c of udec){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -53,4 +53,4 @@ assert.equal(despues.carreraNombre,'Enfermeria plan especial (escrita a mano)');
 assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Cuidados Básicos Sintéticos');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UdeC: 92 carreras declarables, una con malla; la carrera escrita a mano se conserva');
+console.log('OK UdeC: 92 carreras declarables, dos con malla; la carrera escrita a mano se conserva');

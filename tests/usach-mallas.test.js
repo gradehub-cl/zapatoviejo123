@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 55 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 56 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,55,'55 carreras con malla');
+assert.equal(conMalla.length,56,'56 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
@@ -78,10 +78,14 @@ assert.ok(usach.some(c=>c.n==='Pedagogía en Educación Física'&&c.malla==='USA
 assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')[1].includes('Fundamentos de la Motricidad Humana')"),'Educación Física trae su 1° del PDF');
 assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')[10].includes('Ética y Desempeño Profesional Docente')"),'Educación Física trae su 10° del PDF');
 assert.equal(run("semestresDeCarrera('usach','USACH-PEDAGOGIA-EN-EDUCACION-FISICA')"),11,'Educación Física dura 10 y no declara semestres: se ofrece el mínimo de 11');
+assert.ok(usach.some(c=>c.n==='Licenciatura en Historia'&&c.malla==='USACH-LICENCIATURA-EN-HISTORIA'),'Licenciatura en Historia declara su malla sin cambiar de nombre');
+assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[1].includes('Pueblos y Culturas Originarias de América')"),'Licenciatura en Historia trae su 1° del PDF');
+assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[7].includes('Neoliberalismo y Movimientos Sociales en Chile')"),'Licenciatura en Historia trae su 7° del PDF');
+assert.equal(run("semestresDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')"),8,'Licenciatura en Historia dura 8');
 assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
 assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 55 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 56 mallas desde los PDF oficiales, 75 carreras declarables');
