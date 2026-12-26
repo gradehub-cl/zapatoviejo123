@@ -16,7 +16,8 @@ const caja=el('bo-resultados'),campo=el('bo-buscar');
 let html='',boton=null;
 Object.defineProperty(caja,'innerHTML',{get:()=>html,set:v=>{
  html=v;if(boton&&ctx.document.activeElement===boton)ctx.document.activeElement=null;
- const b=/data-bo-reintentar/.test(v)?{matches:s=>s==='[data-bo-reintentar]',focus(){ctx.document.activeElement=b;}}:null;boton=b;}});
+ const b=/data-bo-reintentar/.test(v)?{visible:false,matches:s=>s==='[data-bo-reintentar]'||(s===':focus-visible'&&b.visible),
+  focus(o){b.visible=!!o?.teclado;ctx.document.activeElement=b;}}:null;boton=b;}});
 caja.querySelector=s=>s==='[data-bo-reintentar]'?boton:null;
 campo.focus=()=>{ctx.document.activeElement=campo;};
 const estado=()=>el('bo-estado').textContent;
@@ -39,8 +40,8 @@ const pedido=i=>run(`__pedidos[${i}]`);
  assert(/No pudimos buscar profes/.test(html));assert(boton,'con la falla sale «Reintentar»');
  assert.equal(estado(),'No pudimos buscar profes.');
 
- // Con el foco en el botón, el toque busca lo mismo y el foco pasa al campo.
- boton.focus();run('__volveres.length=0');boton.onclick();await espera();
+ // Con foco de teclado en el botón, Enter busca lo mismo y el foco pasa al campo.
+ boton.focus({teclado:true});run('__volveres.length=0');boton.onclick();await espera();
  assert.equal(boton,null);assert.equal(ctx.document.activeElement,campo);
  assert.equal(run('__pedidos.length'),2);assert.equal(pedido(1).q,'ficticia');
  assert(run('__volveres.length>0&&__volveres.every(v=>v===__alVolver)'),'conserva alVolver');
@@ -56,10 +57,21 @@ const pedido=i=>run(`__pedidos[${i}]`);
  boton.onclick();await espera();
  assert(/Ramo Visible/.test(html)&&!boton);assert.equal(ctx.document.activeElement,null,'no abre el teclado');
 
+ // Un toque en Android también enfoca el botón, pero sin :focus-visible: el foco
+ // no salta al campo, que abriría el teclado.
+ run(`buscarOpiniones('toque',{inmediato:true})`);await espera();
+ pedido(4).mal(new Error('red'));await espera();
+ boton.focus();boton.onclick();await espera();
+ assert(!boton);assert.notEqual(ctx.document.activeElement,campo,'un toque no abre el teclado');
+ ctx.document.activeElement=null;
+
  // Una respuesta vieja no pisa a la nueva.
  run(`buscarOpiniones('nueva',{inmediato:true})`);await espera();
- pedido(4).ok(run(`__profe('Profe Nueva')`));await espera();
- pedido(3).mal(new Error('tarde'));await espera();
+ pedido(6).ok(run(`__profe('Profe Nueva')`));await espera();
+ pedido(5).mal(new Error('tarde'));await espera();
  assert(/Profe Nueva/.test(html)&&!/No pudimos/.test(html)&&!boton);
+ // Sin cliente de Supabase reintentar no sirve: el aviso sale sin botón.
+ run(`__ramos=[];supabaseClient=null;buscarOpiniones('sin cliente',{inmediato:true})`);await espera();
+ assert(/No pudimos buscar profes/.test(html)&&!boton,'sin supabaseClient no hay «Reintentar»');
  console.log('PASS: buscar opiniones, reintentar la búsqueda de profes');
 })().catch(e=>{console.error(e);process.exit(1);});

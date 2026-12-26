@@ -465,12 +465,16 @@ function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
  const pintar=()=>{
   if(!vigente())return;
   // Al repintar se pierde el foco de «Reintentar»: sigue en el botón nuevo o,
-  // mientras busca, en el campo. Sin foco no se mueve: abriría el teclado.
-  const conFoco=!!document.activeElement?.matches?.('[data-bo-reintentar]');
+  // mientras busca, en el campo. Al campo solo si se llegó con teclado
+  // (:focus-visible): un toque también enfoca el botón en Chromium y abriría
+  // el teclado en Android.
+  const foco=document.activeElement,conFoco=!!foco?.matches?.('[data-bo-reintentar]');
+  let conTeclado=false;try{conTeclado=conFoco&&foco.matches(':focus-visible');}catch(e){}
   pintarResultados();
   const boton=caja.querySelector('[data-bo-reintentar]');
   if(boton)boton.onclick=()=>buscarOpiniones(consultaBuscarOpiniones,{alVolver,inmediato:true});
-  if(conFoco)(boton||document.getElementById('bo-buscar'))?.focus();
+  if(boton&&conFoco)boton.focus();
+  else if(!boton&&conTeclado)document.getElementById('bo-buscar')?.focus();
  };
  const pintarResultados=()=>{
   pedirCatalogoOpiniones(texto,pintar);
@@ -487,7 +491,7 @@ function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
    if(parecidos.length)pintarOpiniones(caja,[{titulo:'¿Buscabas alguno de estos?',filas:parecidos}],alVolver);
    else caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?'No encontramos ramos ni profes con ese nombre. Prueba con la sigla o solo el apellido.':'Sigue escribiendo para buscar.')}</p>`;
   }else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos,vacio:!ramos.length&&catalogoOpinionesEnCamino()?'Buscando ramos…':''},
-   {titulo:'Profes',filas:lista,vacio:profes===null?'Buscando profes…':profes===false?'No pudimos buscar profes. Revisa tu conexión.':'',reintentar:profes===false}],alVolver);
+   {titulo:'Profes',filas:lista,vacio:profes===null?'Buscando profes…':profes===false?'No pudimos buscar profes. Revisa tu conexión.':'',reintentar:profes===false&&!!cliente}],alVolver);
   const total=ramos.length+lista.length;
   if(estado)estado.textContent=!total&&buscando?'':!total&&profes===false?'No pudimos buscar profes.':`${total} ${total===1?'resultado':'resultados'}`;
  };
