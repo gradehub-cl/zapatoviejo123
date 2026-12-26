@@ -60,6 +60,8 @@ function clasesTerminadasHorario(ahora=new Date()){
   // sin archivar en marzo ya terminaron.
   const ramos=ordenPeriodo(S.periodoRamos),hoy=ordenPeriodo(codigoPeriodo(semester()));
   if(ramos!==null&&ramos!==hoy)return ramos<hoy;
+  // Semestre terminado según lo que hizo o la fecha oficial de su universidad.
+  if(momentoSemestre(ahora)==='terminado')return true;
   // Sin cierre propio manda el calendario, el mismo que usa Amigos: el 24 de
   // diciembre la Agenda mostraba clases «hoy» y Amigos decía que ya terminaron.
   try{return typeof sinClasesAmigos==='function'&&sinClasesAmigos(ahora);}catch(e){return false;}
