@@ -9,7 +9,10 @@ function avanceEvaluaciones(ramos){
     total+=progreso.total;
     evaluado+=progreso.total-progreso.pending;
   });
-  return {total,evaluado,pct:total>0?Math.round(evaluado/total*100):0};
+  // Mismo criterio que ramoProgress: 100% significa cierre. Con algo pendiente
+  // el redondeo no puede llegar a 100.
+  const pct=total>0?Math.round(evaluado/total*100):0;
+  return {total,evaluado,pct:pct>=100&&total-evaluado>1e-6?99:pct};
 }
 // confirmArchiveSemester agrega lo más reciente al inicio; nunca usar el último
 // elemento del array para comparar el semestre actual.
