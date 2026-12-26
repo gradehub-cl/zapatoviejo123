@@ -1,0 +1,101 @@
+require('./fijar-fecha')('2026-12-26');
+// El armador recuerda en el equipo lo que quedó a medio armar: ramos, ajustes y
+// la grilla a mano (src/app/secciones-pegadas.js). Siglas y personas INVENTADAS.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..'),guardado=new Map();
+let bloqueado=false;
+function abrirApp(){
+  const elementos={};
+  const elemento=()=>({innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false}},
+    addEventListener(){},appendChild(){},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []}});
+  const ctx={console,window:{addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),
+    document:{getElementById:id=>elementos[id]||(elementos[id]=elemento()),querySelector:()=>null,querySelectorAll:()=>[],createElement:elemento,addEventListener(){},
+      documentElement:elemento(),body:elemento(),head:{appendChild(){}}},
+    localStorage:{getItem:k=>guardado.has(k)?guardado.get(k):null,setItem:(k,v)=>{if(bloqueado)throw new Error('lleno');guardado.set(k,String(v));},removeItem:k=>guardado.delete(k)},navigator:{},
+    location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
+    setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
+  vm.createContext(ctx);
+  for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+  for(const f of ['closeModal','openModal','save','showToast','track'])ctx[f]=()=>{};
+  ctx.enAppNativa=()=>true;
+  vm.runInContext("currentUser={id:'cuenta-a'};supabaseClient=null;S=normalize({...freshState(),tenant:'uc',carrera:'OTRA',userName:'Persona Sintética',onboardingDone:true});",ctx);
+  ctx.run=c=>vm.runInContext(c,ctx);
+  return ctx;
+}
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+const VER="JSON.stringify([_proximo.ramos.map(r=>r.sigla+':'+r.nombre),proximoCuantos(),[..._proximo.seguros],[..._proximo.diasLibres],_proximo.desde,_proximo.hasta,[..._proximo.campus],[..._proximo.bloqueos],_proximo.fijas,_proximo.topes])";
+
+console.log('\nCerrar y volver');
+{
+  let a=abrirApp();
+  a.run(`abrirProximoSemestre();for(const s of ['TST1001','TST1002','TST1003'])proximoAgregar(s,'Ramo '+s);
+    proximoCambiarAjuste('cuantos','2');proximoCambiarAjuste('seguro','TST1002');proximoCambiarAjuste('dia','V');proximoCambiarAjuste('desde','2');
+    proximoCambiarAjuste('campus','San Joaquín');proximoCambiarAjuste('fija','TST1001|profe:Alfa Ana');proximoCambiarAjuste('topes',true);
+    _proximo.bloqueos.add('L1');document.getElementById('px-horarios');proximoPintarHorarios();`);
+  const antes=a.run(VER);
+  chk('hay algo que recordar',antes.includes('TST1003')&&antes.includes('Alfa Ana')&&guardado.has('gradehub_armador'));
+  chk('nada de esto va a los datos de la cuenta',!a.run('JSON.stringify(S)').includes('TST1001'));
+  a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('al volver está todo igual',a.run(VER)===antes||console.log(antes,a.run(VER)));
+  a.run("proximoQuitar('TST1002')");
+  a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('y sigue lo último, no lo primero',a.run('_proximo.ramos.map(r=>r.sigla).join()')==='TST1001,TST1003'&&a.run('_proximo.seguros.size')===0);
+
+  a=abrirApp();a.run("currentUser={id:'cuenta-b'};abrirProximoSemestre()");
+  chk('otra cuenta no lo ve, y abrir sin elegir nada no lo borra',a.run('_proximo.ramos.length')===0&&guardado.has('gradehub_armador'));
+  a=abrirApp();a.run("currentUser=null;abrirProximoSemestre()");
+  chk('sin sesión tampoco',a.run('_proximo.ramos.length')===0&&guardado.has('gradehub_armador'));
+  a=abrirApp();a.run("S.tenant='udp';abrirProximoSemestre()");
+  chk('ni en otra universidad',a.run('_proximo.ramos.length')===0);
+  a=abrirApp();a.run("proximoPeriodo=()=>'2027-2';abrirProximoSemestre()");
+  chk('ni para otro período',a.run('_proximo.ramos.length')===0);
+
+  a=abrirApp();a.run('armaHorarioNuevo()');
+  chk('«Nuevo» parte en blanco',a.run('_proximo.ramos.length')===0&&!guardado.has('gradehub_armador'));
+}
+
+console.log('\nDatos dañados');
+{
+  const d={dueno:'cuenta-a',tenant:'uc',periodo:'2027-1',ramos:[{sigla:'<img>',nombre:'x'},{sigla:'TST1001',nombre:'A'},{sigla:'TST1001'},null,...Array.from({length:20},(_,i)=>({sigla:'TTT10'+(10+i)}))],
+    cuantos:'3',seguros:['NOESTA1','TST1001',5],dias:['V','X'],desde:99,hasta:'4',campus:'x',bloqueos:['L1','Z9','L77'],fijas:{TST1001:{nrc:'9'},TTT1010:{evita:'Beta Luis'},OTRO111:{nrc:3}},topes:7};
+  guardado.set('gradehub_armador',JSON.stringify(d));
+  let a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('solo queda lo que se entiende',a.run('_proximo.ramos.length')<=8&&a.run('_proximo.ramos[0].sigla')==='TST1001'&&a.run('JSON.stringify([_proximo.cuantos,[..._proximo.seguros],[..._proximo.diasLibres],_proximo.desde,_proximo.hasta,[..._proximo.campus],[..._proximo.bloqueos],_proximo.fijas,_proximo.topes])')
+    ==='[null,["TST1001"],["V"],null,null,[],["L1"],{"TTT1010":{"evita":"Beta Luis"}},0]');
+  for(const malo of ['{','null','[]','"x"','{"dueno":"cuenta-a","tenant":"uc","periodo":"2027-1"}','{"dueno":"cuenta-a","tenant":"uc","periodo":"2027-1","ramos":5,"fijas":7,"seguros":{}}']){
+    guardado.set('gradehub_armador',malo);guardado.set('gradehub_armador_manual',malo);
+    a=abrirApp();let bien=true;try{a.run('abrirProximoSemestre();armadorManualPreparar()');}catch(e){bien=false;console.log(e.message);}
+    chk('abre igual con '+malo.slice(0,30),bien&&a.run('_proximo.ramos.length')===0);
+  }
+  bloqueado=true;a=abrirApp();let bien=true;try{a.run("abrirProximoSemestre();proximoAgregar('TST1001','A')");}catch(e){bien=false;}
+  chk('sin espacio en el equipo se arma igual',bien&&a.run('_proximo.ramos.length')===1);bloqueado=false;guardado.clear();
+}
+
+console.log('\nLa grilla a mano');
+{
+  let a=abrirApp();
+  a.run(`abrirProximoSemestre();proximoAgregar('TST1001','Ramo Uno');proximoAgregar('TST1002','Ramo Dos');proximoArmarAMano();
+    armadorManualTocar('L',2);armadorManualTocar('W',2);`);
+  chk('hay bloques puestos',a.run('_manual.bloques.length')===2);
+  a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('vuelve a la grilla con sus bloques, también el ramo sin ubicar',a.run('proximoEsManual()')&&a.run('_manual.bloques.map(b=>b.sigla+b.dia+b.modulo).join()')==='TST1001L2,TST1001W2'&&a.run('_manual.ramos.length')===2);
+  a.run('armadorManualGuardar();armadorManualTocar("V",2)');
+  const planes=a.run('JSON.stringify(S.horariosGuardados)');
+  a=abrirApp();a.__p=planes;a.run('S.horariosGuardados=JSON.parse(__p);abrirProximoSemestre()');
+  chk('un plan con cambios sin guardar vuelve con los cambios, y el plan sigue intacto',a.run('_manual.bloques.length')===3&&a.run('_manual.guardado===S.horariosGuardados[0].id')&&a.run('S.horariosGuardados[0].bloques.length')===2&&a.run('_manual.firma!==armadorManualFirma()'));
+  a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('si el plan se borró en otro equipo, no queda amarrado a él',a.run('_manual.guardado')===null&&a.run('_manual.bloques.length')===3);
+  guardado.clear();a=abrirApp();a.run("S.tenant='udp';abrirProximoSemestre();armadorManualAgregar('','Taller Inventado')");
+  a=abrirApp();a.run("S.tenant='udp';abrirProximoSemestre()");
+  chk('en otra U: un ramo sin bloques todavía también se recuerda',a.run('_manual.ramos.map(r=>r.nombre).join()')==='Taller Inventado'&&a.run('_manual.bloques.length')===0);
+}
+
+console.log('\nCerrar sesión');
+{
+  guardado.set('gradehub_armador','{}');guardado.set('gradehub_armador_manual','{}');
+  const a=abrirApp();a.run('proximoLocalOlvidar()');
+  chk('no queda nada en el equipo',![...guardado.keys()].some(k=>k.startsWith('gradehub_armador')));
+}
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);
