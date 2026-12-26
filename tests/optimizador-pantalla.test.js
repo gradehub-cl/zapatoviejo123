@@ -173,5 +173,54 @@ console.log('\nCuando no hay horario');
   const d=armar([sec('TST1001',1,['L','W'],2,{profesores:['<img src=x>']}),sec('TST1002',1,['L','W'],2)],"{fijas:{TST1001:{evita:'<img src=x>'}}}");
   chk('los nombres van escapados',!/<img/.test(mensaje(d)));
 }
+console.log('\nTomar N entre los candidatos');
+{
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','J'],2),sec('TST1003',2,['L','W'],2)];
+  let d=armar(f,'{cuantos:2}');
+  const c=d.resultado.combinaciones[0];
+  chk('la primera toma los dos que mejor calzan',c.ramos.length===2&&c.diasFijos===2);
+  chk('dice qué toma y qué queda fuera',/^Tomas TST100\d y TST100\d\. Queda fuera TST100\d\./.test(porque(d)));
+  const j=d.resultado.combinaciones.findIndex(x=>x.rol==='otra');
+  chk('otra opción se llama por el ramo que entra y dice por cuál',j>0&&/^TST100\d por TST100\d$/.test(ctx.optTitulo(d.resultado.combinaciones[j],j))&&/Toma TST100\d en vez de TST100\d\./.test(porque(d,j))&&!/undefined/.test(porque(d,j)));
+  chk('el selector nombra al que falta',/Sin TST100\d/.test(texto(ctx.proximoSelectorHTML(d.resultado.combinaciones,0))));
+  d=armar(f,"{cuantos:2,seguros:new Set(['TST1003'])}");
+  chk('el del candado va en todas',d.resultado.combinaciones.every(x=>x.ramos.some(r=>r.sigla==='TST1003')));
+  chk('el control dice cuántos y no deja menos que los candados',/Todos \(3\)/.test(ctx.optCuantosHTML())&&/value="2" selected/.test(ctx.optCuantosHTML())&&!/disabled/.test(ctx.optCuantosHTML()));
+  chk('el candado se ve puesto o suelto',/aria-pressed="true"/.test(ctx.optSeguroHTML('TST1003'))&&/aria-pressed="false"/.test(ctx.optSeguroHTML('TST1001')));
+  run("proximoCambiarAjuste('seguro','TST1001');proximoCambiarAjuste('seguro','TST1002')");
+  chk('más candados que ramos a tomar: no se pone',run('[..._proximo.seguros].join()')==='TST1003,TST1001');
+  chk('con dos candados, tomar uno solo no se puede elegir',/value="1" disabled/.test(ctx.optCuantosHTML()));
+  run("proximoQuitar('TST1001')");
+  chk('quitar un ramo se lleva su candado y vuelve a «Todos»',run('[..._proximo.seguros].join()')==='TST1003'&&run('proximoCuantos()')===null);
+  d=armar(f.slice(0,3));
+  chk('sin elegir cuántos no aparecen candados ni «Tomas»',ctx.optSeguroHTML('TST1001')===''&&!/Tomas/.test(porque(d))&&ctx.optSinHTML(d.resultado.combinaciones[0])==='');
+  // Dos con candado que siempre topan.
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1003',1,['M','J'],2)],"{cuantos:2,seguros:new Set(['TST1001','TST1002'])}");
+  const m=mensaje(d);
+  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 y TST1002 topan/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
+  run("optSoltar('seguro|TST1001')");
+  chk('y el botón lleva a un horario',run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Se llena una sección de una opción: se rearma con los mismos ramos.
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1001',2,['M','J'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','V'],5)],"{cuantos:2,dueno:proximoDueno()}");
+  const suyos=d.resultado.combinaciones[0].ramos.map(r=>r.sigla).join();
+  ctx.__n=d.resultado.combinaciones[0].ramos.find(r=>r.sigla==='TST1001').secciones[0].nrc;
+  run("proximoSeLleno('TST1001',__n)");
+  chk('rearma con los mismos ramos',run('proximoResultadoActual().resultado.combinaciones[0].ramos.map(r=>r.sigla).join()')===suyos);
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','V'],5)],"{cuantos:2,dueno:proximoDueno()}");
+  ctx.__n=d.resultado.combinaciones[0].ramos[0].secciones[0].nrc;ctx.__q=d.resultado.combinaciones[0].ramos[0].sigla;
+  run('proximoSeLleno(__q,__n)');
+  chk('si con esos no hay cómo, cambia uno por otro candidato y lo dice',run('proximoResultadoActual().resultado.combinaciones.length')===1&&/cambian alguno por otro de tu lista/.test(ctx.proximoLlenasHTML(true)));
+}
+
+console.log('\nCómo terminaron los cupos del semestre pasado');
+{
+  const x=(t,d)=>({sigla:'TST1001',vacantes_total:t,vacantes_disponibles:d,vista_por_ultima_vez:'2026-12-20T12:29:00Z'}),t=fs=>ctx.optCierreTexto(fs,'2026-2');
+  chk('suma las secciones, con miles y fecha',t([x(1000,100),x(854,99)])==='Cupos 2026-2: quedaban 199 libres de 1.854 el 20 de diciembre.');
+  chk('uno y ninguno',/quedaba 1 libre de 60/.test(t([x(60,1)]))&&/no quedaban libres de 60/.test(t([x(60,0)])));
+  chk('sin dato, no dice nada',t([])===''&&t(null)===''&&t([x(null,3)])===''&&t([x(0,0)])==='');
+  chk('no promete nada sobre la toma',!/llen|toma/.test(t([x(60,0)])));
+  chk('el semestre anterior',ctx.proximoPeriodoAnterior('2027-1')==='2026-2'&&ctx.proximoPeriodoAnterior('2027-2')==='2027-1'&&ctx.proximoPeriodoAnterior('x')===null);
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
