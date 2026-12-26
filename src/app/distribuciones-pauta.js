@@ -242,6 +242,8 @@ function convertirEvalsReferencia(evals){
   if(!Array.isArray(evals)||!pautaPresetSuficiente(evals))return null;
   const est=evals.filter(e=>Array.isArray(e)&&typeof e[0]==='string'&&Number(e[1])>0).map(e=>({
     nombre:e[0],peso:Number(e[1]),...(e[2]&&Number.isInteger(e[2].slots)&&e[2].slots>1?{slots:e[2].slots}:{}),
+    // Sin el mínimo que exige el programa, la nota necesaria salía más baja que la real.
+    ...(typeof e[2]?.min==='number'?{min:e[2].min}:{}),...(typeof e[2]?.cap==='number'?{cap:e[2].cap}:{}),
   }));
   return est.length>=2?est:null;
 }
