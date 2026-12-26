@@ -53,3 +53,47 @@ assert.match(run('estadisticasAlumnosHTML({pares:[],metodo:"fecha",hayPercentil:
   assert.equal(run('__m.filas[0].manual'),false,'sin guardar no cambia de método');
   console.log('PASS marcar por ramo: sugerencia, filas cambiadas, huérfanas y fallas parciales');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{
+  // Lo que se marca mientras se guarda sigue pendiente. Pantalla mínima con los
+  // elementos que usa enlazarMarcarPanel, sin DOM real.
+  const montar=rpc=>{
+    const el=()=>({dataset:{},textContent:'',disabled:false,oye:{},addEventListener(t,f){this.oye[t]=f;}});
+    const estado=el(),guardar=el(),raiz=el(),fijos={'[data-marcar-estado]':estado,'[data-marcar-guardar]':guardar};
+    raiz.querySelector=s=>fijos[s]||null;raiz.querySelectorAll=()=>[];
+    const p={estado,guardar,salidas:0,enviadas:[]};
+    ctx.__p2=[al('c',{manual:true,marcas:[{nota_id:'i1'}],evaluaciones:evs}),al('d',{manual:true,marcas:[{nota_id:'i1'}],evaluaciones:evs})];
+    p.modelo=ctx.__m2=run('modeloMarcarPanel(__p2,__clave)');
+    ctx.__caja={querySelector:()=>raiz};
+    ctx.__op={vigente:()=>true,alVolver(){},alGuardar(){p.salidas++;},rpc:async(n,a)=>{
+      p.enviadas.push(`${a.p_id}:${a.p_marcas.map(m=>m.nota_id).sort()}`);
+      return await rpc(p,a)||{data:{ramos:[{ramo_id:'r1',manual:true,marcas:a.p_marcas,evaluaciones:evs}]},error:null};}};
+    run('enlazarMarcarPanel(__caja,__m2,__op)');
+    p.marcar=(i,j)=>raiz.oye.change({target:{dataset:{marcarCelda:`${i}:${j}`},checked:true}});
+    p.pendientes=()=>{ctx.__m2=p.modelo;return run('filasCambiadasMarcar(__m2).map(f=>f.al.id).join()');};
+    return p;
+  };
+  run('globalThis.__avisos=[];showToast=t=>{__avisos.push(t);}');
+
+  let durante=true;
+  const p=montar(async p=>{if(!durante)return;durante=false;p.marcar(0,2);assert.equal(p.guardar.disabled,true,'no se puede guardar dos veces a la vez');assert.equal(p.estado.textContent,'Guardando…');});
+  p.marcar(0,1);await p.guardar.oye.click();
+  assert.deepEqual(p.enviadas,['c:i1,i2']);
+  assert.equal(p.pendientes(),'c','la marca nueva sigue pendiente');
+  assert.equal(p.salidas,0,'no sale con cambios sin guardar');
+  assert.equal(p.guardar.disabled,false,'Guardar queda activo');
+  assert.match(p.estado.textContent,/1 alumno quedó con cambios nuevos sin guardar/);
+  await p.guardar.oye.click();
+  assert.deepEqual(p.enviadas,['c:i1,i2','c:i1,i2,i3'],'el segundo guardado envía la marca nueva');
+  assert.equal(p.pendientes(),'');assert.equal(p.salidas,1);
+
+  const q=montar(async()=>{});
+  q.marcar(0,1);await q.guardar.oye.click();
+  assert.equal(q.salidas,1,'sin cambios intermedios sale como siempre');
+  assert.equal(run('__avisos.at(-1)'),'Guardamos las marcas de 1 alumno.');
+
+  const f=montar(async(_,a)=>a.p_id==='d'?{data:null,error:{message:'falla sintética'}}:null);
+  f.marcar(0,1);f.marcar(1,1);await f.guardar.oye.click();
+  assert.equal(f.salidas,0);assert.equal(f.pendientes(),'d');assert.equal(f.guardar.disabled,false);
+  assert.match(f.estado.textContent,/^Guardamos 1 de 2\./,'la falla parcial sigue avisando');
+  console.log('PASS marcar por ramo: cambios hechos mientras se guarda');
+})().catch(e=>{console.error(e);process.exitCode=1;});
