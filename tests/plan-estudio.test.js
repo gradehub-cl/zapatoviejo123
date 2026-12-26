@@ -117,4 +117,16 @@ chk('se guardan aparte de gradehub_v1',Object.keys(disco).join()==='gradehub_pla
 g('guardarPlanEstudioPrefs')({cuenta:'otra',horas:30,descanso:[],hechas:{}});chk('lo de otra cuenta no se usa',g('planEstudioPrefs')().horas===10);
 disco.gradehub_plan_estudio='{"cuenta":null,"horas":"mil","descanso":5,"hechas":{"x":{"ayer":-3}}}';
 chk('datos rotos vuelven a lo normal',JSON.stringify(g('planEstudioPrefs')())==='{"cuenta":null,"horas":10,"descanso":[],"hechas":{}}');
+console.log('\n=== El foco no se pierde al llegar al límite ===');
+// Hoja mínima: un botón disabled no recibe foco, igual que en el navegador.
+let enfocado=null,botones=[];
+const boton=(paso,disabled)=>({disabled,dataset:{planPaso:paso},addEventListener(t,f){this.click=f;},focus(){if(!this.disabled)enfocado=paso;}});
+const caja={set innerHTML(h){enfocado=null;botones=['-2','2'].map(n=>boton(n,new RegExp(`data-plan-paso="${n}"[^>]* disabled`).test(h)));},
+  querySelectorAll:s=>s==='[data-plan-paso]'?botones:[],
+  querySelector:s=>s==='[data-plan-cerrar]'?stub:s==='[data-plan-paso]:not([disabled])'?botones.find(b=>!b.disabled):botones.find(b=>s===`[data-plan-paso="${b.dataset.planPaso}"]`)};
+ctx.document.getElementById=id=>id==='modal-content'?caja:stub;
+const tocar=(horas,paso)=>{g('guardarPlanEstudioPrefs')({cuenta:null,horas,descanso:[],hechas:{}});g('pintarHojaPlan')();botones.find(b=>b.dataset.planPaso===paso).click();return enfocado;};
+chk('al bajar al mínimo queda en «Más horas»',tocar(4,'-2')==='2',enfocado);
+chk('al subir al máximo queda en «Menos horas»',tocar(38,'2')==='-2',enfocado);
+chk('en un valor intermedio sigue en el botón tocado',tocar(10,'-2')==='-2'&&tocar(10,'2')==='2',enfocado);
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
