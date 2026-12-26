@@ -375,8 +375,8 @@ function descripcionMetodoGpa(ramos){
   // traen créditos). Sigue siendo una frase, no una alarma.
   return{modo,texto:con(`Promedio simple porque ${faltante}. Si ${uno?'lo':'los'} pones en Editar ramo, se calcula ponderado por créditos.`)};
 }
-function semester(){
-  const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+function semester(now=new Date()){
+  const m=now.getMonth(),y=now.getFullYear();
   // Ene-Feb = cierre del semestre anterior → año-1 S2
   if(m<=1)return`${y-1}-2`;
   if(m<=6)return`${y}-1`;

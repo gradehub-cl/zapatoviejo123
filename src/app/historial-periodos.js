@@ -23,14 +23,14 @@ function anioVeranoActual(estado=S){
 // mezclaba con el 2026-2 ya archivado.
 function etiquetaPeriodoActual(fecha=new Date()){
   const a=enVerano(fecha)&&anioVeranoActual();
-  return a?etiquetaSemestre(a,'v'):semester();
+  return a?etiquetaSemestre(a,'v'):semester(fecha);
 }
 // El código que usan los reportes y el consenso: «2027-v», «2026-2».
 function codigoPeriodo(label){
   const p=parseEtiquetaSemestre(label);
   return p?`${p.anio}-${p.periodo}`:null;
 }
-function periodoActual(fecha=new Date()){return codigoPeriodo(etiquetaPeriodoActual(fecha))||semester();}
+function periodoActual(fecha=new Date()){return codigoPeriodo(etiquetaPeriodoActual(fecha))||semester(fecha);}
 // Diciembre a febrero: cuando tiene sentido ofrecer el verano a quien ya
 // terminó el semestre. Fuera de eso el botón no aparece (en el onboarding sí).
 function temporadaVerano(fecha=new Date()){const m=fecha.getMonth();return m===11||m<=1;}
