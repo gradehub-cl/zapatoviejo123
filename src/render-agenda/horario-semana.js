@@ -64,6 +64,10 @@ function clasesTerminadasHorario(ahora=new Date()){
   // diciembre la Agenda mostraba clases «hoy» y Amigos decía que ya terminaron.
   try{return typeof sinClasesAmigos==='function'&&sinClasesAmigos(ahora);}catch(e){return false;}
 }
+// En una semana que ya pasó sus clases sí se ven: ahí el aviso se contradice.
+function avisoSinClasesHTML(ultimo,ahora){
+  return ultimo>=isoHoyAgenda(ahora)&&clasesTerminadasHorario(ahora)?'<p class="horario-terminadas">Se terminaron las clases. Tu horario vuelve el próximo semestre.</p>':'';
+}
 function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
   const porDia=new Map(),desde=clasesTerminadasHorario(ahora)?isoHoyAgenda(ahora):null;
   DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:clasesDeFechaHorario(ramosConClasesEn(ramos,sumarDiasAgenda(lunes,i),r=>periodoDeRamo(r)),sumarDiasAgenda(lunes,i))).forEach(c=>{
@@ -308,7 +312,7 @@ function renderHorarioSemana(body,ahora=new Date()){
     accionVistaAgenda('<button type="button" class="agenda-vista-accion">Editar horario</button>',()=>abrirTuHorario(alCambiarClase));
     // Como Calendario de iOS: la tira de días, el día elegido en orden y,
     // debajo, la semana completa como vista general.
-    const terminadas=clasesTerminadasHorario(ahora)?'<p class="horario-terminadas">Se terminaron las clases del semestre. Tu horario ya no sale en la semana ni en el widget; vuelve cuando empiece el próximo.</p>':'';
+    const terminadas=avisoSinClasesHTML(sumarDiasAgenda(lunes,visibles-1),ahora);
     body.innerHTML=`${nav}${terminadas}
       ${tiraSemanaHTML(diasVisiblesSemana(conHorario,eventos,lunes),lunes,sel,hoyIso)}
       <section class="horario-semana-detalle" aria-label="${esc(nombreFechaAgenda(sel))}" aria-live="polite">${diaAgendaHTML(sel,ahora,{conPendientes:false})}</section>

@@ -253,6 +253,9 @@ const diaTerminado=run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false
 chk('hoy ya no pinta la clase de siempre',!/Cátedra · 08:20/.test(diaTerminado));
 chk('la evaluación de hoy sigue',/Control 4/.test(diaTerminado));
 chk('una semana pasada se ve como fue',run(`bloquesSemanaHorario(S.ramos,'2026-11-09',${AHORA})`).get('L')?.length===1);
+chk('en esa semana pasada no dice que tu horario ya no sale',run(`avisoSinClasesHTML('2026-11-15',${AHORA})`)==='');
+chk('el sábado, la semana de lunes a viernes ya pasó',run(`avisoSinClasesHTML('2026-11-20',new Date('2026-11-21T12:00:00-03:00'))`)==='');
+chk('en la de hoy y las que vienen, sí',['2026-11-22','2026-11-29'].every(d=>/Se terminaron las clases/.test(run(`avisoSinClasesHTML('${d}',${AHORA})`))));
 const resumenW=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
 chk('el widget no trae próxima clase',resumenW.proximaClase===null&&resumenW.clasesProximas.length===0);
 chk('y sabe por qué está vacío',resumenW.clasesTerminadas===true);
