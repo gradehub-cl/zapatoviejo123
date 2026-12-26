@@ -11,6 +11,10 @@ let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const src=leer('src/marketplace/centros.js').replace(/^\s*\/\/.*$/gm,''),sql=leer('supabase/centros_alumnos.sql');
 const app=leer('app.js'),html=leer('index.html'),orden=JSON.parse(leer('src/orden.json'));
+// La hora de Chile sale de horario-clases.js (va en app.js, antes que marketplace.js).
+const horarioChile=(()=>{const h=leer('src/app/horario-clases.js'),f=n=>h.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  return h.match(/const ZONA_HORARIO=[^\n]*\n/)[0]+h.match(/const FORMATO_HORARIO_CHILE=[\s\S]*?\);\n/)[0]+h.match(/const horaHorarioValida=[^\n]*\n/)[0]
+    +['partesHorarioChile','fechaHorarioChile','instanteHorarioChile'].map(f).join('\n')+'\n';})();
 
 console.log('=== El centro activo no toca los datos del estudiante ===');
 chk('vive en su propia clave', /CLAVE_CENTRO_ACTIVO='gradehub_centro_activo'/.test(src));
@@ -120,7 +124,7 @@ console.log('\n=== Esqueleto de carga de las listas (web y app) ===');
 {
   const fuente=leer('src/marketplace/centros.js'),base=leer('src/app/estado-y-notas.js'),css=leer('styles.css');
   const fn=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
-  const cuerpo=['esc','esqueletoHTML','falloCargaHTML'].map(n=>fn(base,n)).join('\n')
+  const cuerpo=horarioChile+['esc','esqueletoHTML','falloCargaHTML'].map(n=>fn(base,n)).join('\n')
     +['filasEsqueletoCentro','hayEsqueletoCentro','claveEstadisticasCentro','diaLocalCentro','fechaCortaCentro','decimalCentro','familiaCarreraCentro','destinosCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
     +'\nconst TOPE_AVISOS_CENTRO=2;let centroAyudantias={},centroEncuestas={},centroAvisos={},centroEstadisticas={},centroCarreraVista={},centroGeneracionVista={},centroGeneraciones={};'
     +'\nthis.pintar=(nativa,cargado)=>{enApp=nativa;const l=cargado?[]:undefined;centroAyudantias={c1:l};centroEncuestas={c1:l};centroAvisos={c1:l};const c={id:"c1",carreras:["ing"]};return {ayu:htmlAyudantiasCentro(c),enc:htmlEncuestasCentro(c),avi:htmlAvisosCentro(c),est:htmlEstadisticasCentro(c)};};';
@@ -145,7 +149,7 @@ console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
   const fuente=leer('src/marketplace/centros.js');
   const fn=n=>(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))||[''])[0];
   const ctx={};
-  vm.runInNewContext(['diaLocalCentro','fechaCortaCentro','cuandoAyudantia'].map(fn).join('\n')+'\nthis.corta=fechaCortaCentro;this.cuando=cuandoAyudantia;this.diaLocal=typeof diaLocalCentro==="function"?diaLocalCentro:null;',ctx);
+  vm.runInNewContext(horarioChile+['diaLocalCentro','fechaCortaCentro','cuandoAyudantia'].map(fn).join('\n')+'\nthis.corta=fechaCortaCentro;this.cuando=cuandoAyudantia;this.diaLocal=typeof diaLocalCentro==="function"?diaLocalCentro:null;',ctx);
   // Ayudantía inventada: martes 22-12-2026 a las 21:30 de Chile, guardada en UTC.
   const noche=ctx.cuando('2026-12-23T00:30:00+00:00');
   chk('de noche en verano: martes 22, no miércoles 23', noche.startsWith('mar 22 dic') && noche.includes('21:30'));
@@ -162,7 +166,7 @@ console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
   {
     const base=leer('src/app/estado-y-notas.js');
     const fb=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
-    const cuerpo=fb(base,'esc')+['cifraCentroAdmin','pluralCentroAdmin','fechaHoraCentroAdmin','aQuienCentroAdmin','itemsCentroAdmin','detalleCentroAdminHTML','htmlResultadosEncuesta','diaLocalCentro','fechaCortaCentro','decimalCentro'].map(n=>fn(n)||(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))||[''])[0]).join('\n')
+    const cuerpo=horarioChile+fb(base,'esc')+['cifraCentroAdmin','pluralCentroAdmin','fechaHoraCentroAdmin','aQuienCentroAdmin','itemsCentroAdmin','detalleCentroAdminHTML','htmlResultadosEncuesta','diaLocalCentro','fechaCortaCentro','decimalCentro'].map(n=>fn(n)||(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))||[''])[0]).join('\n')
       +'\nconst ROL_CENTRO_ADMIN={presidencia:"Presidencia",directiva:"Directiva"};this.hora=fechaHoraCentroAdmin;this.detalle=detalleCentroAdminHTML;';
     const cx={nombreCarreraCentro:k=>k||'Todas sus carreras'};vm.runInNewContext(cuerpo,cx);
     const h=cx.hora('2026-12-22T15:00:00+00:00');
@@ -221,5 +225,49 @@ console.log('\n=== Lo que prometen los correos a los centros (22-12) ===');
   chk('la página no promete lo que la app no hace',!/en vivo|sin tope|cuántos la vieron/.test(pagina));
 }
 
+// Va al final: publicar es asíncrono.
+console.log('\n=== Ayudantías y avisos con la hora de Chile, no la del teléfono ===');
+(async()=>{
+  // Datos inventados: una ayudantía el viernes 8-01-2027 a las 18:30 de Chile
+  // (21:30 UTC) y un aviso publicado a las 22:10 de Chile del 8 (01:10 UTC del 9).
+  const fuente=leer('src/marketplace/centros.js'),base=leer('src/app/estado-y-notas.js');
+  const fn=n=>(fuente.match(new RegExp('\\n(?:async )?function '+n+'\\([^)]*\\)\\{(?:[^\\n]*\\}\\n|[\\s\\S]*?\\n\\})'))||[''])[0];
+  const fb=n=>base.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const campos={},llamadas=[];
+  const ctx={campos,llamadas,closeModal(){},showToast(){},cargarAyudantiasCentro(){},centroActivo:()=>({id:'c-sintetico'}),
+    document:{getElementById:id=>id in campos?campos[id]:null},
+    supabaseClient:{rpc:async(n,a)=>{llamadas.push([n,a]);return {error:null};}}};
+  vm.runInNewContext(horarioChile+fb('esc')+['diaLocalCentro','fechaCortaCentro','cuandoAyudantia','fechaHoraCentroAdmin','siglaLimpiaCentro','avisosSemanaCentro','htmlAvisosCentro','enviarAyudantiaCentro'].map(fn).join('\n')
+    +'\nconst TOPE_AVISOS_CENTRO=2;let centroAyudantias={},centroAvisos={};'
+    +'\nthis.f={diaLocalCentro,cuandoAyudantia,fechaHoraCentroAdmin,enviarAyudantiaCentro,avisos:l=>{centroAvisos={c1:l};return htmlAvisosCentro({id:"c1"});},ahora:t=>{Date.now=()=>t;}};',ctx);
+  const f=ctx.f,zonaOriginal=process.env.TZ;
+  const publicar=async(dia,hora)=>{
+    Object.assign(campos,{'centro-ay-sigla':{value:'MAT1620'},'centro-ay-ramo':{value:'Cálculo II'},'centro-ay-lugar':{value:'Sala B-21'},
+      'centro-ay-dia':{value:dia},'centro-ay-hora':{value:hora},'centro-error':{textContent:''}});
+    llamadas.length=0;await f.enviarAyudantiaCentro();
+    return {inicio:llamadas[0]&&llamadas[0][1].p_inicio,error:campos['centro-error'].textContent};
+  };
+  const vistas=[];
+  for(const zona of ['UTC','Asia/Tokyo','America/Santiago']){
+    process.env.TZ=zona;
+    f.ahora(Date.parse('2027-01-01T12:00:00Z'));
+    const p=await publicar('2027-01-08','18:30');
+    f.ahora(Date.parse('2027-08-25T12:00:00Z'));
+    const salto=await publicar('2027-09-05','00:30');
+    vistas.push(JSON.stringify([f.cuandoAyudantia('2027-01-08T21:30:00Z'),f.diaLocalCentro('2027-01-09T01:10:00Z'),f.fechaHoraCentroAdmin('2027-01-09T01:10:00Z'),
+      /<span class="num">([^<·]*)/.exec(f.avisos([{id:'a',titulo:'Aviso',desde:'2027-01-09T01:10:00Z',hasta:'2027-01-09T01:10:00Z',vistas:0}]))[1].trim(),p,salto]));
+  }
+  process.env.TZ=zonaOriginal;
+  const [ayu,dia,admin,aviso,p,salto]=JSON.parse(vistas[0]);
+  chk('la ayudantía de las 21:30 UTC es «vie 8 ene, 18:30», no del 9', ayu==='vie 8 ene, 18:30');
+  chk('un aviso de las 22:10 de Chile queda en el 8 de enero', dia==='2027-01-08' && admin==='8 ene 22:10' && /^8 ene/.test(aviso));
+  chk('publicar «2027-01-08» «18:30» manda 21:30 UTC', p.inicio==='2027-01-08T21:30:00.000Z' && p.error==='');
+  chk('la hora que no existe en el salto de septiembre no se publica', salto.inicio===undefined && /no existe en Chile/.test(salto.error));
+  chk('UTC, Tokio y Santiago ven y publican lo mismo', vistas.every(v=>v===vistas[0]));
+  // fechaCortaCentro sí usa el reloj del teléfono, pero con una fecha civil al mediodía, no un instante.
+  const instantes=fuente.replace(fn('fechaCortaCentro'),'');
+  chk('ningún instante del centro se lee con la zona del teléfono', !/toLocale(Date|Time)String\('es-CL',\{(?!timeZone)/.test(instantes) && !/getFullYear\(\)|new Date\(`\$\{/.test(instantes));
+})().then(()=>{
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);
+});

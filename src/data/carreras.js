@@ -321,12 +321,12 @@ const CARRERAS_DECLARABLES={
     {n:'Licenciatura en Ciencias de la Actividad Física / Entrenador Deportivo',malla:'USACH-LCAF-ENTRENADOR-DEPORTIVO',alias:['Entrenador']},
     {n:'Licenciatura en Ciencias de la Actividad Física / Terapeuta en Actividad Física y Salud',malla:'USACH-LCAF-TERAPEUTA-AF-Y-SALUD',alias:['TAFS']},
     {n:'Licenciatura en Estudios Internacionales',malla:'USACH-LICENCIATURA-EN-ESTUDIOS-INTERNACIONALES'},
-    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Historia',malla:'USACH-LICENCIATURA-EN-HISTORIA',semestres:8},
     {n:'Licenciatura en Lingüística Aplicada a la Traducción Inglés-Japonés e Inglés-Portugués'},
     {n:'Medicina',malla:'USACH-MEDICINA',semestres:14},
     {n:'Obstetricia y Puericultura',malla:'USACH-OBSTETRICIA-Y-PUERICULTURA',alias:['Matronería']},
     {n:'Pedagogía en Castellano',malla:'USACH-PEDAGOGIA-EN-CASTELLANO'},
-    {n:'Pedagogía en Educación Física'},
+    {n:'Pedagogía en Educación Física',malla:'USACH-PEDAGOGIA-EN-EDUCACION-FISICA'},
     {n:'Pedagogía en Educación General Básica',malla:'USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA'},
     {n:'Pedagogía en Filosofía',malla:'USACH-PEDAGOGIA-EN-FILOSOFIA'},
     {n:'Pedagogía en Física y Matemática'},
@@ -725,8 +725,9 @@ const CARRERAS_DECLARABLES={
   // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal
   // como sale ahí. Chillán y Los Ángeles las publican con la sede en el nombre
   // («Enfermería – Chillán»), cada una con su ficha, y se declaran así, como
-  // las de Villarrica en la UC. Todavía sin malla: quien
-  // estudia una la elige y arma sus ramos a mano. Fuente: docs/mallas-udec.md.
+  // las de Villarrica en la UC. Enfermería y Derecho (Concepción) traen malla,
+  // en mallas-udec.js; en las demás quien estudia una la elige y arma sus ramos
+  // a mano. Fuente: docs/mallas-udec.md.
   udec:[
     // Campus Concepción
     {n:'Administración Pública y Ciencia Política'},
@@ -743,11 +744,11 @@ const CARRERAS_DECLARABLES={
     {n:'Biología Marina'},
     {n:'Bioquímica'},
     {n:'Ciencias Físicas'},
-    {n:'Derecho'},
+    {n:'Derecho',malla:'UDEC-DERECHO'},
     {n:'Educación General Básica'},
     {n:'Educación Diferencial'},
     {n:'Educación Parvularia'},
-    {n:'Enfermería'},
+    {n:'Enfermería',malla:'UDEC-ENFERMERIA'},
     {n:'Fonoaudiología'},
     {n:'Geofísica'},
     {n:'Geografía'},

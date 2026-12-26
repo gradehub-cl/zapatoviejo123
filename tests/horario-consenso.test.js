@@ -67,4 +67,4 @@ chk('la RPC exige sesión y no la ve anon',/auth\.uid\(\) is not null/.test(sql)
 chk('la RPC no devuelve user_id',!/returns table \([^)]*user_id/.test(sql));
 chk('la tabla cache tiene RLS y sin permisos',/alter table public\.horario_consenso_cache enable row level security/.test(sql)&&/revoke all on table public\.horario_consenso_cache from public, anon, authenticated/.test(sql));
 
-console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
+console.log(`\n${ok} ok, ${fail} fail`);setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app

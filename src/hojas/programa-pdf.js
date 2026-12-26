@@ -2,7 +2,12 @@
 // que se baja al abrirla. La tarjeta de la ficha y la entrada siguen en
 // src/app/programas-pdf.js.
 // El selector de archivos de Android no ofrece la cámara, como sí el del iPhone.
-const detalleElegirPrograma=()=>enAppNativa()&&!enAppIOS()?'El PDF o las fotos de cada página':'Saca fotos de cada página o elige el PDF';
+// En la web, celular y tablet (puntero táctil) abren la cámara; el computador no.
+const detalleElegirPrograma=()=>{
+  if(enAppNativa())return enAppIOS()?'Saca fotos de cada página o elige el PDF':'El PDF o las fotos de cada página';
+  const tactil=!!window.matchMedia?.('(pointer: coarse)')?.matches;
+  return tactil?'Saca fotos de cada página o elige el PDF':'Elige el PDF o las fotos de cada página';
+};
 function programaUuid(){
   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
@@ -181,12 +186,12 @@ function mostrarRecepcionProgramaPdf(duplicado,conIA=true){
 // `inicial` ({archivo}): un PDF que ya trajo la app (Docencia Web FEN,
 // fen-docencia.js). Se usa solo si el servidor dice que falta el programa.
 function abrirProgramaPdf(ramoId,inicial=null){
-  const r=S.ramos.find(x=>x.id===ramoId);if(!r||!enAppNativa()||esCuentaProfesor())return;
+  const r=S.ramos.find(x=>x.id===ramoId);if(!r||esCuentaProfesor())return;
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'',periodo=periodoReporte(r),seccion=seccionReporte(r);
   let archivo=null,meta=null,versionArchivo=0,intentoCanvas=0,estadoCarga={},fotos=[];
-  caja.innerHTML=`<form class="programa-pdf-form">
+  caja.innerHTML=`<form class="programa-pdf-form" novalidate>
     <h2 class="modal-title">Subir programa</h2>
     <p class="programa-pdf-ramo" data-programa-ramo></p>
     <label class="programa-pdf-elegir" hidden>
@@ -207,11 +212,11 @@ function abrirProgramaPdf(ramoId,inicial=null){
       <label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
       <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
       <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(sigla)}"></label>
-      <label>Ramo<input name="ramo" type="text" maxlength="160" required value="${esc(r.nombre)}"></label>
+      <label>Ramo<input name="ramo" type="text" maxlength="160" required aria-describedby="programa-pdf-error" value="${esc(r.nombre)}"></label>
       <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required value="${esc(periodo)}" placeholder="Ej. 2026-2"></label>
       <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" value="${seccion??''}"></label>
     </div></details>
-    <p class="programa-pdf-error" role="alert"></p>
+    <p class="programa-pdf-error" id="programa-pdf-error" role="alert"></p>
     <div class="programa-pdf-pie">
       <div class="programa-pdf-privacidad" hidden>
         <label class="toggle-row">
@@ -449,8 +454,21 @@ function abrirProgramaPdf(ramoId,inicial=null){
     if(!elegidos.every(esFotoPrograma)){limpiarArchivo();error.textContent='Elige un PDF o fotos del programa.';return;}
     fotos=[];void agregarFotos(elegidos);
   });
+  // Con novalidate el navegador no muestra su burbuja en inglés ni frena el
+  // envío en silencio con «Editar datos del ramo» cerrado: avisamos nosotros,
+  // junto al campo, y el aviso se va al escribir (#1376).
+  const campoRamo=form.elements.ramo;
+  campoRamo.addEventListener('input',()=>{
+    if(campoRamo.getAttribute('aria-invalid')!=='true')return;
+    campoRamo.removeAttribute('aria-invalid');error.textContent='';
+  });
   form.addEventListener('submit',async e=>{
-    e.preventDefault();if(enviar.disabled||!archivo||!meta||!autorizarIA.checked||!vigente())return;
+    e.preventDefault();
+    if(!datosFormulario().ramo){
+      error.textContent='Escribe el nombre del ramo.';detalles.open=true;
+      campoRamo.setAttribute('aria-invalid','true');campoRamo.focus();return;
+    }
+    if(enviar.disabled||!archivo||!meta||!autorizarIA.checked||!vigente())return;
     const datos={...datosFormulario(),autorizaIA:autorizarIA.checked};
     ++intentoCanvas;
     form.querySelectorAll('input,select').forEach(n=>n.disabled=true);

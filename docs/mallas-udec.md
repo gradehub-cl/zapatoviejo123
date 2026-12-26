@@ -3,7 +3,9 @@
 Revisión del 2026-12-23 (#1445). Antes la UdeC se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano (lo encontró
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
-declarables, ninguna con malla**.
+declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
+Concepción) trae malla, y desde el 2026-12-25 también Derecho (Campus
+Concepción): de las 92, **2 con malla y 90 sin**; ver «Mallas cargadas».
 
 ## De dónde sale
 
@@ -29,14 +31,83 @@ declarables, ninguna con malla**.
   la malla de una sede, se engancha a esa opción sin tocar las otras.
 - «Ingeniería Civil – Primer Año Común» va aparte de las ingenierías civiles
   porque la página lo lista como una carrera más.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su
-  `mallas-udec.js` y la fuente de cada PDF.
+- Cada malla va en su propia PR, con su `mallas-udec.js` y la fuente de cada
+  PDF.
 - Quien estudia algo que no está (vespertinos, programas especiales,
   continuidad de estudios) sigue pudiendo escribir su carrera a mano.
 
+## Mallas cargadas
+
+Viven en `mallas-udec.js` (raíz), que se baja solo al elegir la UdeC
+(`ARCHIVO_MALLAS` en `src/app/catalogo-carga.js`) y que publica
+`.github/workflows/deploy.yml`. La malla solo sugiere los ramos del semestre:
+quien ya escribió los suyos a mano no pierde nada.
+
+### Enfermería (Campus Concepción) — `UDEC-ENFERMERIA`
+
+- Ficha: [admision.udec.cl/enfermeria](https://admision.udec.cl/enfermeria/),
+  pestaña «Malla Curricular», botón «Descarga la malla aquí». SHA-256 del HTML
+  leído: `9870ab161d4a3c3eae02c7977d5d3d1281b46ea4b613da80b07364790d38e95f`
+  (WordPress: cambia con cualquier edición).
+- PDF: [Malla-Enfermeria-2023.pdf](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Enfermeria-2023.pdf)
+  («Malla Enfermeria 2023», Facultad de Enfermería, una página), leído el
+  2026-12-23 con `curl` desde el Mac. SHA-256:
+  `fe53c7dc30075239eee3546a0bce5d6deb77d74bc4516cda41284c8b4790fc49`.
+- El PDF es una imagen de Illustrator sin texto extraíble: se leyó
+  renderizándolo a 6000 px. Todos los casilleros se leen sin dudas.
+- 45 casilleros en 10 semestres (SEM I a SEM X); quedan **43 ramos**. Dura 10
+  semestres, el valor por omisión, así que la carrera no lleva `semestres`.
+- Decisiones:
+  - Fuera los dos «Complementario» (3.° y 5.°): no nombran un curso.
+  - Quedan «Internado Extramural» (9.°) e «Internado Intramural» (10.°): tienen
+    nota, como los internados de las otras universidades.
+  - «Enfermería en salud familiar y comunitaria I» (3.°) va con mayúsculas,
+    como su continuación «… Comunitaria II» de 7.°. El resto, tal cual: con el
+    guion de «Histología Humana-Enfermería» y sin el «de» que falta en «Gestión
+    del Cuidado Enfermería en Salud Familiar y Comunitaria».
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (las cifras al
+    pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: «Enfermería – Chillán» y «Enfermería – Los Ángeles» tienen
+  su propia ficha y siguen sin malla aunque se parezcan.
+
+### Derecho (Campus Concepción) — `UDEC-DERECHO`
+
+- Ficha: [admision.udec.cl/derecho](https://admision.udec.cl/derecho/), botón
+  «Descarga la malla aquí». SHA-256 del HTML leído el 2026-12-25:
+  `422df41f3bce0c8dae4a4737a7f56ddee9ee1c8edc4e84143ffd4e59fcef2b1a`
+  (WordPress: cambia con cualquier edición). El `robots.txt` del sitio solo
+  cierra `/wp-admin/`.
+- PDF: [Derecho.pdf](https://admision.udec.cl/wp-content/uploads/2025/09/Derecho.pdf)
+  («DERECHO · Facultad de Ciencias Jurídicas y Sociales», una página), leído
+  el 2026-12-25 con `curl` desde el Mac. SHA-256:
+  `24cff84eca1407c0c74b767dc37be8eb2c2fad18ce0d91c2409eb05ca5fed425`.
+- La capa de texto sale desordenada: se leyó la grilla como imagen
+  (`sips -s format png -Z 4000`, más recortes ampliados de los casilleros de
+  letra chica), columna por columna. Todos los casilleros se leen sin dudas.
+- 60 casilleros en 10 semestres (SEM I a SEM X); quedan **54 ramos**. Dura 10
+  semestres, el valor por omisión, así que la carrera no lleva `semestres`.
+- Decisiones:
+  - Fuera «Complementario» (1.°) y los cuatro «Electivo» (10.°): no nombran un
+    curso.
+  - Fuera «Memoria de Prueba (*)» (10.°). La nota al pie dice que en el décimo
+    semestre se cursan cuatro electivos «o en su sustitución, la asignatura
+    Memoria de Prueba más una asignatura electiva»: es la titulación optativa
+    que reemplaza a tres electivos, no un ramo fijo. Quien la curse la agrega
+    a mano. Así 10.° queda con «Resolución Alternativa de Conflictos» y
+    «Filosofía del Derecho».
+  - El PDF escribe «Il» con ele minúscula en Derecho Romano II, Introducción
+    al Derecho II, Fundamentos de Derecho Constitucional II, Derecho
+    Administrativo II y Expresión Jurídica II: van con «II». El resto, tal
+    cual, con sus mayúsculas («Delitos Contra la Propiedad»).
+  - Sin siglas, créditos ni ponderaciones: el PDF no los trae (los porcentajes
+    al pie son los ponderadores de admisión, no notas).
+  - El PDF dice «Información referencial. Podría ser modificada.»
+- Solo Concepción: «Derecho – Chillán» tiene su propia ficha y sigue sin malla.
+
 ## Todavía sin malla
 
-Todas las 92:
+Las otras 90:
 
 **Campus Concepción**
 
@@ -54,11 +125,9 @@ Todas las 92:
 - Biología Marina
 - Bioquímica
 - Ciencias Físicas
-- Derecho
 - Educación General Básica
 - Educación Diferencial
 - Educación Parvularia
-- Enfermería
 - Fonoaudiología
 - Geofísica
 - Geografía

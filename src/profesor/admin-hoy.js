@@ -1,3 +1,14 @@
+// Un error de Supabase o del navegador no se muestra crudo («TypeError: Load
+// failed», «permission denied for function …»). Pasa solo el aviso P0001 corto
+// que escribe una RPC y los Error('…') propios del handler (sin code ni otro
+// nombre); lo demás cae al texto en español de cada pantalla. Mismo criterio
+// que mensajeErrorAmigos, que vive en el bundle del estudiante.
+function mensajeErrorAdmin(error,respaldo){
+  const code=String(error&&error.code||'');
+  if(code?code!=='P0001':!(error instanceof Error&&error.name==='Error'))return respaldo;
+  const m=String(error.message||'').replace(/^.*?exception:\s*/i,'').trim();
+  return m&&m.length<=139&&!/function|relation|permission|column|syntax|constraint|violates|fetch|network|load failed/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):respaldo;
+}
 // ─── Admin rediseñado (Lucas, 2026-12-14) ───────────────────────────────────
 // Hoy: todo lo que espera una decisión, en una sola lista y con su salida al
 // lado. Personas: profesores y centros. Crecimiento: total, por universidad y
@@ -318,7 +329,7 @@ async function pintarDenunciasAdmin(raiz){
       const {data,error}=await supabaseClient.rpc(rpc,args);
       if(error||data===false||data===0)throw error||Error('sin cambios');
       showToast(ok);return true;
-    }catch(e){showToast(e&&e.message&&e.message!=='sin cambios'?e.message:'No se guardó. Actualiza e intenta de nuevo.',true);if(boton.isConnected)boton.disabled=false;return false;}
+    }catch(e){showToast(e&&e.message==='sin cambios'?'No se guardó. Actualiza e intenta de nuevo.':mensajeErrorAdmin(e,'No se guardó. Actualiza e intenta de nuevo.'),true);if(boton.isConnected)boton.disabled=false;return false;}
   };
   // La acción ya se hizo: si cerrar la denuncia falla, queda en la lista y se cierra a mano.
   const resolverSinAviso=async id=>{try{await supabaseClient.rpc('admin_resolver_denuncia',{p_id:Number(id),p_estado:'resuelta'});}catch(e){}};

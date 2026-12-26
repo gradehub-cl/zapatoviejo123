@@ -14,7 +14,7 @@ function element(id,value=''){
 }
 const form=element('#profesor-borrador');form.reportValidity=()=>true;
 ['titulo','descripcion','precio','modalidad','ubicacion','contacto-tipo','contacto','flyer',
-  'tenant','siglas','promedio','avance','inicio','dias','fin','tope','campana-resumen','contacto-error'].forEach(id=>element('#pr-'+id));
+  'tenant','siglas','promedio','avance','inicio','dias','fin','tope','campana-resumen','contacto-error','flyer-estado'].forEach(id=>element('#pr-'+id));
 elements['#pr-contacto-error'].hidden=true;
 Object.assign(elements['#pr-contacto'],{atributos:{},setAttribute(k,v){this.atributos[k]=v;},removeAttribute(k){delete this.atributos[k];},scrollIntoView(){this.visto=true;}});
 Object.assign(elements['#pr-dias'],{value:'10'});
@@ -132,6 +132,13 @@ function check(nombre,condicion){if(!condicion)throw Error(nombre);n++;}
   check('pendiente tiene una sola acción principal y no puede subir flyer',
     /id="pr-guardar"/.test(raiz.innerHTML)&&!/id="pr-enviar"/.test(raiz.innerHTML)&&
     /id="pr-flyer"[^>]*disabled/.test(raiz.innerHTML));
+  // El flyer se elige con un botón propio en español y de 44 pt, no con el del
+  // navegador («No file chosen», 36 px) (#1376).
+  check('pendiente deja el botón propio y el input deshabilitado',
+    /<label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer<\/label>/.test(raiz.innerHTML)&&
+    /<input id="pr-flyer" class="horario-foto-input"[^>]*aria-describedby="pr-flyer-ayuda pr-flyer-estado"[^>]*disabled/.test(raiz.innerHTML)&&
+    /id="pr-flyer-estado" role="status" aria-live="polite"/.test(raiz.innerHTML)&&/id="pr-flyer-ayuda"/.test(raiz.innerHTML)&&
+    !/for="pr-flyer">Flyer/.test(raiz.innerHTML));
   await events['#pr-guardar:click']();
   check('pendiente guarda sin enviar a revisión',guardados===guardadosAntesPendiente+1&&
     enviados===enviosAntesPendiente);
@@ -194,5 +201,20 @@ function check(nombre,condicion){if(!condicion)throw Error(nombre);n++;}
   const guardadosAntesBien=guardados;
   await events['#pr-guardar:click']();
   check('con todo bien sigue al guardado de siempre',guardados===guardadosAntesBien+1&&!elements['#pr-promedio'].atributos['aria-invalid']);
+  // Nuevo anuncio: botón propio habilitado; un flyer inválido limpia el nombre.
+  run('renderBorradorProfesor(raiz,null)');
+  check('nuevo anuncio trae el botón «Elegir flyer» y su estado',
+    /<label class="btn-cancel horario-foto-btn" for="pr-flyer">Elegir flyer<\/label>/.test(raiz.innerHTML)&&
+    /<input id="pr-flyer" class="horario-foto-input"[^>]*>/.test(raiz.innerHTML)&&
+    !/<input id="pr-flyer"[^>]*disabled/.test(raiz.innerHTML)&&/id="pr-flyer-estado" role="status"/.test(raiz.innerHTML)&&
+    !/<input(?![^>]*horario-foto-input)[^>]*type="file"/.test(raiz.innerHTML));
+  elements['#pr-flyer-estado'].textContent='viejo.png';
+  elements['#pr-flyer'].files=[{name:'flyer.gif',type:'image/gif',size:1200}];elements['#pr-flyer'].value='C:\\fakepath\\flyer.gif';
+  events['#pr-flyer:change']();
+  check('un flyer inválido vacía el input y el nombre',elements['#pr-flyer'].value===''&&elements['#pr-flyer-estado'].textContent==='');
+  elements['#pr-flyer'].files=[];
+  // En edición el flyer no se cambia: nada de botón, input ni estado.
+  run(`renderBorradorProfesor(raiz,{id:'dddddddd-dddd-4ddd-dddd-dddddddddddd',estado:'publicado',titulo:'Clases de Cálculo I'},{propio:true})`);
+  check('en edición no aparece el selector de flyer',!/horario-foto-btn|horario-foto-input|pr-flyer-estado|id="pr-flyer"/.test(raiz.innerHTML));
   console.log(`Formulario de profesor OK: ${n}`);
 })().catch(e=>{console.error('FAIL:',e.message);process.exitCode=1;});

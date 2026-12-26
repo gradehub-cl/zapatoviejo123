@@ -179,7 +179,7 @@ function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
     showConfirm('¿Deshacer el pago?',`Se quita el pago de ${pesosClase(k.pagadoPublicacion)} de esta publicación y vuelve a quedar por cobrar.`,async()=>{
       try{
         const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'pendiente',p_monto_clp:null});
-        if(r.error||r.data!==true){showToast(r.error?.message||'No se pudo deshacer.',true);return;}
+        if(r.error||r.data!==true){showToast(mensajeErrorAdmin(r.error,'No se pudo deshacer.'),true);return;}
         showToast('Pago quitado');await repintar();
       }catch(e){showToast('No pudimos deshacer el pago. Intenta de nuevo.',true);}
     },{label:'Deshacer',danger:false,focusCancel:true});
@@ -213,7 +213,7 @@ function abrirPagoCampanaAdmin(b,hoja,k,repintar,prefijo='pc'){
     confirmar.disabled=true;
     try{
       const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'cobrado',p_monto_clp:total});
-      if(r.error||r.data!==true){error.textContent=r.error?.message||'No se guardó el pago. Actualiza e intenta de nuevo.';return;}
+      if(r.error||r.data!==true){error.textContent=mensajeErrorAdmin(r.error,'No se guardó el pago. Actualiza e intenta de nuevo.');return;}
       showToast(`Pago de ${pesosClase(v)} registrado`);await repintar();
     }catch(e){error.textContent='No pudimos guardar el pago. Revisa tu conexión.';}
     finally{if(confirmar.isConnected)confirmar.disabled=false;}

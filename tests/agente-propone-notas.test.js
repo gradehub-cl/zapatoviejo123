@@ -28,6 +28,11 @@ chk('una nota bajo 1,0 tampoco', /fuera de la escala/.test(val({ fuente: 'correo
 chk('sin decir de dónde salió, no pasa', /de dónde salió/.test(val({ notas: [{ evaluacion: 'I1', valor: 5 }] }) || ''));
 chk('dos notas para la misma casilla, no pasan', /dos notas para/.test(val({ fuente: 'x', notas: [{ evaluacion: 'I1', valor: 5 }, { evaluacion: 'i1', valor: 6 }] }) || ''));
 chk('una nota válida sí pasa', val({ fuente: 'correo del profe', notas: [{ evaluacion: 'I1', valor: 5.5 }] }) === null);
+// La fuente es un texto de hasta 500, como en proponer_pauta: un objeto ya no pasa como «[object Object]».
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f => chk('notas: fuente ' + JSON.stringify(f).slice(0, 20) + ' no pasa', /de dónde salió.*500/.test(val({ fuente: f, notas: [{ evaluacion: 'I1', valor: 5 }] }) || '')));
+chk('notas: fuente de 500 sí pasa', val({ fuente: 'x'.repeat(500), notas: [{ evaluacion: 'I1', valor: 5 }] }) === null);
+chk('notas: una evaluación que no es texto no pasa', /nombre de su evaluación/.test(val({ fuente: 'correo', notas: [{ evaluacion: 1, valor: 5 }] }) || ''));
+chk('proponer_notas declara la fuente con tope de 500', hctx.__H.find(h => h.nombre === 'proponer_notas').args.fuente.maxLength === 500);
 // El valor se valida crudo: Number() convertía basura en una nota (true → 1, "6.5" → 6,5, null → 0).
 const USM = { min: 0, max: 100, paso: 1 };
 const valEsc = (v, esc) => hctx.__v({ fuente: 'correo', notas: [{ evaluacion: 'I1', valor: v }] }, esc) || '';

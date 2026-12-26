@@ -57,6 +57,10 @@ chk('control: pesos 60 y 40 pasan',H.validarPropuestaPauta(conEv(par(60,40)))===
 chk('control: pesos 33,3 + 33,3 + 33,4 pasan',H.validarPropuestaPauta(conEv([{nombre:'A',peso:33.3},{nombre:'B',peso:33.3},{nombre:'C',peso:33.4}]))===null);
 chk('el id de unas décimas sale de su pregunta',H.idDecimas('Décimas de talleres')==='decimas-de-talleres');
 chk('ajustes: piden fuente y al menos décimas o faltas',/fuente|salió/.test(H.validarPropuestaAjustes({faltas:2})||'')&&/al menos/.test(H.validarPropuestaAjustes({fuente:'planilla'})||'')&&H.validarPropuestaAjustes({fuente:'planilla',faltas:2,decimas:[{regla:'decimas-de-talleres',cantidad:3}]})===null);
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f=>chk('ajustes: fuente '+JSON.stringify(f).slice(0,20)+' no pasa',/de dónde salió.*500/.test(H.validarPropuestaAjustes({fuente:f,faltas:2})||'')));
+chk('ajustes: fuente de 500 sí pasa',H.validarPropuestaAjustes({fuente:'x'.repeat(500),faltas:2})===null);
+chk('ajustes: una regla que no es texto no pasa',/regla/.test(H.validarPropuestaAjustes({fuente:'planilla',decimas:[{regla:{},cantidad:3}]})||''));
+chk('proponer_ajustes declara la fuente con tope de 500',H.HERRAMIENTAS.find(h=>h.nombre==='proponer_ajustes').args.fuente.maxLength===500);
 
 // ── App ──
 const src=['data.js','engine.js','app.js'].map(leer).join('\n');

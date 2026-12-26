@@ -453,12 +453,20 @@ function proximoRamoHTML(r){
       <button type="button" class="px-quitar" data-accion="proximoQuitar" data-args="${argsAccion(String(r.sigla))}" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     ${req}${opiniones}${proximoAmigosHTML(r.sigla)}</li>`;
 }
-// Lo que la UC anunció para el período: si no se dicta ese semestre y si no se
-// puede retirar. Con secciones publicadas manda la oferta, no el anuncio.
+// Lo que la UC anunció para el período: si no se dicta ese semestre, si es
+// interárea y si no se puede retirar. Con secciones publicadas manda la oferta,
+// no el anuncio.
 function proximoAnunciosUC(sigla){
   const periodo=proximoPeriodo(),no=proximoTieneSecciones(_proximo,periodo,sigla)?'':avisoDictacionUC(sigla,periodo);
   return (no?`<p class="px-req px-borde"><span class="px-punto" aria-hidden="true"></span>${esc(no)}</p>`:'')
+    +(UC_INTERAREA.has(sigla)?'<p class="px-req-detalle">Cuenta para un área de Formación General, salvo Filosofía y Teología.</p>':'')
     +(UC_NO_RETIRABLES.has(sigla)?'<p class="px-req-detalle">No se puede retirar después de inscribirlo.</p>':'');
+}
+// Las secciones que la UC anunció en inglés, solo en su período y solo sin una
+// oferta de otra facultad (la lista es de la UC).
+function proximoSeccionEnInglesUC(sigla,seccion,periodo=proximoPeriodo()){
+  return !proximoOferta()&&periodo===UC_EN_INGLES_2027.periodo
+    &&Object.hasOwn(UC_EN_INGLES_2027.secciones,`${sigla}-${seccion}`);
 }
 // En Ingeniería UC dos ramos sin tope de clases pueden tener pruebas el mismo
 // día (DiPre, desde 2025-2). No tenemos esas fechas: solo se recuerda mirarlas.
@@ -1045,7 +1053,8 @@ function proximoMensajeHorarios({periodo,siglas,filas,resultado},estadoRed){
   const partes=[];
   // Con lo que va pegando la persona, al ramo que falta no le falta oferta: falta pegarlo.
   if(resultado.sinSecciones.length&&proximoTienePegadas(_proximo,periodo))partes.push(`<p class="px-vacio">Falta pegar las secciones de ${esc(proximoLista(resultado.sinSecciones))} para ver horarios con todos tus ramos.</p>${proximoPegarHTML('')}${proximoAManoHTML()}`);
-  else if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoPegarHTML()}${proximoAManoHTML()}`);
+  // En la UC la lectura puede venir incompleta: que falte acá no prueba que no se dicte.
+  else if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${proximoOferta()?`${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones`:`No tenemos secciones de ${esc(proximoLista(resultado.sinSecciones))}`} en ${esc(periodo)}${proximoCuposViejos(proximoCuposHora(filas))?` en nuestra última lectura de BuscaCursos, ${esc(proximoCuando(proximoCuposHora(filas)))}`:''}. ${resultado.sinSecciones.length>1?'Quítalos':'Quítalo'} para ver horarios.</p>${proximoBuscaCursosHTML(resultado.sinSecciones)}${proximoPegarHTML()}${proximoAManoHTML()}`);
   const soloDia=!(_proximo.desde||_proximo.hasta||_proximo.campus.size||_proximo.formato.size||_proximo.bloqueos.size||_proximo.topes||Object.keys(_proximo.fijas).length);
   const evitados=resultado.sinOpciones.filter(x=>x.motivo==='evita').map(x=>x.sigla);
   if(evitados.length){
@@ -1130,6 +1139,7 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
       <div class="px-sec-cuerpo">
         ${titulo}${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span>${hecho?'<span class="px-sec-estado">Inscrito</span>':''}${g?'</label>':'</span>'}
         <span class="px-sec-texto">${esc(proximoSeccionTexto(s,r.sigla))}</span>
+        ${proximoSeccionEnInglesUC(r.sigla,s.seccion)?'<span class="px-sec-texto">Esta sección se dicta en inglés</span>':''}
         ${proximoAmigosSeccionTexto(r.sigla,s.seccion)?`<span class="px-sec-amigos">${esc(proximoAmigosSeccionTexto(r.sigla,s.seccion))}</span>`:''}
         ${proximoNrcBoton(s.nrc,r.sigla,s.seccion)}
         ${proximoRespaldoHTML(r.sigla,otras,b)}

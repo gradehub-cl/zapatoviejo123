@@ -128,7 +128,7 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now(),inicios
     const puntos=clave=>alcance.map(d=>({eje:fechaCortaAdmin(d.dia),valor:n(d[clave]),lectura:lectura(d)}));
     const tabla={columnas:['Día','Vieron','Abrieron','Contactaron'],filas:alcance.slice().reverse().map(d=>[fechaLargaAdmin(d.dia),milesViz(n(d.vieron)),milesViz(n(d.abrieron)),milesViz(n(d.contactaron))])};
     const vista=(id,titulo,vacio,elegida,conTabla)=>vistaAdminHTML(id,elegida,columnasAdminHTML({titulo,vacio,puntos:puntos(id),sinCabeza:true,
-      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} cuentas por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
+      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} ${vieron===1?'cuenta':'cuentas'} por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
     alcanceHTML=`<div class="adm-dos"><section class="adm-tarjeta" data-adm-grupo aria-label="Alcance de los anuncios, últimos 30 días">
       <div class="adm-metricas adm-metricas-tres" role="group" aria-label="Elegir qué muestra el gráfico">
         ${metricaAdminHTML({id:'vieron',titulo:'Vieron un anuncio',valor:milesViz(vieron),pie:'30 días',elegida:true})}
@@ -566,7 +566,7 @@ async function pintarPanelAdmin(raiz){
     try{
       const {data,error}=await supabaseClient.rpc(fn,args);
       if(error&&alError&&alError(error))return;
-      if(error||data!==true){showToast(error?.message||'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.',true);return;}
+      if(error||data!==true){showToast(mensajeErrorAdmin(error,'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.'),true);return;}
       showToast(ok);await repintar();
     }catch(e){showToast('No pudimos completar la acción. Revisa tu conexión e intenta de nuevo.',true);}
   };
@@ -621,7 +621,7 @@ async function pintarPanelAdmin(raiz){
     showConfirm('¿Terminar esta campaña?',`Deja de mostrarse al tiro y se cierra con lo que lleva. ${sinCosto?'No genera cobros.':'Queda lista para cobrar lo consumido.'} Para volver a mostrarla, el profesor la manda a revisión otra vez.`,async()=>{
       try{
         const pausa=await supabaseClient.rpc('admin_pausar_anuncio',{p_anuncio_id:id});
-        if(pausa.error||pausa.data!==true){showToast(pausa.error?.message||'No se pudo terminar. Actualiza el panel e intenta de nuevo.',true);return;}
+        if(pausa.error||pausa.data!==true){showToast(mensajeErrorAdmin(pausa.error,'No se pudo terminar. Actualiza el panel e intenta de nuevo.'),true);return;}
         const fin=await supabaseClient.rpc('admin_terminar_anuncio_pausado',{p_anuncio_id:id,p_publicado_at:b.dataset.publicadoAt});
         if(fin.error||fin.data!==true){showToast('Quedó pausada, pero no se pudo cerrar. Abre la campaña y aprieta «Terminar campaña».',true);await repintar();return;}
         showToast(sinCosto?'Campaña terminada sin costo':'Campaña terminada y lista para cobro');await repintar();
@@ -649,7 +649,7 @@ async function pintarPanelAdmin(raiz){
     b.disabled=true;
     try{
       const {data,error}=await supabaseClient.rpc('admin_nota_profesor',{p_user_id:b.dataset.adminNota,p_texto:caja?caja.value:''});
-      showToast(error||data!==true?(error?.message||'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
+      showToast(error||data!==true?mensajeErrorAdmin(error,'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
     }catch(e){showToast('No pudimos guardar la nota. Revisa tu conexión.',true);}
     if(b.isConnected)b.disabled=false;
   }));
@@ -676,7 +676,7 @@ async function pintarPanelAdmin(raiz){
       try{
         const resultado=await marcarCobroAdmin({p_anuncio_id:fila.dataset.adminCobro,p_publicado_at:fila.dataset.publicadoAt,
           p_estado:estado,p_monto_clp:estado==='pendiente'?null:valor});
-        if(resultado.error||resultado.data!==true){showToast(resultado.error?.message||'No se pudo guardar el cobro.',true);return;}
+        if(resultado.error||resultado.data!==true){showToast(mensajeErrorAdmin(resultado.error,'No se pudo guardar el cobro.'),true);return;}
         showToast('Cobro guardado'+(compatibilidadSqlClases.cobros?' con el SQL anterior':''));await repintar();
       }catch(e){showToast('No pudimos guardar el cobro. Intenta de nuevo.',true);}
       finally{if(guardar.isConnected)guardar.disabled=false;}
@@ -741,7 +741,7 @@ async function renderAdminEncuestas(raiz){
     try{
       const {data,error}=await supabaseClient.rpc('admin_crear_encuesta',{p_pregunta:f.pregunta.value.trim(),p_tipo:f.tipo.value,p_opciones:opciones,p_publico:f.publico.value,p_inicio:f.inicio.value,p_termino:f.termino.value});
       if(!encuestaSigue(uid,version)||!form.isConnected)return;
-      if(error||!data){estado.textContent=error?.message||'No se creó la encuesta. Intenta de nuevo.';return;}
+      if(error||!data){estado.textContent=mensajeErrorAdmin(error,'No se creó la encuesta. Intenta de nuevo.');return;}
       await renderAdminEncuestas(raiz);
     }catch(e){if(form.isConnected)estado.textContent='No se creó la encuesta. Revisa tu conexión.';}finally{if(form.isConnected)boton.disabled=false;}
   });
@@ -753,7 +753,7 @@ async function renderAdminEncuestas(raiz){
         b.disabled=true;
         try{const {data,error}=await supabaseClient.rpc('admin_estado_encuesta',{p_encuesta:e.id,p_estado:b.dataset.encuestaCambiar});
           if(!encuestaSigue(uid,version)||!caja.isConnected)return;
-          if(error||data!==true){totales.textContent=error?.message||'No se aplicó el cambio.';return;}await renderAdminEncuestas(raiz);
+          if(error||data!==true){totales.textContent=mensajeErrorAdmin(error,'No se aplicó el cambio.');return;}await renderAdminEncuestas(raiz);
         }catch(error){if(caja.isConnected)totales.textContent='No se aplicó el cambio. Revisa tu conexión.';}finally{if(b.isConnected)b.disabled=false;}
       };
       if(b.dataset.encuestaCambiar==='terminada')showConfirm('¿Terminar esta encuesta?','Se dejarán de aceptar respuestas. Los resultados se conservan.',aplicar,{label:'Terminar',focusCancel:true});else aplicar();

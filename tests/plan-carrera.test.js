@@ -195,4 +195,17 @@ chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${
   chk('aviso: si ya no alcanza la nota o cerró, no pide cuidarlo',!/cuidarlo/.test(frase({atraso:1,min:1,max:1},'[1.2]',90))&&/Si lo repites/.test(frase({atraso:1,min:1,max:1},'[3]',100)));
   chk('ficha: el plan solo se baja si el ramo va reprobando con 20% evaluado',run(`(()=>{const d=planCarreraDisponible;planCarreraDisponible=()=>true;const v=[__va([3]),__va([5]),__va([]),__va([3],10)].map(rutaRamoAplica);planCarreraDisponible=d;return JSON.stringify(v);})()`)==='[true,false,false,false]');
 }
+// Texto de la fuente de prerrequisitos (no UC): singular y sin «de 4 de los 4».
+{
+  const fuente=(con,ramos)=>run(`planFuenteHTML({tenant:'udd',plan:{tareas:[${Array.from({length:ramos},(_,i)=>`{conRequisitos:${i<con}}`).join(',')}]}})`);
+  const casos=[[1,1,'Tu universidad publica los prerrequisitos del único ramo que te falta. Es una guía'],
+    [4,4,'Tu universidad publica los prerrequisitos de los 4 ramos por tomar. Es una guía'],
+    [1,5,'Tu universidad publica los prerrequisitos de 1 de los 5 ramos por tomar; el resto sigue el orden de tu malla. Es una guía'],
+    [3,5,'Tu universidad publica los prerrequisitos de 3 de los 5 ramos por tomar; el resto sigue el orden de tu malla. Es una guía'],
+    [0,3,'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.']];
+  for(const [con,ramos,texto] of casos){
+    const h=fuente(con,ramos);
+    chk(`fuente de prerrequisitos ${con}/${ramos}: «${texto.slice(0,60)}…»`,h.includes(texto)&&!/de 1 de los 1|1 ramos/.test(h));
+  }
+}
 armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});

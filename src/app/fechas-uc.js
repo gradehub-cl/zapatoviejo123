@@ -43,11 +43,12 @@ async function traerFechasDeLaUC(){
     return;
   }
   const cuenta=currentUser.id,estado=S,vigente=()=>currentUser?.id===cuenta&&S===estado;
+  const aviso=t=>Object.assign(new Error(t),{paraMostrar:true});
   _fechasUCPidiendo=true;
   showToast('Buscando fechas en la UC…');
   try{
     const sesion=(await supabaseClient.auth.getSession()).data,token=sesion&&sesion.session&&sesion.session.access_token;
-    if(!token)throw new Error('Inicia sesión para buscar tus fechas.');
+    if(!token)throw aviso('Inicia sesión para buscar tus fechas.');
     // Un pedido por período: casi siempre es uno solo.
     const porPeriodo=new Map();let sinNrc=0;
     await Promise.all(ramos.map(async r=>{
@@ -56,13 +57,13 @@ async function traerFechasDeLaUC(){
       if(!porPeriodo.has(periodo))porPeriodo.set(periodo,[]);
       porPeriodo.get(periodo).push({r,nrc});
     }));
-    if(!porPeriodo.size)throw new Error('No encontramos tus secciones en el catálogo de la UC. Revisa que la sección esté bien.');
+    if(!porPeriodo.size)throw aviso('No encontramos tus secciones en el catálogo de la UC. Revisa que la sección esté bien.');
     let propuestas=[],faltan=0,leidas=0;
     for(const [periodo,lista] of porPeriodo){
       const resp=await fetch(urlFuncionFechasUC(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
         body:JSON.stringify({periodo,nrcs:[...new Set(lista.map(x=>x.nrc))]})});
       const datos=await resp.json().catch(()=>null);
-      if(!resp.ok||!datos||!datos.fechas)throw new Error((datos&&datos.error)||'No pudimos leer las fechas de la UC. Intenta más tarde.');
+      if(!resp.ok||!datos||!datos.fechas)throw aviso((datos&&datos.error)||'No pudimos leer las fechas de la UC. Intenta más tarde.');
       for(const {r,nrc} of lista){
         if(!Array.isArray(datos.fechas[nrc])){faltan++;continue;}
         leidas++;propuestas=propuestas.concat(propuestasFechasUC(r,datos.fechas[nrc]));
@@ -78,6 +79,6 @@ async function traerFechasDeLaUC(){
     renderRevisionIcs();
     openModal();
   }catch(e){
-    if(vigente())showToast((e&&e.message)||'No pudimos leer las fechas de la UC. Intenta más tarde.',true);
+    if(vigente())showToast(e&&e.paraMostrar?e.message:'No pudimos leer las fechas de la UC. Revisa tu conexión e intenta de nuevo.',true);
   }finally{_fechasUCPidiendo=false;}
 }

@@ -191,7 +191,7 @@ function pintarRamoVacio(cl,r,delCatalogo){
   // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
   // tarjeta de arriba dependía de una respuesta del servidor y podía no
   // salir. El formulario revisa si ya tenemos ese programa antes de subir.
-  const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
+  const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
   const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
   const armar=`<button type="button" class="btn-primary empty-accion" data-accion="openPautaManualModal">Armar mis ponderaciones</button>`;
   const subir=ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:'';
