@@ -63,7 +63,7 @@ function barraCategoriaFichaHTML(r,cat,calculo,serie=[cat]){
 function pluralSerieFicha(base){
   const enlace=base.match(/^(.*?) (de|del|para|con) (.+)$/i);
   if(enlace)return pluralSerieFicha(enlace[1])+' '+enlace[2]+' '+enlace[3];
-  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests',quiz:'Quizzes'};
+  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests',quiz:'Quizzes',paper:'Papers'};
   // «Análisis», «Tesis», «Crisis» no cambian (antes salía «Análisises de
   // textos» en Escritura Argumentativa UAI). «Lab», «Paper» o «Ticket» son
   // préstamos: llevan s, no es. El es queda para l, r, n, d, j e y.
