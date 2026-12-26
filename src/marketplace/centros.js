@@ -426,11 +426,21 @@ function confirmarUnirmeACentro(codigo){
     ()=>{if(currentUser&&currentUser.id===usuario)return unirmeACentro(codigo);},{label:'Sumarme',danger:false});
 }
 async function unirmeACentro(codigo){
-  let ok=false,unido=null;
-  try{const {data,error}=await supabaseClient.rpc('centro_unirme',{p_codigo:codigo});ok=!error;unido=data&&data.centro||null;}catch(e){}
   const modal=document.getElementById('modal-content');
-  if(!ok){
-    modal.innerHTML='<div class="modal-title">La invitación no sirve</div><p class="centro-ayuda">Ya se usó o venció. Pídele a la presidencia de tu centro un link nuevo.</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>';
+  // Si viene de «Reintentar», se apaga: un segundo toque encontraría la invitación ya usada.
+  const boton=modal.querySelector('[data-accion="unirmeACentro"]');
+  if(boton){boton.disabled=true;boton.textContent='Sumando…';}
+  let error=null,unido=null;
+  try{const {data,error:fallo}=await supabaseClient.rpc('centro_unirme',{p_codigo:codigo});error=fallo;unido=data&&data.centro||null;}catch(e){error=e||{};}
+  if(error){
+    // P0001 es una regla nuestra: insistir no sirve. Lo demás es la red o el
+    // servidor, y la invitación sigue vigente.
+    if(error.code==='P0001'){
+      const lleno=/máximo de 15/.test(error.message||'');
+      modal.innerHTML=`<div class="modal-title">${lleno?'La directiva está completa':'La invitación no sirve'}</div><p class="centro-ayuda">${lleno?'La directiva ya tiene sus 15 personas. Pídele a la presidencia que libere un cupo.':'Ya se usó o venció. Pídele a la presidencia de tu centro un link nuevo.'}</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
+    }else{
+      modal.innerHTML=`<div class="modal-title">No pudimos sumarte</div><p class="centro-ayuda" role="alert">Revisa tu conexión e intenta de nuevo. Tu invitación sigue sirviendo.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button><button type="button" class="btn-confirm" data-accion="unirmeACentro" data-args='${esc(JSON.stringify([codigo]))}'>Reintentar</button></div>`;
+    }
     openModal();return;
   }
   await cargarCentros();
@@ -1395,7 +1405,7 @@ async function pintarCentrosAdmin(raiz){
 if(typeof funcionDeAccion!=='function'&&typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const el=e.target&&e.target.closest&&e.target.closest('[data-accion]');
   if(!el)return;
-  const permitidas={cambiarACentro,volverACuentaPropia,abrirPostulacionCentro,enviarPostulacionCentro,invitarACentro,compartirInvitacionCentro,entrarAlCentroDesdeModal,quitarMiembroCentro,salirDeCentro,abrirTraspasoCentro,enviarTraspasoCentro,responderTraspasoCentro,abrirAvisoCentro,enviarAvisoCentro,retirarAvisoCentro,cerrarAvisoCentro,silenciarCentro,verCarreraCentro,verGeneracionCentro,abrirAyudantiaCentro,enviarAyudantiaCentro,retirarAyudantiaCentro,mostrarQRBienvenidaCentro,apuntarseAyudantiaCentro,abrirEncuestaCentro,enviarEncuestaCentro,retirarEncuestaCentro,abrirVerificacionCentro,enviarVerificacionCentro,votarEncuestaCentro,closeModal};
+  const permitidas={cambiarACentro,volverACuentaPropia,abrirPostulacionCentro,enviarPostulacionCentro,invitarACentro,compartirInvitacionCentro,entrarAlCentroDesdeModal,quitarMiembroCentro,salirDeCentro,abrirTraspasoCentro,enviarTraspasoCentro,responderTraspasoCentro,abrirAvisoCentro,enviarAvisoCentro,retirarAvisoCentro,cerrarAvisoCentro,silenciarCentro,verCarreraCentro,verGeneracionCentro,abrirAyudantiaCentro,enviarAyudantiaCentro,retirarAyudantiaCentro,mostrarQRBienvenidaCentro,apuntarseAyudantiaCentro,abrirEncuestaCentro,enviarEncuestaCentro,retirarEncuestaCentro,abrirVerificacionCentro,enviarVerificacionCentro,votarEncuestaCentro,unirmeACentro,closeModal};
   const fn=permitidas[el.dataset.accion];
   if(typeof fn!=='function')return;
   let args=[];

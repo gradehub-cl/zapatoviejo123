@@ -143,5 +143,15 @@ console.log('\n=== «Guardar semestre» espera a que haya una nota ===');
   chk('en USM (0-100), 55 habilita', btn().disabled===false);
 }
 
+console.log('\n=== Los ramos de su malla salen en el orden de la malla ===');
+{
+  // Datos propios: la IV tiene pauta y la III no, que es lo que antes los desordenaba.
+  run(`searchCatalog=()=>[['Micro IV',8,true],['Micro I',5,true],['Micro III',7,true],['Micro II',6,true],['Micro de otra malla',1,false]]
+    .map(([nombre,semestre,propio])=>({nombre,semestre,propio,sigla:'',_s:1}));
+    histManual={label:'2024-1',anio:2024,periodo:'1',paso:1,ramos:[]};renderBusquedaSemestreAnterior('micro');`);
+  const nombres=Object.values(campos).map(c=>[...String(c.innerHTML).matchAll(/result-name">([^<]+)</g)].map(m=>m[1])).find(l=>l.length)||[];
+  chk('I, II, III, IV y al final los de otra malla',nombres.join()==='Micro I,Micro II,Micro III,Micro IV,Micro de otra malla');
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

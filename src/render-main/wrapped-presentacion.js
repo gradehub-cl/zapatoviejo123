@@ -16,7 +16,8 @@ function cifraWrapped(texto,desde=1){
 // Los textos compartibles se construyen por separado de la ficha privada:
 // nunca se exportan el HTML de la vista, nombres de personas ni nombres de ramos.
 const CIERRE_NEUTRO_WRAPPED='Ahora sí, guarda el lápiz.';
-function slidesWrapped(d,comp,label,recado,contexto=S){
+function candidatosProfeWrapped(d,ramos){return (ramos||[]).filter(r=>r.seccion&&d.ranking.some(x=>x.nombre===r.nombre));}
+function slidesWrapped(d,comp,label,recado,contexto=S,profe){
   const s=[],periodo=esc(label),u=esc(TENANTS[contexto.tenant]?.conArticulo||'tu universidad');
   const muestra=d.nNotas>=4&&d.nRamos>=2;
   const dificil=d.reprobados>0||(Number.isFinite(d.gpa)&&comunWrapped(d.gpa)<4);
@@ -99,9 +100,15 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(recado?.video)s.push({tipo:'video',musica:'silencio',prep:{texto:'Antes de guardar la hoja, tienes un recado.',obj:'avion'},k:`Un recado de ${esc(recado.video.quien)}`,video:recado.video});
   // La invitación a calificar va en su propia página: la tarjeta final tiene
   // una sola acción principal, compartir (HIG, Lucas 2026-11-23).
-  const conSeccion=(contexto.ramos||[]).find(r=>r.seccion&&d.ranking.some(x=>x.nombre===r.nombre));
-  if(conSeccion)s.push({forma:'postit',musica:'cierre',k:'Antes de cerrar',titulo:`¿Cómo fue tu profe de ${esc(conSeccion.nombre)}?`,
-    sub:'Lo que cuentas ayuda al resto a elegir.',accion:{texto:'Calificar profesor',ramo:conSeccion.id}});
+  // Con `profe` (lo que ya respondió profeWrapped al abrir) va el ramo que de
+  // verdad se puede calificar y el nombre de quien lo dictó (#1429); con null,
+  // ninguno se podía y no hay página. Sin él (vista previa), el primero con sección.
+  const conSeccion=profe===undefined?candidatosProfeWrapped(d,contexto.ramos)[0]
+    :profe&&candidatosProfeWrapped(d,contexto.ramos).includes(profe.r)?profe.r:null;
+  const quien=profe&&profe.d.nombre?(typeof nombreCorto==='function'?nombreCorto(profe.d.nombre):profe.d.nombre):'';
+  if(conSeccion)s.push({forma:'postit',musica:'cierre',k:'Antes de cerrar',
+    titulo:quien?`¿Cómo fue ${esc(quien)} en ${esc(conSeccion.nombre)}?`:`¿Cómo fue tu profe de ${esc(conSeccion.nombre)}?`,
+    sub:'Lo que cuentas ayuda al resto a elegir.',accion:{texto:'Calificar profesor',ramo:conSeccion.id,docente:profe?profe.d:null}});
   // El consuelo se queda en la pantalla. La imagen que se comparte lleva
   // siempre la frase neutra: no cuenta a otros cómo le fue a nadie.
   // La hoja completa que se comparte al final (#1409): lo mismo que ya se
@@ -124,6 +131,19 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // momento más luminoso de las revelaciones (wrapped-musica.js).
   if(dificil)s.forEach(x=>{if(x.musica!=='silencio')x.musica='dificil';});
   return s;
+}
+// El ramo para «Antes de cerrar» (#1429): de los ramos con sección (como mucho
+// tres, para no llenar de llamadas la apertura), el primero que se puede
+// calificar y que aún no calificó; entre esos, el que tiene menos
+// calificaciones. Ante cualquier error, null: mejor sin la página que con un
+// botón que termina en «no puedes».
+async function profeWrapped(d,ramos){
+  if(typeof supabaseClient==='undefined'||!supabaseClient||!currentUser||typeof consultarDocenteRamo!=='function')return null;
+  const candidatos=candidatosProfeWrapped(d,ramos).slice(0,3);
+  const respuestas=await Promise.all(candidatos.map(r=>consultarDocenteRamo(r).then(x=>x&&{r,d:x},()=>null)));
+  const sirven=respuestas.filter(x=>x&&x.d.calif&&x.d.calif.puede_calificar===true&&!(Number(x.d.calif.mi_estrellas)>0));
+  const total=x=>Number(x.d.calif.total)||0;
+  return sirven.reduce((a,x)=>!a||total(x)<total(a)?x:a,null);
 }
 // Pide el recado al servidor y firma sus archivos (el bucket es privado). Ante
 // cualquier error devuelve null: mejor no mostrar la historia que decirle a
@@ -213,14 +233,16 @@ async function abrirWrapped(alFinal){
   const etiqueta=btn&&btn.querySelector('span');
   if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');etiqueta.textContent='Revisando tus notas…';}
   const espera=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),4000))]);
-  const [comp,recado]=await Promise.all([base.actual?espera(comparacionWrapped()):null,base.actual?espera(recadoWrapped()):null]);
+  const previos=base.actual&&datosWrapped(base.ramos);
+  const [comp,recado,profe]=await Promise.all([base.actual?espera(comparacionWrapped()):null,base.actual?espera(recadoWrapped()):null,
+    previos?espera(profeWrapped(previos,S.ramos).catch(()=>null)):null]);
   if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');etiqueta.textContent=btn.dataset.etiqueta||'Semestre terminado';}
   _wrappedAbriendo=false;
   const actual=ramosWrapped();
   if(!wrappedDisponible()||(currentUser&&currentUser.id)!==cuenta||S.tenant!==tenant||!actual||actual.ramos!==base.ramos||JSON.stringify(actual.ramos)!==version||!cierreWrapped(actual).listo)return cerrarMusicaWrapped();
   const datos=datosWrapped(base.ramos);if(!datos)return cerrarMusicaWrapped();
   extrasWrapped(datos,base.ramos);
-  const slides=slidesWrapped(datos,comp,base.label,recado);
+  const slides=slidesWrapped(datos,comp,base.label,recado,S,profe||null);
   track('wrapped_open',{pantallas:slides.length,desde:alFinal?'hoja':'inicio'});
   registrarWrapped('abrir',1,slides.length);
   // Ver el Wrapped cierra las clases del semestre: los grupos dejan de decir
@@ -797,8 +819,12 @@ async function calificarEnWrapped(boton){
   if(s.sub)avisoAccionWrapped(s.sub);
   estado.calificando=true;clearTimeout(estado.timer);
   boton.disabled=true;boton.setAttribute('aria-busy','true');
+  // Lo que ya se consultó al abrir sirve una vez, si sigue siendo de esta
+  // cuenta, este ramo y esta sección; si no, se pregunta de nuevo.
   let d=null,error=null;
-  try{d=await consultarDocenteRamo(r);}catch(e){error=e;}
+  const previo=s.accion&&s.accion.docente;if(s.accion)s.accion.docente=null;
+  if(previo&&previo.cuenta===(currentUser&&currentUser.id)&&previo.ramoId===r.id&&JSON.stringify(previo.contexto)===JSON.stringify(contextoDocente(r)))d=previo;
+  else try{d=await consultarDocenteRamo(r);}catch(e){error=e;}
   boton.disabled=false;boton.removeAttribute('aria-busy');
   if(!sigue()){estado.calificando=false;return;}
   if(!d||d.calif.puede_calificar!==true){

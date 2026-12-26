@@ -27,7 +27,7 @@ function contexto(){
   console.log('=== «¿Cuándo empezó…?» usa el día de Chile ===');
   const c=contexto();
   c.run(`globalThis.__caja={innerHTML:'',querySelector(s){return s==='#inicio-fecha'?globalThis.__fecha:s==='#inicio-error'?globalThis.__err:s==='#inicio-guardar'?globalThis.__btn:s==='#inicio-cancelar'?{addEventListener(){}}:null}};
-    globalThis.__fecha={value:''};globalThis.__err={textContent:'',hidden:true};globalThis.__btn={disabled:false,addEventListener(e,f){globalThis.__guardar=f}};
+    globalThis.__fecha={value:'',addEventListener(){}};globalThis.__err={textContent:'',hidden:true};globalThis.__btn={disabled:false,addEventListener(e,f){globalThis.__guardar=f}};
     globalThis.__llamadas=0;
     document.getElementById=id=>id==='modal-content'?__caja:null;openModal=()=>{};closeModal=()=>{};showToast=()=>{};
     abrirInicioRamo({id:'a',nombre_visible:'Persona sintética',tenant:'uc',desde:'2026-09-01'},{id:'r',nombre:'Ramo sintético'},()=>{},()=>{__llamadas++;return Promise.resolve({data:true,error:null})});`);
