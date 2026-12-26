@@ -301,7 +301,7 @@ function setDirectNota(catId,raw,puntos){
 }
 function confirmDeleteRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
-  showConfirm(`¿Eliminar «${r.nombre}»?`,`Se eliminarán todas las secciones y notas. Esta acción no se puede deshacer.`,()=>{
+  showConfirm(`¿Eliminar «${r.nombre}»?`,`Se eliminarán todas sus evaluaciones y notas. Esta acción no se puede deshacer.`,()=>{
     track('delete_ramo');S.ramos=S.ramos.filter(x=>x.id!==currentRamoId);save();goHome();
   });
 }

@@ -421,6 +421,53 @@ assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa cl
   assert.match(read('src/render-main/wrapped-presentacion.js'),/hoja\.left\+hoja\.width\/3/);
  });
  await (async()=>{
+  // #1429: «Antes de cerrar» nombra al profe de un ramo que sí se puede calificar.
+  const uno={...ramo('uno'),seccion:1},dos={...ramo('dos'),seccion:2};
+  set('_wrapped',null);mostrar([uno,dos]);set('currentUser',{id:'sintetico'});set('supabaseClient',{rpc:async()=>({data:null})});
+  const pedidos=[],respuesta={uno:{puede_calificar:false,total:0},dos:{puede_calificar:true,mi_estrellas:null,total:3}};
+  const consultar=ctx.consultarDocenteRamo,contexto=ctx.contextoDocente,abrirCalif=ctx.abrirCalificarProfesor;
+  ctx.contextoDocente=r=>({p_ramo_id:r.id,p_seccion:r.seccion,p_periodo:'2026-2'});
+  ctx.consultarDocenteRamo=async r=>{pedidos.push(r.id);return {cuenta:'sintetico',ramoId:r.id,contexto:ctx.contextoDocente(r),
+    nombre:r.id==='dos'?'Profe Ejemplo':'',mio:'',calif:respuesta[r.id]};};
+  const elegido=await run('profeWrapped(datosWrapped(S.ramos),S.ramos)');
+  assert.equal(elegido.r.id,'dos');
+  ctx.fixture=elegido;const antes=run('slidesWrapped(datosWrapped(S.ramos),null,semester(),null,S,fixture)').find(x=>x.k==='Antes de cerrar');
+  assert.equal(antes.titulo,'¿Cómo fue Profe Ejemplo en Ramo dos?');assert.equal(antes.accion.ramo,'dos');assert.equal(antes.accion.texto,'Calificar profesor');
+  // Entre dos que sirven, el que tiene menos calificaciones; sin nombre público, el texto de siempre.
+  respuesta.uno={puede_calificar:true,total:1};
+  const menos=await run('profeWrapped(datosWrapped(S.ramos),S.ramos)');assert.equal(menos.r.id,'uno');
+  ctx.fixture=menos;assert.equal(run('slidesWrapped(datosWrapped(S.ramos),null,semester(),null,S,fixture)').find(x=>x.k==='Antes de cerrar').titulo,'¿Cómo fue tu profe de Ramo uno?');
+  // Ya calificado o sin permiso: no hay página.
+  respuesta.uno={puede_calificar:false};respuesta.dos={puede_calificar:true,mi_estrellas:4};
+  assert.equal(await run('profeWrapped(datosWrapped(S.ramos),S.ramos)'),null);
+  ctx.fixture=null;assert.equal(run('slidesWrapped(datosWrapped(S.ramos),null,semester(),null,S,fixture)').some(x=>x.k==='Antes de cerrar'),false);
+  // Como mucho tres consultas, aunque haya más ramos con sección.
+  mostrar([uno,dos,{...ramo('tres'),seccion:3},{...ramo('cuatro'),seccion:4}]);set('currentUser',{id:'sintetico'});pedidos.length=0;
+  await run('profeWrapped(datosWrapped(S.ramos),S.ramos)');assert.equal(pedidos.length,3);
+  // Si la consulta falla, el Wrapped abre igual, sin la página.
+  mostrar([uno,dos]);set('currentUser',{id:'sintetico'});
+  ctx.consultarDocenteRamo=async()=>{throw Error('sin red');};run('comparacionWrapped=async()=>null;recadoWrapped=async()=>null');
+  await run('abrirWrapped()');assert.ok(run('_wrapped'));assert.equal(run('_wrapped.slides.some(x=>x.k==="Antes de cerrar")'),false);
+  assert.equal(run('_wrapped.slides[_wrapped.slides.length-1].tipo'),'final');run('cerrarWrapped(true)');
+  // Al tocar «Calificar profesor» se usa lo que ya se consultó, sin volver a pedirlo.
+  respuesta.uno={puede_calificar:false};respuesta.dos={puede_calificar:true,total:0};
+  ctx.consultarDocenteRamo=async r=>{pedidos.push(r.id);return {cuenta:'sintetico',ramoId:r.id,contexto:ctx.contextoDocente(r),nombre:'Profe Ejemplo',mio:'',calif:respuesta[r.id]};};
+  ctx.MutationObserver=class{observe(){}disconnect(){}};for(const c of ['modal','confirm-overlay','toast'])run(`document.getElementById('${c}')`).parentElement=ctx.document.body;const abiertas=[];ctx.abrirCalificarProfesor=(r,c,d)=>abiertas.push([r.id,d]);
+  await run('abrirWrapped()');const i=run('_wrapped.slides.findIndex(x=>x.k==="Antes de cerrar")');
+  assert.ok(i>=0);assert.equal(run(`_wrapped.slides[${i}].titulo`),'¿Cómo fue Profe Ejemplo en Ramo dos?');
+  run(`_wrapped.i=${i}`);pedidos.length=0;const boton=el();boton.dataset.ramo='dos';
+  await run('calificarEnWrapped')(boton);
+  assert.deepEqual(pedidos,[],'no vuelve a consultar al profe del ramo elegido');assert.equal(abiertas.length,1);assert.equal(abiertas[0][0],'dos');
+  // Otra cuenta: lo consultado ya no vale y se pregunta de nuevo.
+  run(`_wrapped.calificando=false;_wrapped.slides[${i}].accion.docente={cuenta:'otra',ramoId:'dos',contexto:contextoDocente(S.ramos[1])}`);
+  await run('calificarEnWrapped')(boton);assert.deepEqual(pedidos,['dos']);
+  run('cerrarWrapped(true)');
+  // La vista previa (sin consulta) sigue mostrando la invitación.
+  ctx.fixture=undefined;assert.equal(run('slidesWrapped(datosWrapped(S.ramos),null,semester(),null,S)').find(x=>x.k==='Antes de cerrar').accion.ramo,'uno');
+  ctx.consultarDocenteRamo=consultar;ctx.contextoDocente=contexto;ctx.abrirCalificarProfesor=abrirCalif;set('currentUser',null);
+  console.log('  OK   «Antes de cerrar» nombra al profe de un ramo que sí se puede calificar');
+ })();
+ await (async()=>{
   // Lucas, 9-dic-2026: en la web el Wrapped no se abre; Inicio invita a la app.
   delete ctx.window.Capacitor;ahora=new Date(2026,11,21,12).getTime();ctx.location.hash='';set('_wrapped',null);set('currentUser',null);
   ids['home-wrapped']=undefined;mostrar([ramo('web')]);run('renderWrappedHome()');

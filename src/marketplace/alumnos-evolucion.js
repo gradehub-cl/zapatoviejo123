@@ -239,31 +239,45 @@ function abrirInicioRamo(al,r,alGuardar,rpc=(nombre,args)=>supabaseClient.rpc(no
   caja.innerHTML=`<div class="modal-title" id="modal-titulo">¿Cuándo empezó ${esc(al.nombre_visible)} contigo en ${esc(r.nombre||'este ramo')}?</div>
     <p class="compartir-explica">Las estadísticas de este ramo comparan cómo le iba antes de esa fecha y cómo le va desde ahí.</p>
     <label class="modal-label" for="inicio-fecha">Primera clase de este ramo</label>
-    <div class="modal-input"><input type="date" id="inicio-fecha" min="2000-01-01" max="${hoy}" value="${esc(actual.dia||'')}"></div>
+    <div class="modal-input"><input type="date" id="inicio-fecha" min="2000-01-01" max="${hoy}" value="${esc(actual.dia||'')}" aria-describedby="inicio-error"></div>
     <p class="compartir-error" id="inicio-error" role="alert" hidden></p>
     ${actual.fuente==='ramo'?`<button type="button" class="rep-link" id="inicio-reset">${volverA}</button>`:''}
     <div class="modal-btns"><button type="button" class="btn-cancel" id="inicio-cancelar">Cancelar</button><button type="button" class="btn-confirm" id="inicio-guardar">Guardar</button></div>`;
   openModal();
-  const error=caja.querySelector('#inicio-error'),boton=caja.querySelector('#inicio-guardar');
-  const avisar=t=>{error.textContent=t;error.hidden=!t;};
+  const error=caja.querySelector('#inicio-error'),boton=caja.querySelector('#inicio-guardar'),reset=caja.querySelector('#inicio-reset');
+  const fecha=caja.querySelector('#inicio-fecha');
+  // delCampo: el problema es la fecha elegida, así que además marca y enfoca el campo.
+  const avisar=(t,delCampo)=>{
+    limpiarErrorCampo('inicio-fecha','inicio-error');
+    error.textContent=t;error.hidden=!t;
+    if(delCampo)mostrarErrorCampo('inicio-fecha','inicio-error',t);
+  };
+  // Al corregir la fecha se quita la marca.
+  for(const ev of ['input','change'])fecha.addEventListener(ev,()=>limpiarErrorCampo('inicio-fecha','inicio-error'));
+  // Los dos botones guardan: se apagan juntos para no mandar la fecha dos veces.
+  const ocupar=si=>{boton.disabled=si;if(reset)reset.disabled=si;};
   const guardar=async valor=>{
-    boton.disabled=true;avisar('');
+    ocupar(true);avisar('');
     try{
       const {data,error:e}=await rpc('fijar_inicio_ramo_alumno',{p_id:al.id,p_ramo:r.id,p_inicio:valor});
       if(e)throw e;
       // false: el alumno dejó de compartir ese ramo mientras la hoja estaba abierta.
-      if(data===false){boton.disabled=false;avisar('Ya no te comparte este ramo.');return;}
+      if(data===false){ocupar(false);avisar('Ya no te comparte este ramo.');return;}
       closeModal();showToast('Fecha guardada.');alGuardar();
-    }catch(e){boton.disabled=false;avisar(/futura/.test((e&&e.message)||'')?'Elige una fecha que ya pasó.':'No pudimos guardarla. Intenta de nuevo.');}
+    }catch(e){
+      ocupar(false);
+      if(/futura/.test((e&&e.message)||''))avisar('Elige una fecha que ya pasó.',true);
+      else avisar('No pudimos guardarla. Intenta de nuevo.');
+    }
   };
   caja.querySelector('#inicio-cancelar').addEventListener('click',closeModal);
   boton.addEventListener('click',()=>{
-    const v=caja.querySelector('#inicio-fecha').value;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){avisar('Elige una fecha.');return;}
-    if(v>hoy){avisar('Elige una fecha que ya pasó.');return;}
+    const v=fecha.value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){avisar('Elige una fecha.',true);return;}
+    if(v>hoy){avisar('Elige una fecha que ya pasó.',true);return;}
     guardar(v);
   });
-  const reset=caja.querySelector('#inicio-reset');if(reset)reset.addEventListener('click',()=>guardar(null));
+  if(reset)reset.addEventListener('click',()=>guardar(null));
 }
 // Promedio, estado y cuánto necesita en un ramo, con las reglas del motor.
 function datosRamoFilaPanel(ramo,contexto){

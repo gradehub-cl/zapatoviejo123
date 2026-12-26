@@ -142,6 +142,13 @@ function descartarNotaInicio(item){
   pausarNotaInicio();
   renderNotaPendienteInicio();
 }
+// Al cerrar la tarjeta, su X desaparece con el foco adentro: sigue en el primer
+// ramo, como el otro recordatorio. Si quedó otra tarjeta en su lugar, va ahí.
+// Con un toque (detail>0) no se dibuja el anillo; con teclado sí.
+function enfocarTrasNotaInicio(caja,e){
+  const destino=caja.hidden?document.querySelector('#home-ramos .ramo-name'):caja.querySelector('[data-nota-inicio-canvas]');
+  destino?.focus?.({preventScroll:true,...(e?.detail?{focusVisible:false}:{})});
+}
 function pausarNotaInicio(){
   const hoy=fechaChileCanvas(new Date());notaInicioPausadaHoy=hoy;
   try{localStorage.setItem(NOTA_INICIO_PAUSA_CLAVE,ambitoRecordatoriosNotas()+'|'+hoy);}catch(e){}
@@ -254,9 +261,9 @@ function pintarNovedadesCanvas(caja,notas,items){
     entradaNotaInicio=vigentes.length===1&&items.find(e=>claveNotaCanvas({ramo:e.ramo,cat:e.cat,casilla:Number.isInteger(e.slot)?e.slot+1:null})===vigentes[0].target)||null;
     abrirRevisionNotasCanvas(vigentes,0);openModal();
   };
-  caja.querySelector('[data-nota-inicio-ahora]').onclick=()=>{
+  caja.querySelector('[data-nota-inicio-ahora]').onclick=e=>{
     marcarNotasVistasCanvas(novedadesCanvasInicio().map(p=>p.canvasId));
-    pausarNotaInicio();renderNotaPendienteInicio(new Date(),false);
+    pausarNotaInicio();renderNotaPendienteInicio(new Date(),false);enfocarTrasNotaInicio(caja,e);
     showToast('Quedan en Ajustes › Canvas, en «Traer notas»');
   };
 }
@@ -303,7 +310,7 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   const ahoraNo=caja.querySelector('[data-nota-inicio-ahora]');
   // El toque en la X no debe guardar por blur lo que se estaba escribiendo.
   ahoraNo.onpointerdown=e=>e.preventDefault();
-  ahoraNo.onclick=()=>{cancelada=true;deslizarCambio(caja,()=>descartarNotaInicio(item));};
+  ahoraNo.onclick=e=>{cancelada=true;deslizarCambio(caja,()=>descartarNotaInicio(item));enfocarTrasNotaInicio(caja,e);};
   if(propuesta)caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{
     const vigente=notasRecientesInicio().find(e=>e.clave===item.clave),p=vigente&&propuestaCanvasNotaInicio(vigente);
     if(!p)return renderNotaPendienteInicio();

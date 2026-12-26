@@ -200,7 +200,7 @@ function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
       <label class="campo-dia">Fecha<input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" oninput="sincronizarHora('${idBase}')" onfocus="sembrarFechaHoy('${idBase}')"/></label>
       <label class="campo-hora">Hora<input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" ${fecha?'':'disabled'}/></label>
       ${campoSalaHTML(idBase,fecha,sala,'Sala (opcional)')}
-      ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar fecha</button>`:''}
+      ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--card);border:1px solid var(--border2);border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar fecha</button>`:''}
     </div>`;
 }
 function salaEvaluacionDisponible(){return typeof enAppNativa==='function'&&enAppNativa();}

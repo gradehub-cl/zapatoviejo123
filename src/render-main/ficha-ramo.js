@@ -245,7 +245,7 @@ function dibujarRamo(){
   document.getElementById('ramo-title').textContent=r.nombre;
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('ficha',r.id);
   const subtitulo=document.getElementById('ramo-subtitulo');
-  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
+  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
   const tieneOficial=notaRegistradaRamo(r)!==null;
   const exacto=tieneOficial?null:modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
@@ -637,7 +637,7 @@ function dibujarRamo(){
           const n=Number.isInteger(valor)?valor:0;
           return `<div class="bonus-card mejoras-programa"><div class="mejoras-programa-campo"><span>${esc(b.pregunta)}</span><div class="faltas-ctrl">
             <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',-1)" aria-label="Restar una décima de talleres"${n===0?' disabled':''}>−</button>
-            <span class="faltas-num" aria-live="polite">${n}<small>décimas</small></span>
+            <span class="faltas-num" aria-live="polite">${n}<small> ${n===1?'décima':'décimas'}</small></span>
             <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',1)" aria-label="Sumar una décima de talleres"${n>=topeBonus(b)?' disabled':''}>+</button>
             </div></div><p>${esc(detalle||b.ayuda)}</p></div>`;
         }
