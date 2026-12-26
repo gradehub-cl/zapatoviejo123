@@ -8243,7 +8243,7 @@ html.app-nativa .grupo-celdas .amigo-avatar.pila{background:transparent;}
 html.app-nativa .grupo-celdas .amigo-avatar.pila>span:last-child{box-shadow:0 0 0 2px var(--celda-agrupada);}
 html.app-nativa .grupo-celdas .amigos-fila-mas .amigo-avatar{background:var(--primary-light);color:var(--fg);}
 html.app-nativa .grupo-celdas .amigos-fila-mas b{color:var(--fg);}
-html.app-nativa .grupo-celdas :is(.amigo-fila,.amigos-elegir):is(:active,:focus-within){background:var(--primary-light);}
+html.app-nativa .grupo-celdas :is(.amigo-fila,.amigos-elegir):is(:active,:focus-visible,:has(:focus-visible)){background:var(--primary-light);}
 html.app-nativa .grupo-invitaciones{margin-bottom:12px;}
 html.app-nativa .grupo-invitaciones .amigo-solicitud{row-gap:8px;}
 html.app-nativa .grupo-invitaciones .amigo-acciones{flex-wrap:wrap;padding-left:0;}
