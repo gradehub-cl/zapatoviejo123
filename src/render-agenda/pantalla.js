@@ -175,7 +175,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
       const visibles=plegada?restantes.slice(0,AGENDA_RESTANTES_VISIBLES+1):restantes;
       html+=`<div class="ag-list-hd ag-rest-heading"><span class="section-hd-title">Después</span><span class="ag-count">${restantes.length}</span>${
         agendaRestantesAbiertas&&ocultas>0
-          ? `<button type="button" class="ag-rest-toggle" data-agenda-action="toggle-restantes">Ver menos</button>`
+          ? `<button type="button" class="ag-rest-toggle" data-agenda-action="toggle-restantes" aria-expanded="${!plegada}">Ver menos</button>`
           : ''}</div>`;
       html+=`<div class="seccion-lista ag-rest-list${plegada?' plegada':''}">${
         visibles.map((e,i)=>{
@@ -185,7 +185,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
           return fantasma?fila.replace('class="ag-event ','inert aria-hidden="true" class="ag-event ag-event-fantasma '):fila;
         }).join('')}`;
       if(plegada){
-        html+=`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-restantes">Ver ${ocultas} más</button>`;
+        html+=`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-restantes" aria-expanded="${!plegada}">Ver ${ocultas} más</button>`;
       }
       html+=`</div>`;
     }

@@ -623,11 +623,12 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .ob-options{display:flex;flex-direction:column;gap:9px;}
 /* Los listados largos se desplazan debajo del buscador y dejan a mano
    los controles que siguen. */
-#tenant-grid,#s-tenant-grid,#carrera-grid{max-height:clamp(168px,36dvh,360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:4px;}
-#carrera-grid{padding:2px;}
-/* Dentro de una hoja que también se desplaza, al llegar al final de la lista el
-   dedo sigue moviendo la hoja; con `contain` quedaba pegado. */
-#s-tenant-grid{overscroll-behavior:auto;}
+/* El borde de abajo se desvanece para que se note que la lista sigue; al llegar
+   al final, lo que se desvanece es el relleno y no la última fila. Sin
+   `overscroll-behavior:contain`: al terminar la lista, el dedo sigue moviendo la
+   hoja o la página que la lleva; con él quedaba pegado. */
+#tenant-grid,#s-tenant-grid,#carrera-grid{max-height:clamp(168px,36dvh,360px);overflow-y:auto;scrollbar-gutter:stable;padding:4px 4px 32px;scroll-padding-bottom:32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);}
+#carrera-grid{padding:2px 2px 32px;}
 #tenant-grid:empty,#s-tenant-grid:empty{display:none;}
 .universidad-busqueda{margin-block-end:10px;}
 .universidad-busqueda-ayuda,.universidad-busqueda-estado{color:var(--fg2);font-size:.8125rem;line-height:1.4;}
@@ -2720,7 +2721,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 
 /* 16px en el input evita que iOS haga zoom al enfocar — a menos de eso, el
    teléfono salta y el estudiante pierde el contexto. */
-.course-picker-search{display:flex;align-items:center;gap:8px;padding:11px 13px;
+.course-picker-search{display:flex;align-items:center;gap:8px;min-height:52px;padding:3px 13px;
   border:1px solid var(--border);background:var(--bg2);border-radius:8px;
   transition:border-color var(--motion-fast),box-shadow var(--motion-fast);}
 .course-picker-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 85%);}
@@ -2802,6 +2803,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .excel-asignar li{flex-wrap:wrap;padding:6px 0;}
 .excel-asignar select{min-height:44px;flex:1 1 160px;max-width:100%;}
 
+/* El armador de horarios ocupa el teléfono entero, como su pestaña entre
+   semestres: con ramos en curso se abría como una hoja y la semana quedaba
+   apretada (Lucas, 2026-12-25). HIG Modality: pantalla completa para una tarea
+   larga. El margen de la cámara va dentro de la hoja y de su barra pegada. */
+@media(max-width:767px){
+  #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos){height:100dvh;max-height:none;padding-top:calc(16px + env(safe-area-inset-top,0px));border:0;border-radius:0;box-shadow:none;}
+  #modal .modal-sheet:has(#px-intro,.px-armador,.am-hoja,.pb-pasos) .hoja-barra{top:calc(-16px - env(safe-area-inset-top,0px));margin-top:calc(-16px - env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));}
+  /* El armador a mano no lleva barra: esta franja evita leerlo bajo la hora. */
+  #modal .modal-sheet:has(.am-hoja)::before{content:"";position:sticky;z-index:5;top:calc(-16px - env(safe-area-inset-top,0px));display:block;height:env(safe-area-inset-top,0px);margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 16px;background:var(--fondo-hoja);}
+}
 /* Arma tu próximo semestre (solo app, UC). El semáforo marca solo el estado de
    requisitos (cumple / depende / falta) con un punto, no tiñe la fila. */
 .px-label{display:block;margin:12px 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg3);}
@@ -7687,7 +7698,7 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 #agenda-body .agenda-dia-ahora::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--fg);}
 #agenda-body .agenda-dia-vacio{padding:18px 0 6px;color:var(--fg2);font-size:.9375rem;}
 #agenda-body .agenda-dia-feriado{margin:14px 0 4px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
-#agenda-body .horario-terminadas{margin:12px 0 4px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
+#agenda-body .horario-terminadas{margin:12px 0 16px;color:var(--fg2);font-size:.9375rem;line-height:1.4;}
 #agenda-body .agenda-dia-proxima{display:block;width:100%;min-height:44px;margin-top:8px;padding:10px 0;border:0;border-top:1px solid var(--border);background:transparent;color:var(--fg);text-align:left;font:600 .875rem var(--font-ui);cursor:pointer;}
 #agenda-body :is(.agenda-dia-prueba,.agenda-dia-fila,.agenda-dia-proxima,.agenda-fila-eval):focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
 /* Una evaluación en una lista (Mes y Semana sin horario) */
@@ -8780,6 +8791,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .tuto-cuenta{font-size:.75rem;font-weight:600;color:var(--fg3);font-variant-numeric:tabular-nums;margin-bottom:4px;}
 .app-nativa .tuto-cuenta:empty{display:none;}
 .app-nativa .tuto-titulo{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:0 0 4px;}
+.app-nativa .tuto-titulo:focus{outline:none;}
 .app-nativa .tuto-texto{font-size:.9375rem;line-height:1.45;color:var(--fg2);margin:0;}
 .app-nativa .tuto-botones{display:flex;align-items:center;gap:4px;margin-top:10px;}
 .app-nativa .tuto-botones button{min-height:44px;min-width:44px;border:0;background:none;font:inherit;font-size:.9375rem;cursor:pointer;border-radius:12px;}
@@ -9074,7 +9086,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
-:root .home-tomas{margin:20px 20px 28px;}
+:root .home-tomas{margin:20px 20px 4px;}
 /* La bajada de una hoja: sin esto salía pegada al control que la sigue. */
 #modal-content>p.modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
 :root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1rem;font-weight:600;letter-spacing:-.01em;color:var(--fg);}
@@ -9307,12 +9319,17 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+#screen-ramo.ficha-v2 .ramo-actions>.calif-accion{gap:6px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action .ic{width:16px;height:16px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 #screen-ramo.ficha-v2 .ramo-actions:not(:has(>.ramo-action:not([hidden]):not([style*="none"]))){display:none;}
 #screen-ramo.ficha-v2 .ramo-hero:not(:has(.ramo-actions>.ramo-action:not([hidden]):not([style*="none"]))){padding-bottom:16px;}
 #screen-ramo.ficha-v2 .ramo-opinion{margin:0 -18px;padding:0 18px;border-top:1px solid var(--border);}
+/* La línea que separa ya la pone el contenedor, de borde a borde. */
+#screen-ramo.ficha-v2 .ramo-opinion-invitacion{border-top:0;}
+/* En dos líneas, el centrado dejaba la bandera sola en el borde. */
+#screen-ramo.ficha-v2 .rep-link{justify-content:flex-start;gap:10px;padding:11px 18px;text-align:left;}
 /* Avisos del ramo, sin título (Lucas, 2026-12-25): lo que pide una decisión, en tarjetas iguales; sin nada, no existe. */
 #screen-ramo.ficha-v2 .ficha-revisar{margin-top:12px;padding:0 16px;}
 #screen-ramo.ficha-v2 .ficha-revisar:not(:has(>div:not([hidden]):not([style*="display: none"]):not([style*="display:none"]))){display:none;}
