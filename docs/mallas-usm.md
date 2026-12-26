@@ -181,6 +181,7 @@ departamento publica el código:
 | `USM-INGENIERIA-CIVIL` | imagen de Obras Civiles | `ed9cfa4b485c83b0` |
 | `USM-INGENIERIA-CIVIL-INFORMATICA` | PDF «Plan 73 13» del Departamento de Informática | `4d241c3be532c098` |
 | `USM-INGENIERIA-CIVIL-TELEMATICA` | PDF «Plan 3016» de Telemática | `b07e85b348ab2641` |
+| `USM-INGENIERIA-CIVIL-ELECTRONICA` | [pregrado del Departamento de Electrónica](https://electronica.usm.cl/pregrado/), tablas «Sigla \| Asignatura» de Casa Central y San Joaquín | `003bccef4b3d00ea` |
 
 El plan 3016 de Telemática es anterior a la tabla de la ficha: sin sigla los
 ramos que cambiaron de nombre (los de matemática de 1.° y 2.°, los de inglés y
@@ -188,6 +189,17 @@ la titulación). «Proyecto de Ingeniería Civil» va sin sigla: la imagen trae
 CIVOP1, que es un casillero. **Créditos: no se cargan.** La USM publica dos
 sistemas (USM y SCT) solo para algunas carreras, y sumarlos cambiaría el
 promedio de cuentas existentes de simple a ponderado.
+
+Electrónica (plan antiguo), el 2026-12-26: la página traía 91 filas con sigla
+(80 nombres, ninguno con dos siglas) y quedaron con sigla 12 de los 44 ramos,
+solo por nombre exacto sin tildes ni mayúsculas. Los otros 32 van sin sigla
+porque su nombre exacto no está en esa página: Matemática, Física, Inglés,
+Educación Física, Química, Programación, los de economía y administración y la
+titulación no aparecen, y los que aparecen con otro nombre no se cargan por
+parecido («Lab. Sistemas Digitales», «Laboratorio Electrónica A», «Estructura
+de Computadores», «Probabilidad y Procesos Aleatorios I»). `USM-INGENIERIA-CIVIL-ELECTRONICA-2025` queda sin siglas hasta
+tener su documento: la página lista asignaturas «históricamente dictadas» y el
+mismo ramo puede cambiar de sigla entre planes.
 
 ## Cómo se leyó
 
