@@ -16,7 +16,7 @@ for(const m of css.matchAll(/animation:([^;}]*)/g))
     for(const palabra of una.trim().split(/\s+/))if(cuadros.has(palabra))infinitas.add(palabra);
 // Entrada, portada y Wrapped: ya existían y no están en las pantallas de todos
 // los días. No sumar.
-const CONOCIDAS=new Set(['auth-laser','lp-laser','lp-brillo','hojaHuella']);
+const CONOCIDAS=new Set(['lp-laser','lp-brillo','hojaHuella']);
 const LIBRES=new Set(['transform','opacity','translate','scale','rotate','animation-timing-function']);
 const malas=[...infinitas].filter(n=>!CONOCIDAS.has(n)&&cuadros.get(n).some(p=>!LIBRES.has(p)));
 assert.ok(infinitas.size>=5,'encuentra las animaciones que se repiten');
