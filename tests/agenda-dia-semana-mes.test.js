@@ -133,7 +133,14 @@ chk('con prueba el domingo, el rango llega al domingo',/agenda-nav-titulo">16 �
 chk('y la tira muestra también el sábado, sin saltarse un día',/data-semana-dia="2026-11-21"/.test(c)&&/data-semana-dia="2026-11-22"/.test(c));}
 run('S.ramos[1].categorias[1].fecha="2026-11-10";S.ramos[0].horario.push({id:"bs",dias:["S"],inicio:"10:00",fin:"11:00",tipo:"Ayudantía"})');
 chk('sábado con ayudantía el sábado → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+// Terminadas las clases, ese bloque ya no se pinta: quedarse en la semana
+// mostraba lunes a viernes pasados y ningún «hoy».
+chk('sábado con clase los sábados y el semestre terminado → la que viene',run(`(()=>{const real=clasesTerminadasHorario;clasesTerminadasHorario=()=>true;try{return semanaBaseAgenda(${SAB});}finally{clasesTerminadasHorario=real;}})()`)===1);
 run('S.ramos[0].horario=S.ramos[0].horario.filter(b=>b.id!=="bs")');
+// Una clase movida a este sábado también cuenta, aunque su día sea miércoles.
+run('S.ramos[0].horario[0].cambios={"2026-11-18":{fecha:"2026-11-21",inicio:"10:00",fin:"11:10"}}');
+chk('sábado con una clase movida a ese día → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+run('delete S.ramos[0].horario[0].cambios');
 run(`agendaSemanaOffset=0;renderHorarioSemana(document.getElementById('agenda-body'),${SAB})`);
 let cuerpo=get('agenda-body').innerHTML;
 chk('el sábado abre en 23 – 27 de noviembre y lo dice',/agenda-nav-titulo">23 – 27 de noviembre</.test(cuerpo)&&/La semana que viene/.test(cuerpo)&&!/data-agenda-nav="0"/.test(cuerpo));
