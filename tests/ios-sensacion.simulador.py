@@ -28,6 +28,13 @@ document.addEventListener('DOMContentLoaded',()=>{
  setTimeout(qaMovimiento,700);
  setTimeout(()=>window.webkit?.messageHandlers?.qa?.postMessage({evento:'vista',ms:performance.now(),modo:getComputedStyle(document.documentElement).getPropertyValue('--bg'),seleccionSigla:getComputedStyle(document.getElementById('ramo-subtitulo')).webkitUserSelect,alto:innerHeight}),1000);
 });
+document.addEventListener('DOMContentLoaded',()=>{
+ // Traza de cada desplazamiento: qué zona se movió, hasta dónde llegó y si la página se corrió con ella.
+ const nombre=e=>e===document||e===document.documentElement?'PAGINA':e.id?'#'+e.id:'.'+[...e.classList].join('.')+'<'+(e.closest('.screen')?.id||e.parentElement?.id||'');
+ const zonas=new Map();let fin=0;
+ const cerrar=()=>{for(const [e,z] of zonas){const n=e===document?document.documentElement:e;window.webkit?.messageHandlers?.qa?.postMessage({evento:'scroll',zona:nombre(e),ini:z.p[0]?.[1],tope:Math.round(n.scrollTop),max:n.scrollHeight-n.clientHeight,altos:[...z.altos],puntos:z.p,pagina:[scrollX,scrollY,document.body.scrollTop,Math.round(document.querySelector('.app').getBoundingClientRect().top)],alto:innerHeight,visual:Math.round(visualViewport.height)});}zonas.clear();};
+ document.addEventListener('scroll',ev=>{const e=ev.target,n=e===document?document.documentElement:e;if(!zonas.has(e))zonas.set(e,{p:[],altos:new Set()});const z=zonas.get(e);z.altos.add(n.scrollHeight);z.p.push([Math.round(performance.now()),Math.round(n.scrollTop)]);clearTimeout(fin);fin=setTimeout(cerrar,350);},{capture:true,passive:true});
+});
 </script>'''.replace('ESTADO',json.dumps(state,ensure_ascii=False))
 p=public/'index.html';s=p.read_text();s=re.sub(r'<script async src="https://www.googletagmanager.com/[^>]+></script>','',s);s=re.sub(r'<script src="(?:supabase.js|https://cdn.jsdelivr.net/npm/@supabase/supabase-js[^\"]*)"[^>]*>\s*</script>',fixture,s);assert 'qaCadena' in s;s=s.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="connect-src \'none\';">');p.write_text(s)
 p=app/'App/MainViewController.swift';s=p.read_text().replace('import Capacitor','import Capacitor\nimport WebKit');s=s.replace('class MainViewController: CAPBridgeViewController {','class MainViewController: CAPBridgeViewController {\n    private let recorder = QARecorder()')
@@ -110,6 +117,32 @@ final class NativeUI: XCTestCase {
   app.buttons["Inicio"].tap();abrirRamo();foto("r3-ficha")
   for b in ["Simular","Opciones del ramo"] {let x=b=="Simular" ? boton(b) : app.descendants(matching:.any).matching(NSPredicate(format:"label == %@",b)).firstMatch;if x.exists {if !x.isHittable {app.swipeDown()};x.tap();Thread.sleep(forTimeInterval:1);foto("r4-"+b);let campo=app.textFields.firstMatch;if campo.exists&&campo.isHittable {campo.tap();Thread.sleep(forTimeInterval:1.2);foto("r4-"+b+"-teclado")};for c in ["Cancelar","Cerrar"] {let k=app.buttons[c].firstMatch;if k.exists&&k.isHittable {k.tap();break}};Thread.sleep(forTimeInterval:0.8)}}
   XCUIDevice.shared.orientation = .landscapeLeft;Thread.sleep(forTimeInterval:1.5);foto("r5-ficha-acostado");XCUIDevice.shared.orientation = .portrait;Thread.sleep(forTimeInterval:1.5);foto("r6-ficha-de-vuelta")
+ }
+ // Lanza la lista fuerte, como el pulgar apurado, en cada pestaña, la ficha y las hojas.
+ // La traza queda en qa.jsonl (evento «scroll»); mira además un video: el corte de un
+ // cuadro no sale en los números.
+ func lanzar(_ veces:Int,_ abajo:Bool=true){
+  let w=app.frame.width,h=app.frame.height
+  for _ in 0..<veces {punto(w*0.5,abajo ? h*0.78 : h*0.3).press(forDuration:0,thenDragTo:punto(w*0.5,abajo ? h*0.28 : h*0.8),withVelocity:XCUIGestureVelocity(4200),thenHoldForDuration:0)}
+  Thread.sleep(forTimeInterval:1.6)
+ }
+ func testScroll(){
+  continueAfterFailure=true;app.launch();XCTAssertTrue(app.buttons["Inicio"].waitForExistence(timeout:15));Thread.sleep(forTimeInterval:2)
+  for t in ["Inicio","Agenda","Estadísticas","Amigos","Perfil"] {
+   guard app.buttons[t].exists else {continue}
+   if t != "Inicio" {app.buttons[t].tap();Thread.sleep(forTimeInterval:1.2)}
+   foto("s-"+t+"-1");lanzar(1);foto("s-"+t+"-2");lanzar(4);foto("s-"+t+"-3-fin");lanzar(1);foto("s-"+t+"-4-tope");lanzar(5,false);foto("s-"+t+"-5-arriba")
+  }
+  for op in ["Académico","Apariencia","Datos"] {
+   app.buttons["Perfil"].tap();Thread.sleep(forTimeInterval:0.8)
+   let x=boton(op);for _ in 0..<5 {if x.isHittable {break};app.swipeUp()}
+   guard x.exists,x.isHittable else {print("QA SCROLL sin \\(op)");continue}
+   x.tap();Thread.sleep(forTimeInterval:1);lanzar(1);foto("s-aj-"+op+"-1");lanzar(3);foto("s-aj-"+op+"-fin");lanzar(4,false);foto("s-aj-"+op+"-arriba")
+   deslizar(3,app.frame.height*0.6,app.frame.width*0.8,app.frame.height*0.6)
+  }
+  app.buttons["Inicio"].tap();Thread.sleep(forTimeInterval:0.8);lanzar(3,false);abrirRamo()
+  foto("s-ficha-1");lanzar(1);foto("s-ficha-2");lanzar(3);foto("s-ficha-fin");lanzar(4,false);foto("s-ficha-arriba")
+  let simular=boton("Simular");if simular.exists&&simular.isHittable {simular.tap();Thread.sleep(forTimeInterval:1);lanzar(3);foto("s-simular-fin")}
  }
  // El campo sube junto con el teclado; la barra «listo» sale solo con el numérico.
  func volcar(_ nombre:String){let a=XCTAttachment(string:app.debugDescription);a.name=nombre;a.lifetime = .keepAlways;add(a)}

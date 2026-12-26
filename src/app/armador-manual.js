@@ -155,6 +155,10 @@ function armadorManualTraer(ramos,sigue=false){
 function armadorManualVolverHTML(){
   return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>${_proximoHayOferta.falta&&proximoPuedePegar()?'<button type="button" class="px-enlace am-volver" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`;
 }
+// Inicio y la Agenda no prometen bloques que el armador después dice no tener.
+function armadorManualGrillaTexto(estado=S){
+  return armadorManualTabla(estado).generica?'una grilla por horas':'los bloques de tu universidad';
+}
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
   return t.generica
@@ -176,10 +180,12 @@ function armadorManualAbrir(volviendo=false){
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
       <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}</div>
-      <button type="button" class="px-cerrar" data-am="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     ${armadorManualCuerpoHTML()}
   </div>`;
+  // En la app la X se muda a la barra, fuera de .am-hoja: lleva su propio aviso.
+  caja.querySelector('.px-cerrar')?.addEventListener('click',()=>closeModal());
   openModal();
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
@@ -224,7 +230,6 @@ function armadorManualConectar(hoja){
     if(!b||!hoja.contains(b))return;
     const d=b.dataset;
     switch(d.am){
-      case 'cerrar':closeModal();break;
       case 'oferta':proximoVolverAOferta();break;
       case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
       case 'activo':armadorManualElegir(d.clave);break;
