@@ -207,6 +207,10 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
   los nombres de `profesor_ocultos` por «Sin informar», usando la coincidencia
   existente también ante el orden apellido/nombre de Buscacursos. El filtro se
   aplica al leer, sin depender de una nueva corrida. No expone cuentas ni notas.
+- `supabase/secciones_pegadas.sql` guarda las secciones que pegan los estudiantes
+  (`uc_secciones_pegadas`, RLS sin políticas, FK a `auth.users` en cascada). Se
+  escribe con `uc_secciones_pegar` y se lee con `uc_secciones_de_estudiantes`, solo
+  con sesión: no dice quién pegó, no publica texto libre y aplica `profesor_ocultos`.
 - No se suben HTML/JSON crudos como artifacts ni se imprimen nombres en los
   logs de Actions. El workflow con secreto solo corre en `main`, bajo el
   environment `supabase`; la prueba en otra rama no obtiene secretos.
