@@ -1,6 +1,6 @@
 // La UV ya se podía elegir como institución, pero sin carreras: había que
 // escribirla a mano (#1445). Ahora trae las 49 de admision.uv.cl/carreras
-// (Admisión 2027), sin malla todavía. Lo que no puede pasar: un nombre repetido,
+// (Admisión 2027); solo Derecho trae malla. Lo que no puede pasar: un nombre repetido,
 // una carrera que prometa una malla que no existe, o que una cuenta que escribió
 // su carrera a mano pierda algo al aparecer la lista.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
@@ -23,7 +23,9 @@ assert.ok(Array.isArray(uv),'la UV tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='uv')"),'la UV se ofrece al elegir universidad');
 assert.equal(uv.length,49,'las 49 de Carreras Admisión 2027');
 assert.equal(new Set(uv.map(c=>c.n)).size,uv.length,'sin nombres repetidos');
-assert.ok(uv.every(c=>!('malla' in c)&&!('semestres' in c)),'ninguna trae malla: cada malla va en su propia PR');
+// Cada malla va en su propia PR; la primera es Derecho, probada en uv-mallas.test.js.
+assert.deepEqual([...uv.filter(c=>'malla' in c).map(c=>c.n)],['Derecho'],'solo Derecho trae malla');
+assert.ok(uv.every(c=>!('semestres' in c)),'ninguna declara semestres: Derecho dura 10, el valor por omisión');
 for(const c of uv){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -50,4 +52,4 @@ assert.equal(despues.carreraNombre,'Enfermeria San Felipe (escrita a mano)');
 assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Ramo Sintético de Prueba');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UV: 49 carreras declarables sin malla; la carrera escrita a mano se conserva');
+console.log('OK UV: 49 carreras declarables, una con malla; la carrera escrita a mano se conserva');
