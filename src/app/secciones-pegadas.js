@@ -64,7 +64,7 @@ function armadorRecordar(){
   const p=_proximo,m=_manual,dueno=proximoDueno();
   if(p.dueno===dueno&&p.tenant===S.tenant){
     const b=proximoBorrador(p),visto=p.guardado||(p.recien&&p.recien.firma===JSON.stringify(b)?p.recien.id:null);
-    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano,visto}:null);
+    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano&&!(p.auto&&!m.bloques.length),visto}:null);
   }
   if(m.dueno===dueno&&m.tenant===S.tenant)
     armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
