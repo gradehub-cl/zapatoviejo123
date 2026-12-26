@@ -1,6 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx={esc:s=>String(s),preparacionRamoPanel:al=>al.preparacion,percentilesPanelHTML:()=>'<div>Percentiles</div>',
-  conSignoPanel:n=>(n>0?'+':'')+n,unDecimalPanel:n=>String(n)};
+  conSignoPanel:n=>(n>0?'+':'')+n,unDecimalPanel:n=>String(n),escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1})};
+ctx.fmtNota=n=>n>=10?String(n):n.toFixed(1).replace('.',',');
 vm.createContext(ctx);
 const src=fs.readFileSync(__dirname+'/../src/marketplace/alumnos-preparacion.js','utf8');
 vm.runInContext(src.slice(src.indexOf('function gruposParecidosFormularioHTML')),ctx);
@@ -12,6 +13,7 @@ const al={id:'al',preparacion:{evaluaciones:[
 const r={id:'r'};
 const formulario=run('gruposParecidosFormularioHTML')(al,r);
 assert.match(formulario,/Alumnos que partieron igual/);
+assert.match(formulario,/<form novalidate>/,'los avisos son nuestros, no la burbuja del navegador');
 assert.match(formulario,/value="n1"/);
 assert.doesNotMatch(formulario,/>I2<|value="n2"/);
 const datos={disponible:true,propios:{n:6,inicial:3,posterior:5,cambio:2},
@@ -54,6 +56,16 @@ run('enlazarGruposParecidos')(caja,al,r,(nombre,args)=>{
 },()=>!editando,()=>!editando);
 const enviar=()=>listeners.submit({preventDefault(){}});
 (async()=>{
+  controles[1].value='';controles[1].focus=()=>{controles[1].enfocado=true;};
+  await enviar();
+  assert.equal(salida.textContent,'Escribe la nota desde y la nota hasta.');
+  assert(controles[1].enfocado,'foco en el primer campo vacío');
+  assert.equal(llamadas,0,'sin rango no consulta');
+  controles[1].value='2.5';controles[2].value='8';
+  await enviar();
+  assert.equal(salida.textContent,'Las notas van de 1,0 a 7,0.');
+  assert.equal(llamadas,0,'fuera de la escala no consulta');
+  controles[2].value='3.5';
   editando=true;
   await enviar();
   assert.equal(llamadas,0,'respeta la edición de marcas');
