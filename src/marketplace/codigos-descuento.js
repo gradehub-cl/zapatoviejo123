@@ -50,16 +50,27 @@ async function pedirCodigoClase(id,boton){
   if(!boton||boton.getAttribute('aria-busy')==='true')return;
   const fila=boton.closest('[data-codigo-fila]');
   boton.setAttribute('aria-busy','true');boton.disabled=true;
+  let codigo=null;
   try{
     const {data,error}=await supabaseClient.rpc('pedir_codigo_anuncio',{p_anuncio_id:id,p_tipo:boton.dataset.pedirCodigo});
-    const codigo=!error&&typeof data==='string'&&/^[A-Z0-9][A-Z0-9_-]{2,19}$/.test(data)?data:null;
-    if(!codigo){boton.disabled=false;boton.removeAttribute('aria-busy');if(typeof showToast==='function')showToast('No pudimos mostrar el código. Intenta de nuevo.',true);return;}
-    const caja=document.createElement('span');caja.className='catalogo-codigo';
-    caja.innerHTML=`<button type="button" class="catalogo-codigo-valor" aria-label="Copiar el código ${esc(codigo)}"><b>${esc(codigo)}</b><small>Copiar</small></button><small role="status">Díselo al escribirle.</small>`;
-    boton.replaceWith(caja);
-    caja.querySelector('button').addEventListener('click',async()=>{
-      try{await navigator.clipboard.writeText(codigo);if(typeof showToast==='function')showToast('Código copiado');}catch(e){if(typeof showToast==='function')showToast('No pudimos copiarlo. Anota el código: '+codigo,true);}
-    });
-    if(fila)fila.classList.add('catalogo-codigo-abierto');
-  }catch(e){boton.disabled=false;boton.removeAttribute('aria-busy');}
+    if(!error&&typeof data==='string'&&/^[A-Z0-9][A-Z0-9_-]{2,19}$/.test(data))codigo=data;
+  }catch(e){} // sin conexión: mismo aviso que sin código
+  // Al deshabilitar el botón el foco se pierde: se repone, salvo que la persona
+  // ya esté en otro control.
+  const activo=document.activeElement,reponer=!activo||activo===boton||activo===document.body;
+  if(!codigo){
+    boton.disabled=false;boton.removeAttribute('aria-busy');
+    if(reponer)boton.focus({preventScroll:true});
+    if(typeof showToast==='function')showToast('No pudimos mostrar el código. Intenta de nuevo.',true);
+    return;
+  }
+  const caja=document.createElement('span');caja.className='catalogo-codigo';
+  caja.innerHTML=`<button type="button" class="catalogo-codigo-valor" aria-label="Copiar el código ${esc(codigo)}"><b>${esc(codigo)}</b><small>Copiar</small></button><small role="status">Díselo al escribirle.</small>`;
+  boton.replaceWith(caja);
+  const copiar=caja.querySelector('button');
+  copiar.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(codigo);if(typeof showToast==='function')showToast('Código copiado');}catch(e){if(typeof showToast==='function')showToast('No pudimos copiarlo. Anota el código: '+codigo,true);}
+  });
+  if(reponer)copiar.focus({preventScroll:true});
+  if(fila)fila.classList.add('catalogo-codigo-abierto');
 }
