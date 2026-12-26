@@ -601,12 +601,19 @@ function revisarUsername(valor){
   if(!n){est.textContent='';return;}
   if(!/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(n)||/[._]{2}/.test(n)){est.textContent=TEXTO_USERNAME.invalido;return;}
   est.textContent='Revisando…';
+  const cambio=()=>document.getElementById('amigos-username')?.value.trim().replace(/^@+/,'').toLowerCase()!==n;
   _usernameTimer=setTimeout(async()=>{
     try{
       const r=await rpcAmigos('amigos_username_disponible',{p_username:n});
-      if(document.getElementById('amigos-username')?.value.trim().replace(/^@+/,'').toLowerCase()!==n)return;
+      if(cambio())return;
       est.textContent=TEXTO_USERNAME[r]||'';est.classList.toggle('libre',r==='disponible');ok.disabled=r!=='disponible';
-    }catch(e){mostrarErrorUsername(e);}
+    }catch(e){
+      if(cambio())return;
+      // Sin respuesta no se sabe si está libre: el botón sirve de reintento,
+      // porque fijar_username lo valida otra vez en el servidor.
+      ok.disabled=false;
+      mostrarErrorUsername(e);
+    }
   },350);
 }
 // El error va en rojo (nunca con el verde de «Disponible»). Si la sesión ya no
