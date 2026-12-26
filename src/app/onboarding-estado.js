@@ -24,13 +24,19 @@ let obEnviandoProfesor=false;
 // Desde 2026-11-03 no existen el paso 0 (tipo de cuenta) ni el 4 (generación,
 // que pasó al 1), pero sus números no se reusan.
 const OB_PASO_PROFESOR=6;
+// «Trae todo desde Mi UC»: número propio, para no mover los del embudo.
+const OB_PASO_MIUC=7;
 // Prueba A/B «onboarding-universidad-primero» (Lucas, 19-12-2026): la
 // variante pregunta universidad y carrera antes que nombre y año de ingreso.
 // Los pasos conservan su número, así el embudo por etapa se sigue leyendo igual.
 let obOrdenUniversidadPrimero=false;
 function obPasos(tipo){
   if((tipo||obTipo)==='profesor')return [1,OB_PASO_PROFESOR];
-  return obOrdenUniversidadPrimero?[2,3,1,5]:[1,2,3,5];
+  const pasos=obOrdenUniversidadPrimero?[2,3,1,5]:[1,2,3,5];
+  // En la UC, con la app que trae Mi UC, antes de elegir los ramos a mano se
+  // ofrece traerlos (Lucas, 24-12-2026).
+  if(typeof obOfreceMiUC==='function'&&obOfreceMiUC())pasos.splice(-1,0,OB_PASO_MIUC);
+  return pasos;
 }
 // Cuántos semestres se ofrecen como mínimo. Una carrera cuya malla llega
 // más lejos ofrece los suyos (`semestresDeCarrera`): Medicina UAndes y UC y
@@ -69,7 +75,7 @@ function ajustarSemestreACarrera(){
 // hacen legible el embudo sin tener que traducir números mirando el código.
 // Se indexa por número de paso: el 0 y el 6 llegaron con el tipo de cuenta, y
 // el 0 ya no se emite desde 2026-11-03.
-const OB_ETAPAS=['tipo','nombre','universidad','carrera','semestre','ramos','profesor'];
+const OB_ETAPAS=['tipo','nombre','universidad','carrera','semestre','ramos','profesor','mi_uc'];
 // Qué pasos alcanzó en ESTA pasada por el onboarding. El embudo cuenta
 // cuántos alcanzan cada paso, así que cada uno se emite una sola vez: si
 // volver atrás y volver a avanzar reemitiera, los primeros pasos saldrían

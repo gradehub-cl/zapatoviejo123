@@ -72,7 +72,8 @@ await check('«Traer todo» suma Canvas solo si el teléfono puede y no está co
 await check('al final de los pasos ofrece las notas de Canvas si quedó conectado',()=>{
   for(const si of [true,false]){
     const {nodo,run}=contexto({estado:async()=>({}),abrir:async()=>null});
-    run(`_miucTodo={canvasSesion:${si}};_miucFlujo={pasos:['semestre'],i:1,hecho:{}};pintarFinMiUC()`);
+    // Con el semestre cerrado Inicio queda sin ramos: no hay dónde poner esas notas.
+    run(`S.ramos=[{id:'r1',nombre:'Ramo sintético',categorias:[]}];_miucTodo={canvasSesion:${si}};_miucFlujo={pasos:['semestre'],i:1,hecho:{}};pintarFinMiUC()`);
     assert.equal(/Traer mis notas de Canvas/.test(nodo('modal-content').innerHTML),si);
   }
 });

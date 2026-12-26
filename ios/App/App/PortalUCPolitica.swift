@@ -202,9 +202,25 @@ enum PortalUCPolitica {
         let dominio = u[u.index(after: arroba)...].lowercased()
         return dominio == "uc.cl" || dominio.hasSuffix(".uc.cl") ? String(u[..<arroba]) : u
     }
+    // La clave se envía una vez; una segunda solo por si la UC pide entrar de
+    // nuevo antes de mostrar algo. Más intentos podrían bloquear la cuenta.
+    static func enviosClaveMax(yaEntro: Bool) -> Int { yaEntro ? 4 : 2 }
+    static let esperaLoginMax = 25
+    // Las palabras con que un login dice que no.
+    private static let avisoLogin = """
+    const AVISO = /incorrect|inv[aá]lid|no (?:es |son )?v[aá]lid|no coincid|no reconoc|fallid|bloquead|not recognized|denied|locked/i;
+
+    """
+    // ¿El login dice que no, sin haber cambiado de página? Solo sí o no: el
+    // texto no sale de ahí. Un aviso que ya estaba antes de enviar no cuenta.
+    static let scriptLoginRechazado = avisoLogin + """
+    if (location.protocol !== 'https:' || location.host !== 'sso.uc.cl') return false;
+    if (!document.querySelector('input[type=password]')) return false;
+    return !globalThis.__ghAvisoAntes && AVISO.test(document.body.innerText || '');
+    """
     // Comprueba por sí mismo dónde corre y a dónde manda el formulario: la
     // dirección que ve la app puede ser la de una carga que recién empieza.
-    static let scriptLogin = """
+    static let scriptLogin = avisoLogin + """
     const esLaUC = d => { try { const u = new URL(d, location.href); return u.protocol === 'https:' && u.host === 'sso.uc.cl'; } catch (e) { return false; } };
     if (!esLaUC(location.href)) return 'otro-sitio';
     const pw = document.querySelector('input[type=password]');
@@ -221,6 +237,7 @@ enum PortalUCPolitica {
       el.dispatchEvent(new Event('input', {bubbles: true}));
       el.dispatchEvent(new Event('change', {bubbles: true}));
     };
+    globalThis.__ghAvisoAntes = AVISO.test(document.body.innerText || '');
     poner(user, usuario);
     poner(pw, clave);
     if (boton) boton.click(); else if (form.requestSubmit) form.requestSubmit(); else form.submit();
