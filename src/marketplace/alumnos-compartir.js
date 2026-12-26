@@ -140,6 +140,8 @@ function svgQR(texto,generador=typeof window!=='undefined'?window.qrcode:null){
 }
 async function mostrarQRInvitacion({link,ramo=''}){
   if(!await cargarGeneradorQR()){showToast('No pudimos crear el QR. Revisa tu conexión e intenta de nuevo.',true);return false;}
+  // Dos toques mientras baja el generador esperan la misma promesa: uno solo abre.
+  if(document.querySelector('.inv-qr-dialogo[open]'))return true;
   const dialogo=document.createElement('dialog');
   dialogo.className='inv-qr-dialogo';
   dialogo.setAttribute('aria-labelledby','inv-qr-titulo');

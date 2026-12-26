@@ -334,7 +334,12 @@ async function renderPerfilProfesor(caja){
   const ficha=await perfilProfesorActual();
   if(cuenta!==sesionProfesorClase())return;
   if(!caja.isConnected)return;
-  const p=ficha.ok?await perfilConDirectorio(ficha.perfil):null;
+  if(!ficha.ok){
+    if(ficha.red)pintarFalloCarga(caja,'tu perfil',()=>renderPerfilProfesor(caja));
+    else caja.innerHTML=`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`;
+    return;
+  }
+  const p=await perfilConDirectorio(ficha.perfil);
   if(!caja.isConnected||cuenta!==sesionProfesorClase())return;
   if(!p){caja.innerHTML='';return;}
   if(!tienePerfilCompleto(p)){caja.innerHTML='<p class="profesor-info">Muy pronto vas a poder armar tu perfil público acá.</p>';return;}

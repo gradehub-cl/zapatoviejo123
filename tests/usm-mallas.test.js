@@ -119,6 +119,8 @@ assert.equal(sigla('Educación Física I','USM-ARQUITECTURA'),'EFI100');
 assert.equal(sigla('Educación Física I','USM-ARQUITECTURA-2026'),'EFI200','mismo nombre, otro plan, otra sigla');
 assert.equal(sigla('Economía I-A','USM-INGENIERIA-CIVIL-INFORMATICA'),'IWN170');
 assert.equal(sigla('Economía I-A','USM-INGENIERIA-CIVIL'),'ICS733');
+assert.equal(sigla('Laboratorio de Comunicaciones','USM-INGENIERIA-CIVIL-ELECTRONICA'),'ELO241');
+assert.equal(sigla('Laboratorio de Comunicaciones','USM-INGENIERIA-CIVIL-ELECTRONICA-2025'),null,'mismo ramo en el plan 2025: sin sigla hasta tener su documento');
 assert.equal(sigla('Educación Física I'),null,'sin carrera no se adivina el plan');
 assert.equal(sigla('Matemática I','USM-INGENIERIA-CIVIL-AMBIENTAL'),null,'sin sigla donde el departamento no la publica');
 

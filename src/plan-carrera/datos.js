@@ -309,7 +309,7 @@ function planComoVa(r){
   const avg=r?ramoAvg(r):null,e=escalaNotas(),pct=avg===null?0:ramoProgress(r).pct;
   if(avg===null||!(pct>=PLAN_AVANCE_MINIMO)||calculoRamo.pesoSinDeclarar(r)||partesDelVinculo(r)||notaNecesariaCondicional(r)||reglaDescarteConCantidadAbierta(r))return null;
   const vas=`Vas ${fmtNotaRamo(r,avg)}`;
-  if(pct>=100)return notaAprobadaRamo(r,avg)?{nivel:'bien',texto:`Cerró en ${fmtNotaRamo(r,avg)}`}:{nivel:'mal',texto:`Cerró en ${fmtNotaRamo(r,avg)}`};
+  if(pct>=100)return notaAprobadaRamo(r,avg)?{nivel:'bien',aprobado:true,texto:`Cerró en ${fmtNotaRamo(r,avg)}`}:{nivel:'mal',texto:`Cerró en ${fmtNotaRamo(r,avg)}`};
   const n=notaNecesaria(r);
   if(n===null)return null;
   if(n>e.max)return {nivel:'mal',texto:vas};
