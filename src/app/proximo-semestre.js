@@ -545,7 +545,7 @@ function proximoPintarRamos(){
   if(sug){
     const s=proximoSugeridos(S,elegidas).slice(0,8);
     sug.innerHTML=s.length?`<p class="px-label">De tu malla (${proximoSemestreObjetivo(S)}° semestre)</p><div class="px-chips">${s.map(r=>
-      `<button type="button" class="px-chip" data-accion="proximoAgregar" data-args="${argsAccion(String(r.sigla),String(r.nombre))}" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)} (${r.sigla})">+ ${esc(r.sigla)}</button>`).join('')}</div>`:'';
+      `<button type="button" class="px-chip am-chip" data-accion="proximoAgregar" data-args="${argsAccion(String(r.sigla),String(r.nombre))}" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)} (${r.sigla})">+ ${esc(r.nombre)}</button>`).join('')}</div>`:'';
   }
   const ver=document.getElementById('px-ver-horarios');
   if(ver){ver.disabled=!_proximo.ramos.length;ver.textContent=proximoSinOferta()?'Ubicar en la grilla':'Ver horarios';}

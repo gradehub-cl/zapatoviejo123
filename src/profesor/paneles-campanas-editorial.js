@@ -56,13 +56,14 @@ function enlazarAdminEditorial(raiz,historial,alcance,ahora){
   const caja=raiz.querySelector('[data-pe-admin]');
   if(!caja||typeof caja.querySelectorAll!=='function')return;
   const filas=datosAdminEditorial(historial,alcance);let periodo='7',metrica='vistas';
-  const pintar=()=>{
+  const pintar=(foco='')=>{
     const destino=caja.querySelector('[data-pe-admin-alcance]');if(!destino)return;
     destino.innerHTML=alcanceAdminHTML(filas,periodo,metrica,ahora);enlazarGraficosAdmin(destino);
-    destino.querySelectorAll('[data-adm-metrica]').forEach(b=>b.addEventListener('click',()=>{metrica=b.dataset.admMetrica;pintar();}));
+    destino.querySelectorAll('[data-adm-metrica]').forEach(b=>b.addEventListener('click',()=>{metrica=b.dataset.admMetrica;pintar(`[data-adm-metrica="${metrica}"]`);}));
     // El rango pertenece al gráfico. Cada fila conserva la misma instantánea
     // de la campaña actual que su detalle y cobro, incluso al republicar.
     if(!Array.isArray(historial))caja.querySelectorAll('[data-pe-periodo="inicio"]').forEach(b=>{b.disabled=true;});
+    if(foco)destino.querySelector(foco)?.focus({preventScroll:true});
   };
   caja.querySelectorAll('[data-pe-periodo]').forEach(b=>b.addEventListener('click',()=>{periodo=b.dataset.pePeriodo;caja.querySelectorAll('[data-pe-periodo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintar();}));
   pintar();

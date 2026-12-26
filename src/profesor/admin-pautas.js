@@ -177,7 +177,7 @@ function estadoLecturaAdminTexto(p,vista){
 function pdfsProgramaAdminHTML(pdfs){
   if(!pdfs.length)return '';
   return `<section class="programas-pdfs"><h3>PDFs de estudiantes</h3>${pdfs.map(p=>`<article>
-    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL')].filter(Boolean).join(' · '))}</strong></p>
+    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL',{timeZone:'America/Santiago'})].filter(Boolean).join(' · '))}</strong></p>
     <p>${esc(estadoLecturaAdminTexto(p,p.lectura))}</p>
     <div class="programas-pdf-acciones"><button type="button" data-programa-descargar="${esc(p.id)}">Descargar PDF</button>${p.lectura?.propuesta?`<button type="button" data-programa-ver="${esc(p.id)}">Ver lectura</button>`:''}</div>
     <div data-programa-resultado="${esc(p.id)}"></div></article>`).join('')}</section>`;
@@ -254,17 +254,18 @@ async function renderAdminPautas(caja){
         if(!p?.lectura?.propuesta||!salida||typeof htmlSugerenciaProgramaPdf!=='function')return;
         const abierta=!!salida.innerHTML;salida.innerHTML=abierta?'':htmlSugerenciaProgramaPdf(p.lectura.propuesta);b.textContent=abierta?'Ver lectura':'Ocultar lectura';
       }));
+      const cargarProfes=async(profes,sigla)=>{
+        profes.textContent='Consultando cada profe…';
+        let r;try{r=await supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:sigla});}catch{r={error:true};}
+        if(!profes.isConnected)return;
+        if(r.error)pintarFalloCarga(profes,'los profes',()=>cargarProfes(profes,sigla));
+        else profes.innerHTML=profesProgramaAdminHTML(r.data);
+      };
       const cargarDetalle=async detalle=>{
         if(!detalle.open||detalle.dataset.discrepanciasCargadas)return;
         const f=filas[Number(detalle.dataset.fila)],destino=detalle.querySelector('[data-pauta-discrepancias]');detalle.dataset.discrepanciasCargadas='1';
         const profes=detalle.querySelector('[data-programa-profes]');
-        if(profes){
-          profes.textContent='Consultando cada profe…';
-          supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:f.sigla}).then(r=>{
-            if(!profes.isConnected)return;
-            profes.innerHTML=r.error?'<p>No pudimos consultar los profes. Intenta de nuevo.</p>':profesProgramaAdminHTML(r.data);
-          },()=>{if(profes.isConnected)profes.innerHTML='<p>No pudimos consultar los profes. Intenta de nuevo.</p>';});
-        }
+        if(profes)void cargarProfes(profes,f.sigla);
         try{
           const {data,error}=await supabaseClient.rpc('admin_discrepancias_pauta',{p_tenant:tenant,p_sigla:f.sigla,p_periodo:periodo});
           if(error)throw error;
