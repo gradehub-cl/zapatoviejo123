@@ -142,7 +142,11 @@ function detalleEvaluacionAgendaHTML(e,pendientes){
     texto:`${cuandoTexto(siguiente.dias)} · ${siguiente.ramo.nombre}`,
   }:{
     titulo:'Nada más agendado',
-    texto:'Es la última evaluación pendiente con fecha.',
+    // Con nota ya no es pendiente: decir «la última pendiente» se contradice.
+    // El texto de las rendidas sigue siendo cierto aunque haya pendientes antes.
+    texto:e.estadoAgenda==='con_nota'||e.pending===false
+      ?'No hay evaluaciones pendientes con fecha después de esta.'
+      :'Es la última evaluación pendiente con fecha.',
   };
   return `<div class="ag-event-detail" id="ag-detail-${key}" role="region" aria-labelledby="ag-trigger-${key}" hidden>
     <div class="ag-event-detail-block">
@@ -186,6 +190,13 @@ function agendaRendidaHTML(e){
 
 function agendaRendidasHTML(items,pendientes){
   if(!items.length)return '';
+  const lista=visibles=>`<div class="seccion-lista ag-rendidas-list">${visibles.map(e=>agendaEventoHTML(e,agendaRendidaHTML(e),pendientes,'done')).join('')}</div>`;
+  // Con una sola no hay nada que desplegar: un control que no cambia nada
+  // confunde (HIG, Disclosure controls). Igual que «Después» y «Pendientes».
+  if(items.length===1)return `<section class="ag-rendidas">
+    <div class="ag-list-hd"><span class="section-hd-title">Ya rendidas</span><span class="ag-count">1</span></div>
+    ${lista(items)}
+  </section>`;
   const visibles=agendaRendidasAbiertas?items:items.slice(0,1);
   return `<section class="ag-rendidas">
     <button type="button" class="ag-rendidas-toggle" data-agenda-action="toggle-rendidas" aria-expanded="${agendaRendidasAbiertas?'true':'false'}">
@@ -193,6 +204,6 @@ function agendaRendidasHTML(items,pendientes){
       <span class="ag-rendidas-hint">${agendaRendidasAbiertas?'Ver menos':'Ver todas'}</span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
     </button>
-    <div class="seccion-lista ag-rendidas-list">${visibles.map(e=>agendaEventoHTML(e,agendaRendidaHTML(e),pendientes,'done')).join('')}</div>
+    ${lista(visibles)}
   </section>`;
 }
