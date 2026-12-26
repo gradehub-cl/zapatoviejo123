@@ -226,7 +226,7 @@ function sugerenciaFechaHTML(idBase,f){
   if(!f)return '';
   return `<p id="${idBase}-compartida" style="display:flex;align-items:center;gap:8px;margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg2);line-height:1.35;">
       <span style="flex:1;min-width:0;">${esc(textoFechaCompartida(f))}</span>
-      <button type="button" data-accion="usarFechaCompartida" data-args="${argsAccion(String(idBase),String(f.fecha),String(f.hora||''),!!f.soloHora)}" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--muted);border:none;border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
+      <button type="button" data-accion="usarFechaCompartida" data-args="${argsAccion(String(idBase),String(f.fecha),String(f.hora||''),!!f.soloHora)}" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--card);border:1px solid var(--border2);border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
     </p>`;
 }
 // soloHora: la fecha ya es la misma y es de la persona; se llena solo la hora.
