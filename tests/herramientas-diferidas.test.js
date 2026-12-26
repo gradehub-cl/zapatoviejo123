@@ -14,6 +14,9 @@ const CON_HOJA_ABIERTA={
   ajustesSinGuardar:/typeof ajustesSinGuardar==='function'&&ajustesSinGuardar\(\)/,
   renderSettingsSiAbierto:/typeof renderSettingsSiAbierto==='function'\)renderSettingsSiAbierto\(\)/,
   seguirImportacionFen:/typeof seguirImportacionFen==='function'\)seguirImportacionFen\(\)/,
+  vestirPasoFEN:/typeof vestirPasoFEN==='function'\)vestirPasoFEN\('/,
+  traidoFEN:/typeof traidoFEN==='function'\?traidoFEN\(\):null/,
+  soltarPasosFEN:/typeof soltarPasosFEN==='function'\)setTimeout\(soltarPasosFEN,0\)/,
   simCatLlena:/function sensacionPendiente\(r,ahora\)/,
   simAddNota:/const inp=document\.getElementById\('sim-in-'/,
 };

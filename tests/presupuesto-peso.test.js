@@ -48,7 +48,9 @@ const TOPES={
   // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
   'hojas.js':21*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
-  'herramientas.js':26*KB,
+  // +2 KB (26-12-2026): la FEN con el resumen único, «Guardar todo» y el detalle
+  // por pasos de Mi UC (fen-docencia.js). No toca lo que baja al abrir.
+  'herramientas.js':28*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el

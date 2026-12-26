@@ -164,7 +164,9 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(ver([f('TST9999',5)]),null);
   assert.equal(ver([f('TST1000',9)]),null);
   assert.equal(run('JSON.stringify(S)'),antes);
-  run(`S.tenant='fen'`);assert.equal(ver([f('TST1000',5.4)]),null);
+  // Desde el 26-12-2026 también con lo que trae la FEN, con su nombre; las demás no.
+  run(`S.tenant='fen'`);assert.match(ver([f('TST1000',5.4)]).texto,/^La FEN publicó 1 de 2/);
+  run(`S.tenant='uai'`);assert.equal(ver([f('TST1000',5.4)]),null);
   run(`S.tenant='uc';avance={filas:[],bloqueadas:[],omitidos:0};S.ramos=[]`);
 }
 

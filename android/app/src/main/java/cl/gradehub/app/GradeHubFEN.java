@@ -76,7 +76,10 @@ public final class GradeHubFEN extends Plugin {
         String ruta = u.getPath() == null ? "" : u.getPath().toLowerCase(Locale.ROOT);
         return !RUTAS_SIN_LECTURA.contains(ruta);
     }
-    static boolean esDocencia(String url) { return lecturaPermitida(url) && HOST_DOCENCIA.equalsIgnoreCase(Uri.parse(url).getHost()); }
+    // Docencia Web en cualquiera de sus páginas: la lectura pide sola Mis Cursos
+    // y solo ahí se sabe si hay sesión. Después de entrar, la FEN puede dejar a
+    // la persona en la misma dirección del inicio de sesión.
+    static boolean enDocencia(String url) { return navegacionPermitida(url) && HOST_DOCENCIA.equalsIgnoreCase(Uri.parse(url).getHost()); }
     static boolean esRegistro(String url) { return lecturaPermitida(url) && HOST_REGISTRO.equalsIgnoreCase(Uri.parse(url).getHost()); }
     static String host(String url) {
         String h = url == null ? null : Uri.parse(url).getHost();
@@ -94,11 +97,13 @@ public final class GradeHubFEN extends Plugin {
 const ESP=new RegExp('['+String.fromCharCode(32,9,10,13,160)+']+','g');
 const T=s=>String(s==null?'':s).replace(ESP,' ').trim();
 const X=n=>{const w=n.ownerDocument.createTreeWalker(n,4),p=[];while(w.nextNode())p.push(w.currentNode.nodeValue);return T(p.join(' '));};
-const leer=async u=>{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)return null;return new DOMParser().parseFromString(await r.text(),'text/html');};
+const leer=async u=>{try{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)return null;return new DOMParser().parseFromString(await r.text(),'text/html');}catch(e){return null;}};
 const filas=t=>[...t.querySelectorAll('tr')].slice(0,300).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)));
 const mis=await leer('/Home/MisCursos');
-if(!mis||mis.querySelector('form[action*="ValidaAcceso"]')||mis.querySelector('input[type="password"]'))return {estado:'login'};
-const caja=mis.querySelector('#misClases')||mis.body;
+if(!mis)return {estado:'error'};
+if(mis.querySelector('form[action*="ValidaAcceso"]'))return {estado:'login'};
+const zona=mis.querySelector('#misClases');
+const caja=zona&&zona.querySelector('a[href*="DetalleCurso"]')?zona:mis.body;
 const vistos={},cursos=[];
 for(const a of caja.querySelectorAll('a[href*="DetalleCurso"]')){
   const u=new URL(a.getAttribute('href'),location.origin);
@@ -121,8 +126,9 @@ for(const c of cursos){
   if(!a)continue;
   const u=new URL(a.getAttribute('href'),location.origin);
   if(u.origin!==location.origin)continue;
-  const r=await fetch(u.href,{credentials:'same-origin'});
-  if(!r.ok)continue;
+  let r=null;
+  try{r=await fetch(u.href,{credentials:'same-origin'});}catch(e){}
+  if(!r||!r.ok)continue;
   const b=await r.blob();
   if(b.size>4194304||total+b.size>10485760)continue;
   const ini=new Uint8Array(await b.slice(0,4).arrayBuffer());
@@ -131,7 +137,7 @@ for(const c of cursos){
   total+=b.size;
   programas.push({catedra:c.catedra,seccion:c.seccion,periodo:c.periodo,base64});
 }
-return {estado:'ok',cursos,solemnes,programas};
+return {estado:'ok',cursos,solemnes,programas,forma:'clases:'+(zona?1:0)+' enlaces:'+mis.querySelectorAll('a[href*="DetalleCurso"]').length+' cursos:'+cursos.length+' tablas:'+solemnes.length+' programas:'+programas.length};
 """;
 
     static final String SCRIPT_REGISTRO = """
@@ -142,7 +148,7 @@ const r=await fetch('/SecretariaEstudios/MisNotas',{credentials:'same-origin'});
 if(!r.ok)return {estado:'error'};
 const d=new DOMParser().parseFromString(await r.text(),'text/html');
 const t=d.querySelector('#tHistorialAlumno');
-if(!t)return {estado:d.querySelector('input[type="password"]')?'login':'vacio'};
+if(!t)return {estado:d.querySelector('form[action*="ValidaAcceso"]')?'login':'vacio'};
 return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...f.children].slice(0,12).map(c=>X(c).slice(0,200)))};
 """;
 
@@ -239,7 +245,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
         if (getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, fondo, true)) pie.setBackgroundColor(fondo.data);
         else pie.setBackgroundColor(Color.WHITE);
         TextView aviso = new TextView(getContext());
-        aviso.setText("Tu clave la recibe la FEN. GradeHub no lee la página de inicio de sesión.");
+        aviso.setText("Tu clave la recibe la FEN. GradeHub no la ve ni la guarda.");
         aviso.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         Button traer = new Button(getContext());
         traer.setText("Traer lo que encontramos");
@@ -276,6 +282,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
             r.put("solemnes", lista(doc, "solemnes"));
             r.put("programas", lista(doc, "programas"));
             if (notas != null) r.put("notas", notas);
+            r.put("pasos", "android > docencia:ok > " + doc.optString("forma", "") + " > registro:" + (notas != null ? "ok" : "no"));
             terminar.accept(r);
         };
 
@@ -307,7 +314,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
         };
 
         java.util.function.Consumer<Boolean> leerDocencia = automatico -> {
-            if (leyendo[0] || docencia[0] != null || !esDocencia(web.getUrl())) return;
+            if (leyendo[0] || docencia[0] != null || !enDocencia(web.getUrl())) return;
             leyendo[0] = true;
             traer.setEnabled(false);
             if (!automatico) aviso.setText("Buscando tus cursos…");
@@ -315,7 +322,7 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
                 leyendo[0] = false;
                 if (r == null || !"ok".equals(r.optString("estado", ""))) {
                     if (!automatico) aviso.setText("Todavía no encontramos tus cursos. Entra con tu cuenta FEN y espera un momento.");
-                    traer.setEnabled(esDocencia(web.getUrl()));
+                    traer.setEnabled(enDocencia(web.getUrl()));
                     return;
                 }
                 docencia[0] = r;
@@ -358,8 +365,8 @@ return {estado:'ok',notas:[...t.querySelectorAll('tr')].slice(0,600).map(f=>[...
                 if (terminado[0]) return;
                 cargando.setVisibility(View.GONE);
                 direccion.setText("🔒 " + host(actual));
-                traer.setEnabled(docencia[0] != null || esDocencia(actual));
-                if (docencia[0] == null && esDocencia(actual)) leerDocencia.accept(true);
+                traer.setEnabled(docencia[0] != null || enDocencia(actual));
+                if (docencia[0] == null && enDocencia(actual)) leerDocencia.accept(true);
                 else if (irAlRegistro[0] && esRegistro(actual)) leerRegistro.run();
                 else if (irAlRegistro[0] && !lecturaPermitida(actual)) terminarCon.accept(null);
             }
