@@ -395,7 +395,7 @@ function armadorManualGrillaHTML(){
     }
     filas+='</tr>';
   });
-  return `<table class="px-grilla px-grilla-grande am-grilla"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${nombreDia[d]}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
+  return `<table class="px-grilla px-grilla-grande am-grilla"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${nombreDia[d].slice(0,3)}<span class="am-dia-resto">${nombreDia[d].slice(3)}</span></th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
 }
 function armadorManualPintarGrilla(){
   const zona=document.getElementById('am-grilla-zona');
