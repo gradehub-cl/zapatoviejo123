@@ -378,6 +378,7 @@ function renderRevisionIcs(){
     '<div id="ics-revision-lista" style="'+(canvasNativo?'':'max-height:48vh;overflow:auto;')+'border-top:1px solid var(--border);">'+rows+'</div>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="button" onclick="confirmarImportarCalendario()">'+(canvasNativo?'Guardar fechas':'Agregar fechas elegidas')+'</button></div>'
   ].join('');
+  if(typeof vestirPasoFEN==='function')vestirPasoFEN('fechas');
 }
 function redibujarRevisionIcs(index){
   const lista=document.getElementById('ics-revision-lista');

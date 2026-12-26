@@ -190,6 +190,7 @@ function closeModal(){
   // Si la hoja queda cerrada, los pasos de «Traer todo desde Mi UC» terminan
   // ahí (portal-uc.js): el horario o los semestres vuelven a su forma normal.
   if(typeof soltarPasosMiUC==='function')setTimeout(soltarPasosMiUC,0);
+  if(typeof soltarPasosFEN==='function')setTimeout(soltarPasosFEN,0);
   // En el carrusel de pestañas el documento nunca se desplaza: cada pantalla
   // tiene su propio `.scroll`. Si el teclado de iPhone dejó la página corrida
   // al escribir en el modal, se devuelve a su lugar para que el dedo vuelva a
