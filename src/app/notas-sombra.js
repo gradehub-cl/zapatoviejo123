@@ -201,8 +201,11 @@ function pintarValoresNotasSombra(r,m){
     panel.style.setProperty('--sombra-corte',corte+'%');panel.style.setProperty('--sombra-pct',pct+'%');
     const rango=panel.querySelector('input');rango.value=v;rango.setAttribute('aria-valuetext',textoNotaSombra(v));
     panel.querySelector('output').textContent=textoNotaSombra(v);
-    panel.querySelector('[data-sombra-menos]').disabled=v<=p.minimo;
-    panel.querySelector('[data-sombra-mas]').disabled=v>=m.maximo;
+    const menos=panel.querySelector('[data-sombra-menos]'),mas=panel.querySelector('[data-sombra-mas]'),foco=document.activeElement;
+    menos.disabled=v<=p.minimo;
+    mas.disabled=v>=m.maximo;
+    // Al llegar al límite el botón tocado se apaga y el foco se perdería.
+    if((foco===menos||foco===mas)&&foco.disabled)(foco===menos?mas:menos).focus({preventScroll:true});
     panel.querySelector('.sombra-soltar').hidden=!m.fijas.has(p.clave);
     panel.querySelector('.sombra-lectura').textContent=textoEstadoSombra(m,p);
   }
