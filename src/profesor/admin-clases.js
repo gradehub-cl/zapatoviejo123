@@ -95,11 +95,11 @@ function descuentoAdminPct(a){
 function editorDescuentoAdminHTML(a,estado='cargando',conCodigo=false){
   const pct=descuentoAdminPct(a),id=esc(a.id),campo=`admin-descuento-${id}`,codigo=pct===null?null:codigoDescuentoClase(a);
   const aviso=estado==='sin-sql'?'Aplica administradores.sql para editar el descuento desde acá'
-    :estado==='error'?'No pudimos comprobar si se puede editar el descuento. Vuelve a abrir el panel para intentarlo de nuevo.'
+    :estado==='error'?'No pudimos comprobar si se puede editar el descuento. Revisa tu conexión e intenta de nuevo.'
     :'Comprobando edición del descuento…';
   return `<h4>Descuento por venir de GradeHub</h4>
     <p class="admin-descuento-actual">Actual: <b>${pct===null?'Sin descuento':esc(pct+'% en la primera clase'+(codigo?' · código '+codigo:''))}</b></p>
-    ${estado!=='listo'?`<p class="profesor-info" role="status">${aviso}</p>`:
+    ${estado!=='listo'?`<p class="profesor-info" role="status">${aviso}</p>${estado==='error'?'<div class="admin-descuento-controles"><button type="button" class="clase-accion" data-descuento-reintentar>Reintentar</button></div>':''}`:
       `<label for="${campo}">Descuento · %</label>
       <input id="${campo}" type="number" min="1" max="50" step="1" inputmode="numeric" data-descuento-pct value="${pct===null?'':pct}" aria-describedby="${campo}-ayuda ${campo}-error">
       <p class="profesor-info" id="${campo}-ayuda">De 1 a 50%. Lo fija GradeHub, no el profesor.</p>
@@ -111,7 +111,8 @@ function editorDescuentoAdminHTML(a,estado='cargando',conCodigo=false){
       </div>
       <p class="profesor-info" id="${campo}-error" data-descuento-error role="alert"></p>`}`;
 }
-async function enlazarDescuentosAdmin(raiz,anuncios,llamar){
+// tocado: el bloque donde se apretó «Reintentar», para dejar ahí el foco.
+async function enlazarDescuentosAdmin(raiz,anuncios,llamar,tocado=null){
   const bloques=[...raiz.querySelectorAll('[data-admin-descuento]')];
   if(!bloques.length)return;
   let estado='listo';
@@ -127,10 +128,30 @@ async function enlazarDescuentosAdmin(raiz,anuncios,llamar){
     const {error}=await supabaseClient.rpc('admin_descuento_codigo_anuncio',{p_anuncio_id:null,p_pct:null,p_codigo:null});
     conCodigo=!error;
   }catch(e){}
+  // Si mientras tanto la persona se fue a otro control, no se le quita el foco.
+  const activo=document.activeElement,enfocar=tocado&&(!activo||activo===document.body||tocado.contains(activo));
+  let consultando=false;
   bloques.forEach(bloque=>{
     if(bloque.isConnected===false)return;
     const a=anuncios.get(bloque.dataset.adminDescuento);if(!a)return;
     bloque.innerHTML=editorDescuentoAdminHTML(a,estado,conCodigo);
+    const reintentar=bloque.querySelector('[data-descuento-reintentar]');
+    if(enfocar&&bloque===tocado){
+      const destino=reintentar||bloque.querySelector('h4');
+      if(destino!==reintentar)destino.setAttribute('tabindex','-1');
+      destino.focus();
+    }
+    // Una consulta sirve para todos los anuncios. Los botones no se deshabilitan:
+    // el tocado perdería el foco mientras espera.
+    if(reintentar)reintentar.addEventListener('click',()=>{
+      if(consultando)return;
+      consultando=true;
+      bloques.forEach(b=>{
+        const boton=b.querySelector('[data-descuento-reintentar]');
+        if(boton){boton.textContent='Comprobando…';boton.setAttribute('aria-disabled','true');}
+      });
+      return enlazarDescuentosAdmin(raiz,anuncios,llamar,bloque);
+    });
     if(estado!=='listo')return;
     const campo=bloque.querySelector('[data-descuento-pct]'),error=bloque.querySelector('[data-descuento-error]');
     const campoCodigo=bloque.querySelector('[data-descuento-codigo]');

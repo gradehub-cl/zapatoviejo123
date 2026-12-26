@@ -1,4 +1,4 @@
-// Las mallas de la UdeC: Enfermería y Derecho del Campus Concepción, de los PDF
+// Las mallas de la UdeC: Enfermería, Derecho y Psicología del Campus Concepción, de los PDF
 // que enlazan sus fichas de admisión (mallas-udec.js). Lo que no puede
 // pasar: que la carrera prometa una malla que no está, que el archivo no se pida
 // o no se publique, que entren los casilleros «Complementario» o un ramo
@@ -25,10 +25,10 @@ assert.match(scripts[0].src,/^mallas-udec\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-udec.js','utf8'),ctx);
 const MU=run('MALLAS_UDEC_EXTRA'),udec=run('CARRERAS_DECLARABLES.udec');
 
-// Dos carreras con malla (antes una: entró Derecho, #1445), ambas de Concepción.
+// Tres carreras con malla (antes dos: entró Psicología, #1445), todas de Concepción.
 const conMalla=udec.filter(c=>'malla' in c);
-assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería'],'las de Campus Concepción, sin sufijo de sede');
-assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA']);
+assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería','Psicología'],'las de Campus Concepción, sin sufijo de sede');
+assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA','UDEC-PSICOLOGIA']);
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas son las que declaran las carreras');
 for(const c of conMalla)assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
 for(const n of ['Enfermería – Chillán','Enfermería – Los Ángeles','Derecho – Chillán'])
@@ -72,6 +72,26 @@ for(const [s,r] of [[2,'Derecho Romano II'],[2,'Introducción al Derecho II'],[4
 assert.ok(run("mallaDeCarrera('udec','UDEC-DERECHO')[6].includes('Contratos Civiles')"),'el cargador encuentra Derecho');
 assert.equal(run("mallaDeCarrera('uach','UDEC-DERECHO')"),null,'no se cruza con otra universidad');
 
+// Psicología (Concepción), del PDF «PSICOLOGÍA · Facultad de Ciencias Sociales».
+const p=MU['UDEC-PSICOLOGIA'],todosP=Object.values(p).flat();
+assert.equal(Object.keys(p).join(),'1,2,3,4,5,6,7,8,9,10','diez semestres, como el PDF');
+assert.equal(todosP.length,45,'49 casilleros menos «Complementaria 1» y las tres «Electiva»');
+assert.equal(new Set(todosP.map(r=>r.toLowerCase())).size,todosP.length,'sin repetidos');
+for(const r of todosP){
+  assert.doesNotMatch(r,/complementari|electiv/i,'no nombra un curso: '+r);
+  assert.doesNotMatch(r,/\s{2}|^\s|\s$|^[a-z]/,'resto del PDF: '+r);
+}
+assert.equal(p[1][0],'Bases Biológicas del Comportamiento-Psicología','1.° parte con Bases Biológicas, con su guion');
+assert.ok(p[1].includes('Epistemología'),'1.° trae Epistemología');
+assert.ok(p[2].includes('Inglés Comunicativo I Nivel Básico'));
+assert.ok(p[3].includes('Inglés Comunicativo II Nivel Elemental'));
+assert.ok(p[8].includes('Taller de Competencias de Investigación Aplicada'));
+assert.deepEqual([...p[9]],['Práctica Profesional I'],'9.° es solo la práctica, sin «Electiva 2»');
+assert.deepEqual([...p[10]],['Práctica Profesional II'],'10.° es solo la práctica, sin «Electiva 3»');
+assert.ok(run("mallaDeCarrera('udec','UDEC-PSICOLOGIA')[10].includes('Práctica Profesional II')"),'el cargador encuentra Psicología');
+assert.equal(run("mallaDeCarrera('uach','UDEC-PSICOLOGIA')"),null,'no se cruza con otra universidad');
+assert.equal(run("mallaDeCarrera('udec','UAI-PSICOLOGIA')"),null,'ni recibe la Psicología de otra');
+
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/\smallas-udec\.js\s/,'deploy.yml publica mallas-udec.js');
-console.log('OK UdeC: Enfermería ('+todos.length+') y Derecho ('+todosD.length+') de Concepción en 10 semestres, carga diferida y sin cruces');
+console.log('OK UdeC: Enfermería ('+todos.length+'), Derecho ('+todosD.length+') y Psicología ('+todosP.length+') de Concepción en 10 semestres, carga diferida y sin cruces');
