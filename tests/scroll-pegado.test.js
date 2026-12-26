@@ -10,4 +10,12 @@ assert.match(css,/@media \(display-mode:standalone\)\{html,body\{overscroll-beha
 assert.match(css,/html\.app-nativa,html\.app-nativa body\{overscroll-behavior-y:none;\}/,'ni en la app iOS');
 // La regla vieja que evitaba que .app fuera otro contenedor con scroll sigue ahí.
 assert.match(css,/\.app\.tab-mode\{overflow-x:hidden;overflow-x:clip;\}/,'.app recorta con clip y no crea otro contenedor');
+// Una capa por fila (`will-change` fijo) deja las tarjetas vacías al desplazar
+// rápido en iPhone: se vio en Inicio y Estadísticas, en las 4 pasadas del simulador.
+for(const [,sel,cuerpo] of css.matchAll(/([^{}]*)\{([^{}]*)\}/g))
+  if(/will-change:(?!auto)/.test(cuerpo))
+    assert.doesNotMatch(sel.replace(/\/\*[\s\S]*?\*\//g,''),/\.(ramo-row|insight-card|stat-card|ag-row|ag-priority-card|eval-row|eval-group)(?![\w-])/,'las filas y tarjetas de una lista no van en capas propias');
+// Una lista dentro de una hoja o página que se desplaza le pasa el dedo al llegar a su final.
+assert.doesNotMatch(css.match(/#tenant-grid,#s-tenant-grid,#carrera-grid\{[^}]*\}/)[0],/overscroll-behavior/,'las listas de universidades y carreras no atrapan el dedo');
+assert.doesNotMatch(css.match(/\.cat-results\{[^}]*\}/)[0],/overscroll-behavior/,'tampoco la de Agregar ramo');
 console.log('OK scroll pegado: el rebote se queda en cada pantalla y el documento no se lleva el dedo');
