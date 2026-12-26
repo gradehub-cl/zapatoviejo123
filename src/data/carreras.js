@@ -59,6 +59,50 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil en Minería',malla:'UAI-INGENIERIA-CIVIL-EN-MINERIA'},
     {n:'Bachillerato de Ingeniería Civil',malla:'UAI-BACHILLERATO-DE-INGENIERIA-CIVIL'}
   ],
+  // Universidad Alberto Hurtado: una opción por ficha de carrera de pregrado de
+  // admision.uahurtado.cl (portada y 50 fichas leídas el 25-12-2026), con el
+  // nombre tal como sale en el <h1> de cada ficha. Quedan fuera las 14 que piden
+  // un título técnico o profesional previo (continuidad de estudios, para TNS,
+  // para profesionales y las 100% Online que exigen título). Todavía sin malla:
+  // quien estudia una la elige y arma sus ramos a mano. Fuente: docs/mallas-uah.md.
+  uah:[
+    {n:'Administración Pública'},
+    {n:'Antropología'},
+    {n:'Geografía'},
+    {n:'Periodismo'},
+    {n:'Sociología'},
+    {n:'Trabajo Social'},
+    {n:'Arqueología'},
+    {n:'Ciencia Política y Relaciones Internacionales'},
+    {n:'Pedagogía en Biología y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Educación Parvularia'},
+    {n:'Pedagogía en Matemática'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Ingeniería Comercial'},
+    {n:'Contador Público Auditor'},
+    {n:'Gestión de Información, Bibliotecología y Archivística'},
+    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Lengua y Literatura'},
+    {n:'Licenciatura en Teoría e Historia del Arte'},
+    {n:'Pedagogía en Artes Visuales'},
+    {n:'Pedagogía en Filosofía'},
+    {n:'Pedagogía en Historia y Ciencias Sociales'},
+    {n:'Pedagogía en Lengua Castellana y Comunicación'},
+    {n:'Pedagogía en Música'},
+    {n:'Interpretación Superior en Música Antigua'},
+    {n:'Interpretación Superior en Dirección Coral'},
+    {n:'Interpretación Superior Mención Canto'},
+    {n:'Bachillerato en Filosofía'},
+    {n:'Bachillerato en Humanidades'},
+    {n:'Ingeniería Civil Plan Común conducente a Ingeniería Civil en Informática e Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Informática'},
+    {n:'Derecho'},
+    {n:'Psicología'},
+  ],
   // Las carreras y bachilleratos que la UAndes lista en admision.uandes.cl/carreras
   // (revisada el 2026-10-03), con los nombres tal como salen ahí. Quedó fuera
   // "Derecho e Historia": su enlace lleva a una página de respaldo, no a la de
