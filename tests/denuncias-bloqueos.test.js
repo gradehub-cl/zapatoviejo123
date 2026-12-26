@@ -99,6 +99,15 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.doesNotThrow(()=>adm('no es fecha'));assert.equal(ctx.fechaHoraDenunciaAdmin('no es fecha'),'');
   }
 
+  // «Desde el…» usa el día de Chile, no el de la zona del teléfono (22:30 del 22 en Chile = 01:30Z del 23).
+  {
+    const {ctx}=contexto({respuestas:[{data:[{id:1,nombre:'Profe Sintético',perfiles:[],anuncios:[],creado:'2026-12-23T01:30:00Z'}],error:null}]});
+    const caja={isConnected:true,innerHTML:'',querySelectorAll:()=>[]};
+    ctx.document={getElementById:id=>id==='s-bloqueos'?caja:null};
+    await ctx.pintarBloqueosAjustes();
+    assert.match(caja.innerHTML,/Desde el 22 de diciembre/);
+  }
+
   // Cableado: dónde aparece y dónde se filtra.
   {
     const catalogo=leer('src/marketplace/catalogo.js'),directorio=leer('src/marketplace/directorio.js');

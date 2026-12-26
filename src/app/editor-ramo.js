@@ -8,15 +8,28 @@ function exigenciaRamoEditorHTML(){
   if(!(typeof enAppNativa==='function'&&enAppNativa())||typeof exigenciaOpcionesHTML!=='function')return '';
   return `<span class="modal-label" id="m-ramo-exig-t">Exigencia de las pruebas</span>
     <div id="m-ramo-exigencia">${exigenciaOpcionesHTML(modalExigencia,{id:'m-ramo-exig-otra',elegir:'elegirExigenciaRamo(',etiqueta:'Exigencia de las pruebas',titulo:false})}</div>
-    <p class="exigencia-ayuda" id="m-ramo-exig-ayuda">Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50%.</p>`;
+    <p class="exigencia-ayuda" id="m-ramo-exig-ayuda">Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50%.</p>
+    <p class="exigencia-ayuda error" id="m-ramo-exig-error" role="alert" hidden></p>`;
+}
+const EXIGENCIA_RAMO_ERROR='La exigencia es un porcentaje entre 1 y 99, como 55.';
+// El campo «Otra» lo arma exigenciaOpcionesHTML; acá se le une la ayuda y el
+// error cada vez que se dibuja.
+function describirExigenciaRamo(){
+  document.getElementById('m-ramo-exig-otra')?.setAttribute('aria-describedby','m-ramo-exig-ayuda m-ramo-exig-error');
 }
 function elegirExigenciaRamo(valor){
-  const e=exigenciaValida(valor),ayuda=document.getElementById('m-ramo-exig-ayuda');
-  if(e===null){if(ayuda){ayuda.textContent='La exigencia es un porcentaje entre 1 y 99, como 55.';ayuda.classList.add('error');}return;}
+  const e=exigenciaValida(valor);
+  if(e===null){
+    const error=document.getElementById('m-ramo-exig-error');
+    if(error){error.textContent=EXIGENCIA_RAMO_ERROR;error.hidden=false;}
+    document.getElementById('m-ramo-exig-otra')?.setAttribute('aria-invalid','true');
+    return;
+  }
   modalExigencia=e;
   const caja=document.getElementById('m-ramo-exigencia');
   if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:'elegirExigenciaRamo(',etiqueta:'Exigencia de las pruebas',titulo:false});
-  if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50%.';ayuda.classList.remove('error');}
+  describirExigenciaRamo();
+  limpiarErrorCampo('m-ramo-exig-otra','m-ramo-exig-error');
 }
 function camposNotaFinalRamo(r){
   if(esCuentaProfesor())return '';
@@ -80,6 +93,9 @@ function openEditRamoModal(){
   const oficial=document.getElementById('m-ramo-nota-oficial');
   oficial?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
   oficial?.addEventListener('input',()=>limpiarErrorCampo('m-ramo-nota-oficial','m-ramo-nota-oficial-error'));
+  // En la caja y no en el campo: elegir 50 % o 60 % vuelve a dibujar «Otra».
+  describirExigenciaRamo();
+  document.getElementById('m-ramo-exigencia')?.addEventListener('input',e=>{if(e.target?.id==='m-ramo-exig-otra')limpiarErrorCampo('m-ramo-exig-otra','m-ramo-exig-error');});
 }
 function confirmEditRamo(){
   const input=document.getElementById('m-ramo-name');
@@ -107,6 +123,12 @@ function confirmEditRamo(){
     mostrarErrorCampo('m-ramo-nota-oficial','m-ramo-nota-oficial-error',`Escribe una nota ${rangoNotasTexto()} o deja el campo vacío.`);
     return false;
   }
+  // «Otra» mal escrita tampoco guarda nada: antes se guardaba la exigencia
+  // anterior y la hoja se cerraba sin avisar. Vacía, vale la opción elegida.
+  const conExigencia=!!document.getElementById('m-ramo-exigencia');
+  const textoExigencia=conExigencia?(document.getElementById('m-ramo-exig-otra')?.value||'').trim():'';
+  const otraExigencia=textoExigencia?exigenciaValida(textoExigencia):null;
+  if(textoExigencia&&otraExigencia===null){mostrarErrorCampo('m-ramo-exig-otra','m-ramo-exig-error',EXIGENCIA_RAMO_ERROR);return false;}
   const redondeo=editarNotaFinal?document.getElementById('m-ramo-redondeo'):null;
   const opcion=redondeo?.selectedOptions?.[0];
   if(opcion&&!opcion.defaultSelected){
@@ -122,9 +144,8 @@ function confirmEditRamo(){
   const cambioSeccion=r.seccion!==seccion;
   r.seccion=seccion;
   // 50 % es lo de siempre: no se guarda. Otra exigencia queda en el ramo.
-  if(document.getElementById('m-ramo-exigencia')){
-    const otra=document.getElementById('m-ramo-exig-otra');
-    if(otra&&otra.value.trim()&&exigenciaValida(otra.value)!==null)modalExigencia=exigenciaValida(otra.value);
+  if(conExigencia){
+    if(otraExigencia!==null)modalExigencia=otraExigencia;
     if(modalExigencia!==null&&modalExigencia!==50)r.exigencia=modalExigencia;else delete r.exigencia;
   }
   // Las fechas de la sección (los controles de Dinámica, por ejemplo) se
