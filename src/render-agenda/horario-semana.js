@@ -187,9 +187,8 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
 // Lunes a viernes siempre; sábado y domingo solo si hay clases o evaluaciones.
 function diasVisiblesSemana(ramos,eventos,lunes){
   const porDia=bloquesSemanaHorario(ramos,lunes),domingo=sumarDiasAgenda(lunes,6);
-  const evs=(eventos||[]).filter(e=>e&&e.fecha>=lunes&&e.fecha<=domingo);
   // Con algo el domingo va también el sábado: no se salta de viernes a domingo.
-  return DIAS_HORARIO.filter(([k],i)=>i<5||porDia.has(k)||porDia.has('D')||evs.some(e=>e.fecha>=sumarDiasAgenda(lunes,i)));
+  return DIAS_HORARIO.filter(([k],i)=>i<5||porDia.has(k)||porDia.has('D')||(eventos||[]).some(e=>e&&e.fecha>=sumarDiasAgenda(lunes,i)&&e.fecha<=domingo));
 }
 // La tira de días arriba del Horario: elige el día que se ve debajo.
 function tiraSemanaHTML(dias,lunes,sel,hoyIso){
