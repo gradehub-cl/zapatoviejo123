@@ -200,6 +200,47 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   await run(`guardarUsername('ana_s')`);
   chk('y al tocarlo cierra la sesión para entrar de nuevo',salio===1);
   boton.dataset={};
+  {
+    // Las dos hojas (elegir y cambiar) con sus oyentes reales; la espera de 350 ms se dispara a mano.
+    const campo=el('amigos-username'),form=el('amigos-username-cambiar'),relojOriginal=ctx.setTimeout,abrirOriginal=run('openModal'),cacheOriginal=run('amigosEstadoCache');
+    let revisar=null,responder=null,oyentes={};
+    const escucha=o=>{o.addEventListener=(t,f)=>{oyentes[t]=f;};};escucha(campo);escucha(form);campo.focus=campo.select=()=>{};
+    ctx.responderPrueba=(n,a)=>new Promise(r=>{responder=x=>r(x);responder.rpc=n;responder.username=a.p_username;});
+    const red={data:null,error:{message:'TypeError: Failed to fetch',code:''}},vence={data:null,error:{message:'JWT expired',code:'PGRST303'}};
+    const abrir={
+      elegir:()=>{ctx.cajaPrueba={querySelector:q=>q==='form'?form:campo};run(`amigosEstadoCache={username:null};pintarElegirUsername(cajaPrueba)`);boton.textContent='Continuar';},
+      cambiar:()=>{run(`amigosEstadoCache={username:'ana_s'};abrirCambiarUsername()`);boton.textContent='Guardar';}
+    };
+    run('openModal=()=>{}');
+    for(const [hoja,pintar] of Object.entries(abrir)){
+      ctx.setTimeout=()=>0;campo.value='';oyentes={};
+      run(`supabaseClient={auth:{refreshSession:async()=>({})},rpc:async()=>({data:null,error:{message:'Failed to fetch'}})}`);
+      pintar();
+      run(`supabaseClient.rpc=(n,a)=>responderPrueba(n,a)`);
+      ctx.setTimeout=f=>{revisar=f;return 1;};
+      const texto=boton.textContent;
+      const escribir=v=>{revisar=null;campo.value=v;oyentes.input();};
+      escribir('beto_ej');let fin=revisar();
+      chk(hoja+': mientras revisa, el botón sigue apagado',estado.textContent==='Revisando…'&&boton.disabled===true);
+      responder(red);await fin;
+      chk(hoja+': si la revisión falla por red, se ve el error y el botón queda activo',estado.textContent==='No se pudo conectar. Intenta de nuevo.'&&/ error$/.test(estado.className)&&boton.disabled===false&&boton.textContent===texto&&!boton.dataset.reentrar);
+      const envio=oyentes.submit({preventDefault(){}});
+      chk(hoja+': tocarlo reintenta contra fijar_username',responder.rpc==='fijar_username'&&responder.username==='beto_ej'&&boton.disabled===true);
+      responder({data:null,error:{message:'ese username ya está ocupado',code:'P0001'}});await envio;await new Promise(r=>setImmediate(r));
+      escribir('beto_ej');fin=revisar();escribir('x');responder(red);await fin;
+      chk(hoja+': la falla de un valor que ya no está en el campo no cambia nada',estado.textContent===run('TEXTO_USERNAME.invalido')&&estado.className==='amigos-username-estado'&&boton.disabled===true);
+      escribir('beto_ej');fin=revisar();responder({data:'ocupado',error:null});await fin;
+      chk(hoja+': ocupado deja el botón apagado',estado.textContent==='Ya está ocupado.'&&boton.disabled===true);
+      if(hoja==='cambiar'){
+        escribir('beto_ej');fin=revisar();escribir('ana_s');responder(red);await fin;
+        chk('cambiar: volver al username actual deja «Guardar» apagado aunque la falla llegue después',estado.textContent===''&&boton.disabled===true);
+      }
+      escribir('beto_ej');run(`supabaseClient.rpc=async()=>(${JSON.stringify(vence)})`);await revisar();
+      chk(hoja+': con la sesión vencida, «Volver a entrar» como siempre',estado.textContent===run('TEXTO_SESION_AMIGOS')&&boton.textContent==='Volver a entrar'&&boton.dataset.reentrar==='1'&&boton.disabled===false);
+      boton.dataset={};
+    }
+    ctx.setTimeout=relojOriginal;ctx.abrirOriginal=abrirOriginal;ctx.cacheOriginal=cacheOriginal;run('openModal=abrirOriginal;amigosEstadoCache=cacheOriginal');
+  }
   chk('el error del username tiene su color rojo',/\.amigos-username-estado\.error\{color:var\(--red\);\}/.test(css));
   chk('la app y la base dicen el mismo plazo',run('DIAS_CAMBIO_USERNAME')===14&&/interval '14 days'[\s\S]{0,80}una vez cada 14 días/.test(fs.readFileSync(raiz+'supabase/amigos.sql','utf8')));
   chk('el admin ve una tarjeta por cuenta, con sus denuncias juntas',(()=>{const g=JSON.parse(run(`JSON.stringify(gruposDenunciasUsuarios([{id:1,username:'malo',username_actual:'malo',motivo:'acoso',detalle:'x',created_at:'2026-11-19'},{id:2,username:'malo',username_actual:'malo',motivo:'spam',detalle:null,created_at:'2026-11-18'},{id:3,username:'otro',username_actual:'otro',motivo:'spam',created_at:'2026-11-20'}]))`));

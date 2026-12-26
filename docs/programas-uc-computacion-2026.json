@@ -1,0 +1,482 @@
+{
+  "fuentes": "Programas 2026-2 que los equipos docentes publican sin iniciar sesión en los repositorios de GitHub de cada curso, leídos el 2026-12-25. Cada dirección apunta al commit leído y lleva el SHA-256 del PDF.",
+  "alcance": "Las ocho pautas de PRESETS_UC de Ciencia de la Computación que no estaban en otro docs/programas-*.json.",
+  "limitaciones": "Las citas se copiaron del texto del PDF, con tildes y espacios repuestos donde la extracción los separa. Un programa vale para su período y sección. No se guardan copias de los PDF ni nombres de docentes. En una entrada falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación.",
+  "programas": [
+    {
+      "sigla": "IIC1253",
+      "nombre_catalogo": "Matemáticas Discretas",
+      "periodo": "2026-2",
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "url_fuente": null,
+      "ubicacion": null,
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró un programa 2026-2 público (búsqueda en GitHub y en la web del 2026-12-25). La organización IIC1253 de GitHub publica hasta 2026-1, que tiene controles y otra fórmula, así que no respalda esta pauta.",
+        "La pauta se cargó desde un PDF recibido el 2026-12-03 (PR #1486) que no está en el repo ni se cotejó acá: falta el programa para verificar pesos, fechas y mínimos."
+      ],
+      "evaluaciones": [
+        [
+          "Interrogación 1",
+          25,
+          {
+            "fecha": "2026-08-28"
+          }
+        ],
+        [
+          "Interrogación 2",
+          25,
+          {
+            "fecha": "2026-09-25"
+          }
+        ],
+        [
+          "Interrogación 3",
+          25,
+          {
+            "fecha": "2026-10-30"
+          }
+        ],
+        [
+          "Examen",
+          25,
+          {
+            "fecha": "2026-12-03"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2115",
+      "nombre_catalogo": "Programación como Herramienta para la Ingeniería",
+      "periodo": "2026-2",
+      "estado": "calza",
+      "confianza": "alta",
+      "url_fuente": "https://github.com/IIC2115/Syllabus/blob/07993afc216ef9f135b84f7c6efb7502dd7f87c2/Programa.pdf",
+      "sha256": "f2be96dd67836fecd4214af1ae420e2bc0cabba3a2e049c4a33cc0faa103b852",
+      "paginas": [
+        2,
+        4,
+        5
+      ],
+      "ubicacion": "Metodología; Evaluaciones; Ausencias; Criterios de aprobación",
+      "citas_textuales": [
+        "Participación (20%): esta nota se calcula en base a los reportes de participación en cada sesión de cátedra.",
+        "La nota final de participación (P) está dada por el promedio de los 8 mejores tickets.",
+        "Laboratorios (80%): se tendrá un laboratorio por capítulo",
+        "La nota final de los laboratorios (L) está dada por el promedio simple de las calificaciones obtenidas en ellos.",
+        "se considerarán únicamente 8 de las 10 posibles notas de tickets en el promedio final",
+        "las notas L y P deben ser mayores o iguales a 3,95 de manera independiente.",
+        "F = 0,8·L + 0,2·P"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa reparte el 80 % en un promedio simple de un laboratorio por capítulo, y son cuatro capítulos: 20 % cada uno. Las fechas de los laboratorios (24/08, 28/09, 26/10 y 23/11) se cotejaron con el calendario del README del mismo repositorio, porque el del PDF es una imagen.",
+        "El programa ajusta las reglas de participación con 2 o más tickets justificados, pero no publica la fórmula."
+      ],
+      "evaluaciones": [
+        [
+          "Laboratorio 1",
+          20,
+          {
+            "fecha": "2026-08-24"
+          }
+        ],
+        [
+          "Laboratorio 2",
+          20,
+          {
+            "fecha": "2026-09-28"
+          }
+        ],
+        [
+          "Laboratorio 3",
+          20,
+          {
+            "fecha": "2026-10-26"
+          }
+        ],
+        [
+          "Laboratorio 4",
+          20,
+          {
+            "fecha": "2026-11-23"
+          }
+        ],
+        [
+          "Participación",
+          20,
+          {
+            "slots": 10,
+            "dropLowest": {
+              "count": 2
+            }
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2133",
+      "nombre_catalogo": "Estructuras de Datos y Algoritmos",
+      "periodo": "2026-2",
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "url_fuente": null,
+      "ubicacion": null,
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró un programa 2026-2 público (búsqueda en GitHub y en la web del 2026-12-25). La organización IIC2133-PUC de GitHub publica hasta 2026-1, que tiene seis talleres con pesos distintos y otra fórmula, así que no respalda esta pauta.",
+        "La pauta se cargó desde un PDF recibido el 2026-12-03 (PR #1486) que no está en el repo ni se cotejó acá: falta el programa para verificar pesos, fechas y mínimos."
+      ],
+      "evaluaciones": [
+        [
+          "Interrogación 1",
+          22.22222222222222,
+          {
+            "fecha": "2026-09-23"
+          }
+        ],
+        [
+          "Interrogación 2",
+          22.22222222222222,
+          {
+            "fecha": "2026-10-28"
+          }
+        ],
+        [
+          "Interrogación 3",
+          22.22222222222222,
+          {
+            "fecha": "2026-12-11"
+          }
+        ],
+        [
+          "Talleres evaluados",
+          33.333333333333336,
+          {
+            "slots": 5,
+            "slotLabel": "Taller"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2143",
+      "nombre_catalogo": "Ingeniería de Software",
+      "periodo": "2026-2",
+      "estado": "falta_fuente",
+      "confianza": "sin_fuente",
+      "url_fuente": null,
+      "ubicacion": null,
+      "citas_textuales": [],
+      "faltantes_y_ambiguedades": [
+        "No se encontró un programa 2026-2 público (búsqueda en GitHub y en la web del 2026-12-25). El repositorio público del curso (IIC2143/Syllabus, 2026-2) solo trae la presentación y la tarea, sin programa ni ponderaciones.",
+        "La pauta se cargó desde un PDF recibido el 2026-12-03 (PR #1486) que no está en el repo ni se cotejó acá: falta el programa para verificar pesos, fechas y mínimos."
+      ],
+      "evaluaciones": [
+        [
+          "Tarea",
+          2.5
+        ],
+        [
+          "Interrogación 1",
+          15,
+          {
+            "fecha": "2026-10-10"
+          }
+        ],
+        [
+          "Interrogación 2",
+          15,
+          {
+            "fecha": "2026-11-17"
+          }
+        ],
+        [
+          "Examen",
+          17.5,
+          {
+            "fecha": "2026-11-30"
+          }
+        ],
+        [
+          "Entregas parciales del proyecto",
+          30
+        ],
+        [
+          "Entrega final del proyecto",
+          10
+        ],
+        [
+          "Presentación final del proyecto",
+          10
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2223",
+      "nombre_catalogo": "Teoría de Autómatas y Lenguajes Formales (IIC2223)",
+      "periodo": "2026-2",
+      "estado": "calza",
+      "confianza": "alta",
+      "url_fuente": "https://github.com/IIC2223-IIC2224/Syllabus-2026-2/blob/9aa9fb42cfcb1fbdc7dffafbe2aed84c053c33c4/Programa/Programa%20del%20curso.pdf",
+      "sha256": "edebc1ebe8930e03d5e1ac1e5fe84de4db8de83187aaa7706eae697a4c6fac05",
+      "paginas": [
+        1,
+        2,
+        3
+      ],
+      "ubicacion": "Encabezado; Evaluación; Aprobación del curso; Examen recuperativo de última instancia; Tareas de preparación",
+      "citas_textuales": [
+        "IIC2223 – Teoría de Autómatas y Lenguajes Formales",
+        "IIC2224 – Autómatas y Compiladores",
+        "La evaluación se realizará en base a dos interrogaciones y un examen final",
+        "NF := AVG3(I1, I2, E, E)",
+        "El estudiante aprueba el curso si, y solo si, la nota final es mayor o igual a 3,95",
+        "3,75 ≤ NF < 3,95. Si el estudiante aprueba esta instancia, su nota final en el curso será 4,0.",
+        "Cada tarea es opcional, esto es, no será evaluada."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no publica porcentajes: promedia las tres notas más altas entre I1, I2 y el examen contado dos veces. La pauta lo expresa como tres tercios, con el examen reemplazando la peor interrogación si conviene."
+      ],
+      "evaluaciones": [
+        [
+          "Interrogación 1",
+          33.333333333333336,
+          {
+            "fecha": "2026-09-03"
+          }
+        ],
+        [
+          "Interrogación 2",
+          33.333333333333336,
+          {
+            "fecha": "2026-11-05"
+          }
+        ],
+        [
+          "Examen",
+          33.333333333333336,
+          {
+            "fecha": "2026-12-02"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2224",
+      "nombre_catalogo": "Autómatas y Compiladores",
+      "periodo": "2026-2",
+      "estado": "calza",
+      "confianza": "alta",
+      "url_fuente": "https://github.com/IIC2223-IIC2224/Syllabus-2026-2/blob/9aa9fb42cfcb1fbdc7dffafbe2aed84c053c33c4/Programa/Programa%20del%20curso.pdf",
+      "sha256": "edebc1ebe8930e03d5e1ac1e5fe84de4db8de83187aaa7706eae697a4c6fac05",
+      "paginas": [
+        1,
+        2,
+        3
+      ],
+      "ubicacion": "Encabezado; Evaluación; Aprobación del curso; Examen recuperativo de última instancia; Tareas de preparación",
+      "citas_textuales": [
+        "IIC2223 – Teoría de Autómatas y Lenguajes Formales",
+        "IIC2224 – Autómatas y Compiladores",
+        "La evaluación se realizará en base a dos interrogaciones y un examen final",
+        "NF := AVG3(I1, I2, E, E)",
+        "El estudiante aprueba el curso si, y solo si, la nota final es mayor o igual a 3,95",
+        "3,75 ≤ NF < 3,95. Si el estudiante aprueba esta instancia, su nota final en el curso será 4,0.",
+        "Cada tarea es opcional, esto es, no será evaluada."
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa no publica porcentajes: promedia las tres notas más altas entre I1, I2 y el examen contado dos veces. La pauta lo expresa como tres tercios, con el examen reemplazando la peor interrogación si conviene."
+      ],
+      "evaluaciones": [
+        [
+          "Interrogación 1",
+          33.333333333333336,
+          {
+            "fecha": "2026-09-03"
+          }
+        ],
+        [
+          "Interrogación 2",
+          33.333333333333336,
+          {
+            "fecha": "2026-11-05"
+          }
+        ],
+        [
+          "Examen",
+          33.333333333333336,
+          {
+            "fecha": "2026-12-02"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2233",
+      "nombre_catalogo": "Programación Avanzada",
+      "periodo": "2026-2",
+      "estado": "calza",
+      "confianza": "alta",
+      "url_fuente": "https://github.com/IIC2233/Syllabus/blob/5b060245e3528c8405c61ff0cccab0904511eccc/Programa/Programa.pdf",
+      "sha256": "1b19179f39d10ddd8c54d7854188d95b21bfbc2900b364d1b41e31003406153c",
+      "paginas": [
+        3,
+        4,
+        5
+      ],
+      "ubicacion": "Evaluación; Nota final y aprobación",
+      "citas_textuales": [
+        "Evaluaciones Escritas (EE) [60%]",
+        "3 × I1 + 3 × I2 + 4 × EXAMEN",
+        "Evaluaciones de Cátedra (EC) [40%]",
+        "Cada control de entrada otorgará un (1) punto de cátedra (PC) y cada actividad de programación otorgará cinco (5) puntos de cátedra (PC).",
+        "6 × EE + 4 × EC",
+        "EE debe ser mayor o igual a 3,95.",
+        "EC debe ser mayor o igual a 3,95."
+      ],
+      "faltantes_y_ambiguedades": [
+        "Los pesos de la pauta salen de repartir el 60 % de las escritas en 3, 3 y 4 décimos: 18, 18 y 24.",
+        "El programa no dice cuántas evaluaciones de cátedra hay y la pauta parte con 13 casillas como tope. El repositorio público del curso termina el semestre con 9 actividades (AC1 a AC9) y 9 controles, además de dos actividades de diagnóstico aparte: conviene revisar ese 13, porque el divisor es la cantidad menos 2."
+      ],
+      "evaluaciones": [
+        [
+          "Interrogación 1",
+          18,
+          {
+            "fecha": "2026-09-10"
+          }
+        ],
+        [
+          "Interrogación 2",
+          18,
+          {
+            "fecha": "2026-10-22"
+          }
+        ],
+        [
+          "Examen",
+          24,
+          {
+            "fecha": "2026-11-26"
+          }
+        ],
+        [
+          "Evaluaciones de cátedra",
+          40,
+          {
+            "slots": 13,
+            "slotLabel": "Sesión",
+            "puntos": {
+              "max": 6,
+              "descontar": 2
+            },
+            "min": 3.95,
+            "cap": 3.9,
+            "decimales": 2
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    },
+    {
+      "sigla": "IIC2413",
+      "nombre_catalogo": "Bases de Datos",
+      "secciones": [
+        3
+      ],
+      "periodo": "2026-2",
+      "estado": "calza",
+      "confianza": "alta",
+      "url_fuente": "https://github.com/IIC2413/Syllabus-2026-2-s3/blob/1d97feac5dbfc8b1ddc251c1f7af39fa916a1f1f/Programa/Programa%20del%20curso.pdf",
+      "sha256": "f467d5f99afc97d931bfb1d0c26f7ff307f31a7aef5075eceabe157735651acf",
+      "paginas": [
+        1,
+        2,
+        3
+      ],
+      "ubicacion": "Encabezado; Evaluación; Aprobación del curso; Examen recuperativo de última instancia",
+      "citas_textuales": [
+        "IIC2413 – Bases de datos – Sección 3",
+        "La evaluación se realizará en base a cuatro tareas, dos interrogaciones y un examen final.",
+        "PT = AVG4(T1, T2, T3, T4).",
+        "PE = AVG3(I1, I2, E, E)",
+        "NF = 0,5·PT + 0,5·PE",
+        "promedio de tareas mayor o igual a 3,95 (PT ≥ 3,95)",
+        "promedio de interrogaciones y examen mayor o igual a 3,95 (PE ≥ 3,95)."
+      ],
+      "faltantes_y_ambiguedades": [
+        "La pauta y esta fuente valen solo para la sección 3. Las secciones 1 y 2 tienen otro programa público (IIC2413/Syllabus-2026-2-s1-2), con proyecto, y la app no les ofrece esta pauta.",
+        "El programa no publica el peso de cada tarea ni de cada prueba: la pauta reparte cada 50 % en partes iguales, como dicen los promedios.",
+        "El programa muestra dos horas para la Interrogación 1 (9:00 y 8:20); la fecha es la misma."
+      ],
+      "evaluaciones": [
+        [
+          "Tarea 1",
+          12.5,
+          {
+            "fecha": "2026-09-03"
+          }
+        ],
+        [
+          "Tarea 2",
+          12.5,
+          {
+            "fecha": "2026-10-08"
+          }
+        ],
+        [
+          "Tarea 3",
+          12.5,
+          {
+            "fecha": "2026-11-05"
+          }
+        ],
+        [
+          "Tarea 4",
+          12.5,
+          {
+            "fecha": "2026-11-26"
+          }
+        ],
+        [
+          "Interrogación 1",
+          16.666666666666668,
+          {
+            "fecha": "2026-09-05"
+          }
+        ],
+        [
+          "Interrogación 2",
+          16.666666666666668,
+          {
+            "fecha": "2026-10-19"
+          }
+        ],
+        [
+          "Examen",
+          16.666666666666668,
+          {
+            "fecha": "2026-11-30"
+          }
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2026-12-25"
+    }
+  ]
+}

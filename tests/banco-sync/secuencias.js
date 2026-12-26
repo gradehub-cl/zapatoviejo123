@@ -163,7 +163,9 @@ async function jugar(h,raices,{detalle=null}={}){
     const b=q.api.base(),rev=b&&b._rev;
     if(rev!==q.revVista){q.revVista=rev;for(const k of m.saberDe.get(rev)||[])q.saber.add(k);}
     // También si la otra pestaña ya se cerró: lo que dejó en el disco se adopta igual.
-    if(equipos.some(o=>o!==q&&o.almacen===q.almacen)){const v=mapa(q.api.S());for(const e of juez.eventos)if(v.has(e.v))q.saber.add(e.i);}
+    // Solo lo que supo alguna ventana de este navegador: otro equipo pudo traer de
+    // Canvas la misma nota, y ver una no es haber visto la otra.
+    if(equipos.some(o=>o!==q&&o.almacen===q.almacen)){const v=mapa(q.api.S());for(const e of juez.eventos)if(v.has(e.v)&&q.almacen.saber.has(e.i))q.saber.add(e.i);}
     for(const k of q.saber)q.almacen.saber.add(k);
   }};
   let serie=0;const nuevoValor=()=>{const k=serie++;return (1+((k*137)%601)/100);};
@@ -280,7 +282,7 @@ async function jugar(h,raices,{detalle=null}={}){
       const previo=q.alAvisar;
       q.alAvisar=a=>{
         const x=propuestas.find(x=>x.q===q&&!x.puesta&&/guardada/.test(a.texto)&&/^1 nota/.test(a.texto));
-        if(x){x.puesta=true;const e=juez.evento({v:'n:'+x.valor,lugares:[x.lugar],ramo:x.ramo,cat:x.cat},q.saber);juez.pisar([x.lugar],q.saber,e);decir(`${q.nombre} avisa «${a.texto}»`);}
+        if(x){x.puesta=true;const e=juez.evento({v:'n:'+x.valor,lugares:[x.lugar],ramo:x.ramo,cat:x.cat},q.saber);juez.pisar([x.lugar],q.saber,e,mapa(q.api.S()));decir(`${q.nombre} avisa «${a.texto}»`);}
       };
       return m.asentar(q.api.evaluar('aplicarPropuestaNotas')(id));
     },
