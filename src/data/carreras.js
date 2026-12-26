@@ -17,6 +17,28 @@
 // nombre inventado acá no falla, se queda en la base y después manda a
 // construir la malla equivocada.
 const CARRERAS_DECLARABLES={
+  // Universidad de Aysén: las 14 carreras de pregrado de la portada de
+  // admision.uaysen.cl (leída el 25-12-2026): «Nuevas Carreras Admisión 2027»
+  // y «Nuestras carreras», una por ficha, con el nombre de la tarjeta (igual al
+  // título de su ficha). Fuera el Programa de Formación Pedagógica, que es para
+  // profesionales y licenciados. Todavía sin malla: quien estudia una la elige
+  // y arma sus ramos a mano. Fuente: docs/mallas-uaysen.md.
+  uay:[
+    {n:'Tecnología Médica mención Imagenología y Física Médica'},
+    {n:'Enfermería'},
+    {n:'Obstetricia'},
+    {n:'Terapia Ocupacional'},
+    {n:'Ingeniería Forestal'},
+    {n:'Agronomía'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil en Energías Renovables'},
+    {n:'Trabajo Social'},
+    {n:'Psicología'},
+    {n:'Ingeniería Comercial'},
+    {n:'Derecho'},
+    {n:'Administración Pública'},
+  ],
   // Escuela de Ingeniería Civil UBB, campus Concepción: https://eic.ubiobio.cl/malla/
   ubio:[
     {n:'Ingeniería Civil (ingreso 2014–2025)',malla:'UBB-CIVIL-2014-2025',desdeIngreso:2014,hastaIngreso:2025,
@@ -58,6 +80,50 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Mecánica',malla:'UAI-INGENIERIA-CIVIL-MECANICA'},
     {n:'Ingeniería Civil en Minería',malla:'UAI-INGENIERIA-CIVIL-EN-MINERIA'},
     {n:'Bachillerato de Ingeniería Civil',malla:'UAI-BACHILLERATO-DE-INGENIERIA-CIVIL'}
+  ],
+  // Universidad Alberto Hurtado: una opción por ficha de carrera de pregrado de
+  // admision.uahurtado.cl (portada y 50 fichas leídas el 25-12-2026), con el
+  // nombre tal como sale en el <h1> de cada ficha. Quedan fuera las 14 que piden
+  // un título técnico o profesional previo (continuidad de estudios, para TNS,
+  // para profesionales y las 100% Online que exigen título). Todavía sin malla:
+  // quien estudia una la elige y arma sus ramos a mano. Fuente: docs/mallas-uah.md.
+  uah:[
+    {n:'Administración Pública'},
+    {n:'Antropología'},
+    {n:'Geografía'},
+    {n:'Periodismo'},
+    {n:'Sociología'},
+    {n:'Trabajo Social'},
+    {n:'Arqueología'},
+    {n:'Ciencia Política y Relaciones Internacionales'},
+    {n:'Pedagogía en Biología y Ciencias Naturales'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Educación Parvularia'},
+    {n:'Pedagogía en Matemática'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Ingeniería Comercial'},
+    {n:'Contador Público Auditor'},
+    {n:'Gestión de Información, Bibliotecología y Archivística'},
+    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Historia'},
+    {n:'Licenciatura en Lengua y Literatura'},
+    {n:'Licenciatura en Teoría e Historia del Arte'},
+    {n:'Pedagogía en Artes Visuales'},
+    {n:'Pedagogía en Filosofía'},
+    {n:'Pedagogía en Historia y Ciencias Sociales'},
+    {n:'Pedagogía en Lengua Castellana y Comunicación'},
+    {n:'Pedagogía en Música'},
+    {n:'Interpretación Superior en Música Antigua'},
+    {n:'Interpretación Superior en Dirección Coral'},
+    {n:'Interpretación Superior Mención Canto'},
+    {n:'Bachillerato en Filosofía'},
+    {n:'Bachillerato en Humanidades'},
+    {n:'Ingeniería Civil Plan Común conducente a Ingeniería Civil en Informática e Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil en Informática'},
+    {n:'Derecho'},
+    {n:'Psicología'},
   ],
   // Las carreras y bachilleratos que la UAndes lista en admision.uandes.cl/carreras
   // (revisada el 2026-10-03), con los nombres tal como salen ahí. Quedó fuera
@@ -313,6 +379,68 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica mención Otorrinolaringología',malla:'UNAB-TECNOLOGIA-MEDICA',alias:['Tecnología Médica']},
     {n:'Terapia Ocupacional',malla:'UNAB-TERAPIA-OCUPACIONAL',semestres:10},
     {n:'Trabajo Social',malla:'UNAB-TRABAJO-SOCIAL'},
+  ],
+  // Universidad Católica de Temuco: las 54 carreras de «Carreras UCT 2027» de
+  // admision.uct.cl/carreras (leída el 25-12-2026), con el nombre de su
+  // tarjeta. Cada carrera tiene una sola ficha, en Temuco: una opción por
+  // carrera. Fuera: las dos «Modalidad Prosecución de Estudios», que son
+  // continuidad de estudios. Todavía sin malla: quien estudia una la elige y
+  // arma sus ramos a mano. Fuente: docs/mallas-uct.md.
+  uct:[
+    {n:'Arquitectura'},
+    {n:'Diseño'},
+    {n:'Licenciatura en Artes Visuales'},
+    {n:'Oficios Creativos'},
+    {n:'Fonoaudiología'},
+    {n:'Kinesiología'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Psicología'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Contador Auditor'},
+    {n:'Derecho'},
+    {n:'Ingeniería Comercial'},
+    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Ciencias Religiosas'},
+    {n:'Administración Pública'},
+    {n:'Antropología'},
+    {n:'Arqueología'},
+    {n:'Ciencia Política'},
+    {n:'Sociología'},
+    {n:'Trabajo Social'},
+    {n:'Traducción Inglés Español'},
+    {n:'Educación de Párvulos'},
+    {n:'Pedagogía en Educación Básica con Mención'},
+    {n:'Pedagogía en Ed. Diferencial con Especialidad en NEET y Discapacidad Intelectual'},
+    {n:'Pedagogía en Educación Física'},
+    {n:'Pedagogía en Historia, Geografía y Ciencias Sociales'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Lengua Castellana y Comunicación'},
+    {n:'Pedagogía en Lengua y Cultura Mapuche'},
+    {n:'Pedagogía Media en Matemática'},
+    {n:'Ingeniería Civil Biomédica'},
+    {n:'Geología'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil en Obras Civiles'},
+    {n:'Ingeniería Civil Geológica'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Plan Común'},
+    {n:'Ingeniería Eléctrica'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Agronomía'},
+    {n:'Ing. en Recursos Naturales Renovables'},
+    {n:'Medicina Veterinaria'},
+    {n:'Bachiller en Ciencias y Humanidades'},
+    {n:'Técnico Universitario en Salmonicultura'},
+    {n:'Técnico Universitario en Educación Diferencial'},
+    {n:'Técnico Universitario en Educación Parvularia y Nivel Básico 1'},
+    {n:'Técnico Universitario en Electricidad y Eficiencia Energética'},
+    {n:'Técnico Universitario en Gestión y Administración de Empresas'},
+    {n:'Técnico Universitario en Informática'},
+    {n:'Técnico Universitario en Producción Agropecuaria Sostenible'},
   ],
   // La oferta de pregrado que la USACH lista en admision.usach.cl/
   // busca-tu-carreras (revisada el 2026-12-13), con los nombres de la ficha.
@@ -765,6 +893,60 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica (Oftalmología y Optometría) (plan 2027)',malla:'UDD-TECNOLOGIA-MEDICA-OFTALMOLOGIA-2027',semestres:10,desdeIngreso:2027,alias:['Tecnología Médica (Oftalmología y Optometría)']},
     {n:'Terapia Ocupacional',malla:'UDD-TERAPIA-OCUPACIONAL'},
   ],
+  // Universidad de La Frontera: las 45 carreras que enlaza
+  // admision.ufro.cl/carreras-temuco (leída el 25-12-2026) y cuya ficha propia
+  // responde, con el nombre del título de la ficha. Contador Público y Auditor
+  // sale con dos direcciones y va una vez. Las técnicas del campus Pucón no
+  // tienen hoy una página oficial que las liste (sus fichas dan 404), así que
+  // se siguen escribiendo a mano. Todavía sin malla: quien estudia una la
+  // elige y arma sus ramos a mano. Fuente: docs/mallas-ufro.md.
+  ufro:[
+    {n:'Agronomía'},
+    {n:'Biotecnología'},
+    {n:'Ingeniería en Recursos Naturales'},
+    {n:'Medicina Veterinaria'},
+    {n:'Contador Público y Auditor'},
+    {n:'Derecho'},
+    {n:'Ingeniería Comercial'},
+    {n:'Bachillerato en Ciencias Sociales'},
+    {n:'Pedagogía en Castellano y Comunicación'},
+    {n:'Pedagogía en Ciencias Mención Biología, Química o Física'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Historia, Geografía y Educación Cívica'},
+    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Matemática'},
+    {n:'Periodismo'},
+    {n:'Psicología'},
+    {n:'Sociología'},
+    {n:'Trabajo Social'},
+    {n:'Bioquímica'},
+    {n:'Ingeniería Civil'},
+    {n:'Ingeniería Civil Ambiental'},
+    {n:'Ingeniería Civil Eléctrica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Biotecnología'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Informática'},
+    {n:'Ingeniería Civil Física'},
+    {n:'Ingeniería Civil Matemática'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Civil Química'},
+    {n:'Ingeniería Civil Telemática'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Informática'},
+    {n:'Plan Común Ingeniería Civil'},
+    {n:'Enfermería'},
+    {n:'Fonoaudiología'},
+    {n:'Kinesiología'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Odontología'},
+  ],
   // La U. de Chile completa. El código del tenant sigue siendo `fen` porque
   // así está guardado en profiles y en gradehub_v1; lo visible dice UChile.
   // UACh: por ahora solo Derecho, que es la única facultad que publica su plan
@@ -972,6 +1154,61 @@ const CARRERAS_DECLARABLES={
     {n:'Ilustración',malla:'PUCV-ILUSTRACION',semestres:8},
     {n:'Producción Musical',malla:'PUCV-PRODUCCION-MUSICAL',semestres:8},
     {n:'Publicidad',malla:'PUCV-PUBLICIDAD',semestres:8},
+  ],
+  // Universidad de Tarapacá: las 47 carreras de «Carreras» de
+  // admision.uta.cl/carrera (leída el 25-12-2026), con el nombre tal como sale
+  // ahí. Ocho se dictan en Arica y en Iquique, cada sede con su ficha y su
+  // código DEMRE, y van dos veces con la sede entre paréntesis; las demás se
+  // dictan en una sola sede y van sin ella. Todavía sin malla: quien estudia
+  // una la elige y arma sus ramos a mano. Fuente: docs/mallas-uta.md.
+  uta:[
+    {n:'Administración Pública'},
+    {n:'Agronomía'},
+    {n:'Antropología'},
+    {n:'Contador Auditor-Contador Público'},
+    {n:'Derecho (Iquique)'},
+    {n:'Derecho (Arica)'},
+    {n:'Diseño Multimedia'},
+    {n:'Enfermería (Iquique)'},
+    {n:'Enfermería (Arica)'},
+    {n:'Ingeniería Civil Eléctrica (Iquique)'},
+    {n:'Ingeniería Civil Eléctrica (Arica)'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Computación e Informática'},
+    {n:'Ingeniería Civil en Informática'},
+    {n:'Ingeniería Civil Industrial (Iquique)'},
+    {n:'Ingeniería Civil Industrial (Arica)'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería Comercial C/M en Gestión y Comercio Exterior'},
+    {n:'Ingeniería en Administración de Empresas'},
+    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Ingeniería Industrial'},
+    {n:'Ingeniería Mecatrónica'},
+    {n:'Ingeniería Química Ambiental'},
+    {n:'Kinesiología y Rehabilitación (Arica)'},
+    {n:'Kinesiología y Rehabilitación (Iquique)'},
+    {n:'Licenciatura en Inglés'},
+    {n:'Medicina'},
+    {n:'Nutrición y Dietética (Arica)'},
+    {n:'Nutrición y Dietética (Iquique)'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Pedagogía en Castellano y Comunicación'},
+    {n:'Pedagogía en Educación Básica'},
+    {n:'Pedagogía en Educación Diferencial'},
+    {n:'Pedagogía en Física y Matemática'},
+    {n:'Pedagogía en Historia, Geografía y Ciencias Sociales'},
+    {n:'Profesor de Educación Física'},
+    {n:'Psicología (Iquique)'},
+    {n:'Psicología (Arica)'},
+    {n:'Química y Farmacia'},
+    {n:'Químico Laboratorista'},
+    {n:'Sociología'},
+    {n:'Tecnología Médica en Imagenología y Física Médica'},
+    {n:'Tecnología Médica en Laboratorio Clínico y Medicina Transfusional'},
+    {n:'Tecnología Médica en Oftalmología y Optometría'},
+    {n:'Trabajo Social (Iquique)'},
+    {n:'Trabajo Social (Arica)'},
   ],
   // UCN: por ahora solo las tres carreras de la Escuela de Ingeniería en
   // Coquimbo, que es la única unidad que publica malla y programas en un
