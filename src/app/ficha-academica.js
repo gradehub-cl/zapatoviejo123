@@ -15,10 +15,13 @@ const PDF_BASE='/pdf/';
 let _pdfjsCargando=null;
 function cargarPdfJs(){
   if(!_pdfjsCargando){
-    _pdfjsCargando=import(PDF_BASE+'pdf.min.mjs').then(m=>{
+    // Con la señal colgada la descarga no falla sola: a los 30 s se da por perdida.
+    let reloj;
+    const plazo=new Promise((_,mal)=>{reloj=setTimeout(()=>mal(Error('pdf-no-carga')),30000);});
+    _pdfjsCargando=Promise.race([import(PDF_BASE+'pdf.min.mjs'),plazo]).then(m=>{
       m.GlobalWorkerOptions.workerSrc=PDF_BASE+'pdf.worker.min.mjs';
       return m;
-    }).catch(()=>{_pdfjsCargando=null;return null;});
+    }).catch(()=>{_pdfjsCargando=null;return null;}).finally(()=>clearTimeout(reloj));
   }
   return _pdfjsCargando;
 }

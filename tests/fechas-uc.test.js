@@ -96,7 +96,7 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false;},toggle(){}},value:'',innerHTML:'',textContent:'',focus(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(){return stub;},dataset:{}};
   const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
     document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:stub,querySelector:()=>stub,querySelectorAll:()=>[],body:stub},
-    localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console,Intl};
+    localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console,Intl,AbortController,Response};
   vm.createContext(ctx);vm.runInContext(src,ctx);
   const run=c=>vm.runInContext(c,ctx);
   run(`S.tenant='uc';S.ramos=[{id:'a',nombre:'Curso Sintético',sigla:'TST1001',seccion:2,gates:[],categorias:[

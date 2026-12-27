@@ -19,12 +19,11 @@ function urlFuncionFechasUC(){
   return typeof location!=='undefined'&&location.protocol==='capacitor:'?'https://gradehub.cl/fechas-uc':'/fechas-uc';
 }
 async function nrcDeSeccionUC(sigla,seccion,periodo){
-  try{
-    const {data,error}=await supabaseClient.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:sigla});
-    if(error)return null;
-    const f=(Array.isArray(data)?data:[]).find(x=>x&&String(x.sigla||'').toUpperCase()===sigla&&Number(x.seccion)===Number(seccion));
-    return f&&Number.isInteger(Number(f.nrc))?Number(f.nrc):null;
-  }catch(e){return null;}
+  const {data,error}=await supabaseClient.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:sigla});
+  // Sin respuesta no se sabe si la sección existe: no se le pide revisarla.
+  if(error)throw error;
+  const f=(Array.isArray(data)?data:[]).find(x=>x&&String(x.sigla||'').toUpperCase()===sigla&&Number(x.seccion)===Number(seccion));
+  return f&&Number.isInteger(Number(f.nrc))?Number(f.nrc):null;
 }
 // Las fechas de una sección → propuestas para la revisión. Fuera quedan las
 // pasadas, lo que no es una evaluación y los días que el ramo ya tiene.
@@ -61,8 +60,8 @@ async function traerFechasDeLaUC(){
     if(!porPeriodo.size)throw aviso('No encontramos tus secciones en el catálogo de la UC. Revisa que la sección esté bien.');
     let propuestas=[],faltan=0,leidas=0;
     for(const [periodo,lista] of porPeriodo){
-      const resp=await fetch(urlFuncionFechasUC(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({periodo,nrcs:[...new Set(lista.map(x=>x.nrc))]})});
+      const resp=await fetchConPlazo(urlFuncionFechasUC(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({periodo,nrcs:[...new Set(lista.map(x=>x.nrc))]})},45000);
       const datos=await resp.json().catch(()=>null);
       if(!resp.ok||!datos||!datos.fechas)throw aviso((datos&&datos.error)||'No pudimos leer las fechas de la UC. Intenta más tarde.');
       for(const {r,nrc} of lista){
