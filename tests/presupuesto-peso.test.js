@@ -61,7 +61,8 @@ const TOPES={
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
   // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
-  'hojas.js':21*KB,
+  // +1 KB (27-12-2026): la imagen del horario para compartir salió de app.js.
+  'hojas.js':22*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,

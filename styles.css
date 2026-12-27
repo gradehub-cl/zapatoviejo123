@@ -502,7 +502,6 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .cat-hit-repetir{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 12px 6px;font-size:0.8125rem;line-height:1.4;color:var(--fg2);}
 .cat-hit-repetir p{margin:0;}
 .cat-hit-repetir button{min-height:44px;}
-.cat-hit-star{width:13px;height:13px;color:var(--yellow);flex-shrink:0;}
 .cat-empty{padding:14px 13px;border:1px dashed var(--border);border-radius:8px;
   font-size:0.8125rem;color:var(--fg3);text-align:center;letter-spacing:-.005em;}
 /* MONOGRAMA DE UNIVERSIDAD
@@ -2815,9 +2814,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-pasados{margin-top:8px;list-style:none;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .px-pasados p{margin:0;}
 .px-pasados .px-enlace{margin:0;}
-.px-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.px-chip{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:22px;background:var(--card);color:var(--fg);font:inherit;font-size:0.8125rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;}
-.px-chip:focus-visible,.px-dia:focus-visible,.px-quitar:focus-visible,.px-enlace:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.px-dia:focus-visible,.am-ficha:focus-visible,.px-quitar:focus-visible,.px-enlace:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .px-ramos{list-style:none;margin:12px 0 0;padding:0;}
 .px-ramo{padding:10px 0;border-bottom:1px solid var(--border);}
 .px-ramo-cab{display:flex;align-items:center;gap:10px;min-height:44px;}
@@ -2832,8 +2829,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-req-detalle{margin:4px 0 0 16px;font-size:0.75rem;line-height:1.4;color:var(--fg2);}
 .px-enlace{min-height:44px;margin-left:16px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .px-req .px-enlace{margin-left:4px;min-height:auto;padding:12px 0;}
-.px-ramo .px-opiniones{display:block;margin:0;}
-.modal-desc+.px-opiniones{display:block;margin:0 0 4px;text-align:left;}
 /* Buscar ramos y profes (2026-12-14): filas de dos líneas con chevron, como una lista de iOS. */
 .bo-resultados .px-resultado.bo-fila{min-height:52px;padding:8px 10px 8px 12px;}
 .bo-texto{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}
@@ -2868,8 +2863,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-vacio{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
 .px-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .px-num{font-variant-numeric:tabular-nums;}
-.px-dias{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
-.px-dias .px-label{margin:0 6px 0 0;}
 .px-dia{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:0.8125rem;font-weight:600;cursor:pointer;}
 .px-dia[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--card);}
 .px-opcion{margin:14px 0;padding:12px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);}
@@ -2887,6 +2880,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-leyenda span{display:inline-flex;align-items:center;gap:6px;}
 .px-leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;}
 .px-leyenda .px-fija{background:color-mix(in srgb,var(--primary) 18%,var(--card));}
+/* Teléfono: cada ramo con su color; en un tope, uno sobre otro. */
+.px-grilla td.px-con-color{padding:0;background:none;box-shadow:none;}
+.px-grilla td.px-con-color.px-tope{padding:2px;box-shadow:inset 0 0 0 2px var(--yellow);}
+.px-m{display:flex;align-items:center;justify-content:center;height:43px;border-radius:6px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
+.px-m-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
+.px-tope .px-m{height:19px;}
+@media(max-width:374px){.px-m{line-height:1.05;}.px-m,.px-tope .px-m{height:auto;min-height:43px;}.px-tope .px-m{min-height:28px;}.px-grilla td.px-con-color{white-space:normal;}}
+.px-tope .px-m+.px-m{margin-top:1px;}
+.px-grilla:has(.px-con-color)+.px-leyenda .px-fija{background:color-mix(in srgb,var(--fg) 14%,var(--card));}
+.px-grilla:has(.px-con-color)+.px-leyenda .px-ayu{box-shadow:inset 0 0 0 1.5px var(--fg3);}
 .px-leyenda .px-ayu{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 45%,transparent);}
 .px-secciones{list-style:none;margin:10px 0 0;padding:0;font-size:0.8125rem;line-height:1.45;color:var(--fg2);}
 .px-secciones li{padding:6px 0;border-top:1px solid var(--border);}
@@ -2940,7 +2943,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   padding:calc(14px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 14px max(28px,env(safe-area-inset-left,0px));
   border-bottom:1px solid var(--border);background:var(--fondo-hoja,var(--bg2));}
 .px-cab .modal-title{margin:0;font-size:1.375rem;}
-.px-cab-desc{margin:4px 0 0;font-size:0.875rem;line-height:1.4;color:var(--fg2);}
 .px-cerrar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;}
 .px-cerrar .ic{width:20px;height:20px;}
 .px-cerrar:focus-visible,.px-gd-abrir:focus-visible,.px-gd-icono:focus-visible,.px-sel:focus-visible,.px-flecha:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
@@ -2962,15 +2964,12 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .ah-borrador{font-size:.75rem;font-weight:500;color:var(--fg2);}
 .px-col-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--fg);}
 .px-col-titulo:not(:first-child){margin-top:24px;}
-.px-col-ramos .px-dias{margin:16px 0 4px;}
-.px-col-ramos .px-dias .px-label{flex-basis:100%;margin:0 0 2px;}
 .px-col-ramos .px-ramo-cab{display:grid;grid-template-columns:10px minmax(0,1fr) 44px;column-gap:10px;row-gap:1px;align-items:center;padding:2px 0;}
 .px-col-ramos .px-ramo-cab .px-color{grid-row:1/3;}
 .px-col-ramos .px-ramo-cab .px-sigla{grid-column:2;}
 .px-col-ramos .px-ramo-cab .px-nombre{grid-column:2;white-space:normal;overflow:visible;font-size:0.8125rem;line-height:1.3;}
 .px-col-ramos .px-ramo-cab .px-quitar{grid-column:3;grid-row:1/3;}
 .px-col-ramos .px-req,.px-col-ramos .px-req-detalle,.px-col-ramos .px-catalogo{margin-left:20px;}
-.px-col-ramos .px-opiniones{display:block;margin:8px 0 0;}
 .px-col-ramos .px-ramo-cab{gap:8px;}
 .px-aj-titulo,.px-aj-grupo,.px-aj-horas{margin-top:20px;}
 .px-aj-titulo+.px-nota{margin:4px 0 0;}
@@ -3141,6 +3140,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-ver-opciones{display:block;margin:8px 0 0;}
 /* Día de la toma: cada NRC se copia de a uno y los inscritos se marcan. */
 .px-sec{display:flex;align-items:flex-start;gap:10px;}
+.px-sec-acciones{display:flex;flex-wrap:wrap;}
 .px-sec-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
 .px-sec-titulo{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--fg);cursor:default;}
 label.px-sec-titulo{min-height:44px;cursor:pointer;}
@@ -3175,7 +3175,6 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
   .px-cerrar:hover,.px-sel:hover{background:color-mix(in srgb,var(--fg) 4%,var(--card));}
 }
 .px-gd .px-renombrar{margin:4px 0;}
-.px-guardados-vacio{margin-top:0;}
 #px-guardados-zona:not(:empty){margin-bottom:8px;}
 .modal-desc+#px-guardados-zona:not(:empty){margin-top:-4px;}
 #px-guardados-zona>.px-col-titulo{margin-top:16px;}
@@ -5026,17 +5025,12 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .ah-nota{margin:12px 0 0;font-size:0.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 .ah-alumno{margin-top:10px;}
 .ah-evolucion{container-type:inline-size;max-width:760px;margin:18px 0;padding:18px 16px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);}
-.ah-evolucion header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 14px;}
-.ah-evolucion h3{margin:0;font-size:.9375rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere;}
-.ah-evolucion header p,.ah-evolucion-referencia,.ah-evolucion-periodos{font-size:.75rem;line-height:1.4;color:var(--fg2);font-variant-numeric:tabular-nums;}
-.ah-evolucion-periodos{display:flex;gap:8px 20px;flex-wrap:wrap;margin:16px 0 0;}
 .evolucion-inicio{position:absolute;inset:0;pointer-events:none;z-index:1;}
 .evolucion-inicio>i{position:absolute;top:0;bottom:0;left:var(--inicio-x);border-left:1px dashed var(--fg2);opacity:.65;}
 .evolucion-inicio>span{position:absolute;top:0;left:clamp(0px,calc(var(--inicio-x) - 4rem),max(0px,calc(100% - 8rem)));width:max-content;max-width:min(8rem,100%);padding:3px 6px;border-radius:3px;background:var(--card);font-size:.6875rem;line-height:1.3;color:var(--fg2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .evolucion-punto.es-elegido.es-antes{background:var(--card);border-color:var(--primary);border-width:1.5px;}
 .evolucion-notita>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .evolucion-notita small{font-size:.6875rem;line-height:1.35;color:var(--fg2);}
-.ah-grafico{display:block;width:100%;max-width:560px;height:auto;margin-top:8px;overflow:visible;}
 /* Una serie por ramo. Tonos que no son del semáforo (verde, ámbar, rojo) ni
    del acento, con contraste ≥ 3:1 sobre fondo claro y oscuro. */
 .ah-leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0;font-size:0.75rem;color:var(--fg2);}
@@ -9972,16 +9966,16 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    color de cada ramo es el mismo del armador UC (tonos fríos, sin semáforo). */
 .am-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 .am-cab .modal-desc{margin-bottom:16px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
-.am-cab-desc{margin:0 0 12px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
 .am-ramos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
 .am-ramo{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px solid var(--border);border-radius:8px;background:var(--card);padding-right:10px;}
-.am-ramo.am-activo{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
+.am-ramo.am-activo,.am-ficha[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
 .am-ramo-elegir{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px 6px 12px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:8px;}
 .am-ramo-elegir:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .am-ramo-texto{display:flex;flex-direction:column;min-width:0;}
-.am-ramo-nombre{font-size:.9375rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-ramo-nombre,.am-ficha-texto{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-ramo-nombre{font-size:.9375rem;font-weight:600;}
 .am-ramo-meta{font-size:.8125rem;color:var(--fg2);}
-.am-instruccion{margin:16px 0 8px;font-size:.9375rem;line-height:1.4;color:var(--fg);}
+.am-instruccion{margin:16px 0 8px;text-wrap:pretty;font-size:.9375rem;line-height:1.4;color:var(--fg);}
 .am-tipos{display:flex;gap:8px;margin:0 0 10px;}
 .am-tipo{width:auto;padding:0 16px;}
 /* Sección del ramo y horarios que pusieron otros (consenso, horario_consenso.sql).
@@ -9989,7 +9983,27 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-seccion-zona{margin:0 0 12px;}
 .am-seccion-label{display:block;}
 .am-bc{display:inline-flex;align-items:center;}
-.am-volver{margin:0 20px 0 0;}
+.am-enlaces{display:flex;flex-wrap:wrap;gap:0 20px;margin:-8px 0 8px;}
+.am-enlaces .am-volver{margin:0;}
+/* Teléfono: los ramos como fichas junto a la grilla (≥900 px tienen su columna). */
+.am-fichas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;}
+.am-ficha{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 14px 0 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;}
+.am-ficha .px-color{margin:0;}
+.am-ficha-falta .px-color{background:none;box-shadow:inset 0 0 0 2px var(--px-barra);}
+.am-detalle{margin:20px 0 0;padding:14px 16px 6px;border:1px solid var(--border);border-radius:14px;background:var(--card);}
+.am-detalle-nombre{margin:0 0 4px;font-size:1rem;font-weight:600;line-height:1.3;}
+.am-detalle .am-seccion-zona{margin:0;}
+.am-detalle .am-bc{flex:1 1 100%;}
+.am-ins>summary{min-height:44px;font-size:1rem;font-weight:600;cursor:pointer;}
+.am-ins-n{font-size:.875rem;font-weight:400;color:var(--fg2);}
+.am-ins>.ah-sub{display:none;}
+@media(max-width:899px){
+  .am-cuerpo :is(#am-ramos,#am-ramos-titulo){display:none;}
+  .am-hoja:has(.am-ficha) .modal-desc{display:none;}
+  .am-sug-zona .am-sugerencias{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;}
+  .am-sug-zona .am-sugerencia{flex:none;max-width:78vw;}
+}
+@media(min-width:900px){.am-fichas,.am-detalle-quitar{display:none;}}
 .am-inscripcion:not(:empty){margin-top:20px;}
 /* La columna de ramos en computador es angosta: el NRC va bajo el nombre. */
 @media(min-width:1024px){:root .am-inscripcion .ah-ramo{grid-template-columns:auto 1fr;}:root .am-inscripcion .px-nrc-btn{grid-column:2;justify-self:start;}}
@@ -10018,7 +10032,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-celda{display:flex;flex-direction:column;gap:2px;width:100%;min-height:48px;padding:2px;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:8px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);color:var(--fg);font:inherit;cursor:pointer;}
 .am-celda:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-celda:has(.am-b){border-style:solid;border-color:transparent;background:none;}
-.am-celda-fuera,.am-celda-fuera:has(.am-b){background:color-mix(in srgb,var(--fg) 16%,transparent);}
+/* Rayado y no gris parejo: un día libre entero tapaba más que las clases. */
+.am-celda-fuera,.am-celda-fuera:has(.am-b){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fg) 13%,transparent) 0 1.5px,transparent 1.5px 7px) color-mix(in srgb,var(--fg) 5%,transparent);}
 .px-tope .am-celda{border:2px solid var(--yellow);}
 @media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
 .am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
@@ -10037,7 +10052,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-acciones .ah-principal{margin:0;}
 .am-acciones .btn-cancel{width:100%;min-height:44px;}
 .am-plan-acciones{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;}
-.am-plan-acciones .px-enlace{min-height:44px;}
+.am-plan-acciones .px-enlace,.am-detalle-quitar{margin:0;}
+.am-periodo{white-space:nowrap;}
 .am-borrar{color:var(--red);}
 .am-fuente{margin-top:16px;}
 .am-fuente a{color:var(--primary);}
@@ -10074,10 +10090,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-ramo #am-seccion-caja .am-seccion-zona{margin:0;}
 /* Dentro de la tarjeta del ramo su nombre ya está arriba: queda solo para el
    lector de pantalla y los dos campos caben en una línea. */
-.am-ramo #am-seccion-caja .am-de-ramo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-.am-ramo #am-seccion-caja .am-campos{gap:0 12px;}
-.am-ramo #am-seccion-caja .am-campos>div{flex:1 1 96px;}
-.am-ramo #am-seccion-caja input[type=text].am-seccion{width:100%;}
+:is(.am-ramo,.am-detalle) .am-de-ramo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+:is(.am-ramo,.am-detalle) .am-campos{gap:0 12px;}
+:is(.am-ramo,.am-detalle) .am-campos>div{flex:1 1 96px;}
+:is(.am-ramo,.am-detalle) .am-seccion-zona input[type=text].am-seccion{width:100%;}
 .am-ramo-datos>.px-enlace{margin-bottom:-8px;}
 :root .modal-sheet:has(.px-pantalla .am-hoja){width:100%;max-width:none;}
 /* Se desplaza cada columna, no la ventana: si no, el título y la X se iban. */
