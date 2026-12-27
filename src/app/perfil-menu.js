@@ -281,7 +281,7 @@ function openCalculadoraApp(){
         <span class="calc-paso-label">puntos</span>
       </div>
       <p id="calc-app-paso-aviso" class="calc-paso-aviso" aria-live="polite"></p>
-      <div class="calc-tabla-scroll"><table><thead><tr><th scope="col">Puntos</th><th scope="col">Nota</th></tr></thead><tbody id="calc-app-tabla"></tbody></table></div>
+      <div class="calc-tabla-scroll" tabindex="0" role="region" aria-label="Tabla de puntaje a nota"><table><thead><tr><th scope="col">Puntos</th><th scope="col">Nota</th></tr></thead><tbody id="calc-app-tabla"></tbody></table></div>
     `;
   const destino=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-ramo">${nativa?'Ramo':'Guardar en un ramo'}</label>
