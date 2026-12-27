@@ -68,7 +68,7 @@ function cargarTesseract(){
     s.src=OCR_BASE+'tesseract.min.js';
     s.onload=()=>resolve(!!window.Tesseract);
     s.onerror=()=>{_tesseractCargando=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _tesseractCargando;
 }
@@ -115,11 +115,23 @@ async function imagenesParaOcr(file){
     return Object.assign(bn?[original,bn]:[original],{pixeles});
   }catch(e){return [file];}
 }
+// El lector avisa cada paso. Si pasa este rato sin avanzar (la descarga de 7 MB
+// quedó colgada, el teléfono lo cortó), no va a terminar: se dice.
+const OCR_SIN_AVANZAR_MS=90000;
+function vigiaOcr(){
+  let reloj,rendirse;
+  const pegado=new Promise((_,mal)=>{rendirse=()=>mal(Error('lector-pegado'));});
+  pegado.catch(()=>{});
+  const avanza=()=>{clearTimeout(reloj);reloj=setTimeout(rendirse,OCR_SIN_AVANZAR_MS);};
+  avanza();
+  return {avanza,esperar:p=>Promise.race([p,pegado]),fin:()=>clearTimeout(reloj)};
+}
 async function leerFotoOcr(file,progreso){
   if(!await cargarTesseract())throw new Error('ocr-no-carga');
   const base=new URL(OCR_BASE,location.href).href;
   let paso=0,pasos=1;
-  const worker=await window.Tesseract.createWorker('eng',1,{
+  const vigia=vigiaOcr();
+  const creando=window.Tesseract.createWorker('eng',1,{
     workerPath:base+'worker.min.js',
     corePath:base+(wasmSimdDisponible()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),
     langPath:base.replace(/\/$/,''),
@@ -127,8 +139,11 @@ async function leerFotoOcr(file,progreso){
     // Sin esto, el lector además de rechazar la promesa lanza el mismo error
     // suelto en la página: llegaba a errores_app aunque ya se había avisado.
     errorHandler:()=>{},
-    logger:m=>{if(progreso&&m&&m.status==='recognizing text'&&typeof m.progress==='number')progreso((paso+m.progress)/pasos);},
+    logger:m=>{vigia.avanza();if(progreso&&m&&m.status==='recognizing text'&&typeof m.progress==='number')progreso((paso+m.progress)/pasos);},
   });
+  let worker;
+  try{worker=await vigia.esperar(creando);}
+  catch(e){vigia.fin();Promise.resolve(creando).then(w=>w.terminate()).catch(()=>{});throw e;}
   try{
     // tesseract.js usa por defecto un solo bloque de texto (modo 6). Un
     // horario es una grilla, y el modo automático (3) la lee bastante mejor:
@@ -138,11 +153,11 @@ async function leerFotoOcr(file,progreso){
     pasos=imagenes.length;
     const lecturas=[];
     for(;paso<imagenes.length;paso++){
-      const {data}=await worker.recognize(imagenes[paso],{},{text:true,blocks:true});
+      const {data}=await vigia.esperar(worker.recognize(imagenes[paso],{},{text:true,blocks:true}));
       lecturas.push({texto:(data&&data.text)||'',palabras:palabrasDeLectura(data),pixeles:imagenes.pixeles||null});
     }
     return lecturas;
-  }finally{try{await worker.terminate();}catch(e){}}
+  }finally{vigia.fin();try{await worker.terminate();}catch(e){}}
 }
 
 // Cada palabra con su caja en la imagen. Sin cajas (otra versión del lector),
@@ -598,7 +613,7 @@ async function leerFotoHorario(input,alLeer=reconocerHorarioBuscacursos){
     if(document.getElementById('m-horario-estado')===estado)
       estado.textContent=/read image/i.test(String(e&&e.message||e))
         ?'Esa imagen no se pudo abrir. Prueba con un pantallazo de tu horario.'
-        :'No pudimos leer la foto. Revisa tu conexión e intenta de nuevo.';
+        :textoLectorNoCarga(e)||'No pudimos leer la foto. Revisa tu conexión e intenta de nuevo.';
     return false;
   }finally{_horarioLeyendoFoto=false;input.disabled=false;input.value='';}
   // Si cerró el modal mientras se leía, lo leído no abre nada.

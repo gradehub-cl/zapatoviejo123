@@ -443,7 +443,7 @@ function confirmarImportarCalendario(){
   icsImportDraft=[];contextoFechasCanvas=null;avisoAnunciosCanvas='';
   closeModal();
   track('import_ics',{eventos:aplicadas,revisados:revisadas});
-  showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas'));
+  showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas')+' a tu Agenda');
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
 

@@ -152,15 +152,21 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
   }catch(e){
     if(vigente()){
       mostrarSalidaAManoHorario();
-      estado.textContent=tipo==='pdf'
+      estado.textContent=textoLectorNoCarga(e)||(tipo==='pdf'
         ?'No pudimos abrir ese PDF. Si tiene contraseña, prueba con un pantallazo del horario.'
-        :'No pudimos leer ese calendario. Prueba con una foto de tu horario.';
+        :'No pudimos leer ese calendario. Prueba con una foto de tu horario.');
     }
     return false;
   }finally{_horarioLeyendoFoto=false;input.disabled=false;input.value='';}
   if(!vigente())return false;
   track('horario_archivo_leido',{tipo,escaneado:!!lecturas.escaneado});
   return alLeer(lecturas);
+}
+// El lector se baja aparte: si no llegó o se quedó pegado, la culpa no es del archivo.
+function textoLectorNoCarga(e){
+  const m=String(e&&e.message||'');
+  return m==='lector-pegado'?'El lector dejó de avanzar. Revisa tu conexión e intenta de nuevo, o escribe tus ramos a mano.'
+    :/-no-carga$/.test(m)?'No pudimos bajar el lector. Revisa tu conexión e intenta de nuevo.':'';
 }
 // Las lecturas de un PDF, con la forma de las de una foto. Con texto, se lee
 // directo (hasta 4 páginas); escaneado, la primera página pasa por el OCR.
@@ -398,6 +404,7 @@ async function reconocerHorarioGenerico(lecturasFoto){
   nuevos.forEach(r=>{r.marcado=origen!=='calendario'||!r.aMano||!!r.sigla||r.horario.some(b=>b.tipo||/\d/.test(b.sala||''));});
   _horarioUCReconocido=nuevos;_horarioSeccionesUC=completar;
   const avisos=[];
+  if(!porSigla)avisos.push('No alcanzó a bajar el catálogo de tu universidad: estos ramos entrarían sin créditos ni programa. Si puedes, revisa tu conexión y vuelve a leer tu horario.');
   if(nuevos.some(r=>r.aMano))avisos.push('Los que no están en el catálogo van con el nombre que leímos: corrígelo si hace falta.');
   if(yaTienes)avisos.push(`${yaTienes} ${yaTienes===1?'ramo ya está':'ramos ya están'} en tu semestre.`);
   if(hayHomonimos)avisos.push('Hay ramos con el mismo nombre. Revisa sus horarios en la ficha.');
