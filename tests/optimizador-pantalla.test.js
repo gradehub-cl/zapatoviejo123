@@ -118,6 +118,19 @@ console.log('\nPor dónde partir');
   chk('cuando el reemplazo mueve otro ramo, lo dice con los dos NRC',/pasa a la secc\. 2 \(NRC \d+\) y mueve TST1001 a la 2 \(NRC \d+\)/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[i],'TST1002')));
 }
 
+console.log('\nTopes que aceptas');
+{
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];f[0].horario.push({dias:['V'],modulo:3,tipo:'LAB'});
+  armar(f);
+  const h=()=>run('optTopesHTML(_proximo)'),marca=v=>new RegExp(`data-valor="${v.replace(/[|*]/g,'\\$&')}" aria-checked="(\\w+)"`).exec(h())?.[1],toca=v=>run(`proximoCambiarAjuste('topa','${v}')`);
+  chk('parte aceptando solo las ayudantías',!/TST1001\|ayu/.test(h())&&marca('TST1001|cat')==='false'&&run("proximoAcepta('TST1001','ayu')")===true);
+  chk('sin laboratorio lo dice, y sin ayudantías no hay columna',/No tiene/.test(h())&&!/>Ayudantía</.test(h())&&marca('TST1001|lab')==='false'&&!marca('TST1002|lab'));
+  toca('TST1001|cat');
+  chk('un ramo marcado deja «Todos» a medias',marca('TST1001|cat')==='true'&&marca('*|cat')==='mixed'&&marca('TST1002|cat')==='false');
+  toca('*|cat');chk('«Todos» marca a los que faltan',marca('*|cat')==='true'&&marca('TST1002|cat')==='true');
+  toca('*|cat');chk('y los desmarca, sin dejar ajustes puestos',marca('*|cat')==='false'&&marca('TST1001|cat')==='false'&&run('proximoHayAjustes()')===false);
+}
+
 console.log('\nCuando no hay horario');
 {
   const topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2),sec('TST1003',1,['M','J'],3)];
