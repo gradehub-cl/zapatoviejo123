@@ -567,6 +567,23 @@ function fusionarConjuntoSync(b,l,n){
   const B=new Set(Array.isArray(b)?b:[]),L=new Set(l),N=new Set(n);
   return [...new Set([...l,...n])].filter(x=>B.has(x)?L.has(x)&&N.has(x):true);
 }
+// Quitar una fecha no la saca del objeto: deja `fecha:null` y `fechaQuitada`. Para
+// la fusión eran dos cambios del mismo dato y ganaba este dispositivo: la fecha
+// que se acababa de mover en otro se perdía, y si ganaba, quedaba sin su hora, su
+// sala ni su origen. Vale lo mismo que con una nota: quitarla sirve solo si el
+// otro lado no la tocó, y lo que se conserva viaja junto.
+const QUITABLES_SYNC=[
+  ['fecha',['fecha','hora','sala'],['fecha','fechaOrigen','fechaQuitada','hora','horaOrigen','horaQuitada','sala']],
+  ['hora',['hora'],['hora','horaOrigen','horaQuitada']],
+];
+function conservarFechaEditadaSync(b,l,n,out){
+  for(const [campo,ediciones,juntos] of QUITABLES_SYNC){
+    if(!b[campo]||!l[campo]===!n[campo])continue;
+    const queda=l[campo]?l:n;
+    if(!ediciones.some(k=>queda[k]&&queda[k]!==b[k]))continue;
+    for(const k of juntos)if(k in queda)out[k]=queda[k];else delete out[k];
+  }
+}
 function fusionarObjetoSync(b,l,n,gana){
   const out={};
   for(const k of new Set([...Object.keys(l),...Object.keys(n)])){
@@ -581,6 +598,7 @@ function fusionarObjetoSync(b,l,n,gana){
     const g=!l.fecha?n:!n.fecha||gana==='local'?l:n;
     for(const k of ['fecha','fechaOrigen','fechaQuitada','hora','horaOrigen','horaQuitada'])if(k in g)out[k]=g[k];else delete out[k];
   }
+  conservarFechaEditadaSync(b,l,n,out);
   if(Array.isArray(l.categorias)&&Array.isArray(n.categorias)&&(l.pautaSugerida||n.pautaSugerida||b.pautaSugerida))
     conciliarPautaSugeridaSync(b,l,n,out,gana);
   return out;

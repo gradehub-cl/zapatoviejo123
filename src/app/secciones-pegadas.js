@@ -58,13 +58,13 @@ function armadorEscribir(clave,de,datos){
 }
 function proximoBorrador(p=_proximo){
   return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos})=>({sigla,nombre,nota,requisitos})),cuantos:p.cuantos,seguros:[...p.seguros],
-    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes};
+    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes,falta:[...p.falta],prioridad:p.prioridad};
 }
 function armadorRecordar(){
   const p=_proximo,m=_manual,dueno=proximoDueno();
   if(p.dueno===dueno&&p.tenant===S.tenant){
     const b=proximoBorrador(p),visto=p.guardado||(p.recien&&p.recien.firma===JSON.stringify(b)?p.recien.id:null);
-    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano,visto}:null);
+    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano&&!(p.auto&&!m.bloques.length),visto}:null);
   }
   if(m.dueno===dueno&&m.tenant===S.tenant)
     armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
@@ -87,7 +87,7 @@ function armadorRetomar(plan){
   Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(lista(d.seguros).filter(esta)),
     diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
     campus:new Set(lista(d.campus)),formato:new Set(lista(d.formato)),bloqueos:new Set(lista(d.bloqueos).filter(x=>PROXIMO_DIAS_SEMANA.includes(x[0])&&mods[x.slice(1)])),
-    topes:d.topes===1?1:0,aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
+    topes:d.topes===1?1:0,falta:new Set(lista(d.falta).filter(esta)),prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:'',aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
   return plan;
 }
 // En computador se vuelve al plan guardado que se estaba mirando.
