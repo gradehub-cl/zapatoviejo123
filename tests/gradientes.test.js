@@ -35,7 +35,8 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // La pista sombra distingue el tramo bloqueado y el valor elegido: dos gradientes de datos.
 // 2026-12-24: el brillo de la tarjeta de clases gira como capa y ya no necesita
 // el relleno liso que lo recortaba: quedan 26.
-chk(`hay 26 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 26);
+// 2026-12-27: el rayado de las horas que no quieres en la grilla del armador (dato): 27.
+chk(`hay 27 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 27);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
