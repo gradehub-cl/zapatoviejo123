@@ -120,7 +120,7 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const detalle=[b.tipo,`${diasBloqueHorario(b)} ${b.inicio}–${b.fin}`,b.sala].filter(Boolean).join(' · ');
     const esteDia=movida?[c.fecha?corta(c.fecha):'',`${c.inicio}–${c.fin}`,c.sala!==undefined?(c.sala||'sin sala'):''].filter(Boolean).join(' · '):'';
     const cabeza=`<h2 class="modal-title" id="modal-titulo">${esc(r.nombre)}</h2><p class="modal-desc">${esc(detalle)}</p>`;
-    const ayuda='<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana y no sale en el widget ni en los avisos.</p>';
+    const ayuda=`<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana${enAppNativa()?' y no sale en el widget ni en los avisos':''}.</p>`;
     const textoAyudantias=todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía',hayAyudantias=esAyudantiaHorario(b)&&ayudantias.length>1;
     // Fuera de la app la hoja queda como estaba: «solo este día» es de la app.
     caja.innerHTML=porDia?`<div class="horario-clase-hoja">${cabeza}
