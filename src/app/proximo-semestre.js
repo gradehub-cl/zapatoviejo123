@@ -722,6 +722,7 @@ async function proximoCargarSecciones(plan,periodo,siglas){
       // Si falla al refrescar, queda lo que ya había (con su hora a la vista).
       if(error)return proximoTieneSecciones(plan,periodo,s);
       const filas=Array.isArray(data)&&data.length?data:await proximoTraerCompartidas(cliente,periodo,s);
+      if(!filas)return proximoTieneSecciones(plan,periodo,s);
       plan.secciones.set(periodo+'|'+s,proximoFilasVigentes(plan,periodo,s,filas));
       if(Array.isArray(data)&&data.length&&_proximoHayOferta.periodo===periodo)_proximoHayOferta.falta=false;
       plan.seccionesHora.set(periodo+'|'+s,Date.now());

@@ -86,7 +86,7 @@ const jwt=payload=>['e30',Buffer.from(JSON.stringify(payload)).toString('base64u
       localStorage:{getItem:k=>almacen.has(k)?almacen.get(k):null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)},
       navigator:{},location:{origin:nativa?'capacitor://localhost':'https://gradehub.cl',pathname:'/',hash:'',reload(){}},crypto:webcrypto,
       fetch:async(url,o)=>{pasos.push('servidor:'+url);return {ok:fetchOk,json:async()=>({error:'Apple no revocó el acceso.'})};},
-      setTimeout:()=>0,clearTimeout(){},console:{...console,warn(){}},URL};
+      setTimeout:()=>0,clearTimeout(){},AbortController,console:{...console,warn(){}},URL};
     vm.createContext(ctx);vm.runInContext(fuente,ctx);
     ctx.__pasos=pasos;ctx.__toasts=[];
     ctx.__cliente={rpc:async n=>{pasos.push('rpc:'+n);return {error:null};},auth:{signOut:async()=>({error:null}),getSession:async()=>({data:{session:{access_token:'b'.repeat(40)}}})}};

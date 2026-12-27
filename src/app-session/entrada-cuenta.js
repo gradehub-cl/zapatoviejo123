@@ -120,7 +120,7 @@ async function afterLogin(){
   }else if(mismaCache&&S.onboardingDone){
     // Sin red con una copia armada de esta misma cuenta: se entra con ella y
     // la nube se reconcilia después (Sincronización sin pérdidas).
-    showToast('Sin conexión · usando tu copia local');
+    showToast(motivoSinNube(errorNube)+' · usando tu copia local');
   }else{
     // Sin red y sin una copia propia con qué entrar: caché de otra cuenta o
     // sin dueño (dispositivo nuevo, después de entrar con Google o correo), o
@@ -133,7 +133,7 @@ async function afterLogin(){
     // otra persona, y el disco no se toca: se resuelve al entrar con red.
     S=freshState();
     if(typeof registrarErrorArranque==='function')registrarErrorArranque(errorNube,'leer_nube');
-    if(typeof showAppErrorScreen==='function')showAppErrorScreen('leer_nube');
+    if(typeof showAppErrorScreen==='function')showAppErrorScreen('leer_nube',errorNube);
     return;
   }
   if(!vigente())return;
@@ -142,6 +142,8 @@ async function afterLogin(){
   cargasAlEntrar(origen);
   if(ofrecerSinDueno&&getCacheOwner()===uid)ofrecerTraerCacheSinDueno(uid);
 }
+// Con internet y el servidor caído, «Sin conexión» mandaba a revisar el wifi.
+function motivoSinNube(e){return falloDeRed(e)?'Sin conexión':'GradeHub no responde';}
 // Aplica la fila de la nube al entrar. Devuelve qué falta subir: 'local' si
 // este dispositivo tenía algo que la nube no, 'corregida' si normalize()
 // arregló la estructura de la nube, null si no hay nada.
@@ -223,7 +225,7 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
     let cloud=await nubeSinCambios(uid,base);
     if(!vigente())return false;
     if(!cloud)try{cloud=await loadFromCloud();}
-    catch(e){avisar('Sin conexión');return false;}
+    catch(e){avisar(motivoSinNube(e));return false;}
     if(!vigente())return false;
     cloud=nubeNoAtrasada(uid,base,cloud);
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).

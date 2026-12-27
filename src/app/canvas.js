@@ -314,7 +314,21 @@ async function canvasGet(path,params){
   return r&&r.data;
 }
 async function cursosCanvas(){
-  return cursosCanvasDelSemestre(await canvasGet('courses',{enrollment_state:'active','include[]':['term'],per_page:50}));
+  return cursosCanvasDelSemestre(listaCanvas(await canvasGet('courses',{enrollment_state:'active','include[]':['term'],per_page:50})));
+}
+// Canvas contesta con una lista, aunque sea vacía. Otra cosa (una página de
+// mantención, una respuesta cortada) es una falla, no «no tienes ramos».
+function listaCanvas(datos){
+  if(!Array.isArray(datos))throw Object.assign(new Error('Canvas no respondió con una lista'),{code:'0'});
+  return datos;
+}
+// Si un curso no deja leer sus datos, los demás igual se traen. Se corta solo
+// si no hay conexión, si Canvas pide esperar o si el acceso venció.
+async function fallaTodoCanvas(error){
+  return !(Number(error?.code)>0)||await falloLecturaOpcionalCanvas(error);
+}
+function avisoCursosSinLeerCanvas(que,nombres){
+  return nombres.length?'No pudimos leer '+que+' de '+nombres.join(', ')+'.':'';
 }
 async function traerRamosCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
@@ -351,7 +365,8 @@ function isoMasDiasCanvas(ahora,dias){
 async function traerFechasCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
   avisoCanvas('Buscando fechas en Canvas…');
-  let propuestas=[],ramos=0,anunciosSinLeer=0,eventosSinLeer=0;
+  let propuestas=[],ramos=0,anunciosSinLeer=0,eventosSinLeer=0,ultimoFallo=null;
+  const sinTareas=[];
   const estado=S,cuenta=currentUser?.id||null;
   const ctx={estado,cuenta:currentUser?.id,periodo:semester(),tenant:S.tenant};
   // La revisión de sección y equipo reemplaza la vista de Ajustes: después de
@@ -369,7 +384,13 @@ async function traerFechasCanvas(vistaVigente=()=>true){
       const ramo=(estado.ramos||[]).find(r=>cursoCanvasParaRamo(r,cursos)?.id===c.id);
       if(!ramo)continue;
       ramos++;
-      const tareas=await canvasGet(`courses/${c.id}/assignments`,{bucket:'future',per_page:100});
+      let tareas=[];
+      try{tareas=listaCanvas(await canvasGet(`courses/${c.id}/assignments`,{bucket:'future',per_page:100}));}
+      catch(error){
+        if(!vigente())return;
+        if(await fallaTodoCanvas(error))throw error;
+        sinTareas.push(ramo.nombre);ultimoFallo=error;
+      }
       // Sin fechas, Canvas devuelve solo los eventos de hoy.
       let eventos=[];
       try{
@@ -393,6 +414,7 @@ async function traerFechasCanvas(vistaVigente=()=>true){
       lecturas.push({curso:c,ramo,tareas,eventos,anuncios});
       for(const k of Object.keys(conteos))conteos[k]+=r.conteos[k]||0;
     }
+    if(ramos&&sinTareas.length===ramos)throw ultimoFallo;
   }catch(e){if(vigente())await avisarErrorLecturaCanvas(e,'No pudimos leer las fechas. Revisa la conexión e intenta de nuevo.');return;}
   if(!vigente())return;
   // Guardar la sección puede completar fechas oficiales; las propuestas se
@@ -411,7 +433,7 @@ async function traerFechasCanvas(vistaVigente=()=>true){
   propuestas=proponer(new Date());
   avisoAnunciosCanvas=anunciosSinLeer?'No pudimos leer los anuncios de '+anunciosSinLeer+' curso'+(anunciosSinLeer===1?'':'s')+'.':'';
   const avisoEventos=eventosSinLeer?'No pudimos leer los eventos del calendario de '+eventosSinLeer+' curso'+(eventosSinLeer===1?'':'s')+'.':'';
-  const avisos=[avisoEventos,avisoAnunciosCanvas].filter(Boolean).join(' ');
+  const avisos=[avisoCursosSinLeerCanvas('las evaluaciones',sinTareas),avisoEventos,avisoAnunciosCanvas].filter(Boolean).join(' ');
   track('canvas_fechas',{propuestas:propuestas.length,sin_fecha:conteos.sinFecha,pasadas:conteos.pasadas,
     duplicadas:conteos.duplicadas,sin_destino:conteos.sinDestino,eventos:conteos.eventos,no_evaluacion:conteos.noEvaluacion,anuncios:propuestas.filter(p=>p.origen==='canvas-anuncio').length,anuncios_sin_leer:anunciosSinLeer});
   const continuar=()=>{

@@ -116,11 +116,11 @@ const PLAZO_RED_MS=15000,PLAZO_RAMOS_MS=30000,PLAZO_ARCHIVOS_MS=120000;
 function plazoDeRed(url){
   return url.includes('/storage/v1/')?PLAZO_ARCHIVOS_MS:url.includes('/user_ramos')?PLAZO_RAMOS_MS:PLAZO_RED_MS;
 }
-async function fetchConPlazo(entrada,opciones={}){
+async function fetchConPlazo(entrada,opciones={},plazo){
   const url=String((entrada&&entrada.url)||entrada),control=new AbortController(),suya=opciones.signal;
   const cortar=()=>control.abort();
   if(suya){if(suya.aborted)cortar();else suya.addEventListener('abort',cortar,{once:true});}
-  const reloj=setTimeout(cortar,plazoDeRed(url));
+  const reloj=setTimeout(cortar,plazo||plazoDeRed(url));
   try{
     const r=await fetch(entrada,{...opciones,signal:control.signal});
     // La respuesta también puede cortarse a la mitad: el plazo cubre el cuerpo.
@@ -132,6 +132,16 @@ async function fetchConPlazo(entrada,opciones={}){
     if(suya)suya.removeEventListener('abort',cortar);
   }
 }
+// ¿Falló la red o respondió mal GradeHub? No es lo mismo: a quien tiene internet
+// no se le pide revisarlo cuando la falla es del servidor. Auth pone status 0 (o
+// ninguno) si la consulta no llegó; las consultas a tablas solo dejan el texto.
+function falloDeRed(e){
+  if(!e||Number(e.status)>0)return false;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return true;
+  return /^(AuthRetryableFetchError|AbortError|TypeError)$/.test(String(e.name||''))||
+    /failed to fetch|load failed|networkerror|network request failed|aborterror|aborted/i.test(String(e.message||''));
+}
+function falloDeServidor(e){return Number(e&&e.status)>=500;}
 try{
   if(window.supabase && SUPABASE_URL.startsWith('http')){
     supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:fetchConPlazo},...(APP_NATIVA?{auth:{flowType:'pkce'}}:{})});

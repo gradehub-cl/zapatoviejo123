@@ -113,10 +113,17 @@ async function pedirLecturaProgramaPropio(id){
   try{
     const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
     if(!token)return null;
-    const r=await fetch(paginaPublica('/programa-sugerir'),{method:'POST',
-      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id})});
-    return await r.json().catch(()=>null);
-  }catch{return null;}
+    const r=await fetchConPlazo(paginaPublica('/programa-sugerir'),{method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id})},200000);
+    const datos=await r.json().catch(()=>null);
+    if(datos&&r.status<500)return datos;
+  }catch(e){
+    // Cortada por tiempo: el servidor puede seguir leyendo, y eso se consulta.
+    if(e?.name==='AbortError')return null;
+  }
+  // No se alcanzó a pedir: se puede volver a pedir.
+  lecturasProgramaPedidas.delete(id);
+  return null;
 }
 // Qué hace la persona con la propuesta (abrirla, llevarla al editor, guardarla
 // y si la cambió). Sin contenido: solo momentos y un sí o no.
@@ -626,7 +633,7 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false
   const datos={tenant,sigla,periodo,seccion};
   const botonSubir=caja.querySelector('.programa-pdf-boton'),estado=caja.querySelector('.programa-pdf-estado');
   const vista=caja.querySelector('[data-programa-vista]');
-  let timer=null,consultando=false,enfocado=null;
+  let timer=null,consultando=false,enfocado=null,sinPedir=false;
   // La acción principal va primero en la vista; sin ella queda «Actualizar estado».
   const enfocar=()=>{enfocado=vista.querySelector('button')||botonSubir;enfocado.focus({preventScroll:true});};
 
@@ -639,13 +646,16 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false
     consultando=true;
     try{
       const {data,error}=await pedirVista();
-      if(error||!vigente())return;
+      if(!vigente())return;
+      if(error){mostrarFallo();return;}
       // Envío propio sin lectura: se pide una vez (sin autorización, el
       // servidor responde sin leer y la persona lo arma a mano).
       if(!data?.estado&&programa?.estado==='pendiente'&&programa.id&&!lecturasProgramaPedidas.has(programa.id)){
+        if(sinPedir){mostrarFallo();return;}
         mostrar({estado:'procesando'});
         consultando=false;
         await pedirLecturaProgramaPropio(programa.id);
+        sinPedir=!lecturasProgramaPedidas.has(programa.id);
         if(vigente())void consultar(turnos);
         return;
       }
@@ -657,11 +667,20 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false
       enfocado=null;
       if(data?.estado==='procesando'&&turnos>0&&document.visibilityState!=='hidden'&&caja.closest('.screen.active')){
         timer=setTimeout(()=>{if(document.visibilityState!=='hidden'&&caja.closest('.screen.active'))void consultar(turnos-1);},6000);
-      }
-    }catch{}
+      }else if(data?.estado==='procesando'&&turnos<=0)
+        caja.querySelector('.programa-pdf-estado').textContent='Está tardando más de lo normal. Puedes seguir usando la app y tocar «Actualizar estado» en unos minutos.';
+    }catch{if(vigente())mostrarFallo();}
     finally{consultando=false;}
   };
 
+  // Antes la tarjeta seguía diciendo «Leyendo tu programa» aunque la consulta
+  // hubiera fallado. Con algo ya mostrado (las ponderaciones, un motivo) no se toca.
+  const mostrarFallo=()=>{
+    if(vista.dataset.fasePrograma!=='leyendo')return;
+    ponerTarjetaProgramaPdf(caja,'No pudimos ver cómo va la lectura','Tu programa está guardado. Revisa tu conexión y toca «Actualizar estado».');
+    const icono=caja.querySelector('.programa-pdf-icono');
+    if(icono)icono.innerHTML=ICONO_PROGRAMA_PDF;
+  };
   const mostrar=data=>{
     const fase=data?.estado;
     if(data?.propuesta){
@@ -737,7 +756,7 @@ async function borrarProgramasAntesDeCuenta(){
   const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
   if(!token)throw Error('Sin sesión');
   const origen=typeof enAppNativa==='function'&&enAppNativa()?'https://gradehub.cl':'';
-  const r=await fetch(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const r=await fetchConPlazo(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}},60000);
   if(!r.ok)throw Error('No se completó el borrado de programas');
   return true;
 }

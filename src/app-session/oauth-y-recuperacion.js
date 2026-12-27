@@ -169,7 +169,7 @@ if(typeof APP_NATIVA!=='undefined'&&APP_NATIVA&&window.Capacitor.Plugins){
 // el flujo de la web, que es donde se abre el enlace, y no guarda nada.
 function clienteRecuperacion(){
   if(!APP_NATIVA)return supabaseClient;
-  return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{
+  return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:fetchConPlazo},auth:{
     flowType:'implicit',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'gradehub-recuperar'
   }});
 }
