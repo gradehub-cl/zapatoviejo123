@@ -6,8 +6,9 @@ import WebKit
 // (PortalUCPlugin.swift; Lucas, 26-12-2026: «mismo estilo, diseño,
 // animaciones»). La persona escribe su usuario y clave FEN en un formulario
 // propio. La clave vive solo en memoria mientras dura la hoja, se escribe
-// únicamente en el formulario de https://docenciaweb.fen.uchile.cl y se borra
-// al cerrar: nunca llega a GradeHub ni queda guardada. Con esa sesión, en un
+// únicamente en el formulario de entrada de https://docenciaweb.fen.uchile.cl y,
+// si lo pide, en el de https://registrocurricular.fen.uchile.cl, y se borra al
+// cerrar: nunca llega a GradeHub ni queda guardada. Con esa sesión, en un
 // navegador aparte que no guarda nada en disco, la app lee sus cursos,
 // solemnes y programas, y después las notas de Registro Curricular. No hay
 // canal de la página hacia la app.
@@ -79,7 +80,7 @@ enum FENPolitica {
     // destino y no por el campo de clave: todas las páginas de Docencia Web
     // traen otro, oculto, para firmar el Código de Ética (visto 26-12-2026).
     static let scriptLogin = #"""
-const esLaFEN=d=>{try{const u=new URL(d,location.href);return u.protocol==='https:'&&u.host==='docenciaweb.fen.uchile.cl';}catch(e){return false;}};
+const esLaFEN=d=>{try{const u=new URL(d,location.href);return u.protocol==='https:'&&u.host===location.host&&['docenciaweb.fen.uchile.cl','registrocurricular.fen.uchile.cl'].includes(u.host);}catch(e){return false;}};
 if(!esLaFEN(location.href))return 'otro-sitio';
 const form=document.querySelector('form[action*="ValidaAcceso"]');
 if(!form)return 'sin-form';
@@ -203,6 +204,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
     private var lecturasFallidas = 0
     private var irAlRegistro = false
     private var porElInicio = false
+    private var enviadoAlRegistro = false
     // Con usuario y clave: solo en memoria, y se borran en `terminar`.
     private var usuario: String?
     private var clave: String?
@@ -477,7 +479,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
         trae.isLayoutMarginsRelativeArrangement = true
         trae.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14)
 
-        let promesa = texto("Tu clave va directo de tu teléfono a la FEN (docenciaweb.fen.uchile.cl). No pasa por GradeHub y no se guarda: se borra al terminar.", .footnote)
+        let promesa = texto("Tu clave va directo de tu teléfono a los sitios de la FEN (Docencia Web y Registro Curricular). No pasa por GradeHub y no se guarda: se borra al terminar.", .footnote)
         promesa.textColor = .secondaryLabel
         let candado = simbolo("lock.shield", .footnote, color: .secondaryLabel)
         let partesNota: [UIView] = [candado, promesa]
@@ -628,6 +630,7 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
         docencia = nil
         irAlRegistro = false
         porElInicio = false
+        enviadoAlRegistro = false
         // La clave no queda escrita en la pantalla.
         campoClave.text = nil
         cajaError.isHidden = true
@@ -863,8 +866,33 @@ final class FENViewController: UIViewController, WKNavigationDelegate, UITextFie
                 self.webView.load(URLRequest(url: FENPolitica.registroInicio))
                 return
             }
+            if estado == "login" && !self.enviadoAlRegistro && self.usuario != nil {
+                self.anotar("registro:login-entrar")
+                self.entrarAlRegistro()
+                return
+            }
             self.anotar("registro:" + estado)
             self.terminarCon(notas: estado == "ok" ? FENPolitica.lista(dic["notas"]) : nil)
+        }
+    }
+
+    // Registro Curricular tiene su propia entrada, con el mismo formulario y la
+    // misma cuenta que Docencia Web (visto 26-12-2026). Si no reconoce la sesión
+    // se entra ahí una sola vez, con lo que la persona ya escribió.
+    private func entrarAlRegistro() {
+        guard FENPolitica.enRegistro(webView.url), let u = usuario, let c = clave else { terminarCon(notas: nil); return }
+        enviadoAlRegistro = true
+        progreso("Entrando a tus notas…", paso: 2)
+        let esta = generacion
+        webView.callAsyncJavaScript(FENPolitica.scriptLogin, arguments: ["usuario": u, "clave": c, "enviar": true],
+                                    in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, self.alTerminar != nil else { return }
+            var estado = ""
+            if case .success(let valor) = resultado, let e = valor as? String { estado = e }
+            // Enviado, o la página cambió antes de contestar: sigue la próxima.
+            if estado == "enviado" || estado.isEmpty || esta != self.generacion { return }
+            self.anotar("registro-login:" + estado)
+            self.terminarCon(notas: nil)
         }
     }
 
