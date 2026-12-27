@@ -15,7 +15,7 @@ function obTrackPaso(){
 // era no dárselo puesto.
 function obIniciar(){
   obOrdenUniversidadPrimero=false;
-  obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;
+  obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;obEstadoMiUC('');
   // Solo el borrador del onboarding: no modifica el semestre de S.
   obGeneracion=null;selectedSem=1;obSemManual=false;obVerano=false;obSemInvalido=false;
   const semestreEditar=document.getElementById('ob-sem-editar');if(semestreEditar)semestreEditar.hidden=true;
@@ -95,8 +95,8 @@ function obRender(){
   if(nota)nota.hidden=obTipo==='profesor';
   const next=document.getElementById('ob-next');
   if(next){
-    next.textContent=obStep===OB_PASO_PROFESOR?'Enviar postulación':obStep===OB_TOTAL?(obRamos.length?`Continuar con ${obRamos.length} ramo${obRamos.length!==1?'s':''}`:'Continuar sin ramos'):'Continuar';
-    next.disabled=obEnviandoProfesor||!obStepValid(obStep);
+    next.textContent=obStep===OB_PASO_PROFESOR?'Enviar postulación':obStep===OB_PASO_MIUC?(obTrayendoMiUC?'Abriendo la UC…':'Entrar con mi cuenta UC'):obStep===OB_TOTAL?(obRamos.length?`Continuar con ${obRamos.length} ramo${obRamos.length!==1?'s':''}`:'Continuar sin ramos'):'Continuar';
+    next.disabled=obEnviandoProfesor||obTrayendoMiUC||!obStepValid(obStep);
   }
   // Solo al cambiar de paso: marcar ramos también llama obRender y debe
   // conservar el foco y la posición. El título orienta sin abrir el teclado.
@@ -115,12 +115,13 @@ function obRender(){
 // profesor va del 1 a su paso propio.
 function obNext(){
   if(!obStepValid(obStep))return;
+  if(obStep===OB_PASO_MIUC){void obTraerMiUC();return;}
   const pasos=obPasos(),i=pasos.indexOf(obStep);
   if(i>=0&&i<pasos.length-1){obStep=pasos[i+1];obRender();}
   else completeOnboarding();
 }
 function obBack(){
-  if(obEnviandoProfesor)return;
+  if(obEnviandoProfesor||obTrayendoMiUC)return;
   const pasos=obPasos(),i=pasos.indexOf(obStep);
   if(i>0){obStep=pasos[i-1];obRender();}
   else signOut();
@@ -266,8 +267,8 @@ async function completarOnboardingProfesor(name){
 // terminar se muestra el resumen de siempre, contando lo que quedó en el
 // semestre. Al cancelar se sigue en el paso de ramos (obSubirFotoHorario).
 function abrirFotoHorarioOnboarding(miUC=false){
-  // Eligió Mi UC: trae todo (semestre y semestres pasados) con un login.
-  if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
+  // Ya trajo todo de Mi UC (obTraerMiUC): sigue la revisión por pasos.
+  if(miUC&&_miucTodo){revisarMiUCOnboarding();return;}
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
@@ -281,14 +282,16 @@ function abrirFotoHorarioOnboarding(miUC=false){
 // Encendida para todo estudiante UC desde su 2.º semestre (Lucas, 2026-11-11).
 function ofertaFichaOnboardingHTML(){
   if(!(Number(S.careerSemestre)>1)||!avanceCurricularDisponible()||(S.historial||[]).length)return '';
-  if(typeof portalUCDisponible==='function'&&portalUCDisponible())return `<button type="button" class="ob-ficha-oferta" onclick="abrirFichaDesdeMiUC()">
+  if(typeof portalUCDisponible==='function'&&portalUCDisponible())return `<div class="ob-ficha-oferta">
       <strong>Carga todos tus semestres pasados de una</strong>
-      <span>Entras tú a la UC y traemos tu ficha académica para armar tu historial y tu PPA. Revisas todo antes de guardarlo.</span>
-    </button>`;
-  return `<button type="button" class="ob-ficha-oferta" onclick="openAvanceCurricular()">
+      <span>Entras tú a la UC y traemos tu ficha académica para armar tu historial y tu PPA. Te mostramos un resumen antes de guardar.</span>
+      <button type="button" class="btn-contorno" onclick="abrirFichaDesdeMiUC()">Traer desde Mi UC</button>
+    </div>`;
+  return `<div class="ob-ficha-oferta">
       <strong>Carga todos tus semestres pasados de una</strong>
       <span>Sube tu ficha académica en PDF y armamos tu historial y tu PPA.</span>
-    </button>`;
+      <button type="button" class="btn-contorno" onclick="openAvanceCurricular()">Subir mi ficha</button>
+    </div>`;
 }
 // Abre la hoja de semestres anteriores y, de una, la página de la UC.
 function abrirFichaDesdeMiUC(){

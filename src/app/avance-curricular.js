@@ -4,8 +4,9 @@
 // que `guardarSemestreAnterior`: nota final en `avgOverride`, sin evaluaciones y
 // sin campos nuevos en `S`.
 //
-// Solo agrega semestres que no estén en el historial: nunca toca uno existente
-// ni el semestre en curso. El texto pegado no se guarda ni se manda a ninguna parte.
+// Solo agrega semestres que no estén en el historial: de uno existente apenas
+// completa la nota final de un ramo que quedó esperándola, y nunca toca el
+// semestre en curso. El texto pegado no se guarda ni se manda a ninguna parte.
 const SIGLA_AVANCE_RE=/(?<![A-Z0-9])[A-Z]{3}[0-9]{3,4}[A-Z]?(?![A-Z0-9])/g;
 const NOTA_AVANCE_RE=/(?<![\w.,\/-])[1-7][.,][0-9](?![\d.,])/g;
 // 202420 es como el portal UC escribe 2024-1; los otros son como se ve en la
@@ -93,6 +94,14 @@ function bloqueoAvance(fila,historial,actual){
   return (historial||[]).some(h=>h&&(h.label===fila.periodo||ordenSemestre(h.label)===orden))?'ya-esta':null;
 }
 
+// El ramo de un semestre ya guardado que sigue sin nota final, o null.
+function ramoEsperandoNota(fila,historial){
+  const orden=fila.periodo&&typeof fila.nota==='number'?ordenSemestre(fila.periodo):null;
+  const h=orden===null?null:(historial||[]).find(x=>x&&Array.isArray(x.ramos)&&ordenSemestre(x.label)===orden);
+  const r=h&&h.ramos.find(x=>x&&siglaRamoCanvas(x)===fila.sigla&&cierreRamoIncompleto(x,h.ramos));
+  return r?{h,r}:null;
+}
+
 // El primer historial manda como "semestre anterior" en Estadísticas, así que un
 // semestre viejo no puede quedar arriba de uno más nuevo.
 function insertarEnHistorial(historial,entrada){
@@ -107,7 +116,7 @@ function insertarEnHistorial(historial,entrada){
 function ramosHistorialAvance(filas){
   return filas.map(r=>({
     id:uid(),nombre:r.nombre,sigla:r.sigla,color:COLORS[Math.floor(Math.random()*COLORS.length)],
-    creditos:r.creditos,avgOverride:r.nota,categorias:[],origen:{manual:true}
+    creditos:r.creditos,...(r.sinNota?{cierreIncompleto:true,...(r.seccion!=null?{seccion:r.seccion}:{})}:{avgOverride:r.nota}),categorias:[],origen:{manual:true}
   }));
 }
 
@@ -236,8 +245,8 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
     const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.
     const creditos=typeof r.creditos==='number'?r.creditos:(creditosDe(nombre,S.tenant,null,r.sigla)??null);
-    return {...r,nombre,creditos,bloqueo:bloqueoAvance(r,S.historial,actual),marcada:true};
-  });
+    return {...r,nombre,creditos,completar:!!ramoEsperandoNota(r,S.historial),marcada:true};
+  }).map(r=>({...r,bloqueo:r.completar?null:bloqueoAvance(r,S.historial,actual)})).filter(r=>!r.sinNota||(!r.bloqueo&&r.creditos!==0));
   avance={
     filas:conDatos.filter(r=>!r.bloqueo).sort((a,b)=>ordenSemestre(b.periodo)-ordenSemestre(a.periodo)),
     bloqueadas:conDatos.filter(r=>r.bloqueo),
@@ -273,10 +282,10 @@ function renderRevisionAvance(){
     <label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:6px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
       <input type="checkbox" ${r.marcada?'checked':''} onchange="marcarAvance(${i},this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span style="flex:1;min-width:0;font-size:0.875rem;color:var(--fg);">${esc(r.nombre)} <span class="rep-tag">${esc(r.sigla)}</span></span>
-      <span style="font-size:0.875rem;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;">${nf(r.nota,1)}</span>
+      <span style="font-size:0.875rem;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;">${r.sinNota?'Sin nota':nf(r.nota,1)}</span>
     </label>`;
   }).join('');
-  const fuera=textoNoImportadosAvance();
+  const fuera=textoNoImportadosAvance(),esperan=avance.filas.filter(r=>r.sinNota).length;
   // Desde una propuesta del agente (agentes-inicio.js) no hay paso anterior:
   // «Atrás» pasa a ser Descartar y se dice de dónde salieron las notas.
   const propuesta=avance.propuesta||null;
@@ -291,6 +300,7 @@ function renderRevisionAvance(){
       ${filas?'Compara con tu portal y desmarca lo que no calce. Se agregan como semestres nuevos a tu historial.':'No hay semestres nuevos para agregar.'}
     </p>
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
+    ${esperan?`<p class="settings-help">La UC todavía no publica ${esperan===1?'la nota final de un ramo':`la nota final de ${esperan} ramos`}. ${esperan===1?'Lo guardamos':'Los guardamos'} igual y pones la nota cuando salga.</p>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
     ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
     ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
@@ -299,6 +309,11 @@ function renderRevisionAvance(){
       ${pasoMiUCAca&&!algoQueGuardar?'<button type="button" class="btn-confirm" onclick="seguirPasoMiUC(\'saltado\')">Seguir</button>':'<button class="btn-confirm" id="m-avance-guardar" onclick="guardarAvanceCurricular()"></button>'}
     </div>`;
   actualizarBotonAvance();
+  // «Guardar todo» de Mi UC (portal-uc.js): lo marcado se guarda sin este paso.
+  if(!propuesta&&typeof guardaSoloMiUC==='function'&&guardaSoloMiUC('pasados')){
+    if(algoQueGuardar)guardarAvanceCurricular();else seguirPasoMiUC('aldia');
+    return;
+  }
   openModal();
 }
 
@@ -317,23 +332,30 @@ function actualizarBotonAvance(){
 }
 
 function guardarAvanceCurricular(){
-  const porSemestre=new Map();
+  const porSemestre=new Map(),completar=[];
   for(const r of avance.filas){
     if(!r.marcada)continue;
+    if(r.completar){completar.push(r);continue;}
     if(!porSemestre.has(r.periodo))porSemestre.set(r.periodo,[]);
     porSemestre.get(r.periodo).push(r);
   }
   const registro=avance.registro||null;
   const finales=notasUCListas()?avance.finales:null;
-  if(!porSemestre.size&&!registro&&!finales)return;
+  if(!porSemestre.size&&!completar.length&&!registro&&!finales)return;
   if(registro)S.registroUC=registro;
   let total=0;
+  for(const fila of completar){
+    const e=ramoEsperandoNota(fila,S.historial);if(!e)continue;
+    e.r.notaOficial=fila.nota;e.r.cierreIncompleto=false;recomputeHistGpa(e.h);total++;
+  }
   for(const [label,filas] of porSemestre){
     const ramos=ramosHistorialAvance(filas);
     total+=ramos.length;
     insertarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),manual:true,gpa:gpa(ramos),ramos});
   }
-  if(porSemestre.size||registro)save();
+  if(typeof ajustarSemestreConMiUC==='function')ajustarSemestreConMiUC([...porSemestre.values()].flat());
+  if(porSemestre.size||total||registro)save();
+  if(porSemestre.size&&typeof _miucTodo!=='undefined'&&_miucTodo&&_miucTodo.ingresoCorregido&&typeof syncProfile==='function')syncProfile();
   track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(finales?{finales:finales.notas.size}:{}),...(avance.propuesta?{agente:true}:{})});
   // Primero se guarda y después se marca la propuesta: si la red falla, la
   // persona tiene sus semestres y la propuesta se cierra sola al volver.

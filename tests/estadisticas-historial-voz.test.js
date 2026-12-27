@@ -75,6 +75,11 @@ chk('Programación: se ve «Cierre incompleto»',/<small class="cierre-incomplet
 chk('Programación: y la voz lo dice antes de la acción',/Cierre incompleto.*\. Editar promedio$/.test(pro.voz));
 chk('las demás no lo dicen',['Álgebra','Física','Química','Economía'].every(n=>!f[n].voz.includes('Cierre incompleto')));
 
+// Traído de Mi UC sin su final: dice qué falta, no «Cierre incompleto» (Lucas, 26-12-2026).
+c.r={id:'u',nombre:'Ramo sintético',creditos:10,cierreIncompleto:true,categorias:[],origen:{manual:true}};
+chk('de la universidad y sin final: dice que falta la nota',run('textoCierreIncompleto(r)')==='Todavía sin nota en tu universidad. Toca para ponerla');
+chk('y la voz también',/, sin nota, Todavía sin nota en tu universidad, 10 créditos\. Editar promedio$/.test(run('nombreVozHistRamo(r,null,true)')));
+
 console.log('\n=== Lo visible no cambia ===');
 chk('Álgebra: mismo texto a la vista',f['Álgebra'].visible==='Álgebra 6 cr 6,2');
 chk('Física: mismo texto a la vista',f['Física'].visible==='Física 6 cr 2,8');

@@ -199,7 +199,7 @@ function nombreVozHistRamo(r,avg,incompleto){
   const nota=fmtNotaRamo(r,avg),estado={good:'aprobado',warn:'al borde',bad:'reprobado'}[nivelColorRamo(r,avg)];
   const partes=[r.nombre,nota==='—'?'sin nota':nota];
   if(estado)partes.push(estado);
-  if(incompleto)partes.push('Cierre incompleto');
+  if(incompleto)partes.push(textoCierreIncompleto(r).split('. ')[0]);
   if(r.creditos)partes.push(`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`);
   return partes.join(', ')+'. Editar promedio';
 }
@@ -240,7 +240,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
         const ramosRows=ramosHistorial.map(r=>{
           const avg=histRamoAvg(r,h.ramos),incompleto=cierreRamoIncompleto(r,h.ramos);
           return `<button class="hist-ramo-row" onclick="openEditHistRamoModal('${esc(h.id)}','${esc(r.id)}')" aria-label="${esc(nombreVozHistRamo(r,avg,incompleto))}">
-            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
+            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">'+textoCierreIncompleto(r)+'</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           </button>`;
