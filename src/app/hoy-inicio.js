@@ -169,7 +169,10 @@ function hoyAnio(hoy){
   const mes=Number(hoy.slice(5,7)),anio=Number(hoy.slice(0,4))-(mes===1?1:0);
   if(mes!==12&&mes!==1)return null;
   const h=hoyHistorial().map(x=>({cod:codigoPeriodo(x.label),v:x.v,ramos:x.h.ramos}));
-  if((S.ramos||[]).length)h.push({cod:codigoPeriodo(etiquetaPeriodoRamos()),v:gpa(S.ramos),ramos:S.ramos});
+  // El semestre sin archivar cuenta solo con todas sus notas: con un 5,5 al 30%
+  // decía «aprobaste» de un ramo que seguía en curso.
+  const cerrado=r=>notaPortalValida(r.notaOficial)||ramoConFinalCerrada(r,S.ramos);
+  if((S.ramos||[]).length&&S.ramos.every(cerrado))h.push({cod:codigoPeriodo(etiquetaPeriodoRamos()),v:gpa(S.ramos),ramos:S.ramos});
   const s=[1,2].map(n=>h.find(x=>x.cod===`${anio}-${n}`));
   if(s.some(x=>!x||x.v===null))return null;
   const n=s.flatMap(x=>x.ramos.filter(r=>{const v=notaRamoParaResumen(r,x.ramos);return Number.isFinite(v)&&notaAprobadaRamo(r,v);})).length;
