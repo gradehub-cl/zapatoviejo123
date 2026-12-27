@@ -9529,7 +9529,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-fila[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ficha-fila:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--ficha-radio);}
 #screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila,
-#screen-ramo.ficha-v2 :is(#ramo-como-les-fue:not([hidden])~#ramo-compartir,.horario-ficha:not(:empty)+#ramo-compartir){border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 :is(#ramo-como-les-fue:not([hidden])~.ficha-fila,.horario-ficha:not(:empty)~.ficha-fila,.ficha-fila:not([hidden])~#ramo-compartir){border-top:1px solid var(--border);}
 #screen-ramo.ficha-v2 .ficha-fila-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
 #screen-ramo.ficha-v2 .ficha-fila-ico .ic{width:18px;height:18px;}
 #screen-ramo.ficha-v2 .ficha-fila-txt{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;}
@@ -10386,4 +10386,10 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
    .app-nativa #bienvenida .bv-semaforo .bv-ok{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}
 }
 @media(max-height:700px){.app-nativa #bienvenida .bv-logo{display:none;} .app-nativa #bienvenida .bv-textos{min-height:0;} .app-nativa #bienvenida .bv-fila{min-height:36px;}.app-nativa #bienvenida .bv-busca{height:40px;}.app-nativa #bienvenida .bv-col{gap:8px;} .app-nativa #bienvenida .bv-anillo,.app-nativa #bienvenida .bv-anillo svg{width:160px;height:160px;}}
-
+/* Perfil › Widgets: pasos numerados y una tarjeta con los que hay. */
+.app-nativa .widgets-pasos{display:grid;gap:10px;margin:0 0 18px;padding-left:1.4em;font-size:.9375rem;line-height:1.45;color:var(--fg);}
+.app-nativa .widgets-lista{margin:0 0 16px;padding:0 16px;border-radius:14px;background:var(--card);list-style:none;}
+.app-nativa .widgets-lista li{display:flex;flex-direction:column;gap:1px;padding:10px 0;font-size:.9375rem;color:var(--fg);}
+.app-nativa .widgets-lista li+li{border-top:1px solid var(--border);}
+.app-nativa .widgets-lista b{font-weight:500;}
+.app-nativa .widgets-lista span{font-size:.8125rem;color:var(--fg2);}
