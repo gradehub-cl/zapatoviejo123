@@ -472,5 +472,12 @@ print("PASS política Swift de Mi UC")`);
     console.log(execFileSync(path.join(dir,'prueba'),{encoding:'utf8'}).trim());
   }finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
+await check('tras un error vuelve el título propio, y el botón de traer lleva el color de la app',()=>{
+  const swift=leer('ios/App/App/PortalUCPlugin.swift');
+  const cuerpo=n=>{const i=swift.indexOf('private func '+n+'(');assert.ok(i>0,n);return swift.slice(i,swift.indexOf('\n    }',i));};
+  assert.match(cuerpo('errorEnFormulario'),/tituloPropio\(\)/);
+  assert.match(cuerpo('actualizarLugar'),/if formulario\.superview == nil \|\| formulario\.isHidden \{\s*let host/,'la dirección solo sobre la página de la UC');
+  assert.match(swift,/estilo\.baseBackgroundColor = acento\s*estilo\.baseForegroundColor = sobreAcento\s*traer\.configuration = estilo/);
+});
 console.log(`PASS Mi UC en la app: ${ok} casos`);
 })().catch(e=>{console.error(e);process.exitCode=1});
