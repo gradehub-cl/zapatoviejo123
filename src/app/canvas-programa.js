@@ -124,20 +124,23 @@ async function programaDesdeArchivosCanvas(cursoId,sigla){
   const p=pluginCanvas();if(!p||typeof p.archivosCurso!=='function')return null;
   let lista;
   try{const r=await p.archivosCurso({curso:cursoId});lista=Array.isArray(r&&r.data)?r.data:[];}
-  catch(e){return {resultado:{estado:'sin_acceso',filas:[]},archivo:null};}
+  catch(e){
+    // Canvas dijo que no (401, 403, 404) o no se pudo llegar: no es lo mismo.
+    return {resultado:{estado:/^40[134]$/.test(String(e&&e.code))?'sin_acceso':'sin_leer',filas:[]},archivo:null};
+  }
   const candidatos=archivosProgramaCanvas(lista);
   // Cuántos se revisaron, para que «no lo encontramos» diga algo concreto.
   if(!candidatos.length)return {resultado:{estado:'sin_archivo',filas:[],revisados:lista.length},archivo:null};
-  let mejor=null;
+  let mejor=null,fallidos=0;
   for(const a of candidatos){
     let leido;
-    try{leido=await p.leerArchivo({curso:cursoId,archivo:a.id});}catch(e){continue;}
+    try{leido=await p.leerArchivo({curso:cursoId,archivo:a.id});}catch(e){fallidos++;continue;}
     const texto=String(leido&&leido.texto||'');
     const resultado=texto.trim()?pautaDesdeProgramaCanvas({texto,archivo:false,recortado:!!leido.recortado},sigla):{estado:'escaneado',filas:[]};
     if(resultado.estado==='propuesta')return {resultado,archivo:a.nombre};
     if(!mejor||(!mejor.resultado.texto&&resultado.texto))mejor={resultado,archivo:a.nombre};
   }
-  return mejor||{resultado:{estado:'sin_archivo',filas:[]},archivo:null};
+  return mejor||{resultado:{estado:'sin_leer',filas:[],fallidos},archivo:null};
 }
 // Este flujo importa el documento original. La coincidencia de sigla sola
 // no basta: Canvas puede tener cursos de distintos períodos y secciones.
@@ -175,6 +178,7 @@ function mensajeProgramaCanvas(res){
     incompleto:'Solo recibimos parte del programa. Revisa el texto antes de ingresar sus reglas y porcentajes.',
     alternativas:'El programa presenta alternativas o condiciones que requieren revisión. Comprueba cuál te corresponde.',
     sin_archivo:(res.revisados?'Revisamos '+res.revisados+' archivo'+(res.revisados===1?'':'s')+' del curso en Canvas y ninguno parece el programa.':'Este curso no tiene archivos visibles en Canvas.')+' Escribe las evaluaciones con su porcentaje.',
+    sin_leer:(res.fallidos?'Encontramos el programa en Canvas, pero no pudimos abrirlo.':'No pudimos revisar los archivos de este curso en Canvas.')+' Revisa tu conexión e intenta de nuevo, o escribe las evaluaciones con su porcentaje.',
     sin_acceso:'Canvas no nos dejó ver los archivos de este curso. Escribe las evaluaciones con su porcentaje.',
     escaneado:'El programa está escaneado como imagen y no se puede leer. Copia los porcentajes del programa.',
     archivo:'El programa está como archivo en Canvas y no pudimos leerlo. Actualiza la app o copia los porcentajes del programa.',
@@ -195,10 +199,12 @@ function canvasProgramaEditorHTML(){
   let cuerpo;
   if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="leerProgramaCanvas">Leer el programa de Canvas</button></div>';
   else if(d.cargando)cuerpo='<div class="pauta-plantillas-nota" role="status">Leyendo el programa…</div>';
-  else if(d.error)cuerpo='<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>';
+  else if(d.error)cuerpo=errorLecturaCanvasHTML(d,'leerProgramaCanvas');
   else if(usado)cuerpo=revisionReglasProgramaHTML(r,d.resultado);
   else if(d.resultado.estado!=='propuesta'){
     cuerpo='<p role="status">'+esc(mensajeProgramaCanvas(d.resultado))+'</p>'+citasPendientesCanvasHTML(d.resultado);
+    if(d.resultado.estado==='sin_leer')
+      cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="leerProgramaCanvas">Reintentar</button></div>';
     if(ofreceLectorDesdeEditorCanvas(r,d.resultado))
       cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="abrirProgramaPdfEditorCanvas">Leer el PDF por mí</button></div>'
         +'<div class="pauta-plantillas-nota">Buscamos el PDF del programa en tu Canvas y, con tu permiso, lo leemos para proponerte las ponderaciones.</div>';
@@ -236,7 +242,7 @@ async function leerProgramaCanvas(){
       // Sin pauta en el campo «programa», se busca entre los archivos del curso.
       if(['vacio','archivo','sin_seccion','sin_pesos'].includes(resultado.estado)){
         let desdeArchivos=null;
-        try{desdeArchivos=await programaDesdeArchivosCanvas(curso.id,sigla);}catch(e){}
+        try{desdeArchivos=await programaDesdeArchivosCanvas(curso.id,sigla);}catch(e){desdeArchivos={resultado:{estado:'sin_leer',filas:[]},archivo:null};}
         if(desdeArchivos&&(desdeArchivos.resultado.estado==='propuesta'||(['vacio','archivo','sin_seccion'].includes(resultado.estado)&&(!resultado.texto||desdeArchivos.resultado.texto)))){
           resultado=desdeArchivos.resultado;archivo=desdeArchivos.archivo;
         }
@@ -245,7 +251,7 @@ async function leerProgramaCanvas(){
       canvasProgramaRamo.set(id,{resultado,archivo});
       track('canvas_programa',{estado:resultado.estado,evaluaciones:resultado.filas.length,senales:(resultado.senales||[]).length,desde_archivo:!!archivo});
     }
-  }catch(e){if(!vigente())return;canvasProgramaRamo.set(id,{error:'No pudimos leer Canvas. Revisa la conexión o el token.'});}
+  }catch(e){if(!vigente())return;canvasProgramaRamo.set(id,{error:'No pudimos leer Canvas. Revisa la conexión o el token.',reintentar:true});}
   repintarProgramaCanvas();
 }
 // Lleva la propuesta al borrador del editor. Una evaluación con el mismo

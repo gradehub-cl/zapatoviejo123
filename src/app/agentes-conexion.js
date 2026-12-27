@@ -515,7 +515,10 @@ async function pedirCanvasAgente(metodo,cuerpo){
   const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
   const jwt=sesion&&sesion.session&&sesion.session.access_token;
   if(!jwt)throw Object.assign(new Error('Inicia sesión de nuevo para seguir.'),{status:401});
-  const r=await fetch(urlConexionCanvasAgente(),{method:metodo,headers:{Authorization:'Bearer '+jwt,...(cuerpo?{'Content-Type':'application/json'}:{})},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})});
+  let r;
+  try{r=await fetchConPlazo(urlConexionCanvasAgente(),{method:metodo,headers:{Authorization:'Bearer '+jwt,...(cuerpo?{'Content-Type':'application/json'}:{})},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})},30000);}
+  // El navegador lo dice en inglés («Load failed»).
+  catch(e){throw Object.assign(new Error('No pudimos conectar. Revisa tu conexión e intenta de nuevo.'),{status:0});}
   let datos={};try{datos=await r.json();}catch(e){}
   if(!r.ok)throw Object.assign(new Error(datos.error||'No pudimos hablar con Canvas. Intenta de nuevo.'),{status:r.status});
   return datos;

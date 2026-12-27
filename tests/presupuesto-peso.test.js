@@ -83,7 +83,9 @@ const TOPES={
 // en todas las U. main estaba en 756,8 y suma 1,3: es la pantalla y sus estilos.
 // +2 KB (26-12-2026): lo mismo de app.js y sus estilos; main estaba en 758,9.
 // +1 KB (27-12-2026): lo mismo de app.js y app-session.js; main estaba en 760,9.
-const TOPE_AL_ABRIR=762*KB;
+// +1 KB (27-12-2026): los importadores (Canvas, horario, programa) dicen qué no
+// pudieron leer, con «Reintentar». main estaba en 761,4 y suma 0,8.
+const TOPE_AL_ABRIR=763*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

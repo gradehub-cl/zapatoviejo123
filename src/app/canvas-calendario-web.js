@@ -89,8 +89,8 @@ async function pedirCalendarioCanvas(url){
   let r,texto;
   // Sin señal, fetch rechaza con un TypeError en inglés («Load failed»): aviso propio.
   try{
-    r=await fetch(urlFuncionCanvasIcs(),{method:'POST',
-      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});
+    r=await fetchConPlazo(urlFuncionCanvasIcs(),{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})},30000);
     texto=await r.text();
   }catch(e){throw new Error('No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.');}
   if(!r.ok){let m='No pudimos leer tu calendario de Canvas.';try{m=JSON.parse(texto).error||m;}catch(e){}throw new Error(m);}
