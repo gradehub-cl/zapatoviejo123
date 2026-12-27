@@ -75,19 +75,16 @@ async function openMallaModal(){
   const indicacion=internados
     ?'Confirma cuáles internados inscribiste. La malla muestra el orden de referencia.'
     :'Desmarca los que no estés tomando. Los electivos los agregas aparte.';
-  const rows=_mallaList.map((n,i)=>`${i===desdeRepetir?'<h3 style="font-size:0.8125rem;font-weight:600;color:var(--fg2);margin:16px 2px 2px;">¿Repites alguno?</h3>':''}
-    <label style="display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
-      <input type="checkbox"${_mallaSel[n]?' checked':''} data-al-cambiar="toggleMalla" data-args="${argsAccion(i,'$marcado')}" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
-      <span style="font-size:0.875rem;color:var(--fg);">${esc(n)}</span>
-    </label>`).join('');
+  const filas=(desde,hasta)=>`<ul class="malla-ramos">${_mallaList.slice(desde,hasta).map((n,k)=>{const i=desde+k;return `
+    <li><label><input type="checkbox"${_mallaSel[n]?' checked':''} data-al-cambiar="toggleMalla" data-args="${argsAccion(i,'$marcado')}"/><span>${esc(n)}</span></label></li>`;}).join('')}</ul>`;
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg> Ramos de tu ${S.careerSemestre}° semestre</div>
-    <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:4px;">${esc(carrerasFor(S.tenant)[S.carrera]||'')}</p>
-    <p style="font-size:0.75rem;color:var(--fg3);margin-bottom:10px;">${esc(indicacion)}</p>
-    <div style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">${rows}</div>
-    <p id="malla-error" role="alert" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
+    <div class="modal-title">Ramos de tu ${S.careerSemestre}° semestre</div>
+    <p class="modal-desc">${esc([carrerasFor(S.tenant)[S.carrera],indicacion].filter(Boolean).join('. '))}</p>
+    ${desdeRepetir?filas(0,desdeRepetir):''}
+    ${_mallaList.length>desdeRepetir?`<h3 class="modal-label">¿Repites alguno?</h3>${filas(desdeRepetir)}`:''}
+    <p id="malla-error" class="malla-error" role="alert" hidden></p>
     <div class="modal-btns">
-      <button class="btn-cancel" data-accion="closeModal">Ahora no</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button class="btn-confirm" id="malla-btn" data-accion="confirmAddMalla" aria-describedby="malla-error">Agregar</button>
     </div>`;
   openModal();updateMallaBtn();
