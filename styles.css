@@ -2800,6 +2800,17 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 @media(hover:hover){.px-resultado:hover{background:color-mix(in srgb,var(--fg) 5%,var(--card));}}
 .px-sigla{font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap;}
 .px-nombre{flex:1;min-width:0;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Los nombres largos se leen enteros: cortados, dos ramos se veían iguales. */
+.px-resultado .px-nombre{white-space:normal;line-height:1.3;}
+.px-de-malla .px-nombre{color:var(--fg);}
+.px-de-malla .ic{flex:none;width:18px;height:18px;color:var(--primary);}
+.px-malla-sigla{flex:none;font-size:.75rem;color:var(--fg2);}
+.px-malla summary{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-size:.875rem;font-weight:600;color:var(--primary);cursor:pointer;}
+.px-malla-n{color:var(--fg2);font-weight:500;}
+.px-malla .px-label:first-of-type{margin-top:0;}
+.px-pasados{margin-top:8px;list-style:none;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
+.px-pasados p{margin:0;}
+.px-pasados .px-enlace{margin:0;}
 .px-chips{display:flex;flex-wrap:wrap;gap:6px;}
 .px-chip{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:22px;background:var(--card);color:var(--fg);font:inherit;font-size:0.8125rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;}
 .px-chip:focus-visible,.px-dia:focus-visible,.px-quitar:focus-visible,.px-enlace:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
@@ -2930,7 +2941,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-cerrar .ic{width:20px;height:20px;}
 .px-cerrar:focus-visible,.px-gd-abrir:focus-visible,.px-gd-icono:focus-visible,.px-sel:focus-visible,.px-flecha:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .px-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 300px;}
-.px-col{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 28px;}
+.px-col{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 28px;}
 .px-col-buscar{border-right:1px solid var(--border);}
 .px-col-detalle{border-left:1px solid var(--border);}
 .px-col-grilla{padding:20px 28px 28px;}
@@ -2938,6 +2949,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-seg{display:grid;grid-template-columns:1fr 1.2fr;gap:2px;margin:0 0 4px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent);}
 .px-seg button{min-height:44px;padding:0 4px;white-space:nowrap;border:0;border-radius:6px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
 .px-seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.14);}
+:root[data-modo="oscuro"] .px-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--fg) 16%,var(--card));}
+@media(prefers-color-scheme:dark){:root:not([data-modo="claro"]) .px-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--fg) 16%,var(--card));}}
 .px-seg button:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .px-pie:not(:empty){position:sticky;bottom:-28px;margin:16px -16px -28px;padding:4px 16px 16px;border-top:1px solid var(--border);background:var(--bg2);}
 .px-pantalla .px-pie .px-acciones{margin:8px 0 0;}
@@ -2968,7 +2981,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-dos{display:grid;grid-template-columns:1fr 1fr;}
 .px-aj-dos .px-aj-op{min-width:0;padding:4px;}
 .px-aj-sel{width:100%;padding:0 8px;}
-.px-aj-limpiar{margin-top:16px;}
+.px-enlace.px-aj-limpiar{margin:12px 0 0;}
+/* El mismo botón de limpiar que en la app: el de Chrome sale azul. */
+.px-buscar::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:0 -12px 0 0;background:var(--fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;}
 .px-aj-mas{margin:12px 0;}
 .px-aj-mas summary{min-height:44px;display:flex;align-items:center;font-size:.875rem;font-weight:600;color:var(--primary);cursor:pointer;}
 .px-aj-mas .px-aj-grupo:first-of-type{margin-top:4px;}
@@ -3050,6 +3065,25 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-mueve{margin:4px 0 8px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .opt-topes{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:16px;font-size:.875rem;cursor:pointer;}
 .opt-topes .px-aj-sel{flex:none;width:auto;min-width:120px;}
+/* Topes que aceptas: una fila por ramo y una columna por tipo de clase. Toda la
+   celda se toca (44 pt); la marca va en el centro. */
+.px-nota.opt-tp-nota{margin:0 0 8px;}
+.opt-tps{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:8px;background:var(--card);}
+.opt-tps th,.opt-tps td{padding:0;text-align:center;font-size:.8125rem;font-weight:600;color:var(--fg);}
+.opt-tps thead :is(th,td){height:32px;font-size:.75rem;font-weight:500;color:var(--fg2);}
+@media(min-width:1200px) and (max-width:1439px){.opt-tps thead th{font-size:.6875rem;}}
+.opt-tps tbody :is(th,td){height:44px;border-top:1px solid var(--border);}
+.opt-tps tbody th{padding-left:10px;text-align:left;}
+.opt-tps :is(th,td):first-child{width:31%;}
+.opt-tp{display:flex;align-items:center;justify-content:center;width:100%;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;}
+.opt-tp span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--fg3);border-radius:6px;}
+.opt-tp .ic{width:16px;height:16px;stroke-width:2.6;visibility:hidden;}
+.opt-tp:is([aria-checked="true"],[aria-checked="mixed"]) span{border-color:var(--fg);background:var(--fg);color:var(--card);}
+.opt-tp[aria-checked="true"] .ic{visibility:visible;}
+.opt-tp[aria-checked="mixed"] span::before{content:"";width:10px;height:2px;border-radius:1px;background:currentColor;}
+.opt-tp:focus-visible{outline:2px solid var(--primary);outline-offset:-3px;}
+@media(hover:hover){.opt-tp:hover span{border-color:var(--fg);}}
+.opt-tp-no{color:var(--fg3);}
 #px-cuantos .px-nota{margin:4px 0 12px;}
 .opt-seguro{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px 16px;}
 .opt-seguro .ic{width:18px;height:18px;}
@@ -3075,11 +3109,13 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-bloque{display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;min-height:58px;padding:6px 10px;border-radius:8px;text-align:left;
   background:color-mix(in srgb,var(--px-c) 16%,var(--card));box-shadow:inset 4px 0 0 var(--px-barra);}
 .px-ayu .px-bloque{background:var(--card);box-shadow:inset 4px 0 0 var(--px-barra),inset 0 0 0 1px color-mix(in srgb,var(--px-barra) 55%,transparent);}
-.px-tope .px-bloque{min-height:0;padding:4px 8px;}
-.px-grilla-grande td.px-tope{box-shadow:inset 0 0 0 2px var(--yellow);padding:2px;}
+/* Con tope, cada ramo en una línea: apilados estiraban la fila o se cortaba el segundo. */
+:root .px-tope .px-bloque{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;height:auto;min-height:26px;padding:2px 6px;border-radius:6px;}
+.px-tope .px-bloque+.px-bloque{margin-top:2px;}
+.px-tope .px-b-sigla{flex:none;}
+.px-grilla-grande td.px-tope{box-shadow:inset 0 0 0 2px var(--yellow);padding:3px;}
 .px-b-sigla{font-size:0.8125rem;font-weight:700;color:var(--fg);letter-spacing:0;}
 .px-b-tipo{font-size:0.6875rem;font-weight:500;color:var(--fg2);}
-.px-b-tope{display:block;padding:2px 8px;font-size:0.6875rem;font-weight:700;color:var(--fg);}
 .px-almuerzo th,.px-almuerzo td{height:18px;padding:0;background:none;}
 .px-almuerzo td span{display:flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--fg3);}
 .px-almuerzo td span::before,.px-almuerzo td span::after{content:'';flex:1;border-top:1px dashed var(--border);}
@@ -9822,7 +9858,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .px-incrustado .px-bloque{padding:6px 5px;box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
 :root .px-incrustado .px-ayu .px-bloque{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 :root .px-incrustado .px-b-sigla,:root .px-incrustado .px-b-tipo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-@media(min-width:1440px){:root :is(.px-incrustado,.am-incrustado) .px-cuerpo{grid-template-columns:320px minmax(0,1fr) 344px;}:root .px-incrustado .px-bloque{padding:6px 10px;}:root .px-incrustado .px-b-sigla{font-size:.8125rem;}}
+@media(min-width:1440px){:root :is(.px-incrustado,.am-incrustado) .px-cuerpo{grid-template-columns:320px minmax(0,1fr) 344px;}:root .px-incrustado .px-bloque{padding:6px 10px;}:root .px-incrustado .px-b-sigla{font-size:.8125rem;}:root .px-incrustado .px-tope .px-bloque{gap:4px;padding:2px 5px;}:root .px-incrustado .px-tope .px-b-sigla{font-size:.6875rem;}}
 :root .ah-grilla{overflow-x:visible;margin:0 0 16px;}
 /* Como en la maqueta: bloques con el color del ramo, sin franja a la izquierda (Lucas 15-12). */
 :root .ah-grilla .px-bloque{box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
@@ -9935,7 +9971,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-ramo-texto{display:flex;flex-direction:column;min-width:0;}
 .am-ramo-nombre{font-size:.9375rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .am-ramo-meta{font-size:.8125rem;color:var(--fg2);}
-.am-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .am-instruccion{margin:16px 0 8px;font-size:.9375rem;line-height:1.4;color:var(--fg);}
 .am-tipos{display:flex;gap:8px;margin:0 0 10px;}
 .am-tipo{width:auto;padding:0 16px;}
@@ -9948,13 +9983,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-inscripcion:not(:empty){margin-top:20px;}
 /* La columna de ramos en computador es angosta: el NRC va bajo el nombre. */
 @media(min-width:1024px){:root .am-inscripcion .ah-ramo{grid-template-columns:auto 1fr;}:root .am-inscripcion .px-nrc-btn{grid-column:2;justify-self:start;}}
-.am-opcional{font-weight:400;color:var(--fg3);}
-.am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+.am-seccion-zona input[type=text].am-seccion{width:112px;min-height:44px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
 .am-seccion-zona input[type=text].am-nrc{width:120px;}
 .am-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px;}
 .am-campos .am-bc{margin-left:0;}
-/* La sigla entera («MAT1620») cabe en la celda del teléfono. */
-@media(max-width:480px){.am-celda{padding:1px;}.am-b{padding:2px 0;}.am-b-sigla{font-size:.6875rem;letter-spacing:-.02em;}}
 .am-seccion-zona input[type=text].am-seccion:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-sug-titulo{margin-top:12px;}
 .am-sugerencias{display:flex;flex-wrap:wrap;gap:8px;}
@@ -9982,9 +10014,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
 .am-b-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 .am-b-sigla,.am-b-tipo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* La sigla entera («MAT1620») cabe en la celda del teléfono; en los más angostos,
+   en dos líneas. Va después de la base: antes, la base le ganaba y salía «MAT1…». */
+@media(max-width:480px){.am-celda{padding:1px;}.am-b{padding:2px 0;}.am-b-sigla{font-size:.6875rem;letter-spacing:-.02em;}}
+@media(max-width:374px){.am-b-sigla{white-space:normal;text-align:center;line-height:1.05;}}
 .am-b-tipo{font-weight:500;color:var(--fg2);}
 .am-sabado{margin:8px 0 0;}
-.am-resumen{margin:12px 0 0;font-size:.875rem;color:var(--fg2);}
+.am-resumen{margin:2px 0 0;font-size:.8125rem;line-height:1.4;color:var(--fg2);}
+.am-con-tope{color:var(--fg);}
+.am-con-tope .px-punto{display:inline-block;margin-right:5px;background:var(--yellow);}
 .am-acciones{display:flex;flex-direction:column;gap:8px;margin:16px 0 0;}
 .am-acciones .ah-principal{margin:0;}
 .am-acciones .btn-cancel{width:100%;min-height:44px;}
@@ -9995,7 +10033,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-fuente a{color:var(--primary);}
 @media(min-width:900px){
   .modal-sheet:has(.am-hoja){max-width:1080px;width:94vw;}
-  .am-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;}
+  .am-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 28px;align-items:start;}
+  .am-cuerpo .am-col-grilla{grid-area:1/2/3/3;}
   .am-instruccion{margin-top:0;}
   .am-grilla thead th:first-child,.am-grilla tbody th{width:64px;}
   .am-celda{min-height:52px;}
@@ -10020,7 +10059,19 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-incrustado .am-celda{min-height:48px;}
 .am-incrustado .px-col-grilla .px-enlace{margin-left:0;}
 .am-incrustado #am-aviso p .px-enlace{margin-block:-14px;}
-.px-col-buscar .am-chip{white-space:normal;line-height:1.3;text-align:left;}
+/* La sección va dentro de su ramo: suelta al final de la lista no se sabía de cuál era. */
+.am-ramo #am-seccion-caja{flex-basis:100%;padding:0 12px 4px 32px;}
+.am-ramo #am-seccion-caja .am-seccion-zona{margin:0;}
+/* Dentro de la tarjeta del ramo su nombre ya está arriba: queda solo para el
+   lector de pantalla y los dos campos caben en una línea. */
+.am-ramo #am-seccion-caja .am-de-ramo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.am-ramo #am-seccion-caja .am-campos{gap:0 12px;}
+.am-ramo #am-seccion-caja .am-campos>div{flex:1 1 96px;}
+.am-ramo #am-seccion-caja input[type=text].am-seccion{width:100%;}
+.am-ramo-datos>.px-enlace{margin-bottom:-8px;}
+:root .modal-sheet:has(.px-pantalla .am-hoja){width:100%;max-width:none;}
+/* Se desplaza cada columna, no la ventana: si no, el título y la X se iban. */
+.px-pantalla>.am-hoja{display:flex;flex-direction:column;flex:1;min-height:0;}
 .am-vacio{padding:4px 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
 /* La barra de la app queda en íconos mientras se arma el horario en computador
    (Lucas, 2026-12-26: «eso me tinca»). El nombre aparece al pasar el mouse o con

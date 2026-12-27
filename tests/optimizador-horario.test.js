@@ -55,16 +55,18 @@ const horasDe=m=>((MODULOS[m+1]&&m+1!==5?minutos(MODULOS[m+1][0]):minutos(MODULO
 const opinion=o=>o?(o.total*o.valor+4*.6)/(o.total+4):.6;
 function ingenuo({secciones,siglas,opiniones},pref={}){
   const riesgo=f=>ctx.optRiesgo({cupos:f.vacantes_disponibles,total:f.vacantes_total,...(pref.turno?pref.turno(f):{})});
-  const horas=f=>{const fijo=[],ayu=[];for(const x of f.horario)for(const d of x.dias)(x.tipo==='AYU'?ayu:fijo).push(d+x.modulo);return {fijo:[...new Set(fijo)],ayu:[...new Set(ayu)]};};
+  // `duro`: a lo que no puede faltar. De partida, todo menos las ayudantías.
+  const vale=f=>pref.falta?.includes(f.sigla)?['ayu','lab','cat']:pref.acepta?.[f.sigla]||['ayu'],tipoDe=x=>x.tipo==='AYU'?'ayu':x.tipo==='LAB'?'lab':'cat';
+  const horas=f=>{const fijo=[],ayu=[],duro=[],marca=[];for(const x of f.horario)for(const d of x.dias){const l=x.tipo==='AYU'?ayu:fijo,k=d+x.modulo;if(l.includes(k))continue;l.push(k);if(!vale(f).includes(tipoDe(x))){duro.push(k);marca.push(k+(l===ayu));}}return {fijo,ayu,duro:[...new Set(duro)],marca:marca.sort()};};
   const prohibida=k=>(pref.diasLibres||[]).includes(k[0])||(pref.bloqueos||[]).includes(k)||(pref.moduloDesde&&+k.slice(1)<pref.moduloDesde)||(pref.moduloHasta&&+k.slice(1)>pref.moduloHasta);
   const ramos=siglas.map(s=>{
     const suyas=secciones.filter(f=>f.sigla===s).map(f=>({f,...horas(f),valor:opinion(opiniones[s].find(o=>o.nombre===f.profesores[0])),riesgo:riesgo(f)})).filter(x=>!x.fijo.some(prohibida));
     const mejor=Math.max(...suyas.map(x=>x.valor)),grupos=new Map();
-    for(const x of suyas){x.profe=mejor-x.valor;const k=JSON.stringify([x.fijo.slice().sort(),x.ayu.slice().sort(),x.f.campus]);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(x);}
+    for(const x of suyas){x.profe=mejor-x.valor;const k=JSON.stringify([x.fijo.slice().sort(),x.ayu.slice().sort(),x.marca,x.f.campus]);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(x);}
     return [...grupos.values()].map(g=>{
       const c=x=>(x.f.vacantes_disponibles===0?PESOS.sinCupos:0)+PESOS.profe*x.profe+x.riesgo;
       g.sort((a,b)=>c(a)-c(b)||a.f.seccion-b.f.seccion);
-      return {s,secs:g,fijo:g[0].fijo,ayu:g[0].ayu,campus:g[0].f.campus,nrc:g[0].f.nrc};
+      return {s,secs:g,fijo:g[0].fijo,ayu:g[0].ayu,duro:g[0].duro,campus:g[0].f.campus,nrc:g[0].f.nrc};
     });
   });
   const base=gs=>{
@@ -87,8 +89,7 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     }
     return c;
   };
-  const falta=pref.falta||[]; // a esos ramos se puede faltar: su tope cuesta, pero vale
-  const choques=(g,h)=>falta.includes(g.s)||falta.includes(h.s)?0:g.fijo.filter(k=>h.fijo.includes(k)).length;
+  const choques=(g,h)=>g.duro.filter(k=>h.duro.includes(k)).length;
   const total=gs=>{let n=0;gs.forEach((g,i)=>gs.forEach((h,j)=>{if(j<i)n+=choques(g,h);}));return n;};
   const max=pref.maxTopes||0;
   const firmeza=(gs,b0)=>gs.reduce((suma,g,i)=>{
@@ -130,6 +131,7 @@ console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
     if(i%5===3)pref.bloqueos=['L1','W5','J3'];
     if(i%7===0)pref.maxTopes=1;
     if(i%6===4)pref.falta=[uno(o.siglas)];
+    if(i%4===2)pref.acepta=Object.fromEntries(o.siglas.map(x=>[x,['ayu','lab','cat'].filter(t=>azar()<(t==='ayu'?.6:.3))]));
     if(i%3===0){const antes=azar();pref.turno=()=>({antes,llevan:0});}
     const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref),f=ingenuo(o,pref);
     casos++;
@@ -238,6 +240,10 @@ console.log('\nCasos hechos a mano');
   chk('con permiso sale y se avisa como tope de clases',con&&con.avisos.some(a=>a.tipo==='tope_clase')&&!con.avisos.some(a=>a.tipo==='tope'));
   const falta=ctx.optimizarHorarios(o,s,{falta:['BBB1000']}).combinaciones[0];
   chk('si puede faltar a uno, los topes con ese ramo valen y se avisan',falta&&falta.avisos.some(a=>a.tipo==='tope_clase'));
+  const tl=[sec('AAA1000',1,[b(['L'],1),b(['V'],2,'LAB')]),sec('BBB1000',1,[b(['M'],1),b(['V'],2)]),sec('CCC1000',1,[b(['J'],1),b(['L'],1,'AYU')])],con3=acepta=>ctx.optimizarHorarios(tl,s,{acepta}).combinaciones.length;
+  chk('acepta topes por tipo: el laboratorio de uno sí, su cátedra no',con3({AAA1000:['ayu','lab']})===1&&con3({AAA1000:['ayu','cat']})===0);
+  chk('y por ramo: el laboratorio de otro no sirve',con3({BBB1000:['ayu','lab']})===0&&con3({BBB1000:['cat']})===1);
+  chk('un ramo que no acepta ni topes de ayudantía',con3({AAA1000:['lab'],CCC1000:[]})===0&&con3({AAA1000:['lab','cat'],CCC1000:[]})===1);
   chk('faltar a un ramo que no topa no abre los demás topes',!ctx.optimizarHorarios(o,s,{falta:['CCC1000']}).combinaciones.length);
   chk('dice qué par no cabe',JSON.stringify(ctx.optimizarParesImposibles(o,s,{}))==='[["AAA1000","BBB1000"]]');
   const sueltas=ctx.optimizarSoltando([{id:'nada',secciones:o,siglas:s,preferencias:{}},{id:'tope',secciones:o,siglas:s,preferencias:{maxTopes:1}},{id:'sinB',secciones:o,siglas:['AAA1000','CCC1000'],preferencias:{}}]);

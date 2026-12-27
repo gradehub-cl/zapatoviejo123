@@ -13,9 +13,9 @@
 // sino opciones que ganan en cosas distintas (optimizarHorarios) y qué cede cada una.
 //
 // QUÉ SE PROHÍBE. Lo que la persona marcó (días libres, horas, bloqueos, profe o
-// sección fijos, profe que evita) y los topes de cátedra, laboratorio o taller,
-// salvo que los permita, en general (maxTopes) o en un ramo al que puede faltar
-// (falta). La ayudantía puede topar: cuesta y se avisa.
+// sección fijos, profe que evita) y los topes que no acepta. Un tope vale si puede
+// faltar a una de las dos clases: `acepta` dice a cuáles, por ramo y por tipo. De
+// partida, solo a las ayudantías. Lo aceptado cuesta y se avisa.
 //
 // QUÉ TAN FIRME ES UN PLAN. A cada horario se le suma lo que se espera perder si
 // una sección se llena antes de tu turno: el riesgo de que se llene por lo que
@@ -87,13 +87,13 @@ function optAvance(etapa,fecha,hora){
 // bits, un bit por módulo.
 function optGrupos(sigla,filas,pref,ctx){
   const porFirma=new Map(),descartes={dia_libre:0,hora:0,bloqueo:0};
-  const opiniones=pref.opiniones[sigla]||[],cerca=pref.cerca&&pref.cerca[sigla];
+  const opiniones=pref.opiniones[sigla]||[],vale=pref.falta.includes(sigla)?['ayu','lab','cat']:pref.acepta[sigla]||['ayu'],cerca=pref.cerca&&pref.cerca[sigla];
   for(const fila of filas){
     const {bloques,incompleto,falta}=armadorBloquesSeccion(fila,pref);
     const roto=bloques.filter(b=>b.fijo).map(b=>armadorFueraDePreferencia(b,pref)).find(Boolean);
     if(roto){descartes[roto]++;continue;}
     const campus=String(fila.campus||'');
-    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
+    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')+(vale.includes(armadorTipoTope(b))===b.fijo?'*':'')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
     if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,campus,secciones:[]});
     const cupos=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
     const suyas=(fila.profesores||[]).map(p=>opiniones.find(o=>armadorProfeCoincide(o.nombre,p)||armadorProfeCoincide(p,o.nombre))).filter(Boolean);
@@ -112,11 +112,14 @@ function optGrupos(sigla,filas,pref,ctx){
     g.preferido=g.secciones.some(s=>s.preferido);
     g.sinCupos=g.secciones.every(s=>s.cupos===0);
     g.igual=!cerca||g.secciones.some(s=>cerca.includes(Number(s.nrc)));
-    g.fijo=new Int32Array(7);g.ayu=new Int32Array(7);g.fuera=0;
+    g.fijo=new Int32Array(7);g.ayu=new Int32Array(7);g.duro=new Int32Array(7);g.fuera=0;
     for(const b of g.bloques){
       (b.fijo?g.fijo:g.ayu)[OPT_DIAS.indexOf(b.dia)]|=1<<b.modulo;
+      if(!vale.includes(armadorTipoTope(b)))g.duro[OPT_DIAS.indexOf(b.dia)]|=1<<b.modulo;
       if(!b.fijo&&armadorFueraDePreferencia(b,pref))g.fuera++;
     }
+    // Con lo de siempre (solo ayudantías), `duro` es igual a `fijo` y la búsqueda acota mejor.
+    g.otros=g.duro.some((x,d)=>x!==g.fijo[d]);
     if(!ctx.campus.includes(g.campus))ctx.campus.push(g.campus);
     g.campusN=ctx.campus.indexOf(g.campus);
     g.clave=sigla+':'+g.secciones[0].nrc;
@@ -194,12 +197,12 @@ function optPegados(a,b,trasAlmuerzo){
   const corte=trasAlmuerzo?~(1<<trasAlmuerzo):-1;
   return optBits((a<<1)&b&corte)+optBits((b<<1)&a&corte);
 }
-// Un ramo al que la persona puede faltar (`libre`) no choca con nadie: el tope
-// cuesta, se avisa y no se prohíbe.
+// Chocan solo las clases a las que no puede faltar (`duro`): los demás topes
+// cuestan, se avisan y no se prohíben.
 function optTopa(a,b){
-  return a.libre||b.libre?0:(a.fijo[0]&b.fijo[0])|(a.fijo[1]&b.fijo[1])|(a.fijo[2]&b.fijo[2])|(a.fijo[3]&b.fijo[3])|(a.fijo[4]&b.fijo[4])|(a.fijo[5]&b.fijo[5])|(a.fijo[6]&b.fijo[6]);
+  return (a.duro[0]&b.duro[0])|(a.duro[1]&b.duro[1])|(a.duro[2]&b.duro[2])|(a.duro[3]&b.duro[3])|(a.duro[4]&b.duro[4])|(a.duro[5]&b.duro[5])|(a.duro[6]&b.duro[6]);
 }
-function optTopes(a,b){let n=0;if(a.libre||b.libre)return 0;for(let d=0;d<7;d++)n+=optBits(a.fijo[d]&b.fijo[d]);return n;}
+function optTopes(a,b){let n=0;for(let d=0;d<7;d++)n+=optBits(a.duro[d]&b.duro[d]);return n;}
 
 // ── Firmeza ─────────────────────────────────────────────────────────────────
 // Lo que se espera perder si se llena la sección de `elegidos[i]`: se prueban
@@ -263,7 +266,7 @@ function optPerdidaMinima(g,calzan,topan){
 // ya encontrados con otros pesos, para acotar antes. `corte`: solo interesa lo que
 // cueste menos que esto.
 function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MARGENES,semillas=[],corte=Infinity}){
-  const mejores=[],nada=1e-9,suelto=maxTopes||ramos.some(r=>r.grupos.some(g=>g.libre));let nodos=0,cortado=false,hojas=0,margen=0,tramo=0;
+  const mejores=[],nada=1e-9,suelto=maxTopes||ramos.some(r=>r.grupos.some(g=>g.otros));let nodos=0,cortado=false,hojas=0,margen=0,tramo=0;
   for(const r of ramos)for(const g of r.grupos){
     g.propio=optPropio(g,w);
     g.riesgo=g.secciones.reduce((a,s)=>a*s.riesgo,1);
@@ -450,7 +453,8 @@ function optAlcanza(datos){
 //   opiniones:{SIGLA:[{nombre,valor:0..1,total,frase}]}
 //   cerca:{SIGLA:[nrc…]}  horario actual: cambiar lo menos posible
 //   maxTopes:0|1|2        módulos de clase que se aceptan encima de otro
-//   falta:[SIGLA…]        ramos a los que se puede faltar si topan
+//   acepta:{SIGLA:['ayu','lab','cat']}  a qué puede faltar si topa; sin nada, ['ayu']
+//   falta:[SIGLA…]        ramos a los que se puede faltar entero
 //   prioridad:'dias'|'ventanas'|'profes'  qué opción va primero
 //   turno:fila=>({antes,llevan})  ver optRiesgo
 //   cuantos, seguros:[SIGLA…]  tomar solo N de los ramos, con estos sí o sí
@@ -458,7 +462,7 @@ function optPreparar(secciones,siglas,preferencias){
   const p=preferencias||{},pref=armadorPreferencias(p);
   pref.opiniones=p.opiniones||{};pref.cerca=p.cerca||null;pref.maxTopes=Math.max(0,Math.min(2,Number(p.maxTopes)||0));
   pref.cuantos=Number(p.cuantos)||0;pref.seguros=p.seguros||[];
-  pref.falta=p.falta||[];pref.prioridad=p.prioridad||'';
+  pref.falta=p.falta||[];pref.acepta=p.acepta||{};pref.prioridad=p.prioridad||'';
   const turno=typeof p.turno==='function'?p.turno:()=>({}),ctx={campus:[],turno};
   const pedidas=[...new Set((Array.isArray(siglas)?siglas:[]).map(s=>String(s||'').trim().toUpperCase()).filter(Boolean))];
   const salida={pref,ramos:[],nombres:new Map(),sinSecciones:[],sinOpciones:[]},vistos=new Set(),porSigla=new Map(pedidas.map(s=>[s,[]]));
@@ -483,7 +487,6 @@ function optPreparar(secciones,siglas,preferencias){
     filas=armadorConHorario(filas,pref,respeta);
     const {grupos,descartes}=optGrupos(s,filas,pref,ctx);
     if(!grupos.length){salida.sinOpciones.push({sigla:s,motivo:Object.entries(descartes).sort((a,b)=>b[1]-a[1])[0][0]});continue;}
-    if(pref.falta.includes(s))for(const g of grupos)g.libre=true;
     salida.ramos.push({sigla:s,grupos});
   }
   salida.reglas=optReglas(armadorModulosValidos(tenant),armadorModuloTrasAlmuerzo(tenant));

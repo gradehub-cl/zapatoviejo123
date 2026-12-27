@@ -120,7 +120,7 @@ function pintarArmaHorario(){
     // Empezado el semestre, lo que se arma ya no es «el próximo».
     const titulo=periodo===periodoActual()?`Arma tu horario de ${esc(periodo)}`:'Arma tu próximo semestre';
     cuerpo=`<div class="ah-vacio"><h2>${titulo}</h2><p>${manual?`Elige tus ramos de ${esc(periodo)} del catálogo y ubícalos en ${armadorManualGrillaTexto()}.`:`Elige tus ramos de ${esc(periodo)}: te decimos si cumples los requisitos y armamos horarios sin topes.`} Guarda hasta cuatro planes, del A al D.</p>
-      <button type="button" class="ah-principal" data-ah-nuevo>${titulo}</button></div>`;
+      <button type="button" class="ah-principal" data-ah-nuevo>Elegir mis ramos</button></div>`;
   }else{
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla);
     const horario=`<div class="ah-grilla">${proximoGrillaHTML(c,{grande:true,orden,etiqueta:g.manual?armadorManualEtiquetas(g):null})}</div>
