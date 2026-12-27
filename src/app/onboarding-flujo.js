@@ -113,8 +113,15 @@ function obRender(){
 
 // Avanza y retrocede por los pasos del camino elegido, no de a uno: el
 // profesor va del 1 a su paso propio.
+// Enter con el paso a medias: del nombre pasa al apellido; en cualquier otro
+// campo baja el teclado, que tapaba lo que falta por responder.
+function obEnterIncompleto(){
+  const campo=document.activeElement,apellido=document.getElementById('ob-apellido');
+  if(campo&&campo.id==='ob-name'&&apellido)apellido.focus();
+  else if(campo&&campo.tagName==='INPUT')campo.blur();
+}
 function obNext(){
-  if(!obStepValid(obStep))return;
+  if(!obStepValid(obStep)){obEnterIncompleto();return;}
   const pasos=obPasos(),i=pasos.indexOf(obStep);
   if(i>=0&&i<pasos.length-1){obStep=pasos[i+1];obRender();}
   else completeOnboarding();
