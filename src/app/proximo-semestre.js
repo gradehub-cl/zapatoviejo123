@@ -257,7 +257,7 @@ function abrirProximoSemestre(volviendo=false){
     if(document.getElementById('arma-horario')?.innerHTML)pintarArmaHorario();
     if(_proximo.auto||proximoEsAncho())proximoElegirArmador();
   }
-  if(proximoEsManual()){if(_proximo.auto){proximoTraerOptimizador();proximoRevisarOferta();proximoVigilarAncho();}armadorManualAbrir(volviendo);return;}
+  if(proximoEsManual()){if(!proximoSoloManual())proximoTraerOptimizador();if(_proximo.auto){proximoRevisarOferta();proximoVigilarAncho();}armadorManualAbrir(volviendo);return;}
   proximoTraerOptimizador();
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto',{ancho:proximoEsAncho()});
   proximoVigilarAncho();
@@ -409,7 +409,8 @@ function proximoIncrustar(caja){
   proximoVigilarAncho();
   proximoElegirArmador();
   if(proximoEsManual()){
-    if(_proximo.auto){proximoTraerOptimizador();proximoRevisarOferta();}
+    if(!proximoSoloManual())proximoTraerOptimizador();
+    if(_proximo.auto)proximoRevisarOferta();
     armadorManualIncrustar(caja);return;
   }
   proximoTraerOptimizador();
@@ -765,7 +766,7 @@ function proximoTrasAjuste(){
 // Al llegar se repinta solo si la persona sigue en la primera opción: no se le
 // cambia lo que está mirando.
 function proximoOptimiza(){return bundleDiferidoCargado('optimizador.js');}
-function proximoTraerOptimizador(){if(!proximoOptimiza())cargarBundleDiferido('optimizador.js').then(ok=>{if(ok){proximoRepintarOptimo();proximoPintarRamos();}});}
+function proximoTraerOptimizador(){if(!proximoOptimiza())cargarBundleDiferido('optimizador.js').then(ok=>{if(ok){proximoRepintarOptimo();proximoPintarRamos();proximoPintarAjustes();}});}
 function proximoRepintarOptimo(){
   if(!_proximo.opcion&&(_proximo.guardado||_proximo.ramos.length)&&_proximo.estadoHorarios!=='cargando'&&document.getElementById('px-horarios'))proximoPintarHorarios();
 }
