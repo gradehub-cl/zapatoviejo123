@@ -121,8 +121,8 @@ function planSinMallaHTML(){
   // Una malla que existe y no bajó se reintenta; una que no tenemos, no.
   const fallo=S.carrera&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant);
   return `<div class="modal-title">Planifica tu carrera</div>
-    <p class="modal-desc">${S.carrera?(fallo?'No pudimos bajar':'Todavía no tenemos')+' la malla de tu carrera.':'Elige tu carrera para armarlo.'}</p>
-    ${planPieHTML(fallo||!S.carrera?`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`:'')}`;
+    <p class="modal-desc">${S.carrera?(fallo?'No pudimos bajar':'Todavía no tenemos')+' la malla de tu carrera.':'Elige tu carrera para armar tu plan.'}</p>
+    ${planPieHTML(fallo||!S.carrera?`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`:'<button type="button" class="btn-confirm" data-pc="pedir">Pedir mi malla</button>')}`;
 }
 function planCargandoHTML(){
   return `<div class="modal-title">Planifica tu carrera</div><p class="modal-desc" role="status">Armando tu plan…</p>
@@ -360,6 +360,7 @@ const PLAN_ACCIONES={
   cerrar:()=>closeModal(),
   reabrir:()=>abrirPlanCarrera(),
   ajustes:()=>openSettings('academico',{volverA:'Inicio'}),
+  pedir:()=>openSettings('sugerencias',{volverA:'Inicio'}),
   requisitos:()=>planTraerRequisitos(_planCarrera),
   volver:()=>planVolver(),
   ramo:clave=>planMostrar(clave),

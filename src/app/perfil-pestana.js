@@ -35,6 +35,7 @@ const PERFIL_ICONOS={
   ficha:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m-3 3 3 3 3-3"/>',
   horario:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="4"/>',
   apariencia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  widgets:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
   avisos:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   // Un brillo: lo que la gente reconoce como «IA», sin la marca de nadie.
   conectarAgente:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z"/>',
@@ -58,6 +59,7 @@ const PERFIL_ACCIONES={
   wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
   'wrapped-hoja':()=>{if(typeof abrirWrapped==='function')abrirWrapped(true);},
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
+  widgets:()=>abrirWidgets(),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
   sugerencias:()=>openSettings('sugerencias',{volverA:'Perfil'}),
@@ -93,9 +95,15 @@ const PERFIL_PALABRAS={
   archivar:'cerrar terminar semestre nuevo archivar',
   calculadora:'calculadora nota puntaje escala exigencia',
   ficha:'avance curricular semestres pasados anteriores historial ramos aprobados ppa',
+  proximo:'armar horario proximo semestre toma inscripcion ramos',
+  plan:'malla carrera cuanto me queda terminar egresar titulacion semestres',
+  opiniones:'opiniones profesores calificacion dificultad recomendacion toma',
+  fechasUC:'fechas pruebas interrogaciones examenes uc buscar',
+  pasados:'historial ramos aprobados anteriores ppa promedio acumulado notas finales',
   miuc:'mi uc portal uc importar traer todo ramos horario semestres pasados notas ficha carga academica',
   horario:'foto horario buscacursos clases salas',
   apariencia:'tema claro oscuro modo color acento fondo',
+  widgets:'widget pantalla de inicio bloqueo iphone promedio proxima clase evaluacion pendientes',
   avisos:'notificaciones avisos push alertas amigos grupos salas evaluaciones pruebas recordatorio',
   agentes:'chatgpt claude gemini inteligencia artificial tu ia agente conectar url',
   clave:'contraseña clave password seguridad',
@@ -137,7 +145,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conWidgets=false,mas=[]}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -149,7 +157,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
-  const herramientas=[['calculadora','Calculadora de nota']];
+  const herramientas=[['calculadora','Calculadora de nota'],...mas];
   if(conFicha)herramientas.push(['ficha','Cargar semestres pasados']);
   if(conHorario)herramientas.push(['horario','Subir foto de tu horario']);
   // Con username, compartir el perfil va al lado, como en Instagram.
@@ -159,7 +167,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   return [
     ['Tu semestre',semestre],
     ['Herramientas',herramientas],
-    ['La app',[['apariencia','Apariencia'],...(conAvisos?[['avisos','Avisos']]:[]),['agentes','Agentes conectados'],['sugerencias','Sugerencias y comentarios'],...(conTutorial?[['tutorial','Ver el tutorial de nuevo']]:[])]],
+    ['La app',[['apariencia','Apariencia'],...(conAvisos?[['avisos','Avisos']]:[]),...(conWidgets?[['widgets','Widgets']]:[]),['agentes','Agentes conectados'],['sugerencias','Sugerencias y comentarios'],...(conTutorial?[['tutorial','Ver el tutorial de nuevo']]:[])]],
     ['Tu cuenta',cuenta]
   ];
 }
@@ -182,6 +190,7 @@ function renderPerfil(){
     conClave:conSesion&&typeof cuentaConClave==='function'&&cuentaConClave(currentUser),
     // Donde sabemos leer la foto (UC y FEN), igual que Agregar ramo y el menú.
     conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
+    mas:typeof filasHerramientasPerfil==='function'?filasHerramientasPerfil():[],
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
     conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
@@ -189,6 +198,7 @@ function renderPerfil(){
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
     conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),
+    conWidgets:typeof pluginWidgets==='function'&&!!pluginWidgets(),
     conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible()
   });
   const username=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
@@ -198,18 +208,18 @@ function renderPerfil(){
   const valores={username:username?'@'+username:'Elegir'};
   const flecha='<svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const conBuscador=typeof enAppNativa==='function'&&enAppNativa();
-  const fila=([clave,titulo])=>{
+  const fila=([clave,titulo,soloBusqueda])=>{
     // El logo de Claude en la app y en la web (Lucas, 2026-12-15).
     const conMarcas=clave==='agentes';
-    const icono=`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||''}</svg>`;
-    return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"${clave==='cuenta'?' data-solo-busqueda="1" hidden':''}><button type="button" class="perfil-fila" data-perfil="${clave}">
+    const icono=`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||iconoHerramienta(clave)}</svg>`;
+    return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"${soloBusqueda?' data-solo-busqueda="1" hidden':''}><button type="button" class="perfil-fila" data-perfil="${clave}">
       <span class="perfil-icono" aria-hidden="true">${conMarcas?MARCAS_AGENTES.claude:icono}</span>
       <span class="perfil-fila-titulo">${esc(titulo)}</span>${valores[clave]?`<span class="perfil-fila-valor">${esc(valores[clave])}</span>`:''}
       ${conMarcas?`<span class="agent-brand-peek" aria-hidden="true">${MARCAS_AGENTES.chatgpt}</span>`:''}${flecha}</button></li>`;
   };
   // Nombre y correo se editan en la cabecera, que no es una fila: buscarlos
   // decía «No encontramos esa opción». Esta fila sale solo al buscar.
-  grupos[grupos.length-1][1].unshift(['cuenta','Nombre y correo']);
+  grupos[grupos.length-1][1].unshift(['cuenta','Nombre y correo',true]);
   const lineas=lineasPerfil();
   const buscando=conBuscador&&document.activeElement&&document.activeElement.id==='perfil-buscar';
   const correo=conSesion&&currentUser.email?currentUser.email:'';
@@ -251,6 +261,6 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest&&e.target.closest('#perfil-body [data-perfil]');
   if(!b)return;
-  const accion=PERFIL_ACCIONES[b.dataset.perfil];
+  const accion=PERFIL_ACCIONES[b.dataset.perfil]||ACCIONES_HERRAMIENTAS[b.dataset.perfil];
   if(typeof accion==='function')accion();
 });

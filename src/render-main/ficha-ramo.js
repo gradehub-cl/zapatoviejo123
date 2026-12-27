@@ -546,7 +546,7 @@ function dibujarRamo(){
 
 
       <p>${eximicion.activa?`Te eximiste. El examen conserva su peso y vale ${nf(eximicion.notaExamen)}, la mayor nota previa.`:eximicion.razon==='examen_rendido'?'La nota de examen que ingresaste se conserva.':eximicion.razon==='asistencia'?(faltasActivas(r)?`Con ${r.faltas.cantidad} inasistencias no cumples el máximo de ${eximicion.regla.maxInasistencias}.`:'Activa tu contador de inasistencias para comprobar la asistencia.'):eximicion.pendiente?'Al completar las evaluaciones previas se comprobará si puedes eximirte.':eximicion.elegible?'La eximición se calcula con tus notas y el contador de inasistencias.':'Todavía no alcanzas el mínimo para eximirte.'}</p>
-      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" onclick="openEditRamoModal()">Activar el contador en Editar ramo</button>':''}</div>`;
+      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" onclick="abrirFaltas()">Contar mis faltas</button>':''}</div>`;
   }else if(ew&&eximicion&&eximicion.regla.requiereConfirmacion===true){
     let texto='',accion='';
     const examenes=eximicion.regla.etiqueta?`de ${esc(eximicion.regla.etiqueta)}`:`del ${esc(eximicion.regla.evaluacion)}`;
@@ -702,6 +702,12 @@ function dibujarRamo(){
 
   const compartir=document.getElementById('ramo-compartir');
   if(compartir)compartir.hidden=esCuentaProfesor();
+  const faltas=document.getElementById('ramo-faltas');
+  if(faltas){
+    faltas.hidden=esCuentaProfesor();
+    const detalle=faltas.querySelector('small');
+    if(detalle)detalle.textContent=faltasActivas(r)?'Cambiar el máximo o dejar de contar':'Cuántas llevas y cuántas te quedan';
+  }
 
   const rep=document.getElementById('ramo-report');
   if(rep){

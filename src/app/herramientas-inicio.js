@@ -1,8 +1,8 @@
 // ─── HERRAMIENTAS EN INICIO (Lucas, 2026-11-17) ─────────────────────────────
 // La llave inglesa arriba a la derecha de Inicio abre un menú con las
 // herramientas de vez en cuando: calculadora, foto del horario, notas de
-// Canvas y semestres pasados (HIG: Pull-down buttons). Las mismas siguen en
-// Perfil › Herramientas; acá solo quedan más a mano. En la app y en la web
+// Canvas y semestres pasados (HIG: Pull-down buttons). Las mismas salen en
+// Perfil › Herramientas (filasHerramientasPerfil); acá solo quedan más a mano. En la app y en la web
 // (Lucas, 2026-11-23): las herramientas ya existían en la web, esto solo las
 // acerca. Canvas sigue apareciendo solo donde está su plugin nativo.
 // Lupa con una estrella: buscar lo que opinan otros de un ramo o un profe.
@@ -18,7 +18,7 @@ function planCarreraDisponible(estado=S){
     (!!mallaDeCarrera(estado.tenant,estado.carrera)||(!mallasExtraDe(estado.tenant)&&!!ARCHIVO_MALLAS[estado.tenant]));
 }
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conOpiniones=false,conAgente=false,conFechasUC=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conOpiniones=false,conAgente=false,conFechasUC=false,conPasados=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
   if(conPlan)lista.push(['plan','Planifica tu carrera']);
@@ -27,6 +27,8 @@ function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conP
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
   if(conFechasUC)lista.push(['fechasUC','Buscar fechas de pruebas']);
   if(conFicha)lista.push(['ficha','Cargar semestres pasados']);
+  // Sin ficha que leer, a mano: ramo y nota final (historial-agregar.js).
+  else if(conPasados)lista.push(['pasados','Agregar semestres pasados']);
   // Hasta que un agente se conecta de verdad (Lucas, 2026-12-15).
   if(conAgente)lista.push(['agente','Conectar tu IA']);
   return lista;
@@ -35,6 +37,7 @@ const ACCIONES_HERRAMIENTAS={
   calculadora:()=>openCalculadoraApp(),
   horario:()=>abrirImportarHorarioBuscacursos(),
   ficha:()=>openAvanceCurricular(),
+  pasados:()=>openSemestreAnteriorModal(),
   canvas:()=>openSettings('canvas',{volverA:'Inicio',accionCanvas:'notas'}),
   fechasUC:()=>void traerFechasDeLaUC(),
   proximo:()=>abrirProximoSemestre(),
@@ -53,10 +56,28 @@ function herramientasInicioDisponibles(){
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
     conProximo:termino&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
-    conPlan:planCarreraDisponible(),
+    // Sin carrera elegida también: la hoja lo dice y lleva a elegirla.
+    conPlan:!S.carrera||planCarreraDisponible(),
+    conPasados:true,
     conOpiniones:termino&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
-    conFechasUC:typeof fechasUCDisponible==='function'&&typeof currentUser!=='undefined'&&fechasUCDisponible()&&ramosParaFechasUC().length>0,
+    conFechasUC:typeof fechasUCDisponible==='function'&&typeof currentUser!=='undefined'&&fechasUCDisponible()&&ramosParaFechasUC(true).length>0,
     conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()});
+}
+// Una sola tabla: la llave y Perfil dibujan el mismo ícono para lo mismo.
+function iconoHerramienta(clave){
+  return {proximo:ICONO_PROXIMO,plan:ICONO_PLAN_CARRERA,opiniones:ICONO_OPINIONES,
+    agente:PERFIL_ICONOS.conectarAgente,fechasUC:PERFIL_ICONOS.calendario,pasados:PERFIL_ICONOS.ficha}[clave]||PERFIL_ICONOS[clave]||'';
+}
+// Lo que Perfil suma a sus herramientas: [clave, título, solo al buscar]. Lo que
+// la llave no ofrece hoy se encuentra igual escribiéndolo en el buscador: la toma
+// de ramos con el semestre en curso, y el plan de una carrera sin malla cargada,
+// que se abre y dice qué falta.
+function filasHerramientasPerfil(){
+  if(esCuentaProfesor())return [];
+  const enLlave=herramientasInicioDisponibles(),hay=c=>enLlave.some(([x])=>x===c);
+  const todas=herramientasInicio({conPlan:true,conPasados:true,conFicha:hay('ficha'),conFechasUC:hay('fechasUC'),
+    conProximo:proximoSemestreDisponible(),conOpiniones:opinionesRamosDisponibles()});
+  return todas.filter(([c])=>c!=='calculadora'&&c!=='ficha').map(([c,t])=>[c,t,!hay(c)]);
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
 function pintarHerramientasInicio(){
@@ -69,7 +90,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='plan'?ICONO_PLAN_CARRERA:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:clave==='fechasUC'?PERFIL_ICONOS.calendario:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${iconoHerramienta(clave)}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();
