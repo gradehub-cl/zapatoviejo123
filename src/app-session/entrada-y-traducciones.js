@@ -93,5 +93,6 @@ function traduceAuthError(e,contexto){
   if(code==='reauthentication_needed'||m.includes('reauthentication'))return 'Por seguridad, cierra sesión, vuelve a entrar y cámbiala apenas entres.';
   if(code==='email_address_invalid'||(m.includes('email')&&m.includes('invalid')))return 'Ese correo no es válido. Revísalo e intenta de nuevo.';
   if(m.includes('password'))return 'La contraseña debe tener al menos '+PASS_MIN+' caracteres e incluir letras y números.';
+  if(falloDeServidor(e))return 'GradeHub no está respondiendo. No es tu internet ni tu contraseña: intenta de nuevo en unos minutos.';
   return 'No se pudo conectar. Revisa tu internet e intenta de nuevo.';
 }
