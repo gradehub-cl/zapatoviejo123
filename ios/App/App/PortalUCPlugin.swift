@@ -167,6 +167,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         estilo.title = todo ? "Traer lo que encontramos" : (soloTomas ? "Traer mis tomas" : (soloCanvas ? "Conectar Canvas" : "Traer esta página a GradeHub"))
         estilo.cornerStyle = .large
         estilo.buttonSize = .large
+        estilo.baseBackgroundColor = acento
+        estilo.baseForegroundColor = sobreAcento
         traer.configuration = estilo
         traer.isEnabled = false
         traer.addTarget(self, action: #selector(tocarTraer), for: .touchUpInside)
@@ -499,8 +501,13 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             pila.trailingAnchor.constraint(equalTo: formulario.contentLayoutGuide.trailingAnchor),
             pila.widthAnchor.constraint(equalTo: formulario.frameLayoutGuide.widthAnchor),
         ])
+        tituloPropio()
+    }
+    private func tituloPropio() {
         lugar.text = "Mi UC"
+        lugar.accessibilityLabel = nil
         lugar.sizeToFit()
+        navigationController?.navigationBar.setNeedsLayout()
     }
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         if textField === campoUsuario { campoClave.becomeFirstResponder() } else { entrarConClave() }
@@ -513,6 +520,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         cajaError.isHidden = false
         formulario.isHidden = false
         velo.isHidden = true
+        // El formulario es de GradeHub: la dirección de la UC no va encima.
+        tituloPropio()
         // A la vista aunque el formulario haya quedado desplazado.
         view.layoutIfNeeded()
         formulario.scrollRectToVisible(cajaError.convert(cajaError.bounds, to: formulario).insetBy(dx: 0, dy: -12), animated: false)
@@ -676,13 +685,17 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
 
     private func actualizarLugar() {
-        let host = webView?.url?.host ?? destino.host ?? ""
-        lugar.text = "🔒 " + host
-        // La barra no vuelve a medir el título sola: sin esto, al pasar de
-        // mi.uc.cl a sso.uc.cl la dirección queda cortada («sso.u…»).
-        lugar.sizeToFit()
-        navigationController?.navigationBar.setNeedsLayout()
-        lugar.accessibilityLabel = "Página de la UC: " + host
+        // Con el formulario de GradeHub a la vista el título es «Mi UC», no la
+        // dirección de la página que quedó atrás.
+        if formulario.superview == nil || formulario.isHidden {
+            let host = webView?.url?.host ?? destino.host ?? ""
+            lugar.text = "🔒 " + host
+            // La barra no vuelve a medir el título sola: sin esto, al pasar de
+            // mi.uc.cl a sso.uc.cl la dirección queda cortada («sso.u…»).
+            lugar.sizeToFit()
+            navigationController?.navigationBar.setNeedsLayout()
+            lugar.accessibilityLabel = "Página de la UC: " + host
+        }
         if webView?.isLoading == true { cargando.startAnimating() } else { cargando.stopAnimating() }
         traer.isEnabled = !webView.isLoading && PortalUCPolitica.lecturaPermitida(webView.url)
     }
