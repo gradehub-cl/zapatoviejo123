@@ -777,11 +777,11 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="ob-sub ob-sub-left">Tu nombre aparece en el saludo de inicio.</div>
       <div class="ob-card">
         <label class="field-label" for="ob-name">Nombre</label>
-        <input type="text" id="ob-name" placeholder="Nombre" maxlength="30" autocomplete="given-name" autocapitalize="words" data-al-enter="obNext"/>
+        <input type="text" id="ob-name" placeholder="Nombre" maxlength="30" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" data-al-enter="obNext"/>
         <!-- Apellido desde 2026-11-18 (Lucas). Obligatorio solo al entrar con
              correo; con Google o Apple llega escrito si lo traen. -->
         <label class="field-label ob-apellido-label" for="ob-apellido">Apellido</label>
-        <input type="text" id="ob-apellido" placeholder="Apellido" maxlength="60" autocomplete="family-name" autocapitalize="words" data-al-enter="obNext"/>
+        <input type="text" id="ob-apellido" placeholder="Apellido" maxlength="60" autocomplete="family-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" data-al-enter="obNext"/>
       </div>
       <!-- La generación y el semestre que sale de ella van acá desde 2026-11-03
            (antes eran el paso 4). Sin carrera todavía, el paso 5 lo ajusta a

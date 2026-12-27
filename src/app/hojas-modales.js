@@ -154,6 +154,17 @@ function nombrarHoja(sheet){
   return titulo?String(titulo.textContent||'').trim():'';
 }
 let _nombreHoja='';
+// En iOS, enfocar un <select> por código abre su menú. Al repintar un selector
+// recién usado se le devolvía el foco, y el menú que la persona acababa de
+// cerrar volvía a aparecer encima. En pantallas táctiles el foco va a lo que lo
+// rodea: VoiceOver no pierde el lugar y el menú solo se abre al tocarlo.
+function enfocarSelectorSinAbrir(opciones){
+  const cerca=this.closest('label')||this.parentElement;
+  if(!cerca)return;
+  if(!cerca.hasAttribute('tabindex')){cerca.tabIndex=-1;cerca.style.outline='none';}
+  cerca.focus(opciones);
+}
+if(typeof HTMLSelectElement==='function'&&typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)HTMLSelectElement.prototype.focus=enfocarSelectorSinAbrir;
 // El foco entra a la hoja al abrirla (WAI-ARIA, Dialog): el botón que la abrió
 // queda inerte atrás y el foco se perdía en el <body>, así que VoiceOver no
 // decía que se había abierto nada. Va a la hoja misma y no a un campo, para no
