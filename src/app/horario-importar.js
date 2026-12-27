@@ -573,6 +573,7 @@ function pintarRevisionHorarioUC(){
       ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" data-accion="seguirTrasHorarioMiUC">Saltar este paso</button>':'<button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>'}`}
       ${partes?`<button type="button" class="btn-confirm" data-accion="aplicarHorarioBuscacursos">${textoBoton}</button>`:''}
     </div>`;
+  if(typeof vestirPasoFEN==='function')vestirPasoFEN('semestre');
   // «Guardar todo» de Mi UC (portal-uc.js): lo marcado se guarda sin este paso.
   if(typeof guardaSoloMiUC==='function'&&guardaSoloMiUC('semestre'))guardarSemestreSoloMiUC();
 }
