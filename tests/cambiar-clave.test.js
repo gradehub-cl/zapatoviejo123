@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const leer=f=>fs.readFileSync(__dirname+'/../src/app-session/'+f+'.js','utf8');
 const politicas=leer('cliente-y-politicas');
+const plazo=politicas.slice(politicas.indexOf('const PLAZO_RED_MS'),politicas.indexOf('try{\n  if(window.supabase'));
 const politica=politicas.match(/function passwordPolicyError\(password\)\{[\s\S]+?\n\}/)[0];
 const actual='ActualDePrueba41',nueva='NuevaDePrueba83';
 function nodo(){
@@ -22,7 +23,7 @@ function arnes(){
   const sesion={user:usuario,access_token:'token-visita'};
   const capturar=(...args)=>capturas.push(args);
   const ctx={currentUser:usuario,_visitaSesion:1,_cerrandoSesion:false,document:{getElementById:get},
-    crypto:{randomUUID:()=> 'prueba'},window:{supabase:{}},TypeError,
+    crypto:{randomUUID:()=> 'prueba'},window:{supabase:{}},TypeError,AbortController,setTimeout,clearTimeout,Response,
     SUPABASE_URL:'https://ejemplo.test',SUPABASE_ANON_KEY:'publica',
     localStorage:new Proxy({setItem:capturar,removeItem:capturar},{set(obj,key,val){capturar(key,val);return true;}}),track:capturar,reportarError:capturar,
     registrarErrorArranque:capturar,console:{warn:capturar,error:capturar,log:capturar},
@@ -35,7 +36,7 @@ function arnes(){
       signOut:async({scope})=>salidas.push(scope),dispose:async()=>{}}};
   };
   ctx.fetch=(url,opciones)=>{peticiones.push({url,opciones});return sim.responder();};
-  vm.createContext(ctx);vm.runInContext('const PASS_MIN=8;\n'+politica+'\n'+leer('correo-y-clave')+'\n'+leer('oauth-y-recuperacion'),ctx);
+  vm.createContext(ctx);vm.runInContext('const PASS_MIN=8;\n'+politica+'\n'+plazo+'\n'+leer('correo-y-clave')+'\n'+leer('oauth-y-recuperacion'),ctx);
   return {ctx,sim,form,nodos,campo,get,ingresos,peticiones,salidas,capturas,enviar:()=>ctx.cambiarClaveCuenta(form)};
 }
 const rechazo=code=>({ok:false,status:422,json:async()=>({error_code:code,message:actual+nueva})});

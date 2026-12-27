@@ -45,6 +45,9 @@ async function submitAuth(){
         // registrarse. Si no calza, pasa a Iniciar sesión con el aviso de
         // siempre, que no dice si el correo existe.
         const {data:entrada,error:errorEntrada}=await supabaseClient.auth.signInWithPassword({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
+        // Si lo que falló fue la conexión o el servidor, eso no dice nada de la
+        // contraseña: el aviso neutro la mandaba a buscar un error que no había.
+        if(falloDeRed(errorEntrada)||falloDeServidor(errorEntrada))throw errorEntrada;
         if(errorEntrada||!entrada||!entrada.session){ponerModoAuth('login');authError(MSG_VERIFICA,'info');orig=btn.textContent;return;}
         recordarMetodoLogin('correo');
         currentUser=entrada.user;
