@@ -7666,11 +7666,12 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* «Solo este día» (Martín, 2026-12-03): la hoja de la clase en la app, en dos
    grupos de filas como un evento de Calendario. Filas de 44 pt o más. */
 .horario-clase-grupo{margin:22px 0 0;font:600 .8125rem var(--font-ui);color:var(--fg2);}
-.horario-clase-filas{margin-top:6px;border-top:1px solid var(--border);}
-.horario-clase-filas>*{border-bottom:1px solid var(--border);}
+.horario-clase-filas{margin-top:6px;padding:0 14px;border-radius:14px;background:var(--card);}
 .horario-clase-filas>.horario-voy{margin-top:0;min-height:52px;}
 .horario-clase-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 0;border-width:0 0 1px;border-style:solid;border-color:var(--border);background:transparent;color:var(--fg);font:500 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
 .horario-clase-fila small{flex:none;max-width:55%;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;text-align:right;}
+.horario-clase-filas>*{border-bottom:1px solid var(--border);}
+.horario-clase-filas>:last-child{border-bottom:0;}
 .horario-clase-fila::after{content:"›";flex:none;color:var(--fg3);font-size:1.125rem;}
 .horario-clase-fila>span{flex:1;min-width:0;}
 .horario-clase-fila:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
@@ -7857,7 +7858,6 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 #agenda-body .agenda-mes-vacio{margin:0;padding:8px 0 12px;color:var(--fg2);font-size:.875rem;}
 @media(hover:hover){#agenda-body .agenda-mes-dia:hover,#agenda-body .agenda-nav-flecha:hover{background:var(--muted);}}
 @media(prefers-reduced-motion:no-preference){#agenda-body :is(.agenda-mes-dia,.agenda-nav-flecha){transition:background var(--motion-fast) var(--ease-out);}}
-@media(max-width:480px){.horario-campos small{display:block;}}
 
 /* ─── Pestaña Perfil ───────────────────────────────────────────────────────
    Lista agrupada (HIG: Lists and tables). Filas de 52 px, una línea fina entre
