@@ -104,6 +104,9 @@ function armadorConHorario(filas,pref,respeta=new Set()){
   const con=filas.filter(f=>!armadorBloquesSeccion(f,pref).falta);
   return con.length&&con.length<filas.length?filas.filter(f=>con.includes(f)||respeta.has(Number(f.nrc))):filas;
 }
+// Para los topes que la persona acepta: ayudantía, laboratorio (o taller,
+// práctica y terreno, que son lo mismo para esto) o cátedra.
+function armadorTipoTope(b){return !b.fijo?'ayu':['LAB','TAL','PRA','TER'].includes(String(b.tipo||'').toUpperCase())?'lab':'cat';}
 // ¿Qué preferencia rompe este bloque? null si ninguna.
 function armadorFueraDePreferencia(b,pref){
   if(pref.diasLibres.has(b.dia))return 'dia_libre';

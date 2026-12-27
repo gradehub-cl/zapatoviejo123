@@ -32,7 +32,9 @@ const TOPES={
   // motivo que la UFRO.
   'data.js':68*KB,
   'engine.js':26*KB,
-  'app.js':346*KB,
+  // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
+  // si topan. El armador a mano los necesita antes de que baje optimizador.js.
+  'app.js':347*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -75,7 +77,8 @@ const TOPES={
 // pasado sí van en optimizador.js.
 // +2 KB (26-12-2026): el armador de computador en tres columnas, también a mano y
 // en todas las U. main estaba en 756,8 y suma 1,3: es la pantalla y sus estilos.
-const TOPE_AL_ABRIR=759*KB;
+// +2 KB (26-12-2026): lo mismo de app.js y sus estilos; main estaba en 758,9.
+const TOPE_AL_ABRIR=761*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

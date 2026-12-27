@@ -26,7 +26,7 @@ function abrirApp(){
 }
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
-const VER="JSON.stringify([_proximo.ramos.map(r=>r.sigla+':'+r.nombre),proximoCuantos(),[..._proximo.seguros],[..._proximo.diasLibres],_proximo.desde,_proximo.hasta,[..._proximo.campus],[..._proximo.bloqueos],_proximo.fijas,_proximo.topes,[..._proximo.falta],_proximo.prioridad])";
+const VER="JSON.stringify([_proximo.ramos.map(r=>r.sigla+':'+r.nombre),proximoCuantos(),[..._proximo.seguros],[..._proximo.diasLibres],_proximo.desde,_proximo.hasta,[..._proximo.campus],[..._proximo.bloqueos],_proximo.fijas,_proximo.topes,_proximo.acepta,_proximo.prioridad])";
 
 console.log('\nCerrar y volver');
 {
@@ -34,7 +34,7 @@ console.log('\nCerrar y volver');
   a.run(`abrirProximoSemestre();for(const s of ['TST1001','TST1002','TST1003'])proximoAgregar(s,'Ramo '+s);
     proximoCambiarAjuste('cuantos','2');proximoCambiarAjuste('seguro','TST1002');proximoCambiarAjuste('dia','V');proximoCambiarAjuste('desde','2');
     proximoCambiarAjuste('campus','San Joaquín');proximoCambiarAjuste('fija','TST1001|profe:Alfa Ana');proximoCambiarAjuste('topes',true);
-    proximoCambiarAjuste('falta','TST1003');proximoCambiarAjuste('prioridad','dias');
+    proximoCambiarAjuste('topa','TST1003|cat');proximoCambiarAjuste('topa','*|ayu');proximoCambiarAjuste('prioridad','dias');
     _proximo.bloqueos.add('L1');document.getElementById('px-horarios');proximoPintarHorarios();`);
   const antes=a.run(VER);
   chk('hay algo que recordar',antes.includes('TST1003')&&antes.includes('Alfa Ana')&&guardado.has('gradehub_armador'));
@@ -44,7 +44,7 @@ console.log('\nCerrar y volver');
   a.run("proximoQuitar('TST1002')");
   a=abrirApp();a.run('abrirProximoSemestre()');
   chk('y sigue lo último, no lo primero',a.run('_proximo.ramos.map(r=>r.sigla).join()')==='TST1001,TST1003'&&a.run('_proximo.seguros.size')===0);
-  chk('quitar un ramo lo saca de los que pueden topar',a.run("proximoQuitar('TST1003');_proximo.falta.size")===0);
+  chk('quitar un ramo lo saca de los que pueden topar',a.run("proximoQuitar('TST1003');Object.keys(_proximo.acepta).join()")==='*');
 
   a=abrirApp();a.run("currentUser={id:'cuenta-b'};abrirProximoSemestre()");
   chk('otra cuenta no lo ve, y abrir sin elegir nada no lo borra',a.run('_proximo.ramos.length')===0&&guardado.has('gradehub_armador'));
@@ -123,11 +123,11 @@ console.log('\nComputador sin oferta: la grilla desde el principio');
   const recordado=()=>JSON.parse(guardado.get('gradehub_armador'));
   let a=abrirApp();a.run(sin+"_proximo=proximoEstadoInicial(proximoDueno());proximoElegirArmador()");
   chk('entra solo al armador a mano',a.run('_proximo.aMano&&_proximo.auto'));
-  a.run("armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');proximoCambiarAjuste('falta','TST1002')");
+  a.run("armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');proximoCambiarAjuste('topa','TST1002|lab')");
   chk('los ramos de la grilla son también los del armador con oferta',a.run("_proximo.ramos.map(r=>r.sigla).join()")==='TST1001,TST1002');
   chk('mientras no ubique nada, no queda anotado que lo eligió',recordado().aMano===false&&recordado().ramos.length===2);
   a.run("armadorManualQuitar('TST1002')");
-  chk('quitar uno lo quita de los dos, con su ajuste',a.run('_proximo.ramos.length')===1&&a.run('_proximo.falta.size')===0);
+  chk('quitar uno lo quita de los dos, con su ajuste',a.run('_proximo.ramos.length')===1&&a.run('Object.keys(_proximo.acepta).length')===0);
   a.run(con+'proximoElegirArmador()');
   chk('al llegar la oferta pasa solo, con sus ramos',a.run('!_proximo.aMano&&_proximo.ramos[0].sigla')==='TST1001');
 
