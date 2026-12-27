@@ -74,8 +74,8 @@ function openSettings(){
     ...(canvasSeccionDisponible()?[['Tu semestre','canvas','Canvas',canvasDisponible()?'Ramos, fechas y notas de Canvas UC':'Fechas de '+canvasIcsTenant().nombre,'canvas uc fen token ramos tareas fechas notas programa pesos calendario']]:[]),
     ['La app','apariencia','Apariencia','Modo, acento y fondo','tema claro oscuro sistema color cambiar fondo'],
     // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y se juntan
-    // acá con los de evaluaciones. Solo en la app: en la web no hay avisos.
-    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio semana domingo']]:[]),
+    // acá con los de evaluaciones. En la web dice que llegan en la app.
+    ...(avisosSeccionVisible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio semana domingo']]:[]),
     ['La app','sugerencias','Sugerencias y comentarios','Cuéntanos qué mejorar','ayuda problema reportar falla comentario enviar contactar soporte denunciar abuso']
   ].filter(([,id])=>!soloProfesor||seccionesProfesor.includes(id));
 
@@ -191,6 +191,7 @@ function openSettings(){
         <button type="button" data-accion="abrirImportarCalendario">Importar archivo .ics</button>
         ${fechasUCDisponible()?'<button type="button" data-accion="traerFechasDeLaUC">Buscar mis fechas en la UC</button>':''}
       </div>`;
+    if(section==='avisos'&&!avisosSeccionDisponible())return avisosEnLaWebHTML();
     if(section==='avisos')return `
       ${avisosAmigosEnAjustes()?`<label class="amigos-ajuste" for="amigos-avisos"><span><b>Amigos y grupos</b><small>Solicitudes, invitaciones a grupos y salas nuevas. Nunca tus notas.</small></span>
         <input id="amigos-avisos" type="checkbox" role="switch"${avisosAmigosActivos()?' checked':''}></label>`:''}
@@ -613,6 +614,18 @@ function abrirCambioClaveCuenta(){
 }
 
 // Antes vivían como dos llamadas dentro de un onclick/oninput.
+// La web no puede avisar: lo que hace la app, y el calendario para quien no la
+// quiere instalar. Los badges son los oficiales de cada tienda.
+function avisosEnLaWebHTML(){
+  const plataforma=plataformaTiendaWrapped();
+  const tiendas=[['ios',WRAPPED_TIENDA_IOS,'marcas/app-store-es.svg','Descargar en el App Store',144],
+    ['android',WRAPPED_TIENDA_ANDROID,'marcas/google-play-es.png','Disponible en Google Play',161]].filter(t=>!plataforma||t[0]===plataforma);
+  return `<p class="settings-help settings-help-top">Los avisos llegan en la app de GradeHub: la noche antes de cada evaluación, y cuando te invitan a un grupo. Entras con esta misma cuenta.</p>
+    <div class="invitacion-tiendas">${tiendas.map(([id,url,img,alt,ancho])=>`<a class="inv-app-badge" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(alt)}" width="${ancho}" height="48"></a>`).join('')}</div>
+    <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
+    <p class="settings-help" style="margin-top:0;">También puedes ver tus evaluaciones en el calendario de tu teléfono o computador, con sus propios avisos.</p>
+    <div class="settings-data-actions"><button type="button" data-accion="openSettings" data-args="${argsAccion('calendario',{volverA:'Perfil'})}">Llevarlas a mi calendario</button></div>`;
+}
 function abrirSemestreAnteriorDesdeAjustes(){closeModal();openSemestreAnteriorModal();}
 function alEscribirSugerencia(){actualizarSugerencia();actualizarCorreoSugerencia();}
 // El aviso de los domingos (ios-avisos-pruebas.js): se prende y se apaga solo acá.

@@ -34,6 +34,8 @@ const TOPES={
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
+  // +1 KB (27-12-2026): Perfil muestra y encuentra las mismas herramientas que la
+  // llave de Inicio; las pantallas nuevas van en herramientas.js.
   // +1 KB (27-12-2026): los avisos de Amigos dicen cuando no se pudieron prender o
   // apagar. main estaba en 347,0.
   'app.js':348*KB,
@@ -61,7 +63,8 @@ const TOPES={
   // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
   'hojas.js':21*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
-  'herramientas.js':26*KB,
+  // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
+  'herramientas.js':27*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
@@ -82,6 +85,7 @@ const TOPES={
 // +2 KB (26-12-2026): el armador de computador en tres columnas, también a mano y
 // en todas las U. main estaba en 756,8 y suma 1,3: es la pantalla y sus estilos.
 // +2 KB (26-12-2026): lo mismo de app.js y sus estilos; main estaba en 758,9.
+// +1 KB (27-12-2026): lo mismo de app.js; main estaba en 760,9 y suma 0,4.
 // +1 KB (27-12-2026): lo mismo de app.js y app-session.js; main estaba en 760,9.
 const TOPE_AL_ABRIR=762*KB;
 let ok=0,fail=0,alAbrir=0;

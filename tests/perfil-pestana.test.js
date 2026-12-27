@@ -32,7 +32,7 @@ chk('compartir perfil solo con username, al lado de Username', !claves(ctx.grupo
 chk('la cabecera muestra cuántos amigos solo si la lista llegó', /cifrasAmigos\(\):null/.test(fuente) && /if\(!amigosListaCache\)return null/.test(fs.readFileSync(raiz + 'src/app/amigos-pantalla.js', 'utf8')));
 chk('Canvas tiene su fila solo donde está disponible, después de Calendario', !est.includes('canvas') && (()=>{const c=claves(ctx.gruposPerfil({ ...base, conCanvas: true }));return c.indexOf('canvas')===c.indexOf('calendario')+1;})());
 // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y viven en Avisos.
-chk('Avisos tiene su fila solo en la app, después de Apariencia', !est.includes('avisos') && (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAvisos: true }));return c.indexOf('avisos')===c.indexOf('apariencia')+1&&typeof ctx.PERFIL_ACCIONES.avisos==='function'&&!!ctx.PERFIL_ICONOS.avisos;})());
+chk('Avisos tiene su fila después de Apariencia', !est.includes('avisos') && (()=>{const c=claves(ctx.gruposPerfil({ ...base, conAvisos: true }));return c.indexOf('avisos')===c.indexOf('apariencia')+1&&typeof ctx.PERFIL_ACCIONES.avisos==='function'&&!!ctx.PERFIL_ICONOS.avisos;})());
 {const amigos=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'),ajustes=fs.readFileSync(raiz+'src/app/ajustes.js','utf8');
  chk('Privacidad de Amigos ya no tiene el interruptor de avisos', !/id="amigos-avisos"/.test(amigos) && /Compartir notas/.test(amigos) && /Compartir fechas/.test(amigos) && !/Compartir mis (promedios|pruebas)/.test(amigos));
  chk('Ajustes › Avisos junta amigos y evaluaciones', /section==='avisos'[\s\S]{0,400}id="amigos-avisos"[\s\S]{0,600}Avisos antes de tus evaluaciones/.test(ajustes) && !/section==='calendario'[\s\S]{0,2000}Avisos antes de tus evaluaciones[\s\S]{0,800}section==='avisos'/.test(ajustes));}
@@ -96,6 +96,27 @@ chk('FEN tiene lector de horario', /HORARIO_FOTO_POR_TENANT=\{[^;]*\bfen:\{/.tes
 chk('la llave también está en la web, no solo en la app', !/enAppNativa/.test(fs.readFileSync(raiz + 'src/app/herramientas-inicio.js', 'utf8').split('function herramientasInicioDisponibles')[1].split('}')[0]));
 chk('las cuentas de profesor no ven la llave', /function herramientasInicioDisponibles\(\)\{\s*if\(esCuentaProfesor\(\)\)return \[\];/.test(fs.readFileSync(raiz + 'src/app/herramientas-inicio.js', 'utf8')));
 chk('Canvas usa el símbolo de marca en rojo', /<path fill="#E72429" stroke="none"/.test(vm.runInContext('PERFIL_ICONOS.canvas', ctx)));
+
+// Funciones que solo se encontraban por la llave de Inicio, o no se encontraban (2026-12-27).
+chk('sin ficha que leer, los semestres pasados se agregan a mano', herr({ conPasados: true }).join() === 'calculadora,pasados' && herr({ conFicha: true, conPasados: true }).join() === 'calculadora,ficha');
+{
+  let ultimo;
+  const perfil = (S, termino, ficha = false) => {
+    const ctx = ultimo = vm.createContext({ document: { addEventListener() {}, getElementById: () => null }, S, esCuentaProfesor: () => false,
+      proximoSemestreDisponible: () => true, opinionesRamosDisponibles: () => true, momentoSemestre: () => termino ? 'terminado' : 'cursando',
+      avanceCurricularDisponible: () => ficha, mallaDeCarrera: (t, c) => c === 'con-malla', mallasExtraDe: () => ({}), ARCHIVO_MALLAS: {}, ICONO_PROXIMO: '<path/>' });
+    vm.runInContext(fuente + fs.readFileSync(raiz + 'src/app/herramientas-inicio.js', 'utf8'), ctx);
+    return vm.runInContext('filasHerramientasPerfil()', ctx);
+  };
+  const ver = f => f.filter(([,, solo]) => !solo).map(([c]) => c).join(), buscar = f => f.filter(([,, solo]) => solo).map(([c]) => c).join();
+  const fin = perfil({ ramos: [], carrera: 'con-malla' }, true), curso = perfil({ ramos: [{}], carrera: 'con-malla' }, false);
+  chk('Perfil trae las herramientas de la llave', ver(fin) === 'proximo,plan,opiniones,pasados' && buscar(fin) === '');
+  // Lucas, 2026-12-17: con el semestre en curso no se ofrecen; escribiéndolas, aparecen.
+  chk('en semestre, la toma de ramos solo sale al buscarla', ver(curso) === 'plan,pasados' && buscar(curso) === 'proximo,opiniones');
+  chk('sin carrera, Planifica se ve; sin malla, solo al buscarla', ver(perfil({ ramos: [{}] }, false)).startsWith('plan') && buscar(perfil({ ramos: [{}], carrera: 'sin-malla' }, false)) === 'proximo,plan,opiniones');
+  chk('con lector de ficha no se repite a mano', !perfil({ ramos: [], carrera: 'con-malla' }, true, true).some(([c]) => c === 'pasados'));
+  chk('todas tienen qué abrir e ícono', ['proximo', 'plan', 'opiniones', 'fechasUC', 'pasados'].every(c => vm.runInContext(`typeof ACCIONES_HERRAMIENTAS.${c}==='function'&&!!iconoHerramienta('${c}')`, ultimo)) && /ACCIONES_HERRAMIENTAS\[/.test(fuente));
+}
 
 console.log('\n=== Cuenta de profesor ===');
 const prof = claves(ctx.gruposPerfil({ ...base, soloProfesor: true, conHorario: true, conFicha: true }));
