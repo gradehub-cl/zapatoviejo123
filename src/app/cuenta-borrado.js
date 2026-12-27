@@ -48,7 +48,7 @@ async function revocarAppleAntesDeBorrar(){
     const {data}=await supabaseClient.auth.getSession();
     const token=data&&data.session&&data.session.access_token;
     if(!token)throw new Error('sin sesión');
-    const r=await fetch(urlRevocarApple(),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const r=await fetchConPlazo(urlRevocarApple(),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({code})},30000);
     if(r.ok)return true;
     let motivo='';try{motivo=(await r.json()).error||'';}catch(e){}
     showToast((motivo||'No pudimos desconectar tu Apple ID.')+' Tu cuenta no se borró.',true);
@@ -92,7 +92,7 @@ async function eliminarCuentaAhora(){
   }catch(e){
     console.warn('eliminarCuenta:',e);
     // Sin red no hay nada que escribirnos: basta reintentar.
-    const sinRed=(typeof navigator!=='undefined'&&navigator.onLine===false)||/failed to fetch|load failed|networkerror/i.test(String(e&&(e.cause||e).message||''));
+    const sinRed=(typeof navigator!=='undefined'&&navigator.onLine===false)||falloDeRed(e&&(e.cause||e));
     showToast(sinRed?'No pudimos confirmar el borrado. Revisa tu conexión e intenta de nuevo.'
       :'No pudimos eliminar tu cuenta. Escríbenos a gradehub.app@gmail.com',true);
   }

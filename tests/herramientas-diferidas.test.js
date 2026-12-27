@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='herramientas.js';
-const ENTRADAS=['openSettings','abrirCambioClaveCuenta','openSimuladorModal','abrirNotasDesdeExcel','traerTodoDeFEN'];
+const ENTRADAS=['openSettings','abrirFaltas','abrirCambioClaveCuenta','openSimuladorModal','abrirNotasDesdeExcel','traerTodoDeFEN'];
 // Se nombran desde afuera solo con `typeof`, o con la hoja ya abierta: sin el
 // bundle no hay nada abierto y no llamarlas es lo correcto.
 const CON_HOJA_ABIERTA={

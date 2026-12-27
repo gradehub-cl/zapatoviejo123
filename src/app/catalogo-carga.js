@@ -204,7 +204,7 @@ function cargarBundleDiferido(archivo){
     s.src=archivo+versionCargaDiferida(archivo);
     s.onload=()=>{const ok=bundleDiferidoCargado(archivo);if(!ok)_diferidosPendientes[archivo]=null;resolve(ok);};
     s.onerror=()=>{_diferidosPendientes[archivo]=null;s.remove();resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
 }
 // Una entrada a un bundle diferido es una función con el mismo nombre que la

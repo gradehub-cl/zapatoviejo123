@@ -58,7 +58,7 @@ const ini=fuente.indexOf('function versionCargaDiferida'),fin=fuente.indexOf('fu
 const ini2=fuente.indexOf('const _diferidosPendientes'),fin2=fuente.indexOf('// El catálogo completo de la UC');
 async function probar(){
   const pedidos=[];let responder='ok';
-  const ctx={globalThis:null,toasts:[],
+  const ctx={globalThis:null,toasts:[],setTimeout,clearTimeout,
     showToast(t){ctx.toasts.push(t);},
     argsAccion:(...v)=>JSON.stringify(v).replace(/"/g,'&quot;'),
     document:{

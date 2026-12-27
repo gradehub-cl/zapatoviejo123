@@ -188,6 +188,7 @@
   "herramientas.js": [
     "src/app/ajustes.js",
     "src/app/simulador-ramo.js",
+    "src/app/faltas.js",
     "src/app/notas-desde-excel.js",
     "src/app/fen-docencia.js",
     "src/herramientas/fin-de-archivo.js"

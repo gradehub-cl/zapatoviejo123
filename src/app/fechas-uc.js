@@ -7,9 +7,10 @@
 const FECHAS_UC_MAX=10;
 let _fechasUCPidiendo=false;
 // Los ramos con sigla y sección a los que todavía les falta alguna fecha.
-function ramosParaFechasUC(){
+// `sinSeccion`: cuenta también los que solo necesitan su sección para buscarlas.
+function ramosParaFechasUC(sinSeccion=false){
   const conHueco=new Set(destinosIcs().map(t=>t.ramo.id));
-  return (S.ramos||[]).filter(r=>conHueco.has(r.id)&&siglaRamoCanvas(r)&&Number(r.seccion)>0).slice(0,FECHAS_UC_MAX);
+  return (S.ramos||[]).filter(r=>conHueco.has(r.id)&&siglaRamoCanvas(r)&&(sinSeccion||Number(r.seccion)>0)).slice(0,FECHAS_UC_MAX);
 }
 function fechasUCDisponible(){
   return S.tenant==='uc'&&!!currentUser&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())&&(S.ramos||[]).length>0;
@@ -18,12 +19,11 @@ function urlFuncionFechasUC(){
   return typeof location!=='undefined'&&location.protocol==='capacitor:'?'https://gradehub.cl/fechas-uc':'/fechas-uc';
 }
 async function nrcDeSeccionUC(sigla,seccion,periodo){
-  try{
-    const {data,error}=await supabaseClient.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:sigla});
-    if(error)return null;
-    const f=(Array.isArray(data)?data:[]).find(x=>x&&String(x.sigla||'').toUpperCase()===sigla&&Number(x.seccion)===Number(seccion));
-    return f&&Number.isInteger(Number(f.nrc))?Number(f.nrc):null;
-  }catch(e){return null;}
+  const {data,error}=await supabaseClient.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:sigla});
+  // Sin respuesta no se sabe si la sección existe: no se le pide revisarla.
+  if(error)throw error;
+  const f=(Array.isArray(data)?data:[]).find(x=>x&&String(x.sigla||'').toUpperCase()===sigla&&Number(x.seccion)===Number(seccion));
+  return f&&Number.isInteger(Number(f.nrc))?Number(f.nrc):null;
 }
 // Las fechas de una sección → propuestas para la revisión. Fuera quedan las
 // pasadas, lo que no es una evaluación y los días que el ramo ya tiene.
@@ -39,7 +39,7 @@ async function traerFechasDeLaUC(){
   if(_fechasUCPidiendo||!fechasUCDisponible())return;
   const ramos=ramosParaFechasUC();
   if(!ramos.length){
-    showToast((S.ramos||[]).some(r=>Number(r.seccion)>0)?'Tus evaluaciones ya tienen fecha':'Agrega la sección de tus ramos para buscar sus fechas',true);
+    showToast(ramosParaFechasUC(true).length?'Falta la sección de tus ramos: ponla en Editar ramo':'Tus evaluaciones ya tienen fecha',true);
     return;
   }
   const cuenta=currentUser.id,estado=S,vigente=()=>currentUser?.id===cuenta&&S===estado;
@@ -60,8 +60,8 @@ async function traerFechasDeLaUC(){
     if(!porPeriodo.size)throw aviso('No encontramos tus secciones en el catálogo de la UC. Revisa que la sección esté bien.');
     let propuestas=[],faltan=0,leidas=0;
     for(const [periodo,lista] of porPeriodo){
-      const resp=await fetch(urlFuncionFechasUC(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({periodo,nrcs:[...new Set(lista.map(x=>x.nrc))]})});
+      const resp=await fetchConPlazo(urlFuncionFechasUC(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({periodo,nrcs:[...new Set(lista.map(x=>x.nrc))]})},45000);
       const datos=await resp.json().catch(()=>null);
       if(!resp.ok||!datos||!datos.fechas)throw aviso((datos&&datos.error)||'No pudimos leer las fechas de la UC. Intenta más tarde.');
       for(const {r,nrc} of lista){

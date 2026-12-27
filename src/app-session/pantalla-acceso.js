@@ -206,7 +206,7 @@ async function cargarEstadisticasPublicas(){
 // Una sesión válida que falla al dibujarse no es un error de login. Esta
 // pantalla conserva esa distinción: no expone el stack, no cierra la sesión y
 // ofrece una acción que sí puede ayudar (cargar la app completa de nuevo).
-function showAppErrorScreen(fase){
+function showAppErrorScreen(fase,error){
   ocultarCargaInicial();
   ['auth','home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   const app=document.querySelector('.app');
@@ -217,10 +217,13 @@ function showAppErrorScreen(fase){
   // 'leer_nube': la sesión es válida, pero no se pudieron traer los ramos y
   // este dispositivo no tiene una copia propia (ver afterLogin).
   const sinNube=fase==='leer_nube';
+  const servidor=sinNube&&!!error&&!falloDeRed(error);
   const title=document.getElementById('app-error-title');
   const desc=document.getElementById('app-error-desc');
-  if(title)title.textContent=sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
-  if(desc)desc.textContent=sinNube
+  if(title)title.textContent=servidor?'GradeHub no responde':sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
+  if(desc)desc.textContent=servidor
+    ?'No pudimos traer tus ramos a este dispositivo. No es tu internet y no se borró nada: intenta de nuevo en unos minutos.'
+    :sinNube
     ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate e intenta de nuevo.'
     :comprobando
     ?'Parece un problema de conexión. Tus datos no se borraron; recarga para intentarlo de nuevo.'

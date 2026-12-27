@@ -139,8 +139,9 @@ async function proximoTraerCompartidas(cliente,periodo,sigla){
   try{
     const {data,error}=await proximoConEspera(cliente.rpc('uc_secciones_de_estudiantes',{p_periodo:periodo,p_sigla:sigla}));
     if(error&&error.code==='PGRST202')_compartidasNoHay=true;
+    if(error&&error.code!=='PGRST202')return null; // No se sabe: no es «nadie la pegó».
     return !error&&Array.isArray(data)?data.map(f=>({...f,vigente:true,pegada:true,compartida:true})):[];
-  }catch(e){return [];}
+  }catch(e){return null;}
 }
 // Manda las secciones leídas, no el texto. Si no se sabe de qué semestre son,
 // no se manda nada. Que falle no le importa a quien pegó: lo suyo ya está.
@@ -163,7 +164,8 @@ function proximoPreguntarCompartidas(){
   const siglas=plan.ramos.map(r=>r.sigla).filter(s=>!proximoTieneSecciones(plan,periodo,s)&&!(Date.now()-(vistas.get(s)||0)<PROXIMO_VIGENCIA_MS));
   if(!siglas.length)return;
   siglas.forEach(s=>vistas.set(s,Date.now()));
-  proximoCargarSecciones(plan,periodo,siglas).then(()=>{
+  proximoCargarSecciones(plan,periodo,siglas).then(ok=>{
+    if(!ok)siglas.forEach(s=>vistas.delete(s));
     if(plan!==_proximo||!siglas.some(s=>proximoTieneSecciones(plan,periodo,s)))return;
     proximoPintarRamos();
     if(plan.paso==='todo')proximoRecargarHorarios();
