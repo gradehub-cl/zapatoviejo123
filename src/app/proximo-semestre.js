@@ -263,7 +263,7 @@ function abrirProximoSemestre(volviendo=false){
     if(document.getElementById('arma-horario')?.innerHTML)pintarArmaHorario();
     if(_proximo.auto||proximoEsAncho())proximoElegirArmador();
   }
-  if(proximoEsManual()){if(_proximo.auto){proximoRevisarOferta();proximoVigilarAncho();}armadorManualAbrir(volviendo);return;}
+  if(proximoEsManual()){proximoRevisarOferta();if(_proximo.auto)proximoVigilarAncho();armadorManualAbrir(volviendo);return;}
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto',{ancho:proximoEsAncho()});
   proximoVigilarAncho();
   if(proximoEsAncho()){
@@ -278,8 +278,7 @@ function abrirProximoSemestre(volviendo=false){
     <div class="modal-title">Arma tu próximo semestre</div>
     <p class="modal-desc" id="px-intro">${proximoOferta()?`Elige los ramos que quieres tomar en ${esc(periodo)} y te armamos horarios sin topes con ${esc(proximoFuente())}.`:esc(proximoIntroUC(periodo))}</p>
     <div id="px-guardados-zona"></div>
-    ${proximoBuscadorHTML()}
-    <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
+    ${proximoBuscadorHTML('<ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>')}
     <div id="px-cuantos"></div>
     <div id="px-ajustes"></div>
     <div id="px-pegar"></div>
@@ -312,11 +311,13 @@ function proximoTraerOferta(){
     const nota=document.getElementById('px-limite');if(nota)nota.innerHTML=proximoLimiteTexto(_proximo.paso==='todo');
   });
 }
-function proximoBuscadorHTML(){
+// `ramos`: en el teléfono los elegidos van antes de la malla; al final no se
+// veía que el ramo había quedado agregado.
+function proximoBuscadorHTML(ramos=''){
   return `<label class="px-label" for="px-buscar">Agregar ramo</label>
     <input type="search" id="px-buscar" class="px-buscar" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
       placeholder="${proximoOferta()?'Ej.: Macroeconomía':'MAT1620 o Cálculo'}" oninput="proximoBuscar(this.value)"/>
-    <div id="px-resultados" class="px-resultados"></div>
+    <div id="px-resultados" class="px-resultados"></div>${ramos}
     <div id="px-sugeridos"></div>`;
 }
 function proximoDiasHTML(){
@@ -373,7 +374,7 @@ function armadorPlanesHTML(g,attr,nuevo){
 }
 // La cabecera cuando el armador va en una ventana, con o sin oferta.
 function armadorCabeceraHTML(){
-  return `<header class="px-cab"><h2 class="modal-title">Arma tu horario <span class="px-num">${esc(proximoPeriodo())}</span></h2>
+  return `<header class="px-cab"><h2 class="modal-title">Arma tu horario <span class="am-periodo">${esc(proximoPeriodo())}</span></h2>
     <button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>`;
 }
 // Cambió con qué se arma (llegó la oferta, o no la hay): se rehace donde esté.
@@ -421,7 +422,7 @@ function proximoIncrustar(caja){
   proximoVigilarAncho();
   proximoElegirArmador();
   if(proximoEsManual()){
-    if(_proximo.auto)proximoRevisarOferta();
+    proximoRevisarOferta();
     armadorManualIncrustar(caja);return;
   }
   if(_proximo.paso==='todo'&&caja.querySelector('.px-incrustado')){proximoRefrescarSiViejo();return;}
@@ -1136,6 +1137,8 @@ async function proximoRevisarOferta(){
     if(intro&&PROXIMO_UNIVERSIDADES.has(S.tenant))intro.textContent=proximoIntroUC(periodo);
     // Sin oferta, la ventana del computador también parte con la grilla.
     if(nuevo.falta&&_proximo.paso==='todo'&&!_proximo.aMano&&!_proximo.guardado&&document.querySelector('#modal.open .px-pantalla')){proximoRehacer();return;}
+    // Volvió a su grilla a mano antes de saber que no hay oferta.
+    if(_proximo.aMano&&!_proximo.auto){if(nuevo.falta&&proximoEsAncho())_proximo.auto=true;if(document.getElementById('am-ramos'))armadorManualPintar();return;}
     proximoPintarRamos();
     if(_proximo.paso==='todo'&&_proximo.estadoHorarios!=='cargando')proximoPintarHorarios();
   }catch(e){nuevo.hasta=Date.now()+60e3;}
@@ -1202,6 +1205,7 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null,etiqueta=null,bl
       const aca=bloques.filter(b=>b.dia===d&&b.modulo===m);
       if(!aca.length){filas+=bloq&&bloq.has(d+m)?'<td class="px-bloqueada"><span class="px-oculto">Hora bloqueada</span></td>':'<td></td>';continue;}
       const clase=`${aca.some(b=>b.fijo)?'px-fija':'px-ayu'}${aca.length>1?' px-tope':''}`;
+      if(!grande&&orden){filas+=`<td class="${clase} px-con-color">${aca.map(b=>`<span class="px-m ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' px-m-ayu'}">${esc(rotulo(b)).replace(/^([A-Z]{3})(?=\d)/,'$1<wbr>')}</span>`).join('')}</td>`;continue;}
       if(!grande){filas+=`<td class="${clase}">${aca.map(b=>esc(rotulo(b))).join('<br>')}</td>`;continue;}
       filas+=`<td class="${clase}">${aca.map(b=>`<span class="px-bloque ${proximoClaseColor(b.sigla,orden)}"><span class="px-b-sigla">${esc(rotulo(b))}</span><span class="px-b-tipo">${tipo(b,aca.length>1)}</span></span>`).join('')}${aca.length>1?'<span class="px-oculto">Tope</span>':''}</td>`;
     }
@@ -1212,12 +1216,12 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null,etiqueta=null,bl
 }
 function proximoAvisoHorario(a){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
-  const cuando=a.dia?` (${nombreDia[a.dia]||a.dia}, ${(armadorModulosValidos()[a.modulo]||[])[0]||''})`:'';
+  const cuando=a.dia?` el ${(nombreDia[a.dia]||a.dia).toLowerCase()} a las ${(armadorModulosValidos()[a.modulo]||[])[0]||''}`:'';
   if(a.tipo==='tope_clase')return `Topan las clases de ${proximoLista(a.siglas)}${cuando}. Confirma antes que te dejen inscribirlos así`;
   if(a.tipo==='tope')return `Topa la ayudantía de ${proximoLista(a.siglas)}${cuando}`;
-  if(a.tipo==='dia_libre')return `La ayudantía de ${a.siglas[0]} cae en tu día libre${cuando}`;
-  if(a.tipo==='hora')return `La ayudantía de ${a.siglas[0]} cae fuera del horario que pediste${cuando}`;
-  if(a.tipo==='bloqueo')return `La ayudantía de ${a.siglas[0]} cae en una hora que bloqueaste${cuando}`;
+  if(a.tipo==='dia_libre')return `La ayudantía de ${a.siglas[0]} cae en tu día libre,${cuando}`;
+  if(a.tipo==='hora')return `La ayudantía de ${a.siglas[0]} cae fuera del horario que pediste,${cuando}`;
+  if(a.tipo==='bloqueo')return `La ayudantía de ${a.siglas[0]} cae en una hora que bloqueaste,${cuando}`;
   if(a.tipo==='horario_incompleto'&&a.falta)return `Falta el horario de ${a.siglas[0]} en ${proximoFuente()}: los días y las ventanas no lo cuentan`;
   if(a.tipo==='horario_incompleto')return `${proximoFuente().replace(/^./,c=>c.toUpperCase())} no tiene el horario completo de ${a.siglas[0]}`;
   if(a.llena)return `Marcaste llena la sección de ${a.siglas[0]}${a.planB?': prueba con su plan B':''}`;
@@ -1334,8 +1338,8 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
         ${proximoNrcBoton(s.nrc,r.sigla,s.seccion)}
         ${proximoRespaldoHTML(r.sigla,otras,b)}
         ${!g&&!b.length&&proximoOptimiza()&&optRespaldoTexto(c,r.sigla)?`<p class="opt-mueve px-num">${esc(optRespaldoTexto(c,r.sigla))}</p>`:''}
-        ${g?'':`<button type="button" class="px-enlace px-fijar" onclick="proximoFijarSeccion(${pxArgs(String(r.sigla),Number(s.nrc))})" aria-pressed="${fijada}">${esc(textoFija)}</button>`}
-        ${hecho||(g&&g.manual)?'':proximoLlenaBotonHTML(r.sigla,s)}
+        <div class="px-sec-acciones">${g?'':`<button type="button" class="px-enlace px-fijar" onclick="proximoFijarSeccion(${pxArgs(String(r.sigla),Number(s.nrc))})" aria-pressed="${fijada}">${esc(textoFija)}</button>`}
+        ${hecho||(g&&g.manual)?'':proximoLlenaBotonHTML(r.sigla,s)}</div>
       </div></li>`;
   }).join('');
   const nInscritos=c.ramos.filter(r=>inscritos.has(r.sigla)).length;
@@ -1414,7 +1418,8 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const combinaciones=g?[]:resultado.combinaciones;
   const total=combinaciones.length;
   const i=g?-1:Math.min(Math.max(0,Number(opcion)||0),total-1),c=g?proximoComboDeGuardado(g):combinaciones[i];
-  const avisos=proximoAvisosHorario(c);
+  // El mismo color por ramo que en computador y en la grilla a mano.
+  const orden=(g?g.ramos:_proximo.ramos).map(r=>r.sigla),avisos=proximoAvisosHorario(c);
   const nav=total>1?`<div class="px-nav">
       <button type="button" class="px-flecha" onclick="proximoElegirOpcion(${pxArgs(i-1)})" ${i===0?'disabled':''} aria-label="Opción anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="px-nav-texto px-num">Opción ${i+1} de ${total}</span>
@@ -1424,10 +1429,10 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const idTitulo=g?'px-op-guardado':`px-op-${i}`;
   const activa=`<section class="px-opcion" id="px-op-activa" aria-labelledby="${idTitulo}" ontouchstart="proximoToqueInicio(event)" ontouchend="proximoToqueFin(event)">
       <h3 id="${idTitulo}" class="px-opcion-titulo">${titulo}</h3>
-      ${proximoGrillaHTML(c,{bloqueos:g?null:_proximo.bloqueos})}
+      ${proximoGrillaHTML(c,{orden,bloqueos:g?null:_proximo.bloqueos})}
       ${g?(proximoOptimiza()?optOrdenGuardadoHTML(g):''):proximoPorQueHTML(c,i,resultado)}
       ${proximoCuposHTML(g?proximoFilasDeGuardado(g):datos.filas)}
-      ${proximoSeccionesHTML(c,null,g,g?null:proximoPlanBDe(c,datos))}
+      ${proximoSeccionesHTML(c,orden,g,g?null:proximoPlanBDe(c,datos))}
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       ${proximoAccionesHTML(c,g?'guardado':i,g?g.periodo:datos.periodo)}
     </section>`;
