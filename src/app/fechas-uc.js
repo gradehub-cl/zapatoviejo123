@@ -7,9 +7,10 @@
 const FECHAS_UC_MAX=10;
 let _fechasUCPidiendo=false;
 // Los ramos con sigla y sección a los que todavía les falta alguna fecha.
-function ramosParaFechasUC(){
+// `sinSeccion`: cuenta también los que solo necesitan su sección para buscarlas.
+function ramosParaFechasUC(sinSeccion=false){
   const conHueco=new Set(destinosIcs().map(t=>t.ramo.id));
-  return (S.ramos||[]).filter(r=>conHueco.has(r.id)&&siglaRamoCanvas(r)&&Number(r.seccion)>0).slice(0,FECHAS_UC_MAX);
+  return (S.ramos||[]).filter(r=>conHueco.has(r.id)&&siglaRamoCanvas(r)&&(sinSeccion||Number(r.seccion)>0)).slice(0,FECHAS_UC_MAX);
 }
 function fechasUCDisponible(){
   return S.tenant==='uc'&&!!currentUser&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())&&(S.ramos||[]).length>0;
@@ -39,7 +40,7 @@ async function traerFechasDeLaUC(){
   if(_fechasUCPidiendo||!fechasUCDisponible())return;
   const ramos=ramosParaFechasUC();
   if(!ramos.length){
-    showToast((S.ramos||[]).some(r=>Number(r.seccion)>0)?'Tus evaluaciones ya tienen fecha':'Agrega la sección de tus ramos para buscar sus fechas',true);
+    showToast(ramosParaFechasUC(true).length?'Falta la sección de tus ramos: ponla en Editar ramo':'Tus evaluaciones ya tienen fecha',true);
     return;
   }
   const cuenta=currentUser.id,estado=S,vigente=()=>currentUser?.id===cuenta&&S===estado;

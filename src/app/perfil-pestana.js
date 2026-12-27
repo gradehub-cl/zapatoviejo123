@@ -93,6 +93,11 @@ const PERFIL_PALABRAS={
   archivar:'cerrar terminar semestre nuevo archivar',
   calculadora:'calculadora nota puntaje escala exigencia',
   ficha:'avance curricular semestres pasados anteriores historial ramos aprobados ppa',
+  proximo:'armar horario proximo semestre toma inscripcion ramos',
+  plan:'malla carrera cuanto me queda terminar egresar titulacion semestres',
+  opiniones:'opiniones profesores calificacion dificultad recomendacion toma',
+  fechasUC:'fechas pruebas interrogaciones examenes uc buscar',
+  pasados:'historial ramos aprobados anteriores ppa promedio acumulado notas finales',
   miuc:'mi uc portal uc importar traer todo ramos horario semestres pasados notas ficha carga academica',
   horario:'foto horario buscacursos clases salas',
   apariencia:'tema claro oscuro modo color acento fondo',
@@ -137,7 +142,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,mas=[]}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -149,7 +154,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
-  const herramientas=[['calculadora','Calculadora de nota']];
+  const herramientas=[['calculadora','Calculadora de nota'],...mas];
   if(conFicha)herramientas.push(['ficha','Cargar semestres pasados']);
   if(conHorario)herramientas.push(['horario','Subir foto de tu horario']);
   // Con username, compartir el perfil va al lado, como en Instagram.
@@ -182,13 +187,15 @@ function renderPerfil(){
     conClave:conSesion&&typeof cuentaConClave==='function'&&cuentaConClave(currentUser),
     // Donde sabemos leer la foto (UC y FEN), igual que Agregar ramo y el menú.
     conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
+    mas:typeof filasHerramientasPerfil==='function'?filasHerramientasPerfil():[],
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
     conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
-    conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),
+    // En la web la fila explica que los avisos llegan en la app y cómo tenerlos.
+    conAvisos:typeof avisosSeccionVisible==='function'&&avisosSeccionVisible(),
     conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible()
   });
   const username=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
@@ -197,18 +204,18 @@ function renderPerfil(){
   const cifras=c?[`${c.amigos} ${c.amigos===1?'amigo':'amigos'}`,c.grupos?`${c.grupos} ${c.grupos===1?'grupo':'grupos'}`:''].filter(Boolean).join(' · '):'';
   const valores={username:username?'@'+username:'Elegir'};
   const flecha='<svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  const fila=([clave,titulo])=>{
+  const fila=([clave,titulo,soloBusqueda])=>{
     // El logo de Claude en la app y en la web (Lucas, 2026-12-15).
     const conMarcas=clave==='agentes';
-    const icono=`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||''}</svg>`;
-    return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"${clave==='cuenta'?' data-solo-busqueda="1" hidden':''}><button type="button" class="perfil-fila" data-perfil="${clave}">
+    const icono=`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||iconoHerramienta(clave)}</svg>`;
+    return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"${soloBusqueda?' data-solo-busqueda="1" hidden':''}><button type="button" class="perfil-fila" data-perfil="${clave}">
       <span class="perfil-icono" aria-hidden="true">${conMarcas?MARCAS_AGENTES.claude:icono}</span>
       <span class="perfil-fila-titulo">${esc(titulo)}</span>${valores[clave]?`<span class="perfil-fila-valor">${esc(valores[clave])}</span>`:''}
       ${conMarcas?`<span class="agent-brand-peek" aria-hidden="true">${MARCAS_AGENTES.chatgpt}</span>`:''}${flecha}</button></li>`;
   };
   // Nombre y correo se editan en la cabecera, que no es una fila: buscarlos
   // decía «No encontramos esa opción». Esta fila sale solo al buscar.
-  grupos[grupos.length-1][1].unshift(['cuenta','Nombre y correo']);
+  grupos[grupos.length-1][1].unshift(['cuenta','Nombre y correo',true]);
   const lineas=lineasPerfil();
   const buscando=document.activeElement&&document.activeElement.id==='perfil-buscar';
   const correo=conSesion&&currentUser.email?currentUser.email:'';
@@ -249,6 +256,6 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest&&e.target.closest('#perfil-body [data-perfil]');
   if(!b)return;
-  const accion=PERFIL_ACCIONES[b.dataset.perfil];
+  const accion=PERFIL_ACCIONES[b.dataset.perfil]||ACCIONES_HERRAMIENTAS[b.dataset.perfil];
   if(typeof accion==='function')accion();
 });
