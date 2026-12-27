@@ -155,5 +155,13 @@ console.log('\nCerrar sesión');
   const a=abrirApp();a.run('proximoLocalOlvidar()');
   chk('no queda nada en el equipo',![...guardado.keys()].some(k=>k.startsWith('gradehub_armador')));
 }
+console.log('\nVolver a una grilla a mano ya empezada');
+{
+  // El optimizador trae la tabla «Topes que aceptas»: tiene que bajarse también por este camino.
+  const a=abrirApp();a.run("var pedidos=[];cargarBundleDiferido=f=>{pedidos.push(f);return Promise.resolve(false);};proximoOptimiza=()=>false;");
+  a.run("_proximo=proximoEstadoInicial(proximoDueno());_proximo.aMano=true;_proximo.auto=false;abrirProximoSemestre();");
+  chk('baja el optimizador aunque la grilla no la haya elegido la app',a.run("proximoEsManual()&&pedidos.includes('optimizador.js')"));
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
