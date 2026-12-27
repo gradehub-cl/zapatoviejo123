@@ -357,6 +357,7 @@ function diaElegidoSemana(lunes,hoyIso,ramos,eventos){
 function resumenClasesSemana(ramos){
   const contar=filtro=>ramos.reduce((n,r)=>n+copiarHorario(r.horario).filter(filtro).reduce((m,b)=>m+b.dias.length,0),0);
   const clases=contar(b=>!b.noVoy),noVas=contar(b=>b.noVoy);
+  if(!clases&&!noVas)return 'Todavía no tienes clases en tu horario.';
   return `${clases} ${clases===1?'clase':'clases'} a la semana${noVas?` · ${noVas} no vas`:''}`;
 }
 // «Tu horario»: todo lo que arma o corrige el horario, en una hoja aparte.
