@@ -9114,6 +9114,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .px-incrustado .px-bloque{padding:6px 5px;box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
 :root .px-incrustado .px-ayu .px-bloque{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 :root .px-incrustado .px-b-sigla,:root .px-incrustado .px-b-tipo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* En un tope, el tipo que no cabe baja a una segunda línea que no se ve: antes
+   quedaba un «C…» suelto. El aviso de abajo dice qué topa. */
+:root .px-incrustado .px-tope .px-bloque{flex-wrap:wrap;height:26px;overflow:hidden;gap:0 4px;padding-block:0;}
+:root .px-incrustado .px-tope :is(.px-b-sigla,.px-b-tipo){flex:none;line-height:26px;}
 @media(min-width:1440px){:root :is(.px-incrustado,.am-incrustado) .px-cuerpo{grid-template-columns:320px minmax(0,1fr) 344px;}:root .px-incrustado .px-bloque{padding:6px 10px;}:root .px-incrustado .px-b-sigla{font-size:.8125rem;}:root .px-incrustado .px-tope .px-bloque{gap:4px;padding:2px 5px;}:root .px-incrustado .px-tope .px-b-sigla{font-size:.6875rem;}}
 :root .ah-grilla{overflow-x:visible;margin:0 0 16px;}
 /* Como en la maqueta: bloques con el color del ramo, sin franja a la izquierda (Lucas 15-12). */
