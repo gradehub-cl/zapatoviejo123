@@ -38,7 +38,9 @@ const TOPES={
   // llave de Inicio; las pantallas nuevas van en herramientas.js.
   // +1 KB (27-12-2026): los avisos de Amigos dicen cuando no se pudieron prender o
   // apagar. main estaba en 347,0.
-  'app.js':348*KB,
+  // +1 KB (27-12-2026): main ya estaba en 348,3 al juntarse dos PRs, y acá van
+  // +0,3: que iPhone no reabra el menú de un selector y Enter en el onboarding.
+  'app.js':349*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
