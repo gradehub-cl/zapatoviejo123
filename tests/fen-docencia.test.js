@@ -254,6 +254,7 @@ await check('las notas: usa la tabla abierta y, si la página falla, pasa por el
   assert.deepEqual(await correr(conTabla,[]),['ok','notas:abierta',[]]);
   assert.deepEqual(await correr(sinTabla,[{s:500},{s:200,doc:sinTabla},{s:200,doc:conTabla}]),['ok','notas:500,200,200',[N,'/',N]]);
   assert.deepEqual((await correr(sinTabla,[{s:500},{s:200,doc:sinTabla},{s:500}])).slice(0,2),['error','notas:500,200,500']);
+  assert.equal((await correr(sinTabla,[{s:500},{s:200,doc:entrada},{s:500}]))[0],'login');
   assert.equal((await correr(sinTabla,[{s:200,doc:entrada},{s:200,doc:entrada},{s:200,doc:entrada}]))[0],'login');
   assert.equal((await correr(sinTabla,[{s:200,doc:sinTabla},{s:200,doc:sinTabla},{s:200,doc:sinTabla}]))[0],'vacio');
 });
@@ -261,7 +262,8 @@ await check('las notas: usa la tabla abierta y, si la página falla, pasa por el
 await check('la clave solo se escribe en el formulario de la FEN, una vez, y no se guarda',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),login=/static let scriptLogin = #"""\n([\s\S]*?)\n"""#/.exec(swift)[1];
   assert.doesNotThrow(()=>new vm.Script('(async function(usuario,clave,enviar){\n'+login+'\n})'));
-  assert.match(login,/u\.protocol==='https:'&&u\.host==='docenciaweb\.fen\.uchile\.cl'/);
+  assert.match(login,/u\.protocol==='https:'&&u\.host===location\.host&&\['docenciaweb\.fen\.uchile\.cl','registrocurricular\.fen\.uchile\.cl'\]\.includes\(u\.host\)/);
+  assert.match(swift,/estado == "login" && !self\.enviadoAlRegistro/,'en Registro Curricular se entra una sola vez');
   assert.match(login,/form\[action\*="ValidaAcceso"\]/);
   // Clave mala (Lucas, 26-12-2026): se avisa sobre los campos y el segundo
   // intento parte sin la sesión rechazada.
