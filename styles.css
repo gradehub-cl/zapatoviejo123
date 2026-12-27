@@ -1267,6 +1267,7 @@ button,[role="button"],a{touch-action:manipulation;}
 .settings-modal-head .modal-title{margin-bottom:16px;}
 #cuenta-clave{display:grid;gap:16px;}
 #cuenta-clave .clave-campo{display:grid;gap:6px;}
+#cuenta-clave .clave-campo small{color:var(--fg2);line-height:1.4;}
 #cuenta-clave [hidden]{display:none;}
 #cuenta-clave label{font-size:.8125rem;font-weight:600;color:var(--fg3);}
 #cuenta-clave input{width:100%;min-height:44px;font-size:1rem;}
@@ -1296,7 +1297,8 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .peso-hint{flex:1;min-width:0;font-size:.8125rem;color:var(--fg3);line-height:1.35;letter-spacing:-.005em;}
 .peso-hint.ok{color:var(--green);font-weight:600;}
 .peso-hint.over{color:var(--yellow);font-weight:600;}
-.peso-slider{width:100%;accent-color:var(--primary);margin:2px 0 0;}
+/* 44 pt para el dedo sin mover lo de abajo: los márgenes negativos devuelven el alto extra. */
+input.peso-slider{display:block;width:100%;height:44px;accent-color:var(--primary);margin:-6px 0 -10px;}
 /* Las marcas se posicionan en el centro real del thumb, no repartidas con
    space-between.
    Con space-between lo que se reparte son las CAJAS, y miden distinto: el "0"
@@ -3281,7 +3283,7 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
    Claro y oscuro escriben data-modo en :root y ganan sobre la media query. */
 /* Las tres grillas de Apariencia comparten separación: sus columnas calzan. */
 .modo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-.modo-opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px;background:var(--muted);border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-family:var(--font-ui);transition:border-color var(--motion-fast),background var(--motion-fast);}
+.modo-opt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:11px 8px;background:var(--muted);border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-family:var(--font-ui);transition:border-color var(--motion-fast),background var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.modo-opt:hover{background:var(--border);}}
 .modo-opt.sel{border-color:var(--primary);background:var(--primary-light);}
 .modo-opt-name{font-size:.875rem;font-weight:600;color:var(--fg);letter-spacing:-.01em;}
@@ -5456,6 +5458,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .calc-paso-aviso{margin:0 0 6px;color:var(--fg2);font-size:.8125rem;min-height:0;}
 .calc-paso-aviso:empty{display:none;}
 .calc-tabla-scroll{max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:8px;}
+.calc-tabla-scroll:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .calc-tabla-scroll table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
 .calc-tabla-scroll th{position:sticky;top:0;background:var(--card);color:var(--fg2);font-size:.8125rem;font-weight:600;text-align:left;padding:8px 12px;}
 .calc-tabla-scroll td{padding:7px 12px;border-top:1px solid var(--border);}
@@ -5885,6 +5888,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #m-hist-ren-ramos .rep-link{width:auto;flex-shrink:0;min-width:5.25rem;min-height:44px;margin:0 -8px 0 -8px;padding:0 8px;justify-content:flex-end;color:var(--fg2);}
 #m-hist-ren-ramos [data-quitar="true"] .rep-link{color:var(--primary);}
 #m-hist-ren-ramos .hist-ren-nombre{color:var(--fg);}
+#m-hist-ren-ramos .rep-tag{display:block;margin:0;padding:0;background:none;}
 #m-hist-ren-ramos .hist-ren-estado{display:block;color:var(--fg2);font-size:.75rem;line-height:1.4;}
 #m-hist-ren-ramos .hist-ren-estado[hidden]{display:none;}
 #m-hist-ren-ramos [data-quitar="true"] .hist-ren-nombre{text-decoration:line-through;color:var(--fg2);}
