@@ -316,12 +316,13 @@ function renderHorarioSemana(body,ahora=new Date()){
     accionVistaAgenda('<button type="button" class="agenda-vista-accion">Editar horario</button>',()=>abrirTuHorario(alCambiarClase));
     // Como Calendario de iOS: la tira de días, el día elegido en orden y,
     // debajo, la semana completa como vista general.
+    // En vacaciones la semana no tiene nada: sin grilla, tampoco va su título.
+    const completa=horarioSemanaHTML(conHorario,ahora,{eventos,semana,sel});
     const terminadas=avisoSinClasesHTML(sumarDiasAgenda(lunes,visibles-1),ahora);
     body.innerHTML=`${nav}${terminadas}
       ${tiraSemanaHTML(diasVisiblesSemana(conHorario,eventos,lunes),lunes,sel,hoyIso)}
       <section class="horario-semana-detalle" aria-label="${esc(nombreFechaAgenda(sel))}" aria-live="polite">${diaAgendaHTML(sel,ahora,{conPendientes:false})}</section>
-      <h2 class="section-hd-title agenda-dia-seccion">Semana completa</h2>
-      ${horarioSemanaHTML(conHorario,ahora,{eventos,semana,sel})}
+      ${completa?`<h2 class="section-hd-title agenda-dia-seccion">Semana completa</h2>${completa}`:''}
       ${sinHorario?`<button type="button" class="horario-semana-faltan-aviso" data-horario-accion="editar">${sinHorario} ${sinHorario===1?'ramo':'ramos'} sin horario<span>Completar</span></button>`:''}`;
   }
   enlazarNavAgenda(body,paso=>{agendaSemanaOffset=paso===0?0:agendaSemanaOffset+paso;agendaSemanaSel=null;renderAgenda();});
