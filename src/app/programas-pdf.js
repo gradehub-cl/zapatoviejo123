@@ -258,7 +258,7 @@ async function borrarProgramasAntesDeCuenta(){
   const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
   if(!token)throw Error('Sin sesión');
   const origen=typeof enAppNativa==='function'&&enAppNativa()?'https://gradehub.cl':'';
-  const r=await fetch(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const r=await fetchConPlazo(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}},60000);
   if(!r.ok)throw Error('No se completó el borrado de programas');
   return true;
 }

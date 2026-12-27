@@ -129,7 +129,7 @@ async function probarActualizarEstado(){
  assert.equal(tiene({id:'r-vacio',nombre:'Curso sintético sin preset'}),false);
  run("ramosConSugerenciaVista.add('r-vacio')");assert.equal(tiene({id:'r-vacio',nombre:'Curso sintético sin preset'}),true,'sugerencia a la vista');
  // Cuentas sin PDF o SQL todavía ausente siguen por la RPC previa.
- let fetches=0;ctx.fetch=async()=>{fetches++;return {ok:true};};
+ let fetches=0;ctx.fetchConPlazo=(...a)=>ctx.fetch(...a);ctx.fetch=async()=>{fetches++;return {ok:true};};
  ctx.__rpc=async()=>({data:false});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);assert.equal(fetches,0);
  ctx.__rpc=async()=>({error:{code:'PGRST202'}});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);
  ctx.__rpc=async()=>({data:true});run("supabaseClient.rpc=__rpc;supabaseClient.auth={getSession:async()=>({data:{session:{access_token:'token-sintetico-sin-cuenta-real'}}})}");assert.equal(await run('borrarProgramasAntesDeCuenta()'),true);assert.equal(fetches,1);
