@@ -174,7 +174,7 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
     <div class="horario-campos">
       <label class="horario-campo-ancho">Día<input type="date" name="fecha" required value="${esc(v.fecha||fecha)}"></label>
       <label>Inicio<input type="time" name="inicio" step="60" required value="${esc(v.inicio||b.inicio)}"></label><label>Fin<input type="time" name="fin" step="60" required value="${esc(v.fin||b.fin)}"></label>
-      <label class="horario-campo-ancho">Sala <small>(opcional)</small><input type="text" name="sala" maxlength="100" value="${esc(v.sala!==undefined?v.sala:b.sala)}" placeholder="Ej.: K201"></label>
+      <label class="horario-campo-ancho"><span>Sala <small>(opcional)</small></span><input type="text" name="sala" maxlength="100" value="${esc(v.sala!==undefined?v.sala:b.sala)}" placeholder="Ej.: K201"></label>
     </div>
     <p class="horario-error" role="alert" tabindex="-1"></p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-dia>Volver</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
