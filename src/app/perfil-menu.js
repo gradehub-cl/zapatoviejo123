@@ -8,18 +8,10 @@ function userInitial(){
 }
 // Hay un avatar en Inicio y otro en Clases y en Alumnos: una cuenta de profesor
 // (#697) no tiene Inicio y sin el suyo no llegaría a Ajustes ni a cerrar sesión.
-// El menú se abre bajo el que se tocó.
-let _avatarMenu=null;
-function avatarMenu(){return (_avatarMenu&&_avatarMenu.isConnected&&_avatarMenu)||document.getElementById('user-avatar');}
+function avatarMenu(){return document.getElementById('user-avatar');}
 function refreshAvatar(){
   document.querySelectorAll('.avatar-btn').forEach(av=>{av.textContent=userInitial();});
   if(typeof renderPerfil==='function'&&typeof currentTab!=='undefined'&&currentTab==='perfil')renderPerfil();
-}
-function toggleUserMenu(ev){
-  if(ev)ev.stopPropagation();
-  if(ev&&ev.currentTarget&&ev.currentTarget.classList&&ev.currentTarget.classList.contains('avatar-btn'))_avatarMenu=ev.currentTarget;
-  const m=document.getElementById('user-menu');
-  m.classList.contains('open')?closeUserMenu():openUserMenu();
 }
 function openUserMenu(){
   const m=document.getElementById('user-menu');
