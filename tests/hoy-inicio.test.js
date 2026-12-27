@@ -88,6 +88,9 @@ chk('en enero sigue siendo el año que terminó',de(seis(dosSem,'2027-01-08T15:0
 chk('en febrero ya no',!de(seis(dosSem,'2027-02-02T15:00:00Z'),'anio'));
 chk('un reprobado no se cuenta',de(seis(()=>estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2026-1',4.5,'2026-07-15')]})),'anio')?.titulo==='En 2026 aprobaste 3 ramos');
 chk('con un solo semestre del año, no resume',!de(seis(()=>estado([],{historial:[cerrado('2026-2',6,'2026-12-20'),cerrado('2025-2',5,'2025-12-15')]})),'anio'));
+const sinArchivar=final=>()=>estado([ramo('sa1','Ramo Uno',[cat('sa1c','Pruebas',60,[[5.5,'2026-10-01']]),cat('sa1e','Examen',40,final?[[5,'2026-12-05']]:[])]),ramo('sa2','Ramo Dos',[cat('sa2c','Final',100,[[6,'2026-12-01']])])],{historial:[cerrado('2026-1',5,'2026-07-15')]});
+chk('sin archivar y con un examen sin nota, no dice que aprobó',!de(seis(sinArchivar(false)),'anio'));
+chk('sin archivar y con todas las notas, sí',de(seis(sinArchivar(true)),'anio')?.titulo==='En 2026 aprobaste 4 ramos');
 chk('si bajó, no lo dice',!de(seis(()=>estado([],{historial:[cerrado('2026-2',5,'2026-12-20'),cerrado('2026-1',6,'2026-07-15')]})),'subio_semestre'));
 chk('sin malla cargada no invita al plan de carrera',!de(seis(dosSem),'carrera'));
 x=de(seis(()=>estado([],{carrera:'ING',historial:[cerrado('2026-2',6,'2026-12-20')]})),'carrera');
