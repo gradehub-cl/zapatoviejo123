@@ -137,9 +137,10 @@ function contenidoEvolucionStatsHTML(){
     resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio, en el orden en que las guardaste.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
-  const fecha=p=>textoFechaEvolucion(p);
+  // Sin fecha, el eje decía «Sin fecha» en las dos puntas: ahí dice qué nota es.
+  const fecha=(p,sinFecha)=>p.fecha?textoFechaEvolucion(p):validos.length>1?sinFecha:'';
   return `<div class="stats-evolucion-grafico">${grafico}</div>
-    ${validos.length?`<div class="stats-evolucion-fechas" aria-hidden="true"><span>${esc(fecha(validos[0]))}</span><span>${validos.length>1?esc(fecha(validos[validos.length-1])):''}</span></div><div class="stats-evolucion-clave"><i aria-hidden="true"></i>Media ${fmtPromedioSemestreGrafico(media)}</div>`:''}
+    ${validos.length?`<div class="stats-evolucion-fechas" aria-hidden="true"><span>${esc(fecha(validos[0],'Primera nota'))}</span><span>${validos.length>1?esc(fecha(validos[validos.length-1],'Última nota')):''}</span></div><div class="stats-evolucion-clave"><i aria-hidden="true"></i>Media ${fmtPromedioSemestreGrafico(media)}</div>`:''}
     <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" data-accion="cambiarRangoEvolucionStats" data-args="${argsAccion(String(id),'$this')}">${texto}</button>`).join('')}</div>
     ${puntos.length?lineaTiempoEvolucionHTML(puntos):''}`;
 }

@@ -61,6 +61,12 @@ const h=run("rangoEvolucionStats='semestre';contenidoEvolucionStatsHTML()");asse
 assert(h.includes('Media 5,00')&&!h.includes('4,0 · referencia'),'la clave nombra la media del rango');
 calcular([ramo('<Inventado>',10,[cat('Prueba',100,[nota('<P1>',5)])])]);const unico=run('contenidoEvolucionStatsHTML()');assert(unico.includes('left:50.000%'));assert(unico.includes('&lt;P1&gt;'));assert(!unico.includes('<Inventado>'));assert(unico.includes('aria-valuemax="0"'));
 assert(!run('contenidoEvolucionStatsHTML()').includes('data-evolucion-rango="carrera"'),'sin archivos no ofrece Carrera');
+// Sin ninguna fecha, el eje dice qué nota es cada punta en vez de «Sin fecha» dos veces.
+calcular([ramo('Sin fechas',10,[cat('Prueba',100,[nota('P1',5),nota('P2',4)])])]);
+const eje=()=>run('contenidoEvolucionStatsHTML()').match(/stats-evolucion-fechas"[^>]*>(.*?)<\/div>/)[1];
+assert.equal(eje(),'<span>Primera nota</span><span>Última nota</span>');
+calcular([ramo('Una con fecha',10,[cat('Prueba',100,[nota('P1',5),nota('P2',4,{fecha:'2026-09-10'})])])]);
+assert(/^<span>Primera nota<\/span><span>10 sep/i.test(eje()),eje());
 // La línea de tiempo parte por cinco hitos recientes y conserva todo el detalle.
 ctx.__hitos=Array.from({length:14},(_,i)=>({nombre:'Evaluación '+i,ramo:'Ramo propio',nota:4+i/10,valor:5,delta:i%2?-.1:.1,fecha:'2026-11-03',tiempo:new Date(2026,10,3).getTime(),origen:'evaluacion'}));
 const linea=run('lineaTiempoEvolucionHTML(__hitos)');assert.equal((linea.match(/<li>/g)||[]).length,5);assert(linea.indexOf('Evaluación 13')<linea.indexOf('Evaluación 12'));assert(linea.includes('↑ +0,10'));assert(linea.includes('↓ −0,10'));assert(linea.includes('Ver más'));
