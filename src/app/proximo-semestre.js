@@ -742,6 +742,8 @@ function proximoVerHorarios(){
     </div>`;
   if(typeof track==='function')track('proximo_horarios_vistos',{ramos:_proximo.ramos.length});
   const caja=document.getElementById('px-horarios');
+  // Es otro paso: parte arriba, no donde iba quien bajó hasta «Ver horarios».
+  const hoja=caja?.closest?.('.modal-sheet');if(hoja)hoja.scrollTop=0;
   proximoPintarHorarios();
   proximoCargarSecciones(plan,periodo,plan.ramos.map(r=>r.sigla)).then(ok=>{
     if(plan!==_proximo||plan.dueno!==proximoDueno()||plan.paso!=='horarios'||caja!==document.getElementById('px-horarios'))return;
@@ -882,6 +884,7 @@ function proximoPintarAjustes(){
   // con su título en el control de arriba. `antes`: todavía no hay horarios al lado.
   const p=_proximo,periodo=proximoPeriodo(),manual=!!caja.closest?.('.am-hoja'),columna=!!caja.closest?.('.px-col-buscar');
   const antes=manual||p.paso==='ramos',motor=(!manual||p.auto)&&proximoOptimiza();
+  const masPuestos=proximoAjustesPuestos(p)-(p.diasLibres.size?1:0);
   const filas=p.ramos.flatMap(r=>p.secciones.get(periodo+'|'+r.sigla)||[]);
   // Mirando horarios sin secciones, en el teléfono taparían el mensaje.
   if(!columna&&!antes&&!filas.length&&p.estadoHorarios!=='cargando'&&!proximoHayAjustes(p)){caja.innerHTML=caja._html='';return;}
@@ -897,8 +900,9 @@ function proximoPintarAjustes(){
   proximoPintarVista();
   const html=(columna?`<p class="px-nota">${esc(nota)}</p>`:antes?`<h3 class="px-col-titulo px-aj-titulo">Configura tu horario</h3><p class="px-nota">${esc(nota)}</p>`:'')
     +grupo('Día libre',PROXIMO_DIAS_SEMANA.map(d=>op('dia',d,d==='W'?'Mi':nombreDia[d].slice(0,2),p.diasLibres.has(d),nombreDia[d]+' libre')).join(''),' px-aj-dias')
-    // En el teléfono el resto va plegado para que la grilla no quede lejos.
-    +(columna?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.acepta).length||p.prioridad||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
+    // En el teléfono el resto va plegado para que la grilla no quede lejos: al
+    // mirar horarios parte cerrado aunque haya ajustes, y dice cuántos son.
+    +(columna?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||(antes&&masPuestos)?' open':''}><summary><span class="px-num">Más ajustes${masPuestos?` · ${masPuestos}`:''}</span></summary>`)
     +(motor?optPrioridadHTML(p,op,grupo):'')
     +(motor||(manual&&proximoOptimiza()&&!proximoSoloManual())?optTopesHTML(manual?{...p,ramos:_manual.ramos.filter(r=>PROXIMO_SIGLA_RE.test(r.sigla))}:p):'')
     // Solo si ya lo tenía puesto o lo aceptó para destrabar un horario.
