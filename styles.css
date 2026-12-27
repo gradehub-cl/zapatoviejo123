@@ -439,6 +439,9 @@ input[type=text],input[type=number],input[type=password],input[type=email],input
    recomiendan iOS y Android para un objetivo táctil. Y el ícono del calendario
    viene de 12px en Chrome — a ese tamaño hay que apuntarle. */
 input[type=date],input[type=time]{min-height:44px;}
+/* iPhone suma el relleno al ancho de estos campos (content-box) y se salían de su
+   casilla; sin la apariencia nativa vuelven a medir lo que dice la hoja. */
+@supports(-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;}}
 input[type=date]::-webkit-calendar-picker-indicator{width:22px;height:22px;padding:4px;cursor:pointer;opacity:.65;}
 @media(hover:hover) and (pointer:fine){input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1;}}
 .password-input-wrap{position:relative;}
@@ -3021,6 +3024,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-aj-dos{display:grid;grid-template-columns:1fr 1fr;}
 .px-aj-dos .px-aj-op{min-width:0;padding:4px;}
 .px-aj-sel{width:100%;padding:0 8px;}
+/* Con el dibujo del sistema, iOS ignora min-height y el selector queda en 30 pt. */
+@media(pointer:coarse){.px-aj-sel{appearance:none;-webkit-appearance:none;padding-right:32px;text-overflow:ellipsis;
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/14px;}}
 .px-enlace.px-aj-limpiar{margin:12px 0 0;}
 /* El mismo botón de limpiar que en la app: el de Chrome sale azul. */
 .px-buscar::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;margin:0 -12px 0 0;background:var(--fg3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 13.6L15.6 17 12 13.4 8.4 17 7 15.6l3.6-3.6L7 8.4 8.4 7l3.6 3.6L15.6 7 17 8.4 13.4 12z'/%3E%3C/svg%3E") center/20px no-repeat;}
