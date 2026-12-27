@@ -920,6 +920,17 @@ function abrirAmigo(id,{grupo=null,ramosGrupo=null}={}){
   const a=(amigosListaCache||[]).find(x=>x.id===id);if(!a)return;
   pintarFichaPersona(a,amigosHorariosCache.get(id)||ramosGrupo,{amigo:true,grupo});
 }
+// Esa persona en el grupo que está abierto; null si se abrió desde otra parte.
+function filaEnGrupoAbierto(a,grupo){
+  const d=grupo&&amigosGrupoDetalle?.id===grupo?amigosGrupoDetalle:null;
+  return d&&(d.filas||[]).find(f=>f.username===a.username&&f.estado==='miembro')||null;
+}
+// «Volver» desde el menú o la semana: a la ficha tal como estaba, con el grupo
+// si venía de uno (ahí van sus ramos del grupo y «Sacar del grupo»).
+function volverAFichaAmigo(id,grupo){
+  const a=(amigosListaCache||[]).find(x=>x.id===id);if(!a)return;
+  if(filaEnGrupoAbierto(a,grupo))abrirMiembroGrupo(grupo,a.username);else abrirAmigo(id);
+}
 // La misma ficha para un amigo y para alguien del grupo que todavía no lo es:
 // cambian solo los botones de arriba (Amigos ▾ o Agregar) y las notas.
 function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
@@ -952,6 +963,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
   // El perfil de Instagram: avatar con anillo si está libre, tres cifras de lo
   // que comparten, nombre, «Amigos ▾» (sus opciones) y una acción al lado.
   const anillo=estado&&estado.estado==='libre'?'libre':estado&&estado.estado==='clase'?'en-clase':'';
+  const deGrupo=grupo?` data-grupo="${esc(grupo)}"`:'';
   document.getElementById('modal-content').innerHTML=`
     <div class="amigos-perfil amigos-perfil-ficha">
       <h2 class="modal-title amigos-ficha-nombre" id="amigos-ficha-nombre">${esc(nombreAmigo(a))}</h2>
@@ -966,7 +978,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
       <span class="amigos-perfil-user">${esc(['@'+a.username,uni,a.carrera].filter(Boolean).join(' · '))}</span>
       ${estado?`<span class="amigo-ahora${estado.estado==='clase'?' en-clase':''}">${esc(textoEstadoAmigo(estado))}</span>`:''}
       <div class="amigos-perfil-botones">
-        ${amigo?`<button type="button" class="amigo-boton" data-amigos="menu-amigo" data-id="${esc(a.id)}" aria-haspopup="true">Amigos <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        ${amigo?`<button type="button" class="amigo-boton" data-amigos="menu-amigo" data-id="${esc(a.id)}"${deGrupo} aria-haspopup="true">Amigos <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         ${amigosGruposDisponible&&!grupo?`<button type="button" class="amigo-boton" data-amigos="grupo-con" data-user="${esc(a.username)}">Armar grupo</button>`:''}`
         :amistad?.estado==='enviada'?'<button type="button" class="amigo-boton" disabled>Solicitud enviada</button>'
         :amistad?.estado==='recibida'?`<button type="button" class="amigo-boton principal" data-amigos="grupo-aceptar-amistad" data-id="${esc(amistad.id)}" data-user="${esc(a.username)}">Aceptar solicitud</button>`
@@ -974,7 +986,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
       </div>
     </div>
     ${turnoBloque}
-    ${amigo&&!vacaciones&&ramos&&ramos.some(r=>copiarHorario(r.horario).length)?`<button type="button" class="perfil-fila amigo-ver-semana" data-amigos="semana" data-id="${esc(a.id)}"><span class="perfil-fila-titulo">Ver su semana</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
+    ${amigo&&!vacaciones&&ramos&&ramos.some(r=>copiarHorario(r.horario).length)?`<button type="button" class="perfil-fila amigo-ver-semana" data-amigos="semana" data-id="${esc(a.id)}"${deGrupo}><span class="perfil-fila-titulo">Ver su semana</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
     ${cuerpo}
     ${grupo&&amigosGrupoDetalle?.id===grupo&&amigosGrupoDetalle.filas.find(f=>f.yo)?.creador?`<button type="button" class="grupo-salir" data-amigos="grupo-quitar" data-id="${esc(grupo)}" data-user="${esc(a.username)}">Sacar del grupo</button>`:''}
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
@@ -989,18 +1001,21 @@ function semanaAmigoHTML(a,ramos){
   const conColor=ramos.map(r=>({...r,color:comun.has(String(r.sigla||r.nombre||'').trim().toUpperCase())?'var(--primary)':'var(--fg3)'}));
   return horarioSemanaHTML(conColor,new Date()).replace(/<button type="button"/g,'<div role="img"').replace(/<\/button>/g,'</div>');
 }
-function abrirSemanaAmigo(id){
-  const a=(amigosListaCache||[]).find(x=>x.id===id),ramos=a&&amigosHorariosCache.get(id);if(!ramos)return;
+function abrirSemanaAmigo(id,grupo){
+  const a=(amigosListaCache||[]).find(x=>x.id===id);if(!a)return;
+  // Su horario puede llegar solo por el grupo: es el mismo que muestra la ficha.
+  const delGrupo=filaEnGrupoAbierto(a,grupo)?.ramos;
+  const ramos=amigosHorariosCache.get(id)||(delGrupo?normalizarRamosAmigo(delGrupo):null);if(!ramos)return;
   const grilla=semanaAmigoHTML(a,ramos);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Semana de ${esc(a.nombre||'@'+a.username)}</div>
     ${grilla?`<p class="amigos-vacio-texto amigo-semana-leyenda"><span class="amigo-semana-punto comun" aria-hidden="true"></span>En común contigo <span class="amigo-semana-punto" aria-hidden="true"></span>Solo suyas</p>
       <div class="amigo-semana">${grilla}</div>`:'<p class="amigos-vacio-texto">Todavía no carga su horario.</p>'}
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(id)}">Volver</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(id)}"${grupo?` data-grupo="${esc(grupo)}"`:''}>Volver</button></div>`;
   openModal(); // sube al inicio, le da su nombre a la hoja y mueve el foco
 }
 // «Siguiendo ▾» de Instagram: lo que se hace con esta amistad, en un menú.
-function abrirMenuAmigo(id){
+function abrirMenuAmigo(id,grupo){
   const a=(amigosListaCache||[]).find(x=>x.id===id);if(!a)return;
   document.getElementById('modal-content').innerHTML=`
     <div class="amigo-cabecera"><span class="amigo-avatar grande" aria-hidden="true">${inicialAmigo(a)}</span>
@@ -1010,7 +1025,7 @@ function abrirMenuAmigo(id){
       <button type="button" class="grupo-opcion peligro" data-amigos="bloquear" data-user="${esc(a.username)}">Bloquear</button>
       <button type="button" class="grupo-opcion peligro" data-amigos="denunciar" data-user="${esc(a.username)}">Denunciar</button>
     </div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(a.id)}">Volver</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(a.id)}"${grupo?` data-grupo="${esc(grupo)}"`:''}>Volver</button></div>`;
   openModal();
 }
 const MOTIVOS_DENUNCIA_AMIGO=[['username_ofensivo','Username ofensivo'],['acoso','Acoso o mensajes que incomodan'],['suplantacion','Se hace pasar por otra persona'],['spam','Spam'],['otro','Otro']];
@@ -2256,7 +2271,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     const b=ev.target&&ev.target.closest&&ev.target.closest('[data-amigos]');
     if(!b||!(b.closest('#amigos-body')||b.closest('#modal-content')||b.closest('#screen-amigos')))return;
     const acc=b.dataset.amigos,id=b.dataset.id,user=b.dataset.user;
-    if(acc==='ver')abrirAmigo(id);
+    if(acc==='ver')volverAFichaAmigo(id,b.dataset.grupo);
     else if(acc==='reintentar'){amigosErrorCarga=false;refrescarAmigos();pintarAmigos();}
     else if(acc==='pestana')cambiarPestanaAmigos(b.dataset.pestana);
     else if(acc==='solicitudes')abrirSolicitudes();
@@ -2311,8 +2326,8 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
         catch(e){if(d===amigosGrupoDetalle)showToast(mensajeErrorAmigos(e),true);}
       },{label:'Borrar',focusCancel:true});
     }
-    else if(acc==='menu-amigo')abrirMenuAmigo(id);
-    else if(acc==='semana')abrirSemanaAmigo(id);
+    else if(acc==='menu-amigo')abrirMenuAmigo(id,b.dataset.grupo);
+    else if(acc==='semana')abrirSemanaAmigo(id,b.dataset.grupo);
     else if(acc==='grupo-enlace')prepararEnlaceGrupo(id,b);
     else if(acc==='grupo-invitar')abrirInvitarGrupo(id);
     else if(acc==='grupo-renombrar')abrirRenombrarGrupo(id);

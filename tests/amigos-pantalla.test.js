@@ -112,6 +112,20 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('«1 día de turno», en singular',/<b>1<\/b><small>día de turno/.test(el('modal-content').innerHTML));
   run("abiertas=0;abrirSemanaAmigo('s2');abrirMenuAmigo('s2')");
   chk('su semana y su menú pasan por openModal: nombre, foco e inicio de la hoja',run('abiertas')===2);
+  // Desde un grupo: su horario llega solo por el grupo, y «Volver» conserva el grupo.
+  run(`amigosHorariosCache=new Map();var userS2=amigosListaCache.find(x=>x.id==='s2').username;
+    amigosGrupoDetalle={id:'g9',filas:[{username:'ana_s',yo:true,creador:true,estado:'miembro'},{username:userS2,nombre:'Beto',estado:'miembro',ramos:[{nombre:'Otro ramo',horario:h(['L'],'09:40','10:50')}]}]};
+    abrirMiembroGrupo('g9',userS2);`);
+  const fichaGrupo=el('modal-content').innerHTML,volver=/data-amigos="ver" data-id="s2" data-grupo="g9">Volver</;
+  chk('la ficha abierta desde un grupo lo lleva en su menú y en su semana',/data-amigos="menu-amigo" data-id="s2" data-grupo="g9"/.test(fichaGrupo)&&/data-amigos="semana" data-id="s2" data-grupo="g9"/.test(fichaGrupo)&&/Sacar del grupo/.test(fichaGrupo));
+  run("abiertas=0;abrirSemanaAmigo('s2','g9')");
+  chk('«Ver su semana» abre aunque el horario llegue solo por el grupo',run('abiertas')===1&&/Semana de/.test(el('modal-content').innerHTML)&&volver.test(el('modal-content').innerHTML));
+  run("abrirMenuAmigo('s2','g9')");
+  chk('el menú también vuelve con el grupo',volver.test(el('modal-content').innerHTML));
+  run("volverAFichaAmigo('s2','g9')");
+  chk('al volver, la ficha es la misma del grupo',el('modal-content').innerHTML===fichaGrupo);
+  run("amigosGrupoDetalle=null;volverAFichaAmigo('s2','g9')");
+  chk('si el grupo ya se cerró, vuelve a la ficha de siempre',!/Sacar del grupo|data-grupo/.test(el('modal-content').innerHTML)&&/amigos-ficha-nombre/.test(el('modal-content').innerHTML));
   run('openModal=abrirReal;S.ramos=[]');
   console.log('\n=== Ficha de grupo ===');
   run(`amigosGruposDisponible=true;amigosGruposCache=[{id:'g1',nombre:'Estudio & repaso',estado:'miembro',miembros:2}];
