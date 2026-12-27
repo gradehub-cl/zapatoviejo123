@@ -31,6 +31,9 @@ const PANTALLAS={
  // Las hojas más usadas: anotar y editar una nota.
  'agregar nota':"showTab('home');openRamo('r1');openAddNotaModal('c1')",
  'editar nota':"showTab('home');openRamo('r1');openEditNotaModal('c1','n1')",
+ // Una evaluación que ya tiene varias notas explica por qué no se puede desmarcar.
+ 'editar evaluación':"showTab('home');openRamo('r1');openEditCatModal('c1')",
+ 'reportar ponderaciones':"showTab('home');openRamo('r1');openReportModal('r1')",
  // Catálogo para agregar ramos, Ajustes, importar respaldo y buscador de amigos.
  'agregar ramo':"showTab('home');openAddRamoModal()",ajustes:"showTab('home');openSettings()",
  'importar datos':"showTab('home');abrirImportar()",'agregar amigo':"showTab('amigos');abrirAgregarAmigo()",
