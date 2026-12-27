@@ -53,6 +53,8 @@ async function probarActualizarEstado(){
  // La consulta de cada 6 segundos sigue en silencio.
  {await abrir('procesando');const cada6=pasos.find(p=>p.ms===6000);assert.ok(cada6);lectura=()=>({error:{}});cada6.f();await turno();assert.equal(avisos.length,0);assert.equal(activo,cuerpo);}
  {await abrir('procesando');lectura=lista2;pasos.find(p=>p.ms===6000).f();await turno();assert.ok(caja.querySelector('.programa-pdf-principal'));assert.equal(activo,cuerpo);}
+ // Si la consulta falla mientras decía «Leyendo tu programa», la tarjeta lo dice.
+ {await abrir('procesando');lectura=()=>({error:{}});pasos.find(p=>p.ms===6000).f();await turno();assert.match(caja.querySelector('.programa-pdf-titulo').textContent,/No pudimos ver cómo va/);}
  // Otro ramo, otra cuenta u otra pantalla durante la espera: ni aviso ni foco.
  for(const cambio of ["currentRamoId='ramo-b'","currentUser={id:'cuenta-b'}",'pantalla'])for(const respuesta of [()=>({error:{}}),bueno]){
   await abrir('procesando');envio=respuesta;const {terminar}=tocar();cambio==='pantalla'?pantalla.activa=false:ej(cambio);await terminar();await turno();
@@ -80,7 +82,7 @@ async function probarActualizarEstado(){
  assert.equal(tiene({id:'r-vacio',nombre:'Curso sintético sin preset'}),false);
  run("ramosConSugerenciaVista.add('r-vacio')");assert.equal(tiene({id:'r-vacio',nombre:'Curso sintético sin preset'}),true,'sugerencia a la vista');
  // Cuentas sin PDF o SQL todavía ausente siguen por la RPC previa.
- let fetches=0;ctx.fetch=async()=>{fetches++;return {ok:true};};
+ let fetches=0;ctx.fetchConPlazo=(...a)=>ctx.fetch(...a);ctx.fetch=async()=>{fetches++;return {ok:true};};
  ctx.__rpc=async()=>({data:false});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);assert.equal(fetches,0);
  ctx.__rpc=async()=>({error:{code:'PGRST202'}});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);
  ctx.__rpc=async()=>({data:true});run("supabaseClient.rpc=__rpc;supabaseClient.auth={getSession:async()=>({data:{session:{access_token:'token-sintetico-sin-cuenta-real'}}})}");assert.equal(await run('borrarProgramasAntesDeCuenta()'),true);assert.equal(fetches,1);

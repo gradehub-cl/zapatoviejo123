@@ -233,7 +233,7 @@ function filaNotaCanvas(p,i,used){
 // siempre a mano. Primero lo que calza con una casilla o pide elegir; al final,
 // lo que no calza, solo si su ramo tiene alguna casilla vacía donde ponerlo.
 // Lo que ya tienes no aparece. «Guardar» escribe esa nota al tiro.
-let canvasNotasYaTienes=0,canvasNotasCola=[],canvasNotasPos=0,canvasNotasGuardadas=0;
+let canvasNotasSinLeer='',canvasNotasYaTienes=0,canvasNotasCola=[],canvasNotasPos=0,canvasNotasGuardadas=0;
 function colaNotasCanvas(){
   const activa=p=>p.target||p.elegir||p.incompleta;
   const conVacia=id=>{const r=(S.ramos||[]).find(x=>x.id===id);return !!r&&destinosNotaCanvas(r).some(d=>!d.lleno);};
@@ -243,7 +243,8 @@ function colaNotasCanvas(){
   return idx.filter(i=>activa(canvasNotasDraft[i])||conVacia(canvasNotasDraft[i].ramoId))
     .sort((x,y)=>pesoDe(x)-pesoDe(y)||orden(canvasNotasDraft[x].ramoId)-orden(canvasNotasDraft[y].ramoId)||x-y);
 }
-function abrirRevisionNotasCanvas(propuestas,yaTienes){
+function abrirRevisionNotasCanvas(propuestas,yaTienes,sinLeer=''){
+  canvasNotasSinLeer=sinLeer;
   canvasNotasDraft=propuestas;canvasNotasYaTienes=yaTienes||0;
   canvasNotasCola=colaNotasCanvas();canvasNotasPos=0;canvasNotasGuardadas=0;
   renderRevisionNotasCanvas();
@@ -256,6 +257,7 @@ function renderRevisionNotasCanvas(){
     cont.innerHTML='<h2 class="modal-title" id="modal-titulo">Notas de Canvas</h2>'
       +'<p class="canvas-nota-intro" role="status">'+(g===1?'Guardaste 1 nota.':g?'Guardaste '+g+' notas.':'No guardaste ninguna nota.')
       +(canvasNotasYaTienes?' '+(canvasNotasYaTienes===1?'Otra ya la tenías.':'Otras '+canvasNotasYaTienes+' ya las tenías.'):'')+'</p>'
+      +(canvasNotasSinLeer?'<p class="canvas-aviso es-error">'+esc(canvasNotasSinLeer)+' Intenta de nuevo más tarde.</p>':'')
       +'<div class="modal-btns"><button class="btn-confirm" type="button" onclick="terminarNotasCanvas()">Listo</button></div>';
     return;
   }
@@ -361,7 +363,7 @@ function terminarNotasCanvas(){
 async function traerNotasCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
   avisoCanvas('Buscando tus notas en Canvas…');
-  let propuestas=[],ramos=0;const conteos={total:0,sinNota:0,yaTienes:0,sinDestino:0};
+  let propuestas=[],ramos=0,ultimoFallo=null;const conteos={total:0,sinNota:0,yaTienes:0,sinDestino:0},sinLeer=[];
   try{
     const cursos=await cursosCanvas();
     for(const c of cursos){
@@ -369,25 +371,36 @@ async function traerNotasCanvas(vistaVigente=()=>true){
       const ramo=(S.ramos||[]).find(r=>siglaRamoCanvas(r)===c.sigla);
       if(!ramo)continue;
       ramos++;
-      const r=await pluginCanvas().get({path:`courses/${c.id}/assignments`,params:{'include[]':['submission'],order_by:'due_at',per_page:100}});
+      let r;
+      try{
+        r=await pluginCanvas().get({path:`courses/${c.id}/assignments`,params:{'include[]':['submission'],order_by:'due_at',per_page:100}});
+        listaCanvas(r&&r.data);
+      }catch(e){
+        if(!vistaVigente())return;
+        if(await fallaTodoCanvas(e))throw e;
+        sinLeer.push(ramo.nombre);ultimoFallo=e;
+        continue;
+      }
       if(!vistaVigente())return;
       if(c.usaPesos)canvasPesosRamo.set(ramo.id,{grupos:r&&r.grupos||[],usaPesos:true});
       const res=resumenNotasCanvas(r&&r.data,ramo);
       propuestas=propuestas.concat(res.propuestas);
       for(const k of Object.keys(conteos))conteos[k]+=res.conteos[k]||0;
     }
+    if(ramos&&sinLeer.length===ramos)throw ultimoFallo;
   }catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus notas. Revisa la conexión e intenta de nuevo.');return;}
   if(!vistaVigente())return;
-  track('canvas_notas',{propuestas:propuestas.length,ya_tienes:conteos.yaTienes,sin_destino:conteos.sinDestino});
+  track('canvas_notas',{propuestas:propuestas.length,ya_tienes:conteos.yaTienes,sin_destino:conteos.sinDestino,sin_leer:sinLeer.length});
+  const avisoSinLeer=avisoCursosSinLeerCanvas('las notas',sinLeer);
   const anteriores=canvasNotasDraft;canvasNotasDraft=propuestas;
   const hayQueRevisar=colaNotasCanvas().length>0;canvasNotasDraft=anteriores;
   if(!hayQueRevisar){
-    avisoCanvas(!ramos?'Ninguno de tus ramos de Canvas está en GradeHub. Agrégalos con «Traer mis ramos».'
+    avisoCanvas(avisoSinLeer?avisoSinLeer+' En los demás ramos no hay notas nuevas.':!ramos?'Ninguno de tus ramos de Canvas está en GradeHub. Agrégalos con «Traer mis ramos».'
       :conteos.yaTienes?'Ya tienes todas las notas que Canvas publicó.':'Canvas no tiene notas publicadas para tus ramos.');
     return;
   }
   avisoCanvas('');
-  abrirRevisionNotasCanvas(propuestas,conteos.yaTienes);
+  abrirRevisionNotasCanvas(propuestas,conteos.yaTienes,avisoSinLeer);
   openModal();
 }
 
@@ -403,12 +416,17 @@ function canvasPesosEditorHTML(){
   let cuerpo;
   if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="verPesosCanvas()">Ver pesos en Canvas</button></div>';
   else if(d.cargando)cuerpo='<div class="pauta-plantillas-nota" role="status">Buscando en Canvas…</div>';
-  else if(d.error)cuerpo='<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>';
+  else if(d.error)cuerpo=errorLecturaCanvasHTML(d,'verPesosCanvas');
   else if(!d.usaPesos||!d.grupos.some(g=>Number(g.group_weight)>0))cuerpo='<div class="pauta-plantillas-nota" role="status">Este curso no usa pesos por grupo en Canvas.</div>';
   else cuerpo='<ul style="list-style:none;margin:0 0 6px;padding:0;font-size:0.8125rem;line-height:1.6;">'
     +d.grupos.filter(g=>Number(g.group_weight)>0).map(g=>'<li style="display:flex;justify-content:space-between;gap:12px;"><span>'+esc(g.name||'Sin nombre')+'</span><span style="font-variant-numeric:tabular-nums;">'+textoPesoCanvas(g.group_weight)+'</span></li>').join('')
     +'</ul><div class="pauta-plantillas-nota">Referencia. Manda el programa del curso: tus ponderaciones no cambian.</div>';
   return '<div class="pauta-plantillas" id="m-pauta-canvas"><div class="pauta-plantillas-titulo">Pesos según Canvas</div>'+cuerpo+'</div>';
+}
+// Una falla de lectura se reintenta ahí mismo; «no está tu ramo», no.
+function errorLecturaCanvasHTML(d,accion){
+  return '<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>'
+    +(d.reintentar?'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="'+accion+'()">Reintentar</button></div>':'');
 }
 function repintarPesosCanvas(){
   const el=document.getElementById('m-pauta-canvas');
@@ -423,10 +441,10 @@ async function verPesosCanvas(){
     const curso=(await cursosCanvas()).find(c=>c.sigla===siglaRamoCanvas(r));
     if(!curso)canvasPesosRamo.set(id,{error:'No encontramos este ramo en tu Canvas de este semestre.'});
     else{
-      const grupos=curso.usaPesos?await canvasGet(`courses/${curso.id}/assignment_groups`,{per_page:100}):[];
-      canvasPesosRamo.set(id,{grupos:Array.isArray(grupos)?grupos:[],usaPesos:curso.usaPesos});
+      const grupos=curso.usaPesos?listaCanvas(await canvasGet(`courses/${curso.id}/assignment_groups`,{per_page:100})):[];
+      canvasPesosRamo.set(id,{grupos,usaPesos:curso.usaPesos});
     }
     track('canvas_pesos',{encontrado:!!curso,usa_pesos:!!(curso&&curso.usaPesos)});
-  }catch(e){canvasPesosRamo.set(id,{error:'No pudimos leer Canvas. Revisa la conexión o el token.'});}
+  }catch(e){canvasPesosRamo.set(id,{error:'No pudimos leer Canvas. Revisa la conexión o el token.',reintentar:true});}
   repintarPesosCanvas();
 }

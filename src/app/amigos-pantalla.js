@@ -1136,11 +1136,28 @@ function pluginAvisosAmigos(){
 }
 const tokenAvisosAmigos=()=>{try{return localStorage.getItem(CLAVE_AVISOS_AMIGOS)||'';}catch(e){return '';}};
 function avisosAmigosActivos(){return !!tokenAvisosAmigos();}
+// Sin señal, iOS no responde si pudo registrar el teléfono: ni token ni error, y
+// el interruptor quedaba prendido sin avisos. Se deja de esperar cuando el
+// permiso lleva 20 s respondido; el diálogo de iOS no corre contra el reloj.
+const ESPERA_AVISOS_MS=10000;
+async function pedirTokenAvisos(p){
+  const limite=async()=>{
+    for(let respondido=0;respondido<2;){
+      await new Promise(r=>setTimeout(r,ESPERA_AVISOS_MS));
+      const e=await p.estado();
+      respondido=e&&e.permiso!=='sin-preguntar'?respondido+1:0;
+    }
+    throw new Error('Apple no respondió. Revisa tu conexión e intenta de nuevo.');
+  };
+  return Promise.race([p.activar(),limite()]);
+}
+// true: listos. null: no dio el permiso. false: falló y se puede reintentar.
 async function activarAvisosAmigos(){
   const p=pluginAvisosAmigos();if(!p)return false;
   try{
-    const r=await p.activar();
-    if(!r||r.permiso!=='concedido'||!r.token){showToast('Actívalos en Ajustes del iPhone → GradeHub → Notificaciones.',true);return false;}
+    const r=await pedirTokenAvisos(p);
+    if(!r||r.permiso!=='concedido'){showToast('Actívalos en Ajustes del iPhone → GradeHub → Notificaciones.',true);return null;}
+    if(!r.token)throw new Error('Apple no respondió. Intenta de nuevo.');
     await rpcAmigos('registrar_dispositivo',{p_token:r.token});
     try{localStorage.setItem(CLAVE_AVISOS_AMIGOS,r.token);}catch(e){}
     if(typeof vibrar==='function')vibrar('exito');
@@ -1151,6 +1168,15 @@ async function desactivarAvisosAmigos(){
   const t=tokenAvisosAmigos();
   try{localStorage.removeItem(CLAVE_AVISOS_AMIGOS);}catch(e){}
   if(t)try{await rpcAmigos('olvidar_dispositivo',{p_token:t});}catch(e){}
+}
+// Al apagarlos a mano, primero el servidor: si no se entera, los avisos siguen
+// llegando aunque el interruptor diga que no.
+async function apagarAvisosAmigos(){
+  const t=tokenAvisosAmigos();
+  try{if(t)await rpcAmigos('olvidar_dispositivo',{p_token:t});}
+  catch(e){showToast('No pudimos apagar los avisos. Revisa tu conexión e intenta de nuevo.',true);return false;}
+  try{localStorage.removeItem(CLAVE_AVISOS_AMIGOS);}catch(e){}
+  return true;
 }
 // Al entrar: iOS puede cambiar el token, o en este iPhone entró otra cuenta.
 // Solo si ya estaban activos y el permiso sigue: sin diálogos nuevos.
@@ -2270,7 +2296,11 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(acc==='grupo-ponerla')abrirPonerFecha(id,b.dataset.evento);
     else if(acc==='avisos-si'||acc==='avisos-no'){
       try{localStorage.setItem(CLAVE_AVISOS_PREGUNTA,acc==='avisos-si'?'si':'no');}catch(e){}
-      (acc==='avisos-si'?activarAvisosAmigos():Promise.resolve()).then(()=>pintarAmigos());
+      (acc==='avisos-si'?activarAvisosAmigos():Promise.resolve()).then(listo=>{
+        // Si falló la conexión, la tarjeta se queda para volver a intentarlo.
+        if(listo===false)try{localStorage.removeItem(CLAVE_AVISOS_PREGUNTA);}catch(e){}
+        pintarAmigos();
+      });
     }
     else if(acc==='reserva-borrar'){
       const d=amigosGrupoDetalle;
@@ -2317,7 +2347,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(['busqueda','apellido'].includes(ev.target?.dataset?.compartir))cambiarVisibilidadAmigos(ev.target.dataset.compartir,ev.target.checked);
     else if(ev.target&&ev.target.id==='amigos-avisos'){
       const sw=ev.target;
-      if(sw.checked)activarAvisosAmigos().then(ok=>{if(!ok)sw.checked=false;});else desactivarAvisosAmigos();
+      if(sw.checked)activarAvisosAmigos().then(ok=>{if(!ok)sw.checked=false;});else apagarAvisosAmigos().then(ok=>{if(!ok)sw.checked=true;});
     }
   });
 }

@@ -158,7 +158,7 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   run("leerFotoOcr=async()=>{throw new Error('ocr-no-carga')}");
   ctx.__input={files:[{type:'image/jpeg',size:1000}],value:'x'};
   await run('leerFotoHorario(__input)');
-  chk('si el lector no carga, lo dice',/No pudimos leer la foto/.test(get('m-horario-estado').textContent)&&run('__g===1'));
+  chk('si el lector no carga, lo dice',/No pudimos bajar el lector\. Revisa tu conexión/.test(get('m-horario-estado').textContent)&&run('__g===1'));
   run("leerFotoOcr=async()=>[{texto:'Lunes Martes CAT',palabras:[]}]");
   await run('leerFotoHorario(__input)');
   chk('una foto sin siglas lo dice',/No encontramos siglas en la foto/.test(get('m-horario-estado').textContent));
