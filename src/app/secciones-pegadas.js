@@ -90,7 +90,7 @@ function armadorRetomar(plan){
     topes:d.topes===1?1:0,prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:'',aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
   // Antes se guardaba `falta`: los ramos a los que podía faltar entero.
   for(const s of lista(d.falta).filter(esta))for(const t of ['lab','cat'])plan.acepta=proximoAceptaCon(plan,s,t,true);
-  for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||esta(s))
+  for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||PROXIMO_SIGLA_RE.test(s))
     for(const t of ['ayu','lab','cat'])if(typeof v?.[t]==='boolean')plan.acepta=proximoAceptaCon(plan,s,t,v[t]);
   return plan;
 }

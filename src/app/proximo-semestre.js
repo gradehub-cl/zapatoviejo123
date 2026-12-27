@@ -865,7 +865,11 @@ function proximoCambiarAjuste(tipo,valor){
   else if(tipo==='todocampus')p.campus=new Set();
   else if(tipo==='todoformato')p.formato=new Set();
   else if(tipo==='topes')p.topes=valor?1:0;
-  else if(tipo==='topa'){const [s,t]=String(valor).split('|');p.acepta=proximoAceptaCon(p,s,t,s==='*'?!proximoAceptaTodo(t):!proximoAcepta(s,t));}
+  else if(tipo==='topa'){
+    // «Todos» da vuelta lo que muestra: no cuenta los ramos sin ese tipo de clase.
+    const [s,t]=String(valor).split('|'),b=s==='*'?document.querySelector?.(`[data-valor="*|${t}"]`)?.getAttribute?.('aria-checked'):null;
+    p.acepta=proximoAceptaCon(p,s,t,b?b!=='true':!(s==='*'?proximoAceptaTodo(t):proximoAcepta(s,t)));
+  }
   else if(tipo==='prioridad')p.prioridad=valor||'';
   else if(tipo==='cuantos')p.cuantos=n;
   else if(tipo==='seguro'){
@@ -905,7 +909,7 @@ function proximoPintarAjustes(){
     // En el teléfono el resto va plegado para que la grilla no quede lejos.
     +(columna?'':`<details class="px-aj-mas"${caja.querySelector('details')?.open||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.acepta).length||p.prioridad||Object.keys(p.fijas).length?' open':''}><summary>Más ajustes</summary>`)
     +(motor?optPrioridadHTML(p,op,grupo):'')
-    +(motor?optTopesHTML(p):'')
+    +(motor||(manual&&proximoOptimiza()&&!proximoSoloManual())?optTopesHTML(manual?{...p,ramos:_manual.ramos.filter(r=>PROXIMO_SIGLA_RE.test(r.sigla))}:p):'')
     // Solo si ya lo tenía puesto o lo aceptó para destrabar un horario.
     +(motor&&p.topes?`<label class="opt-topes"><span>Aceptar un módulo con tope de clases</span><input type="checkbox" role="switch" data-aj="topes"${p.topes?' checked':''}/></label>`:'')
     +(tras?grupo('Jornada',op('manana','','Mañana',p.hasta===tras-1,'Solo en la mañana')+op('tarde','','Tarde',p.desde===tras,'Solo en la tarde')):'')
