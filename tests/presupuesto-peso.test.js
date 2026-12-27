@@ -38,7 +38,9 @@ const TOPES={
   // llave de Inicio; las pantallas nuevas van en herramientas.js.
   // +1 KB (27-12-2026): los avisos de Amigos dicen cuando no se pudieron prender o
   // apagar. main estaba en 347,0.
-  'app.js':348*KB,
+  // +1 KB (27-12-2026): los importadores dicen qué no pudieron leer (#3053). Con lo
+  // que entró a la vez (#3051) quedó en 348,3 y frenaba el deploy.
+  'app.js':349*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
