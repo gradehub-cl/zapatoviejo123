@@ -116,6 +116,8 @@ function armadorManualResumen(bloques){
 // ── Abrir ───────────────────────────────────────────────────────────────────
 function armadorManualPreparar(){
   const dueno=proximoDueno();
+  // Los ajustes (día libre, horas) son los mismos del armador con oferta.
+  if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   if(_manual.dueno!==dueno)_manual=armadorManualRetomar(armadorManualEstado(dueno));
   armadorManualCargarConsenso();
   // Las mallas de casi todas las U viven en un archivo aparte: al llegar, el
@@ -195,24 +197,49 @@ function armadorManualAbrir(volviendo=false){
 function armadorManualIncrustar(caja){
   armadorManualPreparar();
   if(caja.querySelector('.am-incrustado')){armadorManualPintar();return;}
-  if(!_manual.ramos.length&&!_manual.guardado){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
+  if(!_manual.ramos.length&&!_manual.guardado&&!_manual.nuevo){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
+  // Lo que alcanzó a escribir mientras se revisaba si había oferta.
+  const antes=caja.querySelector('#px-buscar'),escrito=antes?.value||'',enfocado=!!antes&&document.activeElement===antes;
   caja.innerHTML=`<div class="am-hoja am-incrustado">
-    <p class="am-cab-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}
-    ${armadorManualCuerpoHTML()}
+    <div class="px-cuerpo">
+      ${armadorIzquierdaHTML(armadorManualBuscadorHTML('Nombre o sigla'))}
+      <section class="px-col px-col-grilla" aria-label="Tu semana">
+        <div class="am-arriba"><div id="am-planes"></div><div id="am-acciones"></div></div>
+        <div id="am-aviso"></div>
+        <div id="am-grilla-zona"></div>
+      </section>
+      <section class="px-col px-col-ramos px-col-detalle" aria-labelledby="am-ramos-titulo">
+        <h3 class="px-col-titulo" id="am-ramos-titulo">Tus ramos</h3>
+        <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
+        <div id="am-seccion-caja"></div>
+        <div class="am-inscripcion"></div>
+      </section>
+    </div>
   </div>`;
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
+  if(antes){const q=document.getElementById('am-buscar');if(escrito){q.value=escrito;armadorManualBuscar(escrito);}if(enfocado)q.focus();}
+}
+// Con las tres columnas del computador el texto de arriba sobra; queda lo que cambia algo.
+function armadorManualAvisoHTML(){
+  if(_proximo.auto&&proximoSinOferta())return `<p>Todavía no tenemos las secciones de <span class="px-num">${esc(proximoPeriodo())}</span>. Ubica tus clases a mano; cuando lleguen, te mostramos horarios sin topes.${proximoPuedePegar()?' <button type="button" class="px-enlace" data-pb="abrir">Pegar desde BuscaCursos</button>':''}</p>`;
+  if(!proximoSoloManual())return armadorManualVolverHTML();
+  return armadorManualTabla().generica?'<p>Todavía no tenemos los bloques de tu universidad, así que la grilla va por horas.</p>':'';
+}
+function armadorManualBuscadorHTML(ayuda='Nombre o sigla del ramo'){
+  return `<label class="px-label" for="am-buscar">Agregar ramo</label>
+        <input type="search" id="am-buscar" class="px-buscar" maxlength="60" autocomplete="off" spellcheck="false" placeholder="${ayuda}"/>
+        <div id="am-resultados" class="px-resultados"></div>
+        <div id="am-sugeridos"></div>`;
 }
 function armadorManualCuerpoHTML(){
   return `<div class="am-planes-zona" id="am-planes"></div>
     <div class="am-cuerpo">
       <section class="am-col am-col-ramos" aria-labelledby="am-ramos-titulo">
         <h3 class="px-col-titulo" id="am-ramos-titulo">Tus ramos</h3>
-        <label class="px-label" for="am-buscar">Agregar ramo</label>
-        <input type="search" id="am-buscar" class="px-buscar" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Nombre o sigla del ramo"/>
-        <div id="am-resultados" class="px-resultados"></div>
-        <div id="am-sugeridos"></div>
+        ${armadorManualBuscadorHTML()}
         <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
+        <div id="px-ajustes"></div>
         <div class="am-inscripcion"></div>
       </section>
       <section class="am-col am-col-grilla" aria-label="Tu semana">
@@ -234,6 +261,7 @@ function armadorManualConectar(hoja){
       case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
       case 'activo':armadorManualElegir(d.clave);break;
       case 'quitar':armadorManualQuitar(d.clave);break;
+      case 'opiniones':proximoVerOpiniones(d.clave);break;
       case 'sabado':_manual.verSabado=!_manual.verSabado;armadorManualPintarGrilla();break;
       case 'tipo':_manual.tipo=d.tipo==='AYU'?'AYU':'CLAS';armadorManualPintarGrilla();break;
       case 'celda':armadorManualTocar(d.dia,Number(d.modulo));break;
@@ -343,19 +371,34 @@ function armadorManualTocar(dia,modulo){
 function armadorManualPintar(){
   armadorManualPintarPlanes();
   armadorManualPintarRamos();
+  proximoPintarAjustes();
   armadorManualPintarGrilla();
+}
+// Qué ajuste rompe un bloque puesto a mano: 'dia_libre', 'hora', 'bloqueo' o null.
+// Se marca y se avisa; no se prohíbe, porque la sección la elige la persona.
+function armadorManualFuera(b,pref=armadorPreferencias(proximoPreferencias())){return armadorFueraDePreferencia(b,pref);}
+function armadorManualFueraAvisos(porClave,nombreDia){
+  const pref=armadorPreferencias(proximoPreferencias()),vistos=new Set();
+  for(const b of _manual.bloques){
+    const f=b.fijo&&armadorManualFuera(b,pref),dia=(nombreDia[b.dia]||b.dia).toLowerCase();
+    if(f)vistos.add(f==='dia_libre'?`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia}, que querías libre`:`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia} a una hora que no querías`);
+  }
+  return [...vistos];
 }
 function armadorManualPintarPlanes(){
   const zona=document.getElementById('am-planes');
   if(!zona)return;
   const lista=proximoGuardados(),g=armadorManualGuardadoVisto();
+  if(zona.closest?.('.am-incrustado')){zona.innerHTML=armadorPlanesHTML(g,id=>`data-am="plan" data-id="${id}"`,'data-am="nuevo"');return;}
   zona.innerHTML=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-am="plan" data-id="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
     ${lista.length<PROXIMO_MAX_GUARDADOS?`<button type="button" class="ah-plan ah-nuevo" data-am="nuevo" aria-pressed="${!g}">+ Nuevo</button>`:''}</div>`:'';
 }
 function armadorManualPintarRamos(){
   const lista=document.getElementById('am-ramos');
   if(!lista)return;
+  proximoSeguirManual();
   const orden=armadorManualOrden();
+  const datos=r=>_proximo.auto&&_proximo.ramos.some(x=>x.sigla===r.sigla)?`<div class="am-ramo-datos">${proximoRamoDatosHTML(r)}${typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()?`<button type="button" class="px-enlace" data-am="opiniones" data-clave="${esc(r.sigla)}">Ver notas y opiniones<span class="px-oculto"> de ${esc(r.nombre)}</span></button>`:''}</div>`:'';
   lista.innerHTML=_manual.ramos.map(r=>{
     const n=_manual.bloques.filter(b=>b.sigla===r.sigla).length,activo=r.sigla===_manual.activo;
     return `<li class="am-ramo${activo?' am-activo':''}">
@@ -365,8 +408,8 @@ function armadorManualPintarRamos(){
         <span class="am-ramo-meta px-num">${r.siglaReal?esc(r.siglaReal)+' · ':''}${Number.isInteger(r.seccion)?`Sección ${r.seccion} · `:''}${n?`${n} bloque${n!==1?'s':''}`:'Sin ubicar'}</span></span>
       </button>
       <button type="button" class="px-quitar" data-am="quitar" data-clave="${esc(r.sigla)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </li>`;
-  }).join('');
+      ${datos(r)}</li>`;
+  }).join('')||(lista.closest?.('.am-incrustado')?'<li class="am-vacio">Agrega ramos con el buscador de la izquierda y quedan acá.</li>':'');
   const sug=document.getElementById('am-sugeridos');
   if(sug){
     const s=armadorManualSugeridos().slice(0,8);
@@ -379,6 +422,7 @@ function armadorManualGrillaHTML(){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
   const dias=ARMADOR_MANUAL_DIAS.filter(d=>d!=='S'||_manual.bloques.some(b=>b.dia==='S')||_manual.verSabado);
   const tras=t.almuerzo?t.bloques.find(b=>b.inicio===t.almuerzo[1]):null;
+  const pref=armadorPreferencias(proximoPreferencias());
   let filas='';
   t.bloques.forEach((m,i)=>{
     const modulo=Number(m.etiqueta);
@@ -387,8 +431,9 @@ function armadorManualGrillaHTML(){
     for(const d of dias){
       const aca=_manual.bloques.filter(b=>b.dia===d&&b.modulo===modulo);
       const nombres=aca.map(b=>(porClave.get(b.sigla)||{}).nombre||b.sigla);
-      const estado=aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre';
-      filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
+      const fuera=armadorManualFuera({dia:d,modulo},pref);
+      const estado=(aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre')+(fuera?', no querías clases':'');
+      filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}${fuera?' am-celda-fuera':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
         const r=porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla};
         return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r))}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
       }).join('')}</button></td>`;
@@ -408,19 +453,26 @@ function armadorManualPintarGrilla(){
     :activo?`Toca los bloques donde tienes ${_manual.tipo==='AYU'?'ayudantía':'clases'} de ${activo.nombre}. Tócalo otra vez para sacarlo.`:'Elige un ramo de tu lista para ubicarlo.';
   const tipos=`<div class="am-tipos" role="group" aria-label="Qué estás ubicando">${ARMADOR_MANUAL_TIPOS.map(([k,txt])=>`<button type="button" class="px-dia am-tipo" data-am="tipo" data-tipo="${k}" aria-pressed="${_manual.tipo===k}">${txt}</button>`).join('')}</div>`;
   const topes=res.topes.map(x=>`Topan ${proximoLista(x.siglas.map(s=>porClave.get(s)||s))} el ${(nombreDia[x.dia]||x.dia).toLowerCase()} a las ${(armadorModulosValidos()[x.modulo]||[])[0]||''}`);
+  topes.push(...armadorManualFueraAvisos(porClave,nombreDia));
   const g=armadorManualGuardadoVisto(),cambios=g&&_manual.firma!==armadorManualFirma();
   const guardar=!_manual.bloques.length?''
     :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
     :`<button type="button" class="ah-principal am-guardar" data-am="guardar">${g?'Guardar cambios':'Guardar horario'}</button>`;
   const fuente=t.generica?'':`<p class="px-nota am-fuente">${t.porConfirmar?'Horas de cada':'Horas oficiales de cada'} ${esc(t.nombre.charAt(0).toLowerCase()+t.nombre.slice(1))}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
-  zona.innerHTML=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>
-    ${activo?armadorManualSeccionHTML(activo):''}
-    ${_manual.ramos.length?tipos:''}
+  // En computador la sección va con los ramos y guardar queda arriba, a la vista.
+  const seccion=activo?armadorManualSeccionHTML(activo):'',tres=!!zona.closest?.('.am-incrustado'),lado=tres&&document.getElementById('am-seccion-caja'),arriba=tres&&document.getElementById('am-acciones');
+  const acciones=`<div class="am-acciones">${guardar}${_manual.bloques.length?'<button type="button" class="btn-cancel am-compartir" data-am="compartir">Compartir</button>':''}</div>`;
+  if(lado)lado.innerHTML=seccion;
+  if(arriba)arriba.innerHTML=acciones;
+  const aviso=tres&&document.getElementById('am-aviso');
+  if(aviso)aviso.innerHTML=armadorManualAvisoHTML();
+  const guia=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>`,elegirTipo=_manual.ramos.length?tipos:'';
+  zona.innerHTML=`${lado?`<div class="am-guia">${guia}${elegirTipo}</div>`:guia+seccion+elegirTipo}
     <div class="am-grilla-caja">${armadorManualGrillaHTML()}</div>
     ${_manual.ramos.length&&!_manual.bloques.some(b=>b.dia==='S')?`<button type="button" class="px-enlace am-sabado" data-am="sabado">${_manual.verSabado?'Quitar el sábado':'Agregar el sábado'}</button>`:''}
     ${_manual.bloques.length?`<p class="px-resumen px-num am-resumen">${res.diasTotales} día${res.diasTotales!==1?'s':''} con clases · ${res.ventanas} ventana${res.ventanas!==1?'s':''}</p>`:''}
     ${topes.length?`<ul class="px-avisos">${topes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-    <div class="am-acciones">${guardar}${_manual.bloques.length?'<button type="button" class="btn-cancel am-compartir" data-am="compartir">Compartir</button>':''}</div>
+    ${arriba?'':acciones}
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
     ${fuente}`;
   armadorManualPintarInscripcion(cambios?null:g);
@@ -492,6 +544,7 @@ function armadorManualAbrirGuardado(id){
 }
 function armadorManualNuevo(){
   _manual=armadorManualEstado(proximoDueno());
+  _manual.nuevo=true;
   armadorManualPintar();
   document.getElementById('am-buscar')?.focus();
 }

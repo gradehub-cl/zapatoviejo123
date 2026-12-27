@@ -1182,15 +1182,15 @@ const CURSOS_MALLA_UCHILE={
   },
   // Psicología
   'UCH-PSICOLOGIA':{
-    1:[["Filosofía",null,null],["Psicología",null,null],["Métodos de la investigación social",null,null],["Historia social de Chile",null,null],["Psicobiología",null,null],["Inglés I",null,null]],
-    2:[["Epistemología de las ciencias sociales",null,null],["Psicología de la personalidad",null,null],["Procesos psicológicos básicos",null,null],["Estadística I",null,null],["Procesos básicos de aprendizaje",null,null],["Inglés II",null,null]],
-    3:[["Teorías y sistemas psicológicos",null,null],["Psicopatología",null,null],["Psicología del desarrollo I",null,null],["Estadística II",null,null],["Psicología social I",null,null],["Neurofisiología",null,null],["Inglés III",null,null]],
-    4:[["Introducción a la evaluación psicológica",null,null],["Psiquiatría",null,null],["Psicología del desarrollo II",null,null],["Metodología cualitativa",null,null],["Psicología social II",null,null],["Neurociencia cognitiva",null,null],["Inglés IV",null,null]],
-    5:[["Psicología del trabajo y las organizaciones",null,null],["Psicología clínica",null,null],["Psicología educacional",null,null],["Psicología jurídica",null,null],["Psicología comunitaria",null,null]],
-    7:[["Seminario de grado I",null,null]],
-    8:[["Seminario de grado II",null,null]],
-    9:[["Seminario de práctica I",null,null]],
-    10:[["Seminario de práctica II",null,null]],
+    1:[["Filosofía",null,5],["Psicología",null,5],["Métodos de la investigación social",null,5],["Historia social de Chile",null,5],["Psicobiología",null,5],["Inglés I",null,3]],
+    2:[["Epistemología de las ciencias sociales",null,5],["Psicología de la personalidad",null,5],["Procesos psicológicos básicos",null,5],["Estadística I",null,5],["Procesos básicos de aprendizaje",null,5],["Inglés II",null,3]],
+    3:[["Teorías y sistemas psicológicos",null,4],["Psicopatología",null,4],["Psicología del desarrollo I",null,5],["Estadística II",null,4],["Psicología social I",null,4],["Neurofisiología",null,4],["Inglés III",null,3]],
+    4:[["Introducción a la evaluación psicológica",null,5],["Psiquiatría",null,4],["Psicología del desarrollo II",null,4],["Metodología cualitativa",null,4],["Psicología social II",null,4],["Neurociencia cognitiva",null,4],["Inglés IV",null,3]],
+    5:[["Psicología del trabajo y las organizaciones",null,6],["Psicología clínica",null,6],["Psicología educacional",null,6],["Psicología jurídica",null,6],["Psicología comunitaria",null,6]],
+    7:[["Seminario de grado I",null,6]],
+    8:[["Seminario de grado II",null,8]],
+    9:[["Seminario de práctica I",null,4]],
+    10:[["Seminario de práctica II",null,4]],
   },
   // Sociología
   'UCH-SOCIOLOGIA':{

@@ -537,8 +537,8 @@ const CARRERAS_DECLARABLES={
   // admision.uv.cl/carreras (leída el 23-12-2026), con el nombre tal como sale
   // ahí. Las que se dictan en más de una sede (Santiago, San Felipe, Viña del
   // Mar) comparten una sola ficha, así que van una vez y sin sede en el nombre.
-  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
-  // Fuente: docs/mallas-uv.md.
+  // Solo Derecho trae malla, en mallas-uv.js; en las demás quien estudia una
+  // la elige y arma sus ramos a mano. Fuente: docs/mallas-uv.md.
   uv:[
     {n:'Arquitectura'},
     {n:'Cine'},
@@ -562,7 +562,7 @@ const CARRERAS_DECLARABLES={
     {n:'Psicología'},
     {n:'Sociología'},
     {n:'Trabajo Social'},
-    {n:'Derecho'},
+    {n:'Derecho',malla:'UV-DERECHO'},
     {n:'Nutrición y Dietética'},
     {n:'Química y Farmacia'},
     {n:'Pedagogía en Filosofía'},
@@ -698,6 +698,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Educación Básica con Menciones',malla:'UDD-PEDAGOGIA-EN-EDUCACION-BASICA'},
     {n:'Pedagogía en Educación de Párvulos',malla:'UDD-PEDAGOGIA-EN-EDUCACION-DE-PARVULOS'},
     {n:'Periodismo y Comunicación',malla:'UDD-PERIODISMO-Y-COMUNICACION'},
+    {n:'Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago)',malla:'UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA'},
     {n:'Psicología',malla:'UDD-PSICOLOGIA'},
     {n:'Publicidad y Marketing',malla:'UDD-PUBLICIDAD-Y-MARKETING'},
     {n:'Publicidad y Marketing + Ingeniería Comercial (Santiago)',malla:'UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL',desdeIngreso:2026,soloAjustes:true},
@@ -720,6 +721,78 @@ const CARRERAS_DECLARABLES={
   // así que es una sola opción. Fuentes: docs/mallas-uach.md.
   uach:[
     {n:'Derecho',malla:'UACH-DERECHO'},
+    // Resto de la oferta de pregrado, sin malla: menú «Carreras» de
+    // www.uach.cl/admision/valdivia, leído el 25-12-2026; una opción por ficha y
+    // el nombre del menú. Quien estudia una la elige y arma sus ramos a mano.
+    // Fuente y criterio de sedes: docs/mallas-uach.md.
+    // Sede Valdivia
+    {n:'Administración Empresas de Turismo'},
+    {n:'Administración Pública'},
+    {n:'Agronomía'},
+    {n:'Antropología'},
+    {n:'Arquitectura'},
+    {n:'Artes Musicales y Sonoras'},
+    {n:'Auditoría'},
+    {n:'Biología'},
+    {n:'Biología Marina'},
+    {n:'Bioquímica'},
+    {n:'Creación Audiovisual'},
+    {n:'Diseño'},
+    {n:'Enfermería'},
+    {n:'Geografía'},
+    {n:'Geología'},
+    {n:'Ingeniería Civil Acústica'},
+    {n:'Ingeniería Civil Electrónica'},
+    {n:'Ingeniería Civil en Informática'},
+    {n:'Ingeniería Civil en Obras Civiles'},
+    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Mecánica'},
+    {n:'Ingeniería Comercial'},
+    {n:'Ingeniería en Alimentos'},
+    {n:'Ingeniería en Conservación de Recursos Naturales – Ingeniería Forestal'},
+    {n:'Ingeniería en Construcción'},
+    {n:'Ingeniería Naval'},
+    {n:'Ingeniería Plan Común'},
+    {n:'Interpretación Musical Superior'},
+    {n:'Kinesiología'},
+    {n:'Licenciatura en Artes Visuales'},
+    {n:'Licenciatura en Ciencias con Mención'},
+    {n:'Medicina'},
+    {n:'Medicina Veterinaria'},
+    {n:'Obstetricia y Puericultura'},
+    {n:'Odontología'},
+    {n:'Pedagogía en Comunicación en Lengua Inglesa'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Educación Parvularia'},
+    {n:'Pedagogía en Historia y Ciencias Sociales'},
+    {n:'Pedagogía en Lenguaje y Comunicación'},
+    {n:'Periodismo'},
+    {n:'Psicología'},
+    {n:'Química'},
+    {n:'Química y Farmacia'},
+    {n:'Tecnología Médica'},
+    {n:'Terapia Ocupacional'},
+    {n:'Trabajo Social'},
+    // Sede Puerto Montt
+    {n:'Administración Pública – Puerto Montt'},
+    {n:'Arqueología – Puerto Montt'},
+    {n:'Biología Marina – Puerto Montt'},
+    {n:'Enfermería – Puerto Montt'},
+    {n:'Fonoaudiología – Puerto Montt'},
+    {n:'Ingeniería Ambiental – Puerto Montt'},
+    {n:'Ingeniería Civil Industrial – Puerto Montt'},
+    {n:'Ingeniería Comercial – Puerto Montt'},
+    {n:'Ingeniería en Información y Control de Gestión – Puerto Montt'},
+    {n:'Pedagogía en Educación Básica con Menciones – Puerto Montt'},
+    {n:'Pedagogía en Educación Diferencial con Mención – Puerto Montt'},
+    {n:'Pedagogía en Educación Parvularia – Puerto Montt'},
+    {n:'Pedagogía en Matemáticas – Puerto Montt'},
+    {n:'Psicología – Puerto Montt'},
+    {n:'Tecnología Médica – Puerto Montt'},
+    {n:'Terapia Ocupacional – Puerto Montt'},
+    {n:'Trabajo Social – Puerto Montt'},
+    // Sede Osorno (el menú dice «Medicina Osorno»)
+    {n:'Medicina – Osorno'},
   ],
   // Universidad de Concepción: las 92 carreras de pregrado de
   // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal
