@@ -270,6 +270,14 @@ run("clasesTerminadas=()=>false");
 const resumenN=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
 chk('sin cierre, todo como antes',resumenN.clasesProximas.length>0&&!('clasesTerminadas' in resumenN)&&/Cátedra/.test(run(`diaAgendaHTML('2026-11-20',${AHORA},{conPendientes:false})`)));
 
+console.log('\n=== En vacaciones ===');
+{
+  const pintar=cuando=>{run(`agendaSemanaOffset=0;agendaSemanaSel=null;renderHorarioSemana(document.getElementById('agenda-body'),new Date('${cuando}'))`);return get('agenda-body').innerHTML;};
+  const vacia=pintar('2026-12-26T15:00:00Z');
+  chk('sin clases ni evaluaciones no queda «Semana completa» sin nada debajo',!/horario-semana-dia/.test(vacia)&&!/Semana completa/.test(vacia)&&/horario-tira/.test(vacia));
+  chk('en el semestre el título sigue',/Semana completa/.test(pintar('2026-11-18T12:47:00Z')));
+}
+
 console.log('\n=== Dos evaluaciones a la misma hora ===');
 {
   const ev=(id,hora)=>`{fecha:'2026-11-18',hora:'${hora}',ramo:S.ramos[0],cat:{id:'${id}',nombre:'${id}',peso:10,notas:[]},pending:true,notas:[]}`;
