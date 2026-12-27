@@ -1192,6 +1192,8 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
    ya estaba casi negro cuando la hoja recién asomaba. */
 .modal-overlay.open::before{opacity:1;transition-duration:var(--motion-screen);}
 .app-nativa .modal-overlay.open::before{transition-duration:var(--motion-navegar);}
+/* Recibe el foco al abrirse para que VoiceOver la lea; no es un control. */
+.modal-sheet:focus{outline:none;}
 .modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-navegar),opacity var(--motion-fast) var(--ease-standard);}
 .modal-overlay.open .modal-sheet{transform:translateY(0);opacity:1;transition-duration:var(--motion-screen),var(--motion-fast);}
 @starting-style{
