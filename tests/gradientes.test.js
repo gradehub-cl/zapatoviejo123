@@ -51,7 +51,8 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // 2026-12-24: el brillo de la tarjeta de clases gira como capa y ya no necesita
 // el relleno liso que lo recortaba: quedan 39.
 // 2026-12-24: «84% del semestre evaluado» es una barra de datos en la portada: 40.
-chk(`hay 40 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 40);
+// 2026-12-27: el rayado de las horas que no quieres en la grilla del armador (dato): 41.
+chk(`hay 41 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 41);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 

@@ -117,6 +117,14 @@ console.log('\nPor dónde partir');
   chk('cuando el reemplazo mueve otro ramo, lo dice con los dos NRC',/pasa a la secc\. 2 \(NRC \d+\) y mueve TST1001 a la 2 \(NRC \d+\)/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[i],'TST1002')));
 }
 
+{
+  const con=(dias,modulo,ayu)=>({horario:[{dias,modulo,tipo:'CLAS'},{dias:[ayu],modulo:1,tipo:'AYU'}]});
+  const t=porque(armar([sec('TST1001',1,['L','W'],2,con(['L','W'],2,'V')),sec('TST1002',1,['L','W'],3)]));
+  chk('un día con ayudantía no se cuenta como sin clases',/Martes y jueves sin clases y viernes solo con ayudantía\./.test(t));
+  const d=armar([sec('TST1001',1,['L','W'],2,{vacantes_disponibles:0}),sec('TST1002',1,['L','W'],3)]),c=d.resultado.combinaciones[0];
+  chk('a una sin cupos no le dice «Si se llena»',!!c&&!/Si se llena/.test(ctx.optRespaldoTexto(c,'TST1001')));
+}
+
 console.log('\nTopes que aceptas');
 {
   const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];f[0].horario.push({dias:['V'],modulo:3,tipo:'LAB'});

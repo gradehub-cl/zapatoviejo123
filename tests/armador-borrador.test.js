@@ -149,6 +149,25 @@ console.log('\nComputador sin oferta: la grilla desde el principio');
   chk('mirando uno guardado ofrece otro nuevo',/data-id="g1" aria-pressed="true"/.test(a.run(planes.replace('null','S.horariosGuardados[0]')))&&a.run(planes.replace('null','S.horariosGuardados[0]')).includes('+ Nuevo'));
 }
 
+console.log('\nTeléfono: fichas, quitar y deshacer');
+{
+  const a=abrirApp();a.run(`var avisos=[];showToast=(m,e,x)=>avisos.push([m,x]);_proximo=proximoEstadoInicial(proximoDueno());_proximo.aMano=true;_manual=armadorManualEstado(proximoDueno());
+    armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');armadorManualElegir('TST1001');armadorManualTocar('L',1);armadorManualTocar('W',1);`);
+  const fichas=a.run('armadorManualFichasHTML()');
+  chk('la ficha dice qué ramo falta por ubicar',/aria-label="Ramo Dos, sin ubicar"/.test(fichas)&&/aria-pressed="true" aria-label="Ramo Uno"/.test(fichas));
+  a.run("armadorManualQuitar('TST1001')");
+  chk('quitar un ramo saca también sus clases',a.run('_manual.ramos.length===1&&!_manual.bloques.length'));
+  a.run('avisos.at(-1)[1].alTocar()');
+  chk('deshacer lo devuelve a su lugar con sus clases',a.run("_manual.ramos.map(r=>r.sigla).join()==='TST1001,TST1002'&&_manual.bloques.length===2&&_manual.activo==='TST1001'"));
+  a.run('avisos.at(-1)[1].alTocar()');
+  chk('y no lo duplica',a.run('_manual.ramos.length===2&&_manual.bloques.length===2'));
+  a.run("avisos=[];armadorManualQuitar('TST1002')");
+  chk('sin clases ubicadas no hay nada que deshacer',a.run('!avisos.length'));
+  chk('sin saber si hay oferta no promete horarios',/Volver a elegir ramos/.test(a.run('armadorManualVolverHTML()')));
+  a.run("_proximoHayOferta={periodo:proximoPeriodo(),falta:false,hasta:0}");
+  chk('con oferta ofrece volver a los horarios',/Volver a los horarios con BuscaCursos/.test(a.run('armadorManualVolverHTML()')));
+}
+
 console.log('\nCerrar sesión');
 {
   guardado.set('gradehub_armador','{}');guardado.set('gradehub_armador_manual','{}');

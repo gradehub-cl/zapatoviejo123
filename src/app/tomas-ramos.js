@@ -402,7 +402,7 @@ async function pedirPermisoAvisosTomas(){
     const p=await ln.checkPermissions();
     if(!p||p.display!=='granted'){
       const r=await ln.requestPermissions();
-      if(!r||r.display!=='granted'){showToast('Activa las notificaciones de GradeHub en Ajustes para recibir el aviso');return;}
+      if(!r||r.display!=='granted'){showToast('Para que te avisemos antes de tu toma, activa las notificaciones de GradeHub en Ajustes');return;}
     }
     _tomasFirmaAvisos=null;
     await programarAvisosTomas();
