@@ -128,13 +128,8 @@ function fondoInerteModal(activar){
   _fondoInerteModal=marcados;
 }
 
-function openModal(){
-  const ov=document.getElementById('modal');
-  // Cambiar una hoja ya abierta conserva el punto de regreso original.
-  if(!ov.classList.contains('open'))_quienAbrioModal=document.activeElement;
-  ov.classList.add('open');
-  fondoInerteModal(true);
-  const sheet=document.querySelector('.modal-sheet');
+// El nombre de la hoja para VoiceOver: su título. Devuelve el texto.
+function nombrarHoja(sheet){
   const contenido=document.getElementById('modal-content');
   let titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
   // El título puede ser un encabezado propio con id «modal-titulo» y sin la
@@ -156,8 +151,45 @@ function openModal(){
       sheet.setAttribute('aria-label','Ventana');
     }
   }
+  return titulo?String(titulo.textContent||'').trim():'';
+}
+let _nombreHoja='';
+// El foco entra a la hoja al abrirla (WAI-ARIA, Dialog): el botón que la abrió
+// queda inerte atrás y el foco se perdía en el <body>, así que VoiceOver no
+// decía que se había abierto nada. Va a la hoja misma y no a un campo, para no
+// levantar el teclado; si la hoja ya enfocó algo suyo, no se le quita.
+function enfocarHoja(sheet){
+  if(!sheet||typeof sheet.focus!=='function'||typeof sheet.contains!=='function'||sheet.contains(document.activeElement))return;
+  sheet.tabIndex=-1;
+  sheet.focus({preventScroll:true});
+}
+// Algunas hojas cambian de paso reescribiendo su contenido sin openModal() (la
+// semana de un amigo, la revisión de un horario): el nombre apuntaba a un
+// título que ya no existe. Solo si el título cambió se vuelve a enfocar: un
+// repintado del mismo paso no manda a VoiceOver al principio.
+function revisarNombreHoja(){
+  if(!document.getElementById('modal')?.classList.contains('open'))return;
+  const sheet=document.querySelector('.modal-sheet'),nombre=nombrarHoja(sheet);
+  if(nombre===_nombreHoja)return;
+  _nombreHoja=nombre;
+  if(!document.activeElement||document.activeElement===document.body)enfocarHoja(sheet);
+}
+try{
+  const contenido=document.getElementById('modal-content');
+  if(contenido&&typeof MutationObserver==='function')new MutationObserver(revisarNombreHoja).observe(contenido,{childList:true});
+}catch(e){}
+function openModal(){
+  const ov=document.getElementById('modal');
+  // Cambiar una hoja ya abierta conserva el punto de regreso original.
+  if(!ov.classList.contains('open'))_quienAbrioModal=document.activeElement;
+  ov.classList.add('open');
+  fondoInerteModal(true);
+  const sheet=document.querySelector('.modal-sheet');
+  const contenido=document.getElementById('modal-content');
+  _nombreHoja=nombrarHoja(sheet);
   etiquetarCamposDelModal(contenido);
   sheet.scrollTop=0;
+  enfocarHoja(sheet);
 }
 // El cierre no necesita JavaScript: `transition-behavior:allow-discrete` en el
 // overlay hace que `display:none` se aplique AL FINAL de la transición, así que
