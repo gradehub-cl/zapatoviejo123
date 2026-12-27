@@ -314,6 +314,8 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 
 // ─── Pintar ───
 const inicialAmigo=a=>esc(((a.nombre||a.username||'?').trim()[0]||'?').toUpperCase());
+// Sin nombre, el título ya es su @usuario: la línea de abajo no lo repite.
+const arrobaAmigo=a=>a.nombre?'@'+a.username:'';
 const nombreAmigo=a=>a.nombre?`${a.nombre}${a.apellido?' '+a.apellido:''}`:'@'+a.username;
 // Amigos es dentro de la misma U (el servidor ya no entrega a nadie de otra).
 // Este cruce queda por si alguien cambia de U con la lista ya cargada: la misma
@@ -344,11 +346,11 @@ function filaAmigoHTML(a,ahora){
   const ramos=amigosHorariosCache.get(a.id);
   const vacaciones=sinClasesAmigos(ahora),est=ramos&&!vacaciones?estadoAhoraAmigo(ramos,ahora):null;
   const comun=ramos?ramosEnComunAmigo(a,ramos).length:0;
-  const linea=vacaciones?'@'+a.username:est?textoEstadoAmigo(est):'No comparte su horario';
+  const linea=vacaciones?arrobaAmigo(a):est?textoEstadoAmigo(est):'No comparte su horario';
   const t=turnoFilaHTML(vacaciones?null:turnoConmigo(ramos));
   return `<li data-buscar="${buscableAmigo(a)}"><button type="button" class="amigo-fila" data-amigos="ver" data-id="${esc(a.id)}">
     <span class="amigo-avatar${est?anilloAmigo(est):''}" aria-hidden="true">${inicialAmigo(a)}</span>
-    <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${esc(linea)}</small>${t.linea}</span>
+    <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b>${linea?`<small>${esc(linea)}</small>`:''}${t.linea}</span>
     ${t.chip||(comun?`<span class="amigo-comun">${comun}<span class="sr-only"> ${comun===1?'ramo':'ramos'}</span> en común</span>`:'')}
     <svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
   </button></li>`;
@@ -507,7 +509,7 @@ const interruptoresAmigos=clave=>[...document.querySelectorAll(`[data-compartir=
 // pendientes aparece un buscador.
 function pintarSolicitudes(caja){
   const {recibidas,enviadas,invitaciones,total}=pendientesDeLista();
-  const sub=a=>esc(['@'+a.username,a.universidad&&TENANTS[a.universidad]?TENANTS[a.universidad].short:''].filter(Boolean).join(' · '));
+  const sub=a=>esc([arrobaAmigo(a),a.universidad&&TENANTS[a.universidad]?TENANTS[a.universidad].short:''].filter(Boolean).join(' · '));
   const persona=(a,botones)=>`<li class="amigo-solicitud amigos-solicitud-fila" data-buscar="${buscableAmigo(a)}">
       <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(a)}</span>
       <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${sub(a)}</small></span>
@@ -750,9 +752,9 @@ function accionBusquedaAmigo(p){
 }
 function filaBusquedaAmigoHTML(p){
   const comun=Number(p.en_comun)||0;
-  const sub=['@'+p.username,comun?`${comun} ${comun===1?'amigo':'amigos'} en común`:''].filter(Boolean).join(' · ');
+  const sub=[arrobaAmigo(p),comun?`${comun} ${comun===1?'amigo':'amigos'} en común`:''].filter(Boolean).join(' · ');
   return `<li class="amigo-solicitud amigos-resultado-fila" data-user="${esc(p.username)}"><span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span>
-    <span class="amigo-texto"><b>${esc(nombreAmigo(p))}</b><small>${esc(sub)}</small></span>
+    <span class="amigo-texto"><b>${esc(nombreAmigo(p))}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>
     <span class="amigo-acciones">${accionBusquedaAmigo(p)}</span></li>`;
 }
 function pintarBusquedaAmigos(caja,lista,n){
@@ -958,7 +960,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
         ${ramos?`<div class="amigos-cifras">
           <div class="amigos-cifra"><b>${esc(cifras.comun)}</b><small>${vacaciones?(cifras.comun==='1'?'ramo en común':'ramos en común'):'en común'}</small></div>
           ${vacaciones?'':`<div class="amigos-cifra"><b>${esc(cifras.libres)}</b><small>libres juntos</small></div>
-          <div class="amigos-cifra"><b>${esc(cifras.turno)}</b><small>días de turno</small></div>`}
+          <div class="amigos-cifra"><b>${esc(cifras.turno)}</b><small>${cifras.turno==='1'?'día':'días'} de turno</small></div>`}
         </div>`:''}
       </div>
       <span class="amigos-perfil-user">${esc(['@'+a.username,uni,a.carrera].filter(Boolean).join(' · '))}</span>
@@ -995,6 +997,7 @@ function abrirSemanaAmigo(id){
     ${grilla?`<p class="amigos-vacio-texto amigo-semana-leyenda"><span class="amigo-semana-punto comun" aria-hidden="true"></span>En común contigo <span class="amigo-semana-punto" aria-hidden="true"></span>Solo suyas</p>
       <div class="amigo-semana">${grilla}</div>`:'<p class="amigos-vacio-texto">Todavía no carga su horario.</p>'}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(id)}">Volver</button></div>`;
+  openModal(); // sube al inicio, le da su nombre a la hoja y mueve el foco
 }
 // «Siguiendo ▾» de Instagram: lo que se hace con esta amistad, en un menú.
 function abrirMenuAmigo(id){
@@ -1008,6 +1011,7 @@ function abrirMenuAmigo(id){
       <button type="button" class="grupo-opcion peligro" data-amigos="denunciar" data-user="${esc(a.username)}">Denunciar</button>
     </div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-amigos="ver" data-id="${esc(a.id)}">Volver</button></div>`;
+  openModal();
 }
 const MOTIVOS_DENUNCIA_AMIGO=[['username_ofensivo','Username ofensivo'],['acoso','Acoso o mensajes que incomodan'],['suplantacion','Se hace pasar por otra persona'],['spam','Spam'],['otro','Otro']];
 function abrirDenunciarAmigo(username){
@@ -2008,10 +2012,10 @@ function pintarGrupo(id,filas,seccion){
   const hayInvitables=(amigosListaCache||[]).some(a=>a.estado==='amigos'&&!filas.some(f=>f.username===a.username));
   const filaHTML=f=>{
     const ramos=f.ramos?normalizarRamosAmigo(f.ramos):null,est=ramos&&!terminadas?estadoAhoraAmigo(ramos,ahora):null;
-    const linea=f.estado==='invitado'||f.yo||terminadas?'@'+f.username:est?textoEstadoAmigo(est):'Horario no disponible';
+    const linea=f.yo?'@'+f.username:f.estado==='invitado'||terminadas?arrobaAmigo(f):est?textoEstadoAmigo(est):'Horario no disponible';
     const t=turnoFilaHTML(f.yo||f.estado!=='miembro'||terminadas?null:turnoConmigo(ramos));
     const contenido=`<span class="amigo-avatar${est?anilloAmigo(est):''}" aria-hidden="true">${inicialAmigo(f)}</span>
-      <span class="amigo-texto"><b>${f.yo?'Tú':esc(nombreAmigo(f))}</b><small>${esc(linea)}</small>${t.linea}</span>
+      <span class="amigo-texto"><b>${f.yo?'Tú':esc(nombreAmigo(f))}</b>${linea?`<small>${esc(linea)}</small>`:''}${t.linea}</span>
       ${t.chip}${f.creador?'<span class="amigo-chip">Admin</span>':''}`;
     return f.yo?`<li class="amigo-solicitud">${contenido}</li>`
       :`<li><button type="button" class="amigo-fila" data-amigos="grupo-miembro" data-id="${esc(id)}" data-user="${esc(f.username)}">${contenido}${FLECHA_GRUPO}</button></li>`;

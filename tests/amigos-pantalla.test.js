@@ -97,6 +97,22 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   await run("buscarAmigo('be')");
   chk('y ahí pide el username completo',/username completo/.test(el('amigos-resultado').innerHTML));
   run("amigosBuscarParcial=true");
+  console.log('\n=== Detalles de la ficha y las listas ===');
+  run(`amigosListaCache=[{id:'s1',estado:'amigos',username:'solo_ej'},{id:'s2',estado:'amigos',username:'beto_ej',nombre:'Beto'}];amigosHorariosCache=new Map();
+    var sinClasesReal=sinClasesAmigos;sinClasesAmigos=()=>true;`);
+  const sinNombre=run('filaAmigoHTML(amigosListaCache[0],new Date())'),conNombre=run('filaAmigoHTML(amigosListaCache[1],new Date())');
+  chk('sin nombre, el @usuario va una vez y no deja una línea vacía',/<b>@solo_ej<\/b><\/span>/.test(sinNombre)&&!/<small>/.test(sinNombre));
+  chk('con nombre, el @usuario sigue abajo',/<b>Beto<\/b><small>@beto_ej<\/small>/.test(conNombre));
+  chk('en la búsqueda tampoco se repite',!/<small>/.test(run("filaBusquedaAmigoHTML({username:'solo_ej',relacion:'amigos',en_comun:0})"))
+    &&/<small>1 amigo en común<\/small>/.test(run("filaBusquedaAmigoHTML({username:'solo_ej',relacion:'amigos',en_comun:1})")));
+  run('sinClasesAmigos=sinClasesReal');
+  run(`var h=(dias,inicio,fin)=>[{id:'h',dias,inicio,fin,sala:'',tipo:'CLAS'}];S.ramos=[{id:'t1',nombre:'Ramo de prueba',categorias:[],horario:h(['L','W'],'09:40','10:50')}];
+    amigosHorariosCache=new Map([['s2',normalizarRamosAmigo([{nombre:'Otro ramo',horario:[...h(['L'],'09:40','10:50'),...h(['W'],'11:00','12:10')]}])]]);
+    var abiertas=0,abrirReal=openModal;openModal=()=>{abiertas++;};abrirAmigo('s2');`);
+  chk('«1 día de turno», en singular',/<b>1<\/b><small>día de turno/.test(el('modal-content').innerHTML));
+  run("abiertas=0;abrirSemanaAmigo('s2');abrirMenuAmigo('s2')");
+  chk('su semana y su menú pasan por openModal: nombre, foco e inicio de la hoja',run('abiertas')===2);
+  run('openModal=abrirReal;S.ramos=[]');
   console.log('\n=== Ficha de grupo ===');
   run(`amigosGruposDisponible=true;amigosGruposCache=[{id:'g1',nombre:'Estudio & repaso',estado:'miembro',miembros:2}];
     amigosListaCache=[];S.ramos=[];`);
