@@ -39,7 +39,7 @@ chk('el horario se describe con días y hora de inicio',run(`armadorManualDescri
 
 run('armadorManualPintarGrilla()');
 const zona=el('am-grilla-zona').innerHTML;
-chk('la grilla pide la sección del ramo activo',/id="am-seccion"/.test(zona)&&/Sección de Cálculo Diferencial/.test(zona));
+chk('la grilla pide la sección del ramo activo',/id="am-seccion"/.test(zona)&&/Sección<span class="am-de-ramo"> de Cálculo Diferencial/.test(zona));
 chk('y muestra lo que pusieron otros',/Lo que pusieron otros de tu U/.test(zona)&&/Confirmado por 4 estudiantes/.test(zona));
 
 // Tomar la sugerencia de la sección 1.

@@ -49,13 +49,14 @@ const fila=id=>({set innerHTML(v){
 // onclick="proximoX("b")" → la función y sus argumentos.
 const argsDe=b=>JSON.parse('['+(/^\w+\((.*)\)$/.exec(b.a.onclick||'')?.[1]||'')+']');
 const accionDe=(b,accion,id)=>(b.a.onclick||'').startsWith(accion+'(')&&(id===undefined||argsDe(b)[0]===id);
-const tituloHoja=elemento(),tituloLista=elemento();
+const tituloHoja=elemento(),tituloLista=elemento(),tituloRamos=elemento();let enColumnas=false;
 function buscar(sel){
   const id=/\[data-guardado="([^"]+)"\]/.exec(sel)?.[1];
   const accion=/\[onclick\^="(\w+)\("\]/.exec(sel)?.[1];
   if(id&&!accion)return html.includes(`data-guardado="${id}"`)?fila(id):null;
   if(id)return botones.find(b=>accionDe(b,accion,id))||null;
   if(sel==='#px-guardados-zona .px-col-titulo')return html.includes('px-col-titulo')?tituloLista:null;
+  if(sel==='.px-col-ramos .px-col-titulo')return enColumnas?tituloRamos:null;
   if(sel==='#modal-content .modal-title')return tituloHoja;
   return null;
 }
@@ -123,7 +124,7 @@ poner(['a','b','c']);borrar('c');
 chk('el último: enfoca el nuevo último',enAbrir('b'));
 poner(['a']);borrar('a');
 chk('el único, en la hoja: enfoca su título',foco===tituloHoja&&tituloHoja.tabIndex===-1);
-poner(['a'],'todo');run('proximoPintarHorarios=()=>{}');borrar('a');
-chk('el único, en computador: enfoca «Guardados»',foco===tituloLista&&tituloLista.tabIndex===-1);
+poner(['a'],'todo');enColumnas=true;run('proximoPintarHorarios=()=>{}');borrar('a');
+chk('el único, en computador: la lista vacía ya no se muestra y enfoca «Tus ramos»',foco===tituloRamos&&tituloRamos.tabIndex===-1);
 
 console.log(`\n${ok} ok, ${fail} fail`);setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app

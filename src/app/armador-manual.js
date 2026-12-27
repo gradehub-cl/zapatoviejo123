@@ -98,7 +98,7 @@ function armadorManualFirma(p=_manual){
 }
 // Días con clase, ventanas (módulos libres entre dos clases del mismo día) y topes.
 function armadorManualResumen(bloques){
-  const porDia=new Map(),fijos=new Set(),celdas=new Map();
+  const porDia=new Map(),fijos=new Set(),celdas=new Map(),duros=new Map(),faltas=new Map();
   for(const b of bloques){
     if(b.fijo)fijos.add(b.dia);
     if(!porDia.has(b.dia))porDia.set(b.dia,new Set());
@@ -106,10 +106,13 @@ function armadorManualResumen(bloques){
     const k=b.dia+'|'+b.modulo;
     if(!celdas.has(k))celdas.set(k,new Set());
     celdas.get(k).add(b.sigla);
+    if(!proximoAcepta(b.sigla,armadorTipoTope(b)))duros.set(k,(duros.get(k)||new Set()).add(b.sigla));
+    else if(!faltas.has(k))faltas.set(k,b);
   }
   let ventanas=0;
   for(const mods of porDia.values()){const l=[...mods].sort((a,b)=>a-b);ventanas+=l[l.length-1]-l[0]+1-l.length;}
-  const topes=[...celdas.entries()].filter(([,s])=>s.size>1).map(([k,s])=>{const [dia,modulo]=k.split('|');return {dia,modulo:Number(modulo),siglas:[...s]};});
+  const topes=[...celdas.entries()].filter(([,s])=>s.size>1).map(([k,s])=>{const [dia,modulo]=k.split('|');// Vale si a lo más una de las clases es de las que no puede perder.
+    return {dia,modulo:Number(modulo),siglas:[...s],falta:(duros.get(k)?.size||0)<2?faltas.get(k):null};});
   return {diasFijos:fijos.size,diasTotales:porDia.size,ventanas,topes};
 }
 
@@ -176,8 +179,19 @@ function armadorManualAbrir(volviendo=false){
   if(proximoEsAncho()&&typeof armaHorarioActivo==='function'&&armaHorarioActivo()&&typeof showTab==='function'){
     if(typeof closeModal==='function')closeModal();showTab('agenda');return;
   }
-  if(!_manual.ramos.length&&!_manual.guardado){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
+  if(!_manual.ramos.length&&!_manual.guardado&&!_manual.nuevo){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
   const caja=document.getElementById('modal-content');
+  if(proximoEsAncho()){
+    // En computador la ventana es el mismo armador de la pestaña, a pantalla completa.
+    const antes=document.querySelector('#modal.open #px-buscar,#modal.open #am-buscar')?.value||'';
+    caja.innerHTML=`<div class="px-pantalla">${armadorCabeceraHTML()}${armadorManualColumnasHTML()}</div>`;
+    caja.querySelector('.px-cerrar')?.addEventListener('click',()=>closeModal());
+    openModal();
+    armadorManualConectar(caja.querySelector('.am-hoja'));
+    armadorManualPintar();
+    if(antes){document.getElementById('am-buscar').value=antes;armadorManualBuscar(antes);}
+    return;
+  }
   caja.innerHTML=`<div class="am-hoja">
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
@@ -192,15 +206,9 @@ function armadorManualAbrir(volviendo=false){
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
 }
-// Dentro de la pestaña «Arma tu horario» en computador. Si ya está, no se
-// rehace: se perdería lo escrito en el buscador.
-function armadorManualIncrustar(caja){
-  armadorManualPreparar();
-  if(caja.querySelector('.am-incrustado')){armadorManualPintar();return;}
-  if(!_manual.ramos.length&&!_manual.guardado&&!_manual.nuevo){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
-  // Lo que alcanzó a escribir mientras se revisaba si había oferta.
-  const antes=caja.querySelector('#px-buscar'),escrito=antes?.value||'',enfocado=!!antes&&document.activeElement===antes;
-  caja.innerHTML=`<div class="am-hoja am-incrustado">
+// Buscar o configurar, la grilla con sus planes y los ramos elegidos.
+function armadorManualColumnasHTML(){
+  return `<div class="am-hoja am-incrustado">
     <div class="px-cuerpo">
       ${armadorIzquierdaHTML(armadorManualBuscadorHTML('Nombre o sigla'))}
       <section class="px-col px-col-grilla" aria-label="Tu semana">
@@ -211,11 +219,20 @@ function armadorManualIncrustar(caja){
       <section class="px-col px-col-ramos px-col-detalle" aria-labelledby="am-ramos-titulo">
         <h3 class="px-col-titulo" id="am-ramos-titulo">Tus ramos</h3>
         <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
-        <div id="am-seccion-caja"></div>
         <div class="am-inscripcion"></div>
       </section>
     </div>
   </div>`;
+}
+// Dentro de la pestaña «Arma tu horario» en computador. Si ya está, no se
+// rehace: se perdería lo escrito en el buscador.
+function armadorManualIncrustar(caja){
+  armadorManualPreparar();
+  if(caja.querySelector('.am-incrustado')){armadorManualPintar();return;}
+  if(!_manual.ramos.length&&!_manual.guardado&&!_manual.nuevo){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
+  // Lo que alcanzó a escribir mientras se revisaba si había oferta.
+  const antes=caja.querySelector('#px-buscar'),escrito=antes?.value||'',enfocado=!!antes&&document.activeElement===antes;
+  caja.innerHTML=armadorManualColumnasHTML();
   armadorManualConectar(caja.querySelector('.am-hoja'));
   armadorManualPintar();
   if(antes){const q=document.getElementById('am-buscar');if(escrito){q.value=escrito;armadorManualBuscar(escrito);}if(enfocado)q.focus();}
@@ -239,13 +256,13 @@ function armadorManualCuerpoHTML(){
         <h3 class="px-col-titulo" id="am-ramos-titulo">Tus ramos</h3>
         ${armadorManualBuscadorHTML()}
         <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
-        <div id="px-ajustes"></div>
         <div class="am-inscripcion"></div>
       </section>
       <section class="am-col am-col-grilla" aria-label="Tu semana">
         <div id="am-grilla-zona"></div>
         <div class="am-inscripcion"></div>
       </section>
+      <div id="px-ajustes"></div>
     </div>`;
 }
 // Un listener por hoja: clics de [data-am] y lo que se escribe en el buscador.
@@ -284,8 +301,8 @@ function armadorManualConectar(hoja){
 
 // ── Elegir ramos ────────────────────────────────────────────────────────────
 // Los ramos del semestre que viene en su malla, que no aprobó ni está cursando.
-function armadorManualSugeridos(estado=S){
-  const objetivo=proximoSemestreObjetivo(estado);
+function armadorManualSugeridos(estado=S,semestre=null){
+  const objetivo=semestre||proximoSemestreObjetivo(estado);
   if(!estado.carrera||!objetivo)return [];
   const nombres=((typeof mallaDeCarrera==='function'?mallaDeCarrera(estado.tenant,estado.carrera):null)||{})[objetivo]||[];
   const hechos=new Set([...(estado.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>normName(r.nombre))),...(estado.ramos||[]).map(r=>normName(r.nombre))]);
@@ -333,7 +350,7 @@ function armadorManualAgregar(sigla,nombre){
   _manual.activo=clave;
   if(typeof track==='function')track('armador_manual_ramo',{ramos:_manual.ramos.length});
   const entrada=document.getElementById('am-buscar');
-  if(entrada){entrada.value='';}
+  if(entrada){entrada.value='';if(proximoEsAncho())entrada.focus();}
   armadorManualBuscar('');
   armadorManualPintar();
 }
@@ -398,7 +415,10 @@ function armadorManualPintarRamos(){
   if(!lista)return;
   proximoSeguirManual();
   const orden=armadorManualOrden();
-  const datos=r=>_proximo.auto&&_proximo.ramos.some(x=>x.sigla===r.sigla)?`<div class="am-ramo-datos">${proximoRamoDatosHTML(r)}${typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()?`<button type="button" class="px-enlace" data-am="opiniones" data-clave="${esc(r.sigla)}">Ver notas y opiniones<span class="px-oculto"> de ${esc(r.nombre)}</span></button>`:''}</div>`:'';
+  // En computador el ramo elegido se abre con su sección, su NRC y sus datos; los
+  // demás quedan en una línea con lo que importa: si puede tomarlo.
+  const tres=!!lista.closest?.('.am-incrustado'),a=document.activeElement,foco=a&&/^am-(seccion|nrc)$/.test(a.id)&&lista.contains?.(a)?[a.id,a.selectionStart]:null;
+  const datos=r=>_proximo.auto&&_proximo.ramos.some(x=>x.sigla===r.sigla)?`<div class="am-ramo-datos">${r.sigla===_manual.activo?proximoRamoDatosHTML(r):proximoRequisitoHTML(r)}${r.sigla!==_manual.activo?'':typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()?`<button type="button" class="px-enlace" data-am="opiniones" data-clave="${esc(r.sigla)}">Ver notas y opiniones<span class="px-oculto"> de ${esc(r.nombre)}</span></button>`:''}</div>`:'';
   lista.innerHTML=_manual.ramos.map(r=>{
     const n=_manual.bloques.filter(b=>b.sigla===r.sigla).length,activo=r.sigla===_manual.activo;
     return `<li class="am-ramo${activo?' am-activo':''}">
@@ -408,13 +428,13 @@ function armadorManualPintarRamos(){
         <span class="am-ramo-meta px-num">${r.siglaReal?esc(r.siglaReal)+' · ':''}${Number.isInteger(r.seccion)?`Sección ${r.seccion} · `:''}${n?`${n} bloque${n!==1?'s':''}`:'Sin ubicar'}</span></span>
       </button>
       <button type="button" class="px-quitar" data-am="quitar" data-clave="${esc(r.sigla)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      ${datos(r)}</li>`;
-  }).join('')||(lista.closest?.('.am-incrustado')?'<li class="am-vacio">Agrega ramos con el buscador de la izquierda y quedan acá.</li>':'');
+      ${datos(r)}${tres&&activo?`<div id="am-seccion-caja">${armadorManualSeccionHTML(r)}</div>`:''}</li>`;
+  }).join('')+(_proximo.auto?proximoCargarPasadosHTML():'')||(tres?ARMADOR_SIN_RAMOS:'');
+  if(foco){const c=document.getElementById(foco[0]);c?.focus();c?.setSelectionRange?.(foco[1],foco[1]);}
   const sug=document.getElementById('am-sugeridos');
-  if(sug){
-    const s=armadorManualSugeridos().slice(0,8);
-    sug.innerHTML=s.length?`<p class="px-label">De tu malla (${proximoSemestreObjetivo(S)}° semestre)</p><div class="px-chips">${s.map(r=>
-      `<button type="button" class="px-chip am-chip" data-am="agregar" data-sigla="${esc(r.sigla)}" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)}">+ ${esc(r.nombre)}</button>`).join('')}</div>`:'';
+  // En el teléfono ya la vio al elegir sus ramos: repetirla aleja la grilla.
+  if(sug&&(tres||proximoSoloManual())){
+    armadorMallaHTML(sug,n=>proximoSoloManual()?armadorManualSugeridos(S,n):proximoSugeridos(S,orden,n),r=>`data-am="agregar" data-sigla="${esc(r.sigla)}" data-nombre="${esc(r.nombre)}"`);
   }
 }
 function armadorManualGrillaHTML(){
@@ -435,7 +455,7 @@ function armadorManualGrillaHTML(){
       const estado=(aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre')+(fuera?', no querías clases':'');
       filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}${fuera?' am-celda-fuera':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
         const r=porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla};
-        return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r))}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
+        return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r)).replace(/^([A-Z]{3})(?=\d)/,'$1<wbr>')}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
       }).join('')}</button></td>`;
     }
     filas+='</tr>';
@@ -450,13 +470,13 @@ function armadorManualPintarGrilla(){
   const porClave=new Map(_manual.ramos.map(r=>[r.sigla,r.nombre]));
   const instruccion=!_manual.ramos.length
     ?'Agrega un ramo y después toca los bloques donde tiene clases.'
-    :activo?`Toca los bloques donde tienes ${_manual.tipo==='AYU'?'ayudantía':'clases'} de ${activo.nombre}. Tócalo otra vez para sacarlo.`:'Elige un ramo de tu lista para ubicarlo.';
+    :activo?`Toca los bloques donde tienes ${_manual.tipo==='AYU'?'ayudantía':'clases'} de ${activo.nombre}.`:'Elige un ramo de tu lista para ubicarlo.';
   const tipos=`<div class="am-tipos" role="group" aria-label="Qué estás ubicando">${ARMADOR_MANUAL_TIPOS.map(([k,txt])=>`<button type="button" class="px-dia am-tipo" data-am="tipo" data-tipo="${k}" aria-pressed="${_manual.tipo===k}">${txt}</button>`).join('')}</div>`;
-  const topes=res.topes.map(x=>`Topan ${proximoLista(x.siglas.map(s=>porClave.get(s)||s))} el ${(nombreDia[x.dia]||x.dia).toLowerCase()} a las ${(armadorModulosValidos()[x.modulo]||[])[0]||''}`);
+  const topes=res.topes.map(x=>`Topan ${proximoLista(x.siglas.map(s=>porClave.get(s)||s))} el ${(nombreDia[x.dia]||x.dia).toLowerCase()} a las ${(armadorModulosValidos()[x.modulo]||[])[0]||''}${x.falta?`. Marcaste que puedes faltar a la ${x.falta.fijo?'clase':'ayudantía'} de ${porClave.get(x.falta.sigla)||x.falta.sigla}`:''}`);
   topes.push(...armadorManualFueraAvisos(porClave,nombreDia));
   const g=armadorManualGuardadoVisto(),cambios=g&&_manual.firma!==armadorManualFirma();
   const guardar=!_manual.bloques.length?''
-    :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
+    :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado${zona.closest?.('.am-incrustado')?'':` como «${esc(g.nombre)}»`}</p>`
     :`<button type="button" class="ah-principal am-guardar" data-am="guardar">${g?'Guardar cambios':'Guardar horario'}</button>`;
   const fuente=t.generica?'':`<p class="px-nota am-fuente">${t.porConfirmar?'Horas de cada':'Horas oficiales de cada'} ${esc(t.nombre.charAt(0).toLowerCase()+t.nombre.slice(1))}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
   // En computador la sección va con los ramos y guardar queda arriba, a la vista.
@@ -466,11 +486,13 @@ function armadorManualPintarGrilla(){
   if(arriba)arriba.innerHTML=acciones;
   const aviso=tres&&document.getElementById('am-aviso');
   if(aviso)aviso.innerHTML=armadorManualAvisoHTML();
-  const guia=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>`,elegirTipo=_manual.ramos.length?tipos:'';
+  // El resumen va arriba de la grilla, en un renglón que siempre existe: abajo
+  // quedaba fuera de la pantalla y el tope no se veía al ponerlo.
+  const malos=res.topes.filter(x=>!x.falta).length,resumen=_manual.bloques.length?`${malos?`<b class="am-con-tope"><span class="px-punto" aria-hidden="true"></span>${malos} tope${malos!==1?'s':''}</b> · `:''}${res.topes.length>malos?`${res.topes.length-malos} tope${res.topes.length-malos!==1?'s':''} que aceptas · `:''}${res.diasTotales} día${res.diasTotales!==1?'s':''} con clases · ${res.ventanas} ventana${res.ventanas!==1?'s':''}`:activo?'Toca un bloque otra vez para sacarlo.':'';
+  const guia=`<div class="am-guia-texto"><p class="am-instruccion" role="status">${esc(instruccion)}</p>${resumen?`<p class="px-resumen px-num am-resumen">${resumen}</p>`:''}</div>`,elegirTipo=_manual.ramos.length?tipos:'';
   zona.innerHTML=`${lado?`<div class="am-guia">${guia}${elegirTipo}</div>`:guia+seccion+elegirTipo}
     <div class="am-grilla-caja">${armadorManualGrillaHTML()}</div>
     ${_manual.ramos.length&&!_manual.bloques.some(b=>b.dia==='S')?`<button type="button" class="px-enlace am-sabado" data-am="sabado">${_manual.verSabado?'Quitar el sábado':'Agregar el sábado'}</button>`:''}
-    ${_manual.bloques.length?`<p class="px-resumen px-num am-resumen">${res.diasTotales} día${res.diasTotales!==1?'s':''} con clases · ${res.ventanas} ventana${res.ventanas!==1?'s':''}</p>`:''}
     ${topes.length?`<ul class="px-avisos">${topes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${arriba?'':acciones}
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
@@ -545,6 +567,7 @@ function armadorManualAbrirGuardado(id){
 function armadorManualNuevo(){
   _manual=armadorManualEstado(proximoDueno());
   _manual.nuevo=true;
+  if(_proximo.vista!=='ramos')proximoVista('ramos');
   armadorManualPintar();
   document.getElementById('am-buscar')?.focus();
 }
@@ -661,8 +684,8 @@ function armadorManualSeccionHTML(r){
   const actual=new Set(_manual.bloques.filter(b=>b.sigla===r.sigla).map(b=>b.dia+b.modulo+(b.fijo?'':'a')));
   const igual=x=>x.bloques.length===actual.size&&x.bloques.every(b=>actual.has(b.dia+b.modulo+(b.fijo?'':'a')));
   return `<div class="am-seccion-zona">
-    <div class="am-campos"><div><label class="px-label am-seccion-label" for="am-seccion">Sección de ${esc(r.nombre)} <span class="am-opcional">(opcional)</span></label>
-    <input type="text" id="am-seccion" class="am-seccion px-num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${Number.isInteger(r.seccion)?r.seccion:''}"/></div>
+    <div class="am-campos"><div><label class="px-label am-seccion-label" for="am-seccion">Sección<span class="am-de-ramo"> de ${esc(r.nombre)}</span></label>
+    <input type="text" id="am-seccion" class="am-seccion px-num" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Opcional" autocomplete="off" value="${Number.isInteger(r.seccion)?r.seccion:''}"/></div>
     ${armadorManualNRCHTML(r)}</div>
     ${sug.length?`<p class="px-label am-sug-titulo">Lo que pusieron otros de tu U</p>
     <div class="am-sugerencias">${sug.map((x,i)=>{const puesto=igual(x);return `<button type="button" class="am-sugerencia" data-am="sugerencia" data-i="${i}" aria-pressed="${puesto}">
@@ -680,18 +703,18 @@ function armadorManualSeccion(valor){
   const zona=document.getElementById('am-grilla-zona');
   if(!zona)return;
   const campo=document.getElementById('am-seccion'),pos=campo?campo.selectionStart:null;
+  armadorManualPintarRamos();
   armadorManualPintarGrilla();
   const nuevo=document.getElementById('am-seccion');
   if(nuevo){nuevo.focus();if(pos!==null&&nuevo.setSelectionRange)nuevo.setSelectionRange(pos,pos);}
-  armadorManualPintarRamos();
 }
 // En la UC se inscribe con el NRC: se puede anotar, y un enlace abre las
 // secciones del ramo en BuscaCursos para copiarlo de ahí. En las demás U, nada.
 function armadorManualNRCHTML(r){
   const url=proximoBuscaCursosURL(r.sigla);
   if(!url)return '';
-  return `<div><label class="px-label am-seccion-label" for="am-nrc">NRC <span class="am-opcional">(opcional)</span></label>
-    <input type="text" id="am-nrc" class="am-seccion am-nrc px-num" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" value="${Number.isInteger(r.nrc)?r.nrc:''}"/></div>
+  return `<div><label class="px-label am-seccion-label" for="am-nrc">NRC</label>
+    <input type="text" id="am-nrc" class="am-seccion am-nrc px-num" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Opcional" autocomplete="off" value="${Number.isInteger(r.nrc)?r.nrc:''}"/></div>
     <a class="px-enlace am-bc" href="${esc(url)}" target="_blank" rel="noopener">Ver ${esc(r.sigla)} en BuscaCursos</a>`;
 }
 function armadorManualNRC(valor){

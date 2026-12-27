@@ -77,7 +77,7 @@ function optTurno(){
 }
 function optOpinionesPor(siglas){return Object.fromEntries(siglas.map(s=>[s,_optOpiniones.get(S.tenant+'|'+s)||[]]));}
 function optPreferencias(plan=_proximo){
-  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,falta:[...plan.falta],prioridad:plan.prioridad,turno:optTurno(),maximo:5,
+  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,acepta:optAcepta(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
     opiniones:optOpinionesPor(plan.ramos.map(r=>r.sigla)),
     cerca:plan.rearme&&plan.rearme.movidos&&!plan.rearme.cambia?plan.rearme.original:null};
 }
@@ -90,7 +90,7 @@ function optEleccion(plan=_proximo){
 let _optMemo={clave:'',resultado:null};
 function optClave(filas,siglas,plan=_proximo){
   const toma=typeof proximaToma==='function'?proximaToma():null;
-  return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,[...plan.falta],plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
+  return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,plan.acepta,plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
     filas.map(f=>f.nrc+':'+f.vacantes_disponibles+':'+f.vista_por_ultima_vez)]);
 }
 function optimizarParaArmador(filas,siglas){
@@ -180,6 +180,8 @@ function optSoltables(siglas,plan=_proximo){
   if(plan.formato.size)pon('todoformato|','Aceptar cualquier modalidad','elegir modalidad',p=>({...p,formato:new Set()}));
   for(const [s,f] of Object.entries(plan.fijas))if(siglas.includes(s))
     pon('fija|'+s+'|',f.evita?`Aceptar a ${f.evita} en ${s}`:`Soltar lo fijado en ${s}`,f.evita?`evitar a ${f.evita}`:`fijar ${s}`,p=>{const fijas={...p.fijas};delete fijas[s];return {...p,fijas};});
+  for(const [t,,de] of OPT_TOPES)if(t!=='cat'&&siglas.some(s=>!proximoAcepta(s,t,plan))&&(t==='ayu'||optTiene(null,t)))
+    pon('topa|*|'+t,`Aceptar topes de ${de}`,`no aceptar topes de ${de}`,p=>({...p,acepta:proximoAceptaCon(p,'*',t,true)}));
   if(proximoCuantos(plan))for(const s of plan.seguros)
     pon('seguro|'+s,`Quitar el candado de ${s}`,`tomar ${s} sí o sí`,p=>({...p,seguros:new Set([...p.seguros].filter(x=>x!==s))}));
   return v;
@@ -226,7 +228,7 @@ function optDestrabarHTML(filas,siglas){
     sirven=probar(pares.slice(0,15));cambios='dos cambios';
   }
   const lista=[...sirven.filter(x=>!x.v.ultimo),...sirven.filter(x=>x.v.ultimo)].slice(0,4);
-  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),n?siglas.filter(s=>p.seguros.has(s)):siglas,{maxTopes:p.topes||0,falta:[...p.falta]}).slice(0,2)
+  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),n?siglas.filter(s=>p.seguros.has(s)):siglas,{maxTopes:p.topes||0,acepta:optAcepta(p)}).slice(0,2)
     .map(([a,b])=>`<p class="px-vacio">${esc(a)} y ${esc(b)} topan en todas sus secciones: no caben juntos.</p>`).join('');
   if(!lista.length)return porque;
   return `${porque}<div class="opt-destraba"><h3>Con ${cambios} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.id)}"><span>${esc(x.v.texto)}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul></div>`;
@@ -276,7 +278,27 @@ function optSeguroHTML(sigla,p=_proximo){
 // Qué ramos se pueden topar y qué opción va primero (Lucas, 2026-12-26).
 const OPT_PRIORIDADES=[['','Un equilibrio'],['dias','Menos días'],['ventanas','Menos ventanas'],['profes','Mejores profes']];
 function optPrioridadHTML(p,op,grupo){return grupo('Qué te importa más',OPT_PRIORIDADES.map(([v,t])=>op('prioridad',v,t,p.prioridad===v)).join(''),' px-aj-dos');}
-function optFaltaHTML(p,op,grupo){return p.ramos.length>1?grupo('Si topan, puedo faltar a',p.ramos.map(r=>op('falta',r.sigla,r.sigla,p.falta.has(r.sigla))).join('')):'';}
+// Qué topes se aceptan, por tipo de clase y por ramo (Lucas, 2026-12-26): una
+// fila para todos y una por ramo. Marcado, puede faltar a eso si le topa.
+const OPT_TOPES=[['ayu','Ayudantía','ayudantía'],['lab','Lab','laboratorio o taller'],['cat','Cátedra','cátedra']];
+function optAcepta(p=_proximo){return Object.fromEntries(p.ramos.map(r=>[r.sigla,OPT_TOPES.map(x=>x[0]).filter(t=>proximoAcepta(r.sigla,t,p))]));}
+// ¿El ramo (o alguno) tiene clases de ese tipo? Sin sus secciones no se sabe: puede ser.
+function optTiene(sigla,tipo,p=_proximo){
+  const filas=optFilas().filter(f=>!sigla||f.sigla===sigla);
+  return !filas.length||filas.some(f=>armadorBloquesSeccion(f).bloques.some(b=>armadorTipoTope(b)===tipo));
+}
+function optTopesHTML(p){
+  const siglas=p.ramos.length>1?p.ramos.map(r=>r.sigla):[],tipos=OPT_TOPES.filter(([t])=>optTiene(null,t,p)),marca='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+  const celda=(s,t,de)=>{
+    if(s!=='*'&&!optTiene(s,t,p))return `<td><span class="opt-tp-no" aria-hidden="true">–</span><span class="px-oculto">No tiene</span></td>`;
+    const suyas=siglas.filter(x=>optTiene(x,t,p)),si=s==='*'?proximoAceptaTodo(t,p,suyas):proximoAcepta(s,t,p),mixto=s==='*'&&!si&&suyas.some(x=>proximoAcepta(x,t,p));
+    return `<td><button type="button" class="opt-tp" role="checkbox" data-aj="topa" data-valor="${esc(s)}|${t}" aria-checked="${mixto?'mixed':si}" aria-label="Puede topar: ${de} de ${s==='*'?'todos los ramos':esc(s)}"><span>${mixto?'':marca}</span></button></td>`;
+  };
+  const fila=(s,nombre)=>`<tr><th scope="row"${s==='*'?'':' class="px-num"'}>${nombre}</th>${tipos.map(([t,,de])=>celda(s,t,de)).join('')}</tr>`;
+  return `<div class="px-aj-grupo"><span class="px-label" id="opt-tp-t">Topes que aceptas</span><p class="px-nota opt-tp-nota">Marca a qué puedes faltar si te topa con otro ramo.</p>
+    <table class="opt-tps" aria-labelledby="opt-tp-t"><thead><tr><td></td>${tipos.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
+    <tbody>${fila('*','Todos')}${siglas.map(s=>fila(s,esc(s))).join('')}</tbody></table></div>`;
+}
 function optFuera(c){return proximoCuantos()?_proximo.ramos.map(r=>r.sigla).filter(s=>!c.ramos.some(r=>r.sigla===s)):[];}
 function optSinHTML(c){const f=optFuera(c);return f.length?`<span class="px-resumen px-num">Sin ${esc(proximoLista(f))}</span>`:'';}
 function optTomaHTML(c,resultado){
