@@ -206,6 +206,25 @@ function frasesHoyWidget(ahora,clases,agenda){
   return {hasta,frases};
 }
 let _pluginWidgets,_widgetsTimer=null,_widgetsPublicadoAt=0;
+// Los widgets no se anunciaban en ninguna parte: iOS no deja ponerlos desde la
+// app, así que Perfil › Widgets dice cuáles hay y cómo agregarlos.
+const WIDGETS_LISTA=[['Hoy','Una prueba, tu próxima clase o cómo vas.'],['Promedio general','Tu promedio y cómo va cada ramo.'],
+  ['Próxima evaluación','Qué viene y qué nota necesitas.'],['Próxima clase','A qué hora y en qué sala.'],
+  ['Pendientes','Lo que tienes que hacer.'],['Hoy en la u','Qué amigos están libres ahora.']];
+function abrirWidgets(){
+  document.getElementById('modal-content').innerHTML=`
+    <div class="modal-title" id="modal-titulo">Widgets</div>
+    <p class="modal-desc">Tus notas, clases y evaluaciones en la pantalla de inicio, sin abrir la app.</p>
+    <ol class="widgets-pasos">
+      <li>En la pantalla de inicio, mantén el dedo en un espacio vacío hasta que los íconos se muevan.</li>
+      <li>Toca <b>Editar</b>, arriba, y después <b>Agregar widget</b>. En versiones anteriores de iOS, toca el signo +.</li>
+      <li>Busca <b>GradeHub</b> y elige el que quieras.</li>
+    </ol>
+    <p class="modal-label">Los que puedes poner</p>
+    <ul class="widgets-lista">${WIDGETS_LISTA.map(([n,d])=>`<li><b>${n}</b><span>${d}</span></li>`).join('')}</ul>
+    <div class="modal-btns"><button type="button" class="btn-confirm" onclick="closeModal()">Listo</button></div>`;
+  openModal();track('widgets_guia');
+}
 function pluginWidgets(){
   if(_pluginWidgets!==undefined)return _pluginWidgets;
   const cap=typeof window!=='undefined'?window.Capacitor:null;

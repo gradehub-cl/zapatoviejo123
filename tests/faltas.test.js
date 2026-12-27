@@ -75,5 +75,19 @@ chk('y cuando lo pasa',/Pasaste el máximo de 4 por 2/.test(el.innerHTML)&&/is-e
 el=ficha({activo:true,cantidad:0,limite:null});
 chk('sin máximo no inventa uno, y en 0 no deja restar',/Anota cada clase/.test(el.innerHTML)&&/Restar una falta" disabled/.test(el.innerHTML));
 
+console.log('\n=== Desde «Sobre el ramo» ===');
+// Antes solo se encendía al fondo de Editar ramo (2026-12-27).
+chk('la ficha tiene la fila que lo abre',/id="ramo-faltas" onclick="abrirFaltas\(\)"/.test(leer('index.html')));
+run(`S.ramos[0].faltas=null;renderRamo=function(){};abrirFaltas()`);
+chk('apagado ofrece empezar a contar',/Empezar a contar/.test(porId('modal-content').innerHTML)&&!/Dejar de contar/.test(porId('modal-content').innerHTML));
+porId('m-faltas-limite').value='x';run('guardarFaltas()');
+chk('un máximo mal escrito no guarda nada',run('S.ramos[0].faltas')===null);
+porId('faltas-contador').scrollIntoView=()=>{};porId('m-faltas-limite').value='';run('guardarFaltas()');
+chk('sin saber el máximo también se cuenta',JSON.stringify(run('S.ramos[0].faltas'))==='{"activo":true,"cantidad":0,"limite":null}');
+run('cambiarFaltas(1);cambiarFaltas(1);abrirFaltas()');porId('m-faltas-limite').value='5';run('guardarFaltas()');
+chk('cambiar el máximo conserva la cuenta',JSON.stringify(run('S.ramos[0].faltas'))==='{"activo":true,"cantidad":2,"limite":5}');
+run('dejarDeContarFaltas()');
+chk('dejar de contar tampoco la borra',JSON.stringify(run('S.ramos[0].faltas'))==='{"activo":false,"cantidad":2,"limite":5}');
+
 console.log('\nPASS: '+ok+'   FAIL: '+fail);
 process.exit(fail?1:0);
