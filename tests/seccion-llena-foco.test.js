@@ -13,7 +13,7 @@ function elemento(extra){return {innerHTML:'',textContent:'',value:'',dataset:{}
 // Una caja que, como el navegador, al repintarse bota sus botones y con ellos el foco.
 function caja(id){
   let html='';
-  const c=elemento({hijos:[]});
+  const c=elemento({hijos:[],contains:e=>c.hijos.includes(e),querySelectorAll:()=>c.hijos});
   Object.defineProperty(c,'innerHTML',{get:()=>html,set(v){
     html=String(v);
     if(c.hijos.includes(foco))foco=body;
@@ -27,7 +27,8 @@ function caja(id){
   return ids[id]=c;
 }
 // En el documento la pestaña va antes que la ventana del armador.
-const cajas=['arma-horario','px-horarios','px-detalle'].map(caja);
+// En computador «Se llenó» va dentro de la tarjeta del ramo, en #px-ramos.
+const cajas=['arma-horario','px-horarios','px-ramos'].map(caja);
 const hijos=()=>cajas.flatMap(c=>c.hijos);
 ids['screen-agenda']=elemento({classList:{add(){},remove(){},toggle(){},contains:c=>c==='arma-horario'}});
 const ctx={console,window:{addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),
@@ -74,7 +75,7 @@ const guardarPlan=()=>{run('proximoGuardarHorario(_proximo.opcion);_proximo.guar
 (async()=>{
   for(const [paso,nombre] of [['horarios','ventana en el teléfono'],['todo','armador de computador, también dentro de «Arma tu horario»']]){
     console.log('\n'+nombre);
-    armar(paso);
+    armar(paso);if(paso==='todo'){run("_proximo.activo='TST5001'");run('proximoRepintarPlanes()');}
     await tocar('llena',{sigla:'TST5001'});
     chk('otra sección con el mismo horario: sigue en «Se llenó» del ramo, con el NRC nuevo',/Usa la sección 2/.test(avisos[0])&&enLlena('TST5001')&&foco.dataset.nrc==='1002');
     await tocar('llena',{sigla:'TST5001'});
@@ -82,14 +83,14 @@ const guardarPlan=()=>{run('proximoGuardarHorario(_proximo.opcion);_proximo.guar
     await tocar('mover');
     chk('«Ver más opciones» deja el foco en el aviso, sin mover la página',enRearme()&&opciones?.preventScroll===true);
     await tocar('limpiar');
-    chk('«Quitar marcas» lo deja en el primer «Se llenó»',run('_proximo.llenas.size')===0&&enLlena('QQQ5002'));
+    chk('«Quitar marcas» lo deja en el primer «Se llenó»',run('_proximo.llenas.size')===0&&enLlena(paso==='todo'?'TST5001':'QQQ5002'));
 
-    armar(paso);guardarPlan();
+    armar(paso);if(paso==='todo')run("_proximo.activo='TST5001'");guardarPlan();
     run("_proximo.llenas.set(1001,{sigla:'TST5001',seccion:1});proximoRepintarPlanes()");
     await tocar('llena',{sigla:'TST5001'});
     chk('deshacer la marca: sigue en el mismo botón',run('_proximo.llenas.size')===0&&enLlena('TST5001'));
 
-    armar(paso);guardarPlan();
+    armar(paso);if(paso==='todo')run("_proximo.activo='TST5001'");guardarPlan();
     // Sin la oferta a mano y sin conexión.
     run('proximoCargarSecciones=async()=>false;_proximo.secciones.clear();_proximo.pegadas.clear();S.horariosGuardados[0].ramos.forEach(r=>{r.otras=[];r.planB=[{seccion:3,nrc:1003}];});proximoRepintarPlanes()');
     await tocar('llena',{sigla:'TST5001'});

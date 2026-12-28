@@ -124,6 +124,7 @@ function armadorPintarLado(g,ver=null){
   const op=(k,t,x)=>`<button type="button" data-bar="lado" data-lado="${k}" aria-pressed="${lado===k}">${t} <span class="px-num ar-n">${x}</span></button>`;
   armadorPintarCaja(seg,g?`<div class="px-seg" role="group" aria-label="Qué ver de este plan">${op('ramos','Ramos',g.ramos.length)}${op('inscripcion','Inscripción',`${n} de ${g.ramos.length}`)}</div>`:'');
   const zona=col.querySelector('.ar-v-inscripcion');
+  if(!zona)return;
   if(!g||lado!=='inscripcion'){zona.innerHTML='';return;}
   armadorPintarCaja(zona,(proximoOptimiza()?optOrdenGuardadoHTML(g):'')+armaHorarioInscripcionHTML(g));
   armaHorarioConectarInscripcion(zona,g,()=>armadorPintarLado(proximoGuardados().find(x=>x.id===g.id)||null));

@@ -238,7 +238,7 @@ function armadorManualIncrustar(caja){
 }
 // Con las tres columnas del computador el texto de arriba sobra; queda lo que cambia algo.
 function armadorManualAvisoHTML(){
-  if(_proximo.auto&&proximoSinOferta())return `<p><span class="px-num">Sin secciones de ${esc(proximoPeriodo())} todavía: ubica tus clases a mano.</span>${proximoPuedePegar()?'<button type="button" class="px-enlace" data-pb="abrir">Pegar desde BuscaCursos</button>':''}</p>`;
+  if(_proximo.auto&&proximoSinOferta())return `<p><span class="px-num">Sin secciones de ${esc(proximoPeriodo())}: ubica tus clases a mano.</span>${proximoPuedePegar()?'<button type="button" class="px-enlace" data-pb="abrir">Pegar desde BuscaCursos</button>':''}</p>`;
   if(!proximoSoloManual())return armadorManualVolverHTML();
   return armadorManualTabla().generica?'<p>Todavía no tenemos los bloques de tu universidad, así que la grilla va por horas.</p>':'';
 }
