@@ -184,6 +184,7 @@
 #2501 solo-main bin/divergencia.js (herramienta del repo)
 #2644 solo-main functions/mcp
 #2730 solo-main bin/minificar-dist.js (deploy)
+#3079 solo-main armador de horario desde 1200 px; la app es solo iPhone y nunca llega a ese ancho
 
 # Mismo cambio con otra PR en ios
 #2268 ya-esta ios lo tiene como #2269 (sync; pestanas.js no existe en ios)
