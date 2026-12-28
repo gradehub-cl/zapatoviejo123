@@ -16,11 +16,15 @@ function armadorBarraHTML(ventana=false){
     <div id="px-planes"></div><div id="px-acciones"></div>
     ${ventana?'<button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>':''}</header>`;
 }
+function armadorPestanaHTML(x,activa,cambia=false){
+  return `<button type="button" class="ah-plan" data-bar="plan" data-id="${esc(x.id)}" aria-pressed="${activa}">${esc(x.nombre)}${cambia?' <span class="ah-borrador">sin guardar</span>':''}</button>`;
+}
 // Los planes, con el que se está armando aunque todavía no se guarde.
-function armadorPlanesHTML(g){
+// `rearma`: el que se está rehaciendo tras llenarse una sección; sigue siendo ese plan.
+function armadorPlanesHTML(g,rearma=null){
   const lista=proximoGuardados(),cabe=lista.length<PROXIMO_MAX_GUARDADOS;
-  return `<div class="ah-planes" role="group" aria-label="Planes">${lista.map(x=>`<button type="button" class="ah-plan" data-bar="plan" data-id="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
-    ${!g?`<button type="button" class="ah-plan" aria-pressed="true">${cabe?esc(proximoNombreLibre()):'Borrador'} <span class="ah-borrador">sin guardar</span></button>`:cabe?'<button type="button" class="ah-plan ah-nuevo" data-bar="nuevo" aria-pressed="false">+ Nuevo</button>':''}</div>`;
+  return `<div class="ah-planes" role="group" aria-label="Planes">${lista.map(x=>armadorPestanaHTML(x,x===g||x===rearma,x===rearma)).join('')}
+    ${!g&&!rearma?`<button type="button" class="ah-plan" aria-pressed="true">${cabe?esc(proximoNombreLibre()):'Borrador'} <span class="ah-borrador">sin guardar</span></button>`:cabe?'<button type="button" class="ah-plan ah-nuevo" data-bar="nuevo" aria-pressed="false">+ Nuevo</button>':''}</div>`;
 }
 // Repinta una caja sin perder el control enfocado, si después sigue existiendo.
 function armadorPintarCaja(caja,html){
@@ -37,7 +41,7 @@ function armadorPintarBarra(b){
   const planes=document.getElementById('px-planes'),caja=document.getElementById('px-acciones');
   if(!planes||!caja)return;
   // Mientras se cambia el nombre no se le quita el campo.
-  if(!planes.querySelector?.('input'))armadorPintarCaja(planes,armadorPlanesHTML(b.plan));
+  if(!planes.querySelector?.('input'))armadorPintarCaja(planes,armadorPlanesHTML(b.plan,b.rearma));
   const listo=!!b.plan&&!b.cambios,no=b.hay?'':' aria-disabled="true"';
   armadorPintarCaja(caja,`${b.plan||b.nrc?.length?'<button type="button" class="ar-mas" data-bar="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones del plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>':''}
     <button type="button" class="btn-cancel" data-bar="compartir"${no}>Compartir</button>
@@ -64,8 +68,9 @@ function armadorRenombrar(id){
     terminado=true;
     const nombre=String(campo.value||'').replace(/\s+/g,' ').trim().slice(0,60);
     if(guardar&&nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
-    campo.remove();
-    if(proximoEsManual())armadorManualPintar();else proximoPintarHorarios();
+    // Solo cambia su pestaña: si salió del campo tocando otro botón, repintarlo
+    // todo se comería ese toque.
+    campo.outerHTML=armadorPestanaHTML(proximoGuardados().find(x=>x.id===id)||g,true);
     if(volver)document.querySelector('#px-acciones [data-bar="mas"]')?.focus();
   };
   campo.addEventListener('keydown',e=>{

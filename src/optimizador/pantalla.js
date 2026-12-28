@@ -9,7 +9,7 @@ const OPT_ROLES={equilibrio:'La más equilibrada',dias:'Menos días',ventanas:'M
 function optTitulo(c,i){
   const t=optTituloSolo(c,i),todas=_optMemo.resultado?.combinaciones||[],n=c?.ramos?optCambios(c):[];
   // Dos que cambian los mismos ramos se distinguen por la sección.
-  return n.length&&todas.some((x,j)=>j!==i&&optTituloSolo(x,j)===t)?`Cambia ${proximoLista(n.map(x=>`${x.sigla} a secc. ${x.a}`))}`:t;
+  return n.length&&todas.some((x,j)=>j!==i&&optTituloSolo(x,j)===t)?`Cambia ${proximoLista(n.map(x=>`${x.sigla} a secc.\u00a0${x.a}`))}`:t;
 }
 function optTituloSolo(c,i){
   const {entran,salen}=optRamosDistintos(c);

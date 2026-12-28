@@ -357,6 +357,8 @@ function guardarNotaCalculadoraApp(){
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.getElementById('user-menu').classList.contains('open'))closeUserMenu();
+  // Un menú abierto sobre una ventana: Escape cierra solo el menú.
+  if(e.key==='Escape'&&document.getElementById('menu-flotante'))e.stopImmediatePropagation?.();
   if(e.key==='Escape'&&document.getElementById('menu-flotante'))cerrarMenu();
   const menu=document.getElementById('menu-flotante');if(!menu)return;
   if(e.key==='Tab'){e.preventDefault();cerrarMenu();return;}

@@ -2995,9 +2995,15 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-pantalla :is(.am-ramo>.px-req,.ar-linea,.am-ramo-datos){flex-basis:100%;margin:0 12px 0 32px;}
 .ar-linea{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;padding-bottom:4px;}
 .ar-linea .px-enlace{margin:0;text-decoration:none;}
-.ar-linea .px-nrc-btn{min-height:44px;margin:0 -8px 0 0;padding:0 8px;border-color:transparent;background:none;font-size:.8125rem;}
+.ar-linea .px-nrc-btn{min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none;font-size:.8125rem;}
 .ar-linea .opt-seguro{margin:0 0 6px;}
 @media(hover:hover){.ar-linea .px-enlace:hover{text-decoration:underline;}}
+.px-pantalla .px-viejos{margin:0 0 12px;border:0;border-radius:14px;background:var(--card);}
+.px-col-ramos .px-sec-acciones .px-enlace{margin:0 18px 0 0;}
+/* Respaldos: la sección a la izquierda y su NRC siempre en la misma columna. */
+.px-col-ramos .px-otras .px-otra{display:flex;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;}
+.px-col-ramos .px-otra .px-nrc-btn{flex:none;margin-right:-8px;padding:0 8px;border-color:transparent;background:none;}
+.px-col-ramos .am-inscripcion:has(.ah-ramo.hecho) .ah-progreso{display:none;}
 .am-ramo-datos{padding:8px 0 10px;border-top:1px solid var(--border);}
 .am-ramo-datos>*{margin-left:0;}
 .am-ramo-datos .px-req-detalle{margin-left:0;}
