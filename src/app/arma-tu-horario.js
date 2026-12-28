@@ -149,7 +149,7 @@ function pintarArmaHorario(){
 function armaHorarioRespaldoHTML(g,r){
   if(!r)return '';
   const boton=(nrc,sigla,seccion)=>`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(nrc)}" data-ah-sigla="${esc(sigla)}" aria-label="Copiar NRC ${esc(nrc)} de ${esc(sigla)}, sección ${esc(seccion)}"><span class="px-nrc-texto">NRC ${esc(nrc)}</span></button>`;
-  return `<div class="ah-respaldo">${proximoRespaldoHTML(r.sigla,r.secciones.slice(1),r.planB||[],boton)}${proximoLlenaBotonHTML(r.sigla,r.secciones[0],g.id)}</div>`;
+  return `<div class="ah-respaldo">${proximoRespaldoHTML(r.sigla,r.secciones.slice(1),r.planB||[],boton)}${proximoLlenaBotonHTML(r.sigla,r.secciones[0],proximoEsAncho()?'':g.id)}</div>`;
 }
 // Cupos de ahora de la sección del plan (revisión de la toma 2027-1, 21-12):
 // el día de la toma el plan guardado decía «Secc. 1» aunque ya no tuviera cupos.

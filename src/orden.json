@@ -13,6 +13,7 @@
     "src/app/armador-manual.js",
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
+    "src/app/armador-computador.js",
     "src/app/entre-semestres.js",
     "src/app/momento-semestre.js",
     "src/app/hoy-inicio.js",

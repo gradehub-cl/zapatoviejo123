@@ -7,6 +7,11 @@
 const OPT_ROLES={equilibrio:'La más equilibrada',dias:'Menos días',ventanas:'Menos ventanas',profes:'Profes mejor evaluados'};
 // Una parecida a la primera se llama por lo que cambia, no «Otra opción».
 function optTitulo(c,i){
+  const t=optTituloSolo(c,i),todas=_optMemo.resultado?.combinaciones||[],n=c?.ramos?optCambios(c):[];
+  // Dos que cambian los mismos ramos se distinguen por la sección.
+  return n.length&&todas.some((x,j)=>j!==i&&optTituloSolo(x,j)===t)?`Cambia ${proximoLista(n.map(x=>`${x.sigla} a secc. ${x.a}`))}`:t;
+}
+function optTituloSolo(c,i){
   const {entran,salen}=optRamosDistintos(c);
   if(c&&c.rol==='otra'&&entran.length)return entran.length===1?`${entran[0]} por ${salen[0]}`:entran.length<3?`Con ${proximoLista(entran)}`:`Con otros ${entran.length} ramos`;
   const n=c&&c.rol==='cerca'?c.cambia:c&&c.rol==='otra'?optCambios(c).map(x=>x.sigla):null;
@@ -293,6 +298,10 @@ function optAcepta(p=_proximo){return Object.fromEntries(p.ramos.map(r=>[r.sigla
 function optTiene(sigla,tipo,p=_proximo){
   const filas=optFilas().filter(f=>!sigla||f.sigla===sigla);
   return !filas.length||filas.some(f=>armadorBloquesSeccion(f).bloques.some(b=>armadorTipoTope(b)===tipo));
+}
+function optTopesResumen(p){
+  const de=OPT_TOPES.filter(([t])=>proximoAceptaTodo(t,p)).map(x=>x[1]);
+  return de.length?proximoLista(de):OPT_TOPES.some(([t])=>p.ramos.some(r=>proximoAcepta(r.sigla,t,p)))?'Según el ramo':'Ninguno';
 }
 function optTopesHTML(p){
   const siglas=p.ramos.length>1?p.ramos.map(r=>r.sigla):[],tipos=OPT_TOPES.filter(([t])=>optTiene(null,t,p)),marca='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
