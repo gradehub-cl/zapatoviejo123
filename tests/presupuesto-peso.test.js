@@ -40,7 +40,10 @@ const TOPES={
   // apagar. main estaba en 347,0.
   // +1 KB (27-12-2026): los importadores dicen qué no pudieron leer (#3053). Con lo
   // que entró a la vez (#3051) quedó en 348,3 y frenaba el deploy.
-  'app.js':349*KB,
+  // +2 KB (28-12-2026): la barra y las tarjetas del armador en computador, las
+  // mismas con secciones o a mano y en todas las U (armador-computador.js). main
+  // estaba en 348,3; se borraron la lista de secciones y la de guardados repetidas.
+  'app.js':351*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -92,7 +95,8 @@ const TOPES={
 // +1 KB (27-12-2026): lo mismo de app.js y app-session.js; main estaba en 760,9.
 // +1 KB (27-12-2026): los importadores (Canvas, horario, programa) dicen qué no
 // pudieron leer, con «Reintentar». main estaba en 761,4 y suma 0,8.
-const TOPE_AL_ABRIR=763*KB;
+// +3 KB (28-12-2026): lo mismo de app.js y sus estilos; main estaba en 762,9.
+const TOPE_AL_ABRIR=766*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

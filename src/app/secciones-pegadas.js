@@ -205,7 +205,9 @@ function proximoRepintarPlanes(){proximoPintarHorarios();proximoPintarGuardados(
 // al primero, sin sigla). La pestaña y el armador pueden tener el mismo botón;
 // solo el de la pestaña lleva data-plan.
 function proximoEnfocarLlena(sigla=null,planId=null){
-  [...document.querySelectorAll('[data-pb="llena"]')].find(b=>(b.dataset.plan||null)===planId&&(!sigla||b.dataset.sigla===sigla))?.focus?.({preventScroll:true});
+  ([...document.querySelectorAll('[data-pb="llena"]')].find(b=>(b.dataset.plan||null)===planId&&(!sigla||b.dataset.sigla===sigla))
+    // En computador ese botón va dentro del ramo: si está cerrado, el ramo.
+    ||document.querySelector('#px-ramos .am-ramo-elegir'))?.focus?.({preventScroll:true});
 }
 // En el plan guardado, la sección llena cede su lugar a otra del mismo horario:
 // así el NRC a la vista, el aviso y los ramos que se cargan después son los que

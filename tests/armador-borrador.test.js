@@ -143,8 +143,8 @@ console.log('\nComputador sin oferta: la grilla desde el principio');
   guardado.clear();
 }
 {
-  const a=abrirApp(),planes="armadorPlanesHTML(null,id=>`data-id=\"${id}\"`,'data-nuevo')";
-  chk('sin planes se ve cuál se está armando',/Plan A <span[^>]*>sin guardar/.test(a.run(planes))&&!a.run(planes).includes('data-nuevo'));
+  const a=abrirApp(),planes='armadorPlanesHTML(null)';
+  chk('sin planes se ve cuál se está armando',/Plan A <span[^>]*>sin guardar/.test(a.run(planes))&&!a.run(planes).includes('data-bar="nuevo"'));
   a.run("S.horariosGuardados=[{id:'g1',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]");
   chk('mirando uno guardado ofrece otro nuevo',/data-id="g1" aria-pressed="true"/.test(a.run(planes.replace('null','S.horariosGuardados[0]')))&&a.run(planes.replace('null','S.horariosGuardados[0]')).includes('+ Nuevo'));
 }
