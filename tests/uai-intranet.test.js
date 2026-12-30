@@ -182,7 +182,11 @@ await check('plugin de iPhone: script fijo, solo lee en la UAI y queda registrad
   assert.match(swift,/GradeHubMoodlePlugin\.almacen\(\)/);
   assert.match(swift,/hasPrefix\("\/account"\)/);
   assert.match(leer('ios/App/App/MainViewController.swift'),/registerPluginInstance\(GradeHubUAIPlugin\(\)\)/);
-  assert.equal((leer('ios/App/App.xcodeproj/project.pbxproj').match(/UAIPlugin\.swift/g)||[]).length,6);
+  const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
+  assert.equal((pbx.match(/UAIPlugin\.swift/g)||[]).length,6);
+  // Con un identificador repetido, Xcode se queda con el otro archivo y no compila.
+  const ids=[...pbx.matchAll(/^\t\t([0-9A-F]{24}) .*= \{isa = PBX(?:BuildFile|FileReference)/gm)].map(m=>m[1]);
+  assert.ok(ids.length>50);assert.equal(new Set(ids).size,ids.length,'identificadores del proyecto sin repetir');
 });
 
 console.log(`\n${ok} pruebas OK`);
