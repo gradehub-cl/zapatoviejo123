@@ -18,7 +18,7 @@ function destinoEnlaceUniversal(valor){
     // a la cuenta: este router no lo convierte en Inicio.
     if(p.has('amigo'))return null;
     // ?stand=<feria> (QR del pendón): abre Inicio, donde sale el número de la boleta.
-    if(p.getAll('stand').length===1&&typeof feriaStandValida==='function'&&feriaStandValida(p.get('stand')))return {tipo:'stand',feria:feriaStandValida(p.get('stand'))};
+    if(p.getAll('stand').length===1&&feriaStandValida(p.get('stand')))return {tipo:'stand',feria:feriaStandValida(p.get('stand'))};
     if(p.getAll('profe').length===1&&!p.has('dar-clases')&&/^[A-HJ-NP-Z2-9]{8}$/i.test(profe||'')){
       // El ramo que pidió el profesor viaja aparte y solo ordena la hoja.
       const ramo=p.getAll('ramo').length===1&&/^[A-Z0-9]{2,12}$/i.test(p.get('ramo'))?p.get('ramo').toUpperCase():null;
@@ -41,7 +41,7 @@ function contextoEnlaceUniversal(destino){
     guardarEntradaCentro(new URLSearchParams(destino.query));
     if(!currentUser)pintarSubtituloAuth();
   }
-  if(destino.tipo==='stand'&&typeof guardarFeriaStand==='function')guardarFeriaStand(destino.feria);
+  if(destino.tipo==='stand')guardarFeriaStand(destino.feria);
   if(destino.tipo==='profe'&&typeof guardarProfePendiente==='function'){
     guardarProfePendiente(destino.codigo);
     if(typeof guardarRamoProfePendiente==='function')guardarRamoProfePendiente(destino.ramo||null);

@@ -108,7 +108,9 @@ const TOPES={
 // del Historial. con el tablero de arriba ya publicado, suma 1,0: los dos se ven sin abrir nada.
 // +0,5 KB (30-12-2026): programas por sección de 4 ramos de 1.er año de Derecho UC
 // (#2100), solo datos en data.js; los ramos de un preset no se pueden diferir.
-const TOPE_AL_ABRIR=769*KB;
+// +0,5 KB (30-12-2026): la boleta del stand de las ferias: guardar el QR y la caja en
+// Inicio. La tarjeta y las metas van en hojas.js. main estaba en 768,5.
+const TOPE_AL_ABRIR=769.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
