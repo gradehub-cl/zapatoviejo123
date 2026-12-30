@@ -61,7 +61,9 @@ const TOPES={
   // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
   'plan-carrera.js':20*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
-  'optimizador.js':16*KB,
+  // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
+  // que baja al abrir la app.
+  'optimizador.js':20*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.

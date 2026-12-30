@@ -106,6 +106,14 @@ UC: no se infiere cuál palabra es nombre o apellido.
   nuevos. La lectura entrega consultas y duración. Sin SQL/secreto no se
   inventan cifras de cambios contra producción.
 
+## Área de Formación General
+
+`supabase/catalogo_uc_areas.sql` guarda aparte qué cursos cuentan para cada área,
+con el texto de BuscaCursos. La llena `catalogo_uc_areas_cargar(periodo,[{sigla,area}])`,
+que la subida llama después de consolidar; si falta el SQL, avisa y sigue. La app la
+lee con `catalogo_uc_areas_publicas` y `catalogo_uc_secciones_area`, que pasa por la
+misma RPC de abajo y su filtro de docentes. Sin datos, «OFG que calzan» no aparece.
+
 ## Lectura pública y oposición de docentes
 
 Ambas tablas tienen RLS. `anon` y `authenticated` no leen la base ni los lotes;
