@@ -903,7 +903,7 @@ function copiarRamosEspera(v){
 function copiarHorariosGuardados(v){
   if(!Array.isArray(v))return [];
   const dias=new Set(['L','M','W','J','V','S','D']),texto=(x,n)=>typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,n):'';
-  const sigla=x=>typeof x==='string'&&/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/.test(x)?x:null;
+  const sigla=x=>typeof x==='string'&&/^(?:[A-Z]{2,4}[0-9]{3,4}[A-Z]?|(?=.{7}$)[A-Z]{2,3}(?:[0-9]{1,2}[A-Z]{1,2}[0-9]{0,2}|_[0-9]{4}))$/.test(x)?x:null;
   const entero=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max?x:null;
   const nrcValido=x=>entero(typeof x==='string'&&/^\d{1,9}$/.test(x)?Number(x):x,0,999999999);
   const vistos=new Set(),out=[];
