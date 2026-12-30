@@ -218,6 +218,8 @@
     "src/plan-carrera/aviso.js",
     "src/optimizador/motor.js",
     "src/optimizador/pantalla.js",
+    "src/optimizador/pruebas.js",
+    "src/optimizador/ofg.js",
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [
