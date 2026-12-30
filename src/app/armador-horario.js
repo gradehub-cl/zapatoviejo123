@@ -83,16 +83,19 @@ function armadorBloquesSeccion(fila,{ayudantiaFlexible=true}={}){
   // Las secciones de BuscaCursos usan los módulos de la UC; las de otra U
   // (oferta-secciones.js) traen su `tenant` y usan los de esa U.
   const modulos=armadorModulosValidos(fila&&fila.tenant||'uc'),dias=armadorDiasValidos();
-  const bloques=[];let incompleto=false,falta=false;
+  const bloques=[];let incompleto=false,falta=false,otroLab=false;
   for(const b of Array.isArray(fila&&fila.horario)?fila.horario:[]){
     const modulo=Number(b&&b.modulo);
     const ds=Array.isArray(b&&b.dias)?b.dias.filter(d=>dias.has(d)):[];
     const tipo=String(b&&b.tipo||'').toUpperCase();
     const fijo=!(ayudantiaFlexible&&ARMADOR_TIPOS_FLEXIBLES.has(tipo));
-    if(!modulos[modulo]||!ds.length){incompleto=true;if(fijo)falta=true;continue;}
+    if(!modulos[modulo]||!ds.length){incompleto=true;if(fijo){if(armadorTipoTope({fijo,tipo})==='lab')otroLab=true;else falta=true;}continue;}
     for(const dia of ds)if(!bloques.some(x=>x.dia===dia&&x.modulo===modulo&&x.fijo===fijo))bloques.push({dia,modulo,tipo,fijo});
   }
   bloques.sort((a,b)=>armadorOrdenDia(a.dia)-armadorOrdenDia(b.dia)||a.modulo-b.modulo||Number(b.fijo)-Number(a.fijo)||a.tipo.localeCompare(b.tipo));
+  // Los laboratorios de Física UC traen su hora y además una línea de laboratorio
+  // vacía: con la hora puesta, está incompleto pero no falta.
+  if(otroLab&&!bloques.some(b=>b.fijo&&armadorTipoTope(b)==='lab'))falta=true;
   // Sin ningún bloque fijo («Por fijar» llega como lista vacía) tampoco se sabe cuándo es.
   if(!bloques.some(b=>b.fijo))incompleto=falta=true;
   return {bloques,incompleto,falta};
