@@ -1,5 +1,9 @@
 # Muestra de marketplace y administración
 
+> Registro de la propuesta de septiembre de 2026 (#522, ya mergeada, igual que
+> #515). La app siguió por otro lado: el catálogo y el panel de admin
+> reales están en `src/marketplace/`.
+
 Generar un HTML autocontenido, fuera del repositorio:
 
 ```sh

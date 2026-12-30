@@ -71,6 +71,7 @@ function ramosEnComun(mios,suyos){
 //   sinhorario → no ha cargado su horario
 function estadoAhoraAmigo(ramos,ahora=new Date()){
   if(!(ramos||[]).some(r=>copiarHorario(r.horario).length))return {estado:'sinhorario'};
+  if(feriadoHorario(fechaHorarioChile(new Date(ahora).getTime())))return {estado:'sinclases'};
   const ms=new Date(ahora).getTime(),dia=diaAmigoChile(ms),p=partesHorarioChile(ms),min=+p.hour*60+ +p.minute;
   const hoy=[];
   for(const r of ramos)for(const b of copiarHorario(r.horario))if(!b.noVoy&&b.dias.includes(dia))hoy.push({ramo:r.nombre,sigla:r.sigla||null,sala:b.sala||null,inicio:b.inicio,fin:b.fin});
@@ -147,7 +148,7 @@ function libresJuntosDia(personas,dia,{minimo=45,desde=0}={}){
 // quienes ya llegaron y siguen después de ese bloque, sin clase durante él.
 function libresAhoraYProximo(personas,ahora=new Date(),modulos=null){
   const ms=new Date(ahora).getTime(),p=partesHorarioChile(ms),min=+p.hour*60+ +p.minute,dia=diaAmigoChile(ms);
-  const jornadas=(personas||[]).map(x=>({x,t:tramosOcupados(x.ramos,dia)})).filter(j=>j.t.length);
+  const jornadas=(feriadoHorario(fechaHorarioChile(ms))?[]:personas||[]).map(x=>({x,t:tramosOcupados(x.ramos,dia)})).filter(j=>j.t.length);
   const ocupado=(t,a,b)=>t.some(([i,f])=>i<b&&f>a);
   const libresAhora=jornadas.filter(({t})=>t[0][0]<=min&&min<t[t.length-1][1]&&!ocupado(t,min,min+1)).map(j=>j.x.clave);
   let bloque=null;
@@ -162,7 +163,7 @@ function libresAhoraYProximo(personas,ahora=new Date(),modulos=null){
   return {ahora:libresAhora,proximo,hayJornada:jornadas.length>0};
 }
 const diaDeFechaAmigo=f=>['D','L','M','W','J','V','S'][new Date(f+'T12:00:00Z').getUTCDay()];
-// Las próximas ventanas, de hoy en adelante (hoy, desde ahora). Con `antesDe`
+// Las próximas ventanas, de hoy en adelante (hoy, desde ahora), sin feriados. Con `antesDe`
 // ({fecha,hora}) solo las que terminan antes de una prueba.
 function proximasLibresJuntos(personas,ahora=new Date(),{cuantas=2,dias=7,minimo=45,antesDe=null}={}){
   const ms=new Date(ahora).getTime(),hoy=fechaHorarioChile(ms),p=partesHorarioChile(ms),min=+p.hour*60+ +p.minute;
@@ -170,6 +171,7 @@ function proximasLibresJuntos(personas,ahora=new Date(),{cuantas=2,dias=7,minimo
   for(let i=0;i<dias&&out.length<cuantas;i++){
     const fecha=sumarDiasAgenda(hoy,i);
     if(antesDe&&fecha>antesDe.fecha)break;
+    if(feriadoHorario(fecha))continue;
     for(const v of libresJuntosDia(personas,diaDeFechaAmigo(fecha),{minimo,desde:i===0?min:0})){
       if(antesDe&&fecha===antesDe.fecha&&(!antesDe.hora||minutosAmigo(v.fin)>minutosAmigo(antesDe.hora)))continue;
       out.push({fecha,...v});

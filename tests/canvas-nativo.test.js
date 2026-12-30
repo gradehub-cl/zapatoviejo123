@@ -46,6 +46,13 @@ assert(CanvasPolitica.cuentaValida("00000000-0000-0000-0000-000000000001"))
 assert(!CanvasPolitica.cuentaValida("otra"))
 assert(CanvasPolitica.tokenValido("123~" + String(repeating:"A",count:24)))
 assert(!CanvasPolitica.tokenValido("123~" + String(repeating:"A",count:24) + "\\n"))
+func galleta(_ nombre: String, _ dominio: String) -> HTTPCookie { HTTPCookie(properties: [.name: nombre, .value: "x1", .domain: dominio, .path: "/"])! }
+let linea = CanvasPolitica.cookiesDeSesion([galleta("canvas_session", "cursos.canvas.uc.cl"), galleta("ajena", "sso.uc.cl"), galleta("otra", "evil.com")])
+assert(linea == "canvas_session=x1", linea ?? "nil")
+assert(CanvasPolitica.cookiesDeSesion([galleta("ajena", "sso.uc.cl")]) == nil)
+assert(!CanvasPolitica.sesionCanvasValida("a=b\\nX: y") && !CanvasPolitica.sesionCanvasValida(""))
+assert(CanvasPolitica.encabezado("a=b").nombre == "Cookie" && CanvasPolitica.encabezado("123~" + String(repeating:"A",count:24)).nombre == "Authorization")
+assert(CanvasPolitica.sinPrefijo(Data("while(1);[]".utf8)) == Data("[]".utf8))
 assert(CanvasPolitica.tipo("courses/42/users") == .docentes && CanvasPolitica.tipo("courses/42/discussion_topics") == .anuncios)
 let recortadoAnuncio = CanvasPolitica.proyectarAnuncios([["title":String(repeating:"a",count:300),"posted_at":"2026-11-08","message":"Fecha confirmada. " + String(repeating:"x",count:10000)]])[0]
 assert((recortadoAnuncio["title"] as? String ?? "").count == 180)

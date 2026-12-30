@@ -86,3 +86,31 @@ for(const [id,nombre] of [
   assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.8);
 }
 console.log('UAI: tres planes distintos, sugerencias y búsqueda por universidad; cuentas existentes intactas');
+
+// Revisión del 2026-12-22 contra los PDF: nada repetido entre semestres (salvo
+// lo que el propio PDF repite) y el plan 2027 de Comercial + Sociología aparte.
+const todas=run('MALLAS_UAI_EXTRA');
+const REPITE_EL_PDF={'UAI-INGENIERIA-EN-DISENO':['Física II']};
+const SIN_FUENTE_O_ANTERIOR=['UAI-INGENIERIA-AEROESPACIAL','UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA'];
+for(const id of Object.keys(todas)){
+  if(SIN_FUENTE_O_ANTERIOR.includes(id))continue;
+  const ramos=Object.values(plain(todas[id])).flat();
+  const repetidos=ramos.filter((r,i)=>ramos.indexOf(r)!==i);
+  assert.deepEqual(repetidos,REPITE_EL_PDF[id]||[],id+': ramos en más de un semestre');
+}
+const psico=plain(ctx.mallaDeCarrera('uai','UAI-PSICOLOGIA'));
+assert.ok(psico[5].includes('Neuropsicología')&&!psico[7],'Psicología no repite 6° en 7°');
+const civiles=['INDUSTRIAL','INFORMATICA','EN-BIOINGENIERIA','OBRAS-CIVILES','EN-ENERGIA','MECANICA','EN-MINERIA'];
+for(const c of civiles){
+  const m=plain(ctx.mallaDeCarrera('uai','UAI-INGENIERIA-CIVIL-'+c));
+  for(const [s,r] of [[1,'Civilización Contemporánea'],[3,'Literatura y Humanidades'],[4,'Práctica Operario'],[5,'Ciencias'],[6,'Ética'],[7,'Arte y Humanidades']])
+    assert.ok(m[s].includes(r),`${c}: ${r} en ${s}°`);
+}
+const ofertaUai=g=>plain(run(`carrerasDeclarables('uai',${g})`)).map(c=>c.n);
+for(const l of ['Administración de Empresas','Economía']){
+  const n=`Doble Título Ingeniería Comercial + Sociología (${l})`;
+  assert.ok(ofertaUai(2026).includes(n)&&!ofertaUai(2026).includes(n+' (plan 2027)'));
+  assert.ok(ofertaUai(2027).includes(n+' (plan 2027)')&&!ofertaUai(2027).includes(n));
+}
+assert.ok(ctx.mallaDeCarrera('uai',SOC+'-2027')[6].includes('Economía Matemática'));
+console.log('UAI: mallas revisadas contra sus PDF y plan 2027 de Comercial + Sociología');

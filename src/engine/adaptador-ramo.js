@@ -53,8 +53,28 @@ function gh_crearCalculoRamo(deps){
     }
     return hojas;
   }
+  // El porcentaje del ramo que la persona todavía no agrega: con dos certámenes
+  // de 30 % falta un 40 %. No se inventa qué es ni cuánto vale cada parte: es
+  // un solo pendiente. 0 si el ramo no tiene ninguna ponderación.
+  function pesoSinDeclarar(r){
+    const declarado=(r&&r.categorias||[]).filter(c=>!c.fueraDePauta).reduce((s,c)=>s+(Number(c.peso)||0),0);
+    return declarado>0&&declarado<100-0.05?100-declarado:0;
+  }
+  // Hasta un 1 % se lee como redondeo (33+33+33, 14,2×7) y no como algo que
+  // falte rendir: ese ramo puede estar completo.
+  const PESO_DE_REDONDEO=1;
+  // Copia del ramo con ese porcentaje como una evaluación pendiente (o con
+  // `valor`). Un ramo que ya suma 100 vuelve tal cual. Solo para calcular lo
+  // que falta: el promedio de hoy sigue saliendo de lo declarado, y la copia
+  // nunca se guarda.
+  function conPesoSinDeclarar(r,valor,umbral=PESO_DE_REDONDEO){
+    const falta=pesoSinDeclarar(r);
+    if(!(falta>umbral)||notaRegistradaRamo(r)!==null)return r;
+    const notas=Number.isFinite(valor)?[{id:'__gh_sin_declarar_nota__',nombre:'Porcentaje sin agregar',valor,peso:1}]:[];
+    return {...r,categorias:[...r.categorias,{id:'__gh_sin_declarar__',nombre:'Porcentaje sin agregar',peso:falta,notas,sinDeclarar:true}]};
+  }
   function reglasCalculoVigentes(r){
-    const categorias=(r&&r.categorias||[]).filter(c=>!c.fueraDePauta);
+    const categorias=(r&&r.categorias||[]).filter(c=>!c.fueraDePauta&&!c.sinDeclarar);
     return (r&&r.gates||[]).filter(g=>['conditional_weights','absence_limit'].includes(g.type)&&
       Array.isArray(g.pauta)&&g.pauta.length===categorias.length&&g.pauta.every(e=>{
         const c=categorias.find(c=>c.id===e.catId);
@@ -84,7 +104,7 @@ function gh_crearCalculoRamo(deps){
     const repartirEn=repartir&&repartir.length&&repartir.every(n=>n&&n!==examen)?repartir:null;
     return {origen:'editor',evaluacion:examen,segun,min:p.min,minimos,ignoraDescartes:false,comparaNotaOficial:true,requiereConfirmacion:true,
       ...(repartirEn?{repartirEn}:{}),
-      ...(asistencia?{confirmar:`cumples con ${String(asistencia).replace('.',',')} % de asistencia`,asistencia}:{})};
+      ...(asistencia?{confirmar:`cumples con ${String(asistencia).replace('.',',')}% de asistencia`,asistencia}:{})};
   }
   function reglaDeEximicion(r){
     const def=definicionPresetDelRamo(r),regla=def?.eximicion;
@@ -100,7 +120,7 @@ function gh_crearCalculoRamo(deps){
     return regla;
   }
   function reglasBonusVigentes(r){
-    const cats=r.categorias||[];
+    const cats=(r.categorias||[]).filter(c=>!c.sinDeclarar);
     return (Array.isArray(r.bonus)?r.bonus:[]).filter(b=>b&&(!Array.isArray(b.secciones)||b.secciones.includes(r.seccion))&&(b.destino!=='grupo'||
       Array.isArray(b.catIds)&&b.catIds.length&&b.catIds.every(id=>cats.some(c=>c.id===id))
       &&(!b.pauta||Array.isArray(b.pauta)&&b.pauta.length===cats.length&&b.pauta.every(e=>{
@@ -113,6 +133,25 @@ function gh_crearCalculoRamo(deps){
     const g=Array.isArray(r&&r.gates)?r.gates.find(x=>x&&x.type==='redondeo_parcial'):null;
     return g&&Number.isInteger(g.decimales)&&g.decimales>=1&&g.decimales<=4?g.decimales:null;
   }
+  // `redondeo` del programa: cómo lleva sus partes y su final a un decimal
+  // (`grupos:[{evals,modo}]`, `final`). Rige mientras las evaluaciones sean las
+  // del programa; quien cambió sus ponderaciones armó otra cuenta. Llega con la
+  // definición, así que también vale para los ramos creados antes.
+  function redondeoDelPrograma(r){
+    const def=definicionPresetDelRamo(r),regla=def?.redondeo;
+    if(!regla)return null;
+    // El control optativo (0 %) puede faltar en un ramo creado antes.
+    const evals=(def.evals||regla.pauta||[]).filter(([,peso])=>peso>0),cats=(r.categorias||[]).filter(c=>!c.fueraDePauta&&!c.sinDeclarar&&c.peso>0);
+    const idDe=nombre=>cats.find(c=>normName(c.nombre)===normName(nombre))?.id;
+    if(!evals.length||cats.length!==evals.length||evals.some(([nombre,peso])=>{
+      const c=cats.find(c=>normName(c.nombre)===normName(nombre));
+      return !c||Math.abs((Number(c.peso)||0)-peso)>0.001;
+    }))return null;
+    return {final:regla.final||null,grupos:(regla.grupos||[]).map(g=>({ids:g.evals.map(idDe),modo:g.modo||'normal'}))};
+  }
+  // Lo que eligió la persona en «Editar ramo» manda sobre el programa.
+  const modoRedondeoFinal=r=>gh_modoRedondeoFinal(r)||gh_modoRedondeoFinal({redondeoFinal:redondeoDelPrograma(r)?.final});
+  const reglasNotaFinal=r=>gh_reglasNotaFinal({redondeoFinal:modoRedondeoFinal(r)},reglasNota(r));
   // Puntos con denominador variable: `puntosCasilla:{max, descontar}`. El
   // denominador sale de las casillas que tiene la evaluación, así que si el
   // curso hace más o menos sesiones basta con cambiar la cantidad.
@@ -133,6 +172,7 @@ function gh_crearCalculoRamo(deps){
     // redondeo a dos decimales, salvo la nota final». Cada evaluación y la
     // nota de presentación se redondean ahí; la final sigue a la décima.
     const parcial=redondeoParcial(r);
+    const gruposRedondeados=redondeoDelPrograma(r)?.grupos||[];
     const repartido=pesosConEximicion(r);
     const ex=reglaDeEximicion(r);
     const idDe=n=>(r.categorias||[]).find(c=>normName(c.nombre)===normName(n))?.id;
@@ -141,6 +181,7 @@ function gh_crearCalculoRamo(deps){
         asistencia:!Number.isInteger(ex.maxInasistencias)||r.faltas?.activo===true&&Number.isInteger(r.faltas.cantidad)&&r.faltas.cantidad<=ex.maxInasistencias}:null;
     return conBonus({__meta:reglasNota(r),mejoras:bonus.mejoras,eximicion,redondearGrupo,
       ...(redondearGrupoDecimales!==undefined?{redondearGrupoDecimales}:{}),...(parcial?{redondear:parcial}:{}),
+      ...(gruposRedondeados.length?{redondearGrupos:gruposRedondeados}:{}),
       id:'final',name:r.nombre||'Ramo',type:'group',aggregation_rule:'weighted_average',
       formulas_condicionales:reglasCalculoVigentes(r).filter(g=>g.type==='conditional_weights'),
       children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:repartido?.get(c.id)??c.peso,type:'group',aggregation_rule:'weighted_average',
@@ -210,9 +251,12 @@ function gh_crearCalculoRamo(deps){
     if(promedios.some(p=>p===null))return {...base,pendiente:true,razon:'incompleto'};
     const pesoTotal=fuentes.reduce((s,c)=>s+(Number(c.peso)||0),0);
     const promedio=pesoTotal>0?fuentes.reduce((s,c,i)=>s+promedios[i]*(Number(c.peso)||0),0)/pesoTotal:null;
+    // Un 5,5 justo puede llegar del promedio como 5,499999999999999 y negar la
+    // eximición a quien la tiene. Es el mismo margen de gh_cumpleMinimo.
+    const alcanzaMin=(valor,min)=>valor+1e-9>=min;
     const cumple=valor=>regla.comparaNotaOficial===true
       ? gh_notaOficial(valor,reglasNota(ramo))>=regla.min
-      : valor>=regla.min;
+      : alcanzaMin(valor,regla.min);
     const minimoFallido=(Array.isArray(regla.minimos)?regla.minimos:[]).find(condicion=>{
       const nombres=Array.isArray(condicion.evaluaciones)?condicion.evaluaciones:[condicion.evaluacion];
       const cats=nombres.map(nombre=>categorias.find(c=>normName(c.nombre)===normName(nombre)));
@@ -220,14 +264,14 @@ function gh_crearCalculoRamo(deps){
       if(condicion.cadaNota===true){
         const notas=cats.flatMap(notasVigentesSinDescarte);
         return !notas.length||notas.some(n=>regla.comparaNotaOficial===true
-          ?gh_notaOficial(n.valor,reglasNota(ramo))<condicion.min:n.valor<condicion.min);
+          ?gh_notaOficial(n.valor,reglasNota(ramo))<condicion.min:!alcanzaMin(n.valor,condicion.min));
       }
       const valores=cats.map(c=>promedioCompletoParaEximicion(c,regla.ignoraDescartes));
       const peso=cats.reduce((s,c)=>s+(Number(c.peso)||0),0);
       const valor=valores.some(v=>v===null)||peso<=0?null
         :cats.reduce((s,c,i)=>s+valores[i]*(Number(c.peso)||0),0)/peso;
       return valor===null||(regla.comparaNotaOficial===true
-        ?gh_notaOficial(valor,reglasNota(ramo))<condicion.min:valor<condicion.min);
+        ?gh_notaOficial(valor,reglasNota(ramo))<condicion.min:!alcanzaMin(valor,condicion.min));
     });
     if(minimoFallido)return {...base,promedio,razon:'minimo_categoria',minimoFallido};
     const elegible=promedio!==null&&cumple(promedio);
@@ -327,26 +371,31 @@ function gh_crearCalculoRamo(deps){
     });
     return den>0?num/den:null;
   }
-  function avgDeGrupoCalculado(res,estructura,catIds){
+  // `simple`: todas las evaluaciones valen lo mismo, sin mirar su peso (Macro de
+  // la FEN: «promedio simple entre Controles y Examen»).
+  function avgDeGrupoCalculado(res,estructura,catIds,simple=false){
     const valores=new Map((res.breakdown||[]).map(n=>[n.id,n.value]));
     const nodos=new Map((estructura.children||[]).map(n=>[n.id,n]));
     let num=0,den=0;
     (catIds||[]).forEach(id=>{
       const peso=Number((nodos.get(id)||{}).weight)||0,valor=valores.get(id);
-      if(peso>0&&valor!==null&&valor!==undefined){num+=valor*peso;den+=peso;}
+      if(peso>0&&valor!==null&&valor!==undefined){const w=simple?1:peso;num+=valor*w;den+=w;}
     });
     return den>0?num/den:null;
   }
+  const esConteo=g=>g?.type==='count_below'||g?.type==='groups_below';
   // Lo que compara el mínimo de una evaluación. Con pesos por casilla, el
   // promedio que pondera la nota final no es el que se exige: el mínimo de la
   // evaluación de pares del Laboratorio de Dinámica es sobre el promedio simple
   // de las seis (decisión de Lucas, 2026-10-15). Sin pesos por casilla, es el
   // mismo valor de siempre.
-  function valorParaCompuerta(r,res,catId){
+  // `evaluadas` son las notas de esa cuenta: si el examen reemplazó una
+  // casilla, el mínimo mira la nota nueva y no la que ya no vale.
+  function valorParaCompuerta(r,res,catId,evaluadas){
     const c=(r.categorias||[]).find(x=>x.id===catId);
     if(c&&Array.isArray(c.pesosCasillas)){
-      const notas=notasVigentesSinDescarte(c);
-      return notas.length?notas.reduce((s,n)=>s+n.valor,0)/notas.length:null;
+      const notas=notasVigentesSinDescarte(c).map(n=>Number.isFinite(evaluadas?.[n.id])?evaluadas[n.id]:n.valor);
+      return notas.length?notas.reduce((s,v)=>s+v,0)/notas.length:null;
     }
     const node=res.breakdown.find(b=>b.id===catId);
     return node?node.value:null;
@@ -367,8 +416,14 @@ function gh_crearCalculoRamo(deps){
     if(norma.sobre==='presentacion'){
       const resto=categoriasVigentes(r).filter(c=>c.peso>0&&c.id!==examen.id).map(c=>c.id);
       if(!resto.length)return guardadas;
-      const mismaPresentacion=g=>g?.type==='group_min'&&Array.isArray(g.catIds)&&g.catIds.length===resto.length&&resto.every(id=>g.catIds.includes(id));
-      if(guardadas.some(mismaPresentacion))return guardadas;
+      // Lo que falta agregar no puede estar en el requisito que escribió la persona.
+      const declaradas=resto.filter(id=>id!=='__gh_sin_declarar__');
+      const mismaPresentacion=g=>g?.type==='group_min'&&Array.isArray(g.catIds)&&g.catIds.length===declaradas.length&&declaradas.every(id=>g.catIds.includes(id));
+      // Con parte del ramo sin agregar rigen los dos: el suyo sobre lo que
+      // eligió y el del reglamento sobre toda la presentación. Con uno solo se
+      // pedía menos de lo real: 1,0 con el examen en 5,1 y un 5 % en 4,1, o 4,1
+      // cuando el mínimo propio de un certamen necesitaba 4,2.
+      if(declaradas.length===resto.length&&guardadas.some(mismaPresentacion))return guardadas;
       return [{type:'group_min',catIds:resto,nombre:'Presentación a examen',min:norma.min,cap:'self',...(norma.exacto?{exacto:true}:{})},...guardadas];
     }
     // Solo un mínimo puesto sobre el examen mismo reemplaza al del reglamento.
@@ -379,7 +434,35 @@ function gh_crearCalculoRamo(deps){
     // ese resultado, incluso cuando también fallan sus mínimos.
     return [{type:'group_min',catIds:[examen.id],nombre:examen.nombre,min:norma.min,cap:'self',efecto:'reemplazar'},...guardadas];
   }
+  // Memoria de un solo pintado. Inicio y Estadísticas preguntan por el mismo
+  // ramo unas diez veces seguidas (promedio, color, cierre, compuertas) y cada
+  // pregunta rehacía la cuenta entera: en un Android modesto era lo que más
+  // demoraba al cambiar de pestaña. Solo recuerda los ramos que se le entregan
+  // y solo mientras corre `pintar`: las copias que arman el simulador o la
+  // proyección se calculan siempre, y al terminar se olvida todo.
+  //
+  // Un pintado SÍ puede cambiar una nota: si borra del DOM una casilla a medio
+  // escribir, el navegador la da por terminada y se guarda ahí mismo. Por eso
+  // un ramo actual se recuerda junto a su contenido, y si cambió se recalcula.
+  // Los archivados no tienen casillas en estas pantallas: se olvidan al guardar
+  // y cuando un pintado parte dentro de otro.
+  let memoriaPintado=null;
+  function conMemoriaDeCalculo(actuales,archivados,pintar){
+    const afuera=memoriaPintado;
+    memoriaPintado=new Map();
+    for(const r of archivados||[])if(r&&typeof r==='object')memoriaPintado.set(r,{actual:false});
+    for(const r of actuales||[])if(r&&typeof r==='object')memoriaPintado.set(r,{actual:true});
+    try{return pintar();}finally{memoriaPintado=afuera;olvidarMemoriaDeCalculo();}
+  }
+  function olvidarMemoriaDeCalculo(){if(memoriaPintado)memoriaPintado.forEach(x=>{x.calculo=null;});}
   function calculoRamoConCompuertas(r){
+    const x=memoriaPintado&&memoriaPintado.get(r);
+    if(!x)return calcularRamoConCompuertas(r);
+    const contenido=x.actual?JSON.stringify(r):'';
+    if(!x.calculo||x.contenido!==contenido){x.calculo=calcularRamoConCompuertas(r);x.contenido=contenido;}
+    return x.calculo;
+  }
+  function calcularRamoConCompuertas(r){
     const ausencias=estadoAusenciasJustificadas(r);
     const estructura=ausencias?ausencias.estructura:ramoToStructure(r);
     const notas=ausencias?ausencias.notas:gradesOf(r);
@@ -399,17 +482,17 @@ function gh_crearCalculoRamo(deps){
         const inicial=v,reemplazos=[],topes=[];
         for(const g of compuertasEfectivas(r)){
           if(g.type==='min_grade_required'){
-            const valor=valorParaCompuerta(r,res,g.catId);
+            const valor=valorParaCompuerta(r,res,g.catId,notasEvaluadas);
             if(valor!==null && !gh_cumpleCompuerta(valor,g))topes.push(g.cap);
           } else if(g.type==='group_min'){
-            const ga=avgDeGrupoCalculado(res,arbol,g.catIds);
+            const ga=avgDeGrupoCalculado(res,arbol,g.catIds,g.promedio==='simple');
             if(ga!==null && !gh_cumpleCompuerta(ga,g)){
               const tope=(g.cap==='self')?ga:g.cap;
               (g.efecto==='reemplazar'?reemplazos:topes).push(tope);
             }
-          } else if(g.type==='count_below'){
-            const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,res,id));
-            if(conteo&&conteo.incumple)topes.push(g.cap);
+          } else if(esConteo(g)){
+            const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,res,id,notasEvaluadas),ids=>avgDeGrupoCalculado(res,arbol,ids));
+            if(conteo&&conteo.incumple)topes.push(conteo.tope);
           }
         }
         if(reemplazos.length)v=Math.min(...reemplazos);
@@ -422,12 +505,21 @@ function gh_crearCalculoRamo(deps){
     const elegidas=gh_reemplazosOptativos(estructura,notas,r.reemplazosOptativos,calcular,gradesOf(r));
     return {...calcular(elegidas.notas),reemplazosOptativosAplicados:elegidas.aplicados};
   }
+  // Una lista sin cantidad pesa entera en el promedio desde su primera nota,
+  // pero si trae una evaluación anotada sin nota (con fecha, por ejemplo) esa
+  // parte todavía no se rinde: el avance no la puede contar.
+  function listaConPendientes(c,notas){
+    return !c.partial_weight&&c.children.some(h=>h.type==='leaf'&&!Number.isFinite(notas[h.id]));
+  }
   function coberturaAvance(base){
     // Una simulación antigua sin casilla reconocible conserva su promedio,
     // pero no permite afirmar qué casilla se rindió. No se reasigna ni borra.
-    if(!base.estructura.children.some(c=>c.partial_weight&&c.children.some(h=>h.unassigned)))return base.res.coverage;
+    if(!base.estructura.children.some(c=>listaConPendientes(c,base.notas)||c.partial_weight&&c.children.some(h=>h.unassigned)))return base.res.coverage;
     const arbol=gh_clonarArbol(base.estructura);
-    arbol.children.forEach(c=>{if(c.partial_weight)c.children=c.children.filter(h=>!h.unassigned);});
+    arbol.children.forEach(c=>{
+      if(c.partial_weight)c.children=c.children.filter(h=>!h.unassigned);
+      else if(listaConPendientes(c,base.notas))c.partial_weight=true;
+    });
     return calculateFinalGrade(arbol,base.notas).coverage;
   }
   function avanceRamo(r,calculo){
@@ -443,7 +535,9 @@ function gh_crearCalculoRamo(deps){
       if(pesos)cobertura=pesos.propio+pesos.externo;
     }
     const done=declarado-vigente+vigente*cobertura;
-    return {pct:Math.round(done/total*100),pending:total-done,total};
+    // Con algo pendiente nunca se redondea a 100 %: se lee como ramo cerrado.
+    const pct=Math.round(done/total*100);
+    return {pct:pct>=100&&total-done>1e-6?99:pct,pending:total-done,total};
   }
   function ramoCompletamenteEvaluado(r,calculo){
     // Tener nota en todo lo declarado no cierra un ramo cuya pauta aún omite
@@ -463,8 +557,21 @@ function gh_crearCalculoRamo(deps){
       // Una casilla reemplazada solo está activa si no tenía nota propia.
       let reemplazadas=0;
       for(let s=0;s<objetivo;s++)if(cubiertas.has(gh_claveAusenciaCasilla(c.id,s)))reemplazadas++;
+      // En una lista sin cantidad, una evaluación anotada sin nota es algo que
+      // falta: el cierre del semestre y la nota necesaria ya la cuentan.
+      if(objetivo===1&&(c.notas||[]).some(n=>typeof n.valor!=='number'))return false;
       return (c.notas||[]).filter(n=>typeof n.valor==='number').length+reemplazadas>=objetivo;
     });
+  }
+  // Notas anotadas sin saber su porcentaje (`notasSueltas`) que todavía pueden
+  // cambiar la final. Mientras quede una, el promedio no la incluye y no se
+  // dice cuánto se necesita: un 2,0 sin ubicar haría pedir de menos. Si ya no
+  // hay dónde ponerla (todo tiene nota), no bloquea nada.
+  function notasPorUbicar(r){
+    const sueltas=(Array.isArray(r&&r.notasSueltas)?r.notasSueltas:[]).filter(n=>n&&Number.isFinite(n.valor)&&n.noCuenta!==true);
+    if(!sueltas.length||notaRegistradaRamo(r)!==null||Number.isFinite(r.avgOverride))return [];
+    const abierta=(r.categorias||[]).some(c=>c.directNota===false&&!(c.slots>1));
+    return !abierta&&ramoCompletamenteEvaluado(r)?[]:sueltas;
   }
   function estadoRecuperativo(r,calculo){
     const regla=copiarRecuperativo(r&&r.recuperativo);if(!regla)return null;
@@ -493,9 +600,9 @@ function gh_crearCalculoRamo(deps){
     const recuperativo=estadoRecuperativo(r,base);
     const v=recuperativo?recuperativo.valor:base.valor;
     const promedio=combinarConRamoVinculado(r,v,visitados,ramosContexto);
-    const modo=gh_modoRedondeoFinal(r);
+    const modo=modoRedondeoFinal(r);
     if(exacto||!modo||promedio===null)return promedio;
-    const reglas=gh_reglasNotaFinal(r,reglasNota(r));
+    const reglas=reglasNotaFinal(r);
     const minimoVinculo=r.aporta?.min;
     const limitadoPorVinculo=Number.isFinite(minimoVinculo)&&!gh_cumpleMinimo(promedio,minimoVinculo)&&ramoVinculado(r,ramosContexto);
     return redondearPromedioCalculado(promedio,reglas,limitadoPorVinculo?Math.min(base.tope,promedio):base.tope);
@@ -517,7 +624,7 @@ function gh_crearCalculoRamo(deps){
     return lista.find(x=>(!link.sigla||!codigo(x))&&normName(x.nombre)===normName(link.ramo))||null;
   }
   function pesosRendidosVinculo(r,base,ajena,paraAvance=false){
-    const parcial=b=>b.estructura.children.some(c=>c.partial_weight&&b.res.breakdown.some(f=>f.id===c.id&&!f.complete));
+    const parcial=b=>b.estructura.children.some(c=>(paraAvance&&listaConPendientes(c,b.notas))||c.partial_weight&&b.res.breakdown.some(f=>f.id===c.id&&!f.complete));
     if(!parcial(base)&&!parcial(ajena))return null;
     const p=(r.aporta.peso||0)/100;
     const cobertura=paraAvance?coberturaAvance:b=>b.res.coverage;
@@ -549,20 +656,20 @@ function gh_crearCalculoRamo(deps){
       if(g.type==='min_grade_required'){
         const c=(r.categorias||[]).find(x=>x.id===g.catId);
         if(!c)return;
-        const a=Array.isArray(c.pesosCasillas)?valorParaCompuerta(r,calculo.res,c.id):valores.get(c.id);
+        const a=Array.isArray(c.pesosCasillas)?valorParaCompuerta(r,calculo.res,c.id,calculo.notas):valores.get(c.id);
         if(a!==null&&!gh_cumpleCompuerta(a,g))out.push({nombre:g.nombre||c.nombre,actual:a,min:g.min,cap:g.cap});
       } else if(g.type==='group_min'){
-        const ga=avgDeGrupoCalculado(calculo.res,calculo.estructura,g.catIds);
+        const ga=avgDeGrupoCalculado(calculo.res,calculo.estructura,g.catIds,g.promedio==='simple');
         if(ga!==null&&!gh_cumpleCompuerta(ga,g)){
           out.push({nombre:g.nombre||'Requisito',actual:ga,min:g.min,cap:(g.cap==='self')?ga:g.cap,grupo:true,...(g.efecto?{efecto:g.efecto}:{})});
         }
-      } else if(g.type==='count_below'){
-        const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,calculo.res,id));
+      } else if(esConteo(g)){
+        const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,calculo.res,id,calculo.notas),ids=>avgDeGrupoCalculado(calculo.res,calculo.estructura,ids));
         if(conteo&&conteo.incumple){
-          const nombres=conteo.bajo.map(x=>(r.categorias||[]).find(c=>c.id===x.id)?.nombre).filter(Boolean);
+          const nombres=conteo.bajo.map(x=>x.nombre||(r.categorias||[]).find(c=>c.id===x.id)?.nombre).filter(Boolean);
           const peor=Math.min(...conteo.bajo.map(x=>x.valor));
           const minTxt=(Number.isInteger(g.min)?g.min.toFixed(1):String(g.min)).replace('.',',');
-          out.push({nombre:g.nombre||'Evaluaciones bajo el mínimo',actual:peor,min:g.min,cap:g.cap,conteo:{cuenta:conteo.cuenta,cantidad:g.cantidad,nombres},
+          out.push({nombre:g.nombre||'Evaluaciones bajo el mínimo',actual:peor,min:g.min,cap:conteo.tope,conteo:{cuenta:conteo.cuenta,cantidad:g.cantidad,nombres},
             resumen:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt}`,
             texto:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt} (${nombres.join(', ')})`});
         }
@@ -570,7 +677,8 @@ function gh_crearCalculoRamo(deps){
     });
     return out;
   }
-  function estadoParaNotaNecesaria(ramo){
+  function estadoParaNotaNecesaria(original){
+    const ramo=conPesoSinDeclarar(original);
     const calculo=calculoRamoConCompuertas(ramo);
     const estructura=calculo.estructura,notas=calculo.notas;
     const total=(estructura.children||[]).reduce((s,c)=>s+(Number(c.weight)||0),0);
@@ -630,7 +738,7 @@ function gh_crearCalculoRamo(deps){
   // ninguna nota alcanza —la compuerta ya cerró bajo la meta—, se devuelve
   // fuera de escala para que la interfaz diga "ya no es posible".
   function exigenciaDeCompuertas(ramo,raiz,notas,objetivo,base){
-    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'||g.type==='count_below'));
+    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'||esConteo(g)));
     if(!compuertas.length)return null;
     const pendientes=calculateFinalGrade(raiz,notas).emptyLeaves;
     if(!pendientes.length)return null;
@@ -649,26 +757,30 @@ function gh_crearCalculoRamo(deps){
         const c=(ramo.categorias||[]).find(x=>x.id===id);
         if(!(c&&Array.isArray(c.pesosCasillas)))return valorDe(id);
         const nodo=nodos.get(id);
-        if(!(nodo&&nodo.children))return valorParaCompuerta(ramo,base.res,id);
+        if(!(nodo&&nodo.children))return valorParaCompuerta(ramo,base.res,id,base.notas);
         const hojas=nodo.children.map(h=>proyectadas[h.id]).filter(v=>typeof v==='number');
         return hojas.length?hojas.reduce((a,b)=>a+b,0)/hojas.length:null;
+      };
+      const valorDeGrupo=(ids,simple)=>{
+        let num=0,den=0;
+        (ids||[]).forEach(id=>{
+          const nodo=nodos.get(id),v=valorDe(id);
+          const peso=nodo?gh_weightOf(nodo,res.weightOverrides):0;
+          if(peso>0&&v!==null){const w=simple?1:peso;num+=v*w;den+=w;}
+        });
+        return den>0?num/den:null;
       };
       let t=Infinity;
       for(const g of compuertas){
         if(g.type==='min_grade_required'){
           const v=valorEvaluacion(g.catId);
           if(v!==null&&!gh_cumpleCompuerta(v,g))t=Math.min(t,g.cap);
-        }else if(g.type==='count_below'){
-          const conteo=gh_conteoBajoMinimo(g,valorEvaluacion);
-          if(conteo&&conteo.incumple)t=Math.min(t,g.cap);
+        }else if(esConteo(g)){
+          const conteo=gh_conteoBajoMinimo(g,valorEvaluacion,valorDeGrupo);
+          if(conteo&&conteo.incumple)t=Math.min(t,conteo.tope);
         }else{
-          let num=0,den=0;
-          (g.catIds||[]).forEach(id=>{
-            const nodo=nodos.get(id),v=valorDe(id);
-            const w=nodo?gh_weightOf(nodo,res.weightOverrides):0;
-            if(w>0&&v!==null){num+=v*w;den+=w;}
-          });
-          if(den>0){const ga=num/den;if(!gh_cumpleCompuerta(ga,g))t=Math.min(t,g.cap==='self'?ga:g.cap);}
+          const ga=valorDeGrupo(g.catIds,g.promedio==='simple');
+          if(ga!==null&&!gh_cumpleCompuerta(ga,g))t=Math.min(t,g.cap==='self'?ga:g.cap);
         }
       }
       return t;
@@ -685,6 +797,7 @@ function gh_crearCalculoRamo(deps){
     return hi;
   }
   function notaNecesariaEximicion(ramo){
+    if(notasPorUbicar(ramo).length)return null;
     const estado=estadoEximicion(ramo);
     if(!estado||estado.regla.notaExamen!=='maxima'||!estado.pendiente||estado.razon==='examen_rendido'
       ||Number.isInteger(estado.regla.maxInasistencias)&&ramo.faltas?.cantidad>estado.regla.maxInasistencias)return null;
@@ -701,57 +814,145 @@ function gh_crearCalculoRamo(deps){
     let bajo=escala.min,alto=escala.max;for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
     return alto;
   }
+  // Lo que falta por rendir en un ramo, casilla por casilla.
+  //
+  // Una ausencia justificada que ya tiene su peso o su nota en otra
+  // evaluación no se rinde: proyectarle una nota la desactivaría
+  // («tiene_nota») y la nota necesaria ignoraría la justificación. Un rezago
+  // sí se rinde después, así que sigue pendiente.
+  function hojasPendientes(ramo,base=calculoRamoConCompuertas(ramo)){
+    const ausencias=base.ausencias;
+    const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
+    const pendientes=[];
+    categoriasVigentes(ramo).filter(c=>c.peso>0&&!justificadas.has(c.id)).forEach(c=>{
+      const hojas=hojasCategoria(c);
+      // Una lista todavía sin notas («Trabajos», sin cantidad) también está
+      // pendiente: el solver de estructura la cuenta así. Ignorarla acá
+      // repartía su peso entre lo demás: en la UDD pedía 1,0 cuando con eso
+      // la final quedaba en 3,6, o decía «sin salida» cuando un 7,0 aprobaba.
+      if(!hojas.length)
+        hojas.push({id:`__gh_pendiente_direct__${c.id}`,name:c.nombre,weight:1,type:'leaf'});
+      hojas.forEach(h=>{
+        if(Number.isInteger(h.slot)&&justificadas.has(gh_claveAusenciaCasilla(c.id,h.slot)))return;
+        if(!Number.isFinite(base.notas[h.id]))pendientes.push({catId:c.id,hoja:h});
+      });
+    });
+    return pendientes;
+  }
+  // Una copia del ramo con `nota` en cada pendiente. Nunca toca el original.
+  function conPendientes(ramo,pendientes,nota){
+    const copia={...ramo,categorias:ramo.categorias.map(c=>({...c,notas:(c.notas||[]).slice()}))};
+    pendientes.forEach(({catId,hoja})=>{
+      const c=copia.categorias.find(x=>x.id===catId);
+      if(!c)return;
+      const i=c.notas.findIndex(n=>n.id===hoja.id);
+      if(i>=0)c.notas[i]={...c.notas[i],valor:nota};
+      else c.notas.push({id:hoja.id,nombre:hoja.name,valor:nota,peso:1,slot:hoja.slot});
+    });
+    return copia;
+  }
+  // Con un ramo vinculado, la estructura que resuelve el solver no ve todo lo
+  // que decide la final: las compuertas del laboratorio (en la UAndes y la UDD
+  // el examen con mínimo vale también ahí), y las décimas, reemplazos y
+  // eximiciones de la cátedra, que con vínculo no pasan por la proyección de
+  // arriba. La revisión con pautas al azar del 21-12-2026 encontró ~0,6 % de
+  // casos que pedían de menos (4,3 cuando el examen del laboratorio ya había
+  // dejado la final en 2,6; 1,0 cuando con décimas y 1,0 quedaba en 3,2) y
+  // otros que decían «sin salida» cuando un 7,0 aprobaba.
+  //
+  // Así que la cifra del solver se comprueba como la comprobaría la persona:
+  // la misma nota en todo lo pendiente de los dos ramos, y la nota final que
+  // muestra la ficha. Si la décima que se mostraría no alcanza, se sube hasta
+  // una que sí. Si alcanza, se baja mientras la de abajo también alcance: toda
+  // cifra devuelta así está comprobada, nunca es menor a la real.
+  function comprobarConVinculado(ramo,otro,estimada,objetivo){
+    const escala=reglasNota(ramo).grade_scale,paso=escala.max>10?1:0.1;
+    const enPaso=x=>Math.round(Math.round(x/paso)*paso*10)/10;
+    const propias=hojasPendientes(ramo);
+    const ajenas=notaRegistradaRamo(otro)===null?hojasPendientes(otro):[];
+    if(!propias.length&&!ajenas.length)return estimada;
+    // `ramo` y `otro` pueden ser copias con el porcentaje que falta agregar.
+    const mismo=(a,b)=>a===b||a.id!=null&&a.id===b.id;
+    const resto=(S.ramos||[]).filter(x=>!mismo(x,ramo)&&!mismo(x,otro));
+    const alcanza=x=>{
+      const copia=conPendientes(ramo,propias,x),suya=ajenas.length?conPendientes(otro,ajenas,x):otro;
+      const v=ramoAvg(copia,undefined,[copia,suya,...resto]);
+      if(v===null)return false;
+      const oficial=gh_notaOficial(v,reglasNota(ramo));
+      return oficial!==null&&oficial>=objetivo;
+    };
+    let v;
+    if(typeof estimada==='number'&&Number.isFinite(estimada)&&estimada<=escala.max){
+      v=Math.max(escala.min,enPaso(Math.ceil((Math.round(estimada*1e9)/1e9-1e-9)/paso)*paso));
+      if(!alcanza(v)){
+        while(v<=escala.max&&!alcanza(v))v=enPaso(v+paso);
+        return v<=escala.max?v:escala.max+1;
+      }
+    }else{
+      if(!alcanza(escala.max))return estimada;
+      v=escala.max;
+    }
+    while(v>escala.min&&alcanza(enPaso(v-paso)))v=enPaso(v-paso);
+    // Si el solver ya daba una cifra menor dentro de esa décima, se conserva:
+    // la pantalla la sube a la misma décima comprobada.
+    return typeof estimada==='number'&&estimada<=v&&estimada>enPaso(v-paso)?estimada:v;
+  }
   // `soloPropio` pregunta por la parte propia sin el ramo que le aporta: cuánto
   // necesita la cátedra para llegar sola a la meta.
   //
   // Se limpia el ruido de punto flotante: necesitar justo 7,0 llegaba como
   // 7,000000000000002 y la ficha lo leía como «ya no alcanza» (> 7) aunque un
   // 7,0 en todo lo pendiente aprobaba.
+  //
+  // Con ponderaciones que suman menos de 100 %, lo que falta agregar también
+  // está pendiente. Repartir solo entre lo declarado pedía de menos: Certamen 1
+  // (30 %) con 6,5 y Certamen 2 (30 %) sin nota daba 1,4, y contando el 40 %
+  // que falta son 2,9.
   function notaNecesaria(ramo,meta,opciones){
-    const v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    if(notasPorUbicar(ramo).length||!(opciones&&opciones.soloPropio)&&ramo?.aporta?.peso&&notasPorUbicar(ramoVinculado(ramo)).length)return null;
+    const falta=pesoSinDeclarar(ramo);
+    if(!(falta>0)||falta>PESO_DE_REDONDEO)return notaNecesariaDe(conPesoSinDeclarar(ramo),meta,opciones);
+    // Con 99 % no se sabe si es redondeo o falta algo: se queda la exigencia
+    // mayor, y un ramo con todas sus notas sigue terminado.
+    const v=notaNecesariaDe(ramo,meta,opciones);
+    if(v===null)return null;
+    const conFalta=notaNecesariaDe(conPesoSinDeclarar(ramo,undefined,0),meta,opciones);
+    return conFalta===null?v:Math.max(v,conFalta);
+  }
+  function notaNecesariaDe(ramo,meta,opciones){
+    let v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    const otro=!(opciones&&opciones.soloPropio)&&ramo?.aporta?.peso?conPesoSinDeclarar(ramoVinculado(ramo)):null;
+    if(otro&&v!==null&&notaRegistradaRamo(ramo)===null)v=comprobarConVinculado(ramo,otro,v,Number.isFinite(meta)?meta:reglasNota(ramo).passing_grade);
     return typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v;
   }
   function notaNecesariaSinLimpiar(ramo,meta,opciones){
     if(notaRegistradaRamo(ramo)!==null)return null;
     const objetivo=Number.isFinite(meta)?meta:reglasNota(ramo).passing_grade;
-    const reglasFinal=gh_reglasNotaFinal(ramo,reglasNota(ramo));
+    const reglasFinal=reglasNotaFinal(ramo);
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
     if(baseInicial.ausencias&&baseInicial.ausencias.bloqueadas&&baseInicial.ausencias.bloqueadas.length)return null;
+    // Las décimas de una evaluación de una sola nota tampoco llegaban al
+    // solver, que la ve como una nota suelta: con 0,3 en el examen pedía 4,3
+    // cuando bastaba 4,1.
+    const bonus=gh_bonusActivos(reglasBonusVigentes(ramo),ramo.bonusIngresado,ramo.bonusConfirmado);
+    const conDecimas=bonus.mejoras.length>0||bonus.final.length>0||Object.keys(bonus.porCategoria).length>0;
+    // Una ausencia que toma el promedio de otras pruebas tampoco se rinde: el
+    // solver le ponía la nota proyectada y pedía de menos (7,0 en los controles
+    // cuando con 7,0 la final era 3,0).
+    const conAusencias=[...(baseInicial.ausencias?.activas||[]),...(baseInicial.ausencias?.pendientes||[])].some(a=>a.tipo!=='rezago');
     // El solver de estructura no conoce los reemplazos voluntarios: proyecta
     // la misma nota en lo pendiente y vuelve a pasar por el cálculo del ramo.
-    if(((definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima')||gh_bonusActivos(reglasBonusVigentes(ramo),ramo.bonusIngresado,ramo.bonusConfirmado).mejoras.length||(Array.isArray(ramo.reemplazosOptativos)&&ramo.reemplazosOptativos.length)||compuertasEfectivas(ramo).some(g=>g.efecto==='reemplazar'))&&
+    if(((definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima')||conDecimas||conAusencias||(Array.isArray(ramo.reemplazosOptativos)&&ramo.reemplazosOptativos.length)||compuertasEfectivas(ramo).some(g=>g.efecto==='reemplazar'))&&
        !ramo.aporta&&!reglasCalculoVigentes(ramo).some(g=>g.type==='conditional_weights')){
       // Una ausencia justificada que ya tiene su peso o su nota en otra
       // evaluación no se rinde: proyectarle una nota la desactivaría
       // («tiene_nota») y la nota necesaria ignoraría la justificación. Un
       // rezago sí se rinde después, así que sigue pendiente.
-      const ausencias=baseInicial.ausencias;
-      const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
-      const pendientes=[];
-      categoriasVigentes(ramo).filter(c=>c.peso>0&&!justificadas.has(c.id)).forEach(c=>{
-        const hojas=hojasCategoria(c);
-        // Una lista todavía sin notas («Trabajos», sin cantidad) también está
-        // pendiente: el solver de estructura la cuenta así. Ignorarla acá
-        // repartía su peso entre lo demás: en la UDD pedía 1,0 cuando con eso
-        // la final quedaba en 3,6, o decía «sin salida» cuando un 7,0 aprobaba.
-        if(!hojas.length)
-          hojas.push({id:`__gh_pendiente_direct__${c.id}`,name:c.nombre,weight:1,type:'leaf'});
-        hojas.forEach(h=>{
-          if(Number.isInteger(h.slot)&&justificadas.has(gh_claveAusenciaCasilla(c.id,h.slot)))return;
-          if(!Number.isFinite(baseInicial.notas[h.id]))pendientes.push({catId:c.id,hoja:h});
-        });
-      });
+      const pendientes=hojasPendientes(ramo,baseInicial);
       if(!pendientes.length)return null;
       const proyectar=nota=>{
-        const copia={...ramo,categorias:ramo.categorias.map(c=>({...c,notas:(c.notas||[]).slice()}))};
-        pendientes.forEach(({catId,hoja})=>{
-          const c=copia.categorias.find(x=>x.id===catId);
-          if(!c)return;
-          const i=c.notas.findIndex(n=>n.id===hoja.id);
-          if(i>=0)c.notas[i]={...c.notas[i],valor:nota};
-          else c.notas.push({id:hoja.id,nombre:hoja.name,valor:nota,peso:1,slot:hoja.slot});
-        });
+        const copia=conPendientes(ramo,pendientes,nota);
         const final=c=>{
           const {valor,tope}=calculoRamoConCompuertas(c);
           return redondearPromedioCalculado(valor,reglasFinal,tope);
@@ -804,7 +1005,7 @@ function gh_crearCalculoRamo(deps){
       // excluida puede volver a entrar cuando se cumple la condición.
       const fuente=reglasCalculoVigentes(r).some(g=>g.type==='conditional_weights')?ramoToStructure(r):base.estructura;
       const formulas=(fuente.formulas_condicionales||[]).map(g=>({...g,cuando:g.cuando.map(c=>({...c,catIds:c.catIds.map(id=>prefijo+id)})),pesos:(g.pesos||[]).map(e=>({...e,catId:prefijo+e.catId}))}));
-      const raiz={...fuente,formulas_condicionales:formulas,redondearGrupo:fuente.redondearGrupo?.map(id=>prefijo+id),children:fuente.children.map(node=>{
+      const raiz={...fuente,formulas_condicionales:formulas,redondearGrupo:fuente.redondearGrupo?.map(id=>prefijo+id),redondearGrupos:fuente.redondearGrupos?.map(x=>({...x,ids:x.ids.map(id=>prefijo+id)})),children:fuente.children.map(node=>{
         const cat=categorias.get(node.id),valor=valores.get(node.id);
         // Una lista sin cantidad declarada conserva su promedio conocido. Un
         // grupo completo conserva su descarte ya calculado, no sus pesos brutos.
@@ -831,7 +1032,7 @@ function gh_crearCalculoRamo(deps){
     if(opciones&&opciones.soloPropio)return conCompuertas(resolver(ramo.aporta?propio:estructura,objetivo));
     if(link&&link.peso){
       const p=link.peso/100;
-      const otro=ramoVinculado(ramo);
+      const otro=conPesoSinDeclarar(ramoVinculado(ramo));
       const notaExterna=notaRegistradaRamo(otro);
       // Un laboratorio «Sin evaluaciones» (su programa no trae pauta) no tiene
       // nota todavía: cuenta como pendiente, igual que si no estuviera en la
@@ -842,7 +1043,7 @@ function gh_crearCalculoRamo(deps){
       if(notaExterna!==null)notas.externo=notaExterna;
       // El bonus de la nota final es del ramo propio: va en su nodo, no otra
       // vez en el que lo combina con el vinculado.
-      estructura={...estructura,bonus:undefined,redondearGrupo:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
+      estructura={...estructura,bonus:undefined,redondearGrupo:undefined,redondearGrupos:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
 
       // El promedio ponderado NO basta cuando el vínculo declara un mínimo.
       //
@@ -894,7 +1095,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,conMemoriaDeCalculo,olvidarMemoriaDeCalculo,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};

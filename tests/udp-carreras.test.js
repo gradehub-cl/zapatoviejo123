@@ -92,7 +92,7 @@ assert.equal(Object.keys(run("carrerasFor('udp')")).length,0,'la UDP no hereda c
 
 // Siglas por plan: el mismo nombre tiene otra sigla en el otro plan.
 const SI=run('SIGLAS_UDP_EXTRA');
-assert.equal(Object.keys(SI).sort().join(),'UDP-EIT-2020,UDP-EIT-2026','siglas solo donde la escuela las publica, una tabla por plan');
+assert.equal(Object.keys(SI).sort().join(),'UDP-EIT-2020,UDP-EIT-2026,UDP-INGENIERIA-CIVIL-EN-CIENCIA-DE-DATOS-E-INTELIGENCIA-ARTIFICIAL','siglas solo donde la escuela las publica, una tabla por plan');
 for(const [cod,t] of Object.entries(SI)){
   const ramos=Object.values(MA[cod]).flat();
   for(const [n,s] of Object.entries(t)){

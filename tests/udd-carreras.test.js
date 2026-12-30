@@ -74,6 +74,23 @@ for(const [n,sem] of [['Bachillerato en Medicina',2],['Ingeniería Civil Plan Co
   assert.equal(Math.max(...Object.keys(MU[c.malla]).map(Number)),sem,n+' llega a su último semestre');
 }
 
+// Doble grado Periodismo + FPE (#1445), del PDF de la Facultad de Comunicaciones:
+// 8 semestres, ramos de los dos grados y sin los casilleros que no son ramos.
+{
+  const c=udd.find(x=>x.n==='Periodismo y Comunicación + Licenciatura en Filosofía, Política y Economía (Santiago)');
+  assert.ok(c&&c.malla&&MU[c.malla],'el doble grado con FPE tiene malla');
+  const m=MU[c.malla];
+  assert.equal(Math.max(...Object.keys(m).map(Number)),8,'llega a 8°');
+  assert.equal(run(`semestresDeCarrera('udd',${JSON.stringify(c.malla)})`)>=8,true);
+  assert.ok(m[1].includes('Alfabetización Mediática 1'),'Periodismo en 1°');
+  assert.ok(m[1].includes('Principios de Filosofía, Política y Economía'),'FPE en 1°');
+  assert.ok(m[7].includes('Introducción a la Elección Pública'),'FPE en 7°');
+  assert.ok(m[8].includes('Proyecto de Título')&&m[8].includes('Mercado y Sociedad'));
+  // Como en la base de Periodismo y en el doble de Publicidad.
+  for(const [ramo,sem] of [['Semana i',4],['Prepráctica 1',5],['Prepráctica 2',6],['Práctica Profesional',8]])assert.ok(m[sem].includes(ramo),ramo+' en '+sem+'°');
+  assert.ok(MU['UDD-PERIODISMO-Y-COMUNICACION'][1].includes('Fotoperiodismo'),'la malla base no cambia');
+}
+
 // Siglas por carrera (2026-12-11), sacadas de los programas que publica cada
 // facultad. El mismo nombre cambia de sigla según la facultad, así que van por
 // carrera y solo con la carrera con que se cargó el ramo.
@@ -116,3 +133,43 @@ assert.equal(run(`claveRamoCurso(__a,'udd')`),'ECF122');
 const manualUdd={nombre:'Contabilidad I',origen:null};ctx.__r=manualUdd;run('sellarDatosCatalogo(__r)');
 assert.equal(manualUdd.sigla,undefined,'un ramo escrito a mano no recibe sigla');
 console.log('OK UDD: siglas por carrera desde los programas, sin tocar el consenso por nombre');
+
+// Admisión 2027: la UDD cambió la malla de varias carreras. Quien entra en 2027
+// ve solo la nueva, y quien entró antes conserva la suya, con el mismo código.
+const nombresUdd=g=>run(`carrerasDeclarables('udd',${g}).map(c=>c.n)`);
+const nuevos=udd.filter(c=>/-2027$/.test(c.malla||''));
+assert.equal(nuevos.length,16,'los planes que cambiaron para 2027');
+for(const c of nuevos){
+  assert.equal(c.desdeIngreso,2027,c.n+' parte en 2027');
+  assert.match(c.n,/ \(plan 2027\)$/);
+  assert.ok(nombresUdd(2027).includes(c.n)&&!nombresUdd(2026).includes(c.n),c.n+' solo para ingresos 2027');
+  assert.ok(Math.max(...Object.keys(MU[c.malla]).map(Number))<=c.semestres,c.n+' cabe en sus semestres');
+  for(const anterior of udd.filter(x=>c.alias.includes(x.n))){
+    assert.equal(anterior.hastaIngreso,2026,anterior.n+' queda para ingresos hasta 2026');
+    assert.ok(nombresUdd(2026).includes(anterior.n)&&!nombresUdd(2027).includes(anterior.n),anterior.n+' no se le ofrece a un novato 2027');
+  }
+}
+assert.ok(run("mallaDeCarrera('udd','UDD-DERECHO-2027')[1].includes('Instituciones Políticas')"));
+assert.ok(run("mallaDeCarrera('udd','UDD-DERECHO')[1].includes('Historia del Derecho')"),'la malla anterior de Derecho no cambia');
+assert.equal(siglaUdd('Emprender con Impacto','UDD-INGENIERIA-COMERCIAL'),'ECS225','quien entró antes conserva su sigla');
+assert.equal(siglaUdd('Contabilidad I','UDD-INGENIERIA-COMERCIAL-2027'),'ECF122');
+assert.equal(siglaUdd('Emprendimiento I','UDD-INGENIERIA-COMERCIAL-2027'),null,'un ramo renombrado no hereda sigla');
+console.log('OK UDD: planes 2027 aparte de los anteriores');
+
+// Prerrequisitos de los programas publicados: cada ramo y cada requisito existe
+// en esa malla con el mismo nombre, y el requisito va en un semestre anterior.
+const RU=run('REQUISITOS_UDD_EXTRA');let conRequisito=0;
+for(const cod of Object.keys(RU)){
+  assert.ok(MU[cod],cod+' tiene malla');
+  const semestre={};
+  for(const [s,lista] of Object.entries(MU[cod]))for(const n of lista)semestre[n]=Math.min(semestre[n]||99,Number(s));
+  for(const [ramo,texto] of Object.entries(RU[cod])){
+    assert.ok(semestre[ramo],`${cod}: ${ramo} está en la malla`);conRequisito++;
+    for(const pide of texto.split(';').filter(x=>x&&x[0]!=='*'))assert.ok(semestre[pide]<semestre[ramo],`${cod}: ${ramo} va después de ${pide}`);
+  }
+}
+assert.ok(conRequisito>350);
+assert.equal(RU['UDD-INGENIERIA-COMERCIAL']['Finanzas'],'Contabilidad II');
+assert.equal(RU['UDD-DERECHO-2027'],undefined,'un plan rediseñado espera a sus programas');
+assert.equal(RU['UDD-INGENIERIA-COMERCIAL-2027']['Proyecto de Análisis de Datos'],undefined,'no hereda si el requisito cambió de nombre');
+console.log(`OK UDD: ${conRequisito} ramos con prerrequisito publicado, todos dentro de su malla`);

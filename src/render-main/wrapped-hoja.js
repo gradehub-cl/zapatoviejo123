@@ -342,9 +342,12 @@ function laminasWrapped(laminas){
   const pie=(v,k)=>`<span><b>${v}</b><small>${k}</small></span>`;
   return `<ol class="hoja-laminas">${laminas.map((l,i)=>{
     const sello=l.estrella?'★ Ramo estrella':l.remontada?'↗ Remontada':l.siete?`Con un ${notaDeEscala(escalaNotas().max)}`:'';
-    const filas=(l.serie||[]).slice(0,8),resto=(l.serie||[]).length-filas.length;
+    const serie=l.serie||[],filas=serie.slice(0,8),resto=serie.length-filas.length;
     // Al reverso la mejor nota se marca en su renglón: el número ya está al frente.
-    const iMejor=filas.reduce((m,n,k)=>m<0||n.valor>filas[m].valor?k:m,-1);
+    // La mejor sale de todas las notas, como al frente; si no está entre las 8
+    // que caben, ocupa el último renglón en lugar de quedar en «y N más».
+    let iMejor=serie.reduce((m,n,k)=>m<0||n.valor>serie[m].valor?k:m,-1);
+    if(iMejor>=filas.length){filas[filas.length-1]=serie[iMejor];iMejor=filas.length-1;}
     return `<li style="--k:${i}"><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${colorLaminaWrapped(l.color)}"><span class="giro">
     <span class="cara frente"><span class="cabeza"><small class="num">Nº ${i+1} de ${laminas.length}</small><span class="mono" aria-hidden="true">${inicialesLaminaWrapped(l.nombre)}</span></span>
       <b class="ramo">${l.nombre}</b>${sello?`<span class="estrella">${sello}</span>`:''}

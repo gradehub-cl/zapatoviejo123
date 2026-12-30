@@ -58,11 +58,11 @@ console.log('\n=== Lo que se escribe ===');
   chk('letras, cero o decimales no son una sección', ['3A', '0', '2.5', 'uno', '-1'].every(t => val(`parseSeccion(${JSON.stringify(t)})`) === undefined));
 }
 
-function editar(valor, seccionPrevia) {
+function editar(valor, seccionPrevia, creditos = '10') {
   const k = arnes();
   k.val(`S=normalize({ramos:[${JSON.stringify({ ...RAMO, seccion: seccionPrevia })}]});currentRamoId='r1';modalColor='#2563eb';`);
   k.el('m-ramo-name').value = 'Nombre nuevo';
-  k.el('m-ramo-creditos').value = '10';
+  k.el('m-ramo-creditos').value = creditos;
   k.el('m-ramo-seccion').value = valor;
   const resultado = k.val('confirmEditRamo()');
   return { k, r: k.val('S.ramos[0]'), resultado };
@@ -91,6 +91,56 @@ console.log('\n=== Editar el ramo ===');
     /id="m-ramo-seccion" value="5"/.test(html) && /for="m-ramo-seccion">Sección<\/label>/.test(html));
   chk('editar normalmente conserva el foco en el nombre y no marca la sección',
     k.el('m-ramo-name').focused && !/id="m-ramo-seccion"[^>]*aria-invalid/.test(html));
+}
+
+for (const malo of ['100', '61', 'diez']) {
+  const { k, r, resultado } = editar('3', null, malo);
+  chk(`créditos «${malo}» no guardan nada`, resultado === false && r.creditos === 10 && r.nombre === RAMO.nombre);
+  chk(`y avisan en el campo («${malo}»)`, k.el('m-ramo-creditos-error').hidden === false && /entre 0 y 60/.test(k.el('m-ramo-creditos-error').textContent));
+}
+chk('créditos vacíos quedan sin créditos', editar('3', null, '').r.creditos === null);
+chk('créditos «0» se guardan: hay laboratorios sin créditos', editar('3', null, '0').r.creditos === 0);
+chk('créditos «8» se guardan', editar('3', null, '8').r.creditos === 8);
+
+// Exigencia «Otra» de Editar ramo (solo en la app). Ramo sintético con 60 %.
+function editarExigencia(otra, { guardada = 60, elegida = 60 } = {}) {
+  const k = arnes();
+  k.val(`S=normalize({ramos:[${JSON.stringify({ ...RAMO, seccion: 4, exigencia: guardada })}]});currentRamoId='r1';modalColor='#2563eb';modalExigencia=${elegida};`);
+  k.el('m-ramo-name').value = RAMO.nombre;
+  k.el('m-ramo-creditos').value = '10';
+  k.el('m-ramo-seccion').value = '4';
+  k.el('m-ramo-exig-otra').value = otra;
+  const antes = k.val('JSON.stringify(S.ramos[0])');
+  return { k, antes, resultado: k.val('confirmEditRamo()'), r: () => k.val('S.ramos[0]') };
+}
+console.log('\n=== Exigencia «Otra» ===');
+chk('un ramo con 60 % carga con 60 %', editarExigencia('').antes.includes('"exigencia":60'));
+for (const mala of ['150', '0', 'cien']) {
+  const { k, antes, resultado } = editarExigencia(mala);
+  chk(`«${mala}» no guarda nada y la hoja sigue abierta`, resultado === false && k.val('JSON.stringify(S.ramos[0])') === antes && k.val('S.ramos[0].exigencia') === 60);
+  chk(`y avisa en el campo («${mala}»)`, k.el('m-ramo-exig-otra').getAttribute('aria-invalid') === 'true' && k.el('m-ramo-exig-otra').focused &&
+    k.el('m-ramo-exig-error').hidden === false && /entre 1 y 99, como 55/.test(k.el('m-ramo-exig-error').textContent));
+}
+{
+  const { k, r } = editarExigencia('150');
+  k.val('limpiarErrorCampo("m-ramo-exig-otra","m-ramo-exig-error")');
+  chk('al escribir se borra la marca', !k.el('m-ramo-exig-otra').getAttribute('aria-invalid') && k.el('m-ramo-exig-error').hidden);
+  k.el('m-ramo-exig-otra').value = '55';
+  chk('corregida a 55 se guarda', k.val('confirmEditRamo()') !== false && r().exigencia === 55);
+}
+chk('«Otra» vacía guarda la opción elegida (60 %)', editarExigencia('').r().exigencia === 60);
+chk('«Otra» vacía con 50 % elegido vuelve a lo de siempre', editarExigencia('', { elegida: 50 }).r().exigencia === undefined);
+chk('una exigencia escrita y guardada antes no cambia si no se toca', editarExigencia('55,5', { guardada: 55.5, elegida: 55.5 }).r().exigencia === 55.5);
+{
+  const k = arnes();
+  k.val('modalExigencia=50;exigenciaOpcionesHTML=()=>"";');
+  k.val('elegirExigenciaRamo("150")');
+  chk('al salir del campo con 150 marca el error sin cambiar la elegida', k.val('modalExigencia') === 50 &&
+    k.el('m-ramo-exig-otra').getAttribute('aria-invalid') === 'true' && k.el('m-ramo-exig-error').hidden === false);
+  k.val('elegirExigenciaRamo("55")');
+  chk('y con 55 la elige, borra el error y une el campo al mensaje', k.val('modalExigencia') === 55 &&
+    !k.el('m-ramo-exig-otra').getAttribute('aria-invalid') && k.el('m-ramo-exig-error').hidden &&
+    k.el('m-ramo-exig-otra').getAttribute('aria-describedby') === 'm-ramo-exig-ayuda m-ramo-exig-error');
 }
 
 console.log('\n=== Ficha ===');
@@ -149,8 +199,8 @@ async function probarPasoSeccion(){
 }
 async function probarFotoSeccion(){
   console.log('\n=== La misma foto del horario dentro de Calificar ===');
-  const preparar=(lecturas=[{texto:'ABC1234-3 XYZ5678-8'}])=>{
-    const f=flujoSeccion({sigla:'ABC1234'});let leidas=0;
+  const preparar=(lecturas=[{texto:'ABC1234-3 XYZ5678-8'}],sigla='ABC1234')=>{
+    const f=flujoSeccion({sigla});let leidas=0;
     f.ctx.leerFotoOcr=async(_file,progreso)=>{leidas++;progreso(.5);return lecturas;};
     f.foto.files=[{type:'image/png',size:200000}];f.foto.value='foto';
     return {...f,leer:()=>f.foto.onchange(),leidas:()=>leidas};
@@ -168,6 +218,10 @@ async function probarFotoSeccion(){
     chk('sin una sección inequívoca conserva lo escrito y avisa',f.input.value==='7'&&/No pudimos identificar la sección de ABC1234/.test(f.estado.textContent)&&f.eventos.length===0);
   }
   f=preparar([{texto:'ABC1234-3 ABC1234-3 ABC1234-8'}]);await f.leer();chk('usa la votación del lector existente',f.input.value==='3');
+  f=preparar([{texto:'LIC2233-3'}],'IIC2233');await f.leer();
+  chk('reconoce la sigla aunque el lector lea la I como L',f.input.value==='3'&&/IIC2233 · Sección 3/.test(f.estado.textContent));
+  f=preparar([{texto:'LIC9999-3'}],'IIC2233');await f.leer();
+  chk('no toma la sigla de otro ramo',f.input.value===''&&/No pudimos identificar la sección de IIC2233/.test(f.estado.textContent));
   for(const archivo of [{type:'application/pdf',size:10},{type:'image/png',size:21*1024*1024}]){
     f=preparar();f.foto.files=[archivo];await f.leer();chk('comparte la validación de tipo y tamaño sin leer ni guardar',f.leidas()===0&&f.eventos.length===0&&/Elige una imagen|pesa demasiado/.test(f.estado.textContent)&&!f.boton.disabled);
   }

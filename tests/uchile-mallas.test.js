@@ -34,7 +34,7 @@ for(const [n,m] of [['Interpretación Musical','UCH-INTERPRETACION-MUSICAL'],['M
 // Las de Beauchef, Derecho y Contador Auditor llegaron antes con otro criterio
 // (tablas de facultad, con siglas); acá se revisan solo las de admisión.
 const PREVIAS=new Set(['PLAN-COMUN','BIOTECNOLOGIA','COMPUTACION','ELECTRICA','INDUSTRIAL','MATEMATICA','MECANICA','MINAS','QUIMICA',
-  'GEOLOGIA','ASTRONOMIA','GEOFISICA','FISICA','CIVIL','CIVIL-ESTRUCTURAS','CIVIL-HIDRAULICA','CIVIL-TRANSPORTE','DERECHO','CA-2026','DERECHO-2002','CA-2020'].map(x=>'UCH-'+x));
+  'GEOLOGIA','ASTRONOMIA','GEOFISICA','FISICA','CIVIL','CIVIL-ESTRUCTURAS','CIVIL-HIDRAULICA','CIVIL-TRANSPORTE','DERECHO','CA-2026','DERECHO-2002','CA-2020','CA-2013'].map(x=>'UCH-'+x));
 const nuevas=Object.entries(CU).filter(([k])=>!PREVIAS.has(k));
 assert.ok(nuevas.length>=60,'60 mallas de admisión ('+nuevas.length+')');
 for(const [k,m] of nuevas){
@@ -72,6 +72,19 @@ assert.ok(malla('UCH-HISTORIA',1).includes('Sociedades indígenas en América'),
 assert.equal(run("creditosDe('Anatomía I','fen',null,null,'UCH-MEDICINA')"),6,'SCT del PDF');
 assert.equal(run("mallaDeCarrera('udd','UCH-MEDICINA')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('fen').some(c=>c.malla==='UCH-PSICOLOGIA'&&coincideBusquedaCarrera(c,'psicolog'))"));
+// Psicología: SCT del «Plan de Formación» de FACSO (docs/mallas-uchile.md), sin
+// tocar ramos, semestres ni siglas.
+{
+  const psi=CU['UCH-PSICOLOGIA'],todos=Object.values(psi).flat();
+  const sct=n=>todos.find(([x])=>x===n)?.[2];
+  assert.equal(sct('Filosofía'),5,'Psicología: Filosofía 5 SCT');
+  assert.equal(sct('Inglés I'),3,'Psicología: Inglés I 3 SCT');
+  assert.equal(sct('Teorías y sistemas psicológicos'),4,'Psicología: Teorías y sistemas psicológicos 4 SCT');
+  for(const s of [1,2,3,4])for(const [n,,c] of psi[s])assert.equal(typeof c,'number','Psicología '+s+'°: '+n+' sin SCT');
+  assert.ok(todos.every(r=>r[1]===null),'Psicología: las siglas siguen en null');
+  assert.deepEqual(Object.fromEntries(Object.entries(psi).map(([s,r])=>[s,r.length])),{1:6,2:6,3:7,4:7,5:5,7:1,8:1,9:1,10:1},'Psicología: los mismos ramos por semestre');
+  assert.equal(run("creditosDe('Psicología del desarrollo I','fen',null,null,'UCH-PSICOLOGIA')"),5,'el SCT llega al ramo por nombre');
+}
 assert.ok(malla('UCH-VETERINARIA',10).includes('Internado de medicina veterinaria'),'Veterinaria: internados en 10°');
 assert.ok(malla('UCH-VETERINARIA',2).includes('Estructura macroscópica del organismo animal')&&!malla('UCH-VETERINARIA',3).includes('Estructura macroscópica del organismo animal'),'Veterinaria: la unidad anual queda en su primer semestre');
 assert.equal(malla('UCH-BACHILLERATO',3),undefined,'Bachillerato general: solo lo común a las dos menciones');
@@ -84,4 +97,9 @@ assert.equal(Object.values(CU['UCH-DERECHO-2002']).flat().length,40,'Derecho 200
 assert.ok(malla('UCH-CA-2020',9).includes('Auditoría IV: auditoría TIC'),'Contador Auditor 2020 9°');
 assert.ok(run("carrerasDeclarables('fen',2024)").some(c=>c.malla==='UCH-CA-2020'),'Contador Auditor 2020 para ingresos hasta 2025');
 assert.ok(!run("carrerasDeclarables('fen',2026)").some(c=>c.malla==='UCH-CA-2020'),'y no para 2026');
+assert.ok(run("carrerasDeclarables('fen',2017)").some(c=>c.malla==='UCH-CA-2013'),'Contador Auditor plan 2013 para ingresos 2013-2019');
+assert.ok(!run("carrerasDeclarables('fen',2020)").some(c=>c.malla==='UCH-CA-2013'),'y no desde 2020');
+assert.equal(Object.values(CU['UCH-CA-2013']).flat().reduce((t,r)=>t+r[2],0),300-6*6-2*4,'plan 2013: 300 créditos menos 6 electivos y 4 libres');
+assert.equal(Object.values(CU['UCH-CA-2020']).flat().reduce((t,r)=>t+r[2],0),300-3*6-3*2,'plan 2020: 300 créditos menos 3 electivos y 3 libres');
+assert.ok(malla('UCH-CA-2020',1).includes('Inglés')&&malla('UCH-CA-2020',2).includes('Inglés I'),'plan 2020: «Inglés» en 1° e «Inglés I» en 2°, como el decreto');
 console.log('OK UChile: '+uch.length+' opciones con malla, sin casilleros que no son ramos');

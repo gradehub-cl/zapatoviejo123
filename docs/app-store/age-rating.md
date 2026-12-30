@@ -1,6 +1,12 @@
-# Clasificación por edad — BORRADOR
+# Clasificación por edad
 
-> **BORRADOR para revisión.** Respuestas propuestas al cuestionario de App
+> **Estado al 22-dic-2026.** La app ya está publicada y la ficha pública de Chile
+> muestra **13+**, con «Contiene Publicidad» y «Contenido generado por el
+> usuario». No sale 4+, como se esperaba abajo; desde el repo no se ve si fue por
+> una respuesta distinta o por elegir 13+ a mano. Lo que vale es lo cargado en App
+> Store Connect: míralo ahí antes de cambiar algo.
+
+> Respuestas propuestas en noviembre al cuestionario de App
 > Store Connect → App Information → Age Rating (sistema nuevo con 4+, 9+, 13+,
 > 16+, 18+ y la pregunta de redes sociales agregada el 9-jul-2026). Definiciones:
 > <https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions>
@@ -20,7 +26,7 @@
 | Pregunta | Respuesta | Por qué |
 | --- | --- | --- |
 | Unrestricted Web Access | **No** | Los enlaces externos (contacto de un profesor, políticas) se abren con `abrirFuera()` en una hoja de Safari hacia una URL fija (`docs/guia/ios.md`, `src/marketplace/directorio.js`). No hay barra de direcciones ni navegación libre dentro de la app. |
-| User-Generated Content | **Sí** *(conservador)* | Hay contenido creado por usuarios que ven otros usuarios: avisos y perfiles de profesores particulares con texto, logo y flyer (`supabase/clases_particulares.sql`, `supabase/directorio_perfiles.sql`, bucket `tutor-flyers`), y el nombre del profesor de cada sección que informan los alumnos (se muestra desde 3 cuentas; `supabase/profesores.sql`). Los avisos pasan por revisión del equipo antes de publicarse (`tutor_anuncios.estado`: borrador → en_revision → publicado; perfiles de profesor: pendiente → aprobado/rechazado/suspendido). Las etiquetas escritas a profesores hoy no se muestran (solo el promedio de estrellas). No sube la edad: UGC queda en 4+. |
+| User-Generated Content | **Sí** *(conservador)* | Hay contenido creado por usuarios que ven otros usuarios: avisos y perfiles de profesores particulares con texto, logo y flyer (`supabase/clases_particulares.sql`, `supabase/directorio_perfiles.sql`, bucket `tutor-flyers`), y el nombre del profesor de cada sección que informan los alumnos (se muestra desde 3 cuentas; `supabase/profesores.sql`). Los avisos pasan por revisión del equipo antes de publicarse (`tutor_anuncios.estado`: borrador → en_revision → publicado; perfiles de profesor: pendiente → aprobado/rechazado/suspendido). En la ficha de un profesor se ven sus estrellas y las etiquetas que marcaron varias personas; las escritas a mano aparecen solo si las repiten al menos tres cuentas (`supabase/profesor_etiquetas_publicas.sql`). En Amigos se ven usernames, nombres de grupo y horarios, sin chat. No sube la edad: UGC queda en 4+. |
 | Social Media | **No** | No hay feed, seguidores, «me gusta», comentarios ni compartidos dentro de la app. Lo que ven otros es agregado (promedios desde 5 personas, porcentajes) o avisos moderados en un catálogo por universidad, no un feed que amplifique publicaciones de usuarios. |
 | Social Media Disabled for Users Under 13 | **No aplica** | Solo se responde si lo anterior es Sí. |
 | Messaging and Chat | **No** | No hay mensajes entre usuarios dentro de la app. El contacto con un profesor particular sale a un medio externo (`contacto_tipo`/`contacto_valor` en `supabase/directorio_perfiles.sql`, abierto con `abrirFuera`). Compartir notas con un profesor (`supabase/profesor_alumnos.sql`) es una vista de datos, no un chat. |
@@ -32,11 +38,11 @@ Todas **None / No**: la app trata de notas, ramos y fechas.
 
 | Pregunta | Respuesta | Comentario |
 | --- | --- | --- |
-| Profanity or Crude Humor | None | Las etiquetas escritas a profesores se filtran contra insultos (`supabase/profesores.sql`) y hoy no se muestran. |
+| Profanity or Crude Humor | None | Las etiquetas escritas a profesores se filtran contra insultos (`supabase/profesores.sql`) y se publican solo si las repiten tres cuentas o más. |
 | Horror/Fear | None | |
 | Alcohol, Tobacco, Drugs | None | |
 | Medical or Treatment Information | None | |
-| Health or Wellness Topics | **None** *(revisar)* | Los avisos antes de una prueba incluyen una fase «baño y agua» (`src/app/ios-avisos-pruebas.js`). Es un recordatorio práctico, no consejos de salud; si Lucas prefiere ser conservador, marcarlo sube a 9+. |
+| Health or Wellness Topics | None | Los avisos antes de una prueba (`src/app/ios-avisos-pruebas.js`) solo recuerdan la evaluación; la antigua fase «baño y agua» ya no existe. |
 | Mature or Suggestive Themes | None | |
 | Sexual Content / Graphic Sexual Content | None | |
 | Cartoon/Fantasy Violence, Realistic Violence, Graphic Violence, Guns | None | |
@@ -61,9 +67,8 @@ No marcar «Made for Kids».
 
 Si se declara UGC, App Review suele exigir: filtro de contenido objetable,
 **forma de reportar** contenido, **bloquear** a usuarios abusivos y datos de
-contacto. Hay filtro y revisión previa de avisos, y el contacto está en
-`privacidad.html`, pero **no encontré un botón para reportar un aviso o perfil
-de profesor** dentro de la app (búsqueda de «reportar/denunciar/bloquear» en
-`src/`). Recomendación: agregar «Reportar este aviso» en la tarjeta de clase y
-en el perfil del directorio antes de enviar a App Review (no es necesario para
-TestFlight interno).
+contacto. Está todo: filtro y revisión previa de avisos, «Denunciar o bloquear»
+en anuncios, perfiles y opiniones (`src/marketplace/denuncias.js`, #1137),
+«Denunciar» y «Bloquear» en Amigos, revisión en el panel de admin y el contacto
+en `privacidad.html`. Una función nueva con contenido de usuarios necesita lo
+mismo.

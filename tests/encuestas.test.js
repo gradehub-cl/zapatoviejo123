@@ -33,6 +33,14 @@ function contexto(){
     await x.ctx.consultarEncuestaAlEntrar();assert.equal(x.vistas.length,0);assert.equal(x.ctx.entradaEncuestaHTML(),'');
   }
   const offline=contexto();offline.ctx.navigator.onLine=false;await offline.ctx.consultarEncuestaAlEntrar();assert.equal(offline.llamadas.length,0);
+  // Responder sin conexión avisa; sin cuenta calla; con conexión abre.
+  const tocar=async preparar=>{const t=contexto(),avisos=[];t.ctx.showToast=(...x)=>avisos.push(x);t.ctx.closeModal=()=>{};preparar(t.ctx);await t.ctx.abrirMiEncuesta();return {...t,avisos};};
+  const sinRed=await tocar(c=>c.navigator.onLine=false);
+  assert.deepEqual(sinRed.avisos,[['No pudimos abrir la encuesta. Revisa tu conexión e intenta de nuevo.',true]]);assert.equal(sinRed.llamadas.length,0);
+  const sinCuenta=await tocar(c=>{c.currentUser=null;c.navigator.onLine=false;});
+  assert.equal(sinCuenta.avisos.length,0);assert.equal(sinCuenta.llamadas.length,0);
+  const conRed=await tocar(()=>{});
+  assert.equal(conRed.avisos.length,0);assert.equal(conRed.llamadas[0].n,'mi_encuesta_activa');assert.equal(conRed.vistas.length,1);
   const oculta=contexto();oculta.ctx.document.visibilityState='hidden';await oculta.ctx.consultarEncuestaAlEntrar();assert.equal(oculta.llamadas.length,0);
   const lenta=contexto();let terminar;lenta.ctx.supabaseClient.rpc=()=>new Promise(r=>terminar=r);
   const pendiente=lenta.ctx.consultarEncuestaAlEntrar();lenta.ctx.currentUser={id:'b'};lenta.ctx.sesionEncuestasCambio('SIGNED_IN','b');
@@ -46,6 +54,10 @@ function contexto(){
   const csvTextos=a.ctx.csvResultadosEncuesta(e,{total:textos.length,textos:textos.map(texto=>({texto,total:1}))});
   for(const texto of textos)assert.ok(csvTextos.includes(`,"'${texto}","1"`));
   assert.doesNotMatch(csv,/user_id|correo|promedio|No enviar|Nombre privado/);
+  const unVoto=a.ctx.htmlResultadosEncuesta(['Sí','No'],[1,0],1),tresVotos=a.ctx.htmlResultadosEncuesta(['Sí','No'],[2,1],3);
+  assert.match(unVoto,/>1 voto</);assert.doesNotMatch(unVoto,/1 votos/);assert.match(unVoto,/100%/);
+  assert.match(tresVotos,/>3 votos</);assert.match(tresVotos,/67%/);assert.match(tresVotos,/33%/);
+  assert.match(a.ctx.htmlResultadosEncuesta(['Sí','No'],[0,0],0),/>0 votos</);
   assert.match(privacidad,/Respuestas a encuestas opcionales/);
   assert.match(privacidad,/No cruzamos las respuestas con tus notas, ramos ni promedio/);
   console.log('OK: onboarding/primera sesión, una vez por visita, offline/SQL opcional, cambio de cuenta, privacidad y CSV');

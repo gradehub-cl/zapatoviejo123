@@ -63,8 +63,8 @@ val('openPautaManualModal')();
 run(`pautaEximicionDraft.min='5,5';pautaEximicionDraft.minimos=[];pautaEximicionDraft.asistencia='75';`);
 val('guardarPautaManual')();
 chk('cambiar la regla pide confirmar de nuevo',!val("'eximicionConfirmada' in S.ramos[0]")&&estado().puedeConfirmar===true);
-chk('la confirmación incluye la asistencia',/75 % de asistencia/.test(estado().regla.confirmar||''));
-chk('la regla del ramo la menciona',/75 % de asistencia/.test(val("textoEximicionRegla(estadoEximicion(S.ramos[0]))")));
+chk('la confirmación incluye la asistencia',/75% de asistencia/.test(estado().regla.confirmar||''));
+chk('la regla del ramo la menciona',/75% de asistencia/.test(val("textoEximicionRegla(estadoEximicion(S.ramos[0]))")));
 
 console.log('\n=== Errores ===');
 val('openPautaManualModal')();
@@ -96,5 +96,15 @@ chk('en la web el borrador trae la regla',val('pautaEximicionDraft.activa')===tr
 val('guardarPautaManual')();
 chk('guardar en la web sin cambios conserva la regla',val("S.ramos[0].eximicionPropia.min")===5);
 chk('la web la normaliza sin perderla',val("normalize({tenant:'uc',ramos:S.ramos}).ramos[0].eximicionPropia.min")===5);
+
+
+console.log('\n=== La eximición nueva parte en «sin riesgo» de la escala ===');
+const nueva=tenant=>{run(`S={tenant:${JSON.stringify(tenant)},ramos:[{id:'z',nombre:'Ramo Sintético',categorias:[
+  {id:'a',nombre:'A',peso:70,directNota:true,notas:[]},{id:'ex',nombre:'Examen',peso:30,directNota:true,notas:[]}],gates:[]}]};`);
+  return val('eximicionEditor(S.ramos[0]).min');};
+chk('UC: parte en 5,0',nueva('uc')==='5,0');
+chk('USM: parte en 70, no 5,0',nueva('usm')==='70');
+run(`S.ramos[0].eximicionPropia={examenId:'ex',segun:['a'],min:72,minimos:[{catId:'a',min:55}]};`);
+chk('USM: una guardada se reabre como «72» y «55»',val('eximicionEditor(S.ramos[0]).min')==='72'&&val('eximicionEditor(S.ramos[0]).minimos[0].min')==='55');
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

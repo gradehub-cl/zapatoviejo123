@@ -1,5 +1,9 @@
 # Examen UDD: sustitución, no tope
 
+> Registro de noviembre de 2026: la PR [#949](https://github.com/gradehub-cl/zapatoviejo123/pull/949) ya está en `main`.
+> Lo que dice de pasos «antes del merge» no es una tarea pendiente. Reglas vigentes:
+> [datos-y-motor](guia/datos-y-motor.md) y el código.
+
 Fuente: [Reglamento del alumno regular de pregrado, DR50/26, marzo de 2026](https://www.udd.cl/dircom/reglamentos/Reglamento-alumno-regular-de-pregrado.pdf), artículos 36 y 37, página 10. Bajo el mínimo de examen, la nota final es la del examen. Esto difiere de limitar el promedio: parciales 2,0 al 70% y examen 2,8 al 30% deben dar 2,8, no 2,2.
 
 El preset declara `efecto:'reemplazar'` en su compuerta. Las compuertas sin esa declaración conservan el tope: no se cambia silenciosamente su significado. El resolvedor de nota necesaria respeta ambas operaciones. El reproductor de la auditoría está en `tests/examen-reemplazo.test.js`; falló antes del arreglo (2,2 frente a 2,8) y ahora pasa.

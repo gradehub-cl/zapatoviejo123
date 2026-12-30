@@ -53,6 +53,21 @@ const check=async(n,fn)=>{await fn();console.log('  OK   '+n);};
   assert.ok(rangos.every(r=>r==='bytes=0-'),'pide con Range: Capacitor responde un .m4a sin Range con status 0');
   run(`musicaWrapped({musica:'silencio'})`);assert.ok(detenidas.includes('cierre'));
  });
+ await check('el botón de música dice lo que hará, sin aria-pressed que contradiga a VoiceOver',()=>{
+  const prendido=run('botonSonidoWrapped()');
+  assert.ok(!prendido.includes('aria-pressed'),prendido);
+  assert.match(prendido,/aria-label="Silenciar música"/);
+  const attrs={};const b={setAttribute:(k,v)=>{attrs[k]=v;},innerHTML:''};
+  ctx.b=b;run('alternarSonidoWrapped(b)');
+  assert.deepEqual(Object.keys(attrs),['aria-label']);assert.equal(attrs['aria-label'],'Activar música');
+  const apagado=run('botonSonidoWrapped()');
+  assert.ok(!apagado.includes('aria-pressed'),apagado);
+  assert.match(apagado,/aria-label="Activar música"/);
+  run('alternarSonidoWrapped(b)');assert.equal(attrs['aria-label'],'Silenciar música');
+  assert.ok(!/class="wrapped-ctrl wrapped-pausa"[^>]*aria-pressed/.test(read('src/render-main/wrapped-presentacion.js')),'el botón de pausa tampoco lleva aria-pressed');
+  const pausar=run('pausarWrapped.toString()');
+  assert.ok(!pausar.includes('aria-pressed')&&pausar.includes("pausa?'Seguir':'Pausar'"),'pausar cambia el rótulo, no aria-pressed');
+ });
  await check('silenciar se recuerda y cerrar suelta el audio',()=>{
   run('alternarSonidoWrapped(null)');assert.equal(guardado.gh_wrapped_sonido,'0');
   assert.equal(run('sonidoWrappedActivo()'),false);

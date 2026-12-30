@@ -73,6 +73,29 @@ function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now()}){
     </div>
   </div>`;
 }
+// Generador de QR (qrcode-generator, MIT, en /qr/): se baja solo al pedirlo y se
+// dibuja en el teléfono. El link no sale a ningún servicio de terceros.
+const QR_SCRIPT='/qr/qrcode.js';
+let _qrCargando=null;
+function cargarGeneradorQR(){
+  if(typeof window!=='undefined'&&typeof window.qrcode==='function')return Promise.resolve(true);
+  if(_qrCargando)return _qrCargando;
+  _qrCargando=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src=QR_SCRIPT;
+    s.onload=()=>resolve(typeof window.qrcode==='function');
+    s.onerror=()=>{_qrCargando=null;resolve(false);};
+    document.head.appendChild(s);
+  });
+  return _qrCargando;
+}
+// Un trazo por módulo oscuro, con margen de 4 módulos (lo que pide la norma).
+function svgQR(texto,generador=typeof window!=='undefined'?window.qrcode:null){
+  const q=generador(0,'M');q.addData(texto);q.make();
+  const n=q.getModuleCount(),m=4,t=n+m*2;let d='';
+  for(let f=0;f<n;f++)for(let c=0;c<n;c++)if(q.isDark(f,c))d+=`M${c+m} ${f+m}h1v1h-1z`;
+  return `<svg class="inv-qr-img" viewBox="0 0 ${t} ${t}" role="img" aria-label="Código QR de tu link" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 function medirInvitacionCompartida(resultado){
   if(resultado==='compartido')track('panel_alumnos_link_compartido');
   if(resultado==='copiado')track('panel_alumnos_link_copiado');
@@ -110,6 +133,13 @@ function capturarProfeDeUrl(){
   return c;
 }
 
+// El link sigue guardado: se reintenta acá mismo, sin recargar GradeHub.
+function falloInvitacionProfesor(){
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML='<div class="modal-title">Invitación de tu profesor</div><div data-fallo-invitacion></div><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Ahora no</button></div>';
+  pintarFalloCarga(modal.querySelector('[data-fallo-invitacion]'),'la invitación',()=>{closeModal();revisarInvitacionProfesor();});
+  openModal();
+}
 let invitacionProfeAbierta=false;
 async function revisarInvitacionProfesor(){
   const codigo=profePendiente();
@@ -124,7 +154,7 @@ async function revisarInvitacionProfesor(){
   try{
     const {data,error}=await supabaseClient.rpc('profesor_por_codigo',{p_codigo:codigo});
     if(currentUser?.id!==uid)return false;
-    if(error){showToast('No pudimos abrir la invitación. Recarga GradeHub para intentarlo de nuevo.',true);return false;}
+    if(error){falloInvitacionProfesor();return false;}
     const profe=Array.isArray(data)?data[0]:null;
     if(!profe){
       olvidarProfePendiente();
@@ -138,13 +168,13 @@ async function revisarInvitacionProfesor(){
     if(currentUser?.id!==uid)return false;
     if(previo.error){
       if(!['PGRST202','42883'].includes(previo.error.code)){
-        showToast('No pudimos revisar lo que ya compartes. Intenta de nuevo.',true);
+        falloInvitacionProfesor();
         return false;
       }
     }else if(previo.data&&Array.isArray(previo.data.ramos))compartido=previo.data;
     abrirHojaInvitacionProfesor(codigo,profe,compartido);
     return true;
-  }catch(e){showToast('No pudimos abrir la invitación. Recarga GradeHub para intentarlo de nuevo.',true);return false;}
+  }catch(e){falloInvitacionProfesor();return false;}
   finally{invitacionProfeAbierta=false;}
 }
 
@@ -251,7 +281,7 @@ async function pintarCompartidosProfesor(){
     const {data,error}=await supabaseClient.rpc('mis_profesores');
     if(error)throw error;
     lista=Array.isArray(data)?data:[];
-  }catch(e){caja.innerHTML='<p class="settings-help">No pudimos cargar con quién compartes. Vuelve a abrir esta sección.</p>';return;}
+  }catch(e){pintarFalloCarga(caja,'con quién compartes',pintarCompartidosProfesor);return;}
   if(!caja.isConnected)return;
   if(!lista.length){caja.innerHTML='<p class="settings-help">No compartes tus notas con ningún profesor.</p>';return;}
   const nombreRamo=id=>{const r=(S.ramos||[]).find(x=>x.id===id);return r?r.nombre:null;};

@@ -1,5 +1,10 @@
 # Pauta sugerida
 
+> Implementado en #1027 (2026-11-06) y cambiado después: las sugerencias se agrupan
+> por distribución (#1158) y la que tiene tres o más personas y 60 % se carga sola en
+> un ramo vacío (#1244). El código vigente está en `src/app/pauta-sugerida.js` y
+> `src/app/distribuciones-pauta.js`; el SQL, en `supabase/pautas_sugeridas.sql`.
+
 Los 206 pares ramo/período con uno o dos reportantes y el 37 % de coincidencia del primer reporte con la versión más repetida son el diagnóstico de Lucas. No se consultaron ni usaron datos reales para preparar esta PR.
 
 ## Qué verá el estudiante

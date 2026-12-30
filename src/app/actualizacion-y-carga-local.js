@@ -119,4 +119,7 @@ if('serviceWorker' in navigator){
 const {data:loaded} = loadData();
 if(loaded){S={...S,...loaded};}
 selectedTenant=S.tenant||'fen';applyTheme();
-initSemGrid();renderTenantPick();initCarreraGrid();
+// Las listas del onboarding las arma obIniciar() al entrar a él. A quien ya lo
+// terminó no se le arman: medir esa lista obligaba al navegador a calcular la
+// página entera antes de tiempo, en cada apertura.
+if(!S.onboardingDone){initSemGrid();renderTenantPick();initCarreraGrid();}

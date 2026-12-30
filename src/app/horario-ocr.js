@@ -20,10 +20,16 @@ function extraerCodigosHorarioBuscacursos(texto){
 // o cuatro cifras, con al menos dos letras de verdad— y el resto del texto no
 // se toca. Corregir no autoriza nada: la sigla igual tiene que existir en el
 // catálogo para proponerse.
-function normalizarTextoOcrHorario(texto){
+// Hay siglas UC que terminan en letra de verdad ("MAT251I", "BIO285L"): con
+// `existe`, si la sigla tal cual está en el catálogo, esa letra no se vuelve número.
+function normalizarTextoOcrHorario(texto,existe){
   return String(texto||'').toUpperCase().replace(/(^|[^A-Z0-9_])([A-Z01|]{3})([0-9OIL|]{3}[0-9OIL|D]?)([A-Z]?)(?=$|[^A-Z0-9_])/g,
-    (m,antes,letras,num,extra)=>/[A-Z].*[A-Z]/.test(letras)&&/\d/.test(num)
-      ?antes+letras.replace(/[1|]/g,'I').replace(/0/g,'O')+num.replace(/[OD]/g,'0').replace(/[IL|]/g,'1')+extra:m);
+    (m,antes,letras,num,extra)=>{
+      if(!/[A-Z].*[A-Z]/.test(letras)||!/\d/.test(num))return m;
+      const inicio=letras.replace(/[1|]/g,'I').replace(/0/g,'O'),cifras=num.replace(/[OD]/g,'0').replace(/[IL|]/g,'1');
+      const literal=inicio+cifras.slice(0,3)+num.slice(3);
+      return antes+(existe&&!extra&&/[OILD]/.test(num.slice(3))&&existe(literal)?literal:inicio+cifras+extra);
+    });
 }
 // La L y la I también se confunden entre letras ("LIC2233"). Si la sigla leída
 // no existe, se prueban esos cambios y se acepta solo si UNA variante existe
@@ -62,7 +68,7 @@ function cargarTesseract(){
     s.src=OCR_BASE+'tesseract.min.js';
     s.onload=()=>resolve(!!window.Tesseract);
     s.onerror=()=>{_tesseractCargando=null;resolve(false);};
-    document.head.appendChild(s);
+    plazoCarga(s);
   });
   return _tesseractCargando;
 }
@@ -109,11 +115,23 @@ async function imagenesParaOcr(file){
     return Object.assign(bn?[original,bn]:[original],{pixeles});
   }catch(e){return [file];}
 }
+// El lector avisa cada paso. Si pasa este rato sin avanzar (la descarga de 7 MB
+// quedó colgada, el teléfono lo cortó), no va a terminar: se dice.
+const OCR_SIN_AVANZAR_MS=90000;
+function vigiaOcr(){
+  let reloj,rendirse;
+  const pegado=new Promise((_,mal)=>{rendirse=()=>mal(Error('lector-pegado'));});
+  pegado.catch(()=>{});
+  const avanza=()=>{clearTimeout(reloj);reloj=setTimeout(rendirse,OCR_SIN_AVANZAR_MS);};
+  avanza();
+  return {avanza,esperar:p=>Promise.race([p,pegado]),fin:()=>clearTimeout(reloj)};
+}
 async function leerFotoOcr(file,progreso){
   if(!await cargarTesseract())throw new Error('ocr-no-carga');
   const base=new URL(OCR_BASE,location.href).href;
   let paso=0,pasos=1;
-  const worker=await window.Tesseract.createWorker('eng',1,{
+  const vigia=vigiaOcr();
+  const creando=window.Tesseract.createWorker('eng',1,{
     workerPath:base+'worker.min.js',
     corePath:base+(wasmSimdDisponible()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),
     langPath:base.replace(/\/$/,''),
@@ -121,8 +139,11 @@ async function leerFotoOcr(file,progreso){
     // Sin esto, el lector además de rechazar la promesa lanza el mismo error
     // suelto en la página: llegaba a errores_app aunque ya se había avisado.
     errorHandler:()=>{},
-    logger:m=>{if(progreso&&m&&m.status==='recognizing text'&&typeof m.progress==='number')progreso((paso+m.progress)/pasos);},
+    logger:m=>{vigia.avanza();if(progreso&&m&&m.status==='recognizing text'&&typeof m.progress==='number')progreso((paso+m.progress)/pasos);},
   });
+  let worker;
+  try{worker=await vigia.esperar(creando);}
+  catch(e){vigia.fin();Promise.resolve(creando).then(w=>w.terminate()).catch(()=>{});throw e;}
   try{
     // tesseract.js usa por defecto un solo bloque de texto (modo 6). Un
     // horario es una grilla, y el modo automático (3) la lee bastante mejor:
@@ -132,11 +153,11 @@ async function leerFotoOcr(file,progreso){
     pasos=imagenes.length;
     const lecturas=[];
     for(;paso<imagenes.length;paso++){
-      const {data}=await worker.recognize(imagenes[paso],{},{text:true,blocks:true});
+      const {data}=await vigia.esperar(worker.recognize(imagenes[paso],{},{text:true,blocks:true}));
       lecturas.push({texto:(data&&data.text)||'',palabras:palabrasDeLectura(data),pixeles:imagenes.pixeles||null});
     }
     return lecturas;
-  }finally{try{await worker.terminate();}catch(e){}}
+  }finally{vigia.fin();try{await worker.terminate();}catch(e){}}
 }
 
 // Cada palabra con su caja en la imagen. Sin cajas (otra versión del lector),
@@ -187,14 +208,14 @@ function codigosDeFotoHorario(lecturas,existe){
     const palabras=Array.isArray(lectura.palabras)?lectura.palabras:[];
     if(palabras.length){
       for(const p of palabras){
-        const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,'')).trim();
+        const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,''),existe).trim();
         const m=SIGLA_FOTO_RE.exec(t);
         if(!m)continue;
         const seccion=m[3]!==undefined?seccionValida(Number(m[3])):m[2]?seccionDebajo(p,palabras):null;
         anotar(m[1],seccion);
       }
     }else{
-      for(const m of normalizarTextoOcrHorario(lectura.texto).matchAll(PATRON_SIGLA_FOTO))
+      for(const m of normalizarTextoOcrHorario(lectura.texto,existe).matchAll(PATRON_SIGLA_FOTO))
         anotar(m[2],m[3]===undefined?null:seccionValida(Number(m[3])));
     }
   }
@@ -405,7 +426,7 @@ function celdasDeFotoHorario(lecturas,existe,tenant){
     // mano, una que exista. "BC25" tiene forma de sigla, pero es una sala.
     const anclas=[],siglaDe=new Map();
     palabras.forEach(p=>{
-      const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,'')).trim();
+      const t=normalizarTextoOcrHorario(String(p.texto||'').replace(/[.,;:)\]]+$/,''),existe).trim();
       let m=SIGLA_FOTO_RE.exec(t);
       // "11C1103-": con una sola letra de verdad, normalizar no se atreve. Con
       // el catálogo a mano, se prueba 1→I y 0→O en las letras y vale solo si
@@ -473,11 +494,19 @@ function clasesDeFotoHorario(lecturas,existe,tenant){
 }
 // "2026 Primer Semestre" → "2026-1". Sirve para pedir a BuscaCursos el período
 // de la foto y avisar si el pantallazo es de otro semestre.
-function periodoDeFotoHorario(lecturas){
+// Una foto del TAV queda como el verano de ahora («2027-v» entre diciembre y
+// febrero). No se lee el año escrito junto a «TAV»: BuscaCursos dice «2026 TAV»
+// para el de enero 2027 y el portal UC usa el año de enero, así que el número
+// solo no dice cuál es.
+function periodoDeFotoHorario(lecturas,fecha=new Date()){
   for(const l of [].concat(lecturas||[])){
     const t=typeof l==='string'?l:(l&&l.texto)||'';
     const m=/(20\d\d)\s+(Primer|Segundo)\s+Semestre/i.exec(t);
     if(m)return m[1]+'-'+(/^p/i.test(m[2])?'1':'2');
+    if(/\bTAV\b|Temporada\s+Acad[eé]mica\s+de\s+Verano/i.test(t)){
+      const y=fecha.getFullYear(),mes=fecha.getMonth();
+      return `${mes>=10?y+1:y}-v`;
+    }
   }
   return null;
 }
@@ -521,7 +550,7 @@ function bloquesDeFotoHorario(lecturas,existe){
     if(dias.size<2||!filas.length)continue;
     const cerca=(lista,d)=>lista.reduce((a,b)=>d(b)<d(a)?b:a);
     for(const p of palabras){
-      const m=SIGLA_FOTO_RE.exec(normalizarTextoOcrHorario(p.t.replace(/[.,;:)\]]+$/,'')).trim());
+      const m=SIGLA_FOTO_RE.exec(normalizarTextoOcrHorario(p.t.replace(/[.,;:)\]]+$/,''),existe).trim());
       if(!m)continue;
       const [dia,cab]=cerca([...dias],([,c])=>Math.abs(c.x0-p.x0));
       const fila=cerca(filas,f=>Math.abs(f.cy-p.cy));
@@ -584,7 +613,7 @@ async function leerFotoHorario(input,alLeer=reconocerHorarioBuscacursos){
     if(document.getElementById('m-horario-estado')===estado)
       estado.textContent=/read image/i.test(String(e&&e.message||e))
         ?'Esa imagen no se pudo abrir. Prueba con un pantallazo de tu horario.'
-        :'No pudimos leer la foto. Revisa tu conexión e intenta de nuevo.';
+        :textoLectorNoCarga(e)||'No pudimos leer la foto. Revisa tu conexión e intenta de nuevo.';
     return false;
   }finally{_horarioLeyendoFoto=false;input.disabled=false;input.value='';}
   // Si cerró el modal mientras se leía, lo leído no abre nada.

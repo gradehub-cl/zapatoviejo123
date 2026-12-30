@@ -21,7 +21,7 @@ create table if not exists public.centros (
   id               uuid primary key default gen_random_uuid(),
   nombre           text not null check (char_length(btrim(nombre)) between 3 and 80),
   tenant           text not null check (tenant ~ '^[a-z]{2,12}$'),
-  carreras         text[] not null check (cardinality(carreras) between 1 and 12),
+  carreras         text[] not null,
   correo_contacto  text check (correo_contacto is null or (correo_contacto ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' and char_length(correo_contacto) <= 120)),
   instagram        text check (instagram is null or instagram ~ '^[A-Za-z0-9._]{1,30}$'),
   estado           text not null default 'pendiente'
@@ -35,13 +35,16 @@ create table if not exists public.centros (
     or (estado <> 'pendiente' and revisado_at is not null)
   )
 );
--- Las carreras son claves de data.js (p. ej. 'ING-PC').
+-- Las carreras son claves de data.js (p. ej. 'ING-PC') o, si la carrera aún no
+-- tiene malla, 'NOMBRE-' y su nombre. El tope es 60 porque un centro de
+-- Ingeniería representa también a quienes ya eligieron su major (2026-12-22).
 create or replace function public.centro_carreras_validas(p text[])
 returns boolean language sql immutable set search_path = '' as $$
-  select p is not null and cardinality(p) between 1 and 12 and not exists (
+  select p is not null and cardinality(p) between 1 and 60 and not exists (
     select 1 from unnest(p) c where c !~ '^[A-Za-z0-9_-]{2,80}$');
 $$;
 alter table public.centros drop constraint if exists centros_carreras_validas;
+alter table public.centros drop constraint if exists centros_carreras_check; -- tope antiguo de 12
 alter table public.centros add constraint centros_carreras_validas
   check (public.centro_carreras_validas(carreras));
 
@@ -477,14 +480,34 @@ begin
 end; $$;
 revoke all on function public.centro_validar(uuid, text) from public, anon, authenticated;
 
+-- La misma carrera con otro plan: 'UDD-DERECHO-2027' y 'UDD-DERECHO' son una
+-- sola para un centro. Sin esto, un centro que postuló antes del cambio de
+-- plan dejaba afuera a los novatos (2026-12-22). Igual que familiaCarreraCentro
+-- en src/marketplace/centros.js.
+create or replace function public.centro_familia_carrera(p text)
+returns text language sql immutable set search_path = '' as $$
+  select regexp_replace(p, '(-(19|20)[0-9]{2}){1,2}$', '');
+$$;
+revoke all on function public.centro_familia_carrera(text) from public, anon, authenticated;
+
+-- Clave de una carrera declarada sin malla: 'NOMBRE-' y el nombre sin tildes.
+create or replace function public.centro_clave_nombre(p text)
+returns text language sql immutable set search_path = '' as $$
+  select left('NOMBRE-' || btrim(regexp_replace(translate(upper(p), 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNAEIOUUN'), '[^A-Z0-9]+', '-', 'g'), '-'), 80);
+$$;
+revoke all on function public.centro_clave_nombre(text) from public, anon, authenticated;
+
 -- Interna: valida al miembro y entrega la base. Nadie la llama desde afuera.
+drop function if exists public.centro_base(uuid, text);
 create or replace function public.centro_base(p_centro uuid, p_carrera text)
 returns table (user_id uuid, data jsonb)
 language plpgsql stable security definer set search_path = public as $$
-declare c public.centros%rowtype;
+declare c public.centros%rowtype; v_claves text[];
 begin
   perform public.centro_validar(p_centro, p_carrera);
   select * into c from public.centros where id = p_centro;
+  select array_agg(distinct public.centro_familia_carrera(k)) into v_claves
+    from unnest(case when p_carrera is null then c.carreras else array[p_carrera] end) k;
   -- Solo cuentas de 14 días o más con correo confirmado (revisión de seguridad
   -- 2026-12-14): si no, quien maneja un centro completa el mínimo de 30 con
   -- cuentas falsas de notas conocidas y despeja a la única persona real.
@@ -492,7 +515,9 @@ begin
     select u.user_id, u.data from public.user_ramos u
       join auth.users au on au.id = u.user_id
      where u.data->>'tenant' = c.tenant
-       and u.data->>'carrera' = any (case when p_carrera is null then c.carreras else array[p_carrera] end)
+       and case when coalesce(u.data->>'carrera', '') <> ''
+             then public.centro_familia_carrera(u.data->>'carrera') = any (v_claves)
+             else public.centro_clave_nombre(u.data->>'carreraNombre') = any (v_claves) end
        and coalesce(u.data->>'tipoCuenta', '') <> 'profesor'
        and au.created_at <= now() - interval '14 days'
        and au.email_confirmed_at is not null;
@@ -502,23 +527,37 @@ revoke all on function public.centro_base(uuid, text) from public, anon, authent
 -- Choques: días de los próximos 60 en que 5 o más personas de la carrera
 -- tienen 2 o más evaluaciones de ramos distintos, con los pares de ramos que
 -- más chocan; y semanas en que 5 o más tienen 3 o más evaluaciones.
-create or replace function public.centro_choques(p_centro uuid, p_carrera text default null)
+-- `p_generacion` (año de ingreso) lo mira para una sola generación, con el
+-- mismo mínimo de 30. `generaciones` dice cuáles llegan a 30: la app solo
+-- ofrece esas. Las personas van de a 5 hacia abajo, para que restar una
+-- generación del total no deje a nadie solo (2026-12-22).
+drop function if exists public.centro_choques(uuid, text);
+create or replace function public.centro_choques(p_centro uuid, p_carrera text default null, p_generacion integer default null)
 returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
-declare v_base integer; v jsonb;
+declare v_base integer; v jsonb; v_generaciones jsonb;
+  v_clave text := coalesce(p_carrera, '') || coalesce('|' || p_generacion, '');
 begin
+  if p_generacion is not null and p_generacion not between 2000 and 2100 then raise exception 'generación inválida'; end if;
   perform public.centro_validar(p_centro, p_carrera);
   select datos into v from public.centro_estadisticas
-   where centro_id = p_centro and carrera = coalesce(p_carrera, '') and tipo = 'choques'
+   where centro_id = p_centro and carrera = v_clave and tipo = 'choques'
      and calculado_at > now() - interval '6 hours';
   if v is not null then return v; end if;
   create temp table if not exists centro_base_tmp (user_id uuid, data jsonb) on commit drop;
   truncate centro_base_tmp;
   insert into centro_base_tmp select * from public.centro_base(p_centro, p_carrera);
+  select coalesce(jsonb_agg(g order by g desc), '[]'::jsonb) into v_generaciones from (
+    select data->>'generacion' as t, (data->>'generacion')::integer as g from centro_base_tmp
+     where case when data->>'generacion' ~ '^20[0-9]{2}$' then true else false end
+     group by 1, 2 having count(*) >= 30) x;
+  if p_generacion is not null then
+    delete from centro_base_tmp where (data->>'generacion') is distinct from p_generacion::text;
+  end if;
   select count(*) into v_base from centro_base_tmp;
   if v_base < 30 then
-    v := jsonb_build_object('suficiente', false, 'minimo', 30);
-    insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'choques', v)
+    v := jsonb_build_object('suficiente', false, 'minimo', 30, 'generaciones', v_generaciones);
+    insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, v_clave, 'choques', v)
       on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
     return v;
   end if;
@@ -537,11 +576,17 @@ begin
       from ramos x cross join lateral jsonb_array_elements(case when jsonb_typeof(x.r->'categorias') = 'array' then x.r->'categorias' else '[]'::jsonb end) c
       cross join lateral jsonb_array_elements(case when jsonb_typeof(c->'notas') = 'array' then c->'notas' else '[]'::jsonb end) n
   ),
-  evals as (
-    select distinct user_id, ramo, nombre, fecha::date as dia
+  -- Una fecha imposible (2027-02-31) con `::date` botaba la cuenta de todo el
+  -- centro: make_date sobre el día 1 más los días no falla nunca.
+  fechas as (
+    select user_id, ramo, nombre, case when fecha ~ '^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      then make_date(left(fecha, 4)::integer, substr(fecha, 6, 2)::integer, 1) + (right(fecha, 2)::integer - 1) end as dia
       from crudo
-     where ramo is not null and fecha ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-       and fecha::date between current_date and current_date + 60
+     where ramo is not null
+  ),
+  evals as (
+    select distinct user_id, ramo, nombre, dia from fechas
+     where dia between (now() at time zone 'America/Santiago')::date and (now() at time zone 'America/Santiago')::date + 60
   ),
   nombres as (select ramo, mode() within group (order by nombre) as nombre from evals group by ramo),
   por_dia as (
@@ -563,28 +608,29 @@ begin
   ),
   semanas as (
     select date_trunc('week', dia)::date as semana, user_id from evals
-     group by 1, 2 having count(*) >= 3
+     group by 1, 2 having count(distinct (ramo, dia)) >= 3
   )
   select jsonb_build_object(
     'suficiente', true,
+    'generaciones', v_generaciones,
     'base', (v_base / 10) * 10,
     'dias', coalesce((
-      select jsonb_agg(jsonb_build_object('fecha', d.dia, 'personas', d.personas,
+      select jsonb_agg(jsonb_build_object('fecha', d.dia, 'personas', (d.personas / 5) * 5,
         'pares', coalesce((select jsonb_agg(jsonb_build_object('a', q.a, 'b', q.b,
-            'nombre_a', na.nombre, 'nombre_b', nb.nombre, 'personas', q.personas) order by q.k)
+            'nombre_a', na.nombre, 'nombre_b', nb.nombre, 'personas', (q.personas / 5) * 5) order by q.k)
           from pares q left join nombres na on na.ramo = q.a left join nombres nb on nb.ramo = q.b
           where q.dia = d.dia and q.k <= 2), '[]'::jsonb)) order by d.dia)
       from (select * from dias order by dia limit 12) d), '[]'::jsonb),
     'semanas', coalesce((
-      select jsonb_agg(jsonb_build_object('semana', s.semana, 'personas', s.personas) order by s.semana)
+      select jsonb_agg(jsonb_build_object('semana', s.semana, 'personas', (s.personas / 5) * 5) order by s.semana)
       from (select semana, count(*)::integer as personas from semanas group by semana having count(*) >= 5 order by semana limit 9) s), '[]'::jsonb)
   ) into v;
-  insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'choques', v)
+  insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, v_clave, 'choques', v)
     on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
   return v;
 end; $$;
-revoke all on function public.centro_choques(uuid, text) from public, anon;
-grant execute on function public.centro_choques(uuid, text) to authenticated;
+revoke all on function public.centro_choques(uuid, text, integer) from public, anon;
+grant execute on function public.centro_choques(uuid, text, integer) to authenticated;
 
 -- Ramos críticos: los ramos de la carrera (30 o más personas con promedio en
 -- los últimos 150 días) donde a más gente le está costando. Porcentajes

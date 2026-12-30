@@ -1,7 +1,13 @@
-# Ficha de la App Store — BORRADOR
+# Ficha de la App Store
 
-> **BORRADOR para revisión (Claude / Lucas).** Nada de esto está cargado en App
-> Store Connect. Textos en español de Chile, basados solo en lo que la app hace
+> **La app está publicada** (1.0 el 9-dic-2026; 1.0.3 el 18-dic). Lo que manda es
+> lo cargado en App Store Connect, y no calza del todo con este archivo: al
+> 22-dic la descripción pública dice «PAUTA» donde aquí dice «PROGRAMA» y trae una
+> sección de Amigos que aquí falta. Antes de pegar algo de aquí, compáralo con la
+> ficha pública. La **nota para el revisor** vigente es la de esta rama
+> (#1611); la de `main` es más antigua.
+>
+> Textos en español de Chile, basados solo en lo que la app hace
 > hoy según el código (`src/`, `ios/`) y el `README.md`. Los límites de
 > caracteres se contaron con espacios.
 
@@ -74,11 +80,12 @@ GradeHub es una app independiente para estudiantes universitarios en Chile.
 ## Palabras clave (≤100, separadas por coma, sin espacios)
 
 ```
-notas,promedio,ponderado,universidad,ramos,pruebas,examen,calculadora,agenda,UC,uchile,semestre
+calculadora,calcular,ponderaciones,universidad,ramos,examen,aprobar,malla,curricular,horario,agenda
 ```
 
-(95) — no repetir "GradeHub" (el nombre ya cuenta). Revisar si conviene
-cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
+(99) Aprobadas por Lucas el 23-dic-2026 para la 1.0.4. No repiten el nombre
+ni el subtítulo («notas», «promedios», «semestre»), que Apple ya indexa, ni usan
+nombres de universidades: Apple rechaza marcas sin permiso en este campo.
 
 ## Categoría
 
@@ -87,10 +94,8 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 ## URLs
 
-- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes; el
-  correo de contacto `gradehub.app@gmail.com` está en `privacidad.html` y
-  `terminos.html`). Si Apple pide una página con contacto visible arriba, usar
-  `https://gradehub.cl/terminos.html` o agregar el correo a `preguntas.html`.
+- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes, con el
+  correo de contacto `gradehub.app@gmail.com`, #1651).
 - Marketing: `https://gradehub.cl`
 - Política de privacidad: `https://gradehub.cl/privacidad.html` (ver `privacidad.md`).
 
@@ -98,7 +103,35 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 `2026 GradeHub SpA`
 
+## Novedades de la versión 1.0.4 (What's New, ≤4000)
+
+> Solo nombra lo que ya está en `ios`. Si entran más cambios antes de compilar,
+> se agregan aquí antes de pegarlo en App Store Connect.
+
+```
+• Si estudias en la UC, trae desde Mi UC tus ramos con su horario, tus semestres pasados y tu toma de ramos. Revisas cada paso antes de guardar y puedes saltarte el que quieras.
+• Anota una nota aunque todavía no sepas cuánto vale.
+• Comparte con un enlace un ramo con sus ponderaciones o el horario que armaste.
+• Planifica tu carrera semestre a semestre hasta terminar la malla.
+• Tu plan de estudio: la Agenda reparte las horas de la semana entre tus evaluaciones.
+• La ficha de cada ramo es más clara: tus notas primero, lo que falta por revisar y lo que dicen del ramo y sus profes.
+• Armar las ponderaciones toma menos pasos, y puedes anotar décimas o un examen que reemplaza una nota.
+• Arma tu próximo semestre bloqueando horas, fijando un profe o una sección, a mano si quieres, y guarda un plan B.
+• Avisos también para evaluaciones sin hora.
+• Si estudias en la FEN, trae tus ramos, tus fechas y tus semestres pasados desde Docencia Web.
+• Si a un ramo le faltan ponderaciones, la nota que necesitas ahora lo toma en cuenta.
+• Más mallas, y las de Admisión 2027 al día.
+• Arreglamos casos en que se podían perder o duplicar notas al usar dos dispositivos, y la app abre más rápido.
+```
+
 ## Notas para el revisor (App Review Information → Notes)
+
+> El punto 4 se corrigió el 22-dic-2026: sin el permiso para Anthropic no se sube
+> el PDF, y el equipo no lo revisa (`src/app/programas-pdf.js`). La versión cargada
+> en App Store Connect hay que cambiarla a mano en el próximo envío.
+> El punto 6 (Mi UC) se agregó el 23-dic-2026. La 1.0.4 (33) se envió a revisión ese día a
+> las 17:35 con esta nota, más una línea: Amigos no tiene chat. La cuenta demo tiene dos
+> grupos y ningún amigo agregado.
 
 Copia el bloque en inglés cuando esté listo el build final. Carga el usuario y
 la contraseña de la cuenta principal en **Sign-In Information**. Agrega al
@@ -109,19 +142,22 @@ las evaluaciones futuras y los datos de Amigos antes de cargar la nota.
 ```
 GradeHub helps university students in Chile track grades, review their weighted averages, simulate results, and organize upcoming assessments. The interface is in Spanish.
 
-The main demo account in Sign-In Information uses email and password and contains synthetic courses, grades, upcoming assessments, and an example friend and group. Please keep this account available throughout review. The app also supports Sign in with Apple and Google. If you try Sign in with Apple, it opens the account associated with the Apple ID you use.
+The main demo account in Sign-In Information uses email and password and contains synthetic courses, grades, upcoming assessments, and two example groups. Please keep this account available throughout review. The app also supports Sign in with Apple and Google. If you try Sign in with Apple, it opens the account associated with the Apple ID you use.
 
 Ads appear in Apoyo, a searchable tutoring catalog. They are labeled “Publicidad · Clase particular.” Grades are not used to choose ads in the app, and Home does not recommend tutoring classes. Tutors can see and pause their campaigns, and can only buy or renew them on the web. The app has no links to campaign purchases. Contact links open the tutor's chosen contact method. The price shown is for the tutoring service.
 
 Suggested review path
-1. In Inicio, open a course with grades. Use Simular to try a grade for a pending assessment. In Agenda, look for an upcoming assessment. You can change its date and time temporarily to try local alerts or the Live Activity, then restore the original settings.
+1. In Inicio, open a course with grades. Use Simular to try a grade for a pending assessment. In Agenda, look for an upcoming assessment. The semester in Chile has ended, so if none is upcoming, set a future date on any assessment. You can change its date and time temporarily to try local alerts or the Live Activity, then restore the original settings.
 2. From the iPhone or iPad Home Screen, add the Próxima evaluación or Próxima clase widget. On iOS 18 or later, Calculadora de notas can be added to Control Center.
-3. In Amigos, open the example friend or group. Friends can share schedules and choose to share course averages. User profiles have reporting and blocking actions. In Apoyo, use Denunciar o bloquear on a tutor listing or profile to inspect the reporting options. Our team reviews reports.
-4. In an eligible course, use Subir programa to attach a synthetic syllabus as a PDF or from photos. GradeHub stores the PDF privately for review. Before uploading, the screen shows a switch, “Permitir que Anthropic lea este PDF”, which is off by default. Only if the user turns it on may the team send the file itself to Anthropic (Claude) to extract grading weights; otherwise the team reviews it manually. GradeHub does not append account details.
+3. In Amigos, open an example group. Friends can share schedules and choose to share course averages. User profiles have reporting and blocking actions. In Apoyo, use Denunciar o bloquear on a tutor listing or profile to inspect the reporting options. Our team reviews reports.
+4. In an eligible course, use Subir programa to attach a synthetic syllabus as a PDF or from photos. Before uploading, the screen shows a switch, “Permitir que Anthropic lea este PDF”, which is off by default. The file can only be uploaded if the user turns it on; otherwise nothing is sent and the user enters the grading weights manually. Once uploaded, GradeHub stores the PDF privately and sends the file to Anthropic (Claude) to extract the grading weights, without appending account details. The user reviews the suggested weights before using them. Our team does not review the file; besides the user, only administrators with two-factor authentication can open it.
 5. To test deletion, sign out and use the separate disposable test account provided in these notes. Go to Ajustes → Datos y cuenta → Eliminar mi cuenta and follow the confirmations. Accounts using Sign in with Apple require Apple confirmation before deletion.
+6. New in 1.0.4, optional: students of Pontificia Universidad Católica de Chile (UC) can import their own courses, schedule, past final grades and course registration times from the university portal (Perfil → Traer todo desde Mi UC). It requires a personal UC student account, so the demo account cannot complete it and we cannot provide one. The student enters their own UC username and password in a native form. The app uses them only on the device, to fill in the university's official sign-in page (sso.uc.cl) over HTTPS inside a temporary web view. They are not sent to GradeHub servers or third parties and are not stored, and the web session is deleted when the window closes. The app reads only the student's own pages, shows what it found, and saves nothing until the student confirms each step. GradeHub is independent and is not affiliated with the university. Everything in the app also works without this import: courses and grades can be entered by hand. Our privacy policy describes this feature.
 ```
 
 ### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
+
+> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app.
 
 El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor

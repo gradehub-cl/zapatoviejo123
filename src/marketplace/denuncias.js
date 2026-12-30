@@ -189,16 +189,23 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 });
 
 // ─── Ajustes → Datos y cuenta ───────────────────────────────────────────────
-async function pintarBloqueosAjustes(){
+async function pintarBloqueosAjustes({enfocar=false}={}){
   const caja=document.getElementById('s-bloqueos');
   if(!caja||!currentUser)return;
+  // Al desbloquear, la lista se rehace y el botón tocado desaparece: el foco pasa al siguiente o al texto vacío.
+  const ponerFoco=()=>{
+    const d=enfocar&&(caja.querySelector('[data-desbloquear]')||caja.querySelector('p'));
+    if(!d)return;
+    if(!d.matches('button'))d.tabIndex=-1;
+    d.focus({preventScroll:true});
+  };
   olvidarBloqueos();
   const indice=await bloqueosVigentes();
   if(!caja.isConnected)return;
-  if(indice.error){caja.innerHTML='<p class="settings-help">No pudimos cargar a quiénes bloqueaste. Vuelve a abrir esta sección.</p>';return;}
-  if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';return;}
+  if(indice.error){pintarFalloCarga(caja,'a quiénes bloqueaste',pintarBloqueosAjustes);return;}
+  if(!indice.lista.length){caja.innerHTML='<p class="settings-help">No has bloqueado a ningún profesor.</p>';ponerFoco();return;}
   caja.innerHTML=indice.lista.map(b=>`<div class="compartido-fila">
-      <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long'}))}</small></div>
+      <div><b>${esc(b.nombre)}</b><small>Desde el ${esc(new Date(b.creado).toLocaleDateString('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}))}</small></div>
       <button type="button" class="agent-refresh" data-desbloquear="${esc(b.id)}" data-nombre="${esc(b.nombre)}">Desbloquear</button>
     </div>`).join('');
   caja.querySelectorAll('[data-desbloquear]').forEach(boton=>boton.addEventListener('click',async()=>{
@@ -210,9 +217,10 @@ async function pintarBloqueosAjustes(){
       // Sus anuncios pueden volver a recomendarse: Inicio vuelve a preguntar.
       if(typeof anunciosRecomendacion!=='undefined')anunciosRecomendacion={tenant:null,lista:null,pidiendo:false};
       showToast(`Desbloqueaste a ${boton.dataset.nombre}.`);
-      pintarBloqueosAjustes();
+      pintarBloqueosAjustes({enfocar:true});
     }catch(e){if(boton.isConnected)boton.disabled=false;showToast('No pudimos desbloquear. Intenta de nuevo.',true);}
   }));
+  ponerFoco();
 }
 
 // ─── Administración (lista + segundo factor) ────────────────────────────────
@@ -226,6 +234,11 @@ function gruposDenunciasAdmin(filas){
     g.total++;if(!g.motivos.includes(f.motivo))g.motivos.push(f.motivo);if(f.detalle)g.detalles.push(f.detalle);
   }
   return [...grupos.values()];
+}
+// Fecha de una denuncia con hora de Chile en 24 h (no la zona del teléfono).
+function fechaHoraDenunciaAdmin(iso){
+  const d=new Date(iso);if(!iso||isNaN(d))return '';
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d);
 }
 function denunciaAdminHTML(g){
   const o=g.opinion||{};
@@ -241,7 +254,7 @@ function denunciaAdminHTML(g){
   ].join('');
   return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
     <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(fechaHoraDenunciaAdmin(g.creada))}</p>
     ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}

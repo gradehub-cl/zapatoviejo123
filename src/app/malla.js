@@ -4,10 +4,44 @@ function mallaFaltantes(){
   if(!S.carrera) return [];
   // En TAV no hay ramos de malla que sugerir.
   const ramos=enVerano()?[]:((mallaPropiaCargando()||{})[S.careerSemestre]||[]);
+  const {aprobados}=ramosCursadosHistorial();
   return ramos.filter(nombre=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(nombre)))return false;
+    if(!RAMO_MALLA_REPETIBLE.test(nombre)&&(aprobados.has(normName(nombre))||S.tenant==='uc'&&aprobados.has(siglaCatalogoUC(nombre))))return false;
     // Un curso ya inscrito puede tener un nombre anterior al de la malla.
     return S.tenant!=='uc'||!ramoConSigla(siglaCatalogoUC(nombre));
+  });
+}
+// Lo que ya cursó según sus semestres archivados (ensayo de marzo, 22-12-2026).
+// En FEN «Gestión de Personas» y «Marketing» están en 2.° y en 3.° porque se
+// toma uno en cada semestre: al llegar a 3.° se ofrecían los dos, marcados,
+// aunque uno estuviera aprobado. `aprobados` trae nombres normalizados y siglas;
+// `reprobados`, los del último semestre archivado que no ha aprobado después.
+// Un electivo o un internado se toma varias veces con el mismo nombre: esos no
+// se descartan. Sin nota final un ramo no está aprobado ni reprobado.
+const RAMO_MALLA_REPETIBLE=/electiv|optativ|formaci[oó]n general|\bofg\b|teol[oó]gic|internado|pr[aá]ctica|taller|menci[oó]n|minor|certificad|especialidad|deporte|curso de/i;
+function ramosCursadosHistorial(estado=S){
+  const aprobados=new Set(),reprobados=[],claves=r=>[normName(r.nombre),String(r.sigla||'').trim().toUpperCase()].filter(Boolean);
+  const cierres=(estado.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
+  const orden=h=>ordenPeriodo(codigoPeriodo(h.label))||0,ultimo=Math.max(0,...cierres.map(orden));
+  for(const h of cierres)for(const r of h.ramos){
+    if(!r||typeof r.nombre!=='string'||((r.origen&&r.origen.tenant)||estado.tenant)!==estado.tenant)continue;
+    const nota=notaRamoParaResumen(r,h.ramos);
+    if(!Number.isFinite(nota))continue;
+    if(notaFinalOficial(nota,r)>=gh_reglasNota(estado.tenant).passing_grade)claves(r).forEach(c=>aprobados.add(c));
+    else if(ultimo&&orden(h)===ultimo)reprobados.push(r);
+  }
+  return {aprobados,reprobados:reprobados.filter(r=>!claves(r).some(c=>aprobados.has(c)))};
+}
+// Los que reprobó recién: la malla del semestre nuevo no los trae, y son justo
+// los que suele volver a tomar. Se ofrecen aparte y sin marcar.
+function mallaParaRepetir(faltantes=mallaFaltantes()){
+  if(enVerano())return [];
+  const vistos=new Set(faltantes.map(normName));
+  return ramosCursadosHistorial().reprobados.filter(r=>{
+    const n=normName(r.nombre);
+    if(vistos.has(n)||S.ramos.some(x=>normName(x.nombre)===n||r.sigla&&x.sigla===r.sigla))return false;
+    vistos.add(n);return true;
   });
 }
 // La malla de la carrera, también la que vive en su archivo diferido (UAI,
@@ -21,7 +55,7 @@ function mallaPropiaCargando(){
     cargarMallasUC(S.tenant).then(ok=>{if(ok&&mallaDeCarrera(S.tenant,S.carrera)&&typeof renderHome==='function')renderHome();}).catch(()=>{});
   return malla;
 }
-let _mallaSel={}, _mallaList=[];
+let _mallaSel={}, _mallaList=[], _mallaSiglas={};
 async function openMallaModal(){
   if(!S.carrera){showToast('Primero elige tu carrera en Ajustes');return;}
   if(!mallaDeCarrera(S.tenant,S.carrera)&&typeof ARCHIVO_MALLAS!=='undefined'&&ARCHIVO_MALLAS[S.tenant])
@@ -29,27 +63,28 @@ async function openMallaModal(){
   _mallaList=mallaFaltantes();
   if(!_mallaList.length){
     const hayMalla=Object.keys(mallaDeCarrera(S.tenant,S.carrera)||{}).length>0;
-    showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Aún no tenemos la malla de tu carrera — agrega tus ramos con el botón +');
+    showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Todavía no tenemos la malla de tu carrera. Agrega tus ramos con el botón +');
     return;
   }
   _mallaSel={};_mallaList.forEach(n=>_mallaSel[n]=true);
+  // La sigla del ramo que reprobó se conserva: así vuelve con su programa.
+  const repetir=mallaParaRepetir(_mallaList),desdeRepetir=_mallaList.length;
+  _mallaSiglas={};repetir.forEach(r=>{if(r.sigla)_mallaSiglas[r.nombre]=r.sigla;});
+  _mallaList=_mallaList.concat(repetir.map(r=>r.nombre));
   const internados=S.tenant==='uc'&&S.carrera==='UC-MEDICINA'&&S.careerSemestre>=10;
   const indicacion=internados
     ?'Confirma cuáles internados inscribiste. La malla muestra el orden de referencia.'
     :'Desmarca los que no estés tomando. Los electivos los agregas aparte.';
-  const rows=_mallaList.map((n,i)=>`
-    <label style="display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
-      <input type="checkbox" checked onchange="toggleMalla(${i},this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
-      <span style="font-size:0.875rem;color:var(--fg);">${esc(n)}</span>
-    </label>`).join('');
+  const filas=(desde,hasta)=>`<ul class="malla-ramos">${_mallaList.slice(desde,hasta).map((n,k)=>{const i=desde+k;return `
+    <li><label><input type="checkbox"${_mallaSel[n]?' checked':''} onchange="toggleMalla(${i},this.checked)"/><span>${esc(n)}</span></label></li>`;}).join('')}</ul>`;
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg> Ramos de tu ${S.careerSemestre}° semestre</div>
-    <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:4px;">${esc(carrerasFor(S.tenant)[S.carrera]||'')}</p>
-    <p style="font-size:0.75rem;color:var(--fg3);margin-bottom:10px;">${esc(indicacion)}</p>
-    <div style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">${rows}</div>
-    <p id="malla-error" role="alert" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
+    <div class="modal-title">Ramos de tu ${S.careerSemestre}° semestre</div>
+    <p class="modal-desc">${esc([carrerasFor(S.tenant)[S.carrera],indicacion].filter(Boolean).join('. '))}</p>
+    ${desdeRepetir?filas(0,desdeRepetir):''}
+    ${_mallaList.length>desdeRepetir?`<h3 class="modal-label">¿Repites alguno?</h3>${filas(desdeRepetir)}`:''}
+    <p id="malla-error" class="malla-error" role="alert" hidden></p>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Ahora no</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button class="btn-confirm" id="malla-btn" onclick="confirmAddMalla()" aria-describedby="malla-error">Agregar</button>
     </div>`;
   openModal();updateMallaBtn();

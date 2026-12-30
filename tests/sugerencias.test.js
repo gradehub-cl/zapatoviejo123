@@ -57,6 +57,14 @@ const cuerpo=urlCorreo&&urlCorreo.searchParams.get('body');
 chk('el asunto lleva la categoría elegida',asunto==='GradeHub · Problema');
 chk('el cuerpo lleva un perfil reconocible y el detalle escrito',
   !!cuerpo&&['Nombre para mostrar: Ana & Beto','Universidad: U. Católica · Ingeniería','Carrera: Ingeniería Comercial','Semestre: 2°','El enlace <no> abre & necesito ayuda'].every(x=>cuerpo.includes(x)));
+const sinSemestre=fnCorreo&&new Function('S','TENANTS',`${fnCorreo.replace(/\nfunction actualizarCorreoSugerencia$/,'')}\nreturn correoSugerenciaHref;`);
+const cuerpoSinSemestre=v=>{
+  if(!sinSemestre)return '';
+  const href=sinSemestre({userName:'Ana & Beto',tenant:'uc',carreraNombre:'Ingeniería Comercial',careerSemestre:v},{uc:{name:'U. Católica · Ingeniería'}})('sugerencia','Hola');
+  return new URL(href).searchParams.get('body')||'';
+};
+chk('sin semestre dice «No indicado» sin el «°» colgando',
+  [undefined,null,0,''].every(v=>{const c=cuerpoSinSemestre(v);return c.includes('Semestre: No indicado')&&!c.includes('No indicado°');}));
 chk('el mailto escapa el contenido antes de ponerlo en la URL',
   !!borrador&&borrador.includes('%26')&&borrador.includes('%3Cno%3E')&&!borrador.includes('Ana & Beto'));
 chk('el borrador no expone correo, UID, ramos ni notas',

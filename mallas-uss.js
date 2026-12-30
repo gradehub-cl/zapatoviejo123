@@ -280,6 +280,29 @@ MALLAS_USS_EXTRA['USS-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA']={
   8:['Seminario de Especialidad en Actividad Física y Salud','Actividad Física y Salud en Discapacidad','Evaluación Física y Readaptación Funcional en Salud'],
 };
 
+// Medicina · https://cdn.uss.cl/mallas/malla-medicina-uss.pdf
+// Leída a mano el 2026-12-21, columna por columna bajo «SEMESTRE n»: la maqueta
+// va por años y ciclos y el lector automático no la calzó. Fuera los cuatro
+// «Electivo de Formación Integral», las barras de grado y título, los rótulos
+// de ciclo y la nota del semestre alterno. «Internado Electivo I/II» quedan
+// (casilleros de internado; decisión abierta en docs/mallas-uss.md).
+MALLAS_USS_EXTRA['USS-MEDICINA']={
+  1:['Biología Celular','Química General y Orgánica','Bases Físico - Matemáticas de la Medicina','Bases y Fundamentos de la Medicina','Integración ABP I','Estrategias para el Aprendizaje'],
+  2:['Biología Molecular y Genética','Bioquímica General','Soporte Básico Vital, Primeros Auxilios y Principios de Enfermería','Historia de la Medicina Universal y Chilena','Morfología Integrada y Orientada a la Práctica Médica I','Integración ABP II','Antropología'],
+  3:['Bioestadística y Principios de Medicina Basada en la Evidencia','Microbiología Médica','Fisiología Médica','Psicología Aplicada a la Medicina General y al Médico','Morfología Integrada y Orientada a la Práctica Médica II','Ética'],
+  4:['Fisiopatología Médica','Salud Poblacional','Morfología Integrada y Orientada a la Práctica Médica III','Razonamiento Médico - Clínico I'],
+  5:['Semiología I','Patología Médica','Epidemiología','Bioética'],
+  6:['Semiología II','Farmacología General','Metodología de la Investigación','Salud Digital','Razonamiento Médico - Clínico II'],
+  7:['Medicina Interna I','Cirugía I','Psiquiatría I','Salud Pueblos Originarios y Migrantes'],
+  8:['Medicina Interna II','Cirugía II','Psiquiatría II','Medicina Legal, Responsabilidad Médica y Obligaciones Profesionales'],
+  9:['Pediatría I','Ginecología-Obstetricia I','Especialidades I','Medicina Familiar y Comunitaria','Cuidados Paliativos y del Fin de la Vida','Salud Poblacional Aplicada a la Medicina'],
+  10:['Pediatría II','Ginecología-Obstetricia II','Especialidades II','Medicina de Urgencia y Trauma','Razonamiento Médico - Clínico III'],
+  11:['Internado de Medicina Interna','Internado de Pediatría'],
+  12:['Internado de Salud Mental','Internado de Medicina Familiar','Internado Electivo I'],
+  13:['Internado de Especialidades de la Medicina Interna','Internado de Cirugía y Urología','Internado Electivo II'],
+  14:['Internado de Ginecología y Obstetricia','Internado de Medicina de Urgencia y Traumatología','Razonamiento Médico - Clínico IV'],
+};
+
 // Medicina Veterinaria · https://cdn.uss.cl/mallas/malla-medicina-veterinaria-uss.pdf
 MALLAS_USS_EXTRA['USS-MEDICINA-VETERINARIA']={
   1:['Biología Celular','Química General y Orgánica','Introducción a la Medicina Veterinaria','Conservación de la Vida Silvestre','Zoología Veterinaria','Antropología'],
@@ -320,6 +343,25 @@ MALLAS_USS_EXTRA['USS-OBSTETRICIA']={
   8:['Gestión Clínica y Atención Comunitaria','Gestión Clínica Obstétrica y Neonatal','Gestión Clínica Perinatal y Ginecológica','Proyecto de Investigación Interdisciplinaria'],
   9:['Internado de Especialidades en Matronería','Internado de Salud Familiar y Comunitaria','Gestión de Carrera y Desarrollo Profesional'],
   10:['Internado Intrahospitalario'],
+};
+
+// Odontología · https://cdn.uss.cl/mallas/malla-odontologia-uss.pdf
+// Leída a mano el 2026-12-20, columna por columna: la maqueta va por años y
+// ciclos y el lector automático no la calzó. Fuera los Electivos (Formación
+// Integral y Formación Continua) y los dos «Hito evaluativo integrativo».
+MALLAS_USS_EXTRA['USS-ODONTOLOGIA']={
+  1:['Biología Celular','Química General y Orgánica','Morfología Básica','Matemática Básica','Introducción a la Odontología','Antropología'],
+  2:['Biología Molecular y Genética','Bioquímica General','Histoembriología','Morfología Aplicada a la Odontología','Promoción y Prevención en Salud','Ética'],
+  3:['Microbiología General','Fisiología Humana','Salud Digital','Preclínico y Materiales Dentales I','Histología Oral','Gestión Personal y Habilidades para la Vida'],
+  4:['Patología General','Preclínico y Materiales Dentales II','Simulación Clínica Integral I','Cariología y Microbiología Oral','Fisiología Oral'],
+  5:['Salud Poblacional','Preclínico y Rehabilitación Oral I','Simulación Clínica Integral II','Inicio a la Clínica Integral I','Patología Oral e Imagenología I','Persona y Sociedad'],
+  6:['Farmacología General','Preclínico y Rehabilitación Oral II','Simulación Clínica Integral III','Inicio a la Clínica Integral II','Patología Oral e Imagenología II','Introducción a la Clínica'],
+  7:['Bioestadística y Salud','Operatoria y Rehabilitación Oral I','Estomatología I','Clínica Integrada del Adulto I','Clínica Integrada del Niño y Adolescente I'],
+  8:['Epidemiología','Operatoria y Rehabilitación Oral II','Estomatología II','Clínica Integrada del Adulto II','Clínica Integrada del Niño y Adolescente II','Gestión en Equipos para el Alto Desempeño'],
+  9:['Bioética','Integración Clínica Odontológica I','Clínica Integrada del Adulto y Gerodontología I','Clínica Integrada del Niño y Adolescente III'],
+  10:['Metodología de la Investigación','Integración Clínica Odontológica II','Clínica Integrada del Adulto y Gerodontología II','Clínica Integrada del Niño y Adolescente IV'],
+  11:['Proyecto de Investigación Aplicada','Proyecto de Salud Comunitaria','Gestión de Carrera y Desarrollo Profesional'],
+  12:['Internado Clínico Asistencial'],
 };
 
 // Pedagogía en Educación Básica · https://cdn.uss.cl/mallas/malla-educacion-basica-uss.pdf

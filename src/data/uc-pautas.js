@@ -446,12 +446,11 @@ const PRESETS_UC={
       {nombre:'Pruebas',evals:['Interrogación 1','Interrogación 2','Examen'],min:4.0,cap:3.9},
       {nombre:'Tareas',evals:['Tarea 1','Tarea 2','Tarea 3'],min:4.0,cap:3.9},
     ],
-    // El motor pondera sin redondear NP y NT por separado: con NP 5,16 y NT 6,0
-    // el programa da 5,4 (5,2 y 6,0) y la app 5,3. Las compuertas sí calzan,
-    // porque se miden a la décima.
-    noCalcula:[
-      'El programa redondea la nota de Pruebas y la de Tareas a un decimal antes de calcular la final, así que tu nota oficial puede diferir en una décima',
-    ],
+    // Con NP 5,16 y NT 6,0 la final es 5,4 (5,2 y 6,0), no 5,3.
+    redondeo:{grupos:[
+      {evals:['Interrogación 1','Interrogación 2','Examen']},
+      {evals:['Tarea 1','Tarea 2','Tarea 3']},
+    ]},
     reglasDelCurso:[
       'Las actividades de taller pueden bonificar una nota final aprobada; la regla de acumulación se informa durante el semestre en Canvas',
     ],
@@ -508,32 +507,25 @@ const PRESETS_UC={
       'Si tienes 2 o más ausencias justificadas a sesiones con ticket, el equipo docente ajustará la regla de Participación; el programa no publica la fórmula de ese ajuste',
     ],
   },
-  // ICS1513 - 01 - 2025 - sección 4 - Programa, pp. 4-5. La versión de
-  // 2026-2 corresponde a otra sección y queda registrada aparte.
+  // No es coordinado: cada sección arma el suyo. Marcado el 2026-12-26 por lo
+  // que usan las personas, no por un documento: 21 llevaban tres pruebas de 20%.
+  // ICS1513 - 01 - 2025 - sección 4 - Programa, pp. 4-5. Era el de todos. Las
+  // secciones cambian cada semestre, así que no se carga a la sección 4 de hoy:
+  // queda como referencia que se ofrece.
+  // Los dos programas tienen los mismos nombres y pesos pero reglas distintas
+  // (tres controles eliminados o uno, tope del examen): por eso las reglas
+  // salen solo de la sección (`reglasPorSeccion`) y no de los pesos.
   'Introducción a la Economía':{
-    sigla:'ICS1513',periodo:'2025-1',creditos:10,
-    evals:[
-      ['Interrogación 1',20,{fecha:'2025-04-26'}],
-      ['Interrogación 2',20,{fecha:'2025-06-06'}],
-      ['Examen',30,{fecha:'2025-07-10'}],
+    sigla:'ICS1513',creditos:10,
+    coordinado:false,reglasPorSeccion:true,
+    evalsReferencia:[
+      ['Interrogación 1',20],
+      ['Interrogación 2',20],
+      ['Examen',30],
       ['Controles',15,{lista:true,dropLowest:{count:3}}],
       ['Proyecto escrito',15],
     ],
-    // No se declara como reemplazo optativo automático: normalize lo agrega
-    // también a cuentas anteriores con los mismos nombres y pesos, aunque
-    // sean de otro semestre. Esta pauta histórica no autoriza ese cambio.
-    noCalcula:[
-      'Puedes eliminar una sola interrogación, sin justificar, y pasar su 20% al examen. Este ajuste no se aplica automáticamente',
-    ],
-    reglasDelCurso:[
-      'Programa 2025-1, sección 4. Revisa que estas ponderaciones correspondan a tu curso',
-      'Se eliminan los tres peores controles. El programa no fija cuántos habrá; mientras agregas notas, el promedio es parcial',
-      'El proyecto tiene una etapa grupal y otra individual, pero este programa no publica sus pesos internos: ingresa la nota final del proyecto',
-      'El examen es obligatorio y no hay eximición. Si no asistes, la nota es 1,0, salvo que el curso apruebe el procedimiento de nota pendiente',
-    ],
     // ICS1513 - 02 - 2026 - Programa sección 2, pp. 1 y 4-5.
-    // Mientras el catálogo no seleccione pautas por sección, no se ofrece esta
-    // como pauta general. Las fechas de controles son las de esta sección.
     porSeccion:{
       2:{
         periodo:'2026-2',
@@ -1939,6 +1931,8 @@ const PRESETS_UC={
         ['Minitest',7,{lista:true}],
         ['Examen',30,{min:4.0,cap:3.9,exacto:true}],
       ],
+      // «Las notas no se aproximan y se trabajan con 1 decimal».
+      redondeo:{final:'truncar',grupos:[{evals:capitulos,modo:'truncar'}]},
       grupos:[
         {nombre:'Nota de capítulos',evals:capitulos,min:3.6,cap:'self',exacto:true},
         {nombre:'Nota final',evals:[...capitulos,'Examen'],min:4.0,cap:3.9,exacto:true},
@@ -1954,7 +1948,6 @@ const PRESETS_UC={
       },
       noCalcula:[
         'El programa exime con nota «superior a 5,5» y manda a examen entre 3,6 y 5,4: no dice qué pasa con un 5,5 justo. Confírmalo con tu profesor',
-        'El curso usa notas con un decimal y sin aproximar (un 4,58 es 4,5). La app redondea a la décima, así que tu nota oficial puede quedar una décima más abajo',
       ],
       reglasDelCurso:[
         'Con nota de capítulos de 3,5 o menos, repruebas sin derecho a examen',
@@ -2325,6 +2318,8 @@ const PRESETS_UC={
         ['Minitest',7,{lista:true}],
         ['Examen',30,{min:4.0,cap:3.9,exacto:true}],
       ],
+      // «Las notas no se aproximan y se trabajan con 1 decimal».
+      redondeo:{final:'truncar',grupos:[{evals:notaCapitulos,modo:'truncar'}]},
       grupos:[
         {nombre:'Nota de capítulos',evals:notaCapitulos,min:3.6,cap:'self',exacto:true},
         {nombre:'Nota final',evals:[...notaCapitulos,'Examen'],min:4.0,cap:3.9,exacto:true},
@@ -2340,7 +2335,6 @@ const PRESETS_UC={
       },
       noCalcula:[
         'El programa exime con nota «superior a 5,5» y manda a examen entre 3,6 y 5,4: no dice qué pasa con un 5,5 justo. Confírmalo con tu profesor',
-        'El curso usa notas con un decimal y sin aproximar (un 4,58 es 4,5). La app redondea a la décima, así que tu nota oficial puede quedar una décima más abajo',
       ],
       reglasDelCurso:[
         'Con nota de capítulos de 3,5 o menos, repruebas sin derecho a examen',

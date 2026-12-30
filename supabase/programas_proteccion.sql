@@ -13,7 +13,10 @@
 --     ponderaciones. Un admin la descarta si fue un falso positivo.
 --   · El consenso solo se entrega de la universidad de la cuenta, nunca a una
 --     cuenta de profesor, y como mucho 30 consultas distintas (período/sección)
---     al día.
+--     al día. La universidad sale del JSON de la cuenta, que escribe la app:
+--     cambiarla es legítimo (alguien que se cambia de U), pero ir rotándola
+--     bajaría el consenso de todas en un día. Por eso, como mucho 2
+--     universidades distintas en 30 días (revisión 21-12-2026).
 --   · Sugerencias ramo por ramo: hasta 40 ramos distintos al día y 150 en 30
 --     días por cuenta. Repetir un ramo ya visto en 30 días no cuenta. Un
 --     estudiante normal ve entre 5 y 15.
@@ -36,7 +39,7 @@ revoke all on public.programas_entregas from public, anon, authenticated;
 -- Topes en un solo lugar, para ajustarlos sin tocar las funciones.
 create or replace function public.programas_topes()
 returns jsonb language sql immutable set search_path = '' as $$
-  select '{"ramos_dia":40,"ramos_30_dias":150,"consultas_consenso_dia":30}'::jsonb
+  select '{"ramos_dia":40,"ramos_30_dias":150,"consultas_consenso_dia":30,"universidades_consenso_30_dias":2}'::jsonb
 $$;
 
 -- ¿Esta cuenta está marcada por las trampas?
@@ -71,7 +74,7 @@ declare
   t text := lower(btrim(coalesce(p_tenant, '')));
   topes jsonb := public.programas_topes();
   prefijo text := case when p_tipo = 'consenso' then 'consenso|' else 'ramo|' end;
-  n_dia integer; n_mes integer;
+  n_dia integer; n_mes integer; n_otras integer := 0; n_esta integer := 0;
 begin
   if public.programas_sin_tope() then return true; end if;
   if uid is null or t = '' or k = '' or char_length(t) > 40 then return false; end if;
@@ -94,7 +97,18 @@ begin
     from public.programas_entregas e
    where e.user_id = uid and e.dia > hoy - 30 and e.clave like prefijo || '%';
 
-  if (p_tipo = 'consenso' and n_dia >= (topes ->> 'consultas_consenso_dia')::int)
+  -- Consenso de una universidad que no consultó en 30 días: solo si no lleva
+  -- ya el máximo de universidades distintas.
+  if p_tipo = 'consenso' then
+    select count(distinct e.tenant) filter (where e.tenant <> t),
+           count(*) filter (where e.tenant = t)
+      into n_otras, n_esta
+      from public.programas_entregas e
+     where e.user_id = uid and e.dia > hoy - 30 and e.clave like 'consenso|%';
+  end if;
+
+  if (p_tipo = 'consenso' and (n_dia >= (topes ->> 'consultas_consenso_dia')::int
+        or (n_esta = 0 and n_otras >= (topes ->> 'universidades_consenso_30_dias')::int)))
      or (p_tipo <> 'consenso' and (n_dia >= (topes ->> 'ramos_dia')::int or n_mes >= (topes ->> 'ramos_30_dias')::int)) then
     -- Solo deja rastro; no marca la cuenta (eso lo hacen las trampas).
     if to_regclass('public.trampas_eventos') is not null

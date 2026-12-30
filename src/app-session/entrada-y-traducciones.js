@@ -70,7 +70,7 @@ function traduceAuthError(e,contexto){
   if(code==='captcha_failed'||m.includes('captcha'))return 'No pudimos comprobar que eres tú. Recarga la página e intenta de nuevo.';
   if(m.includes('correo_bloqueado')||m.includes('database error saving new user'))return MSG_CORREO_BLOQUEADO;
   if(code==='provider_disabled'||code==='unsupported_provider'||m.includes('provider is not enabled')||m.includes('unsupported provider'))return 'Ese método de acceso todavía no está disponible. Entra con Google o con tu correo.';
-  if(m.includes('nonce')||m.includes('identity token'))return 'No pudimos verificar el acceso con Apple. Vuelve a intentarlo.';
+  if(m.includes('nonce')||m.includes('identity token'))return 'No pudimos verificar el acceso con Apple. Intenta de nuevo.';
   if(code==='current_password_required')return 'Escribe tu contraseña actual para poder cambiarla.';
   if(code==='current_password_mismatch')return 'La contraseña actual no es correcta.';
   // No confirmar si un correo ya tiene cuenta: esa diferencia permite enumerar
@@ -85,7 +85,7 @@ function traduceAuthError(e,contexto){
   // Sin esto caían en "revisa tu internet": el correo de recuperación tiene un
   // límite por hora y quien lo pedía dos veces creía que no tenía conexión.
   if((e&&e.status===429)||code.includes('rate_limit')||m.includes('rate limit')||m.includes('security purposes'))
-    return 'Hiciste varios intentos seguidos. Espera unos minutos y vuelve a intentarlo.';
+    return 'Hiciste varios intentos seguidos. Espera unos minutos e intenta de nuevo.';
   if(code==='same_password'||m.includes('different from the old'))return 'La nueva contraseña tiene que ser distinta de la anterior.';
   // Con "Secure password change" encendido en Supabase, una sesión antigua no
   // puede cambiarla. Va antes del caso genérico de 'password', que diría que
@@ -93,5 +93,6 @@ function traduceAuthError(e,contexto){
   if(code==='reauthentication_needed'||m.includes('reauthentication'))return 'Por seguridad, cierra sesión, vuelve a entrar y cámbiala apenas entres.';
   if(code==='email_address_invalid'||(m.includes('email')&&m.includes('invalid')))return 'Ese correo no es válido. Revísalo e intenta de nuevo.';
   if(m.includes('password'))return 'La contraseña debe tener al menos '+PASS_MIN+' caracteres e incluir letras y números.';
+  if(falloDeServidor(e))return 'GradeHub no está respondiendo. No es tu internet ni tu contraseña: intenta de nuevo en unos minutos.';
   return 'No se pudo conectar. Revisa tu internet e intenta de nuevo.';
 }

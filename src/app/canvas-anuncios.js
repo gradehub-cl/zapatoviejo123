@@ -39,7 +39,7 @@ function fechaImplicitaAnuncioCanvas(dia,mes,anio,publicado){
   return fechas.filter(Boolean).sort((a,b)=>Math.abs(Date.parse(a+'T12:00:00Z')-base)-Math.abs(Date.parse(b+'T12:00:00Z')-base)||b.localeCompare(a))[0]||null;
 }
 function fechasEnTextoAnuncioCanvas(texto,publicado){
-  const patron=/\b(\d{1,2})\s*(?:de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de(?:l)?\s+)?(\d{4}))?\b|\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b|\b(?:el|al|del|dia)\s+(\d{1,2})(?!\d)(?!\s*(?:de\b|\/|:))\b/g;
+  const patron=/\b(\d{1,2})\s*(?:de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de(?:l)?\s+)?(\d{4}))?\b|\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b|\b(?:el|al|del|dia)\s+(\d{1,2})(?!\d)(?!\s*(?:de\b|\/|:|%|[.,]\d|por ciento\b|puntos?\b))\b/g;
   const encontradas=[];
   for(const m of texto.matchAll(patron)){
     if(m[4]&&!m[6]&&/^\/\d/.test(texto.slice(m.index+m[0].length)))return [];

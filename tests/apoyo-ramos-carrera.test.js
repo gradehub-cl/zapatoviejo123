@@ -41,7 +41,7 @@ assert.match(chips(run('perfilPublicoHTML(p,null,nombres,{previa:true})')),/UAI9
 const muchos=Array.from({length:8},(_,i)=>'SYN'+(300+i));ctx.p.ramos_siglas=muchos;ctx.muchos=muchos;for(const sigla of muchos)ctx.nombres[sigla]='Curso sintético '+sigla;
 run('S.ramos=muchos.map(sigla=>({sigla}))');html=perfil();assert.match(chips(html),/>\+2<\/li>/);assert.equal((chips(html).match(/<li>SYN/g)||[]).length,6);assert.match(html,/<summary>Ver los 8 ramos<\/summary>/);
 assert.equal(consultas.length,0);assert.deepEqual(eventos,[]);
-assert.match(run('cabeceraDirectorioHTML()'),/Ordenamos los ramos según tu carrera, en tu dispositivo\. No usamos tus notas ni enviamos esta información\./);
+assert.match(run('cabeceraDirectorioHTML()'),/Ordenamos los ramos según tu carrera, en tu dispositivo\. No usamos tus notas/);
 (async()=>{
  // El identificador del dueño viene en la lectura que ya existía; no se agrega
  // una llamada para reconocer la tarjeta ni para calcular la relevancia.

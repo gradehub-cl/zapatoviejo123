@@ -1,0 +1,58 @@
+// Web Vitals propios: un evento por visita, al esconderse la página, solo con
+// números y la plataforma, y respetando el permiso de analítica.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const fuente=fs.readFileSync(path.join(__dirname,'..','src/app/medicion-velocidad.js'),'utf8');
+function montar({permitido=true,tipos=['largest-contentful-paint','event','layout-shift']}={}){
+  const obs={},oyentes={},enviados=[];
+  function PerformanceObserver(cb){this.cb=cb;}
+  PerformanceObserver.supportedEntryTypes=tipos;
+  PerformanceObserver.prototype.observe=function(o){obs[o.type]=this.cb;};
+  const document={visibilityState:'visible',addEventListener:(t,f)=>{(oyentes[t]=oyentes[t]||[]).push(f);}};
+  const window={addEventListener:(t,f)=>{(oyentes['w:'+t]=oyentes['w:'+t]||[]).push(f);},matchMedia:()=>({matches:true})};
+  const ctx={window,document,navigator:{deviceMemory:4},PerformanceObserver,Map,Math,
+    enAppNativa:()=>false,analiticaPermitida:()=>permitido,
+    conAnaliticaPropia:f=>f({capture:(ev,props,opts)=>enviados.push({ev,props,opts})})};
+  vm.createContext(ctx);vm.runInContext(fuente,ctx);
+  const entradas=(t,lista)=>obs[t]&&obs[t]({getEntries:()=>lista});
+  const esconder=()=>{document.visibilityState='hidden';(oyentes.visibilitychange||[]).forEach(f=>f());};
+  return {entradas,esconder,enviados,oyentes};
+}
+
+{
+  const m=montar();
+  m.entradas('largest-contentful-paint',[{startTime:900,renderTime:1200},{startTime:1500,renderTime:1700}]);
+  m.entradas('event',[
+    {interactionId:1,duration:40},{interactionId:1,duration:120}, // un toque, dos eventos
+    {interactionId:2,duration:310},{interactionId:0,duration:999}, // sin interactionId no cuenta
+  ]);
+  m.entradas('layout-shift',[{startTime:100,value:0.05,hadRecentInput:false},{startTime:400,value:0.03,hadRecentInput:false},{startTime:500,value:0.5,hadRecentInput:true}]);
+  m.esconder();m.esconder();
+  assert.equal(m.enviados.length,1,'un solo evento por visita');
+  const {ev,props,opts}=m.enviados[0];
+  assert.equal(ev,'web_vitals');
+  assert.equal(props.lcp_ms,1700,'LCP es el último candidato');
+  assert.equal(props.inp_ms,310,'INP es la interacción más lenta');
+  assert.equal(props.interacciones,2,'cuenta interacciones, no eventos');
+  assert.equal(props.cls,0.08,'CLS suma la ventana e ignora lo provocado por un toque');
+  assert.equal(props.plataforma,'web-movil');
+  assert.equal(opts.transport,'sendBeacon');
+  const claves=Object.keys(props).sort().join(',');
+  assert.equal(claves,'cls,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','solo números y la plataforma');
+}
+{
+  const m=montar({permitido:false});
+  m.entradas('largest-contentful-paint',[{startTime:900}]);
+  m.esconder();
+  assert.equal(m.enviados.length,0,'sin permiso de analítica no sale nada');
+}
+{
+  const m=montar({tipos:['largest-contentful-paint','event']}); // Safari: sin layout-shift
+  m.entradas('largest-contentful-paint',[{startTime:800}]);
+  m.esconder();
+  assert.equal(m.enviados[0].props.cls,undefined,'sin soporte no se inventa CLS');
+}
+{
+  const m=montar();m.esconder();
+  assert.equal(m.enviados.length,0,'sin medidas no se manda un evento vacío');
+}
+console.log('OK: Web Vitals propios, un evento por visita y solo números');

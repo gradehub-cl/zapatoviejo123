@@ -1,3 +1,9 @@
+// Object.hasOwn llegó en Safari 15.4 / Chrome 93. Un WebView más viejo lanza
+// «Object.hasOwn is not a function» (errores_app, 22-12-2026). Va al inicio de
+// app.js porque todo lo que la usa corre después.
+if(typeof Object.hasOwn!=='function'){
+  Object.defineProperty(Object,'hasOwn',{value:(o,k)=>Object.prototype.hasOwnProperty.call(Object(o),k),configurable:true,writable:true});
+}
 // ─── ANALYTICS ───────────────────────────────────────────────────────────────
 // Google Analytics 4 (el script va en index.html) y PostHog (nube de la Unión
 // Europea, servido desde /ds por functions/ds). Si alguno no cargó, esto no
@@ -92,7 +98,15 @@ function configAnaliticaPropia(){
     capture_exceptions:false,
     // La grabación de sesiones graba la pantalla, o sea las notas: apagada.
     disable_session_recording:true,disable_surveys:true,
-    advanced_disable_feature_flags:true,advanced_disable_flags:true,
+    // Rendimiento web (URLs incluidas) tampoco: el proyecto lo tiene prendido
+    // y ahora la configuración remota llega (la piden los flags).
+    capture_performance:false,
+    // Flags solo para las pruebas A/B (EXPERIMENTOS, más abajo): no se piden
+    // al abrir sino cuando una pantalla con prueba pregunta, nunca se refrescan
+    // solos y solo se evalúan nuestras claves.
+    advanced_disable_feature_flags_on_first_load:true,
+    remote_config_refresh_interval_ms:0,
+    flag_keys:Object.keys(EXPERIMENTOS),
     disable_external_dependency_loading:true,
     mask_all_text:true,mask_all_element_attributes:true,
     // Perfil solo para cuentas: quien usa la app sin cuenta queda anónimo.
@@ -142,18 +156,38 @@ try{
 
 // Al entrar con cuenta: el id de Supabase y datos agregados (universidad,
 // tipo de cuenta, web o app). Nada que identifique a la persona fuera de acá.
+// S.tenant nace en 'fen' solo para pintar la app: hasta terminar el onboarding
+// nadie ha elegido, y a un profesor nunca se le pregunta. Mandar ese valor
+// contaba como FEN a toda cuenta nueva (dic-2026: 947 de 947 onboardings).
+// null = todavía no se sabe.
+function tenantAnalitica(profesor){
+  if(profesor||typeof S==='undefined'||!S||!S.onboardingDone)return null;
+  return S.tenant||null;
+}
 function propsAnaliticaCuenta(){
+  const profesor=typeof esCuentaProfesor==='function'&&esCuentaProfesor();
   return {
-    tenant:(typeof S!=='undefined'&&S&&S.tenant)||null,
-    tipo_cuenta:(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?'profesor':'estudiante',
+    tenant:tenantAnalitica(profesor),
+    tipo_cuenta:profesor?'profesor':'estudiante',
     plataforma:(typeof enAppNativa==='function'&&enAppNativa())?((typeof enAppIOS!=='function'||enAppIOS())?'ios':'android'):'web',
   };
+}
+// La universidad va además en el perfil de PostHog: el signup ocurre antes de
+// elegirla, y así igual se puede separar por universidad.
+function registrarCuentaAnalitica(){
+  if(typeof currentUser==='undefined'||!currentUser||!currentUser.id)return;
+  const uid=currentUser.id,props=propsAnaliticaCuenta();
+  conAnaliticaPropia(ph=>{
+    if(props.tenant)ph.identify(uid,{tenant:props.tenant});else ph.identify(uid);
+    ph.register(props);
+  });
 }
 function identificarAnalitica(){
   if(!currentUser||!currentUser.id)return;
   activarAnaliticaApp();
-  const uid=currentUser.id,props=propsAnaliticaCuenta();
-  conAnaliticaPropia(ph=>{ph.identify(uid);ph.register(props);});
+  registrarCuentaAnalitica();
+  // Las pruebas A/B se piden ya con la cuenta: al llegar al onboarding están.
+  pedirFlagsExperimentos();
 }
 // login y signup salen después de identificar y con los mismos datos
 // agregados, ya con el estado de la cuenta que entra (no el de la anterior).
@@ -190,7 +224,83 @@ function registrarEntradaAnalitica(evento,origen){
 }
 // Al cerrar sesión: la siguiente persona en este navegador parte de cero.
 function olvidarAnalitica(){
+  // Las variantes de las pruebas A/B eran de esa cuenta: la siguiente las pide de nuevo.
+  _flagsEstado='sin-pedir';
   // En la app currentUser puede ya no estar: el reset no depende del permiso.
   if(_analiticaPropiaEstado==='lista'&&_analiticaPropia){try{_analiticaPropia.reset();}catch(e){}return;}
   conAnaliticaPropia(ph=>ph.reset());
+}
+
+// ─── PRUEBAS A/B (Lucas, 19-12-2026) ─────────────────────────────────────────
+// Cada prueba es un experimento de PostHog con un flag de varias variantes.
+// Mientras el experimento no esté lanzado en PostHog, el flag no devuelve
+// variante y TODOS ven 'control', sin registrar nada: se arma acá y se prende
+// allá. Una prueba nueva se agrega a esta lista con sus variantes; 'control' es
+// siempre lo que había. tests/experimentos.test.js revisa la lista.
+//
+// Quien no alcanza a recibir su variante a tiempo ve 'control' y NO cuenta en
+// el experimento (no se registra exposición): así una conexión lenta no se
+// cuela como si hubiera visto la otra versión.
+const EXPERIMENTOS={
+  // Onboarding: universidad y carrera antes que nombre y año de ingreso.
+  'onboarding-universidad-primero':['control','universidad-primero'],
+  // Invitación a bajar la app (web en el teléfono): avisos de pruebas.
+  'invitacion-app-avisos':['control','avisos'],
+  // Título de la portada de gradehub.cl.
+  'landing-titulo':['control','decima'],
+  // El horario como paso siguiente al cargar los ramos. Acá 'control' es lo que
+  // ven todos (con el paso) y la otra variante lo esconde: mide si sirve.
+  'horario-primer-dia':['control','sin-paso'],
+};
+let _flagsEstado='sin-pedir';
+const _esperandoFlags=[];
+function _flagsListos(){
+  _flagsEstado='listos';
+  _esperandoFlags.splice(0).forEach(f=>{try{f();}catch(e){}});
+}
+// Pide los flags una vez por carga (después de identificar si hay cuenta: la
+// cola respeta el orden). Con `urgente` (una pantalla está esperando), si
+// PostHog aún no carga lo carga ya; si no, espera su turno de siempre.
+function pedirFlagsExperimentos(urgente){
+  if(!analiticaPermitida()||!analiticaPropiaActiva())return;
+  if(urgente&&_analiticaPropiaEstado==='sin-iniciar')setTimeout(iniciarAnaliticaPropia,0);
+  if(_flagsEstado!=='sin-pedir')return;
+  _flagsEstado='pidiendo';
+  conAnaliticaPropia(ph=>{
+    try{
+      if(typeof ph.onFeatureFlags!=='function'||typeof ph.reloadFeatureFlags!=='function'){_flagsListos();return;}
+      // Si ya había flags guardados de otra visita, onFeatureFlags avisa en el
+      // acto, al registrarse: ese aviso no cuenta. Vale el que trae la
+      // respuesta de esta carga (o su error, para no dejar a nadie esperando).
+      let registrando=true,recibido=false;
+      ph.onFeatureFlags(()=>{if(registrando||recibido)return;recibido=true;_flagsListos();});
+      registrando=false;
+      ph.reloadFeatureFlags();
+    }catch(e){_flagsListos();}
+  });
+}
+// Variante de esta persona, ya decidida. Registra la exposición solo si el
+// experimento está corriendo y la variante es una de las conocidas.
+function varianteExperimento(clave){
+  const variantes=EXPERIMENTOS[clave];
+  if(!variantes||_flagsEstado!=='listos'||!_analiticaPropia||_analiticaPropiaEstado!=='lista')return 'control';
+  try{
+    const v=_analiticaPropia.getFeatureFlag(clave,{send_event:false});
+    if(typeof v!=='string'||!variantes.includes(v))return 'control';
+    _analiticaPropia.getFeatureFlag(clave);
+    return v;
+  }catch(e){return 'control';}
+}
+// Igual, pero espera hasta msMax a que lleguen los flags. Nunca falla: sin
+// analítica, sin experimento o tarde, responde 'control'.
+function esperarVarianteExperimento(clave,msMax){
+  return new Promise(resolver=>{
+    if(!EXPERIMENTOS[clave]||!analiticaPermitida()||!analiticaPropiaActiva())return resolver('control');
+    let hecho=false;
+    const t=setTimeout(()=>{if(!hecho){hecho=true;resolver('control');}},Math.max(0,msMax||0));
+    const listo=()=>{if(hecho)return;hecho=true;clearTimeout(t);resolver(varianteExperimento(clave));};
+    if(_flagsEstado==='listos')return listo();
+    _esperandoFlags.push(listo);
+    pedirFlagsExperimentos(true);
+  });
 }

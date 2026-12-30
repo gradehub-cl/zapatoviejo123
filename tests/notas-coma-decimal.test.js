@@ -130,7 +130,11 @@ chk('guardarla sin tocar el número deja 4.75',run("S.ramos[0].categorias.find(c
 run("openEditHistRamoModal('h1','hr')");
 const histMostrado=(porId('modal-content').innerHTML.match(/id="m-hist-avg" value="([^"]*)"/)||[])[1];
 porId('m-hist-avg').value=histMostrado;run("confirmEditHistRamo('h1','hr')");
-chk('historial: el promedio mostrado con coma se guarda como ese mismo número',/^\d,\d$/.test(histMostrado||'')&&run("S.historial[0].ramos[0].avgOverride")===Number(histMostrado.replace(',','.')),`mostró «${histMostrado}»`);
+// Guardar sin tocar el campo no congela el promedio calculado como corrección
+// manual; escribir el número con coma sí lo guarda como ese número.
+chk('historial: guardar sin tocar el promedio mostrado con coma no lo vuelve corrección',/^\d,\d\d?$/.test(histMostrado||'')&&run("S.historial[0].ramos[0].avgOverride")===undefined&&run("histRamoAvg(S.historial[0].ramos[0],S.historial[0].ramos)")===Number(histMostrado.replace(',','.')),`mostró «${histMostrado}»`);
+run("openEditHistRamoModal('h1','hr')");porId('m-hist-avg').value='5,7';run("confirmEditHistRamo('h1','hr')");
+chk('historial: «5,7» escrito con coma se guarda como 5.7',run("S.historial[0].ramos[0].avgOverride")===5.7);
 // Simulador del semestre: el campo parte con la nota real y se puede reescribir igual.
 sembrar();run('simGlobalState={};renderSimGlobalList()');
 const simMostrado=(porId('simg-list').innerHTML.match(/class="simg-val [^"]*"[^>]*? value="([^"]*)"/)||[])[1];

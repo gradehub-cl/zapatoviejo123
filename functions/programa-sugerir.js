@@ -143,7 +143,7 @@ async function pdfCabe(pedir,config,pdf){
   if(config.proveedor!=='anthropic')return true;
   const r=await pedir(ENDPOINTS.anthropic_contar,{method:'POST',headers:cabeceras(true,config.clave),
     body:JSON.stringify({model:config.modelo,system:INSTRUCCION,messages:mensajesAnthropic(pdf)}),
-    redirect:'error',signal:AbortSignal.timeout(30000)});
+    redirect:'manual',signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw Error('Conteo');
   const n=JSON.parse(new TextDecoder().decode(await bytesLimitados(r,4096)))?.input_tokens;
   if(!Number.isInteger(n)||n<1)throw Error('Conteo');
@@ -163,7 +163,7 @@ async function leerProveedor(pedir,proveedor,modelo,clave,pdf,uso={}){
       {type:'input_text',text:'Extrae cómo se calcula la nota final de este curso.'}]}],
     text:{format:{type:'json_schema',name:'programa_academico',strict:true,schema:esquema}},
   };
-  const r=await pedir(ENDPOINTS[proveedor],{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(120000)});
+  const r=await pedir(ENDPOINTS[proveedor],{method:'POST',headers,body:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(120000)});
   if(!r.ok)throw Error('Proveedor');
   const resultado=JSON.parse(new TextDecoder().decode(await bytesLimitados(r,256000)));
   // Se cobra aunque la respuesta no sirva: se suma antes de validarla.
@@ -204,7 +204,7 @@ export async function sugerirPrograma(request,env,pedir=fetch){
   if(!UUID.test(datos?.id||'')||!['boolean','undefined'].includes(typeof datos.coordinado))return json(400,{estado:'datos'});
   const headers={apikey:PUBLICA,Authorization:token[0],'Content-Type':'application/json'};
   const rpc=(nombre,args)=>pedir(BASE+'/rest/v1/rpc/'+nombre,{
-    method:'POST',headers,body:JSON.stringify(args),redirect:'error',signal:AbortSignal.timeout(12000),
+    method:'POST',headers,body:JSON.stringify(args),redirect:'manual',signal:AbortSignal.timeout(12000),
   });
   try{
     const consultar=await rpc('programa_ia_archivo',{p_id:datos.id});
@@ -224,7 +224,7 @@ export async function sugerirPrograma(request,env,pedir=fetch){
     if(!['anthropic','openai'].includes(config.proveedor)||!config.modelo||!config.clave||!Number.isInteger(cupo)||cupo<1||cupo>1000)
       return json(503,{estado:'desactivado'});
     const privado=await pedir(BASE+'/storage/v1/object/authenticated/programas/'+ruta.join('/'),{
-      headers:{apikey:PUBLICA,Authorization:token[0]},redirect:'error',signal:AbortSignal.timeout(15000),
+      headers:{apikey:PUBLICA,Authorization:token[0]},redirect:'manual',signal:AbortSignal.timeout(15000),
     });
     if(!privado.ok)return json(422,{estado:'archivo'});
     const pdf=await bytesLimitados(privado,archivo.bytes);

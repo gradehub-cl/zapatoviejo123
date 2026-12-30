@@ -1,5 +1,6 @@
 package cl.gradehub.app;
 
+import android.content.Context;
 import android.util.Base64;
 
 import com.getcapacitor.JSObject;
@@ -18,6 +19,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -31,11 +33,39 @@ public final class GradeHubCanvas extends Plugin {
     private CanvasTokens tokens;
 
     @Override
-    public void load() {
+    public void load() { tokens = deposito(getContext()); }
+
+    private static CanvasTokens deposito(Context contexto) {
         synchronized (GradeHubCanvas.class) {
-            if (deposito == null) deposito = new CanvasTokens(getContext().getApplicationContext());
-            tokens = deposito;
+            if (deposito == null) deposito = new CanvasTokens(contexto.getApplicationContext());
+            return deposito;
         }
+    }
+
+    // La hoja de la UC (GradeHubPortalUC) entrega la sesión que abrió Canvas.
+    // Queda en memoria solo si Canvas la acepta; `aviso` corre fuera del hilo principal.
+    static void conectarSesion(Context contexto, String cuentaUsuario, String sesion, Consumer<Boolean> aviso) {
+        if (!CanvasPolitica.cuentaValida(cuentaUsuario) || !CanvasPolitica.sesionCanvasValida(sesion)) {
+            aviso.accept(false);
+            return;
+        }
+        String cuenta = cuentaUsuario.toLowerCase(Locale.ROOT);
+        CanvasTokens guardadas = deposito(contexto);
+        UUID intento = guardadas.iniciar(cuenta);
+        RED.execute(() -> {
+            boolean conectado = false;
+            try {
+                HTTP.pedir("users/self", SIN_PARAMETROS, sesion, false);
+                conectado = guardadas.terminarSesion(cuenta, intento, sesion);
+            } catch (CanvasHttp.Fallo ignorado) {
+                guardadas.terminarSesion(cuenta, intento, null);
+            }
+            aviso.accept(conectado);
+        });
+    }
+
+    static void olvidarSesion(Context contexto, String cuenta) {
+        deposito(contexto).olvidarSesion(cuenta.toLowerCase(Locale.ROOT));
     }
 
     private String cuenta(PluginCall call) {
@@ -50,7 +80,10 @@ public final class GradeHubCanvas extends Plugin {
         String cuenta = cuenta(call);
         if (cuenta == null) return;
         try {
-            call.resolve(new JSObject().put("conectado", tokens.leer(cuenta) != null).put("pdfOriginal", true));
+            CanvasTokens.Lectura lectura = tokens.leer(cuenta);
+            call.resolve(new JSObject().put("conectado", lectura != null)
+                .put("sesion", lectura != null && lectura.cifrado == null)
+                .put("pdfOriginal", true).put("cuentaUC", true));
         } catch (Exception e) {
             call.reject("No pudimos revisar la conexión de Canvas en este teléfono.");
         }
@@ -120,7 +153,8 @@ public final class GradeHubCanvas extends Plugin {
             call.reject("No pudimos leer la conexión de Canvas en este teléfono.");
             return;
         }
-        if (lectura == null) {
+        // La sesión de la cuenta UC nunca sale del teléfono: el agente usa un token.
+        if (lectura == null || lectura.cifrado == null) {
             call.reject("Conecta Canvas primero.", "401");
             return;
         }

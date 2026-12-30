@@ -21,5 +21,6 @@ c.run("delete lab.sigla;lab.origen={ramoKey:'SYN154'}");assert.equal(c.run('ramo
 c.run("delete lab.origen;delete cat.aporta.sigla;lab.nombre='Laboratorio sintético'");assert.equal(c.run('ramoVinculado(cat).id'),'lab','ramo legado por nombre');
 c.run("cat.aporta.sigla='SYN154';lab.sigla='OTR999'");assert.equal(c.run('ramoVinculado(cat)'),null,'código distinto no se enlaza por homónimo');
 c.run("S.ramos=[cat]");assert.equal(c.run('contextoVinculoRamo(cat).soloCatedra'),true);assert(c.run('contextoVinculoRamo(cat).html').includes('30%'));assert.equal(c.run('contextoVinculoRamo(cat).falta'),true);
+c.run('cat.aporta.peso=33.33');{const h=c.run('contextoVinculoRamo(cat).html');assert(h.includes('33,33%'),'peso con decimales usa coma');assert(!h.includes('33.33'));}c.run('cat.aporta.peso=30');
 const antes=c.run('JSON.stringify(S.ramos)');c.run('contextoVinculoRamo(cat);ramoVinculado(cat)');assert.equal(c.run('JSON.stringify(S.ramos)'),antes);
 console.log('PASS Dinámica: enlace estable/legado, 70/30, acta propia, falta laboratorio y solver');

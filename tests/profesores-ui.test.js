@@ -31,8 +31,8 @@ ctx.ramoProgress=()=>avance;ctx.ramoCompletamenteEvaluado=()=>completo;
   respuestas.profesor_docente_estado={nombre_publico:'Lucas José Irarrázaval Bulnes',mi_nombre:'Lucas José Irarrázaval Bulnes'};
   respuestas.profesor_calificacion_estado={total:12,promedio:4.3,mi_estrellas:4,mi_otro:'Amable',puede_calificar:true};
   await ctx.renderDocenteRamo(r);
-  assert.match(raiz.innerHTML,/Lucas J\. Irarrázaval/);assert.match(raiz.innerHTML,/4\.3<\/strong>/);
-  assert.match(raiz.innerHTML,/aria-label="Profesor Lucas José Irarrázaval Bulnes\. Promedio 4\.3 de 5\. Ver su ficha"/,'rediseño 2026-12: la línea del profe abre su ficha');
+  assert.match(raiz.innerHTML,/Lucas J\. Irarrázaval/);assert.match(raiz.innerHTML,/4,3<\/strong>/);
+  assert.match(raiz.innerHTML,/aria-label="Profesor Lucas José Irarrázaval Bulnes\. Promedio 4,3 de 5\. Ver su ficha"/,'rediseño 2026-12: la línea del profe abre su ficha');
   assert.doesNotMatch(raiz.innerHTML,/Profesor:|12 calificaciones|Amable/);assert.equal(boton.hidden,true,'desaparece después de calificar');
   await ctx.pintarProfesorEditarRamo(r);
   assert.match(elements['editar-profe'].innerHTML,/Lucas J\. Irarrázaval[\s\S]*Tu calificación: 4 de 5/);
@@ -43,10 +43,14 @@ ctx.ramoProgress=()=>avance;ctx.ramoCompletamenteEvaluado=()=>completo;
   // Sin nombre publicado en la sección, igual muestra las estrellas del que informaste.
   respuestas.profesor_docente_estado={nombre_publico:null,mi_nombre:'Pamela Mena'};
   respuestas.profesor_calificacion_estado={docente:'Pamela Mena',total:3,promedio:4,mi_estrellas:5,puede_calificar:true};
-  await ctx.renderDocenteRamo(r);assert.match(raiz.innerHTML,/Pamela Mena[\s\S]*4\.0<\/strong>/);
-  assert.match(raiz.innerHTML,/aria-label="Profesor Pamela Mena\. Promedio 4\.0 de 5\./);
+  await ctx.renderDocenteRamo(r);assert.match(raiz.innerHTML,/Pamela Mena[\s\S]*4,0<\/strong>/);
+  assert.match(raiz.innerHTML,/aria-label="Profesor Pamela Mena\. Promedio 4,0 de 5\./);
   ctx.supabaseClient.rpc=async()=>({error:{message:'red caída'}});
   await ctx.renderDocenteRamo(r);assert.equal(boton.hidden,false);assert.equal(boton.textContent,'Reintentar');assert(toasts.length);
+  // Sin señal no se interrumpe por el profe: queda la línea que ya se sabía y ningún aviso.
+  const avisosAntes=toasts.length;ctx.navigator={onLine:false};
+  await ctx.renderDocenteRamo(r);assert.equal(toasts.length,avisosAntes);assert.equal(boton.hidden,true);assert.match(raiz.innerHTML,/Pamela Mena/);
+  ctx.navigator={onLine:true};
   ctx.supabaseClient.rpc=async n=>({data:[n==='profesor_docente_estado'?{nombre_publico:'<img src=x onerror=alert(1)>',mi_nombre:null}:{total:0,puede_calificar:true}]});
   await ctx.renderDocenteRamo(r);assert.doesNotMatch(raiz.innerHTML,/<img/);assert(!boton.attrs['aria-label'],'el reintento no deja un nombre accesible obsoleto');
   const resolvers=[];ctx.supabaseClient.rpc=()=>new Promise(resolve=>resolvers.push(resolve));

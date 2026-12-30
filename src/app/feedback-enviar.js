@@ -8,7 +8,7 @@ function correoSugerenciaHref(categoria='sugerencia',mensaje=''){
     `Nombre para mostrar: ${S.userName||'No indicado'}`,
     `Universidad: ${universidad}`,
     `Carrera: ${carrera}`,
-    `Semestre: ${S.careerSemestre||'No indicado'}°`,
+    `Semestre: ${S.careerSemestre?S.careerSemestre+'°':'No indicado'}`,
   ];
   const detalle=String(mensaje||'').trim();
   const cuerpo=['Hola, GradeHub:','',`Tipo: ${tipo}`,'',...perfil,'','Detalle:',detalle||''].join('\n');

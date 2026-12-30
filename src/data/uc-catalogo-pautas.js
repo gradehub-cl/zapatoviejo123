@@ -78,9 +78,11 @@ const PRESETS_UC_CATALOGO={
   // UC ya tienen en la app sin ponderaciones. Fuera de malla, pero todo
   // estudiante UC toma teológicos; mismo criterio de Lucas (cada evaluación con
   // su peso y cantidad). Registro en docs/programas-uc-catalogo-2026.json.
-  'Fin de los Tiempos. Mitos y Realidad':{sigla:'TTF073',evals:[['Informe de película',15],['Control de lectura',25],['Prueba escrita',30],['Examen final oral',30]]},
-  'Cristianismo y Disidencia: Una Mirada Histórica':{sigla:'TTF081',evals:[['Pruebas parciales',60,{slots:3}],['Examen final',40]],reglasDelCurso:['Programa del catálogo UC (TTF081). Se exige al menos 75% de asistencia; la app no registra asistencia']},
-  'Arte y Revelación':{sigla:'TTF100',evals:[['Pruebas',60,{slots:2}],['Ensayo',40]]},
+  // Como los demás teológicos (uc-pautas.js), no son coordinados: cada profesor
+  // arma sus ponderaciones. Se ofrecen como las del catálogo, no se cargan solas.
+  'Fin de los Tiempos. Mitos y Realidad':{sigla:'TTF073',coordinado:false,evalsReferencia:[['Informe de película',15],['Control de lectura',25],['Prueba escrita',30],['Examen final oral',30]]},
+  'Cristianismo y Disidencia: Una Mirada Histórica':{sigla:'TTF081',coordinado:false,evalsReferencia:[['Pruebas parciales',60,{slots:3}],['Examen final',40]],reglasDelCurso:['Programa del catálogo UC (TTF081). Se exige al menos 75% de asistencia; la app no registra asistencia']},
+  'Arte y Revelación':{sigla:'TTF100',coordinado:false,evalsReferencia:[['Pruebas',60,{slots:2}],['Ensayo',40]]},
 };
 // Se suman a PRESETS_UC sin reemplazar ninguna clave que ya exista.
 for(const [k,v] of Object.entries(PRESETS_UC_CATALOGO))if(!(k in PRESETS_UC))PRESETS_UC[k]=v;

@@ -1,5 +1,8 @@
 # UACh, Derecho
 
+> La malla y 23 pautas ya están cargadas, y el reglamento que acá figura sin leer
+> ya se leyó: [mallas-uach](../../../mallas-uach.md).
+
 Corte: **27 de noviembre de 2026**. Continúa el [inventario](../README.md). Es una
 carrera, Derecho (Valdivia y Puerto Montt), y es **la fuente más completa para
 pautas** de las leídas hasta ahora: programas vigentes y todos con sus pesos.

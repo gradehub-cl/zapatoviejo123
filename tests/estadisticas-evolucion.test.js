@@ -25,9 +25,32 @@ serie=calcular([ramo('Cátedra',10,[cat('Prueba',100,[nota('Cátedra',6)])],{apo
 serie=calcular([ramo('Descartes',10,[cat('Controles',100,[nota('Baja',1),nota('Alta',7),nota('Otra',5)],{dropLowest:{count:1}})])]);assert.equal(serie.at(-1).valor,6);
 serie=calcular([ramo('Compuerta',10,[cat('Trabajo',80,[nota('Trabajo',7)]),cat('Requisito',20,[nota('Requisito',2)])],{gates:[{type:'min_grade_required',catId:'Requisito',min:4,cap:3.9}]})]);assert.equal(serie.at(-1).valor,3.9);
 assert.deepEqual(calcular([]),[]);
-// Semana calendario local: lunes a domingo, sin asignar las notas sin fecha.
-ctx.__semana=[{nombre:'Domingo anterior',tiempo:new Date(2026,10,1).getTime()},{nombre:'Lunes',tiempo:new Date(2026,10,2).getTime()},{nombre:'Domingo',tiempo:new Date(2026,10,8,23).getTime()},{nombre:'Próximo lunes',tiempo:new Date(2026,10,9).getTime()},{nombre:'Sin fecha',tiempo:null}];
-assert.deepEqual(json("puntosRangoEvolucion('semana',__semana,[],[],null,new Date(2026,10,3))").map(p=>p.nombre),['Lunes','Domingo']);
+// Semana calendario de Chile: lunes a domingo, sin asignar las notas sin fecha.
+ctx.__semana=[['Domingo anterior','2026-11-01'],['Lunes','2026-11-02'],['Domingo','2026-11-08'],['Próximo lunes','2026-11-09']].map(([nombre,fecha])=>({nombre,...json(`fechaNotaEvolucion({fecha:'${fecha}'},{})`)})).concat({nombre:'Sin fecha',tiempo:null,fecha:null,origen:null});
+assert.deepEqual(json("puntosRangoEvolucion('semana',__semana,[],[],null,new Date(2026,10,3,12))").map(p=>p.nombre),['Lunes','Domingo']);
+// Semana, Mes y la fecha de una edición salen con el día de Chile, esté donde esté el teléfono.
+const zonaOriginal=process.env.TZ;
+try{
+  for(const zona of ['America/Santiago','Europe/Madrid']){
+    process.env.TZ=zona;
+    assert.equal(new Date('2026-12-01T01:00:00Z').getDate(),zona==='Europe/Madrid'?1:30,'la zona de prueba quedó puesta');
+    const rango=(tipo,notas,ahora)=>{
+      ctx.__zona=notas.map(n=>({nombre:n.nombre,...json(`fechaNotaEvolucion(${JSON.stringify(n)},{})`)}));
+      return json(`puntosRangoEvolucion('${tipo}',__zona,[],[],null,new Date('${ahora}')).map(p=>[p.nombre,textoFechaEvolucion(p).replace(/[.]/g,'').replace('-',' ')])`);
+    };
+    // 30-nov, 22:00 en Chile; en Madrid ya es 1 de diciembre.
+    const deNoviembre=rango('mes',[{nombre:'Evaluación',fecha:'2026-11-20'},{nombre:'Edición',editadaEn:'2026-12-01T00:30:00Z'},{nombre:'Diciembre',fecha:'2026-12-01'}],'2026-12-01T01:00:00Z');
+    assert.deepEqual(deNoviembre.map(p=>p[0]),['Evaluación','Edición'],'mes en '+zona);
+    assert.equal(deNoviembre[1][1],'30 nov','fecha de la edición en '+zona);
+    // Domingo 8-nov: la medianoche de Chile es a las 03:00Z.
+    const notas=[{nombre:'Domingo anterior',fecha:'2026-11-01'},{nombre:'Lunes',fecha:'2026-11-02'},{nombre:'Domingo 23:30',editadaEn:'2026-11-09T02:30:00Z'},{nombre:'Lunes 00:30',editadaEn:'2026-11-09T03:30:00Z'}];
+    assert.deepEqual(rango('semana',notas,'2026-11-09T02:45:00Z').map(p=>p[0]),['Lunes','Domingo 23:30'],'domingo en la noche en '+zona);
+    assert.deepEqual(rango('semana',notas,'2026-11-09T03:45:00Z').map(p=>p[0]),['Lunes 00:30'],'lunes de madrugada en '+zona);
+  }
+}finally{
+  if(zonaOriginal===undefined)delete process.env.TZ;
+  else process.env.TZ=zonaOriginal;
+}
 calcular([ramo("Actual",10,[cat("Prueba",100,[nota("Actual",5)])])]);
 run("rangoEvolucionStats='carrera'");assert(run('contenidoEvolucionStatsHTML()').includes('data-evolucion-rango="semestre" aria-pressed')||run("rangoEvolucionStats==='semestre'"));
 assert.equal(run('rangoEvolucionStats'),'semestre','el valor anterior Carrera vuelve a Semestre sin escribir S');
@@ -38,6 +61,12 @@ const h=run("rangoEvolucionStats='semestre';contenidoEvolucionStatsHTML()");asse
 assert(h.includes('Media 5,00')&&!h.includes('4,0 · referencia'),'la clave nombra la media del rango');
 calcular([ramo('<Inventado>',10,[cat('Prueba',100,[nota('<P1>',5)])])]);const unico=run('contenidoEvolucionStatsHTML()');assert(unico.includes('left:50.000%'));assert(unico.includes('&lt;P1&gt;'));assert(!unico.includes('<Inventado>'));assert(unico.includes('aria-valuemax="0"'));
 assert(!run('contenidoEvolucionStatsHTML()').includes('data-evolucion-rango="carrera"'),'sin archivos no ofrece Carrera');
+// Sin ninguna fecha, el eje dice qué nota es cada punta en vez de «Sin fecha» dos veces.
+calcular([ramo('Sin fechas',10,[cat('Prueba',100,[nota('P1',5),nota('P2',4)])])]);
+const eje=()=>run('contenidoEvolucionStatsHTML()').match(/stats-evolucion-fechas"[^>]*>(.*?)<\/div>/)[1];
+assert.equal(eje(),'<span>Primera nota</span><span>Última nota</span>');
+calcular([ramo('Una con fecha',10,[cat('Prueba',100,[nota('P1',5),nota('P2',4,{fecha:'2026-09-10'})])])]);
+assert(/^<span>Primera nota<\/span><span>10 sep/i.test(eje()),eje());
 // La línea de tiempo parte por cinco hitos recientes y conserva todo el detalle.
 ctx.__hitos=Array.from({length:14},(_,i)=>({nombre:'Evaluación '+i,ramo:'Ramo propio',nota:4+i/10,valor:5,delta:i%2?-.1:.1,fecha:'2026-11-03',tiempo:new Date(2026,10,3).getTime(),origen:'evaluacion'}));
 const linea=run('lineaTiempoEvolucionHTML(__hitos)');assert.equal((linea.match(/<li>/g)||[]).length,5);assert(linea.indexOf('Evaluación 13')<linea.indexOf('Evaluación 12'));assert(linea.includes('↑ +0,10'));assert(linea.includes('↓ −0,10'));assert(linea.includes('Ver más'));
@@ -48,10 +77,30 @@ assert(colores.includes('<strong class="bad" style="color:'+run('getColor(3)')+'
 assert(colores.includes('<strong class="warn" style="color:'+run('getColor(4.5)')+'">4,50</strong>'));
 assert(colores.includes('<strong class="good" style="color:'+run('getColor(6)')+'">6,00</strong>'));
 assert(colores.includes('Promedio 5,0 <span class="es-sube">↑ +0,10 puntos</span>'));
-const contorno=run('contornoAvanceStatsHTML(36)');assert(contorno.includes('stroke-dasharray="36 100"'));assert(contorno.includes('pathLength="100"'));assert(!contorno.includes('anillo'));assert(contorno.includes('36%'));
+// El detalle del punto tocado no agrega «puntos» a «Sin cambio» ni a «Primer promedio».
+ctx.__detalle=[null,0,.1].map((delta,i)=>({nombre:'Control '+i,ramo:'Sintético',nota:5,valor:5+i/10,delta,fecha:'2026-10-2'+i,tiempo:new Date(2026,9,20+i).getTime(),origen:'evaluacion'}));
+const detalles=[...run("rangoEvolucionStats='semestre';cacheEvolucionStats={clave:JSON.stringify([S.tenant,S.ramos]),puntos:__detalle};contenidoEvolucionStatsHTML()").matchAll(/data-detalle="([^"]*)"/g)].map(m=>m[1]);
+assert.equal(detalles.length,3);
+assert(detalles[0].endsWith(' · Primer promedio'),detalles[0]);
+assert(detalles[1].endsWith(' · Nota 5,00 · Sin cambio'),detalles[1]);
+assert(detalles[2].endsWith(' · +0,10 puntos'),detalles[2]);
+assert(!detalles.join('|').includes('Sin cambio puntos'));
+const barra=run('avanceSemestreHTML(36)');assert(barra.includes('width:36%')&&barra.includes('aria-valuenow="36"')&&barra.includes('36% del semestre evaluado'));
 // El rango no vuelve a pedir datos ni repinta otros bloques ni mueve el scroll.
-const scroll={scrollTop:411},zona={innerHTML:'',closest:()=>scroll,querySelector:()=>({focus(o){assert.equal(o.preventScroll,true)}})};
-ctx.document.getElementById=id=>{assert.equal(id,'stats-evolucion-contenido');return zona;};run('enlazarGraficosEvolucion=()=>{}');const antes=run('JSON.stringify(S)');run("cambiarRangoEvolucionStats('mes')");assert.equal(scroll.scrollTop,411);assert.equal(run('JSON.stringify(S)'),antes);
+// La tarjeta vive en Inicio y en Estadísticas: el rango repinta las dos (antes
+// un id repetido hacía que Estadísticas cambiara la de Inicio) y el foco vuelve
+// solo a la que se tocó.
+const scroll={scrollTop:411},focos=[];
+const zonaFalsa=nombre=>({innerHTML:'',closest:sel=>sel==='.scroll'?scroll:null,querySelector:()=>({focus(o){assert.equal(o.preventScroll,true);focos.push(nombre);}})});
+const zonaInicio=zonaFalsa('inicio'),zona=zonaFalsa('stats');
+ctx.document.querySelectorAll=sel=>{assert.equal(sel,'[data-evolucion-contenido]');return [zonaInicio,zona];};
+const botonStats={closest:sel=>{assert.equal(sel,'[data-evolucion-contenido]');return zona;}};ctx.__boton=botonStats;
+run('enlazarGraficosEvolucion=()=>{}');const antes=run('JSON.stringify(S)');run("cambiarRangoEvolucionStats('mes',__boton)");assert.equal(scroll.scrollTop,411);assert.equal(run('JSON.stringify(S)'),antes);
+assert(zona.innerHTML&&zona.innerHTML===zonaInicio.innerHTML,'las dos tarjetas quedan con el mismo rango');
+assert.deepEqual(focos,['stats'],'el foco vuelve a la tarjeta tocada, no a la de Inicio');
+assert(/cambiarRangoEvolucionStats\('semana',this\)/.test(zona.innerHTML),'el botón se pasa a sí mismo');
+assert(!/id="stats-evolucion-contenido"|id="stats-evolucion-hitos"/.test(run('tarjetaEvolucionStatsHTML(5)')),'sin id repetibles en las zonas');
+assert(/id="stats-evolucion-titulo"/.test(run('tarjetaEvolucionStatsHTML(5)')),'la tarjeta se nombra con su título');
 const html=zona.innerHTML;run("cambiarRangoEvolucionStats('invalido');cambiarRangoEvolucionStats('carrera')");assert.equal(zona.innerHTML,html);
 // Cache de lectura: alternar rangos no vuelve a recorrer cientos de notas.
 calcular([ramo('Muchos',10,[cat('Pruebas',100,Array.from({length:200},(_,i)=>nota('Nota '+i,4+i%3)))])]);run('cacheEvolucionStats=null;var gpaReal=gpa,cuentasGpa=0;gpa=r=>{cuentasGpa++;return gpaReal(r)};modeloEvolucionStats()');assert.equal(run('cuentasGpa'),200);run('modeloEvolucionStats();contenidoEvolucionStatsHTML()');assert.equal(run('cuentasGpa'),200);run('S.ramos[0].categorias[0].notas[0].valor=7;modeloEvolucionStats()');assert.equal(run('cuentasGpa'),400);

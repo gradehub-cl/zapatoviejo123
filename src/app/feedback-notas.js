@@ -53,11 +53,21 @@ function animarPromedio(el,antes,despues,tipo,ramo){
 function mostrarEcoGpa(antes,despues){
   if(!cambioDePromedio(antes,despues))return;
   document.getElementById('grade-gpa-echo')?.remove();
+  // Mismo redondeo que Inicio: si las dos cifras se ven iguales, no hay aviso.
+  const a=fmtPromedio(antes),d=fmtPromedio(despues);
+  if(a===d)return;
   const fila=document.querySelector('.ramo-hero-num-row');if(!fila)return;
   const eco=document.createElement('span');
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
-  eco.textContent=`Promedio general ${nf(antes)} → ${nf(despues)}`;
+  eco.textContent=`Promedio del semestre ${a} → ${d}`;
   fila.appendChild(eco);
+  // Va arriba a la derecha de la tarjeta, sin mover las casillas de abajo. Con
+  // letra grande o un título largo no cabe: ahí toma su propia línea.
+  const lbl=document.getElementById('ramo-hero-lbl');
+  if(lbl&&lbl.getBoundingClientRect&&typeof document.createRange==='function'){
+    const texto=document.createRange();texto.selectNodeContents(lbl);
+    if(texto.getBoundingClientRect().right+8>eco.getBoundingClientRect().left)eco.classList.add('en-linea');
+  }
 }
 function calificacionConceptual(raw,tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
@@ -81,9 +91,16 @@ function fechaEdicionNotaValida(valor){
   if(new Date(dia+'T00:00:00Z').toISOString().slice(0,10)!==dia)return null;
   return new Date(tiempo).toISOString();
 }
+// Siempre después de la edición anterior: si la nota la anotó un dispositivo con
+// el reloj adelantado, corregirla en otro parecía más vieja y, al sincronizar,
+// volvía la de antes.
+function horaEdicionNota(n){
+  const ahora=new Date(),antes=Date.parse(fechaEdicionNotaValida(n&&n.editadaEn)||'')||0;
+  return (antes>ahora.getTime()?new Date(antes+1):ahora).toISOString();
+}
 function asignarValorNota(n,valor){
   if(n.valor!==valor){
-    n.editadaEn=new Date().toISOString();
+    n.editadaEn=horaEdicionNota(n);
     delete n.puntos;
   }
   n.valor=valor;
@@ -96,7 +113,7 @@ function asignarCalificacionNota(n,raw,valor,tenant){
   if(conceptual&&conceptual.valor===valor)n.calificacionConceptual=conceptual.concepto;
   else delete n.calificacionConceptual;
   if(conceptoAnterior!==calificacionConceptualGuardada(n,tenant)){
-    n.editadaEn=new Date().toISOString();
+    n.editadaEn=horaEdicionNota(n);
     delete n.puntos;
   }
   return n;
@@ -112,15 +129,21 @@ function conceptosNota(tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
   return Object.keys(CALIFICACIONES_CONCEPTUALES_POR_TENANT[tenantActual]||{});
 }
+// «1,0 – 7,0» o «0 – 100»: la escala de la universidad para rotular un campo.
+// Sale de GH_REGLAS_NOTA_POR_TENANT, igual que `rangoNotasTexto()` en el error.
+function rangoNotasEtiqueta(tenant){
+  const e=gh_reglasNota(typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null)).grade_scale,d=e.max>10?0:1;
+  return nf(e.min,d)+' – '+nf(e.max,d);
+}
 function etiquetaNotaEntrada(tenant){
   const conceptos=conceptosNota(tenant);
-  return `Nota (1,0 – 7,0${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
+  return `Nota (${rangoNotasEtiqueta(tenant)}${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
 }
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
 // Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
 // Una nota conceptual guardada (D/A/R) conserva el de letras para poder corregirla.
-// Solo donde la fila abre una hoja de detalle con letras (casillas y listas): la
-// evaluación de una sola nota no tiene otra forma de escribir una conceptual.
+// Las letras se escriben en la hoja de detalle, que se abre tocando el nombre;
+// la de una evaluación de una sola nota también la pide (campoNotaHojaHTML).
 function inputModeNotaGuardada(n,tenant){return calificacionConceptualGuardada(n,tenant)?'text':'decimal';}
 function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
 
@@ -182,10 +205,12 @@ function asignarPuntosNota(n,puntos){
   const anterior=n.puntos;
   const cambio=puntos?(!anterior||puntos.obtenido!==anterior.obtenido||
     puntos.total!==anterior.total||puntos.exigencia!==anterior.exigencia):!!anterior;
-  if(cambio)n.editadaEn=new Date().toISOString();
+  if(cambio)n.editadaEn=horaEdicionNota(n);
   if(puntos)n.puntos={...puntos};else delete n.puntos;
   return n;
 }
-function textoPuntosNota(p){if(p.lineal)return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} puntos`;return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
+// Los puntos se anotan con hasta dos decimales: el aviso los dice como se
+// escribieron (38,25 no pasa a 38,3). Math.round por el punto flotante.
+function textoPuntosNota(p){const t=x=>nf(x,Number.isInteger(x)?0:Math.round(x*100)%10?2:1);if(p.lineal)return `${t(p.obtenido)} de ${t(p.total)} puntos`;return `${t(p.obtenido)} de ${t(p.total)} pts con ${t(p.exigencia)}%`;}
 // initials recibe texto plano; esc() se aplica después sobre el resultado
 function initials(s){return s.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}

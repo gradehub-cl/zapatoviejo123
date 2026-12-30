@@ -10,16 +10,76 @@ function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
   if(f&&f.fueraDeFen&&app&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
   return f&&(!f.soloApp||app)?f:null;
 }
+// El horario como paso siguiente (2026-12-23). Al empezar el semestre nadie
+// tiene notas: lo que sirve desde el primer día es saber qué clase viene. Se
+// ofrece al terminar el onboarding y, mientras no haya horario ni notas, en
+// Inicio (renderHorarioInicio). `horario_paso` mide dónde se ve y dónde se usa.
+const PERIODO_ANTES_HORARIO_DIAS=14;
+function horarioPorSubir(estado=S,fecha=new Date()){
+  if(esCuentaProfesor()||!fuenteHorarioFoto(estado.tenant,estado.carrera))return false;
+  const ramos=estado.ramos||[];
+  if(ramos.some(r=>copiarHorario(r.horario).length))return false;
+  if(!ramos.length)return true;
+  // Solo con clases en curso o por partir: en vacaciones, y en diciembre y
+  // julio, cuando ya quedan solo exámenes, no hay semana que armar.
+  if(clasesTerminadasHorario(fecha))return false;
+  const hoy=isoHoyAgenda(fecha),pronto=isoHoyAgenda(new Date(fecha.getTime()+PERIODO_ANTES_HORARIO_DIAS*864e5));
+  return ramos.some(r=>{
+    const p=periodoDeRamo(r,estado,fecha)||'',fin=p.endsWith('-1')?'06-30':p.endsWith('-2')?'11-30':null;
+    if(fin&&hoy>`${p.slice(0,4)}-${fin}`)return false;
+    return fechaEnPeriodoClases(hoy,p)||fechaEnPeriodoClases(pronto,p);
+  });
+}
+// La prueba compara mostrar este paso con no mostrarlo. Sin prueba lanzada, se muestra.
+function empujaHorario(){return varianteExperimento('horario-primer-dia')!=='sin-paso';}
+// El horario como paso siguiente para quien ya tiene ramos y no lo subió al
+// crear la cuenta (horarioPorSubir). Con una nota puesta, Inicio ya sirve sin
+// él y no se insiste. «Ahora no» vale por el semestre, en este dispositivo.
+const CLAVE_HORARIO_INICIO_NO='gh_horario_inicio_no';
+let horarioInicioVisto='';
+function claveHorarioInicio(){return (currentUser?.id||'local')+'|'+periodoDeRamosActuales();}
+function horarioInicioDisponible(){
+  if(!(S.ramos||[]).length||gpa(S.ramos)!==null||!horarioPorSubir())return false;
+  try{if(localStorage.getItem(CLAVE_HORARIO_INICIO_NO)===claveHorarioInicio())return false;}catch(e){}
+  return document.getElementById('home-nota-pendiente')?.hidden!==false&&empujaHorario();
+}
+function renderHorarioInicio(){
+  const caja=document.getElementById('home-horario');if(!caja)return;
+  if(!horarioInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
+  if(!caja.hidden&&caja.innerHTML)return;
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24">${ICONO_PROXIMO}</svg></span>
+    <div class="programa-inicio-texto">
+      <h2 id="horario-inicio-titulo">Sube tu horario</h2>
+      <p>Tus clases quedan en la Agenda, con día y hora. Sirve un pantallazo, un PDF o tu calendario.</p>
+      <button type="button" class="programa-inicio-subir" data-horario-inicio-subir>Subir mi horario</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-horario-inicio-no aria-label="Ahora no: subir mi horario"></button>`;
+  caja.hidden=false;
+  if(horarioInicioVisto!==claveHorarioInicio()){horarioInicioVisto=claveHorarioInicio();track('horario_paso',{lugar:'inicio',accion:'ver',ramos:S.ramos.length});}
+  caja.querySelector('[data-horario-inicio-subir]').addEventListener('click',()=>{
+    track('horario_paso',{lugar:'inicio',accion:'subir'});
+    abrirImportarHorarioBuscacursos();
+  });
+  caja.querySelector('[data-horario-inicio-no]').addEventListener('click',()=>{
+    track('horario_paso',{lugar:'inicio',accion:'ahora_no'});
+    try{localStorage.setItem(CLAVE_HORARIO_INICIO_NO,claveHorarioInicio());}catch(e){}
+    renderHorarioInicio();void renderProgramaInicio();
+  });
+}
 // Si la foto no se puede leer, escribir los ramos a mano sin salir del paso.
 function mostrarSalidaAManoHorario(){
   const b=document.getElementById('m-horario-a-mano');
   if(b)b.hidden=false;
 }
 function horarioAMano(){
+  if(typeof obHorario!=='undefined'&&obHorario){obHorarioAMano();return;}
   openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
 }
+let _horarioClasesDeCatalogo=false;
 let _horarioUCReconocido=null,_horarioSeccionesUC=[],_horarioClasesUC=[],_horarioAvisosUC=[],_horarioTextoPegado='';
 function abrirImportarHorarioBuscacursos(conservarTexto=false){
+  // Una foto o un texto nuevo no arrastra los enlaces de una lectura de Mi UC.
+  if(!conservarTexto&&typeof _canvasMiUC!=='undefined')_canvasMiUC=null;
   const fuente=fuenteHorarioFoto();
   if(!fuente)return;
   if(!conservarTexto)_horarioTextoPegado='';
@@ -32,11 +92,11 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">${archivos?'Sube tu horario':'Subir foto de tu horario'}</div>
     <p class="modal-desc">${archivos
-      ?`Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos en tu teléfono: <b>nada sale de tu dispositivo</b>, y revisas todo antes de agregarlo.`
+      ?`Un pantallazo de ${donde}, su PDF o tu calendario de clases (.ics). <b>Nada sale de tu dispositivo</b> y revisas todo antes de agregarlo.`
       :`Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${donde}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.`}</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC()','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">${archivos?'Elegir foto, PDF o calendario':'Elegir foto del horario'}</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?ACEPTA_ARCHIVO_HORARIO:'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?aceptaIcs(ACEPTA_ARCHIVO_HORARIO):'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
@@ -92,15 +152,21 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
   }catch(e){
     if(vigente()){
       mostrarSalidaAManoHorario();
-      estado.textContent=tipo==='pdf'
+      estado.textContent=textoLectorNoCarga(e)||(tipo==='pdf'
         ?'No pudimos abrir ese PDF. Si tiene contraseña, prueba con un pantallazo del horario.'
-        :'No pudimos leer ese calendario. Prueba con una foto de tu horario.';
+        :'No pudimos leer ese calendario. Prueba con una foto de tu horario.');
     }
     return false;
   }finally{_horarioLeyendoFoto=false;input.disabled=false;input.value='';}
   if(!vigente())return false;
   track('horario_archivo_leido',{tipo,escaneado:!!lecturas.escaneado});
   return alLeer(lecturas);
+}
+// El lector se baja aparte: si no llegó o se quedó pegado, la culpa no es del archivo.
+function textoLectorNoCarga(e){
+  const m=String(e&&e.message||'');
+  return m==='lector-pegado'?'El lector dejó de avanzar. Revisa tu conexión e intenta de nuevo, o escribe tus ramos a mano.'
+    :/-no-carga$/.test(m)?'No pudimos bajar el lector. Revisa tu conexión e intenta de nuevo.':'';
 }
 // Las lecturas de un PDF, con la forma de las de una foto. Con texto, se lee
 // directo (hasta 4 páginas); escaneado, la primera página pasa por el OCR.
@@ -243,8 +309,12 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // que ya tenía horario se le ofrece DESMARCADO: reemplazarlo es una
   // decisión, no un relleno.
   const avisosClases=[];
-  if(deFoto&&!fuente.horas){
-    const resultado=await clasesParaRevisionHorario(lecturasFoto,x=>porSigla.has(x),codigos,estado);
+  // Con texto (pegado o traído desde Mi UC) no hay grilla que leer: los días,
+  // módulos y salas de cada clase salen de BuscaCursos por sigla y sección
+  // (Lucas, 19-12-2026: Mi UC traía las secciones pero no el horario).
+  _horarioClasesDeCatalogo=!deFoto;
+  if((deFoto&&!fuente.horas)||(!deFoto&&tenant==='uc')){
+    const resultado=await clasesParaRevisionHorario(deFoto?lecturasFoto:[entrada.value],x=>porSigla.has(x),codigos,estado);
     if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
     avisosClases.push(...resultado.avisos);
     resultado.clases.forEach(({sigla,bloques:leidos,profesores,diferencias})=>{
@@ -334,6 +404,7 @@ async function reconocerHorarioGenerico(lecturasFoto){
   nuevos.forEach(r=>{r.marcado=origen!=='calendario'||!r.aMano||!!r.sigla||r.horario.some(b=>b.tipo||/\d/.test(b.sala||''));});
   _horarioUCReconocido=nuevos;_horarioSeccionesUC=completar;
   const avisos=[];
+  if(!porSigla)avisos.push('No alcanzó a bajar el catálogo de tu universidad: estos ramos entrarían sin créditos ni programa. Si puedes, revisa tu conexión y vuelve a leer tu horario.');
   if(nuevos.some(r=>r.aMano))avisos.push('Los que no están en el catálogo van con el nombre que leímos: corrígelo si hace falta.');
   if(yaTienes)avisos.push(`${yaTienes} ${yaTienes===1?'ramo ya está':'ramos ya están'} en tu semestre.`);
   if(hayHomonimos)avisos.push('Hay ramos con el mismo nombre. Revisa sus horarios en la ficha.');
@@ -358,8 +429,12 @@ const DIA_CORTO_HORARIO={L:'lun',M:'mar',W:'mié',J:'jue',V:'vie',S:'sáb',D:'do
 const textoCeldaHorario=c=>`${DIA_CORTO_HORARIO[c.dia]} mód. ${c.mod}${c.tipo?' '+c.tipo.toLowerCase():''}`;
 async function clasesParaRevisionHorario(lecturas,existe,codigos,estado){
   const celdasFoto=celdasDeFotoHorario(lecturas,existe,'uc');
-  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||semester(),avisos=[];
-  if(periodoFoto&&periodoFoto!==semester())avisos.push(`Esta foto es del período ${esc(periodoFoto)}: revisa que sea tu horario de ahora.`);
+  // En TAV los ramos son de «2027-v»: sin período en la foto, se buscan en el
+  // TAV de BuscaCursos y no en el semestre que ya cerró.
+  const deRamos=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales():null;
+  const ahora=/-v$/.test(deRamos||'')?deRamos:semester();
+  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||ahora,avisos=[];
+  if(periodoFoto&&periodoFoto!==ahora)avisos.push(`Esta foto es del período ${esc(etiquetaDeCodigo(periodoFoto,'uc')||periodoFoto)}: revisa que sea tu horario de ahora.`);
   const secciones=new Map((codigos||[]).filter(c=>c.seccion!=null).map(c=>[c.sigla,c.seccion]));
   const siglas=[...new Set([...celdasFoto.keys(),...secciones.keys()])].filter(s=>existe(s));
   const conSeccion=siglas.filter(s=>secciones.has(s));
@@ -435,20 +510,22 @@ function pintarRevisionHorarioUC(){
   </div>`).join('');
   const partes=[lista,listaSecciones,listaClases].filter(Boolean).length;
   const textoBoton=partes>1?'Aplicar lo marcado':lista?'Agregar los marcados':listaSecciones?(conHorario?'Completar los marcados':'Poner las secciones'):'Guardar el horario';
+  // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js).
+  const pasoMiUCAca=typeof pasoMiUC==='function'&&pasoMiUC()==='semestre';
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
+    ${pasoMiUCAca?encabezadoPasoMiUC('semestre'):''}<div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
     <p class="modal-desc">Revisa lo que leímos. <b>Todavía no cambiamos nada.</b> Desmarca lo que no corresponde.</p>
     ${avisos.length?`<p class="horario-importar-estado" role="status">${avisos.join(' ')}</p>`:''}
-    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases?'':'<p class="cat-empty">No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.</p>'}
+    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases?'':`<p class="cat-empty">${pasoMiUCAca?'Tu semestre ya está al día en GradeHub. No hay nada que cambiar.':'No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.'}</p>`}
     ${listaSecciones?`<p class="modal-label horario-secciones-titulo">${conHorario?'Completar los que ya tienes':'Ponerle la sección a los que ya tienes'}</p>
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
     ${listaClases?`<p class="modal-label horario-secciones-titulo">Clases de cada ramo</p>
-    <p class="horario-importar-estado">Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está. Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
+    <p class="horario-importar-estado">${_horarioClasesDeCatalogo?'Días, módulos y salas salen de BuscaCursos para tu sección.':'Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está.'} Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}
+      ${pasoMiUCAca?botonesPasoMiUC('semestre',!!partes)+(partes?'':'<button type="button" class="btn-confirm" onclick="seguirPasoMiUC(\'saltado\')">Seguir</button>'):`<button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}`}
       ${partes?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${textoBoton}</button>`:''}
     </div>`;
 }
@@ -489,6 +566,8 @@ function aplicarHorarioBuscacursos(){
   const clasesMarcadas=[...document.querySelectorAll('.horario-clases-check')]
     .filter(c=>c.checked).map(c=>(_horarioClasesUC||[])[Number(c.dataset.i)]).filter(Boolean);
   if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length){showToast('No marcaste nada',true);return false;}
+  // En el onboarding, recién ahora se crea la cuenta (onboarding-ramos.js).
+  if(typeof terminarOnboardingConHorario==='function'&&!terminarOnboardingConHorario())return false;
   const puestos=agregarRamosPropuestos(marcados);
   let actualizados=0,horarios=0;
   // Se vuelve a buscar el ramo por id Y sigla: si entretanto se borró o se le
@@ -514,12 +593,16 @@ function aplicarHorarioBuscacursos(){
     ramo.horario=bloques;horarios++;
   });
   if(!puestos&&!actualizados&&!horarios){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
+  // Desde Mi UC: el enlace de cada ramo a su Canvas (portal-uc.js).
+  const conCanvas=typeof guardarCanvasDeMiUC==='function'?guardarCanvasDeMiUC():0;
+  if(conCanvas)track('canvas_enlaces_miuc',{cantidad:conCanvas});
   save();
   if(puestos)track('ramos_horario_agregados',{cantidad:puestos});
   if(actualizados)track('secciones_horario_puestas',{cantidad:actualizados});
   if(horarios)track(fuenteHorarioFoto().horas||fuenteHorarioFoto().generico?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];_horarioTextoPegado='';
   const despues=puestos?alAgregarRamo:null;
+  const linkEsperando=typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente()?abrirAmigoPendiente:null;
   alCancelarAgregarRamo=null;
   closeModal();renderHome();
   if(horarios&&typeof renderAgenda==='function'&&typeof currentTab!=='undefined'&&currentTab==='agenda')renderAgenda();
@@ -529,6 +612,9 @@ function aplicarHorarioBuscacursos(){
   if(horarios)partes.push(horarios===1?'1 horario guardado':`${horarios} horarios guardados`);
   showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
   if(despues)despues();
+  // Con el link de un amigo esperando (abrirLinkAmigoAlCerrar): guardar el
+  // horario cerró la hoja sin pasar por él.
+  else if(linkEsperando)linkEsperando();
   // «Traer todo desde Mi UC»: siguen los semestres pasados (portal-uc.js).
   if(typeof seguirTrasHorarioMiUC==='function')seguirTrasHorarioMiUC();
   return true;

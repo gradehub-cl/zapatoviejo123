@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
-function contexto(nativa){
+function contexto(nativa,extra=[]){
   const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}});
   const llamadas={guardar:[],borrar:0,registrado:null};
   const window={addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})};
@@ -18,7 +18,7 @@ function contexto(nativa){
     localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},
     setTimeout:(f)=>{timers.push(f);return timers.length;},clearTimeout:()=>{timers.length=0;},console,URL};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js','render-agenda.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js',...extra,'render-agenda.js'].map(leer).join('\n'),ctx);
   const run=c=>vm.runInContext(c,ctx);
   run('syncToCloud=function(){};');
   run(`S.tenant='uc';S.onboardingDone=true;S.ramos=normalize({ramos:[
@@ -253,12 +253,102 @@ console.log('\n=== La nota necesaria con casillas y horas propias ===');
   chk('las tres casillas originales quedan vacías',JSON.stringify(res.original)==='[null,null,null]');
 }
 
+console.log('\n=== Nada desactualizado: lo de hoy que ya empezó, recesos y volver a la app ===');
+{
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'p1',nombre:'Prueba 1',peso:50,fecha:'2026-10-06',hora:'08:30',notas:[]},{id:'p2',nombre:'Prueba 2',peso:30,fecha:'2026-10-06',hora:'18:30',notas:[]},
+    {id:'ctl',nombre:'Controles',peso:20,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const r=c.run(`resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'))`);
+  chk('la prueba de hoy que ya empezó sale de la agenda y queda una sola vez, como «Falta la nota»',
+    !r.agenda.some(e=>e.evaluacion==='Prueba 1')&&r.pendientes.filter(p=>p.evaluacion==='Prueba 1'&&p.tipo==='sin-nota').length===1);
+  chk('la de hoy más tarde sigue siendo la próxima',r.agenda[0].evaluacion==='Prueba 2');
+  chk('el nombre de una casilla es el de la Agenda («Control 2»)',r.agenda.some(e=>e.evaluacion==='Control 2'));
+  chk('sin horario en ningún ramo lo dice',r.conHorario===false);
+  // Clases solo hasta diciembre: en enero la lista va vacía, pero horario hay.
+  chk('con horario y sin clases esta semana no dice que falta el horario',(()=>{
+    const x=c.run(`(()=>{S.ramos[0].horario=[{id:'b',dias:['L'],inicio:'08:00',fin:'09:00'}];const o=ramosConClasesEn;ramosConClasesEn=()=>[];
+      try{return resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'));}finally{ramosConClasesEn=o;}})()`);
+    return x.conHorario===true&&x.clasesProximas.length===0;})());
+
+  chk('un ramo cerrado con 4,3 va como aprobado, igual que en Inicio',c.run(`(()=>{S.ramos=normalize({ramos:[{id:'z',nombre:'Cerrado',color:'#000',gates:[],categorias:[{id:'u',nombre:'Prueba',peso:100,notas:[{id:'n',valor:4.3}]}]}]}).ramos;
+    return resumenParaWidgets(new Date(2026,9,6,12)).ramos[0].nivel;})()`)==='good');
+
+  const v=contexto(true);
+  v.run('publicarResumenWidgets()');v.correrTimers();
+  v.run('refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver a la app altiro no manda lo mismo otra vez',v.llamadas.guardar.length===1);
+  v.run('_widgetsPublicadoAt=0;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver después de un rato pone al día los widgets',v.llamadas.guardar.length===2);
+  v.run('_widgetsPublicadoAt=0;S.onboardingDone=false;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('sin sesión, volver a la app no toca los widgets',v.llamadas.guardar.length===2&&v.llamadas.borrar===0);
+}
+
+console.log('\n=== El nombre de la evaluación es el de la Agenda ===');
+{
+  // Casilla de una categoría con varias: la Agenda dice «Control 2», no el
+  // nombre guardado de la casilla («Controles 2»).
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'ctl',nombre:'Controles',peso:100,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const ev=c.run('resumenParaWidgets(new Date(2026,9,6,12))').agenda.find(e=>e.ramoId==='k');
+  chk('el widget dice «Control 2» como la Agenda',!!ev&&ev.evaluacion==='Control 2'&&ev.evaluacion===c.run('nombreEventoAgenda(agendaEvents().find(e=>e.ramo.id==="k"&&e.nota))'));
+}
+
+console.log('\n=== Widget «Hoy»: la frase de Inicio, para los días que vienen ===');
+{
+  const c=contexto(false,['app-session.js','marketplace.js','render-main.js']),en=(...f)=>`new Date(Date.UTC(${f}))`;
+  // Martes 6-10-2026, 12:00 de Chile. La Interrogación 2 es el jueves 8 a las 10:00.
+  c.run(`S.ramos[0].categorias[1].hora='10:00';`);
+  const hoy=c.run(`resumenParaWidgets(${en(2026,9,6,15)}).hoy`);
+  const vale=t=>hoy.frases.filter(f=>Date.parse(f.desde)<=t).at(-1);
+  const igual=(...f)=>{const x=vale(Date.UTC(...f)),y=c.run(`lineaHoyInicio(${en(f)})`);return y?x.titulo===y.titulo&&x.detalle===y.detalle:!x.titulo;};
+  chk('ahora dice lo mismo que Inicio',igual(2026,9,6,15)&&/^Interrogación 2 de Cálculo Sintético$/.test(hoy.frases[0].titulo));
+  chk('la víspera dice «Mañana» y ese día «Hoy», sin abrir la app',/^Mañana a las 10:00/.test(vale(Date.UTC(2026,9,7,15)).detalle)&&/^Hoy a las 10:00/.test(vale(Date.UTC(2026,9,8,4)).detalle));
+  chk('cuando empieza la prueba deja de anunciarla',vale(Date.UTC(2026,9,8,13,30)).titulo!==hoy.frases[0].titulo||!/^Hoy/.test(vale(Date.UTC(2026,9,8,13,30)).detalle));
+  chk('cada mediodía de las dos semanas coincide con Inicio',Array.from({length:13},(_,i)=>igual(2026,9,6+i,15)).every(Boolean));
+  chk('cambia a la medianoche de Chile, no a la del teléfono',hoy.frases.some(f=>f.desde==='2026-10-07T03:00:00.000Z'));
+  chk('vence a las dos semanas',hoy.hasta==='2026-10-20T03:00:00.000Z'&&hoy.frases.every(f=>f.desde<hoy.hasta));
+  chk('tocarla abre el ramo de la frase',hoy.frases[0].enlace==='cl.gradehub.app://ramo/a');
+  chk('no repite la misma frase seguida',hoy.frases.every((f,i)=>!i||f.titulo!==hoy.frases[i-1].titulo||f.detalle!==hoy.frases[i-1].detalle));
+  chk('armarla no guarda nada',c.run(`(()=>{const a=JSON.stringify(S);resumenParaWidgets(${en(2026,9,6,15)});return a===JSON.stringify(S);})()`));
+  // Con clases: al terminar una, la siguiente, a la hora exacta.
+  c.run(`S.ramos=normalize({ramos:[{id:'h',nombre:'Horario Sintético',color:'#000',gates:[],categorias:[],horario:[
+    {id:'b1',dias:['W'],inicio:'10:00',fin:'11:10',sala:'K201'},{id:'b2',dias:['W'],inicio:'14:00',fin:'15:10',sala:'K202'}]}]}).ramos;`);
+  const cl=c.run(`resumenParaWidgets(${en(2026,9,6,15)}).hoy.frases`).filter(f=>f.tipo==='clase').map(f=>f.desde.slice(5,16)+' '+f.titulo);
+  chk('el miércoles pasa de clase en clase',cl.slice(0,4).join('|')==='10-07T03:00 Horario Sintético a las 10:00|10-07T13:00 Horario Sintético, hasta las 11:10|10-07T14:10 Horario Sintético a las 14:00|10-07T17:00 Horario Sintético, hasta las 15:10');
+  // Vacaciones sin ramos: la cuenta baja sola y dura más, porque casi no se abre la app.
+  c.run(`S.ramos=[];S.historial=[{id:'z',label:'2026-2',archivedAt:Date.UTC(2026,11,20),ramos:[]}];`);
+  const v=c.run(`resumenParaWidgets(${en(2027,0,10,15)}).hoy`),quedan=v.frases.filter(f=>f.tipo==='vuelta').map(f=>Number(/\d+/.exec(f.titulo)));
+  chk('en vacaciones cuenta los días que quedan, por 45 días',quedan.length>5&&quedan.every((n,i)=>!i||n<quedan[i-1])&&v.hasta.startsWith('2027-02-24'));
+  chk('una cuenta de profesor no recibe frases',c.run(`(()=>{const f=esCuentaProfesor;esCuentaProfesor=()=>true;const x=frasesHoyWidget(${en(2026,9,6,15)},[],[]);esCuentaProfesor=f;return x.frases.every(y=>!y.titulo);})()`));
+  // Muchas frases no pueden trabar el teléfono ni pasar del máximo del plugin.
+  chk('pesa poco',JSON.stringify(hoy).length<20000);
+}
+
+console.log('\n=== «Hoy» es el día de Chile, no el del teléfono ===');
+{
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'z',nombre:'Zona Sintética',color:'#000',gates:[],categorias:[
+    {id:'i',nombre:'Interrogación',peso:100,fecha:'2026-10-08',hora:'23:00',notas:[]}]}]}).ramos;`);
+  const zonaOriginal=process.env.TZ;
+  try{
+    process.env.TZ='Europe/Madrid';
+    // 21:00 del 8 en Chile; en Madrid ya es 9.
+    chk('con el teléfono en Madrid, la evaluación de hoy sigue en la agenda',
+      c.run("resumenParaWidgets(new Date('2026-10-09T00:00:00Z'))").agenda.some(e=>e.fecha==='2026-10-08'));
+  }finally{
+    if(zonaOriginal===undefined)delete process.env.TZ;
+    else process.env.TZ=zonaOriginal;
+  }
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
   const paquete=w.slice(w.indexOf('struct GradeHubWidgets: WidgetBundle'));
-  chk('quedan próxima evaluación, promedio, pendientes, próxima clase, hoy en la u, la Actividad y la calculadora',
-    ['ProximaEvaluacionWidget()','PromedioGeneralWidget()','PendientesWidget()','ProximaClaseWidget()','ActividadPruebaWidget()','HoyEnLaUWidget()','CalculadoraNotasControl()'].every(x=>paquete.includes(x)));
+  chk('quedan hoy, próxima evaluación, promedio, pendientes, próxima clase, hoy en la u, la Actividad y la calculadora',
+    ['HoyWidget()','ProximaEvaluacionWidget()','PromedioGeneralWidget()','PendientesWidget()','ProximaClaseWidget()','ActividadPruebaWidget()','HoyEnLaUWidget()','CalculadoraNotasControl()'].every(x=>paquete.includes(x)));
   chk('«Estadísticas» se fusionó con Promedio general (rango y lo que más te exige)',!/EstadisticasWidget|ElegirEstadistica/.test(w)&&/PUEDE QUEDAR ENTRE/.test(w)&&/Lo que más te exige/.test(w));
   const familias=k=>{const i=w.indexOf('kind: "'+k+'"');return w.slice(i,w.indexOf('supportedFamilies',i)+200);};
   chk('los widgets del semestre tienen tamaño grande para iPad',['proxima-evaluacion','promedio-general','proxima-clase','hoy-en-la-u'].every(k=>/\.systemLarge/.test(familias(k))));

@@ -25,8 +25,8 @@ function buildICS(){
     // tres, que es un número falso en el calendario del estudiante. La Agenda no
     // lo hace —muestra "Peso variable"— y esto tampoco.
     const desc=(pesoEv==null
-      ?`Parte de «${e.cat.nombre}», que vale ${r2(e.cat.peso||0)}% de ${e.ramo.nombre}.`
-      :`Vale ${r2(pesoEv)}% de ${e.ramo.nombre}.`)+(e.pending?'':' Ya evaluada.');
+      ?`Parte de «${e.cat.nombre}», que vale ${pesoTexto(e.cat.peso||0)}% de ${e.ramo.nombre}.`
+      :`Vale ${pesoTexto(pesoEv)}% de ${e.ramo.nombre}.`)+(e.pending?'':' Ya evaluada.');
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${e.cat.id}-${e.ramo.id}${e.nota?'-'+e.nota.id:''}@gradehub.app`);
     lines.push(`DTSTAMP:${stamp}`);

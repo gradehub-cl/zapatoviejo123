@@ -1,7 +1,8 @@
 # UDP: carreras, reglamento y fuentes
 
 Revisión del 2026-11-26. Tenant `udp`, visible desde que entra (Lucas,
-2026-11-26). Requiere aplicar antes `supabase/universidades_udp_unab.sql`.
+2026-11-26). El SQL que la habilita es `supabase/universidades_udp_unab.sql`, que
+iba antes de mostrarla.
 
 ## Fuentes
 
@@ -18,7 +19,7 @@ No hay página de términos ni licencia; solo «© Universidad Diego Portales».
 | Reglamento | [Reglamento del Estudiante de Pregrado, Res. 16/2026](https://www.udp.cl/cms/wp-content/uploads/2026/07/REGLAMENTO-DEL-ESTUDIANTE-DE-PREGRADO-VF-2026-FINAL.pdf) | Leído |
 | Derecho | [Res. 07/2026, Reglamento de la Facultad](https://www.udp.cl/cms/wp-content/uploads/2026/03/RESOLUCION-DE-RECTORIA-No-07-APRUEBA-MODIFICACION-REGLAMENTO-DE-DERECHO-2026.pdf) | Leído; no cargado |
 | Correo | [@mail.udp.cl](https://estudiantes.udp.cl/servicios-academicos/webmail/) | En `DOMINIOS_CORREO_POR_TENANT` |
-| Módulos | Guía del Estudiante 2026, p. 59: 10 módulos de 1 h 20 min desde las 8:30 | Sin cargar |
+| Módulos | Guía del Estudiante 2026, p. 59: 10 módulos de 1 h 20 min desde las 8:30 | En `BLOQUES_HORARIO.udp` ([bloques-horarios](bloques-horarios.md)) |
 | Marca | No se encontró un manual de marca público | Sin `colores`: la sigla usa el acento de la app |
 
 ## Reglamento general (Res. 16/2026)
@@ -49,8 +50,9 @@ No hay página de términos ni licencia; solo «© Universidad Diego Portales».
 
 ## Informática y Telecomunicaciones: mallas 2026 y 2020
 
-Revisión del 2026-11-28. Es la única carrera de la UDP con malla en GradeHub,
-porque su escuela publica el plan ramo por ramo con el programa de cada uno.
+Revisión del 2026-11-28. Fue la primera carrera de la UDP con malla en GradeHub,
+porque su escuela publica el plan ramo por ramo con el programa de cada uno; las
+demás entraron el 2026-12-08 desde las fichas de admisión (ver más abajo).
 Van los dos planes con estudiantes, como dos opciones de carrera:
 
 | Opción en GradeHub | Código | Ramos | Folleto | SHA-256 |

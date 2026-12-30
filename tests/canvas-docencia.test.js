@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Canvas sintético: lectura, revisión, caché de sesión y registro de profesores.
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
 const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ids=new Map(),checks=new Map(),almacen=new Map();

@@ -12,8 +12,12 @@ let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail
 
 const saca=n=>(render.match(new RegExp('\\nfunction '+n+'\\([\\s\\S]*?\\n\\}'))||[''])[0];
 const ctx={r2:v=>Math.round(v*100)/100,esc:v=>String(v),agendaOrdenActual:'recomendado',
-  pesoEventoAgenda:()=>10};
+  pesoEventoAgenda:e=>e.peso===undefined?10:e.peso};
+// `pesoTexto` vive en app.js (editor de pesos); acá va el real, sacado del bundle.
+const app=fs.readFileSync(raiz+'app.js','utf8');
 vm.createContext(ctx);
+const pesoTextoSrc=(app.match(/\nfunction pesoTexto\([^\n]*\}/)||[''])[0];
+if(pesoTextoSrc)vm.runInContext(pesoTextoSrc,ctx);else{console.log('  FAIL falta pesoTexto en app.js');fail++;}
 ['resumenSemanaAgenda','resumenSemanaHTML','agendaOrdenHTML'].forEach(n=>{
   const src=saca(n);
   if(!src){console.log('  FAIL falta '+n);fail++;return;}
@@ -27,6 +31,16 @@ const lejanas=JSON.stringify([{dias:14},{dias:21},{dias:30}]);
 chk('sin nada esta semana no hay resumen semanal', corre(`resumenSemanaAgenda(${lejanas})`)===null);
 chk('y su encabezado se pinta vacío', corre(`resumenSemanaHTML(${lejanas})`)==='');
 chk('con algo esta semana sí aparece', /Próximos 7 días/.test(corre('resumenSemanaHTML([{dias:3}])')||''));
+
+console.log('\n=== El peso semanal se escribe con coma decimal ===');
+// Dos evaluaciones de 6,667% suman 13,333: se leía «13.33%» con punto.
+const decimales=corre('resumenSemanaHTML([{dias:2,peso:6.6667},{dias:5,peso:6.6666}])')||'';
+chk('dos de 6,667% dicen «13,33%»', /2 eval\. · 13,33%/.test(decimales));
+chk('y no «13.33%» con punto', !/13\.33%/.test(decimales));
+chk('con pesos enteros sigue diciendo «40%»',
+  /2 eval\. · 40%/.test(corre('resumenSemanaHTML([{dias:1,peso:25},{dias:4,peso:15}])')||''));
+chk('y sin peso conocido sigue «peso variable»',
+  /peso variable/.test(corre('resumenSemanaHTML([{dias:1,peso:null}])')||''));
 
 console.log('\n=== Pero el control de orden no se va con él ===');
 // Es el punto: el control no puede colgar de un encabezado condicional.

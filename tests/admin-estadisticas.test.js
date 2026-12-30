@@ -146,6 +146,20 @@ const tiempo=run("anilloCampanaClase(__anuncio,Date.parse('2026-10-02T12:00:00Z'
 assert.match(tiempo,/>3<\/b><span>días restantes/);assert.match(tiempo,/scaleX\(0.2500\)/);
 assert.match(tiempo,/del plazo transcurrido/);assert.match(tiempo,/Inicio ·/);assert.match(tiempo,/Fin ·/);
 assert.equal(run('anilloCampanaClase({},__ahora)'),'');
+// Días del calendario de Chile, como «Campaña por vencer» (#2233), no bloques de 24 h.
+// 18:00Z del 22-12 son las 15:00 en Chile; 13:00Z, las 10:00 del mismo día.
+ctx.__hoy={id:'hoy',estado:'publicado',titulo:'Clase',ramos_siglas:['MAT1620'],publicado_at:'2026-12-15T12:00:00Z',vence_at:'2026-12-22T18:00:00Z'};
+const terminaHoy=run("anilloCampanaClase(__hoy,Date.parse('2026-12-22T13:00:00Z'))");
+assert.match(terminaHoy,/<b>Termina hoy<\/b>/,'el día en que vence no dice «0 días restantes»');
+assert.doesNotMatch(terminaHoy,/días? restantes?/);
+assert.match(terminaHoy,/aria-label="[^"]*; termina hoy"/,'VoiceOver lee «termina hoy»');
+assert.match(run("tarjetaPanelClase(__hoy,n=>'$'+n,Date.parse('2026-12-22T13:00:00Z'))"),/<span>Termina hoy<\/span>/,'la tarjeta dice «Termina hoy»');
+// 04:00Z del 23-12 son las 01:00 del 23 en Chile; 02:00Z, las 23:00 del 22: falta un día.
+ctx.__manana={...ctx.__hoy,id:'manana',vence_at:'2026-12-23T04:00:00Z'};
+const queda1=run("anilloCampanaClase(__manana,Date.parse('2026-12-23T02:00:00Z'))");
+assert.match(queda1,/>1<\/b><span>día restante/);assert.match(queda1,/aria-label="[^"]*; queda 1 día"/);
+assert.match(run("tarjetaPanelClase(__manana,n=>'$'+n,Date.parse('2026-12-23T02:00:00Z'))"),/<span>Queda 1 día<\/span>/);
+assert.equal(run("anilloCampanaClase({...__hoy,vence_at:'no es fecha'},Date.parse('2026-12-22T13:00:00Z'))"),'','sin fecha válida no hay anillo');
 ctx.__agregados={dias:{'2026-10-01':{impresion:20},'2026-10-03':{impresion:40,contacto:15}},ramos:{MAT1620:{impresion:60}}};
 const agregadosAntes=JSON.stringify(ctx.__agregados);
 const diario=run("barrasDiasClase(__anuncio,__agregados,Date.parse('2026-10-03T12:00:00Z'))");
@@ -153,6 +167,14 @@ assert.match(diario,/Escala de 0 a 40/);assert.match(diario,/scaleY\(0.5000\)/);
 assert.equal((diario.match(/class="clase-dia-sin"/g)||[]).length,1,'día oculto sin columna de cero');
 assert.match(diario,/— Menos de 15 eventos</);assert.match(diario,/<th scope="row">2 oct<\/th><td>Menos de 15 eventos<\/td>/);
 assert.match(diario,/<summary>Ver días<\/summary>/);assert.match(diario,/<td>15<\/td>/,'solo los contactos publicables');
+// Campaña de 60 días mirada el día 51: las 31 columnas son las últimas, no las primeras.
+const diarioLargo=run("barrasDiasClase({publicado_at:'2026-10-01T12:00:00Z',vence_at:'2026-11-30T12:00:00Z'},{dias:{'2026-11-15':{impresion:200},'2026-10-05':{impresion:50}},total:{},ramos:{}},Date.parse('2026-11-20T12:00:00Z'))");
+assert.match(diarioLargo,/<th scope="row">15 nov<\/th><td>200<\/td>/,'el día reciente con datos sale en Ver días');
+assert.match(diarioLargo,/<th scope="row">20 nov<\/th>/,'la serie llega hasta hoy');
+assert.match(diarioLargo,/máximo diario · 15 nov/,'el máximo diario mira los días recientes');
+assert.match(diarioLargo,/<span>21 oct<\/span><span>20 nov<\/span>/,'el eje va del día 31 hacia atrás hasta hoy');
+assert.doesNotMatch(diarioLargo,/>5 oct</,'los primeros días de la campaña quedan fuera del tope');
+assert.equal((diarioLargo.match(/<th scope="row">/g)||[]).length,31,'31 filas en Ver días');
 assert.match(run('barrasRamosClase(__anuncio,__agregados)'),/>—<\/b>/);
 assert.equal(JSON.stringify(ctx.__agregados),agregadosAntes);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../engine.js'),'utf8'),ctx);

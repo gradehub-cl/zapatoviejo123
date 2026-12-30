@@ -155,7 +155,9 @@ function validarBorradorClase(entrada,nombresPorSigla){
   // El formulario rellena "+56 " o "@" solo: sin esta comprobación el prefijo
   // solo, sin número ni usuario, pasaba como contacto válido y el anuncio
   // llegaba a revisión con un botón que no lleva a ninguna parte.
-  if(!enlaceContactoClase(contacto_tipo,contacto_valor))return {ok:false,campo:'contacto_valor',error:ERROR_CONTACTO_CLASE[contacto_tipo]};
+  // Un material no tiene inscripción: su link es «para conseguirlo».
+  if(!enlaceContactoClase(contacto_tipo,contacto_valor))return {ok:false,campo:'contacto_valor',
+    error:tipo==='material'&&contacto_tipo==='enlace'?'Pega el link completo, que empiece con https://.':ERROR_CONTACTO_CLASE[contacto_tipo]};
   // Lista blanca: nunca aceptar un estado de publicación, marcas de pago ni
   // datos académicos del estudiante enviados junto con el formulario.
   return {ok:true,datos:{tipo,tenant,ramos_siglas:siglas,

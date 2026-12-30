@@ -93,8 +93,10 @@ async function aplicarConsensoAuto(){
     await asegurarMallasCoordinacion(S.tenant);
   let puestas=0;
   for(const r of (S.ramos||[])){
+    // Con pauta o requisitos, ponerConsensoEnRamo no hace nada: no se consulta.
+    if((r.categorias||[]).length||(r.gates||[]).length)continue;
     const especifico=await cargarConsenso(S.tenant,periodoReporte(r),seccionReporte(r));
-    if(!(r.categorias||[]).length&&(especifico||[]).some(c=>c.ramo_key===claveReporte(r)))
+    if((especifico||[]).some(c=>c.ramo_key===claveReporte(r)))
       await prepararEvidenciaCoordinacion(r);
     if(ponerConsensoEnRamo(r,especifico||[]))puestas++;
   }
@@ -115,6 +117,8 @@ function ponerConsensoEnRamo(r,cons){
   if(pautaPendiente(r))return false;                    // hay programa oficial esperando: ese manda
   const hit=cons.find(c=>c.ramo_key===claveReporte(r)&&consensoVigenteParaRamo(c,r)&&c.respaldos>=CONSENSO_AUTO);
   if(!hit)return false;
+  // Sin el examen que exige el reglamento, se ofrece en la ficha y no entra sola.
+  if(examenQueFalta(hit.estructura,S.tenant))return false;
   const pauta=pautaDeConsenso(hit.estructura);
   if(!pauta.categorias.length)return false;
   r.categorias=pauta.categorias;

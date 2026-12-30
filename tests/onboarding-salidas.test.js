@@ -62,6 +62,13 @@ chk('un diploma no declarado no se convierte en el plan común',run('!coincideBu
 // La Chile tiene su propia Actuación Teatral con el alias Teatro: lo que no
 // puede pasar es que aparezca la Actuación de la UC.
 chk('los alias UC no aparecen en otra universidad',run('carrerasDeclarables("fen").filter(c=>coincideBusquedaCarrera(c,"Teatro")).map(c=>c.n).join()==="Actuación Teatral"'));
+// Novatos escriben la carrera como la dicen, sin «en» ni «y» (marzo 2027).
+chk('«ingeniería civil informática» encuentra las de la USACH aunque digan «en Informática y …»',run('carrerasDeclarables("usach").filter(c=>coincideBusquedaCarrera(c,"ingeniería civil informática")).length')>=3);
+chk('«ing. comercial» encuentra Ingeniería Comercial',run('carrerasDeclarables("fen").some(c=>c.n==="Ingeniería Comercial"&&coincideBusquedaCarrera(c,"ing. comercial"))'));
+chk('las palabras van en el mismo nombre: «derecho medicina» no encuentra nada en la UC',run('carrerasDeclarables("uc").filter(c=>coincideBusquedaCarrera(c,"derecho medicina")).length')===0);
+chk('escribir solo conectores no encuentra cualquier carrera',run('coincideBusquedaCarrera({n:"Derecho"},"de la")')===false);
+chk('en la UDD «Derecho» pone primero Derecho y no el Bachillerato',run('ordenarBusquedaCarreras(carrerasDeclarables("udd").filter(c=>coincideBusquedaCarrera(c,"derecho")),"derecho")[0].n')==='Derecho');
+chk('en la UAndes «Medicina» pone primero Medicina',run('ordenarBusquedaCarreras(carrerasDeclarables("uandes").filter(c=>coincideBusquedaCarrera(c,"medicina")),"medicina")[0].n')==='Medicina');
 chk('Ajustes usa la misma búsqueda por nombre y alias',fs.readFileSync(raiz+'src/app/ajustes.js','utf8').includes('todas.filter(c=>coincideBusquedaCarrera(c,q))'));
 
 console.log('\nPASS: '+ok+'   FAIL: '+fail);process.exit(fail?1:0);

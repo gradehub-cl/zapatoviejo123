@@ -48,6 +48,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{PGlite}=requir
   const eventos=(await db.query("select count(*)::int n from public.trampas_eventos where tipo='tope_programas' and user_id=$1",[id(5)])).rows[0].n;
   assert.equal(eventos,1,'el tope deja un solo rastro por hora');
 
+  // Rotar la universidad del JSON no abre el consenso de todas: como mucho 2
+  // universidades distintas en 30 días. Volver a una ya consultada sigue.
+  await como(9);
+  const cambiarU=async t=>db.query("update public.user_ramos set data=jsonb_set(data,'{tenant}',to_jsonb($2::text)) where user_id=$1",[id(9),t]);
+  const entregasU=async()=>(await db.query("select array_agg(distinct tenant order by tenant) t from public.programas_entregas where user_id=$1 and clave like 'consenso|%'",[id(9)])).rows[0].t;
+  assert.equal((await consenso('uc')).length,41);
+  await cambiarU('fen');await consenso('fen');
+  assert.deepEqual(await entregasU(),['fen','uc'],'cambiarse de U una vez funciona');
+  await cambiarU('uai');await consenso('uai');
+  assert.deepEqual(await entregasU(),['fen','uc'],'la tercera universidad del mes no se entrega');
+  assert.equal((await db.query("select count(*)::int n from public.trampas_eventos where tipo='tope_programas' and user_id=$1",[id(9)])).rows[0].n,1);
+  await cambiarU('uc');
+  assert.equal((await consenso('uc',periodo,7)).length,41,'volver a la U de antes sigue funcionando');
+
   // Sin JWT de usuario (SQL Editor, service_role): sin tope, para revisiones internas.
   await db.query("select set_config('request.jwt.claim.role','service_role',false)");
   await como(0);

@@ -318,4 +318,34 @@ const usm=ramo([c('cert','Certámenes',90,[n('c1',61)]),c('tar','Tareas',10)],{o
 S.ramos=[usm];run("currentRamoId='r1';simState={};simAusencias={};");
 assert.doesNotMatch(run(`simNotaNecesaria(simProjectedRamo(S.ramos[0]),55).texto`),/asegurado|ya alcanza/,'en la USM el piso es 0, no 1');
 S.tenant='uc';
+
+console.log('=== El aviso de nota topada nombra la evaluación ===');
+// Las compuertas que crea el editor de ponderaciones (y las de Canvas) no
+// guardan `nombre`: el aviso decía «undefined bajo 4,0».
+const conTope=gate=>ramo([c('controles','Controles',60,[n('control-1',5)]),c('examen','Examen',40)],{gates:[gate]});
+const minimoExamen={type:'min_grade_required',catId:conTope({}).categorias.find(x=>x.nombre==='Examen').id,min:4,cap:3.9};
+pintar(conTope({...minimoExamen,origen:'editor'}),{notas:{examen:3}});
+assert.equal(byId('sim-delta').textContent,'Examen bajo 4,0: la nota queda topada en 3,9','sin nombre propio, el aviso usa el de la evaluación');
+assert.doesNotMatch(byId('sim-delta').textContent,/undefined/);
+pintar(conTope({...minimoExamen,nombre:'Examen final escrito'}),{notas:{examen:3}});
+assert.equal(byId('sim-delta').textContent,'Examen final escrito bajo 4,0: la nota queda topada en 3,9','una compuerta con nombre lo sigue mostrando');
+pintar(conTope({...minimoExamen,origen:'editor'}),{notas:{examen:5}});
+assert.doesNotMatch(byId('sim-delta').textContent,/topada|undefined/,'sobre el mínimo no hay aviso de tope');
+// USM (0 a 100): las cifras del aviso van sin «,0».
+const tenantAntesTope=S.tenant;
+S.tenant='usm';
+const topeUsm=ramo([c('cert','Certamen',50,[n('c1',50)]),c('examen','Examen',50)],{origen:{tenant:'usm'}});
+topeUsm.gates=[{type:'min_grade_required',catId:topeUsm.categorias.find(x=>x.nombre==='Examen').id,min:55,cap:54}];
+pintar(topeUsm,{notas:{examen:40}});
+assert.equal(byId('sim-delta').textContent,'Examen bajo 55: la nota queda topada en 54','en la USM el aviso de tope no lleva decimales');
+S.tenant=tenantAntesTope;
+
+console.log('=== Guardar una sola nota hipotética se dice en singular ===');
+run('showConfirm=(titulo,mensaje)=>{__confirmacion=mensaje}');
+pintar(conTope({...minimoExamen,origen:'editor'}),{notas:{examen:5}});
+run('simCommit()');
+assert.equal(ctx.__confirmacion,'Se agregará 1 nota hipotética como nota real en este ramo.');
+pintar(conTope({...minimoExamen,origen:'editor'}),{notas:{examen:5,controles:6}});
+run('simCommit()');
+assert.equal(ctx.__confirmacion,'Se agregarán 2 notas hipotéticas como notas reales en este ramo.');
 console.log('OK: simulador, compuertas, ausencias y ficha');

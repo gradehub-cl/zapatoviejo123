@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Agenda Evaluaciones | Horario (antes Día | Semana | Mes): vistas, día en orden, evaluaciones
 // sobre el horario y grilla del mes. Solo datos sintéticos.
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -47,6 +48,11 @@ run("agendaVista='evaluaciones'");
 run('esCuentaProfesor=()=>true');
 chk('el profesor sigue con la lista, sin pestañas',run('pintarVistaAgenda()')==='lista'&&get('agenda-vista').hidden===true);
 run('esCuentaProfesor=()=>false');
+const etiq=sala=>run(`etiquetaClaseSemana({ramo:{nombre:'R'},bloque:{tipo:'Cátedra'},clase:{inicio:'08:20',fin:'09:30',sala:${JSON.stringify(sala)}}},'lunes')`);
+chk('VoiceOver: «Sala B12» no se lee «sala Sala B12»',!/sala Sala/i.test(etiq('Sala B12'))&&/, Sala B12/.test(etiq('Sala B12')));
+chk('VoiceOver: «Lab 3» no se lee «sala Lab 3»',!/sala Lab/i.test(etiq('Lab 3'))&&/, Lab 3/.test(etiq('Lab 3')));
+chk('VoiceOver: «K201» sigue diciendo «Sala K201»',/, Sala K201$/.test(etiq('K201')));
+chk('VoiceOver: sin sala no agrega nada',!/sala/i.test(etiq('')));
 
 console.log('\n=== Día ===');
 let dia=run(`diaAgendaHTML('2026-11-18',${AHORA})`);
@@ -64,7 +70,7 @@ run('S.ramos[1].categorias[1].fecha="2026-11-10"');
 chk('lo pendiente sale solo hoy',/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-18',${AHORA})`))&&!/Fecha pasada sin nota|Revisar fecha/.test(run(`diaAgendaHTML('2026-11-20',${AHORA})`)));
 run('S.ramos[1].categorias[1].fecha="2026-11-21"');
 const sabado=run(`diaAgendaHTML('2026-11-21',${AHORA})`);
-chk('un día sin clases muestra igual su evaluación sin hora',/Tarea 4/.test(sabado)&&/Sin hora/.test(sabado));
+chk('un día sin clases muestra igual su evaluación sin hora, una sola vez',(sabado.match(/Tarea 4<\/b>/g)||[]).length===1&&/Sin hora/.test(sabado));
 const domingo=run(`diaAgendaHTML('2026-11-22',${AHORA})`);
 chk('un día vacío lo dice y ofrece lo próximo',/Nada agendado este día/.test(domingo)&&/Lo próximo: Examen · Cálculo &lt;II&gt;/.test(domingo));
 chk('bajo el Horario el día no repite lo pendiente',!/Fecha pasada sin nota|Revisar fecha|Pendientes/.test(run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`)));
@@ -83,7 +89,7 @@ const siguiente=run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:${eventos},sema
 chk('dos semanas más: sus fechas, sin «hoy» y con el examen del 2',/>Lun<b>30<\/b>/.test(siguiente)&&!/class="hoy"/.test(siguiente)&&/Examen<\/b><span class="horario-semana-eval-ramo">[^<]+<\/span><span>09:00/.test(siguiente));
 chk('sin clases ni evaluaciones no hay grilla',run(`horarioSemanaHTML([{id:'x',nombre:'X',horario:[]}],${AHORA},{eventos:[]})`)==='');
 chk('sin clases pero con evaluaciones, igual se ven',/horario-semana-eval/.test(run(`horarioSemanaHTML([],${AHORA},{eventos:${eventos}})`)));
-chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre');
+chk('rango de la semana',run("rangoSemanaAgenda('2026-11-16')")==='16 – 20 de noviembre'&&run("rangoSemanaAgenda('2026-11-30')")==='30 de noviembre – 4 de diciembre'&&run("rangoSemanaAgenda('2026-11-16',6)")==='16 – 21 de noviembre');
 
 console.log('\n=== Mes ===');
 run("agendaMesOffset=0;agendaMesSel=null");
@@ -121,9 +127,20 @@ chk('lunes 00:00 → la de ese lunes',run(`semanaBaseAgenda(${LUN})`)===0);
 chk('miércoles → la actual',run(`semanaBaseAgenda(${AHORA})`)===0);
 run('S.ramos[1].categorias[1].fecha="2026-11-22"');
 chk('sábado con una evaluación el domingo → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+run(`agendaSemanaOffset=0;renderHorarioSemana(document.getElementById('agenda-body'),${SAB})`);
+{const c=get('agenda-body').innerHTML;
+chk('con prueba el domingo, el rango llega al domingo',/agenda-nav-titulo">16 – 22 de noviembre</.test(c));
+chk('y la tira muestra también el sábado, sin saltarse un día',/data-semana-dia="2026-11-21"/.test(c)&&/data-semana-dia="2026-11-22"/.test(c));}
 run('S.ramos[1].categorias[1].fecha="2026-11-10";S.ramos[0].horario.push({id:"bs",dias:["S"],inicio:"10:00",fin:"11:00",tipo:"Ayudantía"})');
 chk('sábado con ayudantía el sábado → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+// Terminadas las clases, ese bloque ya no se pinta: quedarse en la semana
+// mostraba lunes a viernes pasados y ningún «hoy».
+chk('sábado con clase los sábados y el semestre terminado → la que viene',run(`(()=>{const real=clasesTerminadasHorario;clasesTerminadasHorario=()=>true;try{return semanaBaseAgenda(${SAB});}finally{clasesTerminadasHorario=real;}})()`)===1);
 run('S.ramos[0].horario=S.ramos[0].horario.filter(b=>b.id!=="bs")');
+// Una clase movida a este sábado también cuenta, aunque su día sea miércoles.
+run('S.ramos[0].horario[0].cambios={"2026-11-18":{fecha:"2026-11-21",inicio:"10:00",fin:"11:10"}}');
+chk('sábado con una clase movida a ese día → la actual',run(`semanaBaseAgenda(${SAB})`)===0);
+run('delete S.ramos[0].horario[0].cambios');
 run(`agendaSemanaOffset=0;renderHorarioSemana(document.getElementById('agenda-body'),${SAB})`);
 let cuerpo=get('agenda-body').innerHTML;
 chk('el sábado abre en 23 – 27 de noviembre y lo dice',/agenda-nav-titulo">23 – 27 de noviembre</.test(cuerpo)&&/La semana que viene/.test(cuerpo)&&!/data-agenda-nav="0"/.test(cuerpo));
@@ -135,7 +152,7 @@ run('agendaSemanaOffset=0;S.ramos[1].categorias[1].fecha="2026-11-21"');
 console.log('\n=== Ver la semana no es editarla ===');
 run(`S.ramos.push({id:'etica',nombre:'Ética',color:'#c2255c',gates:[],horario:[],categorias:[]});renderHorarioSemana(document.getElementById('agenda-body'),${AHORA})`);
 cuerpo=get('agenda-body').innerHTML;
-chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
+chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|Subir mi horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
 chk('un solo acceso: «Editar horario», junto a las pestañas',/>Editar horario<\/button>/.test(get('agenda-vista-accion').innerHTML)&&!/Editar horario/.test(cuerpo));
 chk('los ramos sin horario son una línea que abre lo mismo',/data-horario-accion="editar">1 ramo sin horario<span>Completar/.test(cuerpo));
 chk('arriba, la tira de días con hoy elegido; debajo, el día en orden',/class="horario-tira"[\s\S]*data-semana-dia="2026-11-18" aria-pressed="true" aria-label="Miércoles 18 de noviembre, hoy"/.test(cuerpo)&&/horario-semana-detalle" aria-label="Miércoles 18 de noviembre"[\s\S]*Se rinde hoy[\s\S]*Control 4/.test(cuerpo)&&!/Revisar fecha|Fecha pasada sin nota/.test(cuerpo));
@@ -232,6 +249,43 @@ chk('con fecha tampoco aparece en la lista, día ni mes',run(`!agendaEvents().so
 run('S.ramos[0].faltas.cantidad=7');
 chk('si la eximición deja de aplicar el examen reaparece con su horario',run(
   "agendaEvents().some(e=>e.cat.id==='fe3'&&e.hora==='16:30')"));
+
+console.log('\n=== Clases terminadas: sin clases por delante, ni en la semana ni en el widget ===');
+// Señal de cierre: el Wrapped del semestre visto en este teléfono (amigos-pantalla).
+run(`S=normalize(${JSON.stringify({tenant:'uc',ramos:[{id:'t1',nombre:'Ramo sintético',color:'#3b82f6',gates:[],
+  horario:[{id:'tb',dias:['L','W','V'],inicio:'08:20',fin:'09:30',tipo:'Cátedra',sala:'B12'}],
+  categorias:[{id:'tc',nombre:'Control 4',peso:100,directNota:true,fecha:'2026-11-18',hora:'10:00',notas:[]}]}]})})`);
+run("clasesTerminadas=()=>true");
+const diaTerminado=run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`);
+chk('hoy ya no pinta la clase de siempre',!/Cátedra · 08:20/.test(diaTerminado));
+chk('la evaluación de hoy sigue',/Control 4/.test(diaTerminado));
+chk('una semana pasada se ve como fue',run(`bloquesSemanaHorario(S.ramos,'2026-11-09',${AHORA})`).get('L')?.length===1);
+chk('en esa semana pasada no dice que tu horario ya no sale',run(`avisoSinClasesHTML('2026-11-15',${AHORA})`)==='');
+chk('el sábado, la semana de lunes a viernes ya pasó',run(`avisoSinClasesHTML('2026-11-20',new Date('2026-11-21T12:00:00-03:00'))`)==='');
+chk('en la de hoy y las que vienen, sí',['2026-11-22','2026-11-29'].every(d=>/Se terminaron las clases/.test(run(`avisoSinClasesHTML('${d}',${AHORA})`))));
+const resumenW=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('el widget no trae próxima clase',resumenW.proximaClase===null&&resumenW.clasesProximas.length===0);
+chk('y sabe por qué está vacío',resumenW.clasesTerminadas===true);
+run("clasesTerminadas=()=>false");
+const resumenN=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('sin cierre, todo como antes',resumenN.clasesProximas.length>0&&!('clasesTerminadas' in resumenN)&&/Cátedra/.test(run(`diaAgendaHTML('2026-11-20',${AHORA},{conPendientes:false})`)));
+
+console.log('\n=== En vacaciones ===');
+{
+  const pintar=cuando=>{run(`agendaSemanaOffset=0;agendaSemanaSel=null;renderHorarioSemana(document.getElementById('agenda-body'),new Date('${cuando}'))`);return get('agenda-body').innerHTML;};
+  const vacia=pintar('2026-12-26T15:00:00Z');
+  chk('sin clases ni evaluaciones no queda «Semana completa» sin nada debajo',!/horario-semana-dia/.test(vacia)&&!/Semana completa/.test(vacia)&&/horario-tira/.test(vacia));
+  chk('en el semestre el título sigue',/Semana completa/.test(pintar('2026-11-18T12:47:00Z')));
+}
+
+console.log('\n=== Dos evaluaciones a la misma hora ===');
+{
+  const ev=(id,hora)=>`{fecha:'2026-11-18',hora:'${hora}',ramo:S.ramos[0],cat:{id:'${id}',nombre:'${id}',peso:10,notas:[]},pending:true,notas:[]}`;
+  const estilos=evs=>[...run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:[${evs}]})`).matchAll(/class="horario-semana-eval"[^>]*style="([^"]*)"/g)].map(m=>m[1]);
+  const juntas=estilos([ev('uno','08:20'),ev('dos','08:20')].join());
+  chk('van lado a lado, sin taparse',juntas.length===2&&/left:calc\(0\*100%\/2\)/.test(juntas[0])&&/left:calc\(1\*100%\/2\)/.test(juntas[1])&&juntas.every(x=>/width:calc\(100%\/2\)/.test(x)));
+  chk('si no se topan, cada una usa todo el ancho',estilos([ev('uno','08:20'),ev('dos','15:00')].join()).every(x=>!/width/.test(x)));
+}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

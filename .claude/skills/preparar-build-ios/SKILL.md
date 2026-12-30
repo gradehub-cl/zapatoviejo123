@@ -18,8 +18,11 @@ npm test -- --resumen
 - Con tests rojos no hay build.
 - Sube `CURRENT_PROJECT_VERSION` (número de build) en
   `ios/App/App.xcodeproj/project.pbxproj`, en todas sus apariciones, por PR a
-  `ios`. `MARKETING_VERSION` solo cambia cuando el equipo decide una versión
-  nueva para la tienda.
+  `ios`. Mira el número en `ios`, no en `main` (ahí está atrasado), y confirma en
+  App Store Connect que el siguiente esté libre: un número ya subido se rechaza.
+- `MARKETING_VERSION` cambia cuando el equipo decide una versión nueva para la
+  tienda. Una versión ya aprobada no recibe más builds: lo siguiente necesita una
+  versión mayor (pasó con la 1.0.1, #1866). También va en todas sus apariciones.
 - Revisa que lo que debe ir en el build ya esté mergeado en `ios`.
 
 ## 2. Meter la web en la app
@@ -46,7 +49,10 @@ correr en cada build Release, incluido Archive.
 - Prueba primero en el simulador, sin firmar (comando en la guía de iOS).
 - Archive: en Xcode (Product → Archive) o con `xcodebuild archive`, esquema
   `App`, configuración Release.
-- Subida: desde Xcode Organizer con la cuenta del equipo, o con
+- El archive debe decir el equipo GradeHub SpA, no una cuenta personal.
+- Subida: desde Xcode Organizer con la cuenta del equipo. Si falla con
+  `Actor/relationships/providerId` (pasa en el Mac de Martín), exporta el `.ipa` y
+  súbelo con Transporter. La otra vía es
   `xcodebuild -exportArchive -allowProvisioningUpdates` y una clave de API de
   App Store Connect con rol Admin (`-authenticationKeyPath`,
   `-authenticationKeyID`, `-authenticationKeyIssuerID`). Una clave App Manager

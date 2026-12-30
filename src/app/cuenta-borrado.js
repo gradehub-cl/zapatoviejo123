@@ -48,7 +48,7 @@ async function revocarAppleAntesDeBorrar(){
     const {data}=await supabaseClient.auth.getSession();
     const token=data&&data.session&&data.session.access_token;
     if(!token)throw new Error('sin sesión');
-    const r=await fetch(urlRevocarApple(),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const r=await fetchConPlazo(urlRevocarApple(),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({code})},30000);
     if(r.ok)return true;
     let motivo='';try{motivo=(await r.json()).error||'';}catch(e){}
     showToast((motivo||'No pudimos desconectar tu Apple ID.')+' Tu cuenta no se borró.',true);
@@ -56,8 +56,14 @@ async function revocarAppleAntesDeBorrar(){
   }catch(e){showToast('No pudimos desconectar tu Apple ID. Revisa tu conexión: tu cuenta no se borró.',true);return false;}
 }
 
+let _eliminandoCuenta=false;
 async function eliminarCuenta(){
   if(!supabaseClient||!currentUser){showToast('Primero inicia sesión',true);return;}
+  if(_eliminandoCuenta)return;
+  _eliminandoCuenta=true;
+  try{await eliminarCuentaAhora();}finally{_eliminandoCuenta=false;}
+}
+async function eliminarCuentaAhora(){
   if(cuentaConApple(currentUser)&&typeof enAppIOS==='function'&&enAppIOS()){
     if(!await revocarAppleAntesDeBorrar())return;
   }
@@ -79,11 +85,16 @@ async function eliminarCuenta(){
     if(typeof _syncTimer!=='undefined'){clearTimeout(_syncTimer);_syncTimer=null;}
     await cerrarSesion();
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(uid);
+    // «Lo usaste la última vez» apuntaría a una cuenta que ya no existe.
+    try{localStorage.removeItem(CLAVE_ULTIMO_LOGIN);}catch(e){}
     showToast('Tu cuenta fue eliminada');
     setTimeout(()=>location.reload(),1400);
   }catch(e){
     console.warn('eliminarCuenta:',e);
-    showToast('No pudimos eliminar tu cuenta. Escríbenos a gradehub.app@gmail.com',true);
+    // Sin red no hay nada que escribirnos: basta reintentar.
+    const sinRed=(typeof navigator!=='undefined'&&navigator.onLine===false)||falloDeRed(e&&(e.cause||e));
+    showToast(sinRed?'No pudimos confirmar el borrado. Revisa tu conexión e intenta de nuevo.'
+      :'No pudimos eliminar tu cuenta. Escríbenos a gradehub.app@gmail.com',true);
   }
 }
 
@@ -100,7 +111,7 @@ function confirmResetApp(){
     if(conCuenta)await cerrarSesion();
     // Las mismas claves que borra cerrar sesión: la base de sincronización y la
     // copia previa a importar son copias completas de las notas.
-    [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY,'gradehub_plan_estudio'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(uid);
     // «Borrar datos de este dispositivo» es todo: también las copias apartadas
     // de otras cuentas que entraron en este navegador.
@@ -108,6 +119,7 @@ function confirmResetApp(){
       Object.keys(localStorage).filter(k=>k.startsWith(CACHE_APARTADA_PREFIX)).forEach(k=>localStorage.removeItem(k));
     }catch(e){}
     if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
+    if(typeof proximoLocalOlvidar==='function')proximoLocalOlvidar();
     // Ni widgets, ni Live Activities, ni avisos de pruebas de lo que se borró:
     // al recargar sin sesión nadie más los limpia, y el iPhone seguía
     // mostrando los promedios y los amigos en la pantalla de inicio.
@@ -118,7 +130,7 @@ function confirmResetApp(){
     // Lo que no alcanzó a subir no «vuelve al iniciar sesión»: se perdería.
     if(conCuenta&&!(await respaldoAlDia())){
       showConfirm('Tienes cambios sin respaldar',
-        'Lo último que anotaste no alcanzó a guardarse en la nube. Si borras los datos ahora, se pierde. Conéctate a internet y vuelve a intentarlo.',
+        'Lo último que anotaste no alcanzó a guardarse en la nube. Si borras los datos ahora, se pierde. Conéctate a internet e intenta de nuevo.',
         borrar,{label:'Borrar igual',focusCancel:true});
       return;
     }

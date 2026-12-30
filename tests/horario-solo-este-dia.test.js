@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // «Solo este día» (Martín, 2026-12-03): no ir a una clase o cambiarle el día,
 // la hora o la sala UNA fecha, sin tocar las demás semanas. Datos sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
@@ -111,4 +112,19 @@ assert.match(porId('modal-content').innerHTML,/Voy a esta clase/);
 ctx.window.Capacitor={isNativePlatform:()=>true};
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
 assert.match(porId('modal-content').innerHTML,/Solo el vie 4 de diciembre[\s\S]*Voy este día[\s\S]*Volver al horario de siempre[\s\S]*Todas las semanas/);
+// Feriado (2026-12-21): el viernes 25 de diciembre no hay clase de siempre,
+// ni en el widget ni en la semana; una que la persona cambió ese día sí sale.
+ctx.__f=estado([ramo('f',[{dias:['V'],inicio:'08:20',fin:'09:30',sala:'A1',tipo:'Cátedra'}])]);run('S=__f');
+assert.equal(run("feriadoHorario('2026-12-25')"),'Navidad');assert.equal(run("feriadoHorario('2026-12-18')"),null);
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")),[],'Navidad sin clases');
+assert.equal(js(run("clasesDeFechaHorario(S.ramos,'2026-12-18')")).length,1,'el viernes anterior sí');
+assert.equal(js(run("resumenHorarioClases(S.ramos,new Date('2026-12-24T12:00:00-03:00'))")).clasesProximas.some(c=>c.fecha==='2026-12-25'),false,'el widget no la anuncia');
+run("S.ramos[0].horario[0].cambios={'2026-12-25':{inicio:'10:00',fin:'11:00'}}");
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")).map(c=>c.inicio),['10:00'],'cambiada ese día, sale');
+run("S.ramos[0].horario[0].cambios={'2026-12-18':{fecha:'2026-12-25',inicio:'08:20',fin:'09:30'}}");
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")).map(c=>c.original),['2026-12-18'],'movida al feriado, sale');
+run("delete S.ramos[0].horario[0].cambios");
+assert.match(run("diaAgendaHTML('2026-12-25',new Date('2026-12-25T10:00:00-03:00'))"),/Feriado · Navidad\. No hay clases\./);
+assert.doesNotMatch(run("diaAgendaHTML('2026-12-25',new Date('2026-12-25T10:00:00-03:00'))"),/Nada agendado/);
+
 console.log('PASS horario solo este día: no voy, hora, sala, traslado, vuelta, validación, poda, foto, fusión, guardado y pantalla');

@@ -232,26 +232,18 @@ else {fail++;console.log('  FAIL estado de pauta parcial → '+JSON.stringify(pa
 const pautaLista=ctx.estadoPauta([{peso:60},{peso:40}]);
 if(pautaLista.total===100&&pautaLista.lista){ok++;console.log('  OK   reconoce una pauta completa');}
 else {fail++;console.log('  FAIL pauta completa → '+JSON.stringify(pautaLista));}
-const plantillaSolemnes=ctx.plantillaPauta('tres-solemnes');
-if(plantillaSolemnes.map(f=>f.nombre).join('|')==='Solemne 1|Solemne 2|Solemne 3|Examen'&&plantillaSolemnes.every(f=>f.peso===0)){ok++;console.log('  OK   plantilla de solemnes deja todos los pesos pendientes');}
-else {fail++;console.log('  FAIL plantilla de solemnes → '+JSON.stringify(plantillaSolemnes));}
-const plantillaPruebas=ctx.plantillaPauta('dos-pruebas');
-if(plantillaPruebas.map(f=>f.nombre).join('|')==='Prueba 1|Prueba 2|Examen'&&plantillaPruebas.every(f=>f.peso===0)){ok++;console.log('  OK   plantilla de pruebas no inventa ponderaciones');}
-else {fail++;console.log('  FAIL plantilla de pruebas → '+JSON.stringify(plantillaPruebas));}
-const plantillasUC=ctx.plantillasPauta('uc');
-const plantillaUC=ctx.plantillaPauta('tres-interrogaciones-lab');
-const plantillaProgramacion=ctx.plantillaPauta('dos-interrogaciones-tareas-participacion');
-const nombresPlantillasUC=plantillasUC.map(p=>p.tipo);
-if(nombresPlantillasUC.includes('tres-interrogaciones-lab')&&nombresPlantillasUC.includes('dos-interrogaciones-tareas-participacion')&&ctx.ejemploEvaluacion('uc')==='Prueba'&&plantillaUC.map(f=>f.nombre).join('|')==='Interrogación 1|Interrogación 2|Interrogación 3|Laboratorio|Examen'&&plantillaUC.find(f=>f.nombre==='Laboratorio').cantidad===3&&plantillaUC.every(f=>f.peso===0)){ok++;console.log('  OK   UC ofrece la estructura repetida de interrogaciones, laboratorio y examen sin pesos');}
-else {fail++;console.log('  FAIL plantilla UC de plan común → '+JSON.stringify({plantillasUC,plantillaUC}));}
-if(plantillaProgramacion.map(f=>f.nombre).join('|')==='Interrogación 1|Interrogación 2|Tareas|Participación|Examen'&&plantillaProgramacion.find(f=>f.nombre==='Tareas').cantidad===3&&plantillaProgramacion.every(f=>f.peso===0)){ok++;console.log('  OK   UC ofrece tareas y participación como estructura, no como ponderación');}
-else {fail++;console.log('  FAIL plantilla UC de programación → '+JSON.stringify(plantillaProgramacion));}
-// FEN no ofrece plantillas de estructura: ninguno de sus diez programas
-// oficiales es "3 solemnes + examen", así que la plantilla empujaba a una forma
-// equivocada. El placeholder sí conserva el vocabulario de la FEN.
-const plantillasFEN=ctx.plantillasPauta('fen');
-if(plantillasFEN.length===0&&ctx.ejemploEvaluacion('fen')==='Solemne'){ok++;console.log('  OK   FEN no ofrece plantillas de estructura, pero conserva su vocabulario');}
-else {fail++;console.log('  FAIL plantillas FEN → '+JSON.stringify(plantillasFEN));}
+// Los atajos arman nombres con la palabra de cada universidad. El peso lo pone
+// la persona: sin escribirlo queda en 0, nunca en un número inventado.
+const atajos=[['uc','ING-PC','Interrogación'],['uc','UC-DERECHO','Solemne'],['fen',null,'Solemne'],['uandes',null,'Prueba']];
+for(const [tenant,carrera,palabra] of atajos){
+  ctx.__u={tenant,carrera};vm.runInContext('S.tenant=__u.tenant;S.carrera=__u.carrera;S.carreraNombre=null',ctx);
+  const nombre=ctx.nombreAtajoPruebas(),tres=ctx.atajoPonderaciones([],'pruebas',3,null,nombre).nuevas.map(f=>f.nombre).join('|');
+  if(nombre===palabra&&tres===[1,2,3].map(n=>palabra+' '+n).join('|')){ok++;console.log(`  OK   atajo ${tenant} ${carrera||''} usa «${palabra}»`);}
+  else {fail++;console.log(`  FAIL atajo ${tenant} ${carrera||''} → ${nombre}: ${tres}`);}
+}
+const examenSinPeso=ctx.atajoPonderaciones([],'examen',null,0).nuevas[0];
+if(examenSinPeso.nombre==='Examen'&&examenSinPeso.peso===0&&ctx.ejemploEvaluacion('uc')==='Prueba'&&ctx.ejemploEvaluacion('fen')==='Solemne'){ok++;console.log('  OK   un atajo sin peso no inventa ponderaciones');}
+else {fail++;console.log('  FAIL atajo sin peso → '+JSON.stringify(examenSinPeso));}
 const sugerenciasUC=ctx.sugerenciasEvaluacion('uc');
 if(sugerenciasUC.includes('Interrogación 1')&&sugerenciasUC.includes('Laboratorio')&&sugerenciasUC.includes('Examen')&&['Control 1','Control 2','Control 3'].every(nombre=>sugerenciasUC.includes(nombre))&&!sugerenciasUC.includes('Control')&&!sugerenciasUC.some(nombre=>nombre.startsWith('Solemne'))){ok++;console.log('  OK   UC sugiere interrogaciones y controles numerados, no solemnes');}
 else {fail++;console.log('  FAIL sugerencias UC → '+JSON.stringify(sugerenciasUC));}
@@ -276,7 +268,7 @@ const confirmacionCopia=ctx.textoConfirmarPautaDuplicada(ramosParaCopiar[0],paut
 if(confirmacionCopia.includes('2 evaluaciones')&&confirmacionCopia.includes('No se copian notas ni fechas')&&confirmacionCopia.includes('ajustarla antes de guardar')){ok++;console.log('  OK   confirma la copia antes de dejarla editable');}
 else {fail++;console.log('  FAIL texto de confirmación → '+confirmacionCopia);}
 const pautaNodes={
-  'modal-content':{innerHTML:'',style:{},focus(){}},
+  'modal-content':{innerHTML:'',style:{},focus(){},querySelectorAll(){return[]},querySelector(){return null}},
   modal:{style:{},classList:{open:false,contains(c){return c==='open'&&this.open;},add(c){if(c==='open')this.open=true;},remove(c){if(c==='open')this.open=false;}}},
   sheet:{style:{},scrollTop:0,addEventListener(){}}
 };
@@ -285,10 +277,8 @@ ctx.document.getElementById=id=>pautaNodes[id]||stub;
 ctx.document.querySelector=sel=>sel==='.modal-sheet'?pautaNodes.sheet:stub;
 vm.runInContext("S={ramos:[{id:'sin-preset',nombre:'Economía I',origen:{tenant:'fen'},gates:[]}]};currentRamoId='sin-preset';",ctx);
 try{ctx.openPautaManualModal();
-  // El título dejó de ser "Configurar pauta": era jerga y el estudiante no viene
-  // a configurar nada, viene a escribir sus evaluaciones. Un ramo sin
-  // evaluaciones llega desde "Armar mi pauta" y el título dice eso.
-  if(pautaNodes.modal.classList.open&&pautaNodes['modal-content'].innerHTML.includes('Armar mis ponderaciones')){ok++;console.log('  OK   ramo FEN sin preset abre el editor de evaluaciones');}
+  // Un solo editor en web, Android y iPhone: el título es siempre el mismo.
+  if(pautaNodes.modal.classList.open&&pautaNodes['modal-content'].innerHTML.includes('Tus ponderaciones')){ok++;console.log('  OK   ramo FEN sin preset abre el editor de evaluaciones');}
   else {fail++;console.log('  FAIL el editor no abrió para ramo sin preset');}
 }catch(e){fail++;console.log('  FAIL ramo sin preset lanzó → '+e.message);}
 ctx.document.getElementById=getBeforePauta;ctx.document.querySelector=queryBeforePauta;

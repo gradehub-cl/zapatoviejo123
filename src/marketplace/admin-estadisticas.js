@@ -1,3 +1,14 @@
+// Un error de Supabase o del navegador no se muestra crudo («TypeError: Load
+// failed», «permission denied for function …»). Pasa solo el aviso P0001 corto
+// que escribe una RPC y los Error('…') propios del handler (sin code ni otro
+// nombre); lo demás cae al texto en español de cada pantalla. Mismo criterio
+// que mensajeErrorAmigos, que vive en el bundle del estudiante.
+function mensajeErrorAdmin(error,respaldo){
+  const code=String(error&&error.code||'');
+  if(code?code!=='P0001':!(error instanceof Error&&error.name==='Error'))return respaldo;
+  const m=String(error.message||'').replace(/^.*?exception:\s*/i,'').trim();
+  return m&&m.length<=139&&!/function|relation|permission|column|syntax|constraint|violates|fetch|network|load failed/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):respaldo;
+}
 // ─── Gráficos de Estadísticas ──────────────────────────────────────────────
 // Responde dos cosas de un vistazo: si GradeHub crece y si las clases rinden.
 // Lo que espera una decisión va primero, con su salida al lado. Sigue a
@@ -128,7 +139,7 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
     const puntos=clave=>alcance.map(d=>({eje:fechaCortaAdmin(d.dia),valor:n(d[clave]),lectura:lectura(d)}));
     const tabla={columnas:['Día','Vieron','Abrieron','Contactaron'],filas:alcance.slice().reverse().map(d=>[fechaLargaAdmin(d.dia),milesViz(n(d.vieron)),milesViz(n(d.abrieron)),milesViz(n(d.contactaron))])};
     const vista=(id,titulo,vacio,elegida,conTabla)=>vistaAdminHTML(id,elegida,columnasAdminHTML({titulo,vacio,puntos:puntos(id),sinCabeza:true,
-      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} cuentas por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
+      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} ${vieron===1?'cuenta':'cuentas'} por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
     alcanceHTML=`<div class="adm-dos"><section class="adm-tarjeta" data-adm-grupo aria-label="Alcance de los anuncios, últimos 30 días">
       <div class="adm-metricas adm-metricas-tres" role="group" aria-label="Elegir qué muestra el gráfico">
         ${metricaAdminHTML({id:'vieron',titulo:'Vieron un anuncio',valor:milesViz(vieron),pie:'30 días',elegida:true})}
@@ -249,6 +260,8 @@ function panelProfesoresAdminHTML(profesores,ahora){
       <p id="admin-profesores-vacio" role="status" hidden></p>
     </div>`;
 }
+// Contador de la lista (role="status", lo lee VoiceOver): «1 anuncio», «2 anuncios».
+const cantidadAnunciosAdmin=n=>`${n} ${n===1?'anuncio':'anuncios'}`;
 function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcance=null,historial=null){
   const filas=filasAdminHig(profesores,ahora);
   const tab=(nombre,texto)=>`<button type="button" role="tab" id="admin-tab-${nombre}" data-admin-area="${nombre}" aria-controls="admin-area-${nombre}" aria-selected="${nombre===area}" tabindex="${nombre===area?'0':'-1'}">${texto}</button>`;
@@ -266,7 +279,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
         <nav class="adm-seg" aria-label="Vistas de administración"><button type="button" data-admin-seccion="campanas" aria-pressed="true">Campañas</button><button type="button" data-admin-seccion="revision" aria-pressed="false">Por revisar</button><button type="button" data-admin-seccion="cobros" aria-pressed="false">Cobros e historial</button></nav>
         <div class="admin-hig-herramientas"><label class="admin-hig-busqueda" for="admin-hig-buscar"><span class="adm-oculto">Buscar</span><input id="admin-hig-buscar" type="search" placeholder="Profesor, anuncio o ramo" autocomplete="off"></label><label for="admin-hig-estado"><span class="adm-oculto">Estado</span><select id="admin-hig-estado">${[['','Todos'],['publicado','Publicadas'],['programado','Programadas'],['en_revision','En revisión'],['pausado','Pausadas'],['expirado','Terminadas'],['borrador','Borradores'],['agotado','Tope alcanzado'],['suspendido','Profesor no habilitado'],['eliminado','Borrados con cobros anteriores']].map(([v,t])=>`<option value="${v}"${v===vistaAdmin.estado?' selected':''}>${t}</option>`).join('')}</select></label></div>
       </div>
-      <div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
+      <div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${cantidadAnunciosAdmin(filas.length)}</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p>
     </div>`)}
@@ -293,15 +306,17 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
 
 // Un tema a la vez y lo ven todos. Navidad conserva los colores de cada persona
 // y suma la guirnalda; fuera del 1-dic al 6-ene no se ve aunque quede prendida.
-const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad']];
+// Año Nuevo hace lo mismo con chispas y fuegos artificiales, del 30-dic al 3-ene.
+const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad'],['ano_nuevo','Año Nuevo']];
 function muestraTemaFestivoAdminHTML(tema){
   if(typeof FONDOS==='undefined'||typeof ACENTOS==='undefined'||typeof prefersDark!=='function')return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">Vista previa no disponible</span>';
   const oscuro=prefersDark(),fondo=FONDOS[S.fondo]||FONDOS.neutro,acento=ACENTOS[S.acento]||ACENTOS.turquesa;
   const propia={...fondo[oscuro?'oscuro':'claro'],primary:oscuro?acento.darkPrimary:acento.primary};
-  const paleta=tema==='navidad'?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
+  const sinPaleta=tema==='navidad'||tema==='ano_nuevo';
+  const paleta=sinPaleta?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
   if(!paleta)return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">—</span>';
   const estilo=`--muestra-bg:${paleta.bg};--muestra-card:${paleta.card};--muestra-linea:${paleta.border};--muestra-fg:${paleta.fg};--muestra-acento:${paleta.primary};`;
-  return `<span class="adu-tema-muestra${tema==='navidad'?' adu-tema-navidad':''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
+  return `<span class="adu-tema-muestra${sinPaleta?' adu-tema-'+tema.replace('_','-'):''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
 }
 function temaFestivoAdminHTML(){
   const actual=typeof temaFestivo==='string'?temaFestivo:'';
@@ -454,7 +469,7 @@ async function pintarPanelAdmin(raiz){
     vistaAdmin={...vistaAdmin,seccion,busqueda:buscar.value,estado:filtro.value};
     const filas=filtrarAdminHig(filasAdminHig(profesores,ahora),vistaAdmin),ids=new Set(filas.map(f=>f.a.id));
     raiz.querySelectorAll('[data-admin-fila]').forEach(f=>{f.hidden=!ids.has(f.dataset.adminFila);});
-    raiz.querySelector('#admin-hig-cantidad').textContent=`${filas.length} ${filas.length===1?'anuncio':'anuncios'}`;
+    raiz.querySelector('#admin-hig-cantidad').textContent=cantidadAnunciosAdmin(filas.length);
     raiz.querySelector('#admin-hig-vacio').hidden=filas.length>0;
   };
   buscar.addEventListener('input',filtrar);filtro.addEventListener('change',filtrar);
@@ -540,7 +555,7 @@ async function pintarPanelAdmin(raiz){
     try{
       const {data,error}=await supabaseClient.rpc(fn,args);
       if(error&&alError&&alError(error))return;
-      if(error||data!==true){showToast(error?.message||'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.',true);return;}
+      if(error||data!==true){showToast(mensajeErrorAdmin(error,'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.'),true);return;}
       showToast(ok);await repintar();
     }catch(e){showToast('No pudimos completar la acción. Revisa tu conexión e intenta de nuevo.',true);}
   };
@@ -609,7 +624,7 @@ async function pintarPanelAdmin(raiz){
     b.disabled=true;
     try{
       const {data,error}=await supabaseClient.rpc('admin_nota_profesor',{p_user_id:b.dataset.adminNota,p_texto:caja?caja.value:''});
-      showToast(error||data!==true?(error?.message||'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
+      showToast(error||data!==true?mensajeErrorAdmin(error,'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
     }catch(e){showToast('No pudimos guardar la nota. Revisa tu conexión.',true);}
     if(b.isConnected)b.disabled=false;
   }));
@@ -636,7 +651,7 @@ async function pintarPanelAdmin(raiz){
       try{
         const resultado=await marcarCobroAdmin({p_anuncio_id:fila.dataset.adminCobro,p_publicado_at:fila.dataset.publicadoAt,
           p_estado:estado,p_monto_clp:estado==='pendiente'?null:valor});
-        if(resultado.error||resultado.data!==true){showToast(resultado.error?.message||'No se pudo guardar el cobro.',true);return;}
+        if(resultado.error||resultado.data!==true){showToast(mensajeErrorAdmin(resultado.error,'No se pudo guardar el cobro.'),true);return;}
         showToast('Cobro guardado'+(compatibilidadSqlClases.cobros?' con el SQL anterior':''));await repintar();
       }catch(e){showToast('No pudimos guardar el cobro. Intenta de nuevo.',true);}
       finally{if(guardar.isConnected)guardar.disabled=false;}

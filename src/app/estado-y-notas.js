@@ -5,14 +5,34 @@ let currentRamoId=null,openCats={},selectedSem=1,selectedCarrera=null,selectedCa
 let openHist={};
 
 let _toastTimer=null;
-function showToast(msg,isError=false){
+// `accion` ({etiqueta,alTocar}) agrega un botón al aviso, p. ej. «Deshacer»
+// después de vaciar una nota. Sin acción, el aviso es el de siempre.
+function showToast(msg,isError=false,accion=null){
   if(isError&&typeof avisoErrorNativo==='function')avisoErrorNativo();
   const t=document.getElementById('toast');
+  const conAccion=!!(accion&&typeof accion.alTocar==='function');
   t.textContent=msg;
   t.style.background=isError?'var(--red)':'var(--fg)';
+  t.classList.remove('con-accion');
+  if(conAccion){
+    const b=document.createElement('button');b.type='button';b.className='toast-accion';b.textContent=accion.etiqueta||'Deshacer';
+    b.addEventListener('click',()=>{ocultarToast();accion.alTocar();},{once:true});
+    t.appendChild(b);t.classList.add('con-accion');
+  }
+  // Con el teclado abierto, abajo queda tapado: el aviso sube con él.
+  t.style.marginBottom=typeof espacioTeclado==='function'?espacioTeclado()+'px':'';
   t.classList.add('show');
   clearTimeout(_toastTimer);
-  _toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+  // Con un botón hay que alcanzar a leerlo y tocarlo: más tiempo en pantalla.
+  _toastTimer=setTimeout(ocultarToast,conAccion?6000:2800);
+}
+// Al irse también se vacía: transparente seguía ahí para VoiceOver y el teclado,
+// con el texto viejo y un «Deshacer» invisible que todavía funcionaba.
+function ocultarToast(){
+  const t=document.getElementById('toast');
+  clearTimeout(_toastTimer);
+  t.classList.remove('show','con-accion');
+  _toastTimer=setTimeout(()=>{t.textContent='';},300);
 }
 // ¿Está disponible localStorage? (en sandbox/preview o navegación privada puede estar bloqueado)
 let _storageOK=true;
@@ -20,6 +40,7 @@ try{const k='__fen_test__';localStorage.setItem(k,'1');localStorage.removeItem(k
 catch(e){_storageOK=false;}
 
 function save(){
+  if(typeof calculoRamo!=='undefined')calculoRamo.olvidarMemoriaDeCalculo();
   // De qué semestre son los ramos actuales (historial-periodos.js).
   sellarPeriodoRamos(S);
   // Se sella acá y no solo al cargar: un ramo agregado en esta sesión, o uno
@@ -34,7 +55,7 @@ function save(){
     if(def?.eximicion?.notaExamen==='maxima')r.eximicion=eximicionParaGuardar(def);
     else if(r.eximicion?.notaExamen==='maxima')delete r.eximicion;
     if(pautaOficialDelRamo(r.nombre,r.origen?.tenant)?.reglasPorSeccion===true){
-      const bonus=resolverBonus(def,r.categorias);
+      const bonus=bonusDelRamo(r); // También las décimas propias de la persona.
       if(bonus)r.bonus=bonus;else delete r.bonus;
     }
   });
@@ -83,6 +104,27 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 // externo estaría en zona muerta temporal. Reventaría el arranque de la app.
 function idSeguro(v){return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:uid();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Esqueleto de carga de cualquier pantalla: la forma de lo que viene (HIG:
+// Loading). Lectores de pantalla oyen solo `etiqueta` («Cargando amigos»); las
+// `formas` (spans `.esq` de styles.css, HTML de confianza armado por quien
+// llama) quedan ocultas para ellos. `clase` pone las medidas de la pantalla.
+function esqueletoHTML(etiqueta,formas,clase=''){
+  return `<div class="esqueleto${clase?' '+esc(clase):''}" role="status" aria-label="${esc(etiqueta)}"><div aria-hidden="true">${formas}</div></div>`;
+}
+// Lo que se ve cuando algo no cargó, igual en toda la app (HIG: Feedback): qué
+// faltó, por qué y cómo seguir. `que` completa «No pudimos cargar…». Nunca un
+// «Vuelve a abrir esta sección»: el botón repite la carga ahí mismo.
+function falloCargaHTML(que){
+  const motivo=typeof navigator!=='undefined'&&navigator.onLine===false?'Estás sin conexión.':'Revisa tu conexión o intenta en un rato.';
+  return `<div class="fallo-carga" role="alert"><p><b>No pudimos cargar ${esc(que)}.</b> ${motivo}</p><button type="button" class="clase-accion" data-fallo-reintentar>Reintentar</button></div>`;
+}
+function pintarFalloCarga(caja,que,reintentar){
+  if(!caja)return;
+  caja.innerHTML=falloCargaHTML(que);
+  const boton=caja.querySelector('[data-fallo-reintentar]');
+  // Se apaga al tocarlo: la respuesta puede tardar y un segundo toque la pediría dos veces.
+  if(boton)boton.onclick=()=>{boton.disabled=true;boton.textContent='Cargando…';reintentar();};
+}
 // Redondea a 2 decimales para evitar errores de punto flotante en comparaciones
 function r2(n){return Math.round(n*100)/100;}
 // La nota final oficial se redondea a una décima antes de decidir su estado:
@@ -202,7 +244,7 @@ function luzNotaLegible(h){
   const lum=rgb=>0.2126*lin(rgb[0])+0.7152*lin(rgb[1])+0.0722*lin(rgb[2]);
   const rgbHsl=l=>{const s=0.84,L=l/100,a=s*Math.min(L,1-L),k=m=>(m+h/30)%12;
     return [0,8,4].map(m=>Math.round(255*(L-a*Math.max(-1,Math.min(k(m)-3,9-k(m),1)))));};
-  const superficies=modo=>Object.values(FONDOS).flatMap(f=>['bg','bg2','card'].map(s=>{const c=f[modo][s];return lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));}));
+  const superficies=modo=>Object.values(FONDOS).flatMap(f=>['bg','bg2','card','agrupado'].map(s=>{const c=f[modo][s];return lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));}));
   const legible=(l,modo)=>{const y=lum(rgbHsl(l));return superficies(modo).every(z=>(Math.max(y,z)+0.05)/(Math.min(y,z)+0.05)>=4.55);};
   let claro=30,oscuro=62;
   while(claro>0&&!legible(claro,'claro'))claro=Math.round((claro-0.5)*10)/10;

@@ -70,9 +70,8 @@ chk('elegir un agente se puede con el teclado (flechas) y es un radio',
 chk('las opciones y botones miden 44 px o más',/\.agent-opcion\{[^}]*min-height:5[0-9]px/.test(css)&&/\.agentes \.agent-refresh\{min-height:44px/.test(css)&&/\.agent-abrir\{[^}]*min-height:44px/.test(css));
 
 console.log('\n=== Conectar tu IA en Herramientas, hasta conectarse ===');
-chk('Herramientas pregunta agenteEnHerramientas, en Inicio y en Perfil',
-  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\}\);/.test(app)&&
-  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\n  \}\);/.test(app));
+chk('Herramientas de Inicio pregunta agenteEnHerramientas',
+  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\}\);/.test(app));
 chk('cuenta como conectado cuando el agente ya usó el enlace, no al crearlo',
   /function agenteYaSeUso\(\)\{return agentesConectados\.some\(a=>a\.last_used_at\);\}/.test(app)&&/return !agenteYaSeUso\(\);/.test(app));
 chk('sin lista de esta cuenta no se muestra y se pide una sola vez',

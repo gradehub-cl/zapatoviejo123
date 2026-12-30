@@ -1,5 +1,9 @@
 # Dinámica UC: fórmula, actas y vínculo
 
+> Registro de noviembre de 2026: la PR [#952](https://github.com/gradehub-cl/zapatoviejo123/pull/952) ya está en `main`.
+> Lo que dice de pasos «antes del merge» no es una tarea pendiente. Reglas vigentes:
+> [datos-y-motor](guia/datos-y-motor.md) y el código.
+
 Revisión del 2026-11-02. Fuente de período: `programa_reglas_FIS1514_2do_sem_2026.pdf`, sección 7, p. 4, entregado por Lucas; inventariado en `docs/programas-uc-2026.json`. Declara NFC 25/25/20/30, NF 70% NFC + 30% NL si ambas cumplen 4,0, y el mínimo si alguna reprueba. **No se cambia esta fórmula.** El caso exactamente 4,0 conserva la interpretación vigente de aprobado; el PDF escribe desigualdades superpuestas.
 
 También se consultaron, con el user agent de `bin/inventario-catalogo-uc.js`, los programas oficiales del catálogo [FIS1514](https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=FIS1514), [ICE1514](https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ICE1514) y [FIS0154](https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=FIS0154). Son versiones de octubre de 2018: no sustituyen la pauta FIS1514 2026-2 ni certifican el período vigente de ICE1514. El programa público del laboratorio declara nota propia y 0 créditos; su promedio de informes antiguo no se usa para revertir la pauta 2026 ya verificada con coordinación.

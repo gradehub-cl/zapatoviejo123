@@ -109,6 +109,22 @@ await check('Solemnes y exámenes: fecha, hora y número por ramo',()=>{
   ]);
 });
 
+await check('una solemne repetida no corre la numeración; una fecha imposible no entra',()=>{
+  const c=contexto();
+  const fila=(f,h,sala)=>[f,h,'ENTST2005/06','ALUMNO - GESTIÓN DE LA PRUEBA','DOCENTE',sala];
+  const tablas=[[['Solemnes','Fecha','Hora','Código','Cátedra','Profesor','Sala'],
+    fila('MARTES 22 SEP 2099','12:00 - 15:00 HRS.','H-101'),fila('MARTES 22 SEP 2099','12:00 - 15:00 HRS.','H-101'),
+    fila('JUEVES 31 SEP 2099','12:00 - 15:00 HRS.',''),fila('LUNES 2 NOV 2099','8:30 - 11:30 HRS.','H-201')]];
+  const r=json(run(c,`leerSolemnesFen(${JSON.stringify(tablas)})`));
+  assert.deepEqual(r.map(e=>[e.nombre,e.fecha]),[['Solemne 1','2099-09-22'],['Solemne 2','2099-11-02']]);
+});
+
+await check('una nota sobre 7 no se importa',()=>{
+  const c=contexto();
+  const r=json(run(c,`leerNotasFen(${JSON.stringify([['Otoño 2026'],['TST1005/04','RAMO SINTÉTICO','APROBADA','7,5','6','CURSADA','O','','']])})`));
+  assert.deepEqual(r,{filas:[],omitidos:1});
+});
+
 await check('las fechas caen en la evaluación del mismo nombre; lo pasado no',()=>{
   const c=contexto();
   run(c,`S.ramos=[{id:'r1',nombre:'Gestión de la Prueba',sigla:'TST2005',categorias:[

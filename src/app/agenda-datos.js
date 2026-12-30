@@ -17,13 +17,17 @@ function nextExam(){
 }
 
 function latestGrade(){
-  // Última nota "ingresada" (por orden en el array, aprox porque no guardamos timestamp)
+  // La más reciente por fecha, con el mismo criterio de «Tu promedio en el
+  // tiempo» (fecha de la evaluación o, si falta, cuándo se editó). Antes era la
+  // última del último ramo de la lista: con el examen de ayer en otro ramo,
+  // Inicio seguía mostrando una nota de noviembre. Sin fechas manda el orden.
   let last=null;
   S.ramos.forEach(r=>{
     r.categorias.forEach(c=>{
       (c.notas||[]).forEach(n=>{
         if(n.valor===null||n.valor===undefined)return;
-        last={ramo:r,cat:c,nota:n};
+        const cuando=fechaNotaEvolucion(n,c),t=cuando.tiempo??-Infinity;
+        if(!last||t>=(last.cuando.tiempo??-Infinity))last={ramo:r,cat:c,nota:n,cuando};
       });
     });
   });
@@ -89,7 +93,7 @@ function pesoEventoAgenda(e){
 function textoSalaEvaluacion(sala){
   const s=typeof sala==='string'?sala.trim():'';
   if(!s)return '';
-  return /^(sala|aula|auditorio|aud\.|lab|laboratorio|edificio|edif\.|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b/i.test(s)?s:'Sala '+s;
+  return /^(?:(?:sala|aula|auditorio|lab|laboratorio|edificio|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b|(?:aud|edif)\.)/i.test(s)?s:'Sala '+s;
 }
 function salaVisible(item){
   return item&&typeof salaEvaluacionDisponible==='function'&&salaEvaluacionDisponible()?textoSalaEvaluacion(salaEvaluacion(item)||item.sala):'';
@@ -222,7 +226,7 @@ function sugerenciaFechaHTML(idBase,f){
   if(!f)return '';
   return `<p id="${idBase}-compartida" style="display:flex;align-items:center;gap:8px;margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg2);line-height:1.35;">
       <span style="flex:1;min-width:0;">${esc(textoFechaCompartida(f))}</span>
-      <button type="button" onclick="usarFechaCompartida('${idBase}','${f.fecha}','${f.hora||''}',${f.soloHora?'true':'false'})" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--muted);border:none;border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
+      <button type="button" onclick="usarFechaCompartida('${idBase}','${f.fecha}','${f.hora||''}',${f.soloHora?'true':'false'})" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--card);border:1px solid var(--border2);border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
     </p>`;
 }
 // soloHora: la fecha ya es la misma y es de la persona; se llena solo la hora.

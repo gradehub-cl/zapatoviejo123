@@ -40,7 +40,7 @@ async function guardarPerfilProfesor(entrada){
     const {data,error}=await supabaseClient.from('tutor_perfiles').update(valido.datos).eq('user_id',uid)
       .select('nombre_publico'+CAMPOS_PERFIL_PROFESOR+(Object.prototype.hasOwnProperty.call(valido.datos,'ramos_por_universidad')?',ramos_por_universidad':'')+(Object.prototype.hasOwnProperty.call(valido.datos,'en_directorio')?','+CAMPOS_DIRECTORIO:'')).maybeSingle();
     if(uid!==sesionProfesorClase())return {ok:false,error:'La sesión cambió. Vuelve a abrir tu perfil.'};
-    if(faltaColumnaClase(error))return {ok:false,error:'Todavía no podemos guardar el perfil completo. Vuelve a intentarlo en un rato.'};
+    if(faltaColumnaClase(error))return {ok:false,error:'Todavía no podemos guardar el perfil completo. Intenta de nuevo en un rato.'};
     if(error||!data){if(error)console.warn('No se guardó el perfil:',error.code||'',error.message||error);return {ok:false,error:'No pudimos guardar tu perfil. Intenta de nuevo.'};}
     perfilProfesorCache=perfilProfesorCache?{...perfilProfesorCache,...data}:perfilProfesorCache;
     return {ok:true,perfil:data};
@@ -118,7 +118,7 @@ async function guardarBorradorClase(entrada,id){
     // Sin el SQL que acepta $0, el servidor rechaza la clase gratis por su
     // restricción de precio: se dice eso y no "revisa tu conexión".
     if(error&&error.code==='23514'&&valido.datos.precio_clp===0)return {ok:false,campo:'precio_clp',error:'Todavía no podemos guardar clases gratis. Pon un precio por ahora.'};
-    if(error&&error.message==='sin-material')return {ok:false,campo:'tipo',error:'Todavía no podemos guardar material de apoyo. Vuelve a intentarlo en un rato.'};
+    if(error&&error.message==='sin-material')return {ok:false,campo:'tipo',error:'Todavía no podemos guardar material de apoyo. Intenta de nuevo en un rato.'};
     if(error&&error.message==='sin-pack')return {ok:false,campo:'pack_clases',error:'Todavía no podemos guardar packs. Deja vacío el pack y pon el precio por clase por ahora.'};
     if(error&&error.message==='sin-linea-datos')return {ok:false,campo:'linea_datos',error:'Todavía no podemos guardar qué datos van bajo el título. Deja formato, dónde y precio por ahora.'};
     if(error&&error.message==='sin-columnas-nuevas')return {ok:false,campo:'detalles',error:'Todavía no podemos guardar "Otra", un formato vacío ni detalles a medida. Usa las opciones de la lista por ahora.'};
@@ -179,24 +179,24 @@ async function subirFlyerClase(anuncioId,file){
   const valido=validarFlyerClase(file);
   if(!valido.ok)return {ok:false,error:valido.error};
   if(valido.opcional)return {ok:true,path:null};
-  if(!supabaseClient||!currentUser||!anuncioId)return {ok:false,error:'Primero guarda el borrador del anuncio.'};
+  if(!supabaseClient||!currentUser||!anuncioId)return {ok:false,error:'primero guarda el borrador del anuncio.'};
   const id=String(anuncioId).trim(),uid=String(currentUser.id||'').trim();
-  if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[0-9a-f-]{36}$/i.test(uid))return {ok:false,error:'No pudimos identificar el borrador.'};
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[0-9a-f-]{36}$/i.test(uid))return {ok:false,error:'no pudimos identificar el borrador.'};
   const {data:anuncio,error:lecturaError}=await supabaseClient.from('tutor_anuncios')
     .select('flyer_path,estado').eq('id',id).single();
-  if(lecturaError||!anuncio)return {ok:false,error:'No encontramos tu borrador. Vuelve a abrirlo antes de subir el flyer.'};
-  if(anuncio.estado!=='borrador')return {ok:false,error:'Vuelve el anuncio a borrador antes de cambiar su flyer.'};
+  if(lecturaError||!anuncio)return {ok:false,error:'no encontramos tu borrador. Vuelve a abrirlo antes de subir el flyer.'};
+  if(anuncio.estado!=='borrador')return {ok:false,error:'vuelve el anuncio a borrador antes de cambiar su flyer.'};
   const aleatorio=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'';
-  if(!aleatorio)return {ok:false,error:'Tu navegador no pudo preparar un nombre seguro para el flyer.'};
+  if(!aleatorio)return {ok:false,error:'tu navegador no pudo preparar un nombre seguro para el flyer.'};
   const path=`${uid}/${id}/${aleatorio}.${extensionFlyerClase(file.type)}`;
   const {error:subidaError}=await supabaseClient.storage.from('tutor-flyers').upload(path,file,{contentType:file.type,upsert:false});
-  if(subidaError)return {ok:false,error:subidaError.message||'No pudimos subir el flyer.'};
+  if(subidaError){console.warn('No se subió el flyer:',subidaError.statusCode||'',subidaError.message||subidaError);return {ok:false,error:'no pudimos subir el flyer. Intenta de nuevo.'};}
   const {data:guardado,error:anuncioError}=await supabaseClient.from('tutor_anuncios')
     .update({flyer_path:path}).eq('id',id).eq('estado','borrador')
     .select('flyer_path').single();
   if(anuncioError||!guardado||guardado.flyer_path!==path){
     await supabaseClient.storage.from('tutor-flyers').remove([path]);
-    return {ok:false,error:'El flyer subió, pero no pudimos unirlo al borrador. Intenta de nuevo.'};
+    return {ok:false,error:'no pudimos unir el flyer al borrador. Intenta de nuevo.'};
   }
   const anterior=String(anuncio.flyer_path||'').trim();
   if(anterior&&anterior!==path)await supabaseClient.storage.from('tutor-flyers').remove([anterior]);

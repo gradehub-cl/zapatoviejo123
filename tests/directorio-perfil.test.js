@@ -23,8 +23,13 @@ for(const color of ['#ffffff','#000000','#ffff00','#00ff00','#777777']){
 const a={id:'a',titulo:'Anuncio existente',estado:'publicado',precio_clp:12000,ramos_siglas:['SYN101']};
 const antes=run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`);
 assert.equal(antes,run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`));
-assert(run('valoracionDirectorioHTML({total:3,promedio:4.7})').includes('4.7 de 5 estrellas'));
-for(const estado of [null,{total:0,promedio:null},{total:2,promedio:5},{total:3,promedio:0},{total:3,promedio:8}])
+const valoracion=run('valoracionDirectorioHTML({total:3,promedio:4.7})');
+assert(valoracion.includes('4,7 de 5 estrellas'),'coma decimal, como el bloque de reseñas del perfil');
+assert(!/\d\.\d/.test(valoracion),'la tarjeta no muestra «4.7» con punto');
+// Con 1 o 2 reseñas se dice cuántas, sin promedio: «Sin valoraciones» sería falso.
+assert(run('valoracionDirectorioHTML({total:2,promedio:5})').includes('2 valoraciones'));
+assert(!run('valoracionDirectorioHTML({total:1,promedio:5})').includes('★'),'con una reseña no hay estrellas');
+for(const estado of [null,{total:0,promedio:null},{total:3,promedio:0},{total:3,promedio:8}])
   assert(run(`valoracionDirectorioHTML(${JSON.stringify(estado)})`).includes('Sin valoraciones'));
 assert(!run("tarjetaDirectorioHTML({destacado:true},{previa:true})").includes('>Destacado<'),'el espacio superior se reserva para la valoración');
 const tarjeta=run("tarjetaDirectorioHTML({nombre_publico:'Academia de ejemplo',etiqueta:'Clases STEM'},{previa:true})");
@@ -45,5 +50,30 @@ assert(run(`tarjetaDirectorioHTML({etiqueta:'<script>',color_tarjeta:'#777777'},
   ctx.supabaseClient={from:()=>({update(){return this},eq(){return this},select(){return this},maybeSingle:()=>new Promise(r=>resolver=r)})};
   const escritura=run(`guardarPerfilProfesor(${JSON.stringify(base)})`);ctx.currentUser={id:'otra-cuenta'};resolver({data:{nombre_publico:'Cuenta anterior'},error:null});
   assert.equal((await escritura).ok,false);assert.equal(run('perfilProfesorCache.nombre_publico'),'Cuenta nueva','no contamina caché al cambiar cuenta durante el guardado');
+  // Logo del profe: «Quitar» espera la respuesta y no se cruza con una subida.
+  {
+    const escuchas={};let quitarOk=null,subirOk=null,llamadasQuitar=0;
+    const el=()=>({disabled:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(t,f){this.f=f}});
+    const quitar=el(),archivo={...el(),files:[{name:'logo.png'}],value:'x'},aviso={textContent:''};
+    const caja={isConnected:true,innerHTML:'',querySelector(q){return q==='.profesor-logo-quitar'?quitar:q==='input[type=file]'?archivo:q==='.profesor-estado'?aviso:{}}};
+    ctx.caja=caja;ctx.document={dispatchEvent(){}};ctx.CustomEvent=function(){};
+    ctx.perfilProfesorActual=async()=>({ok:true,perfil:{logo_id:'l',logo_path:'a.png',logo_aprobado_path:'a.png'}});
+    ctx.urlFlyerClase=()=>new Promise(()=>{});
+    ctx.quitarLogoProfesor=()=>{llamadasQuitar++;return new Promise(r=>quitarOk=r)};
+    ctx.subirLogoProfesor=()=>new Promise(r=>subirOk=r);
+    await run('renderLogoProfesor(caja)');
+    const clic=quitar.f();quitar.f();
+    assert.equal(llamadasQuitar,1,'dos toques seguidos mandan un solo quitar');
+    assert.equal(quitar.disabled,true);assert.equal(quitar.attrs['aria-busy'],'true');
+    quitarOk({ok:false,error:'No pudimos quitar el logo.'});await clic;
+    assert.equal(quitar.disabled,false);assert.equal(quitar.attrs['aria-busy'],undefined);
+    assert.equal(aviso.textContent,'No pudimos quitar el logo.');
+    // Mientras sube un logo, «Quitar» queda deshabilitado; si falla, se rehabilita.
+    const subida=archivo.f({target:archivo});
+    assert.equal(quitar.disabled,true,'no se puede quitar mientras se sube');
+    await quitar.f();assert.equal(llamadasQuitar,1,'un clic durante la subida no llama a quitar');
+    subirOk({ok:false,error:'Archivo muy pesado.'});await subida;
+    assert.equal(quitar.disabled,false);assert.equal(aviso.textContent,'Archivo muy pesado.');
+  }
   console.log('PASS: validación, contraste ≥4,5, cuenta existente sin SQL, tarjeta compartida y cambio de cuenta');
 })().catch(e=>{console.error(e);process.exitCode=1});

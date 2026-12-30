@@ -17,20 +17,26 @@ function openRenombrarHistModal(histId){
   const ramos=(h.ramos||[]).filter(r=>r&&typeof r==='object');
   // Se guarda lo que se mostró: un ramo archivado que nadie toca sigue
   // calculándose desde sus evaluaciones en vez de quedar fijo a mano.
-  const notas=ramos.map(r=>{const v=histRamoAvg(r,h.ramos);return{id:r.id,txt:v!==null?nf(v):''};});
-  histRename={id:histId,anio:p.anio,periodo:p.periodo,notas,nuevos:[],quitados:[]};
+  // Una nota escrita a mano (del portal o corregida) se muestra como se
+  // escribió, 5,14 o 62, no redondeada a «5,1» o «62,0» (como #2218).
+  const notas=ramos.map(r=>{
+    const v=histRamoAvg(r,h.ramos);
+    const escrita=notaPortalValida(r.notaOficial)?r.notaOficial:typeof r.avgOverride==='number'?r.avgOverride:null;
+    return{id:r.id,txt:v===null?'':escrita!==null?fmtNota(escrita):nf(v)};
+  });
+  histRename={id:histId,anio:p.anio,periodo:p.periodo,notas,nuevos:[],quitados:[],label:h.label};
   const filas=ramos.map((r,i)=>`
     <div class="rep-row" id="m-hist-ren-fila-${esc(r.id)}" data-quitar="false">
       <div class="rep-name"><span class="hist-ren-nombre">${esc(r.nombre)}</span>${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}
         <small class="hist-ren-estado" id="m-hist-ren-estado-${esc(r.id)}" role="status" hidden>Se quitará al guardar</small></div>
-      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nota-${i}" value="${esc(notas[i].txt)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" oninput="limpiarErrorHistRename()"/></span>
+      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nota-${i}" value="${esc(notas[i].txt)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" aria-describedby="m-hist-ren-err" oninput="limpiarErrorHistRename()"/></span>
       <button type="button" class="rep-link" id="m-hist-ren-quitar-${esc(r.id)}" data-ramo="${esc(r.id)}" onclick="quitarRamoHistRename(this.dataset.ramo)" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
     </div>`).join('');
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Editar ${esc(h.label)}</div>
     <label class="modal-label">Qué semestre fue</label>
     <div class="sem-picker" id="m-hist-sem-ren">${selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename')}</div>
-    <p class="sem-picker-preview" id="m-hist-preview">Quedará como <b>${esc(etiquetaSemestre(histRename.anio,histRename.periodo))}</b></p>
+    <p class="sem-picker-preview" id="m-hist-preview">Quedará como <b>${esc(etiquetaHistRename())}</b></p>
     <label class="modal-label" style="margin-top:14px;">Notas finales</label><div class="rep-box" id="m-hist-ren-ramos">${filas}</div>
     <button type="button" class="course-picker-manual" id="m-hist-ren-agregar" style="min-height:44px;" aria-expanded="false" aria-controls="m-hist-ren-buscador" onclick="alternarBuscadorHistRename()">Agregar ramo</button>
     <div id="m-hist-ren-buscador" hidden>
@@ -38,7 +44,7 @@ function openRenombrarHistModal(histId){
       <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="m-hist-ren-buscar" type="text" placeholder="Nombre o sigla" maxlength="${NOMBRE_MAX}" autocomplete="off" spellcheck="false" oninput="renderBusquedaSemestreAnterior(this.value,{editar:true})"/></div>
       <div id="m-hist-ren-resultados"></div>
     </div>
-    <div id="m-hist-ren-err" role="alert" style="display:none;font-size:0.75rem;color:var(--red);margin:8px 0 0;"></div>
+    <p id="m-hist-ren-err" role="alert" hidden style="font-size:0.75rem;color:var(--red);margin:8px 0 0;"></p>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button class="btn-confirm" onclick="confirmRenombrarHist('${esc(histId)}')">Guardar</button>
@@ -56,8 +62,8 @@ function alternarBuscadorHistRename(){
 }
 
 function limpiarErrorHistRename(){
-  const err=document.getElementById('m-hist-ren-err');
-  if(err){err.textContent='';err.style.display='none';}
+  limpiarErrorCampo(null,'m-hist-ren-err');
+  document.querySelectorAll('#m-hist-ren-ramos input[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
 }
 
 function agregarRamoHistRename(cod,siglaCod){
@@ -76,7 +82,7 @@ function agregarRamoHistRename(cod,siglaCod){
   document.getElementById('m-hist-ren-ramos').insertAdjacentHTML('beforeend',`
     <div class="rep-row" id="m-hist-ren-fila-${r.id}">
       <div class="rep-name"><span class="hist-ren-nombre">${esc(r.nombre)}</span>${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}</div>
-      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nueva-${r.id}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" oninput="limpiarErrorHistRename()"/></span>
+      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nueva-${r.id}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" aria-describedby="m-hist-ren-err" oninput="limpiarErrorHistRename()"/></span>
       <button type="button" class="rep-link" onclick="quitarRamoHistRename('${r.id}')" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
     </div>`);
   const buscar=document.getElementById('m-hist-ren-buscar');
@@ -110,18 +116,26 @@ function quitarRamoHistRename(id){
 
 function repintarSelectorHistRename(){
   const box=document.getElementById('m-hist-sem-ren');
-  if(box)box.innerHTML=selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename');
+  if(box){
+    // Repintar borra el control recién usado: el foco vuelve a su equivalente.
+    const foco=document.activeElement,conFoco=box.contains(foco),enAnio=conFoco&&foco.matches('.sem-picker-anio');
+    box.innerHTML=selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename');
+    if(conFoco)box.querySelector(enAnio?'.sem-picker-anio':'.sem-btn[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
   const pv=document.getElementById('m-hist-preview');
-  if(pv)pv.innerHTML=`Quedará como <b>${esc(etiquetaSemestre(histRename.anio,histRename.periodo))}</b>`;
+  if(pv)pv.innerHTML=`Quedará como <b>${esc(etiquetaHistRename())}</b>`;
 }
-function setAnioHistRename(v){histRename.anio=Number(v);repintarSelectorHistRename();}
-function setPeriodoHistRename(v){histRename.periodo=v;repintarSelectorHistRename();}
+// Mientras no toque el selector, el semestre conserva su nombre: corregir una
+// nota de «2o sem 2025» (escrito a mano) lo renombraba al semestre de hoy.
+function etiquetaHistRename(){return histRename.label||etiquetaSemestre(histRename.anio,histRename.periodo);}
+function setAnioHistRename(v){histRename.label='';histRename.anio=Number(v);repintarSelectorHistRename();}
+function setPeriodoHistRename(v){histRename.label='';histRename.periodo=v;repintarSelectorHistRename();}
 
 function confirmRenombrarHist(histId,confirmado=false){
   if(histRename.id!==histId)return;
   limpiarErrorHistRename();
   const h=S.historial.find(x=>x.id===histId);if(!h)return;
-  const label=etiquetaSemestre(histRename.anio,histRename.periodo);
+  const label=etiquetaHistRename();
   // Se valida todo antes de tocar nada: una nota mala no deja el semestre a medias.
   const cambios=[];
   for(let i=0;i<histRename.notas.length;i++){
@@ -134,9 +148,7 @@ function confirmRenombrarHist(histId,confirmado=false){
     const v=parseNota(txt,S.tenant);
     const r=(h.ramos||[]).find(x=>x&&x.id===orig.id);
     if(isNaN(v)){
-      const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=`Revisa ${r?r.nombre:'una nota'}: va ${rangoNotasTexto()}.`;err.style.display='block';}
-      if(el)el.focus();
+      mostrarErrorCampo('m-hist-ren-nota-'+i,'m-hist-ren-err',`Revisa ${r?r.nombre:'una nota'}: va ${rangoNotasTexto()}.`);
       return;
     }
     if(r)cambios.push([r,v]);
@@ -147,9 +159,8 @@ function confirmRenombrarHist(histId,confirmado=false){
     const txt=String(el?el.value:'').trim(),v=parseNota(txt,S.tenant);
     const duplicado=(h.ramos||[]).some(x=>x&&normName(x.nombre)===normName(r.nombre));
     if(!txt||isNaN(v)||duplicado){
-      const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va ${rangoNotasTexto()}.`;err.style.display='block';}
-      if(el)el.focus();return;
+      mostrarErrorCampo('m-hist-ren-nueva-'+r.id,'m-hist-ren-err',duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va ${rangoNotasTexto()}.`);
+      return;
     }
     nuevos.push({...r,avgOverride:v});
   }

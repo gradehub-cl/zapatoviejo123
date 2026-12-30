@@ -127,14 +127,14 @@ function reglasDelRamo(r, calculo) {
     .map(g => {
       const sobre = g.type === 'group_min' ? (g.catIds || []).map(nombreDe).filter(Boolean) : [nombreDe(g.catId)].filter(Boolean);
       const tope = g.cap === 'self' ? 'la final queda en ese promedio' : Number.isFinite(g.cap) ? `la final queda en ${coma(g.cap)}` : 'no se aprueba';
-      return { nombre: g.nombre || sobre.join(', '), sobre, minimo: g.min, ...(g.cap != null ? { tope: g.cap } : {}),
-        texto: `${g.nombre || sobre.join(' + ')}: mínimo ${coma(g.min)}; si no, ${tope}.` };
+      return { nombre: g.nombre || sobre.join(', '), sobre, minimo: g.min, ...(g.promedio === 'simple' ? { promedio: 'simple' } : {}), ...(g.cap != null ? { tope: g.cap } : {}),
+        texto: `${g.nombre || sobre.join(' + ')}: ${g.promedio === 'simple' ? 'promedio simple ' : ''}mínimo ${coma(g.min)}; si no, ${tope}.` };
     });
   if (compuertas.length) out.compuertas = compuertas;
-  const conteos = (Array.isArray(r.gates) ? r.gates : []).filter(g => g && g.type === 'count_below').map(g => {
-    const sobre = (g.catIds || []).map(nombreDe).filter(Boolean);
+  const conteos = (Array.isArray(r.gates) ? r.gates : []).filter(g => g && (g.type === 'count_below' || g.type === 'groups_below')).map(g => {
+    const sobre = g.type === 'groups_below' ? (g.grupos || []).map(x => x.nombre) : (g.catIds || []).map(nombreDe).filter(Boolean);
     return { nombre: g.nombre || null, sobre, cantidad: g.cantidad, minimo: g.min, tope: g.cap,
-      texto: `${g.cantidad} o más de ${sobre.join(', ')} bajo ${coma(g.min)} reprueban: la final queda en ${coma(g.cap)}.` };
+      texto: `${g.cantidad} o más de ${sobre.join(', ')} bajo ${coma(g.min)} reprueban: la final ${g.cap === 'self' ? 'es la menor de ellas' : `queda en ${coma(g.cap)}`}.` };
   });
   if (conteos.length) out.reprobarPorCantidad = conteos;
   const parcial = (Array.isArray(r.gates) ? r.gates : []).find(g => g && g.type === 'redondeo_parcial');
@@ -274,7 +274,8 @@ function calculoPara(ramos, tenant) {
   return motorCompartido.gh_crearCalculoRamo({
     normName: norm,
     copiarRecuperativo,
-    definicionPresetDelRamo: ramo => ramo && ramo.eximicion ? { eximicion: ramo.eximicion } : null,
+    definicionPresetDelRamo: ramo => ramo && (ramo.eximicion || ramo.redondeoPrograma)
+      ? { ...(ramo.eximicion ? { eximicion: ramo.eximicion } : {}), ...(ramo.redondeoPrograma ? { redondeo: ramo.redondeoPrograma } : {}) } : null,
     ramos: () => ramos,
     // Cada universidad redondea su nota oficial a su manera (ver
     // GH_REGLAS_NOTA_POR_TENANT en engine.js). Sin tenant, la regla común.
@@ -325,8 +326,13 @@ function alcanzaMetaOficial(calculo, ramo, promedio, meta, aprueba = 4) {
 // `notaNecesaria`, que ya respeta compuertas, descartes, eximición, el vínculo
 // con su mínimo y el redondeo oficial. Lo único pendiente que queda es la
 // evaluación pedida, así que su respuesta es la nota de esa evaluación.
-function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
+function necesitaEnEvaluacion(ramosGuardados, ramoGuardado, args, meta, tenant) {
   const escala = escalaDe(tenant);
+  // Lo que falta para que las ponderaciones sumen 100 % es un pendiente más:
+  // también se supone o se pide, nunca se reparte en silencio.
+  const { conPesoSinDeclarar } = calculoPara(ramosGuardados, tenant);
+  const ramos = ramosGuardados.map(r => conPesoSinDeclarar(r));
+  const ramo = ramos[ramosGuardados.indexOf(ramoGuardado)];
   const calculoBase = calculoPara(ramos, tenant);
   const vinculado = calculoBase.ramoVinculado ? calculoBase.ramoVinculado(ramo, ramos) : null;
   const partes = [ramo, ...(vinculado ? [vinculado] : [])];
@@ -391,7 +397,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
   for (const r of partes) for (const c of r.categorias || []) for (const casilla of pendientesDeCategoria(c)) {
     if (!(Number(c.peso) > 0) || esObjetivo(r, c, casilla) || fijadas.has(clave(r, c, casilla))) continue;
     if (resto !== null) fijadas.set(clave(r, c, casilla), { r, cat: c, casilla, valor: resto, origen: 'resto' });
-    else faltan.push(`${c.nombre}${casilla != null ? ' ' + casilla : ''}${r !== ramo ? ' (' + r.nombre + ')' : ''}`);
+    else faltan.push(`${c.nombre}${c.sinDeclarar ? ` (${Math.round(c.peso * 100) / 100}% que falta para sumar 100)` : ''}${casilla != null ? ' ' + casilla : ''}${r !== ramo ? ' (' + r.nombre + ')' : ''}`);
   }
   if (faltan.length) {
     return { error: `Para calcular ${objetivoCat.nombre} con el resto fijo falta suponer: ${faltan.join(', ')}. Pásalos en «supuestos» o usa «resto» para darles a todos la misma nota.` };
@@ -429,14 +435,29 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
     notaNecesaria: necesaria,
     notaNecesariaRedondeada: necesariaRedondeada(necesaria, tenant),
     estado,
-    ...(estado === 'no_calculable' ? { motivo: 'El motor no puede proyectar esta evaluación (por ejemplo, una ausencia justificada sin resolver o una eximición ya cerrada).' } : {}),
+    ...(estado === 'no_calculable' ? { motivo: [ramo, vinculado].some(r => r && calculoBase.notasPorUbicar(r).length) ? AVISO_SIN_PORCENTAJE : 'El motor no puede proyectar esta evaluación (por ejemplo, una ausencia justificada sin resolver o una eximición ya cerrada).' } : {}),
     ...(comprobacion || {}),
     supuestos: fijas.map(f => ({ evaluacion: f.cat.nombre, ...(f.casilla != null ? { casilla: f.casilla } : {}), ...(f.r !== ramo ? { ramo: f.r.nombre } : {}), valor: f.valor, origen: f.origen })),
     ...((calculoBase.reglasCalculoVigentes?.(ramo) || []).some(g => g.type === 'conditional_weights')
       ? { advertencia: 'Este ramo cambia de fórmula según las notas: con otros supuestos la respuesta puede cambiar más de lo esperado.' } : {}),
+    ...sinPorcentaje(ramo, calculoBase),
     nota: 'Cálculo con el resto fijo en los supuestos. No se guardó nada.',
   };
 }
+
+// Notas que la persona anotó sin saber cuánto valen (`notasSueltas`). No entran
+// al promedio, y mientras falte ubicar una el motor no da nota necesaria. Va
+// con su aviso para que el agente no la calcule por su cuenta.
+function sinPorcentaje(ramo, calculo) {
+  const notas = (Array.isArray(ramo.notasSueltas) ? ramo.notasSueltas : []).filter(n => n && Number.isFinite(n.valor));
+  if (!notas.length) return {};
+  const porUbicar = calculo.notasPorUbicar(ramo).length;
+  return {
+    notasSinPorcentaje: notas.map(n => ({ nombre: n.nombre, valor: n.valor, ...(n.noCuenta === true ? { noCuenta: true } : {}) })),
+    ...(porUbicar ? { avisoSinPorcentaje: AVISO_SIN_PORCENTAJE } : {}),
+  };
+}
+const AVISO_SIN_PORCENTAJE = 'Estas notas no están en el promedio porque falta saber cuánto valen. No digas cuánto necesita para aprobar ni la estimes: podría ser menos de lo real. Pídele que las ubique en la ficha del ramo, en la app.';
 
 function queNecesitoParaAprobar(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
@@ -466,6 +487,9 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
   else if (promedioNecesario < escala.min) estado = 'con_cualquier_nota';
 
   if(motivosPendientes.length)estado='requiere_confirmacion_curso';
+  const vinculado = calculo.ramoVinculado(ramo, ramos);
+  const porUbicar = [ramo, vinculado].some(r => r && calculo.notasPorUbicar(r).length);
+  if (porUbicar) estado = 'faltan_notas_por_ubicar';
   return {
     ramo: ramo.nombre,
     meta,
@@ -474,17 +498,23 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
     promedioActual,
     promedioNecesario,
     promedioNecesarioRedondeado: necesariaRedondeada(promedioNecesario, tenant),
+    ...(calculo.pesoSinDeclarar(ramo) > 0 ? {
+      porcentajeSinAgregar: Math.round(calculo.pesoSinDeclarar(ramo) * 100) / 100,
+      aviso: 'Las ponderaciones de este ramo no suman 100%. Lo que falta se cuenta como una evaluación pendiente con la misma nota.',
+    } : {}),
     ...(calculo.estadoEximicion(ramo)?.regla.notaExamen==='maxima'?{eximicion:{
       activa:calculo.estadoEximicion(ramo).activa,presentacion:calculo.estadoEximicion(ramo).promedio,
       notaExamen:calculo.estadoEximicion(ramo).notaExamen,
       necesariaEnPrevias:calculo.notaNecesariaEximicion(ramo),requiereAsistencia:true,
     }}:{}),
     ...(escalaComun(escala) ? {} : { escala: { min: escala.min, max: escala.max, aprueba: escala.aprueba } }),
-    factibleEnEscala: promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) : promedioNecesario <= escala.max,
+    factibleEnEscala: porUbicar ? null : promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) : promedioNecesario <= escala.max,
     estado,
     // No se esconden detrás del promedio: una compuerta puede impedir aprobar
     // aunque la exigencia ponderada sí quepa dentro de la escala.
     compuertasIncumplidas,
+    ...sinPorcentaje(ramo, calculo),
+    ...(porUbicar ? { avisoSinPorcentaje: AVISO_SIN_PORCENTAJE } : {}),
   };
 }
 
@@ -880,9 +910,16 @@ function ordenEtiqueta(label) {
   m = t.match(/(20\d{2})/);
   return m ? Number(m[1]) * 10 : null;
 }
-function ordenSemestreEnCurso(hoy = hoyChile()) {
-  const [a, m] = hoy.split('-').map(Number);
-  return m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+// El primero que no se puede agregar, igual que semestreEnCursoAvance en la app:
+// mandan los ramos actuales, hasta donde diga la fecha.
+function ordenSemestreEnCurso(estado, hoy = hoyChile()) {
+  const [a, m, d] = hoy.split('-').map(Number);
+  const porFecha = m <= 2 ? a * 10 : m === 12 && d >= 15 ? (a + 1) * 10 : m < 7 || (m === 7 && d < 15) ? a * 10 + 1 : a * 10 + 2;
+  if (!Array.isArray(estado && estado.ramos) || !estado.ramos.length) return porFecha;
+  const p = /^(\d{4})-([12v])$/.exec(estado.periodoRamos || '');
+  // Sin el período guardado (app antigua), el último semestre que empezó.
+  const ramos = p ? Number(p[1]) * 10 + (p[2] === 'v' ? 0 : Number(p[2])) : m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+  return Math.min(ramos, porFecha);
 }
 
 // Semestres cerrados con notas finales (#1444). Lo que ya está en el historial
@@ -891,7 +928,7 @@ async function guardarPropuestaSemestres(token, estado, args) {
   const v = validarSemestresAnteriores(args, escalaDe(estado.tenant));
   if (v.error) return { error: v.error };
   const yaEstan = new Set((Array.isArray(estado.historial) ? estado.historial : []).map(h => h && ordenEtiqueta(h.label)).filter(Boolean));
-  const enCurso = ordenSemestreEnCurso();
+  const enCurso = ordenSemestreEnCurso(estado);
   const nombre = s => s.periodo === 'v' ? `verano ${s.anio}` : `${s.anio}-${s.periodo}`;
   const orden = s => s.anio * 10 + (s.periodo === 'v' ? 0 : Number(s.periodo));
   const fuera = v.semestres.filter(s => yaEstan.has(orden(s)) || orden(s) >= enCurso);
@@ -1253,8 +1290,15 @@ function detalleCasillasDeCategoria(cat) {
   return { detalleCasillas, ...(registrosSinCasilla ? { registrosSinCasilla } : {}) };
 }
 
-function impactoPendientes(ramos, ramo, meta, tenant) {
+function impactoPendientes(ramosGuardados, ramoGuardado, meta, tenant) {
+  // Con una nota sin ubicar no se sabe qué decide aprobar.
+  if (calculoPara(ramosGuardados, tenant).notasPorUbicar(ramoGuardado).length) return [];
   const escala = escalaDe(tenant);
+  // El porcentaje que falta agregar también queda por rendir: entra en los dos
+  // escenarios, pero no se lista porque no es una evaluación que se pueda preparar.
+  const { conPesoSinDeclarar } = calculoPara(ramosGuardados, tenant);
+  const ramo = conPesoSinDeclarar(ramoGuardado);
+  const ramos = ramosGuardados.map(r => (r === ramoGuardado ? ramo : r));
   // Lo demás pendiente queda en la nota de aprobación de la escala (4,0, o 55
   // en la USM): con 4 fijo, en la USM todo lo pendiente quedaba casi en cero.
   const basePendiente = escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba;
@@ -1267,7 +1311,7 @@ function impactoPendientes(ramos, ramo, meta, tenant) {
     const clon = ramoSimulado(ramo, relleno(valorPorCategoria));
     return calculoPara(ramos.map(x => (x === ramo ? clon : x)), tenant).ramoAvg(clon);
   };
-  return pendientes.map(({ cat, casillas }) => {
+  return pendientes.filter(({ cat }) => !cat.sinDeclarar).map(({ cat, casillas }) => {
     const mejor = finalCon(c => (c === cat ? escala.max : basePendiente));
     const peor = finalCon(c => (c === cat ? escala.min : basePendiente));
     if (mejor === null || peor === null) return null;
@@ -1329,6 +1373,7 @@ function simular(ramos, args, tenant) {
     return {
       ramo: ramo.nombre, meta, promedioActual: actual,
       impacto: impactoPendientes(ramos, ramo, meta, tenant),
+      ...sinPorcentaje(ramo, calculoPara(ramos, tenant)),
       supuesto: `Para comparar, el resto de lo pendiente se deja en ${notaEnTexto(escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba, escala)} en los dos escenarios.`,
       nota: 'Nada de esto está guardado: es lo que pasaría con cada evaluación que le queda.',
     };
@@ -1357,6 +1402,7 @@ function simular(ramos, args, tenant) {
     // Lo que todavía quedaría por rendir después de estas notas: null cuando ya
     // no queda nada pendiente.
     promedioNecesarioEnLoQueQueda: faltaDespues,
+    ...sinPorcentaje(ramo, calculo),
     promedioNecesarioEnLoQueQuedaRedondeado: necesariaRedondeada(faltaDespues, tenant),
     compuertasIncumplidas: calculo.gatesActivas(clon).map(g => ({ nombre: g.nombre, actual: g.actual, minimo: g.min, tope: g.cap })),
     ...(detalleAusencias.length ? { ausenciasSimuladas: detalleAusencias, origenReglaAusencia: estadoAusencias.origenRegla } : {}),
@@ -1411,35 +1457,62 @@ function bloquesDeRamo(r) {
   return (Array.isArray(r && r.horario) ? r.horario : []).filter(b => b && Array.isArray(b.dias)
     && HORA_OK.test(b.inicio) && HORA_OK.test(b.fin) && b.fin > b.inicio);
 }
-function verHorario(ramos, args, hoy = hoyChile()) {
+function ocurrenciasDeFecha(bloques, fecha) {
+  const dia = diaDeFecha(fecha), ocurrencias = [];
+  for (const bloque of bloques) {
+    const cambios = bloque.cambios && typeof bloque.cambios === 'object' ? bloque.cambios : {};
+    const poner = (original, cambio) => {
+      if (bloque.noVoy === true || cambio?.noVoy) return;
+      const inicio = HORA_OK.test(cambio?.inicio) ? cambio.inicio : bloque.inicio;
+      ocurrencias.push({ bloque, original, cambio, inicio });
+    };
+    const cambioDelDia = cambios[fecha];
+    if (bloque.dias.includes(dia) && !cambioDelDia?.fecha) poner(fecha, cambioDelDia);
+    for (const original of Object.keys(cambios)) {
+      const cambio = cambios[original];
+      if (FECHA_OK.test(original) && cambio?.fecha === fecha) poner(original, cambio);
+    }
+  }
+  return ocurrencias;
+}
+// Los mismos feriados nacionales y bordes de semestre que usa la app
+// (FERIADOS_CHILE y fechaEnPeriodoClases); tests/mcp-ver-horario.test.js
+// comprueba que no se separen.
+const FERIADOS = new Set(['2026-12-25', '2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-21', '2027-06-28', '2027-07-16', '2027-08-15', '2027-09-17', '2027-09-18', '2027-09-19', '2027-10-11', '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25']);
+function fechaEnPeriodoClases(fecha, periodo) {
+  const m = /^(\d{4})-([12v])$/.exec(periodo || '');
+  if (!m) return true;
+  const [desde, hasta] = m[2] === '1' ? ['02-22', '07-31'] : m[2] === '2' ? ['07-20', '12-31'] : ['01-01', '02-28'];
+  return fecha >= `${m[1]}-${desde}` && fecha <= `${m[1]}-${hasta}`;
+}
+// «2027-v» se dice «Verano 2027»: el código es interno.
+function nombrePeriodo(periodo) {
+  const m = /^(\d{4})-([12v])$/.exec(periodo || '');
+  return !m ? null : m[2] === 'v' ? `Verano ${m[1]}` : periodo;
+}
+function verHorario(ramos, args, hoy = hoyChile(), periodo = null) {
   const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
   const clases = [];
   for (let i = 0; i < dias; i++) {
     const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
-    for (const r of ramos) for (const b of bloquesDeRamo(r)) {
-      const cambios = b.cambios && typeof b.cambios === 'object' ? b.cambios : {};
-      const poner = (original, c) => {
-        if (b.noVoy === true || (c && c.noVoy)) return;
-        const inicio = c && HORA_OK.test(c.inicio) ? c.inicio : b.inicio, fin = c && HORA_OK.test(c.fin) ? c.fin : b.fin;
-        const sala = c && typeof c.sala === 'string' ? c.sala : b.sala;
-        clases.push({
-          fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
-          sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
-          tipo: typeof b.tipo === 'string' && b.tipo.trim() ? b.tipo.trim().slice(0, 60) : null,
-          ...(c ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
-        });
-      };
-      if (b.dias.includes(dia)) { const c = cambios[fecha]; if (!c || !c.fecha) poner(fecha, c); }
-      for (const original of Object.keys(cambios)) {
-        const c = cambios[original];
-        if (FECHA_OK.test(original) && c && c.fecha === fecha) poner(original, c);
-      }
+    if (!fechaEnPeriodoClases(fecha, periodo)) continue;
+    for (const r of ramos) for (const { bloque, original, cambio, inicio } of ocurrenciasDeFecha(bloquesDeRamo(r), fecha)) {
+      if (FERIADOS.has(fecha) && !cambio) continue;
+      const fin = HORA_OK.test(cambio?.fin) ? cambio.fin : bloque.fin;
+      const sala = typeof cambio?.sala === 'string' ? cambio.sala : bloque.sala;
+      clases.push({
+        fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
+        sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
+        tipo: typeof bloque.tipo === 'string' && bloque.tipo.trim() ? bloque.tipo.trim().slice(0, 60) : null,
+        ...(cambio ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
+      });
     }
   }
   clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
   const sinHorario = ramos.filter(r => !bloquesDeRamo(r).length).map(r => r.nombre);
   return {
-    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1), clases,
+    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1),
+    ...(nombrePeriodo(periodo) ? { periodo: nombrePeriodo(periodo) } : {}), clases,
     ...(sinHorario.length ? { sinHorario, nota: 'Estos ramos no tienen horario cargado en GradeHub; la persona lo agrega en la ficha del ramo.' } : {}),
   };
 }
@@ -1532,7 +1605,7 @@ function despachar(nombre, estado, args) {
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
 
-  if (nombre === 'ver_horario') return verHorario(ramos, args);
+  if (nombre === 'ver_horario') return verHorario(ramos, args, undefined, estado.periodoRamos);
   if (nombre === 'ver_historial') return verHistorial(estado, args, tenant);
   if (nombre === 'ver_malla') return verMalla(estado, tenant);
 
@@ -1563,6 +1636,7 @@ function despachar(nombre, estado, args) {
         // promedio y 7,05 de exigencia). Tenerlos escritos de nuevo con otros
         // números diría que un ramo está en riesgo en la app y bien acá.
         riesgo: riesgoDeRamo(promedio, necesario, tenant),
+        ...sinPorcentaje(r, calculo),
       };
     });
   }
@@ -1581,6 +1655,7 @@ function despachar(nombre, estado, args) {
       ...(Object.keys(reglas).length ? { reglas } : {}),
       examen: examenDelRamo(r, calculo),
       exigencia: exigenciaDelRamo(r),
+      ...sinPorcentaje(r, calculo),
       evaluaciones: (r.categorias || []).map(c => ({
         nombre: c.nombre,
         peso: c.peso,
@@ -1637,11 +1712,14 @@ function despachar(nombre, estado, args) {
         // para que el agente no tenga que preguntarlo ramo por ramo.
         necesitaParaAprobar: necesario,
         necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant),
+        ...sinPorcentaje(r, calculo),
         proximaEvaluacion: proximaConFecha(r, hoy),
       };
     });
     const proximas = fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta);
     return {
+      // En marzo los ramos pueden ser todavía los de 2026-2, sin archivar.
+      ...(nombrePeriodo(estado.periodoRamos) ? { periodo: nombrePeriodo(estado.periodoRamos) } : {}),
       promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       ramos: filas,
       proximas,
@@ -1662,7 +1740,7 @@ function despachar(nombre, estado, args) {
       const necesario = calculo.notaNecesaria(r);
       // El agente dice la nota necesaria desde el campo «…Redondeado» (sube a
       // la décima). Sin él, redondeaba 5,53 a 5,5 y con 5,5 se reprobaba.
-      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant) };
+      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant), ...sinPorcentaje(r, calculo) };
     }).filter(f => f.riesgo === 'en_riesgo' || f.riesgo === 'ya_no_alcanza');
     // Lo que más mueve, mirando el semestre entero y no un ramo: es la respuesta
     // a "¿en qué me conviene ponerme?" cuando hay cuatro cosas encima. Primero

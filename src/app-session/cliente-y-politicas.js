@@ -59,7 +59,7 @@ function togglePasswordVisibility(inputId,button){
 }
 
 function resetPasswordVisibility(){
-  ['auth-pass','auth-pass2'].forEach(id=>{
+  ['auth-pass','auth-pass2','reset-pass','reset-pass2'].forEach(id=>{
     const input=document.getElementById(id);
     const button=document.querySelector(`[data-password-for="${id}"]`);
     if(input)input.type='password';
@@ -78,6 +78,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
 // lee acá, antes de crear el cliente.
 const LLEGA_DE_RECUPERACION=typeof location!=='undefined'&&/(?:^|[#&])type=recovery(?:&|$)/.test(location.hash||'');
 let enRecuperacion=LLEGA_DE_RECUPERACION;
+// Lo demás que puede traer la vuelta de un correo o de Google: un error (enlace
+// vencido, entrada cancelada) o el aviso de un cambio de correo. Se lee acá por
+// lo mismo; lo cuenta avisoVueltaAuth(). Supabase usa el fragmento o la consulta.
+const VUELTA_AUTH=(()=>{
+  try{
+    const h=new URLSearchParams(String(location.hash||'').replace(/^#/,'')),q=new URLSearchParams(location.search||'');
+    const v=k=>h.get(k)||q.get(k)||'';
+    return {error:v('error'),codigo:v('error_code'),detalle:v('error_description'),mensaje:h.get('message')||'',tipo:h.get('type')||'',code:q.get('code')||''};
+  }catch(e){return {error:'',codigo:'',detalle:'',mensaje:'',tipo:'',code:''};}
+})();
 let supabaseClient=null, currentUser=null, authMode='login';
 let _cerrandoSesion=false;
 // En la app iOS (Capacitor) la página no puede irse a Google. Capacitor manda
@@ -94,9 +104,47 @@ const APP_NATIVA=typeof window!=='undefined'&&!!(window.Capacitor&&typeof window
 // Igual que enAppIOS() en app.js: Android es la excepción.
 const APP_IOS=APP_NATIVA&&!(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()==='android');
 const VUELTA_NATIVA='cl.gradehub.app://login-callback';
+// Con señal mala el teléfono deja la consulta colgada: ni responde ni falla, y
+// el navegador espera minutos. Todo lo que cuelga de ella queda en «Cargando…»
+// y, si es la renovación del token o la lectura de user_ramos, también las
+// subidas, que esperan su turno. Con un plazo, esperar termina en un error que
+// cada pantalla ya sabe mostrar, con «Reintentar». El servidor corta sus
+// consultas a los 8 s, así que pasado esto ya no viene nada.
+// Se corta como AbortError: supabase-js no reintenta por su cuenta (serían tres
+// plazos más) y la renovación del token sí, que es lo que sirve.
+const PLAZO_RED_MS=15000,PLAZO_RAMOS_MS=30000,PLAZO_ARCHIVOS_MS=120000;
+function plazoDeRed(url){
+  return url.includes('/storage/v1/')?PLAZO_ARCHIVOS_MS:url.includes('/user_ramos')?PLAZO_RAMOS_MS:PLAZO_RED_MS;
+}
+async function fetchConPlazo(entrada,opciones={},plazo){
+  const url=String((entrada&&entrada.url)||entrada),control=new AbortController(),suya=opciones.signal;
+  const cortar=()=>control.abort();
+  if(suya){if(suya.aborted)cortar();else suya.addEventListener('abort',cortar,{once:true});}
+  const reloj=setTimeout(cortar,plazo||plazoDeRed(url));
+  try{
+    const r=await fetch(entrada,{...opciones,signal:control.signal});
+    // La respuesta también puede cortarse a la mitad: el plazo cubre el cuerpo.
+    // Los archivos se entregan tal cual, sin copiarlos en memoria.
+    if(!r.body||r.status===204||url.includes('/storage/v1/'))return r;
+    return new Response(await r.arrayBuffer(),{status:r.status,statusText:r.statusText,headers:r.headers});
+  }finally{
+    clearTimeout(reloj);
+    if(suya)suya.removeEventListener('abort',cortar);
+  }
+}
+// ¿Falló la red o respondió mal GradeHub? No es lo mismo: a quien tiene internet
+// no se le pide revisarlo cuando la falla es del servidor. Auth pone status 0 (o
+// ninguno) si la consulta no llegó; las consultas a tablas solo dejan el texto.
+function falloDeRed(e){
+  if(!e||Number(e.status)>0)return false;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return true;
+  return /^(AuthRetryableFetchError|AbortError|TypeError)$/.test(String(e.name||''))||
+    /failed to fetch|load failed|networkerror|network request failed|aborterror|aborted/i.test(String(e.message||''));
+}
+function falloDeServidor(e){return Number(e&&e.status)>=500;}
 try{
   if(window.supabase && SUPABASE_URL.startsWith('http')){
-    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,APP_NATIVA?{auth:{flowType:'pkce'}}:undefined);
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:fetchConPlazo},...(APP_NATIVA?{auth:{flowType:'pkce'}}:{})});
   }
 }catch(e){console.warn('Supabase no inicializado:',e);}
 

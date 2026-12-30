@@ -93,6 +93,11 @@ assert.deepEqual(JSON.parse(run("JSON.stringify(parteCanvas('P2','I2'))")),{base
   const cursos=`[{id:1,course_code:'MAT1620-2',term:{name:'2026 Segundo Semestre'}},{id:2,course_code:'MAT1610-1',term:{name:'2026 Primer Semestre'}},{id:3,course_code:'FIL2001-1',term:{name:'2027 TAV'}},{id:4,course_code:'MAT1630-1',term:{name:'2027 Primer Semestre'}}]`;
   assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2027,0,8)).map(c=>c.id))`)),[1,3],'en enero: 2.º semestre anterior y el verano, no el 1.º que viene');
   assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2026,9,21)).map(c=>c.id))`)),[1]);
+  // El corte es por el día de Chile, no por la zona del equipo.
+  const ids=iso=>JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date('${iso}')).map(c=>c.id))`));
+  assert.deepEqual(ids('2027-01-01T02:00:00Z'),[1],'31-12 en Chile: aún 2.º semestre 2026, no el verano');
+  assert.deepEqual(ids('2027-03-01T02:00:00Z'),[1,3],'28-02 en Chile: sigue el verano');
+  assert.deepEqual(ids('2027-07-01T03:30:00Z'),[4],'30-06 en Chile: primer semestre 2027');
 }
 // La revisión: de a una, primero lo que calza o pide elegir; lo que no calza
 // va al final solo si su ramo tiene una casilla vacía.

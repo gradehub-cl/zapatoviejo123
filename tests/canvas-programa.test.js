@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Canvas UC · pauta desde el programa del curso. Programas y notas sintéticos.
 // El texto imita lo que entrega el plugin: texto plano, títulos con «# » y
 // celdas de tabla separadas por tabulación (lo prueba canvas-nativo.test.js).
@@ -129,7 +130,7 @@ const conTabla=[
   await run('leerProgramaCanvas()');
   assert.deepEqual(llamadasArchivos,[['lista',42],['leer',11]]);assert.match(run('canvasProgramaEditorHTML()'),/Sale de «Programa del curso»/);
   // Sin permiso para ver archivos: se dice así, sin culpar al token.
-  run("canvasProgramaRamo.clear()");const listaReal=plugin.archivosCurso;plugin.archivosCurso=async()=>{throw new Error('401')};
+  run("canvasProgramaRamo.clear()");const listaReal=plugin.archivosCurso;plugin.archivosCurso=async()=>{throw Object.assign(new Error('401'),{code:'401'})};
   await run('leerProgramaCanvas()');plugin.archivosCurso=listaReal;
   assert.match(run('canvasProgramaEditorHTML()'),/no nos dejó ver los archivos/);
   assert.equal(json('S.ramos.find(r=>r.id===\'r3\').categorias').length,0,'nada se guarda solo');

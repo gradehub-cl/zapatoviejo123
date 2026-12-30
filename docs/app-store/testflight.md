@@ -1,8 +1,9 @@
-# TestFlight — BORRADOR
+# TestFlight
 
-> **BORRADOR para revisión.** Textos para App Store Connect → TestFlight →
-> Test Information (beta externa). Nada está cargado todavía. La cuenta demo
-> **no está creada**: abajo solo está el plan; no hay contraseñas en el repo.
+> Textos para App Store Connect → TestFlight → Test Information (beta externa).
+> La app ya está publicada y el grupo interno se usa desde noviembre; el repo no
+> dice si la beta externa llegó a cargarse. La cuenta demo **existe** desde el
+> 18-nov: ver [cuenta-demo.md](cuenta-demo.md). No hay contraseñas en el repo.
 
 ## Test Information
 
@@ -12,7 +13,7 @@
 GradeHub para iPhone: tus ramos, notas y promedio ponderado, con la nota que necesitas en lo que queda del semestre. Es la misma GradeHub de gradehub.cl, ahora como app con widgets y avisos antes de cada evaluación. Si ya usas la web, entra con la misma cuenta y tus ramos aparecen solos.
 ```
 
-**What to Test** (por build; borrador para la build 1.0 (1)):
+**What to Test** (por build; este texto es de la 1.0 (1), adáptalo a lo que trae el build):
 
 ```
 Gracias por probar la primera versión de GradeHub para iPhone. Nos sirve mucho que revises:
@@ -42,7 +43,10 @@ Si algo se ve raro o se cae, manda una captura desde TestFlight (saca un pantall
 > Usarlo solo si ese buzón existe y alguien lo lee; si no, dejar
 > `gradehub.app@gmail.com`, que es el correo público de la política y los términos.
 
-## Cuenta demo para el revisor de Apple (plan; NO crearla en este PR)
+## Cuenta demo para el revisor de Apple (plan de noviembre)
+
+> Ya está creada. Lo vigente está en [cuenta-demo.md](cuenta-demo.md); lo que
+> sigue es el plan original, no instrucciones para crear otra.
 
 Apple pide una cuenta con acceso completo (Sign-In Information) cuando la app
 tiene login. En el código no encontré un botón para usar la app sin cuenta en la
@@ -80,6 +84,6 @@ Cuenta demo con datos ficticios (correo y contraseña). Para borrar una cuenta: 
 
 ## Export compliance
 
-Este PR agrega `ITSAppUsesNonExemptEncryption = NO` al `Info.plist` de la app:
+`ITSAppUsesNonExemptEncryption = NO` está en el `Info.plist` de la app (#1127):
 GradeHub solo usa el cifrado del sistema (HTTPS/TLS), que está exento. Con eso
 App Store Connect no pregunta por cifrado en cada build.

@@ -29,7 +29,7 @@ const assert=require('assert/strict'),fs=require('fs'),{PGlite}=require('@electr
   return {...f,definicion};
  });
  assert.deepEqual(ordenar(sinAvisosRetirados(registradas)),ordenar(sinAvisosRetirados(esperadas)),'el servidor protege todas las pautas oficiales; solo difieren los cuatro avisos retirados');
- assert.equal(registradas.filter(p=>p.tenant==='udd').length,23,'incluye las nuevas pautas UDD');
+ assert.equal(registradas.filter(p=>p.tenant==='udd').length,67,'incluye las nuevas pautas UDD');
  const a=[{nombre:'Pruebas',peso:60},{nombre:'Examen',peso:40}],b=[{nombre:'Pruebas',peso:70},{nombre:'Examen',peso:30}];
  const id=n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0');
  for(let i=1;i<=20;i++){await db.query('insert into auth.users(id) values($1)',[id(i)]);await db.query('insert into user_ramos values($1,$2)',[id(i),JSON.stringify({tenant:'uc',onboardingDone:true})]);}

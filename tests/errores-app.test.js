@@ -34,6 +34,23 @@ chk('con tipo, archivo y línea, pantalla, plataforma y versión',
 chk('en la web dice web', (() => { const w = arnes({ nativa: false }); w.run('reportarError(new Error("x falla"),"a.js:1")'); return w.enviados[0].plataforma === 'web'; })());
 chk('dondeDelError deja solo el archivo, sin la ruta del dispositivo', a.run(`dondeDelError("capacitor://localhost/ruta/larga/app.js?v=abc",12,3)`) === 'app.js:12:3');
 
+console.log('\n=== Funciones por las que pasó (pila) ===');
+const cromo = 'TypeError: x\n    at ramoAvg (https://gradehub.cl/app.js?v=1:10:5)\n    at Object.renderRamo (https://gradehub.cl/app.js?v=1:20:5)\n    at async openRamo (https://gradehub.cl/app.js?v=1:30:5)\n    at https://gradehub.cl/app.js?v=1:40:5\n    at HTMLDocument.ejecutarAccionDeclarada (https://gradehub.cl/app.js?v=1:50:5)';
+chk('Chrome: solo nombres, de la más cercana a la más lejana', a.run(`pilaDelError({stack:${JSON.stringify(cromo)}})`) === 'ramoAvg < renderRamo < openRamo < ejecutarAccionDeclarada');
+const safari = 'ramoAvg@capacitor://localhost/app.js:10:5\nrenderRamo@capacitor://localhost/app.js:20:5\n@capacitor://localhost/app.js:1:1\nglobal code@x';
+chk('Safari: igual, sin archivos ni líneas', a.run(`pilaDelError({stack:${JSON.stringify(safari)}})`) === 'ramoAvg < renderRamo');
+chk('un nombre con espacios o datos raros no entra', a.run(`pilaDelError({stack:"at Ana Pérez (x:1:1)\\n    at ok (x:1:1)"})`) === 'ok');
+chk('sin stack: vacío', a.run('pilaDelError({})') === '' && a.run('pilaDelError(null)') === '');
+const conPila = arnes(); conPila.run(`(function ramoAvg(){try{null.x}catch(e){reportarError(e,"app.js:1")}})()`);
+chk('se envía la pila con el error', /ramoAvg/.test(conPila.enviados[0] && conPila.enviados[0].pila || ''));
+(async () => {
+  const filas = []; const sinColumna = arnes();
+  sinColumna.ctx.supabaseClient = { from: () => ({ insert: f => { filas.push(f); return Promise.resolve(f.pila ? { error: { code: 'PGRST204', message: "Could not find the 'pila' column" } } : {}); } }) };
+  sinColumna.run(`(function x(){reportarError(new Error("sin columna"),"a.js:1")})()`);
+  await new Promise(r => setTimeout(r, 20));
+  chk('si la columna no existe todavía, se guarda igual sin pila', filas.length === 2 && filas[0].pila && !('pila' in filas[1]));
+})();
+
 console.log('\n=== Qué no se guarda ===');
 const sin = arnes({ usuario: null }); sin.run('reportarError(new Error("falla"),"a.js:1")');
 chk('sin sesión no se envía (la tabla exige cuenta)', sin.enviados.length === 0);
@@ -112,10 +129,10 @@ chk('sin stack queda como antes y cargar_app no cambia de nombre',
 chk('una promesa sigue diciendo extensión', arr.run(`dondeDeLaPromesa({stack:"at x (chrome-extension://abc/inject.js:1:2)"})`) === 'promesa · extensión');
 
 console.log('\n=== La tabla ===');
-chk('el cliente solo inserta, a su nombre', /grant insert \(plataforma, version, tipo, mensaje, donde, pantalla\) on public\.errores_app to authenticated;/.test(sql)
+chk('el cliente solo inserta, a su nombre', /grant insert \(plataforma, version, tipo, mensaje, donde, pantalla, pila\) on public\.errores_app to authenticated;/.test(sql)
   && /revoke all on public\.errores_app from public, anon, authenticated;/.test(sql) && /with check \(\(select auth\.uid\(\)\) = user_id\)/.test(sql));
 chk('un tope por hora para la misma cuenta', /errores_app_tope/.test(sql) && />= 30 then/.test(sql));
 chk('la app sella su versión con el commit', /git rev-parse --short=7 HEAD/.test(preparar) && /__ASSET_VERSION__/.test(preparar));
 
-console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
-process.exit(fail ? 1 : 0);
+// Espera la prueba asíncrona de «sin columna».
+setTimeout(() => { console.log(`\nPASS: ${ok}   FAIL: ${fail}`); process.exit(fail ? 1 : 0); }, 60);

@@ -24,6 +24,7 @@ async function pedirFeedCalendario(regenerar){
 
 async function pintarFeedCalendario(regenerar){
   const inp=document.getElementById('s-cal-url');if(!inp)return;
+  document.getElementById('s-cal-fallo')?.remove();
   inp.value=regenerar?'Generando una nueva…':'Generando…';
   const usuario=currentUser,pendiente=pedirFeedCalendario(regenerar),version=_feedVersion;
   const vigente=()=>currentUser===usuario&&version===_feedVersion&&document.getElementById('s-cal-url')===inp;
@@ -32,17 +33,54 @@ async function pintarFeedCalendario(regenerar){
     if(vigente()&&url)inp.value=url;
   }catch(e){
     if(!vigente())return;
-    inp.value='';
-    showToast('No pudimos generar tu URL. Intenta de nuevo.',true);
+    inp.value='No disponible por ahora';
+    const caja=document.createElement('div');caja.id='s-cal-fallo';
+    inp.parentElement?.insertAdjacentElement('afterend',caja);
+    pintarFalloCarga(caja,'tu URL',()=>pintarFeedCalendario(regenerar));
   }
 }
 
+// Si la URL no llegó, el camino es el botón «Reintentar» que está a la vista.
+function avisoFeedSinUrl(){showToast(document.getElementById('s-cal-fallo')?'Falta tu URL: toca Reintentar':'Todavía se está generando',true);}
 function copiarFeedCalendario(){
   const inp=document.getElementById('s-cal-url');
-  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return;}
+  if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return;}
   navigator.clipboard.writeText(_feedUrl)
-    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada — pégala en tu calendario');})
+    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada. Pégala en tu calendario');})
     .catch(()=>{inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
+}
+
+// Suscribirse de un toque (2026-12-21). Copiar y pegar la URL solo funcionaba
+// en Google Calendar desde un computador: la app de Google en el celular no
+// agrega calendarios por URL, y en el iPhone había que ir a Ajustes › Calendario
+// › Cuentas. Google abre «¿Agregar este calendario?» con `cid`; Apple, con el
+// esquema webcal://, que es la misma URL. La URL no cambia: el token es el mismo.
+function feedListoParaAbrir(){
+  if(!_feedUrl||_feedUsuario!==currentUser){avisoFeedSinUrl();return null;}
+  return _feedUrl;
+}
+function feedWebcal(url){return String(url).replace(/^https?:\/\//i,'webcal://');}
+function urlFeedGoogle(url){return 'https://calendar.google.com/calendar/render?cid='+encodeURIComponent(feedWebcal(url));}
+// webcal:// lo abre Calendario en iPhone, iPad y Mac. En Android no hay quién lo
+// abra y el toque no haría nada, así que ahí no se ofrece.
+function feedAppleDisponible(){
+  try{
+    const ua=String(navigator.userAgent||''),plataforma=String(navigator.platform||'');
+    if(/Android/i.test(ua))return false;
+    return /iPhone|iPad|iPod|Macintosh/i.test(ua)||/^(iPhone|iPad|iPod|Mac)/i.test(plataforma);
+  }catch(e){return false;}
+}
+function abrirFeedEnGoogle(){
+  const url=feedListoParaAbrir();if(!url)return;
+  track('calendar_feed_google');
+  const destino=urlFeedGoogle(url);
+  if(typeof abrirFuera==='function'&&abrirFuera(destino))return;
+  window.open(destino,'_blank','noopener');
+}
+function abrirFeedEnApple(){
+  const url=feedListoParaAbrir();if(!url)return;
+  track('calendar_feed_apple');
+  location.href=feedWebcal(url);
 }
 
 // Regenerar rompe la suscripción que ya esté puesta en el calendario, así que se
@@ -84,6 +122,12 @@ function openAgendaCalendarOptions(){
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button${tieneEventos?'':' class="btn-primary"'} type="button" onclick="abrirImportarCalendario()">Importar fechas</button>
     </div>
+    ${fechasUCDisponible()?`<div style="height:1px;background:var(--border);margin:20px 0 16px;"></div>
+    <label class="modal-label">Fechas de la UC</label>
+    <p class="settings-help" style="margin-top:0;">Interrogaciones y exámenes que la UC publica para tu sección. Los revisas antes de agregarlos.</p>
+    <div class="settings-data-actions" style="margin-bottom:0;">
+      <button type="button" onclick="traerFechasDeLaUC()">Buscar mis fechas</button>
+    </div>`:''}
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
   openModal();
   track('calendar_options_opened');
@@ -119,13 +163,24 @@ function googleCalUrl(ramo,cat,nota=null){
   const fecha=nota?nota.fecha:cat&&cat.fecha;
   if(!cat||!fecha)return '';
   const peso=nota?pesoEventoAgenda({ramo,cat,nota,fecha}):Number(cat.peso)||0;
+  // Con hora, el evento va a esa hora y no de día completo, igual que en el
+  // .ics (buildICS): hora local flotante, sin Z —Google la toma en la zona del
+  // calendario de la persona—, una hora de duración por convención y cruce de
+  // día si parte a las 23:xx. La hora es la del mismo evento: de la nota si la
+  // fecha es de la nota, del grupo si es del grupo. Una hora que no sea HH:MM
+  // cae al día completo, nunca a una URL rota.
+  const hora=nota?nota.hora:cat.hora;
+  const conHora=typeof hora==='string'&&HORA_RE.test(hora);
+  const dates=conHora
+    ?`${icsDateTime(fecha,hora)}/${icsDateTime(hora.startsWith('23')?icsDatePlus1(fecha):fecha,sumaUnaHora(hora))}`
+    :`${icsDate(fecha)}/${icsDatePlus1(fecha)}`;
   const p=new URLSearchParams({
     action:'TEMPLATE',
     text:`${nota?nombreNotaCasilla(ramo,cat,nota):cat.nombre} — ${ramo.nombre}`,
-    dates:`${icsDate(fecha)}/${icsDatePlus1(fecha)}`,
+    dates,
     // Mismo criterio que el .ics: si el peso de un control no se puede saber,
     // no se le pone el del grupo entero.
-    details:(peso==null?`Parte de «${cat.nombre}», que vale ${r2(cat.peso||0)}% de ${ramo.nombre}.`:`Vale ${r2(peso)}% de ${ramo.nombre}.`)+' Agendado desde GradeHub.',
+    details:(peso==null?`Parte de «${cat.nombre}», que vale ${pesoTexto(cat.peso||0)}% de ${ramo.nombre}.`:`Vale ${pesoTexto(peso)}% de ${ramo.nombre}.`)+' Agendado desde GradeHub.',
   });
   return 'https://calendar.google.com/calendar/render?'+p.toString();
 }
@@ -135,11 +190,7 @@ function exportarCalendario(){
   if(evs.length===0){showToast('Primero agrega fechas a tus evaluaciones',true);return;}
   try{
     const blob=new Blob([buildICS()],{type:'text/calendar;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='gradehub-evaluaciones.ics';
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(!guardarArchivo(blob,'gradehub-evaluaciones.ics'))return;
     showToast(`${evs.length} ${evs.length===1?'evaluación exportada':'evaluaciones exportadas'}`);
     track('export_ics',{eventos:evs.length});
   }catch(err){

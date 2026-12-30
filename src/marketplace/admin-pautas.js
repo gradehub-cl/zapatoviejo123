@@ -177,7 +177,7 @@ function estadoLecturaAdminTexto(p,vista){
 function pdfsProgramaAdminHTML(pdfs){
   if(!pdfs.length)return '';
   return `<section class="programas-pdfs"><h3>PDFs de estudiantes</h3>${pdfs.map(p=>`<article>
-    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL')].filter(Boolean).join(' · '))}</strong></p>
+    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL',{timeZone:'America/Santiago'})].filter(Boolean).join(' · '))}</strong></p>
     <p>${esc(estadoLecturaAdminTexto(p,p.lectura))}</p>
     <div class="programas-pdf-acciones"><button type="button" data-programa-descargar="${esc(p.id)}">Descargar PDF</button>${p.lectura?.propuesta?`<button type="button" data-programa-ver="${esc(p.id)}">Ver lectura</button>`:''}</div>
     <div data-programa-resultado="${esc(p.id)}"></div></article>`).join('')}</section>`;
@@ -216,11 +216,11 @@ function programasAgrupadosHTML(filas,pdfsDe,sueltos){
 async function renderAdminPautas(caja){
   if(!caja||caja.dataset.pautasLista)return;
   caja.dataset.pautasLista='1';
-  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros"><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
+  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros" novalidate><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input id="pautas-banco-periodo" name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required aria-describedby="pautas-banco-periodo-error"></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="calif-error" role="alert" id="pautas-banco-periodo-error" hidden></p><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
   const filtros=caja.querySelector('form'),resultados=caja.querySelector('[data-pautas-resultados]');
   let peticion=0;
   async function cargar(){
-    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value;
+    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value.trim();
     resultados.textContent='Cargando programas…';
     try{
       const {data,error}=await supabaseClient.rpc('admin_pautas_banco',{p_tenant:tenant,p_periodo:periodo,p_busqueda:filtros.elements.buscar.value.trim()});
@@ -251,21 +251,22 @@ async function renderAdminPautas(caja){
         if(!p?.lectura?.propuesta||!salida||typeof htmlSugerenciaProgramaPdf!=='function')return;
         const abierta=!!salida.innerHTML;salida.innerHTML=abierta?'':htmlSugerenciaProgramaPdf(p.lectura.propuesta);b.textContent=abierta?'Ver lectura':'Ocultar lectura';
       }));
+      const cargarProfes=async(profes,sigla)=>{
+        profes.textContent='Consultando cada profe…';
+        let r;try{r=await supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:sigla});}catch{r={error:true};}
+        if(!profes.isConnected)return;
+        if(r.error)pintarFalloCarga(profes,'los profes',()=>cargarProfes(profes,sigla));
+        else profes.innerHTML=profesProgramaAdminHTML(r.data);
+      };
       const cargarDetalle=async detalle=>{
         if(!detalle.open||detalle.dataset.discrepanciasCargadas)return;
         const f=filas[Number(detalle.dataset.fila)],destino=detalle.querySelector('[data-pauta-discrepancias]');detalle.dataset.discrepanciasCargadas='1';
         const profes=detalle.querySelector('[data-programa-profes]');
-        if(profes){
-          profes.textContent='Consultando cada profe…';
-          supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:f.sigla}).then(r=>{
-            if(!profes.isConnected)return;
-            profes.innerHTML=r.error?'<p>No pudimos consultar los profes. Intenta de nuevo.</p>':profesProgramaAdminHTML(r.data);
-          },()=>{if(profes.isConnected)profes.innerHTML='<p>No pudimos consultar los profes. Intenta de nuevo.</p>';});
-        }
+        if(profes)void cargarProfes(profes,f.sigla);
         try{
           const {data,error}=await supabaseClient.rpc('admin_discrepancias_pauta',{p_tenant:tenant,p_sigla:f.sigla,p_periodo:periodo});
           if(error)throw error;
-          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · Pauta ${d.pauta_origen==='oficial'?'oficial':'editada'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar la pauta y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
+          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · Pauta ${d.pauta_origen==='oficial'?'oficial':'editada'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar las ponderaciones y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
         }catch(error){destino.textContent='No pudimos consultar. Revisa que discrepancias_nota.sql esté aplicado e intenta de nuevo.';delete detalle.dataset.discrepanciasCargadas;}
       };
       filasDOM.forEach(detalle=>{detalle.addEventListener('toggle',()=>cargarDetalle(detalle));if(detalle.open)void cargarDetalle(detalle);});
@@ -293,7 +294,7 @@ async function renderAdminPautas(caja){
             }
           }
           aviso.textContent='Revisión guardada';
-        }catch(error){aviso.textContent=error.message||'No pudimos guardar. Intenta de nuevo.';}finally{boton.disabled=false;}
+        }catch(error){aviso.textContent=mensajeErrorAdmin(error,'No pudimos guardar. Intenta de nuevo.');}finally{boton.disabled=false;}
       }));
       resultados.querySelectorAll('[data-pauta-documento]').forEach(b=>b.addEventListener('click',async()=>{
         const f=filas[Number(b.dataset.pautaDocumento)];
@@ -301,5 +302,9 @@ async function renderAdminPautas(caja){
       }));
     }catch(error){resultados.textContent=sqlClasesDesactualizado(error)?'Aplica pautas_banco.sql para consultar el banco.':'No pudimos cargar los programas. Revisa tu sesión con segundo factor e intenta de nuevo.';}
   }
-  filtros.addEventListener('submit',e=>{e.preventDefault();cargar();});await cargar();
+  filtros.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!/^\d{4}-[12v]$/.test(filtros.elements.periodo.value.trim())){mostrarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error','Escribe el período como 2026-1, 2026-2 o 2026-v (verano).');return;}
+    limpiarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error');cargar();
+  });await cargar();
 }

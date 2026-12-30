@@ -82,6 +82,34 @@ function sinonimoDe(nombre,tenant){
   return k?tabla[k]:null;
 }
 
+// La misma clave sin puntuación. Las mallas salen de PDFs de admisión y el
+// catálogo de otra fuente: «Filosofía ¿Para qué?» contra «Filosofía: ¿Para
+// Qué?», «Geomorfología I Tectonismo…» contra «Geomorfología I: Tectonismo…»,
+// «Natación/ Gimnasia» contra «Natación/Gimnasia». Por un signo, el ramo se
+// quedaba sin créditos ni sigla y salía del PPA ponderado (21-12-2026).
+// Solo signos de escritura comunes: un nombre con otros caracteres (como
+// «Cálculo <II>») no se toma por el ramo oficial.
+// Se guarda el resultado, como en normName: armar el catálogo compara cada ramo
+// con cada pauta y esto trababa la hoja de «Agregar ramo» justo al subir.
+const _sinPuntuacionCache=new Map();
+function sinPuntuacion(s){
+  const n=normName(s);
+  let v=_sinPuntuacionCache.get(n);
+  if(v===undefined){
+    v=n.replace(/[\s.,:;\/()*'"-]+/g,' ').trim();
+    if(_sinPuntuacionCache.size>50000)_sinPuntuacionCache.clear();
+    _sinPuntuacionCache.set(n,v);
+  }
+  return v;
+}
+// Solo si hay UNA clave que calce: con dos, elegir sería adivinar.
+function unicaSinPuntuacion(nombre,claves){
+  const p=sinPuntuacion(nombre);
+  if(!p)return null;
+  const hallados=claves.filter(k=>sinPuntuacion(k)===p);
+  return hallados.length===1?hallados[0]:null;
+}
+
 // Busca `nombre` entre `claves` por nombre normalizado. Los rescates son
 // intentos POSTERIORES: una coincidencia exacta siempre manda. El del número
 // («Métodos Matemáticos 2» es «Métodos Matemáticos II») va antes que el de
@@ -97,6 +125,8 @@ function claveCatalogo(nombre,claves,tenant){
   }
   const nr=normRamo(nombre),porNumero=claves.find(k=>normRamo(k)===nr);
   if(porNumero)return porNumero;
+  const porPuntuacion=unicaSinPuntuacion(nombre,claves);
+  if(porPuntuacion)return porPuntuacion;
   if(!/\s+i$/.test(n)||ramoDeLaMalla(nombre,tenant))return null;
   const base=n.replace(/\s+i$/,'');
   return claves.find(k=>normName(k)===base)||null;

@@ -20,6 +20,10 @@ create table if not exists public.errores_app (
   pantalla    text check (char_length(pantalla) <= 20)
 );
 
+-- Las funciones por las que pasó el error («ramoAvg < renderRamo < openRamo»),
+-- solo nombres de código (pilaDelError, app-session.js). 14-12-2026.
+alter table public.errores_app add column if not exists pila text check (char_length(pila) <= 300);
+
 create index if not exists errores_app_creado on public.errores_app (creado desc);
 
 alter table public.errores_app enable row level security;
@@ -27,7 +31,7 @@ alter table public.errores_app enable row level security;
 -- Igual que user_feedback: el cliente solo inserta, y solo a su nombre. No
 -- puede leer, editar ni borrar. Lucas y Martín los revisan desde Supabase.
 revoke all on public.errores_app from public, anon, authenticated;
-grant insert (plataforma, version, tipo, mensaje, donde, pantalla) on public.errores_app to authenticated;
+grant insert (plataforma, version, tipo, mensaje, donde, pantalla, pila) on public.errores_app to authenticated;
 
 drop policy if exists errores_app_insert_own on public.errores_app;
 create policy errores_app_insert_own
@@ -62,10 +66,10 @@ for each row execute function public.errores_app_tope();
 
 -- Para revisarlos (SQL Editor). Los más repetidos de la última semana:
 --
---   select plataforma, version, tipo, mensaje, donde, pantalla,
+--   select plataforma, version, tipo, mensaje, donde, pantalla, pila,
 --          count(*) as veces, count(distinct user_id) as personas,
 --          max(creado) as ultimo
 --   from public.errores_app
 --   where creado > now() - interval '7 days'
---   group by 1, 2, 3, 4, 5, 6
+--   group by 1, 2, 3, 4, 5, 6, 7
 --   order by veces desc;

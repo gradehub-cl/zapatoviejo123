@@ -99,7 +99,7 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
   const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
     document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:stub,querySelector:()=>stub,querySelectorAll:()=>[],body:stub},
     localStorage:{getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}},
-    navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console,Intl};
+    navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console,Intl,AbortController,Response};
   vm.createContext(ctx);vm.runInContext(src,ctx);
   const run=c=>vm.runInContext(c,ctx);
   chk('una entrega a las 23:59 de Chile (02:59 UTC del día siguiente) es del mismo día',run(`fechaChileIcs('20261016T025900Z')`)==='2026-10-15');
@@ -190,6 +190,25 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
   chk('conectar un calendario vacío lo guarda y explica que no hay fechas próximas',run('urlCanvasIcsGuardada()')===URL_OK&&/no tiene fechas próximas/.test(estadoVisible.textContent));
   await run('actualizarDesdeCanvasIcs()');
   chk('actualizar un calendario vacío mantiene el aviso',/no tiene fechas próximas/.test(estadoVisible.textContent));
+
+  // Sin señal: fetch rechaza con un TypeError en inglés; el aviso sale en español.
+  {
+    const SIN_RED='No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.';
+    const nodo=()=>{const clases=new Set();return {...stub,textContent:'',clases,classList:{add:c=>clases.add(c),remove:c=>clases.delete(c),contains:c=>clases.has(c),toggle:(c,f)=>{if(f)clases.add(c);else clases.delete(c);return !!f;}}};};
+    const est=nodo(),gid=ctx.document.getElementById;
+    ctx.document.getElementById=id=>id==='s-canvas-ics-estado'?est:stub;
+    ctx.fetch=async()=>{throw new TypeError('Load failed');};
+    run('olvidarUrlCanvasIcs()');
+    stub.value=URL_OK;
+    await run('conectarCanvasIcs()');
+    chk('sin señal, conectar avisa en español, con es-error y sin «Load failed»',est.textContent===SIN_RED&&est.clases.has('es-error')&&!/Load failed/.test(est.textContent));
+    chk('y la URL no se guarda',run('urlCanvasIcsGuardada()')===null);
+    run(`guardarUrlCanvasIcs(${JSON.stringify(URL_OK)})`);est.textContent='';est.clases.delete('es-error');
+    await run('actualizarDesdeCanvasIcs()');
+    chk('sin señal, actualizar avisa lo mismo, con es-error',est.textContent===SIN_RED&&est.clases.has('es-error')&&!/Load failed/.test(est.textContent));
+    chk('y la URL guardada se mantiene',run('urlCanvasIcsGuardada()')===URL_OK);
+    ctx.document.getElementById=gid;stub.value='';
+  }
 
   console.log('\n=== Un feed real: cientos de eventos pasados y alguno roto ===');
   // Canvas trae todos los cursos y semestres. Lo próximo va al final del

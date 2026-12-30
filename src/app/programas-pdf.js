@@ -1,5 +1,7 @@
 // Programas privados: ningún PDF cambia una pauta ni publica datos por sí solo.
 const PROGRAMA_PDF_MAX=10*1024*1024,MIN_MOTIVO_PROGRAMA=3,SIGLA_PROGRAMA_MAX=40;
+// El selector de archivos de Android no ofrece la cámara, como sí el del iPhone.
+const detalleElegirPrograma=()=>enAppNativa()&&!enAppIOS()?'El PDF o las fotos de cada página':'Saca fotos de cada página o elige el PDF';
 function programaUuid(){
   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
@@ -111,10 +113,17 @@ async function pedirLecturaProgramaPropio(id){
   try{
     const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
     if(!token)return null;
-    const r=await fetch(paginaPublica('/programa-sugerir'),{method:'POST',
-      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id})});
-    return await r.json().catch(()=>null);
-  }catch{return null;}
+    const r=await fetchConPlazo(paginaPublica('/programa-sugerir'),{method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id})},200000);
+    const datos=await r.json().catch(()=>null);
+    if(datos&&r.status<500)return datos;
+  }catch(e){
+    // Cortada por tiempo: el servidor puede seguir leyendo, y eso se consulta.
+    if(e?.name==='AbortError')return null;
+  }
+  // No se alcanzó a pedir: se puede volver a pedir.
+  lecturasProgramaPedidas.delete(id);
+  return null;
 }
 // Qué hace la persona con la propuesta (abrirla, llevarla al editor, guardarla
 // y si la cambió). Sin contenido: solo momentos y un sí o no.
@@ -137,7 +146,7 @@ function registrarGuardadoProgramaPdf(r){
 // consenso de otros estudiantes, aceptada o a la vista en la ficha. Un ramo
 // con programa nunca muestra el botón, aunque la pauta esté editada o tenga notas.
 function ramoTieneProgramaCargado(r){
-  return !!(r?.pautaSugerida?.aceptada||definicionPresetDelRamo(r)||
+  return !!(r?.pautaSugerida?.aceptada||definicionPresetDelRamo(r)&&!programaSemestreParaVerano(r)||
     (typeof ramosConSugerenciaVista!=='undefined'&&ramosConSugerenciaVista.has(r?.id)));
 }
 const ICONO_PROGRAMA_FOTO='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -154,7 +163,7 @@ function ponerTarjetaProgramaPdf(caja,titulo,texto){
   caja.querySelector('.programa-pdf-titulo').textContent=titulo;
   caja.querySelector('.programa-pdf-estado').textContent=texto;
 }
-function pintarProgramaPdfRamo(r){
+function pintarProgramaPdfRamo(r,conFoco=false){
   // La tarjeta va justo antes de las evaluaciones, que es lo que el programa
   // llena: arriba competía con el promedio, que es lo primero que se mira.
   const lista=document.getElementById('cat-list'),origen=lista||document.getElementById('pauta-periodo');
@@ -185,8 +194,18 @@ function pintarProgramaPdfRamo(r){
       return entrada;
     }catch{return null;}
   };
-  const actualizar=async()=>{
-    if(await consultarEnvio()&&vigente())pintarProgramaPdfRamo(r);
+  const actualizar=async boton=>{
+    boton.disabled=true;
+    const entrada=await consultarEnvio();
+    boton.disabled=false;
+    if(!vigente())return;
+    // Al apagarse, el botón suelta el foco: se devuelve solo si la persona sigue
+    // en la ficha y no lo llevó a otra parte mientras esperaba.
+    const enFicha=!!caja.closest('.screen.active'),foco=document.activeElement;
+    const devolver=enFicha&&(!foco||foco===document.body||foco===boton);
+    if(entrada){pintarProgramaPdfRamo(r,devolver);return;}
+    if(enFicha)showToast('No pudimos actualizar el estado. Revisa tu conexión e intenta de nuevo.',true);
+    if(devolver)boton.focus({preventScroll:true});
   };
   const mostrar=entrada=>{
     const programa=entrada?.programa,actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
@@ -202,7 +221,7 @@ function pintarProgramaPdfRamo(r){
     if(boton.hidden&&!actual){caja.hidden=true;return;}
     boton.textContent=actual?.estado==='descartado'?'Subir otro programa':'Subir programa';
     caja.hidden=false;
-    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
+    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar,conFoco);
   };
   // Lo último conocido se muestra al tiro, así la tarjeta no parpadea al
   // repintar la ficha; pasado medio minuto se vuelve a consultar.
@@ -241,20 +260,20 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
     informar('subiendo');
     const sube=await almacen.upload(estadoCarga.ruta,archivo,{contentType:'application/pdf',upsert:false});
     // Si la respuesta se perdió, un reintento puede encontrar su mismo objeto.
-    if(sube.error&&!['409','Duplicate','23505'].includes(String(sube.error.statusCode||sube.error.code)))throw Error('No pudimos subir el PDF. Revisa tu conexión y vuelve a intentar.');
+    if(sube.error&&!['409','Duplicate','23505'].includes(String(sube.error.statusCode||sube.error.code)))throw Error('No pudimos subir el PDF. Revisa tu conexión e intenta de nuevo.');
     estadoCarga.subido=true;
   }
   if(currentUser?.id!==usuario)throw Error('La sesión cambió. Vuelve a abrir el envío.');
   informar('confirmando');
   const envio=await cliente.rpc('enviar_programa',{...args,p_ruta:estadoCarga.ruta});
-  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al mes.':'No pudimos confirmar el envío. Vuelve a intentarlo.');
+  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al mes.':'No pudimos confirmar el envío. Intenta de nuevo.');
   if(envio.data?.duplicado){
     // Otra persona lo envió en paralelo: no deja una segunda copia privada.
     const borrado=await almacen.remove([estadoCarga.ruta]);
-    if(borrado.error)throw Error('No pudimos terminar el envío. Vuelve a intentar para completarlo.');
+    if(borrado.error)throw Error('No pudimos terminar el envío. Intenta de nuevo para completarlo.');
     return {duplicado:true};
   }
-  if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Vuelve a intentarlo.');
+  if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Intenta de nuevo.');
   // Mismo PDF que ya habías mandado sin permiso: el servidor le sumó el permiso
   // a ese envío y la copia recién subida sobra.
   if(envio.data.reusado)await almacen.remove([estadoCarga.ruta]).catch(()=>{});
@@ -309,10 +328,11 @@ function abrirProgramaPdf(ramoId,inicial=null){
     <p class="programa-pdf-ramo" data-programa-ramo></p>
     <label class="programa-pdf-elegir" hidden>
       <span class="programa-pdf-sello" aria-hidden="true"></span>
-      <span class="programa-pdf-eleccion"><strong data-programa-archivo>Elegir PDF o fotos</strong><small data-programa-archivo-detalle>Saca fotos de cada página o elige el PDF</small></span>
+      <span class="programa-pdf-eleccion"><strong data-programa-archivo>Elegir PDF o fotos</strong><small data-programa-archivo-detalle>${detalleElegirPrograma()}</small></span>
       <span class="programa-pdf-cambiar" hidden>Cambiar</span>
       <input type="file" accept="application/pdf,.pdf,image/*" multiple aria-label="Elegir PDF o fotos" disabled>
     </label>
+    ${camaraAndroid()?`<label class="btn-cancel programa-pdf-camara" data-programa-camara hidden>Sacar foto de una página<input type="file" accept="image/*" capture="environment"></label>`:''}
     <ul class="programa-fotos" data-programa-fotos aria-label="Páginas del programa" hidden></ul>
     <div class="programa-pdf-progreso" data-programa-progreso>
       ${indicadorProgramaPdf()}
@@ -363,13 +383,18 @@ function abrirProgramaPdf(ramoId,inicial=null){
   const sello=form.querySelector('.programa-pdf-sello'),tiraFotos=form.querySelector('[data-programa-fotos]');
   const mostrarArchivo=(nombre,detalle,tipo='')=>{
     nombreArchivo.textContent=nombre||'Elegir PDF o fotos';
-    detalleArchivo.textContent=detalle||'Saca fotos de cada página o elige el PDF';
+    detalleArchivo.textContent=detalle||detalleElegirPrograma();
     cambiar.hidden=!nombre;
     sello.dataset.tipo=tipo;
     if(tipo==='pdf')sello.textContent='PDF';else sello.innerHTML=tipo==='fotos'?ICONO_PROGRAMA_FOTO:ICONO_PROGRAMA_PDF;
     input.setAttribute('aria-label',nombre?'Cambiar PDF o fotos':'Elegir PDF o fotos');
   };
   mostrarArchivo();
+  const camara=form.querySelector('[data-programa-camara]');
+  camara?.querySelector('input').addEventListener('change',e=>{
+    const nuevas=[...(e.target.files||[])];e.target.value='';
+    if(nuevas.length&&habilitado)void agregarFotos(nuevas);
+  });
   const cuentaFotos=n=>n+' '+(n===1?'foto':'fotos');
   // Una tira con cada página en el orden en que se subirá; se puede quitar una
   // o agregar otra con la cámara sin empezar de nuevo.
@@ -414,7 +439,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
     resumen.textContent=[d.ramo,d.sigla,d.periodo,d.seccion?'sección '+d.seccion:null].filter(Boolean).join(' · ');
   };
   const mostrarDisponibilidad=previo=>{
-    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;
+    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;if(camara)camara.hidden=!habilitado;
     if(previo==='falta_seccion')detalles.open=true;
     mostrarPaso('aviso',avisoProgramaCurso(previo));
   };
@@ -422,7 +447,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
     const version=++consulta,datos=datosFormulario();
     ++intentoCanvas;
     opcionesCanvas.hidden=true;opcionesCanvas.replaceChildren();
-    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;fotos=[];pintarFotos([]);
+    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;if(camara)camara.hidden=true;fotos=[];pintarFotos([]);
     restablecerPermisoIA();enviar.hidden=true;enviar.disabled=true;
     mostrarArchivo();actualizarResumen();
     error.textContent='';reintentar.hidden=true;
@@ -595,20 +620,22 @@ function abrirProgramaPdf(ramoId,inicial=null){
 // La revisión vive dentro de la bandeja existente, sin alterar los reportes de texto.
 // La propuesta vive en el servidor. Aceptarla solo rellena el borrador del editor.
 function htmlSugerenciaProgramaPdf(p){
-  const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))} % (pág. ${esc(String(e.pagina))})</li>`);
+  const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))}% (pág. ${esc(String(e.pagina))})</li>`);
   const reglas=(p.reglas||[]).map(e=>`<li>${esc(e.texto)} (pág. ${esc(String(e.pagina))})</li>`);
   const avisos=[...(p.faltantes||[]),...(p.dudas||[])].map(t=>`<li>${esc(t)}</li>`);
   return (evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
     +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
     +(avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'');
 }
-function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
+function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false){
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
   const seccion=seccionReporte(r)??(programa?.periodo===periodo?programa.seccion:null);
   const datos={tenant,sigla,periodo,seccion};
   const botonSubir=caja.querySelector('.programa-pdf-boton'),estado=caja.querySelector('.programa-pdf-estado');
   const vista=caja.querySelector('[data-programa-vista]');
-  let timer=null,consultando=false;
+  let timer=null,consultando=false,enfocado=null,sinPedir=false;
+  // La acción principal va primero en la vista; sin ella queda «Actualizar estado».
+  const enfocar=()=>{enfocado=vista.querySelector('button')||botonSubir;enfocado.focus({preventScroll:true});};
 
   // Un ramo sin sigla (U sin catálogo) se consulta por el propio envío.
   const pedirVista=()=>sigla?supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(datos)):
@@ -619,24 +646,41 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     consultando=true;
     try{
       const {data,error}=await pedirVista();
-      if(error||!vigente())return;
+      if(!vigente())return;
+      if(error){mostrarFallo();return;}
       // Envío propio sin lectura: se pide una vez (sin autorización, el
       // servidor responde sin leer y la persona lo arma a mano).
       if(!data?.estado&&programa?.estado==='pendiente'&&programa.id&&!lecturasProgramaPedidas.has(programa.id)){
+        if(sinPedir){mostrarFallo();return;}
         mostrar({estado:'procesando'});
         consultando=false;
         await pedirLecturaProgramaPropio(programa.id);
+        sinPedir=!lecturasProgramaPedidas.has(programa.id);
         if(vigente())void consultar(turnos);
         return;
       }
+      // Tras «Actualizar estado», la primera lectura puede cambiar el botón: el
+      // foco pasa al nuevo si seguía ahí. Las consultas automáticas no lo mueven.
+      const seguia=enfocado&&document.activeElement===enfocado;
       mostrar(data);
+      if(seguia)enfocar();
+      enfocado=null;
       if(data?.estado==='procesando'&&turnos>0&&document.visibilityState!=='hidden'&&caja.closest('.screen.active')){
         timer=setTimeout(()=>{if(document.visibilityState!=='hidden'&&caja.closest('.screen.active'))void consultar(turnos-1);},6000);
-      }
-    }catch{}
+      }else if(data?.estado==='procesando'&&turnos<=0)
+        caja.querySelector('.programa-pdf-estado').textContent='Está tardando más de lo normal. Puedes seguir usando la app y tocar «Actualizar estado» en unos minutos.';
+    }catch{if(vigente())mostrarFallo();}
     finally{consultando=false;}
   };
 
+  // Antes la tarjeta seguía diciendo «Leyendo tu programa» aunque la consulta
+  // hubiera fallado. Con algo ya mostrado (las ponderaciones, un motivo) no se toca.
+  const mostrarFallo=()=>{
+    if(vista.dataset.fasePrograma!=='leyendo')return;
+    ponerTarjetaProgramaPdf(caja,'No pudimos ver cómo va la lectura','Tu programa está guardado. Revisa tu conexión y toca «Actualizar estado».');
+    const icono=caja.querySelector('.programa-pdf-icono');
+    if(icono)icono.innerHTML=ICONO_PROGRAMA_PDF;
+  };
   const mostrar=data=>{
     const fase=data?.estado;
     if(data?.propuesta){
@@ -671,13 +715,11 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
       vista.insertAdjacentHTML('beforeend','<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>');
     }else vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>';
     const botonActualizar=vista.querySelector('.programa-pdf-actualizar');
-    botonActualizar.addEventListener('click',async()=>{
-      botonActualizar.disabled=true;
-      try{await actualizar();}finally{botonActualizar.disabled=false;}
-    });
+    botonActualizar.addEventListener('click',()=>actualizar(botonActualizar));
   };
 
   mostrar(null);
+  if(conFoco)enfocar();
   void consultar();
 }
 function abrirSugerenciaProgramaPdf(r,propuesta,vigente,envio=null){
@@ -708,13 +750,13 @@ async function borrarProgramasAntesDeCuenta(){
   const previo=await supabaseClient.rpc('programas_cuenta_tiene_archivos');
   if(previo.error){
     if(['42883','PGRST202'].includes(previo.error.code))return false;
-    throw Error('No pudimos revisar tus programas');
+    throw Object.assign(Error('No pudimos revisar tus programas'),{cause:previo.error});
   }
   if(previo.data!==true)return false;
   const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
   if(!token)throw Error('Sin sesión');
   const origen=typeof enAppNativa==='function'&&enAppNativa()?'https://gradehub.cl':'';
-  const r=await fetch(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  const r=await fetchConPlazo(origen+'/cuenta-programas',{method:'POST',headers:{Authorization:'Bearer '+token}},60000);
   if(!r.ok)throw Error('No se completó el borrado de programas');
   return true;
 }

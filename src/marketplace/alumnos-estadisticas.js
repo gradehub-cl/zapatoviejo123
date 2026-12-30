@@ -49,7 +49,8 @@ function motivoEstPanel(p,metodo,unidad){
   if(m.metodo!==metodo)return 'Sin marcar';
   if(unidad==='percentil')return 'Sin percentil';
   const faltaCon=Math.max(0,MIN_EVALS_COMPARACION-m.ahora.nComparadas),faltaSin=Math.max(0,MIN_EVALS_COMPARACION-m.antes.nComparadas);
-  return faltaCon?`Falta ${faltaCon} ${con}`:faltaSin?`Falta ${faltaSin} ${sin}`:'Faltan datos';
+  const falta=(n,lado)=>`${n===1?'Falta 1 evaluación':`Faltan ${n} evaluaciones`} ${lado}`;
+  return faltaCon?falta(faltaCon,con):faltaSin?falta(faltaSin,sin):'Faltan datos';
 }
 function resumenEstPanel(lista){
   const comp=lista.filter(p=>p.cambio!==null),evals=lado=>comp.flatMap(p=>p.m.evaluaciones.filter(e=>e.lado===lado));
@@ -178,12 +179,21 @@ function pintarEstadisticasPanel(raiz,estado,opciones){
   const activo=typeof document!=='undefined'?document.activeElement:null,dentro=activo&&typeof raiz.contains==='function'&&raiz.contains(activo);
   const atributo=dentro&&typeof activo.getAttributeNames==='function'?activo.getAttributeNames().find(a=>a.startsWith('data-est-')):null;
   const selector=atributo?`[${atributo}="${(activo.getAttribute(atributo)||'').replace(/["\\]/g,'\\$&')}"]`:null;
+  // Varios controles comparten atributo (gráfico y pestañas, etiqueta y ramo). La
+  // posición se cuenta desde el final: las etiquetas aparecen y se van adelante.
+  const todos=sel=>typeof raiz.querySelectorAll==='function'?[...raiz.querySelectorAll(sel)]:[];
+  const iguales=selector?todos(selector):[],desdeFinal=iguales.length-iguales.indexOf(activo);
+  const filasAntes=atributo==='data-est-mas'?todos('#est-filas [data-ver-alumno]').length:0;
   raiz.innerHTML=estadisticasAlumnosHTML(estado.datos,estado,opciones);
   // En celular las pestañas son una fila que se desliza y al repintar vuelve al
   // inicio: la elegida queda a la vista aunque se llegue por «Por completar».
   const tab=typeof raiz.querySelector==='function'?raiz.querySelector('.est-tabs [aria-pressed="true"]'):null,caja=tab&&tab.parentElement;
   if(caja&&typeof tab.getBoundingClientRect==='function'){const d=tab.getBoundingClientRect().right-caja.getBoundingClientRect().right;if(d>0)caja.scrollLeft+=d;}
-  if(selector&&typeof raiz.querySelector==='function')raiz.querySelector(selector)?.focus();
+  if(!selector)return;
+  // «Ver todos» y el último «Ver más» desaparecen al tocarlos: el foco pasa a la
+  // pestaña elegida o a la primera fila recién mostrada.
+  const ahora=todos(selector),siguiente=atributo==='data-est-limpiar'?tab:atributo==='data-est-mas'?todos('#est-filas [data-ver-alumno]')[filasAntes]:null;
+  (ahora[ahora.length-desdeFinal]||ahora[0]||siguiente)?.focus({preventScroll:true});
 }
 // Devuelve qué hacer: 'pintar', una acción para la pantalla o null si no era suyo.
 function tocarEstadisticasPanel(e,estado){

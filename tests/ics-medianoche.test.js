@@ -4,7 +4,7 @@ const app=fs.readFileSync(__dirname+'/../app.js','utf8');
 let evento;
 const ctx={Date,agendaEvents:()=>[evento],pesoEventoAgenda:()=>100,nombreEventoAgenda:()=>evento.cat.nombre,r2:x=>x};
 vm.createContext(ctx);
-for(const nombre of ['icsEscape','icsFold','isoOf','icsDate','icsDateTime','sumaUnaHora','icsDatePlus1','buildICS']){
+for(const nombre of ['pesoTexto','icsEscape','icsFold','isoOf','icsDate','icsDateTime','sumaUnaHora','icsDatePlus1','buildICS']){
   // Las funciones de una línea se cierran en esa línea; las demás al inicio de línea.
   const i=app.indexOf('function '+nombre+'('),primera=app.slice(i,app.indexOf('\n',i));
   const codigo=primera.endsWith('}')?primera:app.slice(i,app.indexOf('\n}',i)+2);

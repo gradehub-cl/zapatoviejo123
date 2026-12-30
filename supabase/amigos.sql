@@ -39,6 +39,9 @@
 -- username denunciado y el motivo, nunca quién denunció. Puede descartarla o
 -- quitar el username, que obliga a elegir otro. No hay ocultamiento automático
 -- por cantidad: igual que en denuncias_bloqueos.sql, lo decide una persona.
+--
+-- REAPLICARLO obliga a aplicar después amigos_visibilidad.sql, que redefine
+-- funciones de este archivo.
 begin;
 
 -- ─── USERNAME ───────────────────────────────────────────────────────────────

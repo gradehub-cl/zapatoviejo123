@@ -14,6 +14,15 @@
 -- sugeridas usa la lista fija.
 begin;
 
+-- Freno: con opiniones_todas_universidades.sql ya aplicado, este archivo
+-- devolvería funciones viejas sin avisar (pisos, universidades, opiniones
+-- externas). Un cambio nuevo va en un archivo nuevo, no reaplicando este.
+do $$ begin
+ if to_regprocedure('public.opiniones_tenant_valido(text)') is not null then
+  raise exception '%.sql: la base ya tiene una versión posterior; no se cambió nada', 'calificaciones_etiquetas';
+ end if;
+end $$;
+
 -- ─── Ramo: columnas nuevas ──────────────────────────────────────────────────
 alter table public.ramo_calificaciones add column if not exists otros text[] not null default '{}'::text[];
 -- Las opiniones nuevas ya no traen horas: la columna queda opcional.

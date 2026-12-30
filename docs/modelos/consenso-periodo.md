@@ -1,5 +1,8 @@
 # Propuesta previa a la implementación: consenso por período
 
+> Implementado en #934 (2026-11-02): `supabase/consenso_periodo.sql`. Lo de abajo es
+> la propuesta original; las cifras del registro de pautas ya crecieron.
+
 Esta propuesta se publica en la PR antes de escribir su implementación.
 
 - `catalog_reports` conserva cada reporte histórico; suma `periodo` (año y

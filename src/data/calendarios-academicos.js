@@ -2,6 +2,33 @@
 // copian fechas de la fuente citada: si una U no ha publicado su año, no va.
 // Fechas en AAAA-MM-DD (hora de Chile). `hasta` es inclusivo.
 // UChile/FEN y UAI aún no publican el primer semestre 2027 (revisado 14-12-2026).
+// Feriados nacionales de Chile (2026-12-21): ese día no hay clases, así que el
+// horario semanal no las muestra ni las avisa (widget, avisos, «quién está
+// libre» en grupos). Una clase que la persona movió a ese día sí sale. Solo
+// los nacionales: los regionales (7-jun Arica, 20-ago Chillán) no aplican a
+// todos. Fuente: calendario 2027 publicado por 24horas.cl (18-11-2026) y
+// pauta.cl (18-12-2026), que citan la Ley 20.983 para el 17-sep. Agregar el
+// año siguiente cuando se publique; un año sin datos se comporta como antes.
+const FERIADOS_CHILE={
+  '2026-12-25':'Navidad',
+  '2027-01-01':'Año Nuevo',
+  '2027-03-26':'Viernes Santo',
+  '2027-03-27':'Sábado Santo',
+  '2027-05-01':'Día del Trabajo',
+  '2027-05-21':'Día de las Glorias Navales',
+  '2027-06-21':'Día de los Pueblos Indígenas',
+  '2027-06-28':'San Pedro y San Pablo',
+  '2027-07-16':'Virgen del Carmen',
+  '2027-08-15':'Asunción de la Virgen',
+  '2027-09-17':'Feriado de Fiestas Patrias',
+  '2027-09-18':'Fiestas Patrias',
+  '2027-09-19':'Día de las Glorias del Ejército',
+  '2027-10-11':'Encuentro de Dos Mundos',
+  '2027-10-31':'Día de las Iglesias Evangélicas',
+  '2027-11-01':'Día de Todos los Santos',
+  '2027-12-08':'Inmaculada Concepción',
+  '2027-12-25':'Navidad'
+};
 const CALENDARIOS_ACADEMICOS={
   uc:{
     anio:2027,
@@ -55,5 +82,28 @@ const CALENDARIOS_ACADEMICOS={
       {desde:'2027-11-27',texto:'Terminan las clases del segundo semestre'},
       {desde:'2027-11-29',hasta:'2027-12-11',texto:'Exámenes del segundo semestre'}
     ]
+  }
+};
+// Cuándo termina de verdad cada semestre, la inscripción de ramos y el verano
+// (2026-12-26). Los usa momento-semestre.js. `clases` es el último día de clases y
+// `fin` el último del período, con exámenes incluidos. Solo fechas publicadas:
+// - UC: calendarios 2026 (act. 24-08-2026) y 2027 de registrosacademicos.uc.cl.
+// - UAndes: uandes.cl/estudiantes/informacion-academica/calendario-academico.
+//   Publica cuándo parte la toma, no cuándo cierra: sin `tomas`.
+// - UDD: calendarios 2026 de Santiago y Concepción (mismas fechas) y 2027 de Santiago.
+// La U. de Chile cambia por facultad y el de la UAI no se lee con certeza: quedan
+// con la regla general.
+const PERIODOS_OFICIALES={
+  uc:{
+    semestres:{'2026-2':{clases:'2026-11-27',fin:'2026-12-16'},'2027-1':{fin:'2027-07-13'},'2027-2':{fin:'2027-12-15'}},
+    tomas:[{desde:'2027-01-04',hasta:'2027-01-18'},{desde:'2027-07-21',hasta:'2027-07-31'}],
+    verano:{desde:'2026-12-21',hasta:'2027-01-29'}
+  },
+  uandes:{
+    semestres:{'2026-2':{fin:'2026-12-04'},'2027-1':{clases:'2027-06-25',fin:'2027-07-09'},'2027-2':{clases:'2027-11-19',fin:'2027-12-03'}}
+  },
+  udd:{
+    semestres:{'2026-2':{clases:'2026-11-24',fin:'2026-12-07'},'2027-1':{clases:'2027-06-26',fin:'2027-07-10'},'2027-2':{clases:'2027-11-27',fin:'2027-12-11'}},
+    verano:{desde:'2026-12-28',hasta:'2027-01-28'}
   }
 };

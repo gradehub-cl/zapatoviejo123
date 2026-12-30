@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // La pestaña Amigos (src/app/amigos-pantalla.js): cuándo aparece, dónde va y
 // que se olvide al cerrar sesión. Sin red: el cliente de Supabase es simulado.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
@@ -14,12 +15,16 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventL
   requestAnimationFrame(){return 0;},cancelAnimationFrame(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})};
 vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
+// Más abajo se reemplaza pintarAmigos para contar repintados; el esqueleto se prueba con la real.
+const pintarAmigosReal=run('pintarAmigos');
 // Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
+// La mayoría prueba un día con clases: que no dependa de la fecha en que corre.
+run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
-const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
+const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n,a)=>(${resp})(n,a)};`);
 
 (async()=>{
   console.log('\n=== Aparece solo cuando el SQL está aplicado ===');
@@ -92,6 +97,36 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   await run("buscarAmigo('be')");
   chk('y ahí pide el username completo',/username completo/.test(el('amigos-resultado').innerHTML));
   run("amigosBuscarParcial=true");
+  console.log('\n=== Detalles de la ficha y las listas ===');
+  run(`amigosListaCache=[{id:'s1',estado:'amigos',username:'solo_ej'},{id:'s2',estado:'amigos',username:'beto_ej',nombre:'Beto'}];amigosHorariosCache=new Map();
+    var sinClasesReal=sinClasesAmigos;sinClasesAmigos=()=>true;`);
+  const sinNombre=run('filaAmigoHTML(amigosListaCache[0],new Date())'),conNombre=run('filaAmigoHTML(amigosListaCache[1],new Date())');
+  chk('sin nombre, el @usuario va una vez y no deja una línea vacía',/<b>@solo_ej<\/b><\/span>/.test(sinNombre)&&!/<small>/.test(sinNombre));
+  chk('con nombre, el @usuario sigue abajo',/<b>Beto<\/b><small>@beto_ej<\/small>/.test(conNombre));
+  chk('en la búsqueda tampoco se repite',!/<small>/.test(run("filaBusquedaAmigoHTML({username:'solo_ej',relacion:'amigos',en_comun:0})"))
+    &&/<small>1 amigo en común<\/small>/.test(run("filaBusquedaAmigoHTML({username:'solo_ej',relacion:'amigos',en_comun:1})")));
+  run('sinClasesAmigos=sinClasesReal');
+  run(`var h=(dias,inicio,fin)=>[{id:'h',dias,inicio,fin,sala:'',tipo:'CLAS'}];S.ramos=[{id:'t1',nombre:'Ramo de prueba',categorias:[],horario:h(['L','W'],'09:40','10:50')}];
+    amigosHorariosCache=new Map([['s2',normalizarRamosAmigo([{nombre:'Otro ramo',horario:[...h(['L'],'09:40','10:50'),...h(['W'],'11:00','12:10')]}])]]);
+    var abiertas=0,abrirReal=openModal;openModal=()=>{abiertas++;};abrirAmigo('s2');`);
+  chk('«1 día de turno», en singular',/<b>1<\/b><small>día de turno/.test(el('modal-content').innerHTML));
+  run("abiertas=0;abrirSemanaAmigo('s2');abrirMenuAmigo('s2')");
+  chk('su semana y su menú pasan por openModal: nombre, foco e inicio de la hoja',run('abiertas')===2);
+  // Desde un grupo: su horario llega solo por el grupo, y «Volver» conserva el grupo.
+  run(`amigosHorariosCache=new Map();var userS2=amigosListaCache.find(x=>x.id==='s2').username;
+    amigosGrupoDetalle={id:'g9',filas:[{username:'ana_s',yo:true,creador:true,estado:'miembro'},{username:userS2,nombre:'Beto',estado:'miembro',ramos:[{nombre:'Otro ramo',horario:h(['L'],'09:40','10:50')}]}]};
+    abrirMiembroGrupo('g9',userS2);`);
+  const fichaGrupo=el('modal-content').innerHTML,volver=/data-amigos="ver" data-id="s2" data-grupo="g9">Volver</;
+  chk('la ficha abierta desde un grupo lo lleva en su menú y en su semana',/data-amigos="menu-amigo" data-id="s2" data-grupo="g9"/.test(fichaGrupo)&&/data-amigos="semana" data-id="s2" data-grupo="g9"/.test(fichaGrupo)&&/Sacar del grupo/.test(fichaGrupo));
+  run("abiertas=0;abrirSemanaAmigo('s2','g9')");
+  chk('«Ver su semana» abre aunque el horario llegue solo por el grupo',run('abiertas')===1&&/Semana de/.test(el('modal-content').innerHTML)&&volver.test(el('modal-content').innerHTML));
+  run("abrirMenuAmigo('s2','g9')");
+  chk('el menú también vuelve con el grupo',volver.test(el('modal-content').innerHTML));
+  run("volverAFichaAmigo('s2','g9')");
+  chk('al volver, la ficha es la misma del grupo',el('modal-content').innerHTML===fichaGrupo);
+  run("amigosGrupoDetalle=null;volverAFichaAmigo('s2','g9')");
+  chk('si el grupo ya se cerró, vuelve a la ficha de siempre',!/Sacar del grupo|data-grupo/.test(el('modal-content').innerHTML)&&/amigos-ficha-nombre/.test(el('modal-content').innerHTML));
+  run('openModal=abrirReal;S.ramos=[]');
   console.log('\n=== Ficha de grupo ===');
   run(`amigosGruposDisponible=true;amigosGruposCache=[{id:'g1',nombre:'Estudio & repaso',estado:'miembro',miembros:2}];
     amigosListaCache=[];S.ramos=[];`);
@@ -195,6 +230,47 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   await run(`guardarUsername('ana_s')`);
   chk('y al tocarlo cierra la sesión para entrar de nuevo',salio===1);
   boton.dataset={};
+  {
+    // Las dos hojas (elegir y cambiar) con sus oyentes reales; la espera de 350 ms se dispara a mano.
+    const campo=el('amigos-username'),form=el('amigos-username-cambiar'),relojOriginal=ctx.setTimeout,abrirOriginal=run('openModal'),cacheOriginal=run('amigosEstadoCache');
+    let revisar=null,responder=null,oyentes={};
+    const escucha=o=>{o.addEventListener=(t,f)=>{oyentes[t]=f;};};escucha(campo);escucha(form);campo.focus=campo.select=()=>{};
+    ctx.responderPrueba=(n,a)=>new Promise(r=>{responder=x=>r(x);responder.rpc=n;responder.username=a.p_username;});
+    const red={data:null,error:{message:'TypeError: Failed to fetch',code:''}},vence={data:null,error:{message:'JWT expired',code:'PGRST303'}};
+    const abrir={
+      elegir:()=>{ctx.cajaPrueba={querySelector:q=>q==='form'?form:campo};run(`amigosEstadoCache={username:null};pintarElegirUsername(cajaPrueba)`);boton.textContent='Continuar';},
+      cambiar:()=>{run(`amigosEstadoCache={username:'ana_s'};abrirCambiarUsername()`);boton.textContent='Guardar';}
+    };
+    run('openModal=()=>{}');
+    for(const [hoja,pintar] of Object.entries(abrir)){
+      ctx.setTimeout=()=>0;campo.value='';oyentes={};
+      run(`supabaseClient={auth:{refreshSession:async()=>({})},rpc:async()=>({data:null,error:{message:'Failed to fetch'}})}`);
+      pintar();
+      run(`supabaseClient.rpc=(n,a)=>responderPrueba(n,a)`);
+      ctx.setTimeout=f=>{revisar=f;return 1;};
+      const texto=boton.textContent;
+      const escribir=v=>{revisar=null;campo.value=v;oyentes.input();};
+      escribir('beto_ej');let fin=revisar();
+      chk(hoja+': mientras revisa, el botón sigue apagado',estado.textContent==='Revisando…'&&boton.disabled===true);
+      responder(red);await fin;
+      chk(hoja+': si la revisión falla por red, se ve el error y el botón queda activo',estado.textContent==='No se pudo conectar. Intenta de nuevo.'&&/ error$/.test(estado.className)&&boton.disabled===false&&boton.textContent===texto&&!boton.dataset.reentrar);
+      const envio=oyentes.submit({preventDefault(){}});
+      chk(hoja+': tocarlo reintenta contra fijar_username',responder.rpc==='fijar_username'&&responder.username==='beto_ej'&&boton.disabled===true);
+      responder({data:null,error:{message:'ese username ya está ocupado',code:'P0001'}});await envio;await new Promise(r=>setImmediate(r));
+      escribir('beto_ej');fin=revisar();escribir('x');responder(red);await fin;
+      chk(hoja+': la falla de un valor que ya no está en el campo no cambia nada',estado.textContent===run('TEXTO_USERNAME.invalido')&&estado.className==='amigos-username-estado'&&boton.disabled===true);
+      escribir('beto_ej');fin=revisar();responder({data:'ocupado',error:null});await fin;
+      chk(hoja+': ocupado deja el botón apagado',estado.textContent==='Ya está ocupado.'&&boton.disabled===true);
+      if(hoja==='cambiar'){
+        escribir('beto_ej');fin=revisar();escribir('ana_s');responder(red);await fin;
+        chk('cambiar: volver al username actual deja «Guardar» apagado aunque la falla llegue después',estado.textContent===''&&boton.disabled===true);
+      }
+      escribir('beto_ej');run(`supabaseClient.rpc=async()=>(${JSON.stringify(vence)})`);await revisar();
+      chk(hoja+': con la sesión vencida, «Volver a entrar» como siempre',estado.textContent===run('TEXTO_SESION_AMIGOS')&&boton.textContent==='Volver a entrar'&&boton.dataset.reentrar==='1'&&boton.disabled===false);
+      boton.dataset={};
+    }
+    ctx.setTimeout=relojOriginal;ctx.abrirOriginal=abrirOriginal;ctx.cacheOriginal=cacheOriginal;run('openModal=abrirOriginal;amigosEstadoCache=cacheOriginal');
+  }
   chk('el error del username tiene su color rojo',/\.amigos-username-estado\.error\{color:var\(--red\);\}/.test(css));
   chk('la app y la base dicen el mismo plazo',run('DIAS_CAMBIO_USERNAME')===14&&/interval '14 days'[\s\S]{0,80}una vez cada 14 días/.test(fs.readFileSync(raiz+'supabase/amigos.sql','utf8')));
   chk('el admin ve una tarjeta por cuenta, con sus denuncias juntas',(()=>{const g=JSON.parse(run(`JSON.stringify(gruposDenunciasUsuarios([{id:1,username:'malo',username_actual:'malo',motivo:'acoso',detalle:'x',created_at:'2026-11-19'},{id:2,username:'malo',username_actual:'malo',motivo:'spam',detalle:null,created_at:'2026-11-18'},{id:3,username:'otro',username_actual:'otro',motivo:'spam',created_at:'2026-11-20'}]))`));
@@ -269,6 +345,38 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
     return (h.match(/cal-codigo/g)||[]).length===1&&/Código <b>4821&lt;b&gt;<\/b>/.test(h);})());
   chk('el formulario de sala pide el código y lo manda solo si hay',/id="amigos-reserva-codigo"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'))&&/\.\.\.\(codigo\?\{p_codigo:codigo\}:\{\}\)/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'))&&/Código de la sala <b>/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
 
+  {
+    // #1376: las hojas traen novalidate y los avisos de campo vacío son de GradeHub, en español.
+    const fuente=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'),semana=fs.readFileSync(raiz+'src/render-agenda/horario-semana.js','utf8');
+    chk('las hojas de fecha, sala y cambio de día no dejan salir la burbuja del navegador',/<form id="grupo-fecha-form"[^>]*novalidate>/.test(fuente)&&/<form id="amigos-reserva-form"[^>]*novalidate>/.test(fuente)&&/<form class="horario-editor horario-cambio-dia" novalidate>/.test(semana));
+    const form=el('amigos-reserva-form');let enviarReserva=null;
+    form.addEventListener=(t,f)=>{if(t==='submit')enviarReserva=f;};form.hasAttribute=()=>false;form.isConnected=true;
+    let foco=null;for(const k of ['lugar','fecha','inicio','fin','codigo'])el('amigos-reserva-'+k).focus=()=>{foco=k;};
+    const abrirOriginal=run('openModal'),toastOriginal=run('showToast'),rpcOriginal=run('rpcAmigos');
+    run(`openModal=()=>{};__aviso=null;__rpc=[];showToast=m=>{__aviso=m;};rpcAmigos=async(n,a)=>{__rpc.push(n);return null;};`);
+    const qsOriginal=ctx.document.querySelector,boton=nuevo();ctx.document.querySelector=sel=>sel==='[form="amigos-reserva-form"]'?boton:qsOriginal(sel);
+    run(`abrirReservaNueva('g1')`);
+    const intento=async(datos)=>{const hoy=run('fechaHorarioChile(Date.now())');
+      Object.entries({lugar:'Sala sintética',fecha:hoy,inicio:'14:00',fin:'16:00',codigo:'',...datos}).forEach(([k,x])=>{el('amigos-reserva-'+k).value=x;});
+      foco=null;run('__aviso=null');await enviarReserva({preventDefault(){},currentTarget:form});return {aviso:run('__aviso'),foco,rpc:run('__rpc.length')};};
+    let r=await intento({fecha:''});
+    chk('sala con el día vacío: «Elige un día», foco en el día y sin RPC',r.aviso==='Elige un día'&&r.foco==='fecha'&&r.rpc===0);
+    r=await intento({fecha:'2020-01-01'});
+    chk('sala con un día pasado: el aviso dice el rango y no llama a la RPC',/^Elige un día entre hoy y el \d{1,2} [a-z]{3}$/.test(r.aviso)&&r.foco==='fecha'&&r.rpc===0);
+    r=await intento({fecha:run('sumarDiasAgenda(fechaHorarioChile(Date.now()),DIAS_CALENDARIO_GRUPO+1)')});
+    chk('sala con un día más allá del calendario: mismo aviso, sin RPC',/^Elige un día entre hoy y el/.test(r.aviso)&&r.rpc===0);
+    r=await intento({inicio:''});
+    chk('sala sin hora de inicio: lo pide en español y enfoca el inicio',r.aviso==='Elige la hora de inicio y de término'&&r.foco==='inicio'&&r.rpc===0);
+    r=await intento({fin:''});
+    chk('sala sin hora de término: mismo aviso, foco en el término',r.aviso==='Elige la hora de inicio y de término'&&r.foco==='fin'&&r.rpc===0);
+    r=await intento({});
+    chk('con todo bien, la sala sí se anota',r.rpc===1);
+    ctx.document.querySelector=qsOriginal;
+    ctx.__restaurar=[abrirOriginal,toastOriginal,rpcOriginal];
+    run(`openModal=__restaurar[0];showToast=__restaurar[1];rpcAmigos=__restaurar[2];`);
+    form.addEventListener=()=>{};
+  }
+
   chk('la semana del amigo se mira, no se edita: sin botones',(()=>{const h=run(`semanaAmigoHTML({universidad:'uc'},normalizarRamosAmigo([{nombre:'Uno',sigla:'SYN1',horario:[{dias:['L'],inicio:'08:00',fin:'10:00'}]}]))`);
     return /horario-semana/.test(h)&&!/<button/.test(h)&&/role="img"/.test(h);})());
 
@@ -280,6 +388,10 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('el widget recibe solo nombre de pila, inicial y horas; nunca ramos ni notas',w.version===1&&w.total===2&&w.amigos.length===1&&w.amigos[0].nombre==='Beto'&&w.amigos[0].inicial==='B'
     &&Object.keys(w.amigos[0].bloques[0]).sort().join()==='fecha,finAt,inicioAt,sala'&&!/SYN1|Uno|nota|promedio/.test(JSON.stringify(w)));
   chk('las clases «no voy» no llegan al widget',w.amigos[0].bloques.every(b=>!/T15:00/.test(b.inicioAt))&&w.amigos[0].bloques.filter(b=>b.fecha==='2026-11-16').length===1);
+  const cerrado=JSON.parse(run(`(()=>{const o=clasesTerminadas;clasesTerminadas=()=>true;try{return JSON.stringify(resumenAmigosParaWidget(new Date('2026-11-16T07:00:00-03:00')));}finally{clasesTerminadas=o;}})()`));
+  chk('con el semestre cerrado no dice quién está en clases, y avisa por qué',cerrado.amigos.length===0&&cerrado.clasesTerminadas===true&&cerrado.total===2);
+  const enero=JSON.parse(run(`(()=>{const o=periodoDeRamosActuales;periodoDeRamosActuales=()=>'2026-2';try{return JSON.stringify(resumenAmigosParaWidget(new Date('2027-01-04T07:00:00-03:00')));}finally{periodoDeRamosActuales=o;}})()`));
+  chk('en enero no salen las clases del semestre que terminó',enero.amigos.length===0);
   chk('al cerrar sesión se borra el horario de los amigos del widget',/borrarAmigosWidget\(\);/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8').match(/function olvidarAmigos\(\)\{[\s\S]*?\n\}/)[0])
     &&/removeObject\(forKey: Self\.claveAmigos\)/.test(fs.readFileSync(raiz+'ios/App/App/WidgetsPlugin.swift','utf8')));
   chk('tocar el widget abre Amigos o la ficha del amigo',/amigos\|amigo\)/.test(fs.readFileSync(raiz+'src/app/ios-widgets.js','utf8')));
@@ -287,7 +399,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
 
   console.log('\n=== Avisos push ===');
   const salida=fs.readFileSync(raiz+'src/app-session/salida-cuenta.js','utf8');
-  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut()'));
+  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut('));
   run(`amigosAvisosDisponible=true;`);
   chk('la tarjeta «¿Te avisamos?» sale solo si hay con quién y no se respondió',/Te avisamos/.test(run('preguntarAvisosHTML(true)'))&&run('preguntarAvisosHTML(false)')===''&&(()=>{run(`amigosAvisosDisponible=false;`);return run('preguntarAvisosHTML(true)')==='';})());
   run(`window.Capacitor=undefined;_pluginWidgets=undefined;`);
@@ -341,7 +453,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('al cerrar sesión se deja de revisar',run('_amigosTimer')===null&&run('_amigosFirma')===null);
 
   console.log('\n=== El link de invitación abre la app ===');
-  ctx.URL=URL;const guardados=[];const setOriginal=ctx.sessionStorage.setItem;ctx.sessionStorage.setItem=(k,v)=>guardados.push([k,v]);
+  ctx.URL=URL;const guardados=[];const setOriginal=ctx.localStorage.setItem;ctx.localStorage.setItem=(k,v)=>guardados.push([k,v]);
   chk('gradehub.cl/?amigo= se recibe y se guarda para «Agregar»',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=Beto_Ej')`)===true&&guardados.at(-1)[1]==='beto_ej');
   const tokenEnlace='10000000-0000-4000-8000-000000000001';
   for(const prefijo of ['https://gradehub.cl/unirse#','cl.gradehub.app://grupo#']){
@@ -351,14 +463,64 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   run('enlaceGrupoPendiente=null');
   chk('con @ también',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=%40ana.s')`)===true&&guardados.at(-1)[1]==='ana.s');
   chk('otro dominio, otra ruta o un username raro no',[`'https://otro.cl/?amigo=beto'`,`'https://gradehub.cl/x?amigo=beto'`,`'https://gradehub.cl/?amigo=a'`,`'https://gradehub.cl/?amigo=<b>'`,`'https://gradehub.cl/'`,`'cl.gradehub.app://amigos'`,`null`].every(x=>run(`recibirLinkAmigo(${x})`)===false));
-  ctx.sessionStorage.setItem=setOriginal;
+  ctx.localStorage.setItem=setOriginal;
   chk('la app lo atiende antes que los widgets y después del login con Apple/Google',/startsWith\(VUELTA_NATIVA\)\)volverDeOAuthNativo\(url\);\n\s*else if\(typeof recibirLinkAmigo==='function'&&recibirLinkAmigo\(url\)\)return;/.test(fs.readFileSync(raiz+'src/app-session/oauth-y-recuperacion.js','utf8')));
   chk('la app declara el dominio asociado',/<string>applinks:gradehub\.cl<\/string>/.test(fs.readFileSync(raiz+'ios/App/App/App.entitlements','utf8')));
+
+  console.log('\n=== Un link no saca a nadie del onboarding ===');
+  {const guardado={},ssOriginal=ctx.localStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
+   ctx.localStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
+   ctx.__tabs=[];run(`showTab=t=>{globalThis.__tabs.push(t);};amigosDisponibleCache=true;amigosEstadoCache={username:null};enlaceGrupoPendiente=null;currentUser={id:'00000000-0000-4000-8000-000000000001'};`);
+   guardado.gradehub_enlace_grupo=tokenEnlace;
+   run('S.onboardingDone=false;abrirAmigoPendiente()');
+   chk('cuenta nueva desde el link de un grupo: sigue en el onboarding y el link espera',ctx.__tabs.length===0&&guardado.gradehub_enlace_grupo===tokenEnlace);
+   chk('se sabe que hay un link esperando',run('hayLinkAmigoPendiente()')===true);
+   run("document.getElementById('modal-content').innerHTML='';openModal=()=>{};alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)");
+   chk('la hoja con que termina el onboarding lo abre al cerrarse',typeof run('alCancelarAgregarRamo')==='function');
+   run('S.onboardingDone=true;alCancelarAgregarRamo()');
+   chk('terminado el onboarding y sin username, va a Amigos a elegirlo',ctx.__tabs.join()==='amigos');
+   run('enlaceGrupoPendiente=null');delete guardado.gradehub_enlace_grupo;guardado.gradehub_amigo_pendiente='beto_ej';ctx.__tabs=[];
+   run('abrirAmigoPendiente()');
+   chk('el link de un amigo sin username también lleva a elegirlo, y no se pierde',ctx.__tabs.join()==='amigos'&&guardado.gradehub_amigo_pendiente==='beto_ej');
+   delete guardado.gradehub_amigo_pendiente;run('alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)');
+   chk('sin link esperando, la hoja del onboarding se cierra como siempre',run('alCancelarAgregarRamo')===null);
+   ctx.localStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
 
   console.log('\n=== Mensajes ===');
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
   chk('los técnicos no llegan a la persona',run(`mensajeErrorAmigos({message:'relation "public.usernames" does not exist'})`)==='No se pudo conectar. Intenta de nuevo.');
   chk('el link de invitación lleva el username',run(`linkAmigo('ana.s')`)==='https://gradehub.cl/?amigo=ana.s');
+
+  console.log('\n=== Esqueleto de carga ===');
+  {const h=run(`esqueletoHTML('Cargando <tus> "amigos"','<span class="esq esq-barra"></span>','mi-pantalla')`);
+   chk('esqueletoHTML anuncia la carga con role="status" y la etiqueta escapada',/^<div class="esqueleto mi-pantalla" role="status" aria-label="Cargando &lt;tus&gt; &quot;amigos&quot;">/.test(h));
+   chk('las formas van dentro, ocultas a los lectores de pantalla',h.endsWith('<div aria-hidden="true"><span class="esq esq-barra"></span></div></div>'));
+   chk('sin clase no queda un espacio colgando',/^<div class="esqueleto" role/.test(run(`esqueletoHTML('Cargando','')`)));
+   run(`amigosEstadoCache={username:'ana_s'};amigosListaCache=null;amigosErrorCarga=false;amigosGrupoDetalle=null;amigosVistaSolicitudes=false;amigosDisponibleCache=true;`);pintarAmigosReal();
+   const a=el('amigos-body').innerHTML;
+   chk('Amigos usa el ayudante con su forma de siempre',a.startsWith('<div class="esqueleto amigos-esqueleto" role="status" aria-label="Cargando amigos"><div aria-hidden="true"><div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>')&&(a.match(/class="esq-fila"/g)||[]).length===3);
+   chk('el brillo solo corre sin movimiento reducido',/@media \(prefers-reduced-motion:no-preference\)\{\.esq\{animation:esq-brillo/.test(css)&&!/\n\.esq\{[^}]*animation/.test(css));
+   chk('el gris del esqueleto sale del tema, sin grises fijos',/\n\.esq\{[^}]*background:color-mix\(in srgb,var\(--fg\),transparent 90%\)/.test(css));}
+  {// «Bloqueados» y el detalle de un grupo: su forma mientras llega el RPC, solo en la app.
+   run(`var abrirModalEsq=openModal,soltarBloqueados;openModal=()=>{};currentUser={id:'00000000-0000-4000-8000-000000000001'};
+     supabaseClient={rpc:()=>new Promise(r=>{soltarBloqueados=()=>r({data:[{username:'usuario_sintetico'}]});})};`);
+   const hoja=()=>el('modal-content').innerHTML;
+   const pendiente=run('abrirBloqueados()');
+   chk('Bloqueados nace con su esqueleto anunciado a lectores de pantalla',hoja().includes('<div id="amigos-bloqueados"><div class="esqueleto bloqueados-esqueleto" role="status" aria-label="Cargando bloqueados"><div aria-hidden="true">')&&!/Cargando…/.test(hoja()));
+   chk('son dos filas: barra del @usuario y barra del botón',(hoja().match(/<div class="esq-fila"><span class="esq esq-barra"><\/span><span class="esq esq-boton"><\/span><\/div>/g)||[]).length===2);
+   el('amigos-bloqueados').innerHTML='';run('soltarBloqueados()');await pendiente;
+   chk('al llegar la lista, el esqueleto se va',/data-amigos="desbloquear" data-user="usuario_sintetico"/.test(el('amigos-bloqueados').innerHTML));
+   run(`amigosGruposCache=[{id:'g1',nombre:'Repaso',estado:'miembro',miembros:3,nombres:['Beto','Carla']}];pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});`);
+   let g=el('amigos-body').innerHTML;
+   chk('un grupo cargando pinta su esqueleto y no el párrafo',g.includes('<div class="esqueleto grupo-esqueleto" role="status" aria-label="Cargando grupo"><div aria-hidden="true">')&&!/Cargando grupo…/.test(g));
+   chk('con la forma de lo que viene: tarjeta, destacado y tres filas de actividad',g.includes('<span class="esq esq-bloque grupo-esq-ahora"></span><span class="esq esq-bloque grupo-esq-destacado"></span>')&&(g.match(/<div class="esq-fila"><span class="esq esq-circulo"><\/span><span class="esq esq-barra"><\/span><\/div>/g)||[]).length===3);
+   chk('la cabecera y Ajustes siguen como antes mientras carga',/<h1 id="grupo-actividad-titulo" tabindex="-1">Repaso<\/h1>/.test(g)&&/class="grupo-ajustes"[^>]* disabled /.test(g));
+   run(`pintarActividadGrupo({id:'g1',filas:[],cal:null,error:true});`);g=el('amigos-body').innerHTML;
+   chk('el error no cambia: mensaje y Reintentar, sin esqueleto',g.includes('<p role="status">No se pudo cargar el grupo.</p><button type="button" class="amigos-link" data-amigos="grupo" data-id="g1">Reintentar</button>')&&!/esqueleto/.test(g));
+   run(`window.Capacitor={isNativePlatform:()=>false};abrirBloqueados();pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});window.Capacitor={isNativePlatform:()=>true};`);
+   chk('fuera de la app queda el texto de siempre, byte a byte',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&el('amigos-body').innerHTML.includes('<p role="status">Cargando grupo…</p>')&&!/esqueleto/.test(hoja()+el('amigos-body').innerHTML));
+   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml\.app-nativa \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
+   run(`soltarBloqueados();openModal=abrirModalEsq;amigosGrupoDetalle=null;amigosGruposCache=null;`);}
 
   console.log('\n=== Pantalla ===');
   const barra=html.slice(html.indexOf('<nav class="bottom-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="bottom-nav"')));
@@ -371,6 +533,41 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
   chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
+  {const est=fs.readFileSync(raiz+'styles.css','utf8');
+   // 2026-12-23: el fondo gris de los botones de la ficha tapaba el de la acción principal, con letra blanca.
+   chk('«Agregar a amigos» se lee en la ficha',est.indexOf('.amigos-perfil-botones .amigo-boton.principal{background:var(--primary)')>est.indexOf('.amigos-perfil-botones .amigo-boton{flex:1'));}
+  // 2026-12-24: aparecer en búsquedas y mostrar el apellido (supabase/amigos_visibilidad.sql).
+  {const html=e=>run(`privacidadAmigosHTML(${JSON.stringify(e)})`);
+   const con=html({aparece_busqueda:true,muestra_apellido:false});
+   chk('sin el SQL aplicado no se ofrecen',!/amigos-(busqueda|apellido)/.test(html({username:'ana_s'})));
+   chk('con el SQL, cada interruptor dice cómo está',/id="amigos-busqueda"[^>]* checked/.test(con)&&/id="amigos-apellido"/.test(con)&&!/id="amigos-apellido"[^>]* checked/.test(con));
+   cliente(`(n,a)=>{globalThis.__vis=[n,a];return {data:{aparece_busqueda:false,muestra_apellido:true},error:null}}`);
+   run(`globalThis.__qsa=document.querySelectorAll;document.querySelectorAll=()=>[]`);
+   await run(`amigosEstadoCache={username:'ana_s',aparece_busqueda:true,muestra_apellido:true};cambiarVisibilidadAmigos('busqueda',false)`);
+   chk('apagar manda solo ese ajuste y guarda la respuesta',run('JSON.stringify(__vis)')==='["amigos_visibilidad",{"p_busqueda":false}]'&&run('amigosEstadoCache.aparece_busqueda===false&&amigosEstadoCache.muestra_apellido===true'));
+   cliente(`()=>({data:null,error:{message:'Failed to fetch'}})`);
+   await run(`cambiarVisibilidadAmigos('apellido',false)`);
+   chk('si falla, el estado queda como estaba',run('amigosEstadoCache.muestra_apellido===true'));
+   run(`document.querySelectorAll=globalThis.__qsa`);}
+  // Denunciar: dos toques seguidos no mandan dos denuncias y, si falla, el botón vuelve.
+  {run(`globalThis.__r=[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector];
+     globalThis.__llamadas=0;globalThis.__soltar=null;globalThis.__fallar=false;globalThis.__cerrado=0;globalThis.__avisoD=null;globalThis.__confirmado=0;
+     globalThis.__boton={disabled:false,textContent:'Enviar denuncia'};globalThis.__manejador=null;globalThis.__busy=false;
+     openModal=()=>{};closeModal=()=>{__cerrado++;};showToast=m=>{__avisoD=m;};showConfirm=()=>{__confirmado++;};
+     document.querySelector=s=>s==='[form="amigos-denuncia"]'?__boton:null;
+     document.getElementById('amigos-denuncia').addEventListener=(t,fn)=>{if(t==='submit')__manejador=fn;};
+     rpcAmigos=()=>{__llamadas++;return new Promise((res,rej)=>{__soltar=()=>__fallar?rej(new Error('Failed to fetch')):res(null);});};
+     globalThis.__ev={preventDefault(){},target:{motivo:{value:'spam'},querySelector:()=>({value:''}),setAttribute(){__busy=true;},removeAttribute(){__busy=false;}}};
+     abrirDenunciarAmigo('usuario_ej');`);
+   const a=run(`__manejador(__ev)`),b=run(`__manejador(__ev)`);
+   chk('dos toques seguidos mandan una sola denuncia',run('__llamadas')===1);
+   chk('mientras espera el botón dice «Enviando…», está deshabilitado y el formulario ocupado',run(`__boton.disabled&&__boton.textContent==='Enviando…'&&__busy`));
+   run('__soltar()');await a;await b;
+   chk('si sale bien, cierra y ofrece bloquear',run('__cerrado===1&&__confirmado===1'));
+   run(`__boton.disabled=false;__boton.textContent='Enviar denuncia';__fallar=true;__llamadas=0;__cerrado=0;__confirmado=0;`);
+   const c=run(`__manejador(__ev)`);run('__soltar()');await c;
+   chk('si falla, el botón vuelve a «Enviar denuncia», se quita el ocupado y se avisa',run(`!__boton.disabled&&__boton.textContent==='Enviar denuncia'&&!__busy&&__avisoD!==null&&__cerrado===0&&__confirmado===0`));
+   run(`[openModal,closeModal,showToast,showConfirm,rpcAmigos,document.querySelector]=__r;`);}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});

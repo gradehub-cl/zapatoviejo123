@@ -52,6 +52,29 @@ html.navidad #landing .lp-marca::before{content:"";position:absolute;pointer-eve
 html.navidad #screen-home .brand-word::before{left:-7px;top:-12px;width:22px;height:17px;}
 html.navidad #landing .lp-marca::before{left:30px;top:-6px;width:19px;height:15px;}
 @media (forced-colors:active){html.navidad #screen-home .brand-word::before,html.navidad #landing .lp-marca::before{display:none;}}
+/* Año Nuevo (Lucas, 30-12-2026): chispas quietas en la barra con los mismos tres
+   colores de la guirnalda, gorro de cotillón en la G y fuegos artificiales al
+   tocar (festivos.js). Sin rojo ni verde de notas; el lienzo no recibe toques. */
+html.ano-nuevo,.adu-tema-ano-nuevo{--ano-nuevo-tira:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Cpath d='M23.7 14.8L28.8 15.8M22.1 17.2L25.0 21.5M19.2 17.7L18.2 22.8M16.8 16.1L12.5 19.0M16.3 13.2L11.2 12.2M17.9 10.8L15.0 6.5M20.8 10.3L21.8 5.2M23.2 11.9L27.5 9.0' stroke='%230d9488' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M60.5 11.5L63.9 12.2M59.1 13.2L60.7 16.3M57.0 13.3L55.5 16.5M55.6 11.6L52.2 12.5M56.0 9.5L53.2 7.4M57.9 8.5L57.9 5.0M59.9 9.4L62.6 7.1' stroke='%23d99a2b' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M97.3 15.7L101.8 16.6M95.9 17.8L98.4 21.7M93.3 18.3L92.4 22.8M91.2 16.9L87.3 19.4M90.7 14.3L86.2 13.4M92.1 12.2L89.6 8.3M94.7 11.7L95.6 7.2M96.8 13.1L100.7 10.6' stroke='%237c5ce0' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='39' cy='19' r='1.5' fill='%237c5ce0'/%3E%3Ccircle cx='76' cy='7' r='1.5' fill='%230d9488'/%3E%3Ccircle cx='114' cy='8' r='1.5' fill='%23d99a2b'/%3E%3Ccircle cx='126' cy='19' r='1.5' fill='%230d9488'/%3E%3Ccircle cx='4' cy='5' r='1.5' fill='%237c5ce0'/%3E%3C/svg%3E");}
+html.ano-nuevo.ano-nuevo-oscuro{--ano-nuevo-tira:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Cpath d='M23.7 14.8L28.8 15.8M22.1 17.2L25.0 21.5M19.2 17.7L18.2 22.8M16.8 16.1L12.5 19.0M16.3 13.2L11.2 12.2M17.9 10.8L15.0 6.5M20.8 10.3L21.8 5.2M23.2 11.9L27.5 9.0' stroke='%232dd4bf' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M60.5 11.5L63.9 12.2M59.1 13.2L60.7 16.3M57.0 13.3L55.5 16.5M55.6 11.6L52.2 12.5M56.0 9.5L53.2 7.4M57.9 8.5L57.9 5.0M59.9 9.4L62.6 7.1' stroke='%23f3c969' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Cpath d='M97.3 15.7L101.8 16.6M95.9 17.8L98.4 21.7M93.3 18.3L92.4 22.8M91.2 16.9L87.3 19.4M90.7 14.3L86.2 13.4M92.1 12.2L89.6 8.3M94.7 11.7L95.6 7.2M96.8 13.1L100.7 10.6' stroke='%23a78bfa' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='39' cy='19' r='1.5' fill='%23a78bfa'/%3E%3Ccircle cx='76' cy='7' r='1.5' fill='%232dd4bf'/%3E%3Ccircle cx='114' cy='8' r='1.5' fill='%23f3c969'/%3E%3Ccircle cx='126' cy='19' r='1.5' fill='%232dd4bf'/%3E%3Ccircle cx='4' cy='5' r='1.5' fill='%23a78bfa'/%3E%3C/svg%3E");}
+html.ano-nuevo{--ano-nuevo-gorro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Cpath d='M15 6L26 28Q15 32 4 28Z' fill='%237c5ce0'/%3E%3Cpath d='M11.5 13L19.8 15.6L21.9 19.8L9.2 17.6ZM7.6 20.8L23.6 23.4L25.4 27L5.6 24.8Z' fill='%23f3c969'/%3E%3Ccircle cx='15' cy='5' r='3.6' fill='%232dd4bf'/%3E%3C/svg%3E");}
+html.ano-nuevo #screen-home .topbar{padding-bottom:34px;}
+html.ano-nuevo #screen-home .topbar::after,
+html.ano-nuevo #landing .lp-nav>.lp-glass::after{content:"";position:absolute;left:0;right:0;height:26px;pointer-events:none;background:var(--ano-nuevo-tira) repeat-x 6px 0/132px 26px;}
+html.ano-nuevo #screen-home .topbar::after{bottom:3px;}
+html.ano-nuevo #landing .lp-nav>.lp-glass{position:relative;}
+html.ano-nuevo #landing .lp-nav>.lp-glass::after{top:calc(100% + 2px);left:18px;right:18px;}
+html.ano-nuevo #screen-home .brand-word,
+html.ano-nuevo #landing .lp-marca{position:relative;}
+html.ano-nuevo #screen-home .brand-word::before,
+html.ano-nuevo #landing .lp-marca::before{content:"";position:absolute;pointer-events:none;background:var(--ano-nuevo-gorro) no-repeat center/contain;transform:rotate(-16deg);}
+html.ano-nuevo #screen-home .brand-word::before{left:-4px;top:-12px;width:16px;height:17px;}
+html.ano-nuevo #landing .lp-marca::before{left:32px;top:-7px;width:14px;height:15px;}
+html.ano-nuevo #screen-home .topbar .fuegos-boton{margin-left:auto;}
+html.ano-nuevo #screen-home .topbar .fuegos-boton+.herramientas-inicio{margin-left:0;}
+.fuegos{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;}
+html.landing .fuegos{z-index:2001;}
+@media (forced-colors:active){html.ano-nuevo #screen-home .topbar::after,html.ano-nuevo #landing .lp-nav>.lp-glass::after,html.ano-nuevo #screen-home .brand-word::before,html.ano-nuevo #landing .lp-marca::before{display:none;}}
 /* Interruptor del panel de administración (Usuarios). */
 .admin-tema-festivo{border:0;border-top:1px solid var(--border);margin:0 0 8px;padding:16px 0 0;display:grid;}
 .admin-tema-festivo legend{float:left;width:100%;font-size:1rem;font-weight:600;color:var(--fg);}
@@ -60,3 +83,4 @@ html.navidad #landing .lp-marca::before{left:30px;top:-6px;width:19px;height:15p
 .admin-tema-festivo label:has(input:disabled){color:var(--fg3);}
 /* Muestra de Navidad en el panel: los colores de quien mira, más la guirnalda. */
 .adu .adu-tema-navidad .adu-tema-cabecera{padding-bottom:20px;margin-bottom:-8px;background:var(--navidad-tira) repeat-x 0 100%/99px 19.5px;}
+.adu .adu-tema-ano-nuevo .adu-tema-cabecera{padding-bottom:24px;margin-bottom:-8px;background:var(--ano-nuevo-tira) repeat-x 0 100%/99px 19.5px;}

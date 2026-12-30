@@ -4,18 +4,30 @@ const RAMO_CHIPS_MAX=8;
 const avisosRamoVistos=new Set();
 let versionCalificarRamo=0;
 function claveCalificarRamo(r){return nombreProfesorNormal(r?.sigla||r?.origen?.ramoKey||r?.nombre||'');}
-function contextoCalificarRamo(r,periodo=semester()){
- if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(r.seccion)||r.seccion<1||r.seccion>999)return null;
+function periodoOpinionDe(r){return (typeof periodoOpinion==='function'&&periodoOpinion(r))||semester();}
+// «TAV 2027» en la hoja; al servidor va «2027-v».
+function periodoOpinionTexto(c){return (typeof etiquetaDeCodigo==='function'&&etiquetaDeCodigo(c.p_periodo,c.tenant))||c.p_periodo;}
+function contextoCalificarRamo(r,periodo=periodoOpinionDe(r),seccion=r?.seccion){
+ if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
  let tenant;
- if(periodo===semester()&&S.ramos.includes(r))tenant=S.tenant;
+ // Un ramo de 2027-1 cargado en febrero, o uno de 2026-2 sin archivar en marzo,
+ // no se califica como si fuera del semestre de hoy.
+ if(S.ramos.includes(r)&&ramoEsDeEsteSemestre(r)&&periodo===periodoOpinionDe(r))tenant=S.tenant;
  else{
   const h=(S.historial||[]).find(h=>h.label===periodo&&(h.ramos||[]).includes(r));
-  if(!h||!/^20\d{2}-[12]$/.test(periodo)||periodo>semester())return null;
+  // Un semestre archivado llega con su etiqueta («TAV 2027»), no con el código.
+  periodo=/^20\d{2}-[12]$/.test(periodo)?periodo:typeof codigoPeriodo==='function'?codigoPeriodo(periodo):null;
+  if(!h||!periodo||(/-v$/.test(periodo)?!veranoEmpezado(periodo):periodo>semester()))return null;
   tenant=r.origen?.tenant||r.cierre?.tenant;
   if(r.origen?.tenant&&r.cierre?.tenant&&r.origen.tenant!==r.cierre.tenant)return null;
  }
  if(!TENANTS[tenant]||(r.origen?.tenant&&r.origen.tenant!==tenant))return null;
- return {p_ramo_id:r.id,p_seccion:r.seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
+ return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
+}
+// El verano de un año ya pasó o es el que se está cursando (diciembre a febrero),
+// igual que opiniones_verano_actual() en SQL, que cuenta el mes en hora de Chile.
+function veranoEmpezado(codigo){
+ const [anio,mes]=fechaHorarioChile(new Date()).split('-').map(Number);return Number(codigo.slice(0,4))<=anio+(mes===12?1:0);
 }
 function argumentosCalificarRamo(c){return {p_ramo_id:c.p_ramo_id,p_seccion:c.p_seccion,p_periodo:c.p_periodo};}
 // Una promesa por dibujo de ficha, compartida por el botón y su resumen. La
@@ -51,7 +63,7 @@ function payloadOpinarRamo(c,{facilidad,asistencia,recomienda,etiquetas=[],otros
  const escritas=[];
  for(const t of Array.isArray(otros)?otros:[]){
   const limpio=String(t||'').replace(/\s+/g,' ').trim();
-  if([...limpio].length<3||[...limpio].length>40)throw Error('Cada etiqueta escrita tiene entre 3 y 40 letras.');
+  if([...limpio].length<3||[...limpio].length>40)throw Error('Escribe etiquetas de 3 a 40 caracteres.');
   if(!escritas.some(x=>normalEtiquetaEscrita(x)===normalEtiquetaEscrita(limpio)))escritas.push(limpio);
  }
  if(lista.length+escritas.length>3)throw Error('Elige hasta 3 etiquetas.');
@@ -86,7 +98,13 @@ function nivelRecomiendaRamo(mia){
  if(n>=1&&n<=3&&Number.isInteger(n))return n;
  return mia?.recomienda===true?3:mia?.recomienda===false?1:null;
 }
-function claveAvisoCalificarRamo(c){return `gh_ramo_calificar_v1:${currentUser.id}:${c.tenant}:${c.clave}:${c.p_periodo}`;}
+function claveAvisoCalificarRamo(c){return `gh_ramo_calificar_v1:${currentUser.id}:${c.tenant}:${c.clave}:${c.p_periodo}${c.cierre?':cierre':''}`;}
+// La invitación de la ficha sale una vez al pasar la mitad del ramo y una más
+// cuando ya está la última nota: ahí recién se sabe cómo fue. Antes se gastaba
+// a mitad de semestre y al cerrar no volvía a salir (23-12-2026).
+function avisoSegunAvanceRamo(r,c){
+ try{return c&&ramoCompletamenteEvaluado(r)?{...c,cierre:true}:c;}catch(e){return c;}
+}
 function avisoCalificarRamoVisto(c){
  const k=claveAvisoCalificarRamo(c);try{return avisosRamoVistos.has(k)||localStorage.getItem(k)==='1';}catch(e){return avisosRamoVistos.has(k);}
 }
@@ -119,25 +137,25 @@ function calificacionAbiertaRamo(r){
  }catch(e){return false;}
 }
 function elegibleAvisoCalificarRamo(r,c,estado){
- return !!(c&&estado?.puede_calificar&&!estado.mia&&!avisoCalificarRamoVisto(c)&&calificacionAbiertaRamo(r));
+ return !!(c&&estado?.puede_calificar&&!estado.mia&&!avisoCalificarRamoVisto(avisoSegunAvanceRamo(r,c))&&calificacionAbiertaRamo(r));
 }
 function errorCalificarRamo(e,accion='guardar'){
  if(/PGRST202|42883/.test(String(e?.code)))return 'Las calificaciones de ramos aún no están disponibles.';
  if(/profesor no califica/.test(String(e?.message)))return 'Las cuentas de profesor no califican ramos.';
- if(/no sincronizados/.test(String(e?.message)))return 'Este ramo o sección aún no está sincronizado. Vuelve a intentarlo en un momento.';
+ if(/no sincronizados/.test(String(e?.message)))return 'Este ramo o sección aún no está sincronizado. Intenta de nuevo en un momento.';
  if(/texto no permitido/.test(String(e?.message)))return 'Esa etiqueta no se puede usar.';
  if(/etiquetas/.test(String(e?.message)))return 'Elige hasta 3 etiquetas.';
- return `No pudimos ${accion} tu opinión. Revisa tu conexión e inténtalo de nuevo.`;
+ return `No pudimos ${accion} tu opinión. Revisa tu conexión e intenta de nuevo.`;
 }
 // «2026-2 · Sección 1» y, si el ramo no es coordinado, «· con <profesor>»:
 // cada profesor arma sus pruebas, así que la opinión es de esa sección con ese
 // profesor (Lucas, 2026-11-18). El nombre sale de la ficha ya abierta o del
 // registro de docentes del semestre vigente; si no se sabe, no se pone.
 async function subtituloCalificarRamo(r,c){
- const base=`${c.p_periodo} · Sección ${c.p_seccion}`;
+ const base=`${periodoOpinionTexto(c)} · Sección ${c.p_seccion}`;
  try{
   const coordinado=typeof coordinacionResumenRamo==='function'?await coordinacionResumenRamo(r,c.tenant):null;
-  if(coordinado===true||c.p_periodo!==semester())return base;
+  if(coordinado===true||c.p_periodo!==periodoOpinionDe(r))return base;
   let d=typeof docenteFichaDeRamo==='function'?docenteFichaDeRamo(r):null,nombre=d&&(d.nombre||d.mio);
   if(!nombre&&typeof contextoDocente==='function'&&contextoDocente(r)){
    const {data,error}=await supabaseClient.rpc('profesor_docente_estado',contextoDocente(r));
@@ -147,14 +165,14 @@ async function subtituloCalificarRamo(r,c){
   return nombre?`${base} · con ${nombreCorto(nombre)}`:base;
  }catch(e){return base;}
 }
-async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
+async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,desde='ficha'}={}){
  const c=contextoCalificarRamo(r,periodo);if(!c||typeof supabaseClient==='undefined'||!supabaseClient)return false;
  const cuenta=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content'),version=++versionCalificarRamo;if(!caja)return false;
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
- const cerrar=()=>alVolver?alVolver():closeModal();
- caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
- caja.querySelector('[data-rc-cerrar]').onclick=cerrar;openModal();
+ const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
+ caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button></div>`;
+ caja.querySelector('[data-rc-cerrar]').onclick=()=>cerrar();openModal();
  try{
   const [{data:estado,error},subtitulo,recomendar]=await Promise.all([cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)),subtituloCalificarRamo(r,c),preguntaRecomendarRamo(r,c.tenant)]);if(error)throw error;if(!vigente()||!caja.querySelector('[data-rc-cerrar]'))return false;
   if(!estado?.puede_calificar)throw Error('no disponible');
@@ -189,7 +207,7 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
    :[preguntas.facilidad,preguntas.carga,preguntas.asistencia,preguntas.recomienda,etiquetasHTML];
   caja.innerHTML=`<div class="modal-title">${estado.mia?'Tu opinión del ramo':'Calificar ramo'}</div><p class="rc-nombre">${esc(r.nombre)} <small>${esc(subtitulo)}</small></p><p class="rc-ayuda">Responde por tu sección: si cada profesor evalúa distinto, lo mostramos por separado.</p>
    <form class="rc-form" novalidate>${orden.join('')}
-   <p class="rc-error" role="alert"></p>${estado.mia?'<button type="button" class="docente-link rc-borrar" data-rc-borrar>Borrar mi opinión</button>':''}
+   <p id="rc-error" class="rc-error" role="alert"></p>${estado.mia?'<button type="button" class="docente-link rc-borrar" data-rc-borrar>Borrar mi opinión</button>':''}
    <div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
   const form=caja.querySelector('form'),mensaje=form.querySelector('[role=alert]');
   const otroChip=form.querySelector('[data-rc-otro]'),campoOtro=form.querySelector('.rc-otro-campo'),textoOtro=form.querySelector('.rc-otro-texto');
@@ -201,38 +219,49 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
   };
   form.addEventListener('change',e=>{
    // Desmarcar una escrita propia la quita; una sugerida queda como opción.
-   if(e.target.matches('[name=escrita]:not([data-rc-sugerida])')&&!e.target.checked)e.target.closest('label').remove();
-   limitar();
-  });limitar();form.querySelector('[data-rc-cancelar]').onclick=cerrar;
+   const quitada=e.target.matches('[name=escrita]:not([data-rc-sugerida])')&&!e.target.checked;
+   if(quitada)e.target.closest('label').remove();
+   if(e.target===otroChip)marcarErrorOtro(textoOtro,mensaje);
+   // El foco pasa a «Otro» después de limitar(), que lo habilita si estaba en el máximo.
+   limitar();if(quitada)otroChip.focus();
+  });limitar();form.querySelector('[data-rc-cancelar]').onclick=()=>cerrar();
   const contarOtro=()=>{form.querySelector('.rc-otro-cuenta').textContent=[...textoOtro.value].length+'/40';};
   // Lo escrito pasa a ser una etiqueta marcada y «Otro» vuelve a quedar libre.
+  // Devuelve la casilla que quedó marcada, nueva o repetida, para llevarle el foco.
   const agregarEscrita=()=>{
    const t=textoOtro.value.replace(/\s+/g,' ').trim();
-   if([...t].length<3){mensaje.textContent='Escribe tu etiqueta.';textoOtro.focus();return false;}
-   if([...t].length>40){mensaje.textContent='La etiqueta puede tener hasta 40 caracteres.';textoOtro.focus();return false;}
-   mensaje.textContent='';
+   if([...t].length<3){marcarErrorOtro(textoOtro,mensaje,'Escribe tu etiqueta.');textoOtro.focus();return null;}
+   if([...t].length>40){marcarErrorOtro(textoOtro,mensaje,'La etiqueta puede tener hasta 40 caracteres.');textoOtro.focus();return null;}
+   marcarErrorOtro(textoOtro,mensaje);mensaje.textContent='';
    const igual=[...form.querySelectorAll('[name=escrita]')].find(x=>normalEtiquetaEscrita(x.value)===normalEtiquetaEscrita(t));
    otroChip.checked=false;
    if(igual)igual.checked=true;else otroChip.closest('label').insertAdjacentHTML('beforebegin',chipEscrita(t,true));
    textoOtro.value='';contarOtro();limitar();
-   return true;
+   return igual||otroChip.closest('label').previousElementSibling.querySelector('input');
   };
   if(otroChip){
-   textoOtro.addEventListener('input',contarOtro);
-   textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(agregarEscrita())[...form.querySelectorAll('[name=escrita]:checked')].pop()?.focus();}});
-   form.querySelector('[data-rc-agregar]').onclick=()=>{if(agregarEscrita())[...form.querySelectorAll('[name=escrita]:checked')].pop()?.focus();};
+   textoOtro.addEventListener('input',()=>{contarOtro();marcarErrorOtro(textoOtro,mensaje);});
+   textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();agregarEscrita()?.focus();}});
+   form.querySelector('[data-rc-agregar]').onclick=()=>agregarEscrita()?.focus();
   }
   let enviando=false;
   const guardar=async(rpc,args)=>{
    if(enviando||!vigente()||!form.isConnected)return;enviando=true;const botones=[...form.querySelectorAll('button')];botones.forEach(b=>b.disabled=true);mensaje.textContent='';
    try{
-    const {error}=await cliente.rpc(rpc,args);if(error)throw error;if(!vigente()||!form.isConnected)return;
-    marcarAvisoCalificarRamo(c);invalidarResumenRamo(c.tenant,c.clave);cerrar();showToast(rpc==='ramo_calificacion_borrar'?'Borramos tu opinión':'Tu opinión quedó guardada');
+    const {error}=await cliente.rpc(rpc,args);if(error)throw error;
+    // Solo desde dónde y si es nueva: nunca el ramo ni lo que respondió.
+    if(rpc!=='ramo_calificacion_borrar'&&typeof track==='function')track('opinion_ramo',{desde,nueva:!estado.mia});
+    if(!vigente()||!form.isConnected)return;
+    marcarAvisoCalificarRamo(c);invalidarResumenRamo(c.tenant,c.clave);const dicho=cerrar(true)===true;if(!dicho)showToast(rpc==='ramo_calificacion_borrar'?'Borramos tu opinión':'Tu opinión quedó guardada');
     if(S.ramos.includes(r)&&currentRamoId===r.id){const opinion=consultarCalificacionRamoFicha(r);renderDocenteRamo(r,opinion);pintarResumenRamoFicha(r,opinion);}
    }catch(e){if(vigente()&&form.isConnected){mensaje.textContent=errorCalificarRamo(e);botones.forEach(b=>b.disabled=false);enviando=false;}}
   };
   form.onsubmit=e=>{
-   e.preventDefault();try{
+   e.preventDefault();if(otroChip)marcarErrorOtro(textoOtro,mensaje);
+   // Dice cuál falta y lleva ahí: con cuatro preguntas, «Responde todas» obligaba a buscarla.
+   const falta=[...form.querySelectorAll('fieldset')].find(f=>f.querySelector('input[type=radio]')&&!f.querySelector('input[type=radio]:checked'));
+   if(falta){mensaje.textContent=`Falta responder: ${falta.querySelector('legend').textContent.trim()}`;enfocarEnHoja(falta.querySelector('input'));return;}
+   try{
     const valor=n=>form.querySelector(`[name=${n}]:checked`)?.value;
     const rec=valor('recomienda'),asis=valor('asistencia');
     const comunes={facilidad:Number(valor('facilidad')),
@@ -247,7 +276,13 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
   };
   const borrar=form.querySelector('[data-rc-borrar]');if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu opinión del ramo?','Se quitarán tus respuestas y etiquetas.',()=>guardar('ramo_calificacion_borrar',argumentosCalificarRamo(c)),{label:'Borrar',danger:true,focusCancel:true});
   enfocarEnHoja(form.querySelector('input'));return true;
- }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){caja.querySelector('[role=status]').textContent=errorCalificarRamo(e,'cargar');}return false;}
+ }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){
+  // Lo que no se arregla insistiendo se explica; lo demás se puede repetir ahí mismo.
+  const aviso=caja.querySelector('[role=status]'),texto=errorCalificarRamo(e,'cargar');
+  if(texto.startsWith('No pudimos')){
+   const fallo=document.createElement('div');aviso.replaceWith(fallo);
+   pintarFalloCarga(fallo,'tu opinión',()=>abrirCalificarRamo(r,{periodo,alVolver,desde}));
+  }else aviso.textContent=texto;}return false;}
 }
 async function ofrecerCalificarRamoTrasProfesor(r){
  const c=contextoCalificarRamo(r);if(!c)return;
@@ -256,20 +291,6 @@ async function ofrecerCalificarRamoTrasProfesor(r){
   const {data,error}=await cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c));
   if(error||!data?.puede_calificar||data.mia||currentUser?.id!==cuenta||!S.ramos.includes(r)||document.getElementById('modal').classList.contains('open'))return;
   caja.innerHTML=`<div class="modal-title">¿Y el ramo?</div><p class="rc-nombre">${esc(r.nombre)}</p><p>La calificación del profesor quedó guardada.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>Ahora no</button><button type="button" class="btn-confirm" data-rc-si>Calificar ramo</button></div>`;
-  caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelector('[data-rc-si]').onclick=()=>abrirCalificarRamo(r);marcarAvisoCalificarRamo(c);openModal();enfocarEnHoja(caja.querySelector('[data-rc-si]'));return true;
+  caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelector('[data-rc-si]').onclick=()=>abrirCalificarRamo(r,{desde:'tras_profe'});marcarAvisoCalificarRamo(avisoSegunAvanceRamo(r,c));openModal();enfocarEnHoja(caja.querySelector('[data-rc-si]'));return true;
  }catch(e){return false;}
-}
-async function ofrecerCalificarRamosCerrados(ramos,periodo){
- if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor())return;
- let elegibles=ramos.filter(r=>!r.cierreIncompleto&&contextoCalificarRamo(r,periodo));if(!elegibles.length||typeof supabaseClient==='undefined'||!supabaseClient)return;
- const cuenta=currentUser.id,cliente=supabaseClient;
- try{
-  const estados=await Promise.all(elegibles.map(r=>cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(contextoCalificarRamo(r,periodo)))));
-  if(currentUser?.id!==cuenta||supabaseClient!==cliente||document.getElementById('modal').classList.contains('open'))return;
-  elegibles=elegibles.filter((r,i)=>!estados[i].error&&estados[i].data?.puede_calificar&&!estados[i].data.mia);
- }catch(e){return;}
- if(!elegibles.length)return;
- const caja=document.getElementById('modal-content');if(!caja)return;
- caja.innerHTML=`<div class="modal-title">¿Cómo fueron tus ramos?</div><p>Si quieres, deja tu opinión de los que cerraste.</p><div class="rc-cerrados">${elegibles.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>Ahora no</button></div>`;
- caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>abrirCalificarRamo(elegibles[Number(b.dataset.rcRamo)],{periodo,alVolver:()=>ofrecerCalificarRamosCerrados(ramos,periodo)}));openModal();
 }

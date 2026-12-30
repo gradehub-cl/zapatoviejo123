@@ -95,6 +95,23 @@ const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
 chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)',ctx)==='');
 
+// Singular (16-12): con el piso en 1, «1 opinión» y no «1 opiniones»; #rp-estado lo lee VoiceOver.
+const enc=total=>vm.runInContext(`encabezadoRamoProfesHTML(null,${JSON.stringify({disponible:true,total,facilidad:4,recomiendan_de_10:8})},null)`,ctx);
+// Regla cambiada (22-12): con una o dos opiniones y sin notas, se dice que son pocas.
+chk('una opinión va en singular y se dice que es poca',/, pero con solo 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
+chk('dos opiniones siguen en plural',/con solo 2 opiniones\./.test(enc(2)));
+chk('desde tres opiniones, la frase de siempre',/\. Con 3 opiniones\./.test(enc(3)));
+const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rpAsegurar=()=>{};rpBuscarProfes=()=>{};tarjetaRamoProfesHTML=()=>'';
+  opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
+chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
+chk('varios siguen en plural',estadoRp(3)==='3 ramos');
+// Gemela en Buscar opiniones: #bo-estado también lo lee VoiceOver.
+const estadoBo=n=>{const antes=vm.runInContext('typeof opinionesRamosDeBusqueda==="function"?opinionesRamosDeBusqueda:null',ctx);
+  vm.runInContext(`currentUser={id:'x'};opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));buscarOpiniones('ab');currentUser=null;`,ctx);
+  ctx.__antes=antes;vm.runInContext('if(__antes)opinionesRamosDeBusqueda=__antes',ctx);return el('bo-estado').textContent;};
+chk('buscar opiniones: un resultado va en singular',estadoBo(1)==='1 resultado');
+chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
+
 // Coordinado con la regla de toda la app (Lucas 19-12, cambia la del 16-12):
 // después del programa y los reportes, la malla como criterio adicional.
 (async()=>{
@@ -138,8 +155,14 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('no mezcla las etiquetas del ramo',!te.etiquetas.some(e=>/lectura/i.test(e.texto)));
   chk('escritas solo con tres que coinciden',!te.etiquetas.some(e=>e.texto==='Suelta'));
   const he=vm.runInContext("contenidoFichaProfeHTML('Profe B',__e)",ctx);
-  chk('lo que más dicen va donde estaba facilidad',/fp-dato fp-dato-ancho"><b>Motiva<\/b><span>Lo que más dicen · 3 personas/.test(he));
-  chk('el resto va en chips',/Más de lo que dicen de sus clases/.test(he)&&/Exigente <small>3/.test(he)&&!/Mucha lectura/.test(he));
+  // Pulido 20-12: lo que dicen va en una sola fila de chips, la más repetida primero y destacada.
+  chk('lo que más dicen va primero y destacado',/<h3>Lo que más dicen de sus clases<\/h3><ul class="rp-comentarios"[^>]*><li class="fp-top">(Buenas clases|Exigente|Motiva) <small>3/.test(he)&&!/fp-dato/.test(he));
+  chk('todo en chips, sin las del ramo',/Exigente <small>3/.test(he)&&/Motiva <small>3/.test(he)&&!/Mucha lectura/.test(he)&&!/Más de lo que dicen/.test(he));
+  chk('sin la nota de opiniones del ramo',!/de sus ramos\./.test(he));
+  ctx.__p=[{r:{nombre:'Ramo Uno',sigla:'SIN1001'},periodo:'2026-2',op:null,estrellas:null,notas:null,cargando:false}];
+  const hp=vm.runInContext("contenidoFichaProfeHTML('Profe C',__p)",ctx);
+  chk('el período dice que es el último',/SIN1001 · Último: 2026-2/.test(hp));
+  chk('sin datos no explica pisos',/Aún no hay suficientes datos/.test(hp)&&/Aún no hay suficientes calificaciones/.test(hp)&&!/pocas opiniones|Aparecen cuando/.test(hp));
   // En la hoja del ramo, las estrellas del profe se ven como estrellas (Lucas 18-12).
   const fila=vm.runInContext("filaRamoHTML('Profe C',ENSENA_RAMO.dato({estrellas:{total:2,promedio:4.2}}))",ctx);
   chk('la fila del profe muestra estrellas y no «de 5»',/fp-estrellas/.test(fila)&&/4,2 de 5 estrellas/.test(fila)&&!/rr-riel/.test(fila)&&!/<small>de 5/.test(fila));

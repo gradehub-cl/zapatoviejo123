@@ -36,7 +36,7 @@ chk('el .ics descargado no escribe un porcentaje inventado',
   /Parte de «\$\{e\.cat\.nombre\}»/.test(app) && !/pesoEv==null\?\(e\.cat\.peso\|\|0\)/.test(app));
 chk('el feed suscribible tampoco', /Parte de un grupo de evaluaciones de/.test(fn));
 chk('y cuando sí se sabe, los dos siguen diciendo el porcentaje',
-  /Vale \$\{r2\(pesoEv\)\}% de/.test(app) && /Vale \$\{f\.peso\}% de \$\{f\.ramo\}/.test(fn));
+  /Vale \$\{pesoTexto\(pesoEv\)\}% de/.test(app) && /Vale \$\{f\.peso\}% de \$\{f\.ramo\}/.test(fn));
 
 console.log('\n=== dropLowest: false no es descartar ===');
 // `c->'dropLowest' is null` trataba un false explícito como si descartara, y le

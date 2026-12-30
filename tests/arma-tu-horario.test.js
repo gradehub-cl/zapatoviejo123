@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Arma tu horario (solo app): sin ramos cargados, la pestaña Agenda muestra
 // los planes del armador (Plan A a D). Datos sintéticos.
 const fs=require('fs'),vm=require('vm'),path=require('path');

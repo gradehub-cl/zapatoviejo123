@@ -19,6 +19,13 @@ const UA={
 const datos=fs.readFileSync(path.join(__dirname,'../src/render-main/wrapped-datos.js'),'utf8');
 const plataforma=datos.match(/function plataformaTiendaWrapped\(\)\{[\s\S]*?\n\}/)[0];
 const tiendas=datos.match(/const WRAPPED_TIENDA_IOS=[^\n]*/)[0];
+const horario=fs.readFileSync(path.join(__dirname,'../src/app/horario-clases.js'),'utf8');
+const zona=horario.match(/const ZONA_HORARIO=[^\n]*/)[0];
+const formato=horario.match(/const FORMATO_HORARIO_CHILE=new Intl[\s\S]*?\}\);/)[0];
+const partes=horario.match(/function partesHorarioChile\(instante\)\{[\s\S]*?\n\}/)[0];
+const fechaChile=horario.match(/function fechaHorarioChile\(instante\)\{[\s\S]*?\n\}/)[0];
+// Reloj falso: fija «ahora» sin depender de la zona de la máquina.
+function relojFalso(iso){const t=Date.parse(iso);return class extends Date{constructor(...a){a.length?super(...a):super(t);}static now(){return t;}};}
 function contexto(o={}){
   const caja={innerHTML:'',querySelector(){return {dataset:{},addEventListener(){}};}};
   const ctx={console,navigator:UA[o.ua||'iphone'],
@@ -28,11 +35,12 @@ function contexto(o={}){
     esc:s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
     document:{getElementById:id=>id==='amigos-body'?caja:{classList:{contains:()=>false}},querySelector:()=>null},
     caja};
+  if(o.ahora)ctx.Date=relojFalso(o.ahora);
   ctx.save=()=>{ctx.guardados++;};
   ctx.track=(e,p)=>ctx.eventos.push([e,p]);
   ctx.recalcularNavTabs=()=>{ctx.NAV_TABS=ctx.invitacionAppWebVisible()?['home','agenda','amigos','stats','perfil']:['home','agenda','stats','perfil'];if(!ctx.NAV_TABS.includes(ctx.currentTab))ctx.currentTab='home';};
   ctx.showTab=t=>{ctx.currentTab=t;if(t!=='amigos'&&ctx.invitacionAppWebVisible())ctx.cerrarInvitacionAppWeb();};
-  vm.createContext(ctx);vm.runInContext(tiendas+'\n'+plataforma+'\n'+src.replace(/^let invitacionAppWebActiva/m,'var invitacionAppWebActiva'),ctx);
+  vm.createContext(ctx);vm.runInContext(zona+'\n'+formato+'\n'+partes+'\n'+fechaChile+'\n'+tiendas+'\n'+plataforma+'\n'+src.replace(/^let invitacionAppWebActiva/m,'var invitacionAppWebActiva'),ctx);
   return ctx;
 }
 for(const ua of ['iphone','ipad','android','tablet']){
@@ -56,7 +64,8 @@ for(const ua of ['mac','windows']){
 }
 chk('app nativa (Android carga gradehub.cl): nunca',contexto({ua:'android',nativa:true}).mostrarInvitacionAppWeb()===false);
 chk('app nativa iOS: nunca',contexto({nativa:true}).mostrarInvitacionAppWeb()===false);
-const haceDias=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+const ctxChile=vm.createContext({Intl,Date});vm.runInContext(zona+'\n'+formato+'\n'+partes+'\n'+fechaChile,ctxChile);
+const haceDias=n=>ctxChile.fechaHorarioChile(Date.now()-n*86400000);
 chk('vista hace poco en otro dispositivo (llegó con la sync): no sale',contexto({S:{invitacionAppWeb:haceDias(5)}}).mostrarInvitacionAppWeb()===false);
 chk('vista hace 29 días: todavía no vuelve',contexto({S:{invitacionAppWeb:haceDias(29)}}).mostrarInvitacionAppWeb()===false);
 {const c=contexto({S:{invitacionAppWeb:haceDias(31)}});
@@ -75,6 +84,15 @@ chk('cuenta de profesor: no sale',contexto({profesor:true}).mostrarInvitacionApp
 chk('sin onboarding: no sale',contexto({S:{onboardingDone:false}}).mostrarInvitacionAppWeb()===false);
 {const c=contexto({tab:'agenda'});chk('fuera de Inicio no interrumpe ni se marca',c.mostrarInvitacionAppWeb()===false&&!c.S.invitacionAppWeb);}
 {const c=contexto();c.mostrarInvitacionAppWeb();c.seguirEnWebInvitacion();chk('«Seguir en la web» vuelve a Inicio y quita la pestaña',c.currentTab==='home'&&!c.NAV_TABS.includes('amigos'));}
+// «Hoy» es el día de Chile: 22:30 del lunes 21-12 en Chile ya es martes en UTC.
+{const noche='2026-12-22T01:30:00Z';
+ const c=contexto({ahora:noche,S:{invitacionAppWeb:'2026-11-22'}});
+ chk('de noche en Chile «hoy» es el día de Chile, no el de UTC',c.fechaHoyInvitacion()==='2026-12-21');
+ chk('de noche: 29 días desde el 22-11, todavía no corresponde',c.diasDesdeInvitacion('2026-11-22')===29&&c.invitacionAppWebCorresponde()===false);
+ const n=contexto({ahora:noche,nativa:true});
+ chk('de noche la app anota el día de Chile',n.marcarAppNativaUsada()===true&&n.S.appNativaUsada==='2026-12-21');
+ const d=contexto({ahora:'2026-12-22T12:00:00Z',S:{invitacionAppWeb:'2026-11-22'}});
+ chk('de día: hoy es 22-12 y a los 30 días sí corresponde',d.fechaHoyInvitacion()==='2026-12-22'&&d.invitacionAppWebCorresponde()===true);}
 // La marca es un campo nuevo de S: la fusión de la sync lo conserva.
 const app=fs.readFileSync(path.join(__dirname,'../app-session.js'),'utf8');
 const nav=fs.readFileSync(path.join(__dirname,'../src/app/navegacion.js'),'utf8');

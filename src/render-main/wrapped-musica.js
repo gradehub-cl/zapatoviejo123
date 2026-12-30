@@ -94,7 +94,7 @@ function suspenderMusicaWrapped(oculta){
 function botonSonidoWrapped(){
   if(!_musicaWrapped)return '';
   const on=sonidoWrappedActivo();
-  return `<button class="wrapped-ctrl wrapped-sonido" type="button" aria-pressed="${on?'false':'true'}" aria-label="${on?'Silenciar música':'Activar música'}">${on?ICONO_SONIDO:ICONO_SIN_SONIDO}</button>`;
+  return `<button class="wrapped-ctrl wrapped-sonido" type="button" aria-label="${on?'Silenciar música':'Activar música'}">${on?ICONO_SONIDO:ICONO_SIN_SONIDO}</button>`;
 }
 function alternarSonidoWrapped(b){
   const mw=_musicaWrapped;if(!mw)return;
@@ -103,7 +103,7 @@ function alternarSonidoWrapped(b){
   const t=mw.ctx.currentTime;
   mw.maestro.gain.cancelScheduledValues(t);mw.maestro.gain.setValueAtTime(mw.maestro.gain.value,t);mw.maestro.gain.linearRampToValueAtTime(on?1:0,t+.3);
   if(on&&mw.ctx.state==='suspended')mw.ctx.resume().catch(()=>{});
-  if(b){b.setAttribute('aria-pressed',String(!on));b.setAttribute('aria-label',on?'Silenciar música':'Activar música');b.innerHTML=on?ICONO_SONIDO:ICONO_SIN_SONIDO;}
+  if(b){b.setAttribute('aria-label',on?'Silenciar música':'Activar música');b.innerHTML=on?ICONO_SONIDO:ICONO_SIN_SONIDO;}
 }
 function cerrarMusicaWrapped(){
   const mw=_musicaWrapped;if(!mw)return;

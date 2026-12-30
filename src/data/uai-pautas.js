@@ -94,8 +94,18 @@ const PRESETS_UAI={
       ['Examen teórico',15],
       ['Examen práctico',15],
     ],
+    // Tras el examen, ET y EP deben llegar a 4,0; si no, la final es la menor.
+    // LECTURA SIN CONFIRMAR (#627): se toma cada parte completa (35/15 y
+    // 26,25+8,75/15, el 0,7/0,3 del programa), como en Datos II. En la fórmula
+    // de este programa ET y EP son los exámenes, así que podría exigirse en cada
+    // examen solo, y ahí la app pediría de menos. Falta la frase textual de
+    // MAT125: hasta tenerla, noCalcula lo avisa.
+    grupos:[
+      {nombre:'Nota teórica',evals:['Pruebas teóricas','Examen teórico'],min:4.0,cap:'self'},
+      {nombre:'Nota práctica',evals:['Controles','Trabajo aplicado','Examen práctico'],min:4.0,cap:'self'},
+    ],
     noCalcula:[
-      'Tras rendir el examen, ET y EP deben ser al menos 4,0. Si no se cumple, el curso se reprueba con la menor de ET y EP; este promedio no aplica esa sustitución',
+      'El programa pide al menos 4,0 en la parte teórica y en la práctica, y calculamos cada una junto con su examen. Confirma con tu profesor si también se exige 4,0 en cada examen por separado: en ese caso podrías necesitar más de lo que te mostramos',
     ],
     reglasDelCurso:[
       'Programa MAT125 UAI 2026-2, cátedra de Macarena Larrain. Este cálculo sigue el camino con examen',

@@ -6,7 +6,7 @@ const funcion=(archivo,nombre)=>{const s=leer(archivo),i=s.indexOf(`async functi
 
 function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
   const llamadas=[];
-  const ctx={currentUser:usuario,console,Promise,Set,Map,JSON,Number,String,Array,Error,Date,encodeURIComponent,
+  const ctx={currentUser:usuario,console,Promise,Set,Map,JSON,Number,String,Array,Error,Date,Intl,encodeURIComponent,
     esc:s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),
     sqlClasesDesactualizado:e=>!!e&&['42883','PGRST202','42P01'].includes(e.code),
     supabaseClient:{rpc:async(nombre,args)=>{llamadas.push([nombre,args]);const r=respuestas.shift();if(r instanceof Error)throw r;return r||{data:[],error:null};}}};
@@ -86,6 +86,70 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(html,/2 denuncias/);assert.match(html,/«Texto sintético»/);assert.match(html,/UC · test101 · sección 1/);
     const pausado=ctx.denunciaAdminHTML({...grupos[0],autor_estado:'suspendido'});
     assert.doesNotMatch(pausado,/data-denuncia-pausar/);assert.match(pausado,/Profesor pausado/);
+  }
+
+  // La fecha va con hora de Chile en 24 h, no con la zona ni el formato del teléfono.
+  {
+    const {ctx}=contexto();
+    const base={total:1,motivos:['spam'],detalles:[]};
+    const adm=c=>ctx.denunciaAdminHTML({...base,tipo:'anuncio',anuncio_titulo:'X',creada:c});
+    const html=adm('2026-12-22T18:05:00Z');
+    assert.match(html,/15:05/);assert.doesNotMatch(html,/[ap]\. ?m\./);
+    assert.match(adm('2026-12-23T02:30:00Z'),/22 dic,? 23:30/,'madrugada UTC sigue siendo 22 dic en Chile');
+    assert.doesNotThrow(()=>adm('no es fecha'));assert.equal(ctx.fechaHoraDenunciaAdmin('no es fecha'),'');
+  }
+
+  // «Desde el…» usa el día de Chile, no el de la zona del teléfono (22:30 del 22 en Chile = 01:30Z del 23).
+  {
+    const {ctx}=contexto({respuestas:[{data:[{id:1,nombre:'Profe Sintético',perfiles:[],anuncios:[],creado:'2026-12-23T01:30:00Z'}],error:null}]});
+    const caja={isConnected:true,innerHTML:'',querySelectorAll:()=>[]};
+    ctx.document={getElementById:id=>id==='s-bloqueos'?caja:null};
+    await ctx.pintarBloqueosAjustes();
+    assert.match(caja.innerHTML,/Desde el 22 de diciembre/);
+  }
+
+  // Al desbloquear, el foco pasa al siguiente botón o al texto vacío; una pintada normal no lo mueve.
+  {
+    const prof=id=>({id,nombre:`Profe Sintético ${id}`,perfiles:[],anuncios:[],creado:'2026-12-20T15:00:00Z'});
+    const lista=(...ids)=>({data:ids.map(prof),error:null}),ok={data:true,error:null};
+    const montar=respuestas=>{
+      const {ctx,llamadas}=contexto({respuestas}),focos=[];
+      const nodo=(etiqueta,dataset={})=>({etiqueta,dataset,disabled:false,isConnected:true,matches:s=>s===etiqueta,
+        addEventListener(tipo,f){if(tipo==='click')this.clic=f;},focus(op){focos.push([this,op]);}});
+      let html='',botones=[],parrafo=null;
+      const caja={isConnected:true,get innerHTML(){return html;},
+        set innerHTML(v){html=v;
+          botones=[...v.matchAll(/data-desbloquear="([^"]*)" data-nombre="([^"]*)"/g)].map(m=>nodo('button',{desbloquear:m[1],nombre:m[2]}));
+          parrafo=/<p[ >]/.test(v)?nodo('p'):null;},
+        querySelector:s=>s==='p'?parrafo:botones[0]||null,querySelectorAll:()=>botones};
+      ctx.document={getElementById:id=>id==='s-bloqueos'?caja:null};ctx.showToast=()=>{};
+      let reintento=null;ctx.pintarFalloCarga=(c,que,f)=>{reintento=f;};
+      return {ctx,llamadas,focos,caja,reintento:()=>reintento};
+    };
+    const asentar=()=>new Promise(r=>setImmediate(r));
+
+    const dos=montar([lista(1,2),ok,lista(2)]);
+    await dos.ctx.pintarBloqueosAjustes();
+    assert.equal(dos.focos.length,0,'una pintada normal no mueve el foco');
+    await dos.caja.querySelectorAll()[0].clic();await asentar();
+    assert.equal(dos.llamadas[1][1].p_bloqueo,1);
+    assert.equal(dos.focos.length,1);
+    assert.equal(dos.focos[0][0],dos.caja.querySelectorAll()[0]);assert.equal(dos.focos[0][0].dataset.desbloquear,'2');
+    assert.equal(dos.focos[0][0].tabIndex,undefined,'el botón ya es enfocable');assert.equal(dos.focos[0][1].preventScroll,true);
+
+    const uno=montar([lista(1),ok,lista()]);
+    await uno.ctx.pintarBloqueosAjustes();
+    await uno.caja.querySelectorAll()[0].clic();await asentar();
+    assert.match(uno.caja.innerHTML,/No has bloqueado a ningún profesor\./);
+    assert.equal(uno.focos.length,1);assert.equal(uno.focos[0][0].etiqueta,'p');assert.equal(uno.focos[0][0].tabIndex,-1);
+
+    // «Reintentar» la llama sin argumentos o con el evento del clic: pinta igual y no enfoca.
+    for(const args of [[],[{type:'click'}]]){
+      const falla=montar([{data:null,error:{code:'500'}},lista(1)]);
+      await falla.ctx.pintarBloqueosAjustes();
+      await falla.reintento()(...args);
+      assert.equal(falla.caja.querySelectorAll().length,1);assert.equal(falla.focos.length,0);
+    }
   }
 
   // Cableado: dónde aparece y dónde se filtra.

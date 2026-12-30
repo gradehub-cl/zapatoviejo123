@@ -49,30 +49,56 @@ const minutosHorario=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;};
 // Las clases de la semana que parte en `lunes`, por día, con su carril si se
 // topan. `clase` trae lo de ESE día (clasesDeFechaHorario): hora, sala y si va,
 // con los cambios de un solo día ya aplicados.
-function bloquesSemanaHorario(ramos,lunes){
-  const porDia=new Map();
-  DIAS_HORARIO.forEach(([d],i)=>clasesDeFechaHorario(ramos,sumarDiasAgenda(lunes,i)).forEach(c=>{
+// Quien ya cerró el semestre (vio su Wrapped o archivó al cierre: la misma
+// señal que apaga «quién está libre» en grupos) no tiene clases por delante,
+// aunque los ramos sigan cargados hasta marzo. Desde hoy, la semana no las
+// pinta; las semanas pasadas se ven como fueron.
+function clasesTerminadasHorario(ahora=new Date()){
+  if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  // El cierre de 2026-2 no apaga las clases de los ramos de 2027-1 ya cargados:
+  // esas parten en su fecha (fechaEnPeriodoClases). Y los de 2026-2 que siguen
+  // sin archivar en marzo ya terminaron.
+  const ramos=ordenPeriodo(S.periodoRamos),hoy=ordenPeriodo(codigoPeriodo(semester()));
+  if(ramos!==null&&ramos!==hoy)return ramos<hoy;
+  // Semestre terminado según lo que hizo o la fecha oficial de su universidad.
+  if(momentoSemestre(ahora)==='terminado')return true;
+  // Sin cierre propio manda el calendario, el mismo que usa Amigos: el 24 de
+  // diciembre la Agenda mostraba clases «hoy» y Amigos decía que ya terminaron.
+  try{return typeof sinClasesAmigos==='function'&&sinClasesAmigos(ahora);}catch(e){return false;}
+}
+// En una semana que ya pasó sus clases sí se ven: ahí el aviso se contradice.
+function avisoSinClasesHTML(ultimo,ahora){
+  return ultimo>=isoHoyAgenda(ahora)&&clasesTerminadasHorario(ahora)?'<p class="horario-terminadas">Se terminaron las clases. Tu horario vuelve el próximo semestre.</p>':'';
+}
+function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
+  const porDia=new Map(),desde=clasesTerminadasHorario(ahora)?isoHoyAgenda(ahora):null;
+  DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:clasesDeFechaHorario(ramosConClasesEn(ramos,sumarDiasAgenda(lunes,i),r=>periodoDeRamo(r)),sumarDiasAgenda(lunes,i))).forEach(c=>{
     if(!porDia.has(d))porDia.set(d,[]);
     porDia.get(d).push({ramo:c.ramo,bloque:c.bloque,clase:c,ini:minutosHorario(c.inicio),fin:minutosHorario(c.fin)});
   }));
   porDia.forEach(lista=>{
     lista.sort((a,b)=>a.ini-b.ini||a.fin-b.fin||String(a.ramo.nombre).localeCompare(String(b.ramo.nombre)));
-    // Grupos que se topan: cada clase toma el primer carril libre y todas las
-    // del grupo dividen el ancho por igual.
-    let grupo=[],finGrupo=-1;
-    const cerrar=()=>{const n=Math.max(...grupo.map(x=>x.carril))+1;grupo.forEach(x=>{x.carriles=n;});grupo=[];};
-    lista.forEach(x=>{
-      if(grupo.length&&x.ini>=finGrupo)cerrar();
-      const ocupados=new Set(grupo.filter(o=>o.fin>x.ini).map(o=>o.carril));
-      let c=0;while(ocupados.has(c))c++;
-      x.carril=c;grupo.push(x);finGrupo=Math.max(finGrupo,x.fin);
-    });
-    if(grupo.length)cerrar();
+    asignarCarrilesSemana(lista);
   });
   return porDia;
 }
+// Recibe los bloques de un día ordenados por inicio y les pone `carril` y
+// `carriles`. Sirve para las clases y para las evaluaciones.
+function asignarCarrilesSemana(lista){
+  // Grupos que se topan: cada clase toma el primer carril libre y todas las
+  // del grupo dividen el ancho por igual.
+  let grupo=[],finGrupo=-1;
+  const cerrar=()=>{const n=Math.max(...grupo.map(x=>x.carril))+1;grupo.forEach(x=>{x.carriles=n;});grupo=[];};
+  lista.forEach(x=>{
+    if(grupo.length&&x.ini>=finGrupo)cerrar();
+    const ocupados=new Set(grupo.filter(o=>o.fin>x.ini).map(o=>o.carril));
+    let c=0;while(ocupados.has(c))c++;
+    x.carril=c;grupo.push(x);finGrupo=Math.max(finGrupo,x.fin);
+  });
+  if(grupo.length)cerrar();
+}
 function etiquetaClaseSemana(x,nombreDia){
-  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,x.clase.sala?'sala '+x.clase.sala:'',x.clase.noVoy?'no vas':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
+  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,textoSalaEvaluacion(x.clase.sala),x.clase.noVoy?'no vas':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
 }
 // Tocar una clase abre su hoja, como un evento de Calendario: arriba lo que
 // vale solo para ese día y abajo lo de todas las semanas. Los interruptores se
@@ -94,7 +120,7 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const detalle=[b.tipo,`${diasBloqueHorario(b)} ${b.inicio}–${b.fin}`,b.sala].filter(Boolean).join(' · ');
     const esteDia=movida?[c.fecha?corta(c.fecha):'',`${c.inicio}–${c.fin}`,c.sala!==undefined?(c.sala||'sin sala'):''].filter(Boolean).join(' · '):'';
     const cabeza=`<h2 class="modal-title" id="modal-titulo">${esc(r.nombre)}</h2><p class="modal-desc">${esc(detalle)}</p>`;
-    const ayuda='<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana y no sale en el widget ni en los avisos.</p>';
+    const ayuda=`<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana${enAppNativa()?' y no sale en el widget ni en los avisos':''}.</p>`;
     const textoAyudantias=todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía',hayAyudantias=esAyudantiaHorario(b)&&ayudantias.length>1;
     // Fuera de la app la hoja queda como estaba: «solo este día» es de la app.
     caja.innerHTML=porDia?`<div class="horario-clase-hoja">${cabeza}
@@ -142,12 +168,12 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
   if(!b)return;
   const c=(b.cambios||{})[fecha],v=c&&!c.noVoy?c:{};
   const caja=document.getElementById('modal-content');
-  caja.innerHTML=`<form class="horario-editor horario-cambio-dia"><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
+  caja.innerHTML=`<form class="horario-editor horario-cambio-dia" novalidate><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
     <p class="modal-desc">${esc(r.nombre)} · ${esc(nombreFechaAgenda(fecha).toLowerCase())}. Las demás semanas no cambian.</p>
     <div class="horario-campos">
       <label class="horario-campo-ancho">Día<input type="date" name="fecha" required value="${esc(v.fecha||fecha)}"></label>
       <label>Inicio<input type="time" name="inicio" step="60" required value="${esc(v.inicio||b.inicio)}"></label><label>Fin<input type="time" name="fin" step="60" required value="${esc(v.fin||b.fin)}"></label>
-      <label class="horario-campo-ancho">Sala <small>(opcional)</small><input type="text" name="sala" maxlength="100" value="${esc(v.sala!==undefined?v.sala:b.sala)}" placeholder="Ej.: K201"></label>
+      <label class="horario-campo-ancho"><span>Sala <small>(opcional)</small></span><input type="text" name="sala" maxlength="100" value="${esc(v.sala!==undefined?v.sala:b.sala)}" placeholder="Ej.: K201"></label>
     </div>
     <p class="horario-error" role="alert" tabindex="-1"></p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-dia>Volver</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
@@ -167,19 +193,25 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
 // Lunes a viernes siempre; sábado y domingo solo si hay clases o evaluaciones.
 function diasVisiblesSemana(ramos,eventos,lunes){
   const porDia=bloquesSemanaHorario(ramos,lunes),domingo=sumarDiasAgenda(lunes,6);
-  const evs=(eventos||[]).filter(e=>e&&e.fecha>=lunes&&e.fecha<=domingo);
-  return DIAS_HORARIO.filter(([k],i)=>!['S','D'].includes(k)||porDia.has(k)||evs.some(e=>e.fecha===sumarDiasAgenda(lunes,i)));
+  // Con algo el domingo va también el sábado: no se salta de viernes a domingo.
+  return DIAS_HORARIO.filter(([k],i)=>i<5||porDia.has(k)||porDia.has('D')||(eventos||[]).some(e=>e&&e.fecha>=sumarDiasAgenda(lunes,i)&&e.fecha<=domingo));
 }
 // La tira de días arriba del Horario: elige el día que se ve debajo.
 function tiraSemanaHTML(dias,lunes,sel,hoyIso){
   return `<div class="horario-tira" role="group" aria-label="Elegir día" style="--horario-dias:${dias.length}">${dias.map(([k,n],j)=>{
     const f=sumarDiasAgenda(lunes,DIAS_HORARIO.findIndex(([x])=>x===k));
-    return `<button type="button" data-semana-dia="${f}" aria-pressed="${f===sel}" aria-label="${esc(nombreFechaAgenda(f))}${f===hoyIso?', hoy':''}"${f===hoyIso?' class="hoy"':''}>${esc(n.slice(0,3))}<b>${Number(f.slice(8))}</b></button>`;}).join('')}</div>`;
+    return `<button type="button" data-semana-dia="${f}" aria-pressed="${f===sel}" aria-label="${esc(nombreFechaAgenda(f))}${f===hoyIso?', hoy':''}${feriadoHorario(f)?', feriado':''}"${f===hoyIso?' class="hoy"':''}>${esc(n.slice(0,3))}<b>${Number(f.slice(8))}</b></button>`;}).join('')}</div>`;
+}
+// Cada evaluación con hora ocupa una hora en la grilla.
+function evaluacionesConCarril(evs){
+  const lista=evs.filter(e=>horaValidaAgenda(e.hora)).map(e=>({e,ini:minutosHorario(e.hora),fin:minutosHorario(e.hora)+60})).sort((a,b)=>a.ini-b.ini);
+  asignarCarrilesSemana(lista);
+  return lista;
 }
 // `sel`: el día elegido (iso); su columna se marca suave.
 function horarioSemanaHTML(ramos,ahora=new Date(),{eventos=[],semana=0,sel=null}={}){
   const hoyIso=isoHoyAgenda(ahora),lunes=sumarDiasAgenda(lunesAgenda(hoyIso),7*semana);
-  const porDia=bloquesSemanaHorario(ramos,lunes);
+  const porDia=bloquesSemanaHorario(ramos,lunes,ahora);
   const todos=[...porDia.values()].flat();
   const fechaDe=k=>sumarDiasAgenda(lunes,DIAS_HORARIO.findIndex(([x])=>x===k));
   const domingo=sumarDiasAgenda(lunes,6);
@@ -215,19 +247,21 @@ function horarioSemanaHTML(ramos,ahora=new Date(),{eventos=[],semana=0,sel=null}
     const sg=sigla(e.ramo),m=/^([A-Z_]+)(\d.*)$/.exec(sg||'');
     return `<span class="horario-semana-eval-ramo">${m?`<span>${esc(m[1])}</span><span>${esc(m[2])}</span>`:esc(sg||e.ramo.nombre)}</span>`;
   };
-  const evento=(e,n)=>`<button type="button" class="horario-semana-eval" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="top:${y(minutosHorario(e.hora))}px;height:${Math.max(44,y(Math.min(24*60,minutosHorario(e.hora)+60))-y(minutosHorario(e.hora)))}px;--ramo:${esc(e.ramo.color||'var(--fg3)')};--ramo-texto:${textoSobreColorAgenda(e.ramo.color)||'var(--fg)'}"
+  // Dos evaluaciones que se topan van lado a lado: una encima de la otra tapaba
+  // por completo a la de abajo (dos exámenes el mismo día a las 08:20).
+  const evento=({e,carril,carriles})=>`<button type="button" class="horario-semana-eval" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="top:${y(minutosHorario(e.hora))}px;height:${Math.max(44,y(Math.min(24*60,minutosHorario(e.hora)+60))-y(minutosHorario(e.hora)))}px;${carriles>1?`left:calc(${carril}*100%/${carriles});right:auto;width:calc(100%/${carriles});`:''}--ramo:${esc(e.ramo.color||'var(--fg3)')};--ramo-texto:${textoSobreColorAgenda(e.ramo.color)||'var(--fg)'}"
           aria-label="${esc(etiquetaEventoAgenda(e))}"><b>${esc(nombreEventoAgenda(e))}</b>${ramoEval(e)}<span>${esc(e.hora)}</span></button>`;
   return `<div class="horario-semana" style="--horario-alto:${alto}px;--horario-dias:${dias.length}">
     <div class="horario-semana-cabecera" aria-hidden="true"><span></span>${dias.map(([k,n])=>`<span class="${[esHoy(k)?'hoy':'',fechaDe(k)===sel?'sel':''].filter(Boolean).join(' ')}">${esc(n.slice(0,3))}<b>${Number(fechaDe(k).slice(8))}</b></span>`).join('')}</div>
     ${sinHora.length?`<div class="horario-semana-todo-dia"><span class="horario-semana-todo-dia-r" aria-hidden="true">Día</span>${dias.map(([k])=>`<div>${evPorDia(k).filter(e=>!horaValidaAgenda(e.hora)).map(e=>`<button type="button" class="horario-semana-chip" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')};--ramo-texto:${textoSobreColorAgenda(e.ramo.color)||'var(--fg)'}" aria-label="${esc(etiquetaEventoAgenda(e))}"><b>${esc(nombreEventoAgenda(e))}</b>${ramoEval(e)}</button>`).join('')}</div>`).join('')}</div>`:''}
     <div class="horario-semana-cuerpo">
       <div class="horario-semana-horas" aria-hidden="true">${horas.map(m=>`<span style="top:${y(m)}px">${String(m/60).padStart(2,'0')}:00</span>`).join('')}</div>
-      ${dias.map(([k,n])=>`<div class="horario-semana-dia${esHoy(k)?' hoy':''}${fechaDe(k)===sel?' sel':''}" role="group" aria-label="${esc(nombreFechaAgenda(fechaDe(k)))}">
+      ${dias.map(([k,n])=>`<div class="horario-semana-dia${esHoy(k)?' hoy':''}${fechaDe(k)===sel?' sel':''}" role="group" aria-label="${esc(nombreFechaAgenda(fechaDe(k)))}${feriadoHorario(fechaDe(k))?', feriado':''}">
         ${esHoy(k)&&minutoAhora>desde&&minutoAhora<hasta?`<span class="horario-semana-ahora" style="top:${y(minutoAhora)}px" aria-hidden="true"></span>`:''}
         ${(porDia.get(k)||[]).map(x=>`<button type="button" class="horario-semana-clase${x.clase.noVoy?' no-voy':''}${x.clase.cambio&&!x.clase.cambio.noVoy?' cambiada':''}" data-horario-ramo="${esc(x.ramo.id)}" data-horario-bloque="${esc(x.bloque.id)}" data-horario-fecha="${esc(x.clase.original)}"
           style="top:${y(x.ini)}px;height:${Math.max(44,y(x.fin)-y(x.ini))}px;left:calc(${x.carril}*100%/${x.carriles});width:calc(100%/${x.carriles});--ramo:${esc(x.ramo.color||'var(--fg3)')}"
           aria-label="${esc(etiquetaClaseSemana(x,n))}">${rotulo(x.ramo,x.carriles>1)}${x.clase.sala&&x.carriles===1?`<span class="horario-semana-sala">${esc(x.clase.sala)}</span>`:''}</button>`).join('')}
-        ${evPorDia(k).filter(e=>horaValidaAgenda(e.hora)).map(e=>evento(e,n)).join('')}
+        ${evaluacionesConCarril(evPorDia(k)).map(evento).join('')}
       </div>`).join('')}
     </div></div>`;
 }
@@ -238,19 +272,22 @@ function semanaBaseAgenda(ahora=new Date(),ramos=S.ramos||[],eventos=agendaEvent
   const hoyIso=isoHoyAgenda(ahora),k=claveDiaAgenda(hoyIso);
   if(k!=='S'&&k!=='D')return 0;
   const quedan=k==='S'?['S','D']:['D'];
-  const domingo=sumarDiasAgenda(lunesAgenda(hoyIso),6);
-  const clases=(ramos||[]).some(r=>copiarHorario(r.horario).some(b=>b.dias.some(d=>quedan.includes(d))));
+  const lunes=lunesAgenda(hoyIso),domingo=sumarDiasAgenda(lunes,6);
+  // Las clases que de verdad quedan, las mismas que pinta la grilla: sin las de
+  // un semestre terminado o un feriado, y con las que se movieron a este sábado.
+  const porDia=bloquesSemanaHorario(ramos,lunes,ahora),clases=quedan.some(d=>porDia.has(d));
   const evs=(eventos||[]).some(e=>e&&e.fecha>=hoyIso&&e.fecha<=domingo);
   return clases||evs?0:1;
 }
 function renderHorarioSemana(body,ahora=new Date()){
   const ramos=(S.ramos||[]);
   const conHorario=ramos.filter(r=>copiarHorario(r.horario).length);
-  const fotoUC=S.tenant==='uc';
+  const foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const eventos=agendaEvents();
   const base=semanaBaseAgenda(ahora,ramos,eventos),semana=base+agendaSemanaOffset;
   const lunes=sumarDiasAgenda(lunesAgenda(isoHoyAgenda(ahora)),7*semana);
-  const nav=navAgendaHTML(rangoSemanaAgenda(lunes),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
+  const visibles=conHorario.length?diasVisiblesSemana(conHorario,eventos,lunes).length:5;
+  const nav=navAgendaHTML(rangoSemanaAgenda(lunes,visibles),'semana',agendaSemanaOffset!==0,base&&!agendaSemanaOffset?'La semana que viene':'');
   const domingo=sumarDiasAgenda(lunes,6),hoyIso=isoHoyAgenda(ahora);
   const deLaSemana=eventos.filter(e=>e.fecha>=lunes&&e.fecha<=domingo).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.hora||'99').localeCompare(String(b.hora||'99')));
   // Sin horario no hay grilla: la lista dice qué se rinde esa semana.
@@ -263,10 +300,10 @@ function renderHorarioSemana(body,ahora=new Date()){
     body.innerHTML=`${nav}<div class="ag-empty">
       <div class="ag-empty-title">${hayRamos?'Arma tu horario':'Agrega tu primer ramo'}</div>
       <div class="ag-empty-desc">${hayRamos
-        ?(fotoUC?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':'Agrega los días y las horas de tus clases.')
+        ?(S.tenant==='uc'?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':foto?`Sube un pantallazo de ${esc(foto.donde)}, un PDF o tu calendario y armamos tu semana. Antes de guardar, lo revisas.`:'Agrega los días y las horas de tus clases.')
         :'Después podrás armar tu horario de clases.'}</div>
-      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(fotoUC?'foto':'agregar'):'ramo'}">${hayRamos?(fotoUC?'Subir foto del horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
-      ${hayRamos&&fotoUC?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
+      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(foto?'foto':'agregar'):'ramo'}">${hayRamos?(foto?'Subir mi horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
+      ${hayRamos&&foto?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
     </div>${lista}`;
   }else{
     // Ver y editar van separados: la semana se lee; el horario se arma en
@@ -278,11 +315,13 @@ function renderHorarioSemana(body,ahora=new Date()){
     accionVistaAgenda('<button type="button" class="agenda-vista-accion">Editar horario</button>',()=>abrirTuHorario(alCambiarClase));
     // Como Calendario de iOS: la tira de días, el día elegido en orden y,
     // debajo, la semana completa como vista general.
-    body.innerHTML=`${nav}
+    // En vacaciones la semana no tiene nada: sin grilla, tampoco va su título.
+    const completa=horarioSemanaHTML(conHorario,ahora,{eventos,semana,sel});
+    const terminadas=avisoSinClasesHTML(sumarDiasAgenda(lunes,visibles-1),ahora);
+    body.innerHTML=`${nav}${terminadas}
       ${tiraSemanaHTML(diasVisiblesSemana(conHorario,eventos,lunes),lunes,sel,hoyIso)}
       <section class="horario-semana-detalle" aria-label="${esc(nombreFechaAgenda(sel))}" aria-live="polite">${diaAgendaHTML(sel,ahora,{conPendientes:false})}</section>
-      <h2 class="section-hd-title agenda-dia-seccion">Semana completa</h2>
-      ${horarioSemanaHTML(conHorario,ahora,{eventos,semana,sel})}
+      ${completa?`<h2 class="section-hd-title agenda-dia-seccion">Semana completa</h2>${completa}`:''}
       ${sinHorario?`<button type="button" class="horario-semana-faltan-aviso" data-horario-accion="editar">${sinHorario} ${sinHorario===1?'ramo':'ramos'} sin horario<span>Completar</span></button>`:''}`;
   }
   enlazarNavAgenda(body,paso=>{agendaSemanaOffset=paso===0?0:agendaSemanaOffset+paso;agendaSemanaSel=null;renderAgenda();});
@@ -318,12 +357,13 @@ function diaElegidoSemana(lunes,hoyIso,ramos,eventos){
 function resumenClasesSemana(ramos){
   const contar=filtro=>ramos.reduce((n,r)=>n+copiarHorario(r.horario).filter(filtro).reduce((m,b)=>m+b.dias.length,0),0);
   const clases=contar(b=>!b.noVoy),noVas=contar(b=>b.noVoy);
+  if(!clases&&!noVas)return 'Todavía no tienes clases en tu horario.';
   return `${clases} ${clases===1?'clase':'clases'} a la semana${noVas?` · ${noVas} no vas`:''}`;
 }
 // «Tu horario»: todo lo que arma o corrige el horario, en una hoja aparte.
 // Guardar sigue en abrirHorarioRamo; al volver se reabre esta hoja.
 function tuHorarioHTML(){
-  const ramos=S.ramos||[],fotoUC=S.tenant==='uc';
+  const ramos=S.ramos||[],foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const ayudantias=ramos.flatMap(x=>copiarHorario(x.horario)).filter(esAyudantiaHorario);
   const todasNoVoy=ayudantias.length>0&&ayudantias.every(x=>x.noVoy);
   const fila=r=>{
@@ -335,7 +375,7 @@ function tuHorarioHTML(){
     <p class="modal-desc">${esc(resumenClasesSemana(ramos))}</p>
     <ul class="tu-horario-ramos">${ramos.map(fila).join('')}</ul>
     <div class="tu-horario-acciones">
-      ${fotoUC?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir foto del horario</button>':''}
+      ${foto?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir mi horario</button>':''}
       <button type="button" class="horario-accion" data-tu-horario="agregar">Agregar clase</button>
       ${ayudantias.length>1?`<button type="button" class="horario-accion" data-tu-horario="${todasNoVoy?'voy':'no-voy'}">${todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía'}</button>`:''}
     </div>

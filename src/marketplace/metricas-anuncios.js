@@ -79,7 +79,8 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
   const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>':'';
   raiz.innerHTML=cabecera('Espacio de profesor')+'<p class="profesor-info" role="status">Revisando tu acceso…</p>';
   const ficha=await perfilProfesorActual();
-  if(!ficha.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
+  const fallar=()=>{raiz.innerHTML=cabecera('Espacio de profesor')+'<div data-profesor-fallo></div>'+salida();pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tu espacio de profesor',()=>renderEspacioProfesor(raiz,{titulo}));};
+  if(!ficha.ok){if(ficha.red)return fallar();raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
   if(!ficha.perfil){renderPostulacionProfesor(raiz);return;}
   if(ficha.perfil.estado==='pendiente'){
     const mios=await misAnunciosClase();
@@ -97,8 +98,9 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
         ?borradores.length
           ?`<div class="clase-lista">${borradores.map(a=>`<div class="clase-card"><div class="clase-card-top"><strong>${esc(a.titulo||'Sin título')}</strong><span class="clase-estado">Borrador</span></div><p class="clase-card-meta">Nadie lo ve todavía.</p><button type="button" class="clase-accion" data-borrador-pendiente="${esc(a.id)}">Seguir preparando</button></div>`).join('')}</div>`
           :'<p class="profesor-info">Todavía no tienes un borrador.</p><button type="button" class="btn-confirm" id="clase-nueva-pendiente">Preparar anuncio</button>'
-        :`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`)+
+        :'<div data-profesor-fallo></div>')+
       '</section></div>'+salida());
+    if(!mios.ok)pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tus borradores',()=>renderEspacioProfesor(raiz,{titulo}));
     const nueva=raiz.querySelector('#clase-nueva-pendiente');
     if(nueva)nueva.addEventListener('click',()=>renderBorradorProfesor(raiz,null,{pendiente:true}));
     if(typeof raiz.querySelectorAll==='function')raiz.querySelectorAll('[data-borrador-pendiente]').forEach(b=>b.addEventListener('click',()=>{
@@ -113,7 +115,7 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
     return;
   }
   const mios=await misAnunciosClase();
-  if(!mios.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`+salida();return;}
+  if(!mios.ok)return fallar();
   await renderPanelProfesor(raiz,mios.anuncios,{cabecera,salida});
 }
 
@@ -128,19 +130,22 @@ function postularComoProfesor(){
 function renderPostulacionProfesor(raiz){
   raiz.innerHTML=`<div class="modal-title" id="modal-titulo">Postula para ofrecer clases</div>
     <p class="profesor-info">Tu cuenta de estudiante sigue igual. Un miembro de nuestro equipo revisará tu postulación. Mientras esperas, podrás preparar un borrador de anuncio.</p>
-    <form class="profesor-form" id="profesor-postular">
+    <form class="profesor-form" id="profesor-postular" novalidate>
       <label class="modal-label" for="profesor-nombre">Nombre público</label><input id="profesor-nombre" type="text" maxlength="100" minlength="2" required autocomplete="name">
       <label class="modal-label" for="profesor-presentacion">Qué ramos enseñas y qué experiencia tienes</label><textarea id="profesor-presentacion" minlength="20" maxlength="1500" required></textarea>
       <p class="profesor-info">Nadie verá tus notas. Cada anuncio que prepares necesitará otra aprobación.</p>
       <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
-      <p class="profesor-estado" role="status" aria-live="polite"></p>
+      <p class="profesor-estado" id="profesor-estado" role="status" aria-live="polite"></p>
     </form>`;
   const form=raiz.querySelector('#profesor-postular'),estado=form.querySelector('.profesor-estado');
   let enviando=false;
+  const campos=['#profesor-nombre','#profesor-presentacion'].map(q=>form.querySelector(q));
+  const limpiarMarca=c=>{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby');};
+  campos.forEach(c=>c.addEventListener('input',()=>limpiarMarca(c)));
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(enviando)return;
-    if(!form.reportValidity())return;
+    campos.forEach(limpiarMarca);
     enviando=true;
     const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Enviando postulación…';
     const resultado=await postularProfesor(form.querySelector('#profesor-nombre').value,form.querySelector('#profesor-presentacion').value);
@@ -155,7 +160,10 @@ function renderPostulacionProfesor(raiz){
       return;
     }
     estado.textContent=resultado.error;boton.disabled=false;enviando=false;
-    if(resultado.campo)form.querySelector(resultado.campo==='nombre'?'#profesor-nombre':'#profesor-presentacion').focus();
+    if(resultado.campo){
+      const campo=form.querySelector(resultado.campo==='nombre'?'#profesor-nombre':'#profesor-presentacion');
+      campo.setAttribute('aria-invalid','true');campo.setAttribute('aria-describedby','profesor-estado');campo.focus();
+    }
   });
 }
 
@@ -361,9 +369,11 @@ function gruposPanelClases(anuncios,ahora=Date.now()){
   }
   return g;
 }
+// Días del calendario de Chile, no bloques de 24 h: una campaña que vence hoy a
+// las 15:00 «termina hoy» (0).
 function diasRestantesAnuncio(a,ahora=Date.now()){
   const vence=Date.parse(a&&a.vence_at||'');
-  return Number.isFinite(vence)?Math.max(0,Math.ceil((vence-ahora)/864e5)):null;
+  return Number.isFinite(vence)?Math.max(0,diasEntreFechasClase(diaMetricasChile(ahora),diaMetricasChile(vence))):null;
 }
 // Cuánto de la campaña ya pasó, entre 0 y 1, para el riel de vigencia.
 function avanceCampanaAnuncio(a,ahora=Date.now()){
@@ -390,10 +400,13 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
     ...(codigos?[['Pidieron el código de primera clase',codigos.primera,null,false,true],['Pidieron el código de alumno que vuelve',codigos.vuelve,null,false,true]]
       .filter(([t,n])=>Number.isInteger(n)&&(!a||(t.includes('primera')?a.descuento_gradehub_pct:a.descuento_vuelve_pct)!=null)):[])];
   const maxPersonas=Math.max(1,...etapas.map(([,p])=>Number(p)||0));
+  // Con exactamente 1 persona la etiqueta va en singular («1 persona distinta»).
+  const etiquetaUna=String(etiquetaPersonas).replace(/\bpersonas\b/g,'persona').replace(/\bdistintas\b/g,'distinta');
   const mitad=(v,d)=>`<div><b>${v}</b><small>${d}</small></div>`;
+  const personas=p=>mitad(miles(p),Number(p)===1?etiquetaUna:etiquetaPersonas);
   const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v,,sinVeces])=>
     `<div class="clase-etapa${t==='Te contactaron'?' clase-etapa-contactos':''}"><span>${t}</span><div class="clase-par">${
-      [p!==null&&p!==undefined?mitad(miles(p),etiquetaPersonas):campana||!v?mitad('—',etiquetaPersonas):'',
+      [p!==null&&p!==undefined?personas(p):campana||!v?mitad('—',etiquetaPersonas):'',
        medido&&!sinVeces?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
   const f=[];
   if(costo&&!costo.sinCosto&&!conPresupuesto)f.push(['Va costando',pesos(costo.total),costo.tope!==null?`de tu tope de ${pesos(costo.tope)}`:'hasta ahora']);
@@ -401,7 +414,7 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
   const ocultos=medido&&['impresion','clic','contacto'].some(k=>eventos[k]===null)?' Los totales menores a 15 quedan ocultos.':'';
   const fecha=d=>new Date(d).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long',year:'numeric'});
   const nota=eventos?.cada_vez_desde&&!eventos.anterior?
-    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50 % visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
+    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50% visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
     :eventos?.anterior?'Esta campaña terminó antes de contar cada vez: el total cuenta una vez por persona.'+ocultos
     :medido?`Desde el ${new Date(eventos.desde).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long'})} se cuentan repeticiones limitadas; antes, una vez por persona. El total es un mínimo histórico.`+ocultos
     :'El total de veces aún no está disponible. Las cifras de personas distintas se conservan.';
@@ -434,5 +447,5 @@ function publicoAdminAnuncioHTML(a,p){
   if(a.estado==='agotado'||a.campana&&costoCampanaClase(a.campana)?.agotada)causas.push('tope alcanzado');else causas.push('un tope alcanzado puede detener la campaña');
   causas.push('cerrar con la X oculta ese anuncio hasta el día siguiente');
  }
- return `<section class="admin-publico"><h4>Alcance frente a quienes tienen el ramo</h4><p>${p.activos} personas activas en la app · ${esc(p.desde)} → ${esc(p.hasta)}</p>${filas.map(([titulo,v])=>`<div><span>${titulo} <b>${v}</b> <small>${porcentaje(v)}</small></span><progress max="${Math.max(1,n,p.vieron,p.abrieron,p.contactaron)}" value="${v}" aria-label="${titulo}: ${v}. ${porcentaje(v)}"></progress></div>`).join('')}<p class="clase-privacidad">Base: visitas registradas durante la publicación y ramos guardados actualmente. Usa siglas explícitas (o una clave de origen que coincida exactamente); un ramo sin sigla reconocida queda fuera. No reconstruye la matrícula histórica. Los porcentajes usan activos con el ramo; no son una conversión de la misma cohorte. ${p.visitas_retencion_parcial?'La campaña supera la retención de visitas: la base es parcial.':''}</p>${bajo?`<p>Alcance bajo 10%. Causas posibles, no comprobadas por persona: ${esc(causas.join('; '))}. También influyen la rotación y una pauta incompleta.</p>`:''}</section>`;
+ return `<section class="admin-publico"><h4>Alcance frente a quienes tienen el ramo</h4><p>${p.activos} personas activas en la app · ${esc(p.desde)} → ${esc(p.hasta)}</p>${filas.map(([titulo,v])=>`<div><span>${titulo} <b>${v}</b> <small>${porcentaje(v)}</small></span><progress max="${Math.max(1,n,p.vieron,p.abrieron,p.contactaron)}" value="${v}" aria-label="${titulo}: ${v}. ${porcentaje(v)}"></progress></div>`).join('')}<p class="clase-privacidad">Base: visitas registradas durante la publicación y ramos guardados actualmente. Usa siglas explícitas (o una clave de origen que coincida exactamente); un ramo sin sigla reconocida queda fuera. No reconstruye la matrícula histórica. Los porcentajes usan activos con el ramo; no son una conversión de la misma cohorte. ${p.visitas_retencion_parcial?'La campaña supera la retención de visitas: la base es parcial.':''}</p>${bajo?`<p>Alcance bajo 10%. Causas posibles, no comprobadas por persona: ${esc(causas.join('; '))}. También influyen la rotación y ponderaciones incompletas.</p>`:''}</section>`;
 }
