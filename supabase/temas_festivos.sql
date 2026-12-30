@@ -5,9 +5,12 @@ begin;
 
 create table if not exists admin.tema_festivo (
   id boolean primary key default true check(id),
-  tema text check(tema in ('halloween','navidad')),
+  tema text check(tema in ('halloween','navidad','ano_nuevo')),
   cambiado_at timestamptz not null default now()
 );
+-- Año Nuevo (30-12-2026): la tabla ya existe en producción con la lista corta.
+alter table admin.tema_festivo drop constraint if exists tema_festivo_tema_check;
+alter table admin.tema_festivo add constraint tema_festivo_tema_check check(tema in ('halloween','navidad','ano_nuevo'));
 -- Parte apagado: el tema se prende desde el panel, no al aplicar el archivo.
 insert into admin.tema_festivo(id) values(true) on conflict do nothing;
 alter table admin.tema_festivo enable row level security;
@@ -26,7 +29,7 @@ create or replace function public.admin_tema_festivo(p_tema text)
 returns text language plpgsql security definer set search_path=pg_catalog,public,admin as $$
 begin
   perform admin.exigir_administrador();
-  if p_tema is not null and p_tema not in ('halloween','navidad') then raise exception 'Tema desconocido.'; end if;
+  if p_tema is not null and p_tema not in ('halloween','navidad','ano_nuevo') then raise exception 'Tema desconocido.'; end if;
   update admin.tema_festivo set tema=p_tema, cambiado_at=now() where id;
   return p_tema;
 end; $$;
