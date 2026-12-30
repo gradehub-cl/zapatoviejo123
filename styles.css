@@ -11030,6 +11030,76 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
   html:not(.app-nativa) .calc-barra{padding-block:10px;}
 }
 
+/* ── Carta al que viene (src/render-main/carta-ramo.js y src/hojas/carta-ramo.js) ── */
+.ramo-carta{box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin:12px auto 0;}
+@media(min-width:900px){html:not(.app-nativa) .ficha-lado>.ramo-carta{width:auto;max-width:none;}}
+.ramo-carta[hidden]{display:none;}
+.ramo-carta-aviso{color:var(--primary);font-weight:600;}
+.carta-historial{display:block;}
+#home-cartas .semestre-nuevo-acciones{margin-left:-12px;}
+:root .semestre-nuevo button.carta-ahora-no{color:var(--fg2);font-weight:500;}
+.rc-cerrados small{display:block;color:var(--fg2);font-size:.8125rem;}
+.carta-hoja .carta-borrar{color:var(--red);}
+.carta-oculto{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.adm-hoy #admin-cartas .clase-accion{flex:1;width:auto;margin:0;}
+.carta-sobre{--papel:var(--card);position:relative;display:block;box-sizing:border-box;width:100%;min-height:136px;padding:16px 18px;border:0;border-radius:14px;background:var(--papel);color:var(--fg);font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:transform var(--motion-press) var(--ease-standard);}
+.carta-sobre:active{transform:scale(.985);}
+.carta-sobre:focus-visible,.carta-hoja button:focus-visible,.carta-fila:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.carta-remite{display:block;max-width:calc(100% - 118px);font-size:.8125rem;line-height:1.35;color:var(--fg2);}
+.carta-para{display:block;margin-top:34px;max-width:calc(100% - 84px);font-size:.8125rem;color:var(--fg2);}
+.carta-para b{display:block;margin-top:1px;font-size:1.25rem;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--fg);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.carta-abrir{position:absolute;right:18px;bottom:16px;font-size:.9375rem;font-weight:600;color:var(--primary);}
+.carta-timbre{position:absolute;top:14px;right:16px;width:54px;height:64px;padding:6px;box-sizing:border-box;}
+.carta-timbre>svg{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--fg) 13%,var(--papel));}
+.carta-timbre span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border-radius:1px;background:color-mix(in srgb,var(--tinta-ramo) 26%,var(--papel));color:var(--fg);font-size:.8125rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;}
+.carta-timbre small{font-size:.6875rem;font-weight:600;}
+.carta-matasellos{position:absolute;top:18px;right:52px;width:86px;height:46px;color:var(--fg);opacity:.42;transform:rotate(-9deg);pointer-events:none;}
+.carta-remite span{white-space:nowrap;}
+/* Hoja: el sobre se abre y sale el papel. */
+.carta-hoja{color:var(--fg);}
+.carta-escena{position:relative;margin:4px 0 0;padding-bottom:58px;}
+.carta-papel{position:relative;z-index:1;margin:0 10px;padding:24px 22px 30px;border-radius:6px 6px 0 0;background:var(--celda-agrupada,var(--card));box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.08);}
+.carta-papel .fecha{margin:0 0 14px;font-size:.8125rem;color:var(--fg2);}
+.carta-papel .texto{margin:0;font-size:1.125rem;line-height:1.5;letter-spacing:-.005em;overflow-wrap:anywhere;white-space:pre-line;}
+.carta-papel .firma{margin:20px 0 0;font-size:.9375rem;font-weight:600;line-height:1.35;}
+.carta-papel .firma small{display:block;margin-top:2px;font-size:.8125rem;font-weight:400;color:var(--fg2);}
+.carta-bolsillo{position:absolute;z-index:2;inset:auto 0 0;height:92px;border-radius:0 0 14px 14px;overflow:hidden;pointer-events:none;}
+.carta-bolsillo svg{display:block;width:100%;height:100%;}
+.carta-bolsillo .p1{fill:color-mix(in srgb,var(--tinta-ramo) 34%,var(--celda-agrupada,var(--card)));}
+.carta-bolsillo .p2{fill:color-mix(in srgb,var(--tinta-ramo) 24%,var(--celda-agrupada,var(--card)));}
+.carta-acciones{display:flex;flex-direction:column;gap:4px;margin-top:18px;}
+.carta-acciones .principal{min-height:50px;border:0;border-radius:12px;background:var(--primary);color:var(--primary-fg);font:inherit;font-size:1rem;font-weight:600;cursor:pointer;}
+.carta-acciones .principal[aria-pressed=true]{background:var(--primary-light);color:var(--primary);}
+.carta-acciones .par{display:flex;justify-content:space-between;gap:12px;}
+.carta-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+.carta-link.suave{color:var(--fg2);font-weight:500;}
+@keyframes carta-sale{from{transform:translateY(62%);clip-path:inset(0 -30px 62% -30px);}to{transform:none;clip-path:inset(-30px -30px 0 -30px);}}
+@keyframes carta-aparece{from{opacity:0;}to{opacity:1;}}
+.carta-abriendo .carta-papel{animation:carta-sale 620ms var(--ease-out) both;}
+.carta-abriendo .carta-acciones{animation:carta-aparece var(--motion-base) var(--ease-out) both;}
+@media (prefers-reduced-motion:reduce){.carta-sobre{transition:none;}.carta-abriendo .carta-papel,.carta-abriendo .carta-acciones{animation:none;}}
+/* Escribir. Los selectores con .carta-hoja le ganan a input y textarea. */
+.carta-bajada{margin:6px 0 16px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.carta-editor{padding:18px 18px 10px;border-radius:14px;background:var(--celda-agrupada,var(--card));}
+.carta-editor label{display:block;font-size:.8125rem;color:var(--fg2);}
+.carta-hoja .carta-editor textarea{display:block;box-sizing:border-box;width:100%;min-height:150px;margin:8px 0 0;padding:0;border:0;outline:0;background:none;color:var(--fg);font:inherit;font-size:1.125rem;line-height:1.5;resize:none;field-sizing:content;}
+.carta-editor:focus-within{box-shadow:0 0 0 2px var(--primary);}
+.carta-cuenta{display:block;text-align:right;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.carta-ideas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;}
+.carta-ideas button{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:22px;background:none;color:var(--fg);font:inherit;font-size:.875rem;cursor:pointer;}
+.carta-opcion{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;margin-top:14px;padding:8px 16px;border-radius:14px;background:var(--celda-agrupada,var(--card));font-size:1rem;cursor:pointer;}
+.carta-opcion small{display:block;margin-top:2px;font-size:.8125rem;line-height:1.35;color:var(--fg2);}
+.carta-hoja .carta-opcion input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:50px;height:30px;margin:0;border:0;border-radius:999px;background:var(--fg3);cursor:pointer;transition:background var(--motion-fast);}
+.carta-hoja .carta-opcion input::before{content:none;}
+.carta-hoja .carta-opcion input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform var(--motion-fast);}
+.carta-hoja .carta-opcion input:checked{background:var(--primary);}
+.carta-hoja .carta-opcion input:checked::after{transform:translateX(20px);}
+.carta-nota{margin:14px 2px 16px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
+/* Una sola línea: carta ya leída, o cuántos la usaron. */
+.carta-fila{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:56px;padding:10px 16px;border:0;border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-size:.9375rem;line-height:1.35;text-align:left;cursor:pointer;}
+.carta-fila svg{flex:none;width:24px;height:24px;color:var(--fg2);}
+.carta-fila span{flex:1;min-width:0;}.carta-fila b{display:block;font-weight:600;}.carta-fila small{font-size:.8125rem;color:var(--fg2);}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".

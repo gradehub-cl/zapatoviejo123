@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='hojas.js';
-const ENTRADAS=['abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario',
+const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario',
   'esperaPoner','esperaQuitar','esperaSigue','esperaBotonHTML','pintarEsperaInicio'];
 
 chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/hojas/fin-de-archivo.js'
@@ -21,14 +21,15 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // Desde afuera solo se nombran las entradas: cualquier otra función de hojas.js
 // puede no haber llegado todavía.
 // La boleta del stand no es un toque: Inicio la pinta recién cuando hojas.js llegó.
-const TRAS_CARGAR='renderBoletaStandInicio';
+// Tampoco el sobre de la ficha: pintarCartaFicha espera a que el bundle esté.
+const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
   if(bundle===B)continue;
   for(const f of fuentes){
     const s=leer(f).replace(/\/\/[^\n]*/g,'');
-    for(const n of nombres)if(!ENTRADAS.includes(n)&&n!==TRAS_CARGAR&&new RegExp('(?<![\\w$.-])'+n.replace(/\$/g,'\\$')+'(?![\\w$])').test(s))fuera.push(f+' → '+n);
+    for(const n of nombres)if(!ENTRADAS.includes(n)&&!TRAS_CARGAR.includes(n)&&new RegExp('(?<![\\w$.-])'+n.replace(/\$/g,'\\$')+'(?![\\w$])').test(s))fuera.push(f+' → '+n);
   }
 }
 chk('Inicio espera a hojas.js para pintar la boleta del stand',/cargarBundleDiferido\('hojas\.js'\)\.then\(ok=>\{if\(ok\)renderBoletaStandInicio\(\);\}\)/.test(leer('src/render-main/inicio.js')));
