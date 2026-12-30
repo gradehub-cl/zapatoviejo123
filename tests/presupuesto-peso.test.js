@@ -123,7 +123,9 @@ const TOPES={
 // Mide la llegada misma, así que no se puede diferir. main estaba en 770,3.
 // +1,5 KB (30-12-2026): estilos de la portada para «Arma tu próximo horario» y la
 // boleta de «Gratis. De verdad.». main estaba en 770,7 y styles.css no se parte.
-const TOPE_AL_ABRIR=772.5*KB;
+// +0,5 KB (30-12-2026): hojas y fichas que se acomodan sin saltar y qué botón estuvo
+// lento. main estaba en 772,4 y suma 0,5: se usa desde la primera pantalla.
+const TOPE_AL_ABRIR=773*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
