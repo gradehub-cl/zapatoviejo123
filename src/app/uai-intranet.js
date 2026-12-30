@@ -29,7 +29,7 @@ const numeroUai=t=>/^\d{1,3}(?:[.,]\d+)?$/.test(textoUai(t))?Number(textoUai(t).
 // «CORE: ESCRITURA ARGUMENTATIVA Sección 10» → «Escritura Argumentativa», y
 // «EDUCACIÓN FÍSICA II» → «Deporte II», como en las mallas de la app.
 function nombreUai(texto){
-  const t=textoUai(texto).replace(/\s+Secci[oó]n\s+\d+$/i,'').replace(/^CORE\s*:\s*/i,'')
+  const t=textoUai(texto).replace(/\s+Secci[oó]n\s+\d+$/i,'').replace(/^CORE\s*:/i,'').trim()
     .replace(/^EDUCACI[OÓ]N F[IÍ]SICA\b/i,'DEPORTE').replace(/\bSUSTENTABILIDAD\b/i,'SOSTENIBILIDAD').slice(0,NOMBRE_MAX);
   return t===t.toUpperCase()?nombreFen(t):t;
 }
