@@ -213,7 +213,7 @@ function optRazones(c,i,resultado){
   for(const p of profes.sin.slice(0,1))cede.push(`En ${p.sigla} queda fuera ${p.nombre}: ${p.frase}.`);
   const nombres=Object.fromEntries(DIAS_HORARIO);
   if(m.cargados.length)cede.push(`${optMayuscula(proximoLista(m.cargados.map(d=>nombres[d].toLowerCase())))} con seis módulos o más.`);
-  if(m.temprano>1)cede.push(`Partes antes de las 9 ${m.temprano} días.`);
+  if(m.temprano>1)cede.push(`Partes antes de las 9 en ${m.temprano} días.`);
   if(m.campus)cede.push(`Cambias de campus ${m.campus===1?'un día':m.campus+' días'} entre clases.`);
   if(i===0)for(const t of optCostoAjustes(c))cede.push(t);
   return {gana,cede};
@@ -441,6 +441,7 @@ function optRespaldoTexto(c,sigla){
   if(!x)return '';
   // «Si se llena» no va al lado de una que ya dice «sin cupos».
   const s=c.ramos.find(r=>r.sigla===sigla)?.secciones[0],llena=!!s&&(s.cupos===0||proximoEstaLlena(s.nrc));
+  if(x.tipo==='nada'&&(_proximo.secciones.get(proximoPeriodo()+'|'+sigla)||[]).length===1)return 'Es la única sección de este ramo.';
   if(x.tipo==='nada'&&llena)return 'Ninguna otra sección con cupos y horario publicado calza con el resto.';
   if(x.tipo==='nada')return 'Si se llena, ninguna otra sección con cupos y horario publicado calza con el resto.';
   if(x.tipo!=='cambio'||x.ramos.length<2)return '';
@@ -478,4 +479,40 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     proximoCambiarAjuste('cuantos',e.target.value);
     document.querySelector('#px-cuantos [data-opt-cuantos]')?.focus({preventScroll:true});
   });
+}
+
+// ── Un ramo que se conoce solo por el nombre ────────────────────────────────
+// Varias escuelas usan el mismo nombre y algunas siglas ya no se dictan: manda
+// la oferta. Con una sola sigla que tenga secciones se agrega; si no, elige.
+async function optPorNombre(nombre){
+  const plan=_proximo,periodo=proximoPeriodo(),cliente=proximoCliente();
+  const caja=()=>document.getElementById('px-resultados');
+  const poner=html=>{const c=caja();if(!c)return;c.innerHTML=c._html=html;c.scrollIntoView?.({block:'nearest'});};
+  const aviso=t=>`<p class="px-sin" role="status">${t}</p>`,buscando=aviso(`Buscando las siglas de ${esc(nombre)}…`);
+  poner(buscando);
+  const pedir=async filtro=>{
+    const {data,error}=await proximoConEspera(cliente.from('catalogo_uc').select('sigla,nombre').or(filtro));
+    if(error||!Array.isArray(data))throw 0;
+    return data;
+  };
+  const abreviado=cursoUcCompleto(nombre)?.[0];
+  let filas=null;
+  try{
+    // «Fund. Filosóficos del Derecho»: se busca por el nombre completo de su sigla.
+    const suyo=abreviado?(await pedir('sigla.eq.'+abreviado))[0]?.nombre:'',n=proximoMismoNombre(suyo||nombre),v=n.replace(/["\\%]/g,'');
+    // El catálogo le pega la sigla a algunos repetidos: «Historia (HIS100)».
+    filas=(await pedir(`busqueda.eq."${v}",busqueda.like."${v} (%"`)).filter(f=>proximoMismoNombre(f.nombre)===n).map(f=>f.sigla);
+  }catch(e){}
+  const siglas=[...new Set([abreviado,...(filas||[])])].filter(s=>PROXIMO_SIGLA_RE.test(s||'')).slice(0,12);
+  if(siglas.length)await proximoCargarSecciones(plan,periodo,siglas);
+  // Escribió otra cosa, tocó otro ramo o cerró: esta respuesta ya no va.
+  if(plan!==_proximo||caja()?._html!==buscando)return;
+  if(!siglas.length){poner(aviso(filas?`No encontramos ${esc(nombre)} en el catálogo de la UC. Búscalo por la sigla que sale en tu malla.`:'No pudimos buscar ese ramo. Revisa tu conexión y toca de nuevo.'));return;}
+  const secciones=s=>plan.secciones.get(periodo+'|'+s)||[];
+  const con=siglas.filter(s=>secciones(s).length).sort((a,b)=>secciones(b).length-secciones(a).length),lista=con.length?con:siglas;
+  if(lista.length===1){poner('');proximoAgregar(lista[0],nombre);return;}
+  poner(`<p class="px-sin" role="status">${con.length?`${lista.length} ramos se llaman ${esc(nombre)}. Elige la sigla que sale en tu malla.`:`No tenemos secciones de ${esc(nombre)} en ${esc(periodo)}. Estas son sus siglas.`}</p>`
+    +lista.map(s=>{const l=secciones(s),campus=[...new Set(l.map(f=>f.campus).filter(Boolean))];
+      return `<button type="button" class="px-resultado" data-accion="proximoAgregar" data-args="${argsAccion(s,nombre)}"><span class="px-sigla">${esc(s)}</span><span class="px-nombre px-num">${l.length?`${optPlural(l.length,'sección','secciones')}${campus.length?` · ${esc(campus.join(', '))}`:''}`:'Agregar'}</span></button>`;}).join(''));
+  caja().querySelector('button')?.focus({preventScroll:true});
 }
