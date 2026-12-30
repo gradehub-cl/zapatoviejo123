@@ -1523,6 +1523,17 @@ function proximoToqueFin(e){
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
   proximoElegirOpcion(_proximo.opcion+(dx<0?1:-1));
 }
+// Mientras se buscan las secciones, la forma de lo que viene, en la web y en la
+// app por igual: una barra donde va el título de la opción (en computador, la fila de opciones)
+// y un bloque del alto de la grilla semanal, para que nada salte al llegar.
+// Las medidas están en styles.css (.px-esqueleto). El párrafo de texto queda solo
+// de respaldo si esqueletoHTML no está cargada.
+function proximoEsqueletoHorarios(grande=false){
+  return esqueletoHTML('Buscando secciones en '+proximoFuente(),'<span class="esq esq-barra"></span><span class="esq esq-bloque"></span>','px-esqueleto'+(grande?' px-esqueleto-grande':''));
+}
+function proximoBuscandoHTML(grande=false){
+  return typeof esqueletoHTML==='function'?proximoEsqueletoHorarios(grande):`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`;
+}
 function proximoPintarHorarios(){
   const caja=document.getElementById('px-horarios');
   if(!caja)return;
@@ -1532,7 +1543,7 @@ function proximoPintarHorarios(){
   if(_proximo.paso==='todo'){proximoPintarEscritorio(caja);return;}
   const estado=_proximo.estadoHorarios;
   caja.innerHTML=estado==='cargando'&&!_proximo.guardado
-    ?`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`
+    ?proximoBuscandoHTML()
     :proximoHorariosHTML(proximoResultadoActual(),estado,_proximo.opcion);
   proximoPintarPie();
 }
