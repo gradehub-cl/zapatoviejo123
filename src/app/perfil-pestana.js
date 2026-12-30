@@ -271,6 +271,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest&&e.target.closest('#perfil-body [data-perfil]');
   if(!b)return;
-  const accion=PERFIL_ACCIONES[b.dataset.perfil]||ACCIONES_HERRAMIENTAS[b.dataset.perfil];
-  if(typeof accion==='function')accion();
+  const clave=b.dataset.perfil,accion=PERFIL_ACCIONES[clave];
+  if(ACCIONES_HERRAMIENTAS[clave])track('herramienta_abierta',{herramienta:clave,desde:'perfil'});
+  if(typeof accion==='function')accion();else if(ACCIONES_HERRAMIENTAS[clave])ACCIONES_HERRAMIENTAS[clave]();
 });

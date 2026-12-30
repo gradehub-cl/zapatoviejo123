@@ -251,6 +251,8 @@ const EXPERIMENTOS={
   // El horario como paso siguiente al cargar los ramos. Acá 'control' es lo que
   // ven todos (con el paso) y la otra variante lo esconde: mide si sirve.
   'horario-primer-dia':['control','sin-paso'],
+  // Herramientas a la vista en Inicio o solo en la llave (accesos-inicio.js).
+  'inicio-accesos':['control','accesos'],
 };
 let _flagsEstado='sin-pedir';
 const _esperandoFlags=[];
@@ -279,6 +281,7 @@ function pedirFlagsExperimentos(urgente){
     }catch(e){_flagsListos();}
   });
 }
+function _alTenerFlags(f){if(_flagsEstado==='listos')f();else{_esperandoFlags.push(f);pedirFlagsExperimentos();}}
 // Variante de esta persona, ya decidida. Registra la exposición solo si el
 // experimento está corriendo y la variante es una de las conocidas.
 function varianteExperimento(clave){
