@@ -120,7 +120,9 @@ console.log('\nPor dónde partir');
   const f=[sec('TST1001',1,['L','W'],2,{vacantes_disponibles:40}),sec('TST1001',2,['L','W'],2,{vacantes_disponibles:40}),sec('TST1002',1,['L','W'],3,{vacantes_disponibles:2}),sec('TST1003',1,['L','W'],4,{vacantes_disponibles:40})];
   const d=armar(f),t=porque(d);
   chk('primero el de pocos cupos y sin reemplazo',/Parte por TST1002 ?: le quedan 2 cupos y no hay otra sección que calce\./.test(t));
-  chk('lo repite al lado del ramo',/ninguna otra sección con cupos y horario publicado calza/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1002')));
+  chk('lo repite al lado del ramo',ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1002')==='Es la única sección de este ramo.');
+  const topa=armar([...f,sec('TST1002',2,['L','W'],2)]).resultado.combinaciones[0];
+  chk('con otra sección que topa, dice que no calza',/ninguna otra sección con cupos y horario publicado calza/.test(ctx.optRespaldoTexto(topa,'TST1002')));
   const c=d.resultado.combinaciones[0];
   ctx.__g={id:'g1',nombre:'Plan A',periodo:run('proximoPeriodo()'),diasFijos:2,ventanas:0,bloques:c.bloques.map(b=>({...b})),ramos:c.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre,seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,otras:[],planB:[]}))};
   chk('el plan guardado dice el mismo orden',/Parte por TST1002/.test(texto(run('optOrdenGuardadoHTML(__g)'))));
@@ -282,5 +284,26 @@ console.log('\nCómo terminaron los cupos del semestre pasado');
   chk('el semestre anterior',ctx.proximoPeriodoAnterior('2027-1')==='2026-2'&&ctx.proximoPeriodoAnterior('2027-2')==='2027-1'&&ctx.proximoPeriodoAnterior('x')===null);
 }
 
+(async()=>{
+console.log('\nUn ramo que se conoce solo por el nombre');
+{
+  const catalogo=[['TST1001','Ramo Doble'],['QQQ1001','Ramo Doble (QQQ1001)'],['TST1002','Ramo Triple'],['QQQ1002','Ramo Triple'],['TST1009','Ramo Doble Avanzado']].map(([sigla,nombre])=>({sigla,nombre}));
+  const oferta={QQQ1001:[sec('QQQ1001',1,['L'],2)],TST1002:[sec('TST1002',1,['L'],2)],QQQ1002:[sec('QQQ1002',1,['M'],2),sec('QQQ1002',2,['J'],2)]};
+  let caido=false;
+  ctx.__cliente={from:()=>({select:()=>({or:async()=>caido?{data:null,error:{}}:{data:catalogo,error:null}})}),rpc:async(f,a)=>({data:f==='catalogo_uc_secciones_publicas'?oferta[a.p_sigla]||[]:[],error:null})};
+  run('proximoCliente=()=>__cliente;_proximo=proximoEstadoInicial()');
+  const caja=elementos['px-resultados']=elemento();
+  await ctx.optPorNombre('Ramo Doble');
+  chk('una sola sigla con secciones: se agrega esa',run('_proximo.ramos.map(r=>r.sigla).join()')==='QQQ1001');
+  chk('queda con el nombre de la malla',run('_proximo.ramos[0].nombre')==='Ramo Doble');
+  await ctx.optPorNombre('Ramo Triple');
+  chk('dos con secciones: no adivina, deja elegir',run('_proximo.ramos.length')===1&&/2 ramos se llaman Ramo Triple/.test(caja.innerHTML)&&/QQQ1002 2 secciones.*TST1002 1 sección/.test(texto(caja.innerHTML)));
+  await ctx.optPorNombre('Ramo Que No Está');
+  chk('sin calce lo dice',/No encontramos Ramo Que No Está/.test(caja.innerHTML));
+  caido=true;await ctx.optPorNombre('Ramo Triple');
+  chk('sin red no dice que no existe',/No pudimos buscar ese ramo/.test(caja.innerHTML));
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
+})();

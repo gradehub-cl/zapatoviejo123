@@ -338,6 +338,7 @@ function armadorManualResultados(q,estado=S){
 function armadorManualBuscar(q){
   const caja=document.getElementById('am-resultados');
   if(!caja)return;
+  proximoBuscarEnUC(q,'am-buscar',armadorManualBuscar);
   caja.innerHTML=armadorManualResultados(q).map(r=>`<button type="button" class="px-resultado" data-am="agregar" data-sigla="${esc(r.sigla)}" data-nombre="${esc(r.nombre)}">
     ${r.sigla?`<span class="px-sigla">${esc(r.sigla)}</span>`:''}<span class="px-nombre">${r.propio?`Agregar «${esc(r.nombre)}»`:esc(r.nombre)}</span></button>`).join('');
 }

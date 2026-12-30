@@ -211,16 +211,28 @@ function proximoSugeridos(estado,elegidas=[],semestre=null){
     const nombres=(malla[objetivo]||[]).filter(n=>!tomados.has(ofertaNormal(n)));
     return ofertaSeccionesDeMalla(oferta.datos(),oferta,nombres,elegidas);
   }
-  const nombres=((mallaFor(e.tenant)||{})[e.carrera]||{})[objetivo]||[];
+  const nombres=(mallaDeCarrera(e.tenant,e.carrera)||{})[objetivo]||[];
+  const listos=new Set([...(e.ramos||[]),...(e.historial||[]).flatMap(h=>h.ramos||[]),...(e===S?_proximo.ramos:[])].map(r=>proximoMismoNombre(r.nombre)));
   const {aprobadas,cursando}=requisitosDesdeEstado(e);
   const fuera=new Set([...aprobadas,...cursando,...elegidas]);
   const out=[],periodo=proximoPeriodo();
   for(const nombre of nombres){
-    const sigla=siglaCatalogoUC(nombre);
-    if(sigla&&ramoSeDictaUC(sigla,periodo)&&!fuera.has(sigla)&&!out.some(x=>x.sigla===sigla))out.push({sigla,nombre:proximoNombreLimpio(nombre)});
+    const sigla=proximoSiglaDeMalla(nombre,e.carrera),limpio=proximoNombreLimpio(nombre);
+    if(sigla?ramoSeDictaUC(sigla,periodo)&&!fuera.has(sigla)&&!out.some(x=>x.sigla===sigla)
+      :!listos.has(proximoMismoNombre(nombre))&&!out.some(x=>x.nombre===limpio))out.push({sigla:sigla||'',nombre:limpio});
   }
   return out;
 }
+// Solo las mallas base y las de Ingeniería se cargaron con las siglas del
+// catálogo de la app. En las demás el nombre puede ser de varias escuelas
+// («Derecho Romano I» es DEF331, que ya no se dicta, y DER001F): va sin sigla y
+// al tocarlo se busca cuál tiene secciones (optPorNombre).
+function proximoSiglaDeMalla(nombre,carrera){
+  const propia=/ \(([A-Z0-9_]+)\)$/.exec(nombre)?.[1];
+  if(propia&&PROXIMO_SIGLA_RE.test(propia))return propia;
+  return MALLA_UC[carrera]||/^UC-ING-/.test(carrera)?siglaCatalogoUC(nombre):null;
+}
+function proximoMismoNombre(nombre){return normBusqueda(normName(proximoNombreLimpio(nombre)));}
 // La malla para elegir: primero los ramos del semestre que viene y, plegados, los
 // que le quedan de los demás (Lucas 26-12: «los ramos de mi malla y todo lo que
 // podía elegir»). `de(semestre)`: qué ramos; `attr(r)`: cómo se agregan.
@@ -244,14 +256,22 @@ function proximoResultados(q,estado,elegidas=[]){
   const e=estado||S,yaEsta=new Set(elegidas),out=[];
   const oferta=e===S?proximoOferta():null;
   if(oferta)return ofertaSeccionesBuscar(oferta.datos(),oferta,texto,elegidas);
+  // Buscando por nombre, los que se llaman igual van en una sola fila sin sigla
+  // (el catálogo ya los junta y se queda con cualquiera de sus siglas).
+  const unicos=indiceUcSinPuntuacion(cursosUcDisponibles());
+  const porSigla=/^[a-z]{2,4}[\s.\-]?\d|_/i.test(texto),listos=new Set(e===S?_proximo.ramos.map(r=>proximoMismoNombre(r.nombre)):[]);
   for(const r of searchCatalog(texto,e.tenant,e.carrera,e.careerSemestre)){
-    if(!r.sigla||yaEsta.has(r.sigla)||out.some(x=>x.sigla===r.sigla))continue;
-    out.push({sigla:r.sigla,nombre:proximoNombreLimpio(r.nombre)});
+    const nombre=proximoNombreLimpio(r.nombre),mismo=proximoMismoNombre(nombre),segura=!!r.propio&&proximoSiglaDeMalla(r.nombre,e.carrera);
+    const sigla=segura||(!porSigla&&(r.propio||unicos.get(sinPuntuacion(nombre))===null)?'':r.sigla||'');
+    if(sigla?yaEsta.has(sigla)||out.some(x=>x.sigla===sigla):listos.has(mismo))continue;
+    const igual=!porSigla&&out.find(x=>x.mismo===mismo);
+    if(igual&&!igual.segura){igual.sigla='';continue;}
+    out.push({sigla,nombre,mismo,segura});
     if(out.length>=6)break;
   }
   const sigla=texto.toUpperCase().replace(/\s+/g,'');
   if(PROXIMO_SIGLA_RE.test(sigla)&&!yaEsta.has(sigla)&&!out.some(x=>x.sigla===sigla))out.unshift({sigla,nombre:''});
-  return out;
+  return out.map(x=>({sigla:x.sigla,nombre:x.nombre}));
 }
 
 function proximoDueno(){return (typeof currentUser!=='undefined'&&currentUser?.id)||'local';}
@@ -304,6 +324,7 @@ function proximoIntroUC(periodo){
 function proximoTraerOferta(){
   const o=proximoOferta();
   proximoRevisarOferta();
+  if(!o&&S.carrera&&!mallaDeCarrera(S.tenant,S.carrera))repintarAlCargarMallas(S.tenant,proximoPintarRamos);
   const sinMalla=typeof mallasExtraDe==='function'&&!mallasExtraDe(o&&o.tenant)&&typeof cargarMallasUC==='function';
   if(!o||(o.datos()&&!sinMalla))return;
   Promise.all([ofertaSeccionesCargar(o),sinMalla?cargarMallasUC(o.tenant).catch(()=>false):true]).then(([d])=>{
@@ -503,14 +524,26 @@ function proximoRefrescarSiViejo(){
 function proximoBuscar(q){
   const caja=document.getElementById('px-resultados');
   if(!caja)return;
+  proximoBuscarEnUC(q,'px-buscar',proximoBuscar);
   const lista=proximoResultados(q,S,_proximo.ramos.map(r=>r.sigla));
-  caja.innerHTML=lista.map(r=>`<button type="button" class="px-resultado" onclick="proximoAgregar(${pxArgs(String(r.sigla),String(r.nombre))})" data-nombre="${esc(r.nombre)}">
-    <span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${r.nombre?esc(r.nombre):'Agregar esta sigla'}${r.nota?` · ${esc(r.nota)}`:''}</span></button>`).join('');
+  const html=lista.map(r=>`<button type="button" class="px-resultado" onclick="proximoAgregar(${pxArgs(String(r.sigla),String(r.nombre))})" data-nombre="${esc(r.nombre)}">
+    ${r.sigla?`<span class="px-sigla">${esc(r.sigla)}</span>`:''}<span class="px-nombre">${r.nombre?esc(r.nombre):'Agregar esta sigla'}${r.nota?` · ${esc(r.nota)}`:''}</span></button>`).join('')
+    ||(String(q||'').trim().length>1?`<p class="px-sin" role="status">${!proximoOferta()&&catalogoUcEnCamino(S.tenant)?'Buscando en el catálogo de la UC…':'No encontramos ese ramo. Prueba con otra palabra o con su sigla.'}</p>`:'');
+  // Lo que llega del servidor no repinta lo mismo: se perdería el foco.
+  if(caja._html!==html||!html)caja.innerHTML=caja._html=html;
+}
+// El catálogo completo de la UC vive en el servidor: se le pregunta mientras escribe.
+function proximoBuscarEnUC(q,id,pintar){
+  if(proximoOferta()||!String(q||'').trim())return;
+  const repintar=()=>{if(document.getElementById(id)?.value===q)pintar(q);};
+  repintarAlCargarMallas(S.tenant,repintar);
+  repintarAlCargarCursosUC(S.tenant,repintar,q,S.carrera);
 }
 function cargarSemestresDesdeProximo(){closeModal();openAvanceCurricular();}
 function proximoAgregar(sigla,nombre){
   if(proximoEsManual()){armadorManualAgregar(sigla,nombre);return;}
   sigla=String(sigla||'').toUpperCase();
+  if(!sigla&&nombre){optPorNombre(nombre);return;}
   if(!PROXIMO_SIGLA_RE.test(sigla)||_proximo.ramos.some(r=>r.sigla===sigla))return;
   if(_proximo.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
   const deOferta=proximoOferta()&&ofertaSeccionesRamos(proximoOferta().datos(),proximoOferta()).find(x=>x.sigla===sigla);
@@ -1302,7 +1335,7 @@ function proximoMensajeHorarios({periodo,siglas,filas,resultado},estadoRed){
     partes.push(`<p class="px-vacio">Marcaste llenas todas las secciones de ${esc(proximoLista(llenas))}. Quita ${llenas.length>1?'esos ramos':'ese ramo'} o deshaz una marca.</p>`);
     resultado={...resultado,sinOpciones:resultado.sinOpciones.filter(x=>x.motivo!=='llena')};
   }
-  if(resultado.sinOpciones.length)partes.push(`<p class="px-vacio">${soloDia?'Con ese día libre':'Con esos ajustes'}, ${esc(proximoLista(resultado.sinOpciones.map(x=>x.sigla)))} ${resultado.sinOpciones.length>1?'se quedan':'se queda'} sin secciones. ${soloDia?'Prueba con otro día.':'Prueba soltando alguno.'}</p>`);
+  if(resultado.sinOpciones.length)partes.push(`<p class="px-vacio">${!soloDia?'Con esos ajustes':_proximo.diasLibres.size>1?'Con esos días libres':'Con ese día libre'}, ${esc(proximoLista(resultado.sinOpciones.map(x=>x.sigla)))} ${resultado.sinOpciones.length>1?'se quedan':'se queda'} sin secciones. ${soloDia?'Prueba con otro día.':'Prueba soltando alguno.'}</p>`);
   const marcas=resultado.combinaciones.length?'':proximoLlenasHTML(false);
   // Qué soltar para que calce, si no es que falte oferta.
   const salidas=!resultado.combinaciones.length&&!resultado.sinSecciones.length&&proximoOptimiza()?optDestrabarHTML(filas,siglas):'';
@@ -1354,7 +1387,9 @@ function proximoEstadoCorto(o,sigla=''){return o&&proximoEstaLlena(o.nrc)?' · l
 // Qué inscribir si la sección elegida se llena. `boton`: cómo se copia cada NRC
 // (la pestaña del teléfono conecta los suyos).
 function proximoRespaldoHTML(sigla,otras,planB,boton=proximoNrcBoton){
-  return (otras.length?`<div class="px-otras"><span>Si se llena, mismo horario:</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)}${proximoEstadoCorto(o,sigla)} ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'')
+  // Sin horario publicado no se sabe si es el mismo.
+  const f=otras.length&&(_proximo.secciones.get(proximoPeriodo()+'|'+sigla)||[]).find(x=>Number(x.nrc)===Number(otras[0].nrc));
+  return (otras.length?`<div class="px-otras"><span>${f&&!f.horario?.length?'Otras secciones, también sin horario publicado:':'Si se llena, mismo horario:'}</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)}${proximoEstadoCorto(o,sigla)} ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'')
     +(planB.length?`<div class="px-otras px-planb"><span>Plan B, otro horario que no topa:</span>${planB.map(o=>`<span class="px-otra"><span>Secc. ${esc(o.seccion)}${o.cuando?` · <span class="px-num">${esc(o.cuando)}</span>`:''}${proximoEstadoCorto(o,sigla)}</span> ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'');
 }
 function proximoNombreRamoHTML(r){
