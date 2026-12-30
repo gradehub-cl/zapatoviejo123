@@ -86,6 +86,17 @@ check('se guarda recién al confirmar la revisión, también si no hay ramos nue
   run(`avance={filas:[],bloqueadas:[],omitidos:0};__g=0;S.registroUC=null`);run('guardarAvanceCurricular()');
   assert.equal(run('__g'),0,'sin ramos ni registro no guarda nada');
 });
+check('solo el PPA no pasa por ficha leída, y guardarlo no borra los aprobados',()=>{
+  assert.equal(run(`fichaSinRamos([],{aprobadas:[],ppa:5.36})`),true);
+  assert.equal(run(`fichaSinRamos([],null)`),true);
+  assert.equal(run(`fichaSinRamos([],{aprobadas:['VRA0001'],ppa:null})`),false);
+  assert.equal(run(`fichaSinRamos([{sigla:'TST1001'}],{aprobadas:[],ppa:5.36})`),false,'un semestre entero reprobado sí es ficha');
+  run(`S.registroUC={aprobadas:['VRA0001'],ppa:5.1,fecha:'2026-12-01'};
+    avance={filas:[],bloqueadas:[],omitidos:0,registro:copiarRegistroUC({aprobadas:[],ppa:5.36,fecha:'2026-12-21'})}`);
+  run('guardarAvanceCurricular()');
+  assert.deepEqual(json('S.registroUC'),{aprobadas:['VRA0001'],ppa:5.36,fecha:'2026-12-21'});
+  run(`avance={filas:[],bloqueadas:[],omitidos:0};S.registroUC=null`);
+});
 check('el PPA como columna de una tabla (Seguimiento Curricular)',()=>{
   const t=s=>run(`ppaDeFicha(${JSON.stringify(s)})`);
   assert.equal(t('Cumplimiento de Programa\nCréditos\tPPA\tPPA Cursos Aprob.\n120\t5,36\t5,61\n'),5.36,'toma la columna PPA, no la de cursos aprobados');
@@ -116,6 +127,21 @@ await (async()=>{
   await solo(conv(['TST1005','2','10','Pendiente','P/I','2','2025','']));
   assert.match(run('__hoja.innerHTML'),/No encontramos ramos/,'sin nada que guardar no ofrece guardar');
   ok++;console.log('  OK   una ficha solo con convalidados o aprobados con letra también se puede guardar');
+})();
+await (async()=>{
+  const aviso={textContent:''},input={files:[{size:10,type:'application/pdf',name:'x.pdf'}],value:''};
+  ctx.__in=input;ctx.__av=aviso;
+  run(`document.getElementById=id=>id==='m-avance-ficha'?__in:id==='m-avance-aviso'?__av:null;
+    iniciarLecturaAvance=()=>()=>true;cargarPdfJs=async()=>({});__rev=null;`);
+  const subir=async ls=>{ctx.__ls=ls;run('__rev=null;lineasDePdf=async()=>__ls');await run('subirFichaAcademica(__in)');};
+  await subir(['SEGUIMIENTO CURRICULAR','PPA','5,36']);
+  assert.match(aviso.textContent,/Ese PDF es el Seguimiento Curricular/);
+  assert.equal(run('__rev'),null,'no ofrece guardar solo el PPA');
+  await subir(['Otra cosa','PPA','5,36']);
+  assert.match(aviso.textContent,/no encontramos ramos con nota/);
+  await subir(['FICHA ACADÉMICA ACUMULADA','VRA0001\t1\t0\tExamen Aprobado Con Letra\tA\t1\t2026']);
+  assert.deepEqual(json('__rev[3].aprobadas'),['VRA0001']);
+  ok++;console.log('  OK   un PDF que solo trae el PPA avisa y no abre la revisión');
 })();
 console.log(`\nPASS registro UC: ${ok} casos`);
 })().catch(e=>{console.error(e);process.exitCode=1});
