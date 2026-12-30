@@ -102,6 +102,33 @@ console.log('\nSugeridos de la malla');
   chk('sin carrera: nada',plano(ctx.proximoSugeridos({...ctx.S,carrera:null})).length===0);
 }
 
+console.log('\nMallas UC que viven en su propio archivo (30-12)');
+{
+  run(`MALLAS_UC_EXTRA={'UC-TST':{1:['Ramo Uno Inventado','Optativo'],2:['Ramo Dos Inventado','Ramo Con Sigla (TST1002)','Ramo Dos Inventado']}}`);
+  run(`S={...S,tenant:'uc',carrera:'UC-TST',careerSemestre:1,ramos:[{id:'a',nombre:'Otro ramo',categorias:[]}],historial:[]}`);
+  const r=plano(ctx.proximoSugeridos(ctx.S));
+  chk('se ven los ramos del semestre que viene, una vez cada uno',r.map(x=>x.nombre).join()==='Ramo Dos Inventado,Ramo Con Sigla');
+  chk('un nombre que puede ser de varias escuelas va sin sigla',r[0]&&r[0].sigla===''&&r[1].sigla==='TST1002');
+  run(`S={...S,historial:[{label:'2026-1',ramos:[{nombre:'RAMO DOS inventado',notaFinal:5}]}]}`);
+  chk('lo ya cursado no se sugiere aunque no tenga sigla',!plano(ctx.proximoSugeridos(ctx.S)).some(x=>x.nombre==='Ramo Dos Inventado'));
+  run(`S={...S,historial:[]};agregarCursosUcRemotos([{sigla:'TST3001',nombre:'Curso Repetido Inventado',creditos:10},{sigla:'QQQ3001',nombre:'Curso Repetido Inventado',creditos:10},{sigla:'TST3002',nombre:'Curso Único Inventado',creditos:10}])`);
+  const b=plano(ctx.proximoResultados('repetido inventado',ctx.S,[]));
+  chk('dos siglas con el mismo nombre: una fila, sin adivinar',b.length===1&&b[0].sigla==='');
+  chk('una sola sigla: se muestra',plano(ctx.proximoResultados('unico inventado',ctx.S,[]))[0].sigla==='TST3002');
+  chk('escribir la sigla lleva a esa y no a la otra',plano(ctx.proximoResultados('QQQ3001',ctx.S,[]))[0].sigla==='QQQ3001');
+  chk('un ramo de la malla también sale al buscarlo',plano(ctx.proximoResultados('ramo dos',ctx.S,[])).some(x=>x.nombre==='Ramo Dos Inventado'));
+  run(`MALLAS_UC_EXTRA=undefined;S={...S,ramos:[],historial:[],carrera:null}`);
+}
+
+console.log('\nOtras secciones de un ramo sin horario publicado (30-12)');
+{
+  const pon=h=>run(`_proximo.secciones.set(proximoPeriodo()+'|TST4001',[{sigla:'TST4001',seccion:2,nrc:40002,horario:${h}}])`);
+  const html=()=>ctx.proximoRespaldoHTML('TST4001',[{seccion:2,nrc:40002}],[]);
+  pon('[]');chk('no promete que sea el mismo horario',/también sin horario publicado/.test(html())&&!/mismo horario/.test(html()));
+  pon(`[{dias:['L'],modulo:1,tipo:'CLAS'}]`);chk('con horario sí lo dice',/Si se llena, mismo horario/.test(html()));
+  run(`_proximo.secciones.clear()`);
+}
+
 console.log('\nPantalla con Supabase de mentira');
 {
   const periodo=run('proximoPeriodo()');
