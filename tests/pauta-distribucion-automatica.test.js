@@ -16,6 +16,7 @@ for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext
 const run=s=>vm.runInContext(s,ctx);
 let ok=0;
 const chk=(nombre,fn)=>{fn();ok++;console.log('  OK   '+nombre);};
+run("llegarSinSalto=(el,cambio)=>cambio()"); // de render-main.js: solo mueve la pantalla
 run("coordinacionRamo=()=>({coordinado:true,fuente:'malla'})");
 run("S.tenant='fen';S.onboardingDone=true;currentUser={id:'sintetica'};currentRamoId='r';save=()=>{};renderRamo=()=>{};track=(e)=>{globalThis.__eventos=[...(globalThis.__eventos||[]),e];}");
 const S=run('S');

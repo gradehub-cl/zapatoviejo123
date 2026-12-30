@@ -156,5 +156,5 @@ async function pintarPronosticoRamo(r){
    pronosticosHechos.set(r.id,{firma,p});
   }
  }
- caja.hidden=!p;caja.innerHTML=p?pronosticoHTML(p):'';
+ llegarSinSalto(caja,()=>{caja.hidden=!p;caja.innerHTML=p?pronosticoHTML(p):'';});
 }

@@ -56,7 +56,7 @@ async function cargarAvisosAgente(){
     if(!currentUser||currentUser.id!==uid)return [];
     avisosAgente={uid,filas:[]};
   }
-  renderAgenteInicio();
+  llegarSinSalto(document.getElementById('home-agente'),renderAgenteInicio);
   return avisosAgente.filas;
 }
 
