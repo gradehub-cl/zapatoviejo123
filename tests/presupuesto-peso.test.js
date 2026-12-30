@@ -46,9 +46,11 @@ const TOPES={
   // +1 KB (30-12-2026): separar cupos libres de reservados y sincronizar los ramos en
   // espera. El plan guardado se ve antes de que baje hojas.js, donde quedó el resto
   // (1,2 KB menos acá). main estaba en 350,9.
-  // +0,5 KB (30-12-2026): la carta al que viene se ofrece en la lista de ramos por
+  // +0,3 KB (30-12-2026): qué herramienta se abre y desde dónde, y la prueba
+  // «inicio-accesos». Lo demás va en render-main.js. main estaba en 351,9 y suma 0,2.
+  // +0,3 KB (30-12-2026): la carta al que viene se ofrece en la lista de ramos por
   // opinar y en la nota final archivada; el resto va en hojas.js y render-main.js.
-  'app.js':352.5*KB,
+  'app.js':352.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -87,7 +89,9 @@ const TOPES={
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
-  'render-main.js':70*KB,
+  // +1 KB (30-12-2026): saber si te llegó una carta y a quién pedírsela, para Inicio.
+  // El sobre, la carta y el editor van en hojas.js.
+  'render-main.js':71*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
   // total al abrir no cambia de tope.
   // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
@@ -124,9 +128,9 @@ const TOPES={
 // Mide la llegada misma, así que no se puede diferir. main estaba en 770,3.
 // +1,5 KB (30-12-2026): estilos de la portada para «Arma tu próximo horario» y la
 // boleta de «Gratis. De verdad.». main estaba en 770,7 y styles.css no se parte.
-// +1,5 KB (30-12-2026): la «Carta al que viene»: sus estilos y saber si llegó una
-// para avisarlo en Inicio. main estaba en 771,5 y suma 1,9.
-const TOPE_AL_ABRIR=774*KB;
+// +2,5 KB (30-12-2026): la «Carta al que viene»: sus estilos, saber si llegó una para
+// avisarlo en Inicio y pedirla. suma 2,5.
+const TOPE_AL_ABRIR=775*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

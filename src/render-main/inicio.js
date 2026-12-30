@@ -52,6 +52,7 @@ function dibujarHome(){
   if(typeof cargarCartasRamo==='function'){cargarCartasRamo();pintarPedirCartas();}
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
+  if(typeof pintarAccesosInicio==='function')pintarAccesosInicio();
   renderPropuestasPautaHome();
   if(typeof renderAgenteInicio==='function')renderAgenteInicio();
   if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
