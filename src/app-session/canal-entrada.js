@@ -13,6 +13,11 @@ function canalEntrada(ahora=Date.now()){
     if(/^[a-z0-9-]{1,46}$/.test(v.canal)&&ahora-v.t<CANAL_VIGENCIA)return {canal:v.canal};
   }catch(e){}
 }
+// Lo que acompaña a signup y login. Sin canal, igual que siempre.
+function conCanalEntrada(origen){
+  const c=canalEntrada();
+  return c?{...origen,...c}:origen;
+}
 function guardarCanalEntrada(valor){
   const canal=String(valor||'').trim().toLowerCase().replace(/[_\s]+/g,'-');
   if(!/^[a-z0-9-]{1,46}$/.test(canal))return;
