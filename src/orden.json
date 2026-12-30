@@ -185,6 +185,7 @@
     "src/hojas/calificar-profesor.js",
     "src/hojas/pegar-buscacursos.js",
     "src/hojas/imagen-horario.js",
+    "src/hojas/boleta-stand.js",
     "src/hojas/ramos-en-espera.js",
     "src/hojas/fin-de-archivo.js"
   ],
@@ -217,6 +218,7 @@
     "src/app-session/pantalla-acceso.js",
     "src/app-session/bienvenida.js",
     "src/app-session/errores.js",
+    "src/app-session/boleta-stand.js",
     "src/app-session/enlaces-universales.js",
     "src/app-session/entrada-y-traducciones.js",
     "src/app-session/captcha.js",

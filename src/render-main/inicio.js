@@ -60,6 +60,7 @@ function dibujarHome(){
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
+  if(typeof feriaStandGuardada==='function'&&feriaStandGuardada())void cargarBundleDiferido('hojas.js').then(ok=>{if(ok)renderBoletaStandInicio();});
   if(typeof pintarEvolucionInicio==='function')pintarEvolucionInicio();
   if(typeof pintarSemestresInicio==='function')pintarSemestresInicio();
   if(typeof ajustarPestanaRamosProfes==='function')ajustarPestanaRamosProfes();

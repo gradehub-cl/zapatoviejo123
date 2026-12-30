@@ -20,15 +20,18 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 
 // Desde afuera solo se nombran las entradas: cualquier otra función de hojas.js
 // puede no haber llegado todavía.
+// La boleta del stand no es un toque: Inicio la pinta recién cuando hojas.js llegó.
+const TRAS_CARGAR='renderBoletaStandInicio';
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
   if(bundle===B)continue;
   for(const f of fuentes){
     const s=leer(f).replace(/\/\/[^\n]*/g,'');
-    for(const n of nombres)if(!ENTRADAS.includes(n)&&new RegExp('(?<![\\w$.-])'+n.replace(/\$/g,'\\$')+'(?![\\w$])').test(s))fuera.push(f+' → '+n);
+    for(const n of nombres)if(!ENTRADAS.includes(n)&&n!==TRAS_CARGAR&&new RegExp('(?<![\\w$.-])'+n.replace(/\$/g,'\\$')+'(?![\\w$])').test(s))fuera.push(f+' → '+n);
   }
 }
+chk('Inicio espera a hojas.js para pintar la boleta del stand',/cargarBundleDiferido\('hojas\.js'\)\.then\(ok=>\{if\(ok\)renderBoletaStandInicio\(\);\}\)/.test(leer('src/render-main/inicio.js')));
 chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''),nombres.size>20&&!fuera.length);
 
 (async()=>{

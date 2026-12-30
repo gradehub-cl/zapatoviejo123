@@ -40,6 +40,17 @@
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# El stand de las ferias (stand.html) imprime por USB (WebUSB). Es la única
+# página con USB: el resto del sitio lo sigue teniendo cerrado. El permiso solo
+# deja pedirle al navegador la lista de dispositivos USB, que la persona elige
+# a mano; la página además exige sesión de admin con segundo factor.
+/stand
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(self)
+/stand.html
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(self)
+
 # Cabeceras de Cloudflare Pages.
 #
 # Por defecto Pages cachea los estáticos 4 horas. Sin build ni hash en los
