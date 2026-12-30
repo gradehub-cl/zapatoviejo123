@@ -1395,8 +1395,11 @@ const PRESETS_UC={
   // <SIGLA>-<sección>.pdf (leídos el 2026-12-19). Mismo criterio que el bloque
   // 2026-2 de arriba: no coordinados, cada pauta solo para su sección, nada de
   // copiar la de otra. Sin fechas: son las de 2026-1 y en 2027-1 cambian.
-  // Las secciones son las de BuscaCursos 2027-1 (ver PROFESORES_PROPUESTOS):
-  // cada formulario va en la sección que en 2027-1 tiene al mismo profesor.
+  // Números de sección de BuscaCursos 2027-1 (catalogo_uc_secciones, 30-12):
+  // cada formulario va en la sección que en 2027-1 tiene al mismo profesor (Raúl
+  // Madrid dicta dos). Sin formulario: secciones de profes que no estaban en
+  // 2026-1 o que cambiaron de equipo (DER007F 2 y 8, DER003F 5→no sigue,
+  // DER005F 7).
   // Ningún examen admite eximición. No se muestran el 2,0 por faltar al examen
   // sin justificar ni que una ausencia justificada pase su peso al examen.
   'Teoría y Fuentes del Derecho':{
@@ -1418,13 +1421,6 @@ const PRESETS_UC={
         ],
         reglasDelCurso:['Necesitas al menos 75% de asistencia a clases'],
       },
-      // Carlos Frontaura y Constanza Reyes. Asistencia libre.
-      2:{evals:[
-        ['Control de lectura',10],
-        ['Ensayo',20],
-        ['Solemne',20],
-        ['Examen',50],
-      ]},
       // Carlos Amunátegui. Asistencia libre.
       3:{evals:[
         ['Control de lectura',25],
@@ -1439,16 +1435,8 @@ const PRESETS_UC={
         ],
         reglasDelCurso:['Necesitas al menos 70% de asistencia; si no, no puedes rendir el Examen y repruebas'],
       },
-      // Diego Tagle y Alejandro Farías. Examen de 45%: el formulario lo permite
-      // bajo 50% porque hay tres evaluaciones parciales.
-      5:{evals:[
-        ['Controles',10],
-        ['Ensayo',15],
-        ['Solemne',30],
-        ['Examen',45],
-      ]},
       // Cristián Villalonga.
-      6:{
+      5:{
         evals:[
           ['Control de lectura',15],
           ['Simulaciones',10,{slots:2,slotLabel:'Simulación'}],
@@ -1458,13 +1446,13 @@ const PRESETS_UC={
         reglasDelCurso:['Necesitas al menos 50% de asistencia, sin justificaciones; si no, repruebas'],
       },
       // Jaime Alcalde. Asistencia libre.
-      7:{evals:[
+      6:{evals:[
         ['Control de lectura',20],
         ['Solemne',30],
         ['Examen',50],
       ]},
       // Pedro (León) Carmona.
-      8:{
+      7:{
         evals:[
           ['Control de lectura',10],
           ['Seminario',5],
@@ -1556,35 +1544,32 @@ const PRESETS_UC={
     porSeccion:{
       // Raúl Madrid.
       1:{evals:[['Solemne',30],['Control de lectura',20],['Examen',50]]},
+      // Raúl Madrid.
+      2:{evals:[['Solemne',30],['Control de lectura',20],['Examen',50]]},
       // Felipe Widow.
-      2:{evals:[
+      3:{evals:[
         ['Controles de lectura',20,{slots:2,slotLabel:'Control de lectura'}],
         ['Solemne',30],
         ['Examen',50],
       ]},
       // Álvaro Ferrer.
-      3:{
+      4:{
         evals:[['Solemne',30],['Control de lectura',20],['Examen',50]],
         reglasDelCurso:['Necesitas al menos 75% de asistencia; si no, no puedes rendir el Examen'],
       },
-      // Antonio López.
-      4:{
-        evals:[['Solemne',30],['Control de lectura',20],['Examen',50]],
-        reglasDelCurso:['Con 85% de asistencia o más, el profesor suma décimas a tu nota de presentación'],
-      },
-      // Leonardo Bruna.
-      5:{
-        evals:[['Solemne',50],['Examen',50]],
-        reglasDelCurso:['Necesitas al menos 75% de asistencia, sin justificaciones; si no, repruebas'],
-      },
       // Aldo Bersezio y Gonzalo Letelier.
-      6:{
+      5:{
         evals:[
           ['Controles de lectura',20,{slots:2,slotLabel:'Control de lectura'}],
           ['Solemne',30],
           ['Examen',50],
         ],
         reglasDelCurso:['Necesitas al menos 70% de asistencia, sin justificaciones; si no, repruebas'],
+      },
+      // Antonio López.
+      6:{
+        evals:[['Solemne',30],['Control de lectura',20],['Examen',50]],
+        reglasDelCurso:['Con 85% de asistencia o más, el profesor suma décimas a tu nota de presentación'],
       },
       // Clemente Recabarren.
       7:{evals:[['Control de lectura',10],['Solemne',40],['Examen',50]]},
@@ -1646,7 +1631,7 @@ const PRESETS_UC={
         reglasDelCurso:['Necesitas al menos 75% de asistencia, y toda inasistencia cuenta; si no, repruebas'],
       },
       // Alejandro Jara y Constanza Moreno.
-      7:{
+      8:{
         evals:[['Ensayo',15],['Solemne',35],['Examen',50]],
         reglasDelCurso:['Necesitas al menos 50% de asistencia; si no, no puedes rendir el Examen'],
       },
