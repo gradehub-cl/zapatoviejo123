@@ -75,6 +75,12 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     for(const d of 'LMWJVSD'){
       const clases=gs.flatMap(g=>g.fijo.filter(k=>k[0]===d).map(k=>({m:+k.slice(1),campus:g.campus}))).sort((a,b)=>a.m-b.m);
       const ayus=gs.flatMap(g=>g.ayu.filter(k=>k[0]===d).map(k=>+k.slice(1)));
+      // Hueco que solo existe por una ayudantía: pesa menos que una ventana entre
+      // clases. Y una ventana con ayudantía adentro se aprovecha: descuenta lo mismo.
+      const todo=[...new Set([...clases.map(x=>x.m),...ayus])].sort((a,b)=>a-b),cm=clases.map(x=>x.m);
+      for(let m=todo[0];m<todo[todo.length-1];m++)if(!todo.includes(m)&&!(m>Math.min(...cm)&&m<Math.max(...cm)))c+=PESOS.ventanaAyu*horasDe(m);
+      for(const m of new Set(ayus))if(!cm.includes(m)&&m>Math.min(...cm)&&m<Math.max(...cm))c-=PESOS.ventanaAyu*horasDe(m);
+      if(cm.some(m=>minutos(MODULOS[m][0])<540))c+=PESOS.temprano;
       if(!clases.length){if(ayus.length)c+=PESOS.ayudantiaSola;}
       else{
         const ms=[...new Set(clases.map(x=>x.m))];
@@ -119,6 +125,18 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
   return {todas:todas.sort((a,b)=>a.costo-b.costo),ramos,choques,total};
 }
 const cerca=(a,b)=>Math.abs(a-b)<1e-6;
+
+console.log('\nEl tercer semestre de Ingeniería UC 2027-1 (solo horarios, 30-12-2026)');
+{
+  const t={A:['LW2C M6A J2L','LW2C M6A J2L','LW2C M6A J2L','LW2C M6A J2L','LW2C M4A J4L','LW2C M6A V4L','LW1C M4A J4L','LW1C M4A V4L','LW1C M6A V4L','LW1C M6A V4L'],
+    B:['MJ3C L4L W4A','MJ3C L3L L6A','MJ3C L3L J6A','MJ3C W4L W6A','MJ3C L4L W4A'],
+    C:['LW2C V1A','MJ2C V1A','LW4C V4A','MJ4C V5A','LW5C V1A','MJ5C V2A','LW5C V4A','MJ5C V5A'],
+    D:['L3L','M1L','W2L','J1L','V3L','L4L','M2L','W4L','J5L','V4L','L5L','M5L','L1L'],
+    E:['MJ1C L6T','MJ3C W6T','LW1C V1T','MJ4C J5T','LW1C V1T','LW2C V2T']},tipos={C:'CLAS',A:'AYU',L:'LAB',T:'TAL'};
+  const o=Object.entries(t).flatMap(([k,xs])=>xs.map((x,i)=>sec('TST200'+'ABCDE'.indexOf(k),i+1,x.split(' ').map(y=>b(y.slice(0,-2).split(''),+y.at(-2),tipos[y.at(-1)])),{vacantes_total:100,vacantes_disponibles:100})));
+  const r=ctx.optimizarHorarios(o,[...new Set(o.map(f=>f.sigla))],{maximo:5,turno:()=>({antes:.83,llevan:0})}),c=r.combinaciones[0];
+  chk('la primera opción deja un día libre y no parte a las 8:20',c.medidas.dias===4&&c.medidas.temprano===0&&c.medidas.ventanas<=2);
+}
 
 console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
 {
