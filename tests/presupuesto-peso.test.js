@@ -116,7 +116,9 @@ const TOPES={
 // +1 KB (30-12-2026): lo mismo de app.js y sus estilos; main estaba en 768,1.
 // +0,5 KB (30-12-2026): la boleta del stand de las ferias: guardar el QR y la caja en
 // Inicio. La tarjeta y las metas van en hojas.js. suma 0,4.
-const TOPE_AL_ABRIR=770.5*KB;
+// +0,5 KB (30-12-2026): por qué feria o anuncio llegó cada cuenta (canal-entrada.js).
+// Mide la llegada misma, así que no se puede diferir. main estaba en 770,3.
+const TOPE_AL_ABRIR=771*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
