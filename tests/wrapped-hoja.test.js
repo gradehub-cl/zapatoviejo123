@@ -68,6 +68,28 @@ check('con pocos datos no repite ni inventa: primera=mejor, un solo ramo',()=>{
   assert.ok(!JSON.stringify(s).includes('ramo estrella')&&!JSON.stringify(s).includes('Ramo estrella'),'con un ramo no hay estrella');
   assert.ok(uno);
 });
+check('la goma borra donde está el dedo aunque la hoja haya cambiado de tamaño',()=>{
+  // Se arma con la hoja a medio entrar (achicada) y se frota ya asentada.
+  let caja={left:0,top:60,width:374,height:346};const oye={},trazos=[],pedidas=[];
+  const c={scale(){},fillRect(){},beginPath(){},stroke(){},moveTo(...p){trazos.push(p);},lineTo(...p){trazos.push(p);},
+    getImageData(...z){pedidas.push(z);return {data:new Uint8ClampedArray(4*200).fill(255)};}};
+  const lienzo={offsetWidth:390,offsetHeight:720,isConnected:true,closest:s=>s==='.pantalla'?{}:null,getContext:()=>c,getBoundingClientRect:()=>caja,
+    addEventListener:(ev,fn)=>{oye[ev]=fn;},parentElement:{querySelector:()=>({getBoundingClientRect:()=>({left:200,top:caja.top+caja.height/2,width:60,height:50})})}};
+  Object.assign(ctx,{__lienzo:lienzo,__antes:{raf:ctx.requestAnimationFrame,gcs:ctx.getComputedStyle},requestAnimationFrame:fn=>fn(),getComputedStyle:()=>({color:'#000'})});
+  try{
+    run("_wrapped={i:0,slides:[{tipo:'goma'}]};armarGomaWrapped(__lienzo)");
+    const alto=lienzo.height/720;
+    for(const [r,nombre] of [[{left:0,top:60,width:390,height:720},'asentada'],[{left:0,top:60,width:390,height:600},'más baja']]){
+      caja=r;trazos.length=0;
+      oye.pointerdown({clientX:39,clientY:r.top+r.height*.8});oye.pointermove({clientX:78,clientY:r.top+r.height*.8});
+      assert.deepEqual(trazos.map(p=>p.map(Math.round)),[[39,576],[78,576]],nombre+': el trazo cae bajo el dedo');
+      oye.pointerup();
+      assert.equal(pedidas.at(-1)[1],Math.round(360*alto),nombre+': la nota se busca donde se ve');
+    }
+  }finally{run('_wrapped=null');ctx.requestAnimationFrame=ctx.__antes.raf;ctx.getComputedStyle=ctx.__antes.gcs;}
+  const css=require('fs').readFileSync(require('path').join(__dirname,'..','styles.css'),'utf8');
+  assert.doesNotMatch(css,/\.wrapped-slide\[data-tipo="goma"\]\{[^}]*position/,'la copia que se despide no ocupa lugar en la columna');
+});
 check('pulido tras la revisión en el iPhone: desempate, goma, empuje y útiles',()=>{
   const html=run('rankingWrapped([{nombre:"A",avg:6.42},{nombre:"B",avg:6.38},{nombre:"C",avg:4.9}])');
   assert.match(html,/6,42[\s\S]*6,38[\s\S]*4,9</,'los empatados con un decimal llevan el segundo; el resto, uno');
