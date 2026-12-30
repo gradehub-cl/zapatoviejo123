@@ -51,6 +51,11 @@ const ACCIONES_HERRAMIENTAS={
   opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
   agente:()=>openSettings('agentes',{volverA:'Inicio'}),
 };
+// Un solo evento para todas: cuál se abrió y desde dónde.
+function abrirHerramienta(herramienta,desde){
+  const accion=ACCIONES_HERRAMIENTAS[herramienta];if(!accion)return;
+  track('herramienta_abierta',{herramienta,desde});accion();
+}
 // Lo de la toma de ramos (armador y buscar ramos y profes) solo para quien
 // terminó el semestre, o sea sin ramos en curso (Lucas, 2026-12-17).
 // Con los ramos sin archivar también, si el semestre ya terminó, y en TAV: la
@@ -100,7 +105,7 @@ function pintarHerramientasInicio(){
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${iconoHerramienta(clave)}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
-    const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();
+    abrirHerramienta(b.dataset.herramienta,'llave');
   }));
 }
 function cerrarHerramientasInicio(devolverFoco=true){

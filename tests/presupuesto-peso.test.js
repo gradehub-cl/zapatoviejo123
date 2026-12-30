@@ -46,7 +46,9 @@ const TOPES={
   // +1 KB (30-12-2026): separar cupos libres de reservados y sincronizar los ramos en
   // espera. El plan guardado se ve antes de que baje hojas.js, donde quedó el resto
   // (1,2 KB menos acá). main estaba en 350,9.
-  'app.js':352*KB,
+  // +0,3 KB (30-12-2026): qué herramienta se abre y desde dónde, y la prueba
+  // «inicio-accesos». Lo demás va en render-main.js. main estaba en 351,9 y suma 0,2.
+  'app.js':352.3*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
