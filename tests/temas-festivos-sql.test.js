@@ -24,9 +24,11 @@ const activo=async()=>(await q('select tema_festivo_activo() t'))[0].t;
   await sesion(admin,'aal2');
   await assert.rejects(q("select admin_tema_festivo('pascua')"),/desconocido/);
   await q("select admin_tema_festivo('halloween')");
-  await db.exec('reset role');await db.exec(leer('supabase/temas_festivos.sql'));
+  // Como en producción: la tabla existe con la lista corta y el archivo la amplía.
+  await db.exec("reset role;alter table admin.tema_festivo drop constraint tema_festivo_tema_check;alter table admin.tema_festivo add constraint tema_festivo_tema_check check(tema in ('halloween','navidad'))");
+  await db.exec(leer('supabase/temas_festivos.sql'));
   await db.exec('set role anon');assert.equal(await activo(),'halloween','reaplicar no apaga el tema');
-  await sesion(admin,'aal2');await q('select admin_tema_festivo(null)');
+  await sesion(admin,'aal2');await q("select admin_tema_festivo('ano_nuevo')");assert.equal(await activo(),'ano_nuevo');await q('select admin_tema_festivo(null)');
   await sesion(alumno);assert.equal(await activo(),null);
   console.log('temas-festivos-sql OK');
 }catch(e){console.error(e);process.exit(1);}})();

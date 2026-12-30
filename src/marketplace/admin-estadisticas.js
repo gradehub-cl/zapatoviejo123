@@ -306,15 +306,17 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
 
 // Un tema a la vez y lo ven todos. Navidad conserva los colores de cada persona
 // y suma la guirnalda; fuera del 1-dic al 6-ene no se ve aunque quede prendida.
-const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad']];
+// Año Nuevo hace lo mismo con chispas y fuegos artificiales, del 30-dic al 3-ene.
+const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad'],['ano_nuevo','Año Nuevo']];
 function muestraTemaFestivoAdminHTML(tema){
   if(typeof FONDOS==='undefined'||typeof ACENTOS==='undefined'||typeof prefersDark!=='function')return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">Vista previa no disponible</span>';
   const oscuro=prefersDark(),fondo=FONDOS[S.fondo]||FONDOS.neutro,acento=ACENTOS[S.acento]||ACENTOS.turquesa;
   const propia={...fondo[oscuro?'oscuro':'claro'],primary:oscuro?acento.darkPrimary:acento.primary};
-  const paleta=tema==='navidad'?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
+  const sinPaleta=tema==='navidad'||tema==='ano_nuevo';
+  const paleta=sinPaleta?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
   if(!paleta)return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">—</span>';
   const estilo=`--muestra-bg:${paleta.bg};--muestra-card:${paleta.card};--muestra-linea:${paleta.border};--muestra-fg:${paleta.fg};--muestra-acento:${paleta.primary};`;
-  return `<span class="adu-tema-muestra${tema==='navidad'?' adu-tema-navidad':''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
+  return `<span class="adu-tema-muestra${sinPaleta?' adu-tema-'+tema.replace('_','-'):''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
 }
 function temaFestivoAdminHTML(){
   const actual=typeof temaFestivo==='string'?temaFestivo:'';
