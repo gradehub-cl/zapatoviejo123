@@ -90,7 +90,8 @@ function proximoPeriodo(fecha=new Date()){
 }
 function proximoLista(xs){
   const l=[...xs];
-  return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:(l[0]||'');
+  const fin=l[l.length-1];
+  return l.length>1?l.slice(0,-1).join(', ')+(/^h?[ií](?![aeou])/i.test(fin)?' e ':' y ')+fin:(l[0]||'');
 }
 // El nombre del catálogo a veces trae la sigla para desambiguar: «Álgebra (MAT1289)».
 function proximoNombreLimpio(nombre){return String(nombre||'').replace(/ \([A-Z]{2,4}\d{3,4}[A-Z]?\)$/,'').trim();}

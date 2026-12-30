@@ -1,6 +1,7 @@
 // ─── PLAN DE LA CARRERA: PANTALLA ────────────────────────────────────────────
-// La hoja «Planifica tu carrera»: cuándo terminaría, qué pasa si reprueba cada
-// ramo de este semestre, su ruta crítica y un semestre tras otro con sus ramos. El plan no se
+// «Planifica tu carrera», a pantalla completa: cuándo terminaría, la carrera en
+// columnas (tablero.js), qué pasa si reprueba cada ramo y su ruta crítica. En
+// computador el detalle va al lado; en el teléfono reemplaza la vista. El plan no se
 // guarda: se arma cada vez con la malla, el historial y los ajustes, así que
 // al archivar un semestre con un ramo reprobado ya sale rehecho.
 //
@@ -15,7 +16,7 @@ const ICONO_PC_MAS='<path d="M12 5v14M5 12h14"/>',ICONO_PC_MENOS='<path d="M5 12
 let _planCarrera=null;
 
 function planCarreraInicial(){
-  return {dueno:proximoDueno(),tenant:S.tenant,carrera:S.carrera,requisitos:new Map(),vistos:null,estado:'cargando',suponer:new Set(),ramo:null,si:null,ademas:new Set(),abiertos:new Set(),plan:null,impacto:null,completa:null,ruta:null};
+  return {dueno:proximoDueno(),tenant:S.tenant,carrera:S.carrera,requisitos:new Map(),vistos:null,estado:'cargando',suponer:new Set(),ramo:null,si:null,ademas:new Set(),prueba:null,tableroX:null,ancho:false,abiertos:new Set(),plan:null,impacto:null,completa:null,ruta:null};
 }
 function planCarreraVigente(p){
   return p===_planCarrera&&p.dueno===proximoDueno()&&p.tenant===S.tenant&&p.carrera===S.carrera&&!!document.getElementById('pc-raiz');
@@ -30,8 +31,10 @@ async function abrirPlanCarrera(ramo){
   const p=_planCarrera=planCarreraInicial();
   document.getElementById('modal-content').innerHTML='<div class="plc" id="pc-raiz"></div>';
   planPintar();openModal();
-  document.getElementById('pc-raiz').addEventListener('click',planAlTocar);
-  document.getElementById('pc-raiz').addEventListener('change',planAlCambiar);
+  const raiz=document.getElementById('pc-raiz');
+  raiz.addEventListener('click',planAlTocar);
+  raiz.addEventListener('change',planAlCambiar);
+  planConectarTablero(raiz);
   if(!S.carrera){p.estado='sin-malla';planPintar();return;}
   await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]); // Ninguna rechaza: si fallan dan false.
   if(!planCarreraVigente(p))return;
@@ -45,7 +48,7 @@ async function abrirPlanCarrera(ramo){
 async function planTraerRequisitos(p){
   p.estado='cargando';planPintar();
   if(p.tenant==='uc'){
-    const siglas=planRamosDeMalla(S).map(r=>r.sigla).filter(Boolean);
+    const siglas=planRamosDeMalla(planE()).map(r=>r.sigla).filter(Boolean);
     const [ok]=await Promise.all([proximoCargarRequisitos(p,siglas),planTraerVistos(p,siglas)]);
     if(!planCarreraVigente(p))return;
     p.sinRequisitos=!ok;
@@ -71,10 +74,10 @@ async function planTraerDificultad(p){
 
 function planRehacer(){
   const p=_planCarrera,f=planFuentes(p);
-  p.completa=planEntradaCompleta(S,f);
-  p.plan=planArmar(S,f,p.suponer,true,p.completa);
-  p.impacto=planSiRepruebas(S,f,p.completa);
-  p.normal=p.suponer.size?planArmar(S,f,new Set(),true,p.completa):p.plan;
+  const e=planE();
+  p.completa=planEntradaCompleta(e,f);
+  p.plan=planArmar(e,f,p.suponer,true,p.completa);
+  p.impacto=planSiRepruebas(e,f,p.completa);
   p.ruta=planCriticos(p.plan);
   planPintar();
 }
@@ -86,14 +89,13 @@ const planSemestres=n=>planCuantos(n,'semestre','semestres');
 // «Sin atraso» a secas es una promesa: solo cuando consta (x.seguro).
 function planAtrasoCorto(x){return x.max===0?(x.seguro?'Sin atraso':'Sin atraso a la vista'):x.atraso===x.max?`+${planSemestres(x.max)}`:x.atraso===0?`Hasta +${planSemestres(x.max)}`:`+${x.atraso} a +${planSemestres(x.max)}`;}
 function planNombres(p,claves){return proximoLista([...claves].map(c=>p.completa.tareas.find(t=>t.clave===c)?.nombre||'ese ramo'));}
-function planCargaTexto(plan,n){return plan.conCreditos?planCuantos(n,'crédito','créditos'):planCuantos(n,'ramo','ramos');}
 function planAvisosDatos(p){
-  const plan=p.plan,out=[],ultimo=Math.max(...plan.todos.map(r=>r.semestre)),declarada=duracionDeclaradaCarrera(p.tenant,p.carrera);
-  const nombre=(CARRERAS_DECLARABLES[p.tenant]||[]).find(c=>c.malla===p.carrera)?.n||carrerasFor(p.tenant)[p.carrera]||'';
+  const plan=p.plan,out=[],ultimo=Math.max(...plan.todos.map(r=>r.semestre)),carrera=planE().carrera,declarada=duracionDeclaradaCarrera(p.tenant,carrera);
+  const nombre=(CARRERAS_DECLARABLES[p.tenant]||[]).find(c=>c.malla===carrera)?.n||carrerasFor(p.tenant)[carrera]||'';
   if(nombre&&(CARRERAS_DECLARABLES[p.tenant]||[]).some(c=>c.soloAjustes&&c.n.startsWith(nombre+' · ')))
-    out.push('Elige tu major en Ajustes para ver también los ramos que vienen después del plan común.');
+    {if(plan.tareas.length)out.push('Tu malla llega solo hasta el plan común. Elige tu major, o prueba varios, para ver la carrera completa.');}
   else if(ultimo<(declarada||8))out.push(`Tu malla solo nombra ramos hasta el ${ultimo}.° semestre: lo que viene después no está en este plan.`);
-  if((PLAN_MALLAS_JUNTAS[p.tenant]||[]).includes(p.carrera))out.push('Desde el 5.° semestre tu malla junta las dos menciones. Toca los ramos de la otra y marca «No lo voy a tomar».');
+  if((PLAN_MALLAS_JUNTAS[p.tenant]||[]).includes(carrera))out.push('Desde el 5.° semestre tu malla junta las dos menciones. Toca los ramos de la otra y marca «No lo voy a tomar».');
   return out;
 }
 
@@ -102,9 +104,15 @@ function planPintar(){
   const caja=document.getElementById('pc-raiz'),p=_planCarrera;
   if(!caja||!p)return;
   const activo=document.activeElement,adentro=!!activo&&caja.contains(activo),foco=adentro?activo.dataset.pcId:null;
-  const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0;
-  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML():p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
+  const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0,tablero=caja.querySelector('.plc-tablero'),lado=caja.querySelector('.plc-lado'),ladoY=lado?lado.scrollTop:0;
+  if(tablero&&p.tableroX!==null){p.tableroX=tablero.scrollLeft;p.tableroY=tablero.scrollTop;}
+  p.ancho=planAncho();
+  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML():p.ancho?planComputadorHTML(p):p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
   if(hoja)hoja.scrollTop=antes;
+  if(caja.querySelector('.plc-tablero')){
+    planUbicarTablero(p);p.tableroX=caja.querySelector('.plc-tablero').scrollLeft;planUnirElegido();
+    const nuevo=caja.querySelector('.plc-lado');if(nuevo)nuevo.scrollTop=ladoY;
+  }
   // openModal() nombra la hoja una sola vez, con el título de carga: el nuevo hereda el id.
   const titulo=caja.querySelector('.modal-title');
   if(titulo)titulo.id='modal-titulo';
@@ -130,11 +138,12 @@ function planCargandoHTML(){
 }
 function planFinalHTML(p){
   const plan=p.plan,ramos=plan.tareas.filter(t=>!t.electivo).length,electivos=plan.tareas.length-ramos;
-  if(!plan.tareas.length)return '<section class="plc-final"><p class="plc-final-rotulo">No te quedan ramos de la malla por tomar</p></section>';
+  if(!plan.tareas.length&&planFaltaMajor())return '<section class="plc-final plc-final-major"><p class="plc-final-rotulo">Elige tu major para ver tu carrera completa</p><p class="plc-final-detalle">Hasta ahora solo tenemos tu plan común. Puedes probar varios y comparar en qué semestre terminas: nada cambia en tu cuenta hasta que digas cuál es el tuyo.</p></section>';
+  if(!plan.tareas.length)return '<section class="plc-final"><p class="plc-final-rotulo">No te quedan ramos por tomar en esta malla</p></section>';
   if(!plan.pos)return '<section class="plc-final"><p class="plc-final-rotulo">Con estos ajustes no alcanzan los semestres. Sube la carga o quita una pausa.</p></section>';
   const extra=plan.semestres-plan.finMalla;
   const compara=!plan.finMalla?'':extra>0?`${planCuantos(extra,'semestre','semestres')} después de lo que marca la malla.`:extra<0?`${planCuantos(-extra,'semestre','semestres')} antes de lo que marca la malla.`:'Justo cuando lo marca la malla.';
-  const sinContar=Number.isInteger(planGuardado().electivos)?'':'<button type="button" class="plc-enlace" data-pc="electivos" data-pc-id="sumar-electivos">Falta sumar tus electivos</button>';
+  const sinContar=Number.isInteger(planGuardado(planE()).electivos)?'':'<button type="button" class="plc-enlace" data-pc="electivos" data-pc-id="sumar-electivos">Falta sumar tus electivos</button>';
   return `<section class="plc-final" aria-live="polite">
     <p class="plc-final-rotulo">${p.suponer.size?`Si repruebas ${esc(planNombres(p,p.suponer))}, terminas tu malla en`:'Terminas los ramos de tu malla en'}</p>
     <p class="plc-final-fecha">${esc(plan.periodos[plan.semestres-1])}</p>
@@ -150,10 +159,12 @@ function planConsejo(p){
   return `Cuida primero ${cuida[0].nombre}: es de los que mueven tu final.${otros.length?` ${otros[0].nombre} no lo mueve.`:''}`;
 }
 function planImpactoHTML(p){
+  // Con solo el plan común no hay final que mover.
+  if(p.plan&&!p.plan.tareas.length&&planFaltaMajor())return '';
   // Un ramo que ya cerró aprobado no se puede reprobar ni botar.
   const lista=(p.impacto||[]).map(x=>({...x,va:planComoVa(planRamoEnCurso(S,x))})).filter(x=>!(x.va&&x.va.aprobado));
   if(!lista.length)return '';
-  const consejo=planConsejo(p),sinElectivos=!Number.isInteger(planGuardado().electivos)&&lista.some(x=>x.atraso===0);
+  const consejo=planConsejo(p),sinElectivos=!Number.isInteger(planGuardado(planE()).electivos)&&lista.some(x=>x.atraso===0);
   return `<section class="plc-bloque"><h3 class="plc-titulo">Si repruebas o botas un ramo</h3>${consejo?`<p class="plc-consejo">${esc(consejo)}</p>`:''}
     <ul class="plc-lista">${lista.map(x=>{
       const va=x.va,detalle=[va?va.texto:'',x.esperan?planCuantos(x.esperan,'ramo lo espera','ramos lo esperan'):''].filter(Boolean).join(' · ');
@@ -172,27 +183,6 @@ function planRutaHTML(p){
     <ol class="plc-ruta">${r.cadena.map(i=>{const t=plan.tareas[i];return `<li><button type="button" class="plc-fila" data-pc="ramo" data-pc-arg="${esc(t.clave)}" data-pc-id="c-${esc(t.clave)}"><span class="plc-fila-texto"><span class="plc-detalle">${esc(plan.periodos[plan.pos[i]])}</span><span class="plc-nombre">${esc(t.nombre)}</span></span><svg class="ic plc-ver" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_VER}</svg></button></li>`;}).join('')}</ol>
     ${otros?`<p class="plc-nota">${otros===1?'Otro ramo tampoco tiene holgura: abajo dice':`Otros ${otros} ramos tampoco tienen holgura: abajo dicen`} «Clave».</p>`:''}</section>`;
 }
-function planTareaHTML(p,i){
-  const plan=p.plan,t=plan.tareas[i],antes=plan.antes&&plan.antes[i];
-  if(t.electivo)return `<li class="plc-fila plc-electivo"><span class="plc-fila-texto"><span class="plc-nombre">Electivo</span></span></li>`;
-  const notas=[p.ruta&&p.ruta.claves.has(i)?'Clave':'',Number.isInteger(antes)&&antes!==plan.pos[i]?`Antes en ${plan.periodos[antes]}`:'',t.sigla,typeof t.creditosReales==='number'?planCuantos(t.creditosReales,'crédito','créditos'):'',
-    t.reprobado?'Lo repites':t.atrasado?'Pendiente de antes':'',t.aprueban!==null?`${t.aprueban}% aprueba`:'',t.externos.length?'Requisito por confirmar':''].filter(Boolean);
-  return `<li><button type="button" class="plc-fila" data-pc="ramo" data-pc-arg="${esc(t.clave)}" data-pc-id="r-${esc(t.clave)}">
-    <span class="plc-fila-texto"><span class="plc-nombre">${esc(t.nombre)}</span>${notas.length?`<span class="plc-detalle">${esc(notas.join(' · '))}</span>`:''}</span>
-    <svg class="ic plc-ver" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_VER}</svg></button></li>`;
-}
-function planSemestresHTML(p){
-  const plan=p.plan;if(!plan.pos||!plan.tareas.length)return '';
-  const pausas=plan.opciones.pausas;
-  return `<section class="plc-bloque"><h3 class="plc-titulo">Semestre a semestre</h3>${plan.periodos.map((periodo,s)=>{
-    const van=plan.tareas.map((_,i)=>i).filter(i=>plan.pos[i]<=s&&s<plan.pos[i]+planDura(plan.tareas[i])),carga=van.reduce((n,i)=>n+plan.tareas[i].creditos,0);
-    const pausa=pausas.has(s),dificiles=van.filter(i=>plan.tareas[i].dificil).length;
-    const detalle=pausa?'Sin ramos':van.length?planCargaTexto(plan,carga)+(dificiles>1?` · ${dificiles} ramos difíciles`:''):'Nada que tomar todavía';
-    return `<section class="plc-semestre" aria-label="${esc(periodo)}"><div class="plc-semestre-cab"><h4><span class="plc-periodo">${esc(periodo)}</span> <span class="plc-detalle">${detalle}</span></h4>
-      <button type="button" class="plc-enlace plc-pausa" data-pc="pausa" data-pc-arg="${esc(periodo)}" data-pc-id="p-${esc(periodo)}" aria-label="${pausa?`Volver a usar ${esc(periodo)}`:`Dejar libre ${esc(periodo)} por intercambio o pausa`}">${pausa?'Volver a usar':'Dejar libre'}</button></div>
-      ${van.length?`<ul class="plc-lista">${van.sort((a,b)=>(plan.tareas[a].semestre||99)-(plan.tareas[b].semestre||99)||a-b).map(i=>planTareaHTML(p,i)).join('')}</ul>`:''}</section>`;
-  }).join('')}</section>`;
-}
 function planPasoHTML(clave,titulo,ayuda,texto,menos,mas){
   return `<div class="plc-paso"><div class="plc-paso-texto" id="pc-paso-${clave}"><span>${titulo}</span><small>${ayuda}</small></div>
     <div class="plc-paso-botones" role="group" aria-labelledby="pc-paso-${clave}">
@@ -201,15 +191,17 @@ function planPasoHTML(clave,titulo,ayuda,texto,menos,mas){
     <button type="button" data-pc="${clave}" data-pc-arg="1" data-pc-id="${clave}-mas" aria-label="Más" ${mas?'':'disabled'}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_MAS}</svg></button></div></div>`;
 }
 function planAjustesHTML(p){
-  const g=planGuardado(),plan=p.plan,tope=plan.opciones.tope,n=g.electivos||0,[min,max]=planLimitesCarga(plan);
+  return `<details class="plc-plegable" data-pc-plegable="ajustes" ${p.abiertos.has('ajustes')?'open':''}><summary data-pc-id="ajustes">Ajustar el plan</summary>${planControlesHTML(p)}</details>`;
+}
+function planControlesHTML(p){
+  const g=planGuardado(planE()),plan=p.plan,tope=plan.opciones.tope,n=g.electivos||0,[min,max]=planLimitesCarga(plan);
   const modo=(clave,texto)=>`<button type="button" data-pc="modo" data-pc-arg="${clave}" data-pc-id="modo-${clave}" aria-pressed="${(g.modo==='rapido'?'rapido':'malla')===clave}">${texto}</button>`;
-  return `<details class="plc-plegable" data-pc-plegable="ajustes" ${p.abiertos.has('ajustes')?'open':''}><summary data-pc-id="ajustes">Ajustar el plan</summary>
-    ${planConRequisitos(p)?`<div class="plc-modos" role="group" aria-label="Ritmo">${modo('malla','Al ritmo de la malla')}${modo('rapido','Lo antes posible')}</div>`:''}
+  return `${planConRequisitos(p)?`<div class="plc-modos" role="group" aria-label="Ritmo">${modo('malla','Al ritmo de la malla')}${modo('rapido','Lo antes posible')}</div>`:''}
     ${planPasoHTML('carga','Máximo por semestre',plan.conCreditos?'En créditos':'En cantidad de ramos',tope,tope>min,tope<max)}
-    ${planPasoHTML('electivo','Electivos que te faltan','La malla no los nombra',n,n>0,n<40)}</details>`;
+    ${planPasoHTML('electivo','Electivos que te faltan','La malla no los nombra',n,n>0,n<40)}`;
 }
 function planOtrosHTML(p){
-  const plan=p.plan,supuestos=plan.todos.filter(r=>r.supuesto),marcados=plan.todos.filter(r=>(planGuardado().estados||{})[r.clave]&&r.estado!=='cursando'&&!r.supuesto);
+  const plan=p.plan,supuestos=plan.todos.filter(r=>r.supuesto),marcados=plan.todos.filter(r=>(planGuardado(planE()).estados||{})[r.clave]&&r.estado!=='cursando'&&!r.supuesto);
   const fila=(r,texto,arg)=>`<li class="plc-fila"><span class="plc-fila-texto"><span class="plc-nombre">${esc(r.nombre)}</span></span><button type="button" class="plc-enlace" data-pc="${arg}" data-pc-arg="${esc(r.clave)}" data-pc-id="o-${esc(r.clave)}" aria-label="${esc(r.nombre)}: ${texto}">${texto}</button></li>`;
   return (supuestos.length?`<details class="plc-plegable" data-pc-plegable="supuestos" ${p.abiertos.has('supuestos')?'open':''}><summary data-pc-id="supuestos">Dimos por ${supuestos.length===1?'aprobado 1 ramo':`aprobados ${supuestos.length} ramos`} de antes</summary>
       <p class="plc-nota">Son de semestres que ya pasaste y no están en tu historial. Marca los que te faltan.</p><ul class="plc-lista">${supuestos.map(r=>fila(r,'Me falta','falta')).join('')}</ul></details>`:'')
@@ -219,6 +211,7 @@ function planOtrosHTML(p){
 // Cuántos de los ramos que faltan traen prerrequisito oficial.
 function planConRequisitos(p){return p.plan.tareas.filter(t=>t.conRequisitos).length;}
 function planFuenteHTML(p){
+  if(!p.plan.tareas.some(t=>!t.electivo))return '';
   if(p.sinRequisitos)return '<p class="plc-nota">No pudimos leer los prerrequisitos, así que por ahora el plan sigue el orden de la malla. <button type="button" class="plc-enlace" data-pc="requisitos" data-pc-id="requisitos">Reintentar</button></p>';
   const con=planConRequisitos(p),ramos=p.plan.tareas.filter(t=>!t.electivo).length;
   const cuales=ramos===1?'del único ramo que te falta':con<ramos?`de ${con} de los ${ramos} ramos por tomar; el resto sigue el orden de tu malla`:`de los ${ramos} ramos por tomar`;
@@ -227,15 +220,29 @@ function planFuenteHTML(p){
   if(p.tenant==='uc'&&con)return `<p class="plc-nota">Del catálogo UC tenemos los prerrequisitos ${cuales}. Es una guía: la UC decide al inscribir y puede haber convalidaciones o exigencias que no vemos. ${siempre}</p>`;
   return `<p class="plc-nota">${con?`Tu universidad publica los prerrequisitos ${cuales}. Es una guía: tu escuela decide al inscribir.`:'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.'} ${siempre}</p>`;
 }
-function planPrincipalHTML(p){
-  const plan=p.plan,hay=plan.pos&&plan.tareas.some((t,i)=>plan.pos[i]===0&&!t.electivo)&&!p.suponer.size&&proximoSemestreDisponible();
-  const avisos=planAvisosDatos(p);
-  return `<div class="modal-title">Planifica tu carrera</div>
-    ${planFinalHTML(p)}
-    ${avisos.map(a=>`<p class="plc-nota">${esc(a)}</p>`).join('')}
-    ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planSemestresHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
-    ${planPieHTML(hay?`<button type="button" class="btn-confirm" data-pc="armar">Armar horario ${esc(plan.primero)}</button>`:'')}`;
+function planArmarBoton(p){
+  const plan=p.plan,hay=plan.pos&&plan.tareas.some((t,i)=>plan.pos[i]===0&&!t.electivo)&&!p.suponer.size&&!p.prueba&&proximoSemestreDisponible();
+  return hay?`<button type="button" class="btn-confirm" data-pc="armar" data-pc-id="armar">Armar horario ${esc(plan.primero)}</button>`:'';
 }
+const planAvisosHTML=p=>planAvisosDatos(p).map(a=>`<p class="plc-nota">${esc(a)}</p>`).join('');
+function planPrincipalHTML(p){
+  return `<div class="modal-title">Planifica tu carrera</div>
+    ${planMajorHTML(p)}${planFinalHTML(p)}${planAvisosHTML(p)}
+    ${planTableroHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Desliza hacia el lado. Toca un ramo para ver qué necesita o cambiarlo de semestre.</p>':''}
+    ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
+    ${planPieHTML(planArmarBoton(p))}`;
+}
+// Computador: arriba el final y los ajustes, al centro la carrera y al lado el
+// ramo elegido o, sin ninguno, lo que mueve el final.
+function planComputadorHTML(p){
+  const detalle=p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):'';
+  return `<header class="plc-cab"><div class="modal-title">Planifica tu carrera</div>${planMajorHTML(p)}<span class="plc-aire"></span>${planArmarBoton(p)}
+      <button type="button" class="px-cerrar" data-pc="cerrar" data-pc-id="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+    <div class="plc-cuerpo"><main class="plc-centro"><div class="plc-resumen">${planFinalHTML(p)}<div class="plc-controles" role="group" aria-label="Ajustar el plan">${planControlesHTML(p)}</div></div>${planTableroHTML(p)}</main>
+    <aside class="plc-lado" aria-label="${detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
+}
+// El detalle de un ramo es la hoja entera en el teléfono y un panel en computador.
+const planTituloHTML=(p,texto)=>p.ancho?`<h3 class="plc-lado-titulo" tabindex="-1">${esc(texto)}</h3>`:`<div class="modal-title">${esc(texto)}</div>`;
 
 // ── Si reprueba un ramo de este semestre ────────────────────────────────────
 // Lo que no sabemos del atraso, en palabras. x = {atraso,min,max,unaVez,seguro,exacto}.
@@ -252,7 +259,7 @@ function planDudas(x,exime=[]){
 function planQuienPideHTML(p,clave,nombre){
   const lista=planPodrianPedir(p.completa,clave);
   if(!lista.length)return '';
-  const texto=(planGuardado().piden||{})[clave],pide=new Set((texto||'').split(';')),semestres=[...new Set(lista.map(t=>t.semestre))];
+  const texto=(planGuardado(planE()).piden||{})[clave],pide=new Set((texto||'').split(';')),semestres=[...new Set(lista.map(t=>t.semestre))];
   const fila=t=>`<li><label class="plc-fila"><span class="plc-fila-texto"><span class="plc-nombre">${esc(t.nombre)}</span><span class="plc-detalle">${t.semestre}.° semestre</span></span><input type="checkbox" data-pc="pide" data-pc-arg="${esc(t.clave)}" data-pc-id="q-${esc(t.clave)}" ${pide.has(t.clave)?'checked':''}></label></li>`;
   const cerca=lista.filter(t=>t.semestre<=semestres[1]||semestres.length===1),lejos=lista.filter(t=>!cerca.includes(t));
   return `<section class="plc-bloque"><h3 class="plc-titulo">¿Qué ramos piden ${esc(nombre)}?</h3><p class="plc-nota">De estos no tenemos el prerrequisito. Marca los que lo piden y el cálculo deja de suponer.</p>
@@ -262,13 +269,13 @@ function planQuienPideHTML(p,clave,nombre){
 }
 function planSiHTML(p){
   const x=p.impacto.find(i=>i.clave===p.si);
-  if(!x){p.si=null;return planPrincipalHTML(p);}
-  const claves=new Set([p.si,...p.ademas]),f=planFuentes(p),hoy=planArmar(S,f,new Set(),true,p.completa),con=planArmar(S,f,claves,true,p.completa),a=p.ademas.size?planAtraso(p.completa,claves):x;
-  if(!con.pos||!hoy.pos){p.si=null;return planPrincipalHTML(p);}
+  if(!x){p.si=null;return p.ancho?'':planPrincipalHTML(p);}
+  const claves=new Set([p.si,...p.ademas]),f=planFuentes(p),hoy=planArmar(planE(),f,new Set(),true,p.completa),con=planArmar(planE(),f,claves,true,p.completa),a=p.ademas.size?planAtraso(p.completa,claves):x;
+  if(!con.pos||!hoy.pos){p.si=null;return p.ancho?'':planPrincipalHTML(p);}
   const mueve=con.tareas.map((t,i)=>({t,i,antes:con.antes[i]})).filter(({i,antes})=>antes===null||antes!==con.pos[i]).sort((m,n)=>(n.antes===null)-(m.antes===null)||con.pos[m.i]-con.pos[n.i]);
   const detalle=a.atraso?`${planSemestres(a.atraso)} después que en tu plan de hoy.`:a.max||!a.seguro?'Con lo que sabemos, igual que en tu plan de hoy.':'Igual que en tu plan de hoy: no te atrasa.';
   const otros=p.impacto.filter(i=>i.clave!==p.si);
-  return `<div class="modal-title">${esc(x.nombre)}</div>
+  return `${planTituloHTML(p,x.nombre)}
     <section class="plc-final" aria-live="polite"><p class="plc-final-rotulo">Si lo repruebas o lo botas${p.ademas.size?`, y también ${esc(planNombres(p,p.ademas))}`:''}, terminas en</p>
     <p class="plc-final-fecha">${esc(con.periodos[con.semestres-1])}</p><p class="plc-final-detalle">${detalle}</p></section>
     ${planDudas(a,planEximidos(p.completa,p.si)).map(d=>`<p class="plc-nota">${esc(d)}</p>`).join('')}
@@ -282,14 +289,17 @@ function planSiHTML(p){
 // ── Un ramo ─────────────────────────────────────────────────────────────────
 function planRamoHTML(p){
   const plan=p.plan,i=plan.tareas.findIndex(t=>t.clave===p.ramo),t=plan.tareas[i];
-  if(!t||!plan.pos){p.ramo=null;return planPrincipalHTML(p);}
-  const m=planMotivo(plan,i),s=plan.pos[i],g=planGuardado(),cuando=plan.periodos[s],donde=n=>{const j=plan.tareas.findIndex(x=>x.nombre===n);return j>=0?`${n} (${plan.periodos[plan.pos[j]]})`:n;};
+  if(!t||!plan.pos){p.ramo=null;return p.ancho?'':planPrincipalHTML(p);}
+  const m=planMotivo(plan,i),s=plan.pos[i],g=planGuardado(planE()),cuando=plan.periodos[s],donde=n=>{const j=plan.tareas.findIndex(x=>x.nombre===n);return j>=0?`${n} (${plan.periodos[plan.pos[j]]})`:n;};
   const lineas=[];
-  if(t.pospuesto&&t.pospuesto===s)lineas.push('Lo pusiste tú en este semestre o después.');
-  else if(m.frenan.length)lineas.push(`Va después de ${proximoLista(m.frenan)}.`);
+  if(t.quiere===s)lineas.push('Lo pusiste tú en este semestre. El resto del plan se acomoda alrededor.');
+  else if(t.quiere!==undefined)lineas.push(`Lo pusiste en ${planPeriodos(plan.primero,t.quiere+1)[t.quiere]}, pero ya no alcanza: es lo más cerca que cabe.`);
+  else if(t.pospuesto&&t.pospuesto===s)lineas.push('Lo pusiste tú en este semestre o después.');
+  else if(m.frenan.length); // Lo dice «Necesita», con sus semestres.
   else if(s===0)lineas.push('Ya lo puedes tomar.');
   else if(s===t.ideal)lineas.push('Es el semestre en que lo pone tu malla.');
   else lineas.push('Quedó acá para repartir la carga sin alargar la carrera.');
+  if(t.atrasado&&!t.reprobado)lineas.push('Tu malla lo pone en un semestre que ya pasaste.');
   if(t.dura>1)lineas.push(t.sigue?`Ya lo empezaste: te ${t.dura===1?'queda 1 semestre':`quedan ${t.dura} semestres`}.`:`Ocupa ${t.dura} semestres seguidos.`);
   if(t.porSerie)lineas.push('El orden sale de la malla: no tenemos su prerrequisito oficial.');
   if(m.necesita.length)lineas.push(`Necesita: ${proximoLista(m.necesita.map(donde))}.`);
@@ -298,10 +308,10 @@ function planRamoHTML(p){
   if(t.pideCreditos)lineas.push(`Pide ${t.pideCreditos} créditos aprobados. Los contamos suponiendo que llevas tus electivos al día.`);
   if(t.exige.length)lineas.push(`También exige: ${proximoLista(t.exige)}. Confírmalo con tu escuela.`);
   if(t.circular)lineas.push('El catálogo se contradice en sus requisitos. Confírmalo con tu escuela.');
-  if(t.restriccion&&!t.pideCreditos)lineas.push(`El catálogo agrega: ${t.restriccion}.`);
+  if(t.restriccion&&!t.pideCreditos&&!t.condicional)lineas.push(`El catálogo agrega: ${t.restriccion}.`);
   if(t.aprueban!==null)lineas.push(`Aprueba el ${t.aprueban}% de quienes lo cerraron en GradeHub.`);
   const dictaPor=t.dictaPor==='uc'?'La UC anunció que se dicta un solo semestre.':t.dictaPor==='buscacursos'?'En BuscaCursos aparece en un solo semestre del año.':'';
-  const periodos=planPeriodos(plan.primero,Math.max(plan.semestres,t.pospuesto+1)+4),dicta=t.dicta===1||t.dicta===2?String(t.dicta):'ambos';
+  const periodos=planPeriodos(plan.primero,Math.max(plan.semestres,t.pospuesto+1,(t.quiere||0)+1)+4),dicta=t.dicta===1||t.dicta===2?String(t.dicta):'ambos';
   if(!p.suponer.size){
     const x=rutaSiFallaEn(plan.tareas,plan.opciones,plan,i),hasta=rutaPuedeEsperar(plan.tareas,plan.opciones,plan,i);
     if(x.atraso!==null)lineas.unshift(x.atraso?`Si lo repruebas o lo botas, terminas ${planSemestres(x.atraso)} después.`:x.max||!x.seguro?'Con lo que sabemos, reprobarlo no te atrasa.':'Reprobarlo no te atrasa.',...planDudas(x,planEximidos(p.completa,t.clave)));
@@ -309,11 +319,11 @@ function planRamoHTML(p){
     else if(x.atraso)lineas.push('No tiene holgura: si lo dejas para después, terminas después.');
   }
   const op=(v,texto,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(texto)}</option>`;
-  return `<div class="modal-title">${esc(t.nombre)}</div>
+  return `${planTituloHTML(p,t.nombre)}
     <p class="plc-ramo-cuando"><span class="plc-periodo">${esc(cuando)}</span>${t.sigla?` · ${esc(t.sigla)}`:''}${typeof t.creditosReales==='number'?` · ${planCuantos(t.creditosReales,'crédito','créditos')}`:''}</p>
+    <label class="plc-campo"><span>Semestre</span><select data-pc="en" data-pc-id="en">${op('','Automático',t.quiere===undefined&&!t.pospuesto)}${t.quiere===undefined&&t.pospuesto?op('desde',`Desde ${(g.desde||{})[t.clave]}`,true):''}${periodos.map(x=>op(x,x,(g.en||{})[t.clave]===x)).join('')}</select></label>
     <ul class="plc-motivos">${lineas.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
-    <label class="plc-campo"><span>No tomarlo antes de</span><select data-pc="desde" data-pc-id="desde">${op('','Cuando se pueda',!t.pospuesto)}${periodos.slice(1).map(x=>op(x,x,(g.desde||{})[t.clave]===x)).join('')}</select></label>
-    <label class="plc-campo"><span>Se dicta</span><select data-pc="dicta" data-pc-id="dicta">${op('ambos','Todos los semestres',dicta==='ambos')}${op('1','Solo el primero',dicta==='1')}${op('2','Solo el segundo',dicta==='2')}</select></label>
+    <label class="plc-campo"><span>Se dicta</span><select data-pc="dicta" data-pc-id="dicta">${op('ambos','Cada semestre',dicta==='ambos')}${op('1','Solo el primero',dicta==='1')}${op('2','Solo el segundo',dicta==='2')}</select></label>
     ${dictaPor?`<p class="plc-nota">${dictaPor}</p>`:''}
     ${t.sigue||t.dura>2||(t.dura===2&&!(g.dura||{})[t.clave])?'':`<label class="plc-campo"><span>Dura</span><select data-pc="dura" data-pc-id="dura">${op('1','Un semestre',t.dura===1)}${op('2','Todo el año',t.dura===2)}</select></label>`}
     ${planQuienPideHTML(p,t.clave,t.nombre)}
@@ -323,8 +333,9 @@ function planRamoHTML(p){
 
 // ── Cambios ─────────────────────────────────────────────────────────────────
 function planGuardar(cambiar){
-  const actual=JSON.parse(JSON.stringify(planGuardado()));
+  const actual=JSON.parse(JSON.stringify(planGuardado(planE())));
   cambiar(actual);
+  if(_planCarrera.prueba){_planCarrera.prueba.plan=copiarPlanCarrera(actual);planRehacer();return;}
   S.planCarrera=copiarPlanCarrera(actual);
   save();planRehacer();
   // La ficha que quedó abajo puede tener el aviso con lo que se acaba de cambiar.
@@ -342,14 +353,15 @@ function planLimitesCarga(plan){
   return [plan.conCreditos?paso*4:1,Math.max(plan.topeNormal+paso*4,plan.opciones.tope),paso];
 }
 function planMostrar(clave,donde='ramo'){
-  _planCarrera[donde]=clave;planPintar();
-  const hoja=document.querySelector('.modal-sheet');
-  if(clave!==null){_planCarrera.scroll=hoja?hoja.scrollTop:0;if(hoja)hoja.scrollTop=0;const t=document.querySelector('#pc-raiz .modal-title');if(t){t.tabIndex=-1;t.focus({preventScroll:true});}}
+  const p=_planCarrera;p.si=p.ramo=null;p[donde]=clave;planPintar();
+  if(clave===null)return;
+  const caja=document.querySelector(p.ancho?'#pc-raiz .plc-lado':'.modal-sheet');if(caja)caja.scrollTop=0;
+  const t=document.querySelector(p.ancho?'#pc-raiz .plc-lado-titulo':'#pc-raiz .modal-title');if(t){t.tabIndex=-1;t.focus({preventScroll:true});}
 }
 function planVolver(){
   const p=_planCarrera,id=p.si!==null?'si-'+p.si:'r-'+p.ramo;p.ramo=p.si=null;p.ademas.clear();planPintar();
   const boton=[...document.querySelectorAll('#pc-raiz [data-pc-id]')].find(x=>x.dataset.pcId===id);
-  boton?.focus({preventScroll:true});boton?.scrollIntoView?.({block:'center'});
+  boton?.focus({preventScroll:true});if(!p.ancho)boton?.scrollIntoView?.({block:'center',inline:'nearest'});
 }
 const planEnVista=()=>_planCarrera.si??_planCarrera.ramo;
 function planSuponer(claves){
@@ -363,9 +375,17 @@ const PLAN_ACCIONES={
   pedir:()=>openSettings('sugerencias',{volverA:'Inicio'}),
   requisitos:()=>planTraerRequisitos(_planCarrera),
   volver:()=>planVolver(),
-  ramo:clave=>planMostrar(clave),
+  // Tocar el ramo abierto lo cierra: en computador la carta sigue a la vista.
+  ramo:clave=>_planCarrera.ramo===clave?planVolver():planMostrar(clave),
+  usar:()=>planUsarMajor(),
+  dejar:()=>planProbarMajor(S.carrera),
+  supuestos:()=>{
+    const p=_planCarrera;p.si=p.ramo=null;p.abiertos.add('supuestos');planPintar();
+    const s=document.querySelector('#pc-raiz [data-pc-id="supuestos"]');s?.focus({preventScroll:true});s?.scrollIntoView?.({block:'start'});
+  },
   si:clave=>{
-    const p=_planCarrera;p.ademas.clear();planMostrar(clave,'si');
+    const p=_planCarrera;if(p.si===clave){planVolver();return;}
+    p.ademas.clear();planMostrar(clave,'si');
     const x=p.impacto.find(i=>i.clave===clave);
     if(x&&typeof track==='function')track('plan_carrera_si_repruebo',{atraso:x.atraso,min:x.min,max:x.max});
   },
@@ -383,7 +403,7 @@ const PLAN_ACCIONES={
     _planCarrera.abiertos.add('ajustes');planPintar();
     const b=document.querySelector('#pc-raiz [data-pc-id="electivo-mas"]');b?.focus({preventScroll:true});b?.scrollIntoView?.({block:'center'});
   },
-  pausa:periodo=>planPoner('pausas',periodo,(planGuardado().pausas||{})[periodo]?null:true),
+  pausa:periodo=>planPoner('pausas',periodo,(planGuardado(planE()).pausas||{})[periodo]?null:true),
   falta:clave=>planPoner('estados',clave,'falta'),
   aprobado:clave=>{_planCarrera.ramo=null;planPoner('estados',clave,'aprobado');},
   no:clave=>{_planCarrera.ramo=null;planPoner('estados',clave,'no');},
@@ -402,14 +422,15 @@ function planAlTocar(e){
 }
 function planAlCambiar(e){
   const c=e.target,p=_planCarrera,clave=planEnVista(),arg=c.dataset.pcArg;
+  if(c.dataset.pc==='major'){planProbarMajor(c.value);return;}
   if(clave===null)return;
   if(c.dataset.pc==='ademas'){p.ademas[c.checked?'add':'delete'](arg);planPintar();}
   if(c.dataset.pc==='pide'){
-    const pide=new Set(((planGuardado().piden||{})[clave]||'').split(';').filter(Boolean));
+    const pide=new Set(((planGuardado(planE()).piden||{})[clave]||'').split(';').filter(Boolean));
     pide[c.checked?'add':'delete'](arg);planPoner('piden',clave,pide.size?[...pide].join(';'):null);
   }
   if(c.dataset.pc==='dura')planPoner('dura',clave,c.value==='2'?2:null);
-  if(c.dataset.pc==='desde')planPoner('desde',clave,c.value||null);
+  if(c.dataset.pc==='en'&&c.value!=='desde')planMover(clave,c.value||null);
   if(c.dataset.pc==='dicta')planPoner('dicta',clave,c.value==='ambos'?'ambos':Number(c.value));
 }
 // Lleva los ramos del próximo semestre al armador de siempre.

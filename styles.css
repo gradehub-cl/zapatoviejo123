@@ -10494,7 +10494,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .plc-fila-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
 .plc-nombre{font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere;}
 .plc-detalle{font-size:.8125rem;line-height:1.35;font-weight:400;color:var(--fg2);font-variant-numeric:tabular-nums;}
-.plc-electivo{color:var(--fg2);}
 .plc-ver{flex:none;width:18px;height:18px;color:var(--fg3);}
 .plc-atraso{flex:none;max-width:45%;text-align:right;font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 .plc-atraso-si{font-weight:700;color:var(--fg);}
@@ -10506,9 +10505,6 @@ label.plc-fila{cursor:pointer;}
 .plc-ruta li::before{content:'';position:absolute;left:3px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--fg);}
 .plc-ruta li:not(:last-child)::after{content:'';position:absolute;left:7px;top:23px;bottom:-14px;width:1px;background:var(--fg3);}
 .plc-ruta .plc-fila{border-bottom:0;}
-.plc-semestre{margin-top:14px;}
-.plc-semestre-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.plc-semestre-cab h4{margin:0;font-size:.9375rem;font-weight:700;}
 .plc-periodo{font-variant-numeric:tabular-nums;}
 .plc-pausa{flex:none;font-weight:500;font-size:.8125rem;}
 .plc-plegable{margin-top:8px;border-bottom:1px solid var(--border);}
@@ -10537,6 +10533,118 @@ label.plc-fila{cursor:pointer;}
 .plc-marcas{display:flex;flex-wrap:wrap;gap:0 24px;border-top:1px solid var(--border);}
 .plc-esq{width:55%;height:40px;margin:6px 0 16px;}
 .plc-esq-bloque{height:260px;}
+/* ── El plan a pantalla completa (src/plan-carrera/tablero.js) ────────────────
+   La carrera en columnas. Teléfono: se desliza de lado dentro de la hoja.
+   Computador (≥1000 px): tablero al centro y el detalle del ramo a la derecha. */
+.plc-tablero{position:relative;margin:14px -20px 0;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;}
+.plc-tablero:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+.plc-cols{position:relative;display:flex;align-items:stretch;gap:12px;width:max-content;padding-bottom:8px;}
+.plc-col{flex:none;display:flex;flex-direction:column;width:158px;}
+.plc-col>header{min-height:58px;padding:4px 2px 8px;}
+.plc-col h4{margin:0;font-size:1rem;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
+.plc-col header p{margin:0;font-size:.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-barra-carga{display:block;height:3px;margin-top:6px;border-radius:2px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden;}
+.plc-barra-carga>i{display:block;height:100%;border-radius:2px;background:var(--fg2);}
+.plc-col>ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.plc-carta{display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:100%;min-height:66px;padding:8px 10px;border:0;border-radius:8px;background:var(--card);color:var(--fg);font:inherit;text-align:left;box-shadow:inset 0 0 0 1px transparent;}
+button.plc-carta{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
+.plc-carta-nombre{font-size:.875rem;line-height:1.28;font-weight:600;overflow-wrap:anywhere;}
+.plc-carta-pie{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:.75rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-carta-sub{flex:1 1 auto;}
+.plc-carta-marca{font-weight:700;color:var(--fg);}
+.plc-carta-nota{font-size:.9375rem;font-weight:700;color:var(--fg);}
+.plc-carta-mal{color:var(--red);}
+.plc-carta-hecha,.plc-carta-fallo{background:color-mix(in srgb,var(--fg) 5%,transparent);}
+.plc-carta-hecha .plc-carta-nombre,.plc-carta-fallo .plc-carta-nombre{font-weight:500;color:var(--fg2);}
+.plc-carta-ahora{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 34%,transparent);}
+.plc-carta-electivo{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--fg) 26%,transparent);}
+.plc-carta-electivo .plc-carta-nombre{color:var(--fg2);}
+/* Lo que la persona puso a mano. */
+.plc-carta-puesta .plc-carta-sub::before{content:'';display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--primary);}
+.plc-carta.plc-antes,.plc-carta.plc-despues{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--primary) 55%,transparent);}
+.plc-carta[aria-current="true"]{box-shadow:inset 0 0 0 2.5px var(--primary);}
+.plc-carta:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.plc-lineas{position:absolute;inset:0 auto auto 0;z-index:1;pointer-events:none;overflow:visible;}
+.plc-lineas path{fill:none;stroke:var(--primary);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.plc-libre>header,.plc-libre>ul{opacity:.75;}
+.plc-col .plc-pausa{align-self:flex-start;margin:2px 0 0 2px;color:var(--fg2);}
+.plc-extra{display:none;}
+.plc-pista{margin:8px 0 14px;}
+.plc .plc-final-major .plc-final-rotulo{grid-column:1/-1;margin-bottom:4px;font-size:1.375rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg);}
+.plc .plc-final-major .plc-final-detalle{grid-column:1/-1;max-width:62ch;}
+.plc-ramo-cuando+.plc-campo{margin-bottom:12px;border-bottom:1px solid var(--border);}
+.plc-major{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0 0 12px;}
+.plc-major label{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 100%;font-size:.9375rem;}
+.plc-major select{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;text-overflow:ellipsis;}
+.plc-major-falta select{border-color:var(--primary);font-weight:600;}
+.plc-major select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.plc-prueba{font-size:.8125rem;color:var(--fg2);}
+@media(max-width:999.98px){
+  #modal .modal-sheet:has(.plc-tablero,.plc-ramo-cuando),.app-nativa #modal .modal-sheet:has(.plc-tablero,.plc-ramo-cuando){height:100dvh;max-height:none;max-width:none;}
+}
+@media(max-width:767px){
+  #modal .modal-sheet:has(.plc-tablero,.plc-ramo-cuando),.app-nativa #modal .modal-sheet:has(.plc-tablero,.plc-ramo-cuando){padding-top:calc(16px + env(safe-area-inset-top,0px));border:0;border-radius:0;box-shadow:none;}
+  #modal .modal-sheet:has(.plc-tablero,.plc-ramo-cuando) .hoja-barra{top:calc(-16px - env(safe-area-inset-top,0px));margin-top:calc(-16px - env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));}
+}
+@media(min-width:1000px){
+  .modal-overlay:has(#pc-raiz),.app-nativa .modal-overlay:has(#pc-raiz){align-items:stretch;justify-content:stretch;padding:0;}
+  .modal-sheet:has(#pc-raiz),.app-nativa #modal .modal-sheet:has(#pc-raiz){display:flex;flex-direction:column;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;}
+  .modal-sheet:has(#pc-raiz) #modal-content{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .plc{display:flex;flex-direction:column;flex:1;min-height:0;}
+  /* Cargando o sin malla: el mensaje al centro, no pegado a una esquina. */
+  .plc:not(:has(.plc-cab)){align-self:center;justify-content:center;width:min(440px,90vw);}
+  .plc:not(:has(.plc-cab)) .plc-esq-bloque{flex:none;}
+  .plc-cab{display:flex;align-items:center;gap:20px;flex:none;padding:8px 16px 8px 28px;border-bottom:1px solid var(--border);}
+  .plc .plc-cab .modal-title{flex:none;margin:0;font-size:1.125rem;}
+  .plc-aire{flex:1;}
+  .plc-cab .btn-confirm{flex:none;width:auto;min-height:44px;margin:0;padding:0 18px;font-size:.9375rem;}
+  .plc-cab .plc-major{flex:0 1 auto;flex-wrap:nowrap;min-width:0;margin:0;}
+  .plc-cab .plc-major label{flex:0 1 auto;}
+  .plc-cab .plc-major select{width:300px;}
+  .plc-cab .plc-major :is(.plc-enlace,.plc-prueba){flex:none;white-space:nowrap;}
+  .plc-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;}
+  .plc-centro{display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .plc-resumen{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px 40px;flex-wrap:wrap;gap:6px 40px;padding:14px 28px 10px;}
+  .modal-sheet .plc .plc-resumen .plc-final{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 20px;flex:1 1 600px;margin:0;padding:0;border-radius:0;background:none;}
+  .plc-resumen .plc-final-rotulo{align-self:end;}
+  .plc-resumen .plc-final-fecha{grid-column:1;grid-row:1 / 3;}
+  .plc-resumen .plc-final-detalle{align-self:start;}
+  /* El contador de electivos está a la vista: el atajo sobra. */
+  .plc-resumen [data-pc="electivos"]{display:none;}
+  .plc-resumen [data-pc="normal"]{grid-column:2;}
+  .plc-resumen .plc-final .plc-final-fecha{font-size:2.75rem;}
+  .plc-controles{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;}
+  .plc-controles{flex:none;max-width:100%;}
+  .plc-controles .plc-modos{order:3;margin:0;}
+  .plc-controles .plc-modos button{padding:4px 12px;white-space:nowrap;}
+  .plc-controles .plc-paso{gap:14px;}
+  .plc-controles .plc-paso-texto{font-size:.875rem;}
+  .plc-tablero{flex:1;min-height:0;margin:0;padding:0 28px;overflow:auto;overscroll-behavior:contain;}
+  .plc-cols{min-height:100%;padding-bottom:20px;}
+  .plc-cols{gap:12px;}
+  .plc-col{width:154px;border-radius:12px;}
+  /* El fondo tapa las cartas que pasan por debajo; las líneas quedan bajo él. */
+  .plc-col>header{position:sticky;top:0;z-index:2;background:var(--fondo-hoja);}
+  .plc-lado{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;border-left:1px solid var(--border);}
+  .plc-lado>:first-child{margin-top:0;}
+  .plc-lado .plc-fila>.plc-ver{display:none;}
+  .plc-lado .plc-atraso{white-space:nowrap;}
+  .plc-lado-titulo{margin:0 0 4px;font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;}
+  .plc-lado .plc-final .plc-final-fecha{font-size:2rem;}
+  .plc-lado .modal-btns{position:sticky;bottom:-28px;margin:18px -20px -28px;padding:12px 20px;background:var(--fondo-hoja);border-top:1px solid var(--border);}
+  .plc-carta[draggable="true"]{cursor:grab;}
+  .plc-moviendo .plc-extra{display:flex;}
+  .plc-moviendo .plc-col[data-s]{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 14%,transparent);}
+  .plc-col.plc-encima{background:color-mix(in srgb,var(--primary) 10%,transparent);box-shadow:0 0 0 2px var(--primary);}
+  .plc-encima>header{background:none;}
+}
+@media(min-width:1000px) and (max-width:1199.98px){
+  .plc-cuerpo{grid-template-columns:minmax(0,1fr) 296px;}
+  .plc-controles{gap:4px 18px;}
+  .plc-controles .plc-paso{gap:8px;}
+}
+@media(hover:hover){button.plc-carta:hover{background:color-mix(in srgb,var(--fg) 4%,var(--card));}}
 
 /* De tu agente (#1444): avisos del agente y propuestas por revisar, en Inicio,
    en la web y en la app, donde estaba «Hoy». Lista agrupada al estilo iOS: filas de 44 pt o más,
