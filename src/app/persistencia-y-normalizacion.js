@@ -835,6 +835,8 @@ function normalize(data) {
   // Enlace de cada ramo a su Canvas, traído de Mi UC (portal-uc.js). Igual.
   if(data.canvasCursosUC!==undefined)data.canvasCursosUC=typeof copiarCanvasCursosUC==='function'?copiarCanvasCursosUC(data.canvasCursosUC):null;
   if(data.registroUC!==undefined)data.registroUC=typeof copiarRegistroUC==='function'?copiarRegistroUC(data.registroUC):null;
+  // Requisitos que la persona marcó como aprobados (avance-curricular.js, 2026-12-30). Igual.
+  if(data.aprobadosSinNota!==undefined)data.aprobadosSinNota=typeof copiarAprobadosSinNota==='function'?copiarAprobadosSinNota(data.aprobadosSinNota):{};
   return data;
 }
 // Saneo de S.planCarrera: lo que la persona ajustó en su plan, no el plan (se

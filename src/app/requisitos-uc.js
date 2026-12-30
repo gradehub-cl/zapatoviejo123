@@ -200,6 +200,8 @@ function requisitosDesdeEstado(estado){
   // Lo que la UC da por aprobado en la ficha (convalidaciones incluidas).
   const deUC=e.tenant==='uc'&&e.registroUC&&Array.isArray(e.registroUC.aprobadas)?e.registroUC.aprobadas:[];
   deUC.forEach(s=>{aprobadas.add(s);pendientes.delete(s);});
+  // Lo que marcó con «Ya lo aprobé». No dice nada del resto de su historial.
+  if(e.tenant==='uc'&&e.aprobadosSinNota)Object.keys(e.aprobadosSinNota).forEach(s=>{aprobadas.add(s);pendientes.delete(s);});
   const conHistorial=deHistorial||deUC.length>0;
   const cursando=new Set([...pendientes,...(e.ramos||[]).map(r=>requisitosSiglaUC(r,e.tenant)).filter(Boolean)]);
   // En el primer semestre de la carrera no hay semestres pasados que cargar:
