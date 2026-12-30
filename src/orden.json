@@ -165,6 +165,7 @@
     "src/profesor/admin-pautas.js",
     "src/profesor/admin-estadisticas.js",
     "src/profesor/admin-hoy.js",
+    "src/profesor/admin-cartas.js",
     "src/profesor/fin-de-archivo.js"
   ],
   "wrapped.js": [
@@ -187,6 +188,7 @@
     "src/hojas/imagen-horario.js",
     "src/hojas/boleta-stand.js",
     "src/hojas/ramos-en-espera.js",
+    "src/hojas/carta-ramo.js",
     "src/hojas/fin-de-archivo.js"
   ],
   "herramientas.js": [
@@ -258,6 +260,7 @@
     "src/render-main/profesor-calificar.js",
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
+    "src/render-main/carta-ramo.js",
     "src/render-main/pronostico-ramo.js",
     "src/render-main/ruta-ramo.js",
     "src/render-main/ramos-profes.js",

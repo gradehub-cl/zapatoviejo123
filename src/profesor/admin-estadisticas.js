@@ -385,6 +385,7 @@ async function pintarPanelAdmin(raiz){
   if(typeof pintarDenunciasUsuariosAdmin==='function')pintarDenunciasUsuariosAdmin(raiz);
   if(typeof pintarCentrosAdmin==='function')pintarCentrosAdmin(raiz);
   pintarComentariosAdmin(raiz);
+  if(typeof pintarCartasAdmin==='function')pintarCartasAdmin(raiz);
   contarHoyAdmin(raiz);
   enlazarTemaFestivoAdmin(raiz);
   enlazarGraficosAdmin(raiz,crecimiento,ahora);

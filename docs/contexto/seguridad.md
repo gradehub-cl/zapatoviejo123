@@ -224,6 +224,23 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
   docente oculto, la reaplicación y el rechazo atómico de cargas incompletas.
   Guía operativa y atribución: [Buscacursos UC](../buscacursos-uc.md).
 
+### Carta al que viene · auditoría preparada, 2026-12-30
+
+`supabase/ramo_cartas.sql`, sin aplicar al escribir esto. Pruebas con PGlite y
+varias cuentas en `tests/ramo-cartas-sql.test.js`.
+
+- **Acceso:** `ramo_cartas` y `ramo_carta_lecturas` tienen RLS sin políticas y sin
+  permisos para `anon` ni `authenticated`. Todo pasa por ocho RPC con sesión y
+  `search_path=''`; las dos del panel exigen administrador con MFA.
+- **Quién ve qué:** el autor, su texto, su estado y cuántas personas marcaron «Me
+  sirvió». Quien recibe, texto, período y la nota si el autor la mostró. El panel,
+  texto y ramo. Ninguna respuesta trae `user_id` ni sección.
+- **Publicación:** solo llega la versión exacta que alguien aprobó; editarla la
+  devuelve a revisión. Un reporte la esconde de todos hasta decidir de nuevo.
+- **Anonimato:** mínimo cinco cuentas con nota final en ese ramo y período.
+- **Borrado:** `ON DELETE CASCADE` desde `auth.users` en las dos tablas, y
+  «Borrar mi carta». `admin.acciones` guarda el id de la carta, no su texto.
+
 ### Calificaciones de ramos · auditoría preparada, 2026-11-03
 
 `supabase/ramo_calificaciones.sql` se aplica manualmente después de
