@@ -215,18 +215,27 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
 function pluginCompartir(){
   return enAppNativa()&&!enAppIOS()&&window.Capacitor.Plugins?.GradeHubCompartir||null;
 }
+async function datosArchivoAndroid(archivo,nombre=archivo.name){
+  const base64=await new Promise((ok,mal)=>{
+    const r=new FileReader();
+    r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>mal(r.error);
+    r.readAsDataURL(archivo);
+  });
+  return {nombre,tipo:(archivo.type||'application/octet-stream').split(';')[0],base64};
+}
 async function compartirAndroid({title,text,url,files}={}){
   const datos={titulo:title||'',texto:[text,url].filter(Boolean).join(' ')};
-  const archivo=files&&files[0];
-  if(archivo){
-    datos.nombre=archivo.name;datos.tipo=(archivo.type||'application/octet-stream').split(';')[0];
-    datos.base64=await new Promise((ok,mal)=>{
-      const r=new FileReader();
-      r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>mal(r.error);
-      r.readAsDataURL(archivo);
-    });
-  }
+  if(files&&files[0])Object.assign(datos,await datosArchivoAndroid(files[0]));
   await pluginCompartir().compartir(datos);
+}
+// Una imagen queda en la galería (desde el versionCode 4 y Android 10). Si no
+// se puede, se abre la hoja de compartir, como con cualquier otro archivo.
+async function guardarEnAndroid(blob,nombre){
+  const plugin=pluginCompartir();
+  if(/^image\//.test(blob.type)&&typeof plugin.guardarImagen==='function'){
+    try{await plugin.guardarImagen(await datosArchivoAndroid(blob,nombre));showToast('Imagen guardada en tu galería');return;}catch(e){}
+  }
+  await compartirAndroid({files:[new File([blob],nombre,{type:blob.type})]});
 }
 if(typeof navigator!=='undefined'&&pluginCompartir()&&typeof navigator.share!=='function'){
   navigator.canShare=d=>!d?.files||d.files.length===1;
@@ -236,8 +245,11 @@ if(typeof navigator!=='undefined'&&pluginCompartir()&&typeof navigator.share!=='
 // versiones de Android sin el plugin no tienen cómo, y se dice.
 function guardarArchivo(blob,nombre){
   if(enAppNativa()&&!enAppIOS()){
-    if(!pluginCompartir()){showToast('Tu versión de la app no puede guardar archivos. Se arregla con la próxima actualización de Google Play.',true);return false;}
-    compartirAndroid({files:[new File([blob],nombre,{type:blob.type})]}).catch(()=>showToast('No pudimos preparar el archivo',true));
+    if(!pluginCompartir()){
+      showToast('Para compartir o guardar esto, actualiza GradeHub.',true,{etiqueta:'Actualizar',alTocar:()=>abrirFuera(WRAPPED_TIENDA_ANDROID)});
+      return false;
+    }
+    guardarEnAndroid(blob,nombre).catch(()=>showToast('No pudimos preparar el archivo',true));
     return true;
   }
   const url=URL.createObjectURL(blob),a=document.createElement('a');
