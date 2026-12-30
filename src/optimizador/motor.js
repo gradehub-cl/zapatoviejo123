@@ -6,7 +6,8 @@
 //
 // QUÉ ES «MEJOR». Todo se mide en una sola unidad: horas de tu semana que se van
 // en algo que no es clase. Un día más en la U cuesta 3 h (ir, volver y partir el
-// día); una ventana cuesta lo que dura; un profe con peores opiniones que otro
+// día); una ventana cuesta lo que dura, y la mitad si solo es para llegar a una
+// ayudantía (o si la llena una); partir antes de las 9 cuesta 1 h; un profe con peores opiniones que otro
 // que calza cuesta hasta 4 h. Así cinco días sin ventanas le pueden ganar a
 // cuatro con nueve, que con «primero los días» nunca pasaba. Los pesos están en
 // OPT_PESOS y son una decisión, no un dato: por eso no se muestra el puntaje,
@@ -30,11 +31,14 @@
 // `margen` horas peor en las ofertas enormes (OPT_MARGENES); `incompleto` dice
 // que se cortó antes de poder asegurarlo. Las pruebas lo
 // comparan con fuerza bruta escrita aparte (tests/optimizador-horario.test.js).
-const OPT_PESOS={dia:3,ventana:1,ayudantiaTope:2,ayudantiaFuera:1,ayudantiaSola:1.5,cargado:1,profe:4,
+const OPT_PESOS={dia:3,ventana:1,ventanaAyu:.5,temprano:1,ayudantiaTope:2,ayudantiaFuera:1,ayudantiaSola:1.5,cargado:1,profe:4,
   dosCampus:2,campusPegados:6,tope:3,incompleto:2,sinCupos:60,cambio:25,firmeza:1};
 // Cuánto cuesta reaccionar a una sección llena: cambiar ese ramo, cambiar además
 // otro, o quedarse sin el ramo.
 const OPT_LLENA={cambiar:.5,moverOtro:4,perder:14};
+// Un ramo sin horario no topa con nada: si además tiene cupos de sobra (la
+// práctica de Ingeniería UC, 1.000), no es por donde partir.
+const OPT_MASIVO=200;
 const OPT_CARGADO=5; // desde el sexto módulo del día, un día pesa más
 // La búsqueda es exacta mientras es corta. Con 8 ramos y decenas de secciones hay
 // millones de horarios casi iguales: desde cierto número de pasos se deja de
@@ -111,6 +115,7 @@ function optGrupos(sigla,filas,pref,ctx){
     g.secciones.sort((a,b)=>costo(a)-costo(b)||a.seccion-b.seccion||a.nrc-b.nrc);
     g.preferido=g.secciones.some(s=>s.preferido);
     g.sinCupos=g.secciones.every(s=>s.cupos===0);
+    g.practica=!!g.falta&&!g.bloques.length&&filas.every(f=>f.creditos===0);
     g.igual=!cerca||g.secciones.some(s=>cerca.includes(Number(s.nrc)));
     g.fijo=new Int32Array(7);g.ayu=new Int32Array(7);g.duro=new Int32Array(7);g.fuera=0;
     for(const b of g.bloques){
@@ -136,6 +141,7 @@ function optPropio(g,w){
 function optReglas(modulos,trasAlmuerzo){
   const min=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;};
   const n=Math.max(0,...Object.keys(modulos).map(Number)),horas=new Float64Array(n+2);
+  let temprano=0;for(let m=1;m<=n;m++)if(modulos[m]&&min(modulos[m][0])<540)temprano|=1<<m;
   // Una ventana dura hasta que parte el módulo siguiente; el almuerzo no cuenta.
   for(let m=1;m<=n;m++)if(modulos[m]){
     const sig=modulos[m+1]&&m+1!==trasAlmuerzo?min(modulos[m+1][0]):min(modulos[m][1])+10;
@@ -146,7 +152,7 @@ function optReglas(modulos,trasAlmuerzo){
   // todavía podría caer otra clase.
   const suma=huecos=>{let s=0;for(let x=huecos;x;x&=x-1)s+=horas[31-Math.clz32(x&-x)];return s;};
   const huecos=m=>m?((1<<(31-Math.clz32(m)))-(m&-m))&~m:0;
-  return {trasAlmuerzo,huecos,ventana(m,tapable=0){
+  return {trasAlmuerzo,temprano,huecos,ventana(m,tapable=0){
     if(!m)return 0;
     if(tapable)return suma(huecos(m)&~tapable);
     if(memo[m]<0)memo[m]=suma(huecos(m));
@@ -154,14 +160,15 @@ function optReglas(modulos,trasAlmuerzo){
   }};
 }
 // Costo de un conjunto de grupos. Con `tapable` (por día, dónde pueden caer los
-// ramos que faltan) es un mínimo: nada que se agregue después lo baja.
-function optBase(elegidos,w,reglas,nCampus,tapable=null){
+// ramos que faltan; `conAyu`, contando sus ayudantías) es un mínimo: nada que se
+// agregue después lo baja.
+function optBase(elegidos,w,reglas,nCampus,tapable=null,conAyu=tapable){
   let c=0;
   for(const g of elegidos)c+=g.propio;
-  for(let d=0;d<7;d++)c+=optDia(elegidos,d,w,reglas,nCampus,tapable?tapable[d]:0);
+  for(let d=0;d<7;d++)c+=optDia(elegidos,d,w,reglas,nCampus,tapable?tapable[d]:0,conAyu?conAyu[d]:0);
   return c;
 }
-function optDia(elegidos,d,w,reglas,nCampus,libre){
+function optDia(elegidos,d,w,reglas,nCampus,libre,libreAyu=libre){
   const n=elegidos.length;
   let f=0,a=0,topes=0,topesAyu=0,c=0;
   for(let i=0;i<n;i++){
@@ -172,8 +179,10 @@ function optDia(elegidos,d,w,reglas,nCampus,libre){
   if(!f&&!a)return 0;
   if(f){
     const hechos=optBits(f);
-    c+=w.dia+w.ventana*reglas.ventana(f,libre)+(hechos>OPT_CARGADO?w.cargado*(hechos-OPT_CARGADO):0)+w.tope*topes;
+    c+=w.dia+(w.ventana-w.ventanaAyu)*reglas.ventana(f,libre)+(f&reglas.temprano?w.temprano:0)+(hechos>OPT_CARGADO?w.cargado*(hechos-OPT_CARGADO):0)+w.tope*topes;
   }else if(!libre)c+=w.ayudantiaSola;
+  // El hueco hasta una ayudantía pesa menos: a ella se puede faltar.
+  c+=w.ventanaAyu*reglas.ventana(f|a,libreAyu);
   if(a)c+=w.ayudantiaTope*(topesAyu+optBits(a&f));
   if(nCampus>1&&f){
     let distintos=0,pegados=0;
@@ -330,8 +339,10 @@ function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MAR
     const m=faltan.length,propio=elegidos.reduce((a,g)=>a+g.propio,0)+w.firmeza*firme;
     let suma=0;
     for(const r of faltan){
-      let calzan=r.sobran;r.minimo=Infinity;
-      for(const g of r.grupos)calzan*=g.riesgo;
+      // Con topes permitidos, la que se descartó por topar igual puede servir de
+      // reemplazo: se cuentan todas, como en minimoDe, o el mínimo quedaría alto.
+      let calzan=suelto?1:r.sobran;r.minimo=Infinity;
+      for(const g of suelto?porSigla.get(r.sigla).grupos:r.grupos)calzan*=g.riesgo;
       for(const g of r.grupos){
         g.minimo=g.propio+(w.firmeza?w.firmeza*optPerdidaMinima(g,calzan/g.riesgo,suelto?1:r.topan):0);
         if(g.minimo<r.minimo)r.minimo=g.minimo;
@@ -341,18 +352,18 @@ function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MAR
     // Y ahora sección por sección: cuánto cuesta como mínimo la semana con ella
     // puesta, si los otros ramos caen donde mejor le vienen. La que ya no le gana
     // a lo encontrado se saca de esta rama; se sigue por el ramo que quede con menos.
-    const cae=faltan.map(r=>{const t=new Int32Array(7);for(const g of r.grupos)for(let d=0;d<7;d++)t[d]|=g.fijo[d];return t;});
+    const cae=faltan.map(r=>{const t=new Int32Array(14);for(const g of r.grupos)for(let d=0;d<7;d++){t[d]|=g.fijo[d];t[d+7]|=g.fijo[d]|g.ayu[d];}return t;});
     let sig=-1,hijos=null;const quedan=[];
     for(let i=0;i<m;i++){
-      const r=faltan[i],libre=new Int32Array(7),dia=new Float64Array(7),lista=[];
-      for(let j=0;j<m;j++)if(j!==i)for(let d=0;d<7;d++)libre[d]|=cae[j][d];
+      const r=faltan[i],libre=new Int32Array(14),dia=new Float64Array(7),lista=[];
+      for(let j=0;j<m;j++)if(j!==i)for(let d=0;d<14;d++)libre[d]|=cae[j][d];
       let total=propio+suma-r.minimo;
-      for(let d=0;d<7;d++)total+=dia[d]=optDia(elegidos,d,w,reglas,nCampus,libre[d]);
+      for(let d=0;d<7;d++)total+=dia[d]=optDia(elegidos,d,w,reglas,nCampus,libre[d],libre[d+7]);
       const t=tope()-margen;
       for(const g of r.grupos){
         let c=total+g.minimo;
         elegidos[n]=g;
-        for(let d=0;d<7;d++)if(g.fijo[d]|g.ayu[d])c+=optDia(elegidos,d,w,reglas,nCampus,libre[d])-dia[d];
+        for(let d=0;d<7;d++)if(g.fijo[d]|g.ayu[d])c+=optDia(elegidos,d,w,reglas,nCampus,libre[d],libre[d+7])-dia[d];
         if(c<=t)lista.push([c,g]);
       }
       elegidos.length=n;
@@ -496,19 +507,21 @@ function optPreparar(secciones,siglas,preferencias){
 }
 // Lo que se compara y se cuenta de un horario, sin pesos.
 function optMedidas(grupos,reglas){
-  const m={dias:0,ventanas:0,horas:0,profe:0,topes:0,ayudantias:0,cargados:[],campus:0};
+  const m={dias:0,ventanas:0,horas:0,profe:0,topes:0,ayudantias:0,cargados:[],campus:0,temprano:0};
   for(let d=0;d<7;d++){
     let f=0,a=0;const campus=new Set();
     for(const g of grupos){m.topes+=optBits(f&g.fijo[d]);f|=g.fijo[d];m.ayudantias+=optBits(a&g.ayu[d]);a|=g.ayu[d];if(g.fijo[d])campus.add(g.campusN);}
     m.ayudantias+=optBits(a&f);
     if(!f)continue;
-    m.dias++;m.ventanas+=optBits(reglas.huecos(f));m.horas+=reglas.ventana(f);
+    m.dias++;if(f&reglas.temprano)m.temprano++;m.ventanas+=optBits(reglas.huecos(f));m.horas+=reglas.ventana(f);
     if(optBits(f)>OPT_CARGADO)m.cargados.push(OPT_DIAS[d]);
     if(campus.size>1)m.campus++;
   }
   for(const g of grupos)m.profe+=g.secciones[0].profe;
   return m;
 }
+function optSobra(g,cupos){return !!g.falta&&!g.bloques.length&&cupos>=OPT_MASIVO;}
+function optMasUrgente(a,b){return a.sobra-b.sobra||b.perdida-a.perdida||(a.sigla<b.sigla?-1:1);}
 function optCombinacion(x,datos){
   const p=armadorPuntaje(x.grupos,datos.pref);
   // armadorPuntaje llama «tope» también a dos clases encima, que solo se dan si se permiten.
@@ -520,9 +533,9 @@ function optCombinacion(x,datos){
       .sort((a,b)=>armadorOrdenDia(a.dia)-armadorOrdenDia(b.dia)||a.modulo-b.modulo||a.sigla.localeCompare(b.sigla)),
     diasFijos:p.diasFijos,diasTotales:p.diasTotales,ventanas:p.ventanas,avisos:p.avisos,profesPreferidos:p.profesPreferidos,
     medidas:optMedidas(x.grupos,datos.reglas),costo:x.costo,
-    cambia:x.grupos.filter(g=>!g.igual).map(g=>g.sigla),
+    cambia:x.grupos.filter(g=>!g.igual).map(g=>g.sigla),practicas:x.grupos.filter(g=>g.practica).map(g=>g.sigla),
     // Dónde se pierde más si se llena: por ahí se parte a inscribir.
-    apuro:x.grupos.map((g,i)=>({sigla:g.sigla,perdida:x.perdidas[i]||0,cupos:g.secciones[0].cupos})).sort((a,b)=>b.perdida-a.perdida||(a.sigla<b.sigla?-1:1)),
+    apuro:x.grupos.map((g,i)=>({sigla:g.sigla,perdida:x.perdidas[i]||0,cupos:g.secciones[0].cupos,sobra:optSobra(g,g.secciones[0].cupos)})).sort(optMasUrgente),
   };
 }
 // Hasta `maximo` horarios que valen la pena mirar: el mejor en total y el mejor
@@ -592,9 +605,9 @@ function optimizarApuro(secciones,combinacion,preferencias){
   });
   if(grupos.some(g=>!g))return [];
   const {reglas,nCampus,maxTopes}=datos.opciones,base=optBase(grupos,w,reglas,nCampus);
-  return grupos.map((g,i)=>({sigla:g.sigla,perdida:optPerdida(grupos,i,datos.ramos[i],datos.ramos,w,reglas,nCampus,base,maxTopes),
-    cupos:g.secciones.find(s=>Number(s.nrc)===Number(combinacion.ramos.find(x=>x.sigla===g.sigla).secciones[0].nrc)).cupos}))
-    .sort((a,b)=>b.perdida-a.perdida||(a.sigla<b.sigla?-1:1));
+  return grupos.map((g,i)=>{const x={sigla:g.sigla,perdida:optPerdida(grupos,i,datos.ramos[i],datos.ramos,w,reglas,nCampus,base,maxTopes),
+    cupos:g.secciones.find(s=>Number(s.nrc)===Number(combinacion.ramos.find(x=>x.sigla===g.sigla).secciones[0].nrc)).cupos};x.sobra=optSobra(g,x.cupos);return x;})
+    .sort(optMasUrgente);
 }
 // Si se llena todo el horario elegido de un ramo, el cambio que menos rompe el
 // resto: primero mover la menor cantidad de ramos, después el mejor horario. Es

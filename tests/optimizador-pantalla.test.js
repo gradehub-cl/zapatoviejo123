@@ -99,6 +99,22 @@ console.log('\nSecciones sin horario publicado');
   chk('si solo falta la ayudantía, sigue compitiendo y se avisa',y.resultado.combinaciones.some(x=>x.ramos[0].secciones[0].nrc===ayu.nrc&&x.avisos.some(z=>z.tipo==='horario_incompleto'&&!z.falta)));
 }
 
+console.log('\nUn semestre con laboratorio a medias y práctica sin horario (30-12-2026)');
+{
+  const lab=(n,dia,modulo)=>sec('TST1003',n,[],1,{creditos:0,horario:[{dias:[dia],modulo,tipo:'LAB'},{dias:[],modulo:null,tipo:'LAB'}]});
+  const prac=sec('TST1004',1,[],1,{creditos:0,horario:[{dias:[],modulo:null,tipo:'CLAS'}],vacantes_total:1000,vacantes_disponibles:1000});
+  const f=[sec('TST1001',1,['L','W'],2,{creditos:10}),sec('TST1002',1,['M','J'],3,{creditos:10}),lab(1,'M',2),prac];
+  const d=armar(f),c=d.resultado.combinaciones[0],t=porque(d),avisos=ctx.proximoAvisosHorario(c).join();
+  chk('la práctica no tapa el día libre',/Viernes sin clases/.test(t));
+  chk('el laboratorio con hora no «falta»: está incompleto',!/Falta el horario de TST1003/.test(avisos)&&/horario completo de TST1003/.test(avisos));
+  chk('la práctica sí avisa que no tiene horario',/Falta el horario de TST1004/.test(avisos));
+  chk('la práctica con cupos de sobra va al final',c.apuro[c.apuro.length-1].sigla==='TST1004'&&!/Parte por TST1004/.test(t));
+  const pocos=armar([...f.slice(0,3),{...prac,vacantes_total:10,vacantes_disponibles:2}]).resultado.combinaciones[0];
+  chk('con pocos cupos sí puede ir primero',pocos.apuro[0].sigla==='TST1004');
+  const conCreditos=porque(armar([...f.slice(0,3),{...prac,creditos:10}]));
+  chk('un ramo con créditos y sin horario sigue sin prometer días',!/sin clases/.test(conCreditos));
+}
+
 console.log('\nPor dónde partir');
 {
   const f=[sec('TST1001',1,['L','W'],2,{vacantes_disponibles:40}),sec('TST1001',2,['L','W'],2,{vacantes_disponibles:40}),sec('TST1002',1,['L','W'],3,{vacantes_disponibles:2}),sec('TST1003',1,['L','W'],4,{vacantes_disponibles:40})];

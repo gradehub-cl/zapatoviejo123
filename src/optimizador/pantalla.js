@@ -131,8 +131,9 @@ function optRazones(c,i,resultado){
   if(!m)return {gana,cede};
   const libres=optDiasSinClases(c),libresTexto=optDiasLibresTexto(c,libres);
   const otra=(campo,valor)=>todas.findIndex((x,j)=>j!==i&&x.medidas[campo]===valor);
-  // Con un ramo sin horario no se sabe qué días quedan libres.
-  const sin=c.avisos.filter(a=>a.falta).map(a=>a.siglas[0]);
+  // Con un ramo sin horario no se sabe qué días quedan libres. Una práctica (sin
+  // créditos ni horario) no lo tapa: su aviso ya va bajo la grilla.
+  const sin=c.avisos.filter(a=>a.falta&&!c.practicas?.includes(a.siglas[0])).map(a=>a.siglas[0]);
   if(sin.length)cede.push(`Falta el horario de ${proximoLista(sin)}: los días y las ventanas pueden cambiar.`);
   else if(min){
     if(m.dias===min.dias&&seguro)gana.push(libres.length?`${libresTexto}. No se puede con menos días.`:'Usa los cinco días: con estos ramos no hay forma de dejar uno libre.');
@@ -154,6 +155,7 @@ function optRazones(c,i,resultado){
   for(const p of profes.sin.slice(0,1))cede.push(`En ${p.sigla} queda fuera ${p.nombre}: ${p.frase}.`);
   const nombres=Object.fromEntries(DIAS_HORARIO);
   if(m.cargados.length)cede.push(`${optMayuscula(proximoLista(m.cargados.map(d=>nombres[d].toLowerCase())))} con seis módulos o más.`);
+  if(m.temprano>1)cede.push(`Partes antes de las 9 ${m.temprano} días.`);
   if(m.campus)cede.push(`Cambias de campus ${m.campus===1?'un día':m.campus+' días'} entre clases.`);
   if(i===0)for(const t of optCostoAjustes(c))cede.push(t);
   return {gana,cede};
