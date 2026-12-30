@@ -2530,6 +2530,14 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 #m-hist-sem-ren{flex-wrap:wrap;}
 #m-hist-sem-ren .sem-picker-anio{flex-basis:6rem;}
 #m-hist-sem-ren .sem-picker-per{min-width:min(100%,10rem);}
+.hist-sin-nota-titulo{flex:1;min-width:0;display:grid;gap:3px;font-size:.75rem;color:var(--fg2);}
+.hist-sin-nota-titulo b{font-size:1rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
+.hist-sin-nota-lista{list-style:none;margin:0;padding:0;}
+.hist-sin-nota-fila{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.875rem;}
+.hist-sin-nota-fila:last-child{border-bottom:0;}
+.hist-sin-nota-fila small{flex-basis:100%;font-size:.75rem;color:var(--fg2);}
+.hist-sin-nota-quitar{flex:none;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font-family:var(--font-ui);font-size:.8125rem;font-weight:600;cursor:pointer;}
+.hist-sin-nota-quitar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .hist-acciones{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
 .hist-accion{flex:1 1 auto;min-height:44px;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;
   background:var(--card);color:var(--fg2);font:700 0.75rem var(--font-ui);cursor:pointer;
@@ -2892,6 +2900,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-req-detalle{margin:4px 0 0 16px;font-size:0.75rem;line-height:1.4;color:var(--fg2);}
 .px-enlace{min-height:44px;margin-left:16px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .px-req .px-enlace{margin-left:4px;min-height:auto;padding:12px 0;}
+.px-ya{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:16px;}
+.px-ya .px-enlace{margin:0;}
 /* Buscar ramos y profes (2026-12-14): filas de dos líneas con chevron, como una lista de iOS. */
 .bo-resultados .px-resultado.bo-fila{min-height:52px;padding:8px 10px 8px 12px;}
 .bo-texto{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}

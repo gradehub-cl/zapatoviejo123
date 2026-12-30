@@ -266,5 +266,6 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
           </div>`;
       });
     }
+    hist+=aprobadosSinNotaHTML();
     return hist+'</div>';
 }
