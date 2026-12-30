@@ -230,7 +230,7 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
 varias cuentas en `tests/ramo-cartas-sql.test.js`.
 
 - **Acceso:** `ramo_cartas` y `ramo_carta_lecturas` tienen RLS sin políticas y sin
-  permisos para `anon` ni `authenticated`. Todo pasa por siete RPC con sesión y
+  permisos para `anon` ni `authenticated`. Todo pasa por ocho RPC con sesión y
   `search_path=''`; las dos del panel exigen administrador con MFA.
 - **Quién ve qué:** el autor, su texto, su estado y cuántas personas marcaron «Me
   sirvió». Quien recibe, texto, período y la nota si el autor la mostró. El panel,

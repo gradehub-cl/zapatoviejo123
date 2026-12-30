@@ -46,7 +46,9 @@ opiniones salen sus cifras.
 Quien terminó un ramo le deja hasta 400 caracteres a quien lo tome después. Se
 ofrece al terminar de opinar de un ramo archivado y queda en su nota final, en
 «Tus semestres». Llega con «Tienes una carta» en Inicio y un sobre en la ficha;
-leída, queda en una línea. Todo cuelga de `supabase/ramo_cartas.sql`, que va
+leída, queda en una línea. A quien ya tomó ramos se le pide con una tarjeta en
+Inicio (`ramo_cartas_pedir`): solo ramos con gente suficiente, y «Ahora no» la calla
+por el semestre. Todo cuelga de `supabase/ramo_cartas.sql`, que va
 después de `ramo_dificultad.sql`, `opiniones_verano.sql` y `administradores.sql`:
 **sin ese archivo no se ve nada**. Fuentes: `src/render-main/carta-ramo.js` (qué
 llegó y dónde se anuncia), `src/hojas/carta-ramo.js` (sobre, carta y editor) y

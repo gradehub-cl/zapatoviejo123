@@ -49,7 +49,7 @@ function ordenarCierreInicio(){
 }
 function renderHome(){return pintarConMemoria(dibujarHome);}
 function dibujarHome(){
-  if(typeof cargarCartasRamo==='function')cargarCartasRamo();
+  if(typeof cargarCartasRamo==='function'){cargarCartasRamo();pintarPedirCartas();}
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();

@@ -9,8 +9,8 @@ const ramo=(id,extra={})=>({id,nombre:'Ramo sintético',sigla:'TST100',seccion:1
 const cuenta=async(i,data)=>{await admin();await q("insert into auth.users(id,created_at) values($1,now()-interval '60 days') on conflict do nothing",[u(i)]);
  await q('insert into user_ramos(user_id,data) values($1,$2) on conflict(user_id) do update set data=excluded.data',[u(i),JSON.stringify({tenant:'uc',tipoCuenta:'estudiante',ramos:[],historial:[],...data})]);};
 const cerrado=(i,nota=5.2,extra={},label='2026-2')=>cuenta(i,{historial:[{id:'h',label,ramos:[ramo('r'+i,{notaOficial:nota,...extra})]}]});
-const guardar=async(id,texto,nota=false,p='2026-2')=>(await q('select ramo_carta_guardar($1,1,$2,$3,$4) j',[id,p,texto,nota]))[0].j;
-const mia=async(id,p='2026-2')=>(await q('select ramo_carta_mia($1,1,$2) j',[id,p]))[0].j;
+const guardar=async(id,texto,nota=false,p='2026-2')=>(await q('select ramo_carta_guardar($1,$2,$3,$4) j',[id,p,texto,nota]))[0].j;
+const mia=async(id,p='2026-2')=>(await q('select ramo_carta_mia($1,$2) j',[id,p]))[0].j;
 const recibidas=async()=>(await q('select ramo_cartas_recibidas() j'))[0].j;
 const marcar=async(id,a)=>(await q('select ramo_carta_marcar($1,$2) j',[id,a]))[0].j;
 const cola=async()=>{await soy(99,true);return (await q('select admin_cartas() j'))[0].j;};
@@ -39,8 +39,8 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await cuenta(99,{});for(let i=1;i<=5;i++)await cerrado(i);
  // Quién puede escribir.
  await soy(1);assert.deepEqual(await mia('r1'),{puede_escribir:true,nota:5.2,mia:null});
- await assert.rejects(guardar('r2',T),/no sincronizados/,'el ramo de otra cuenta');
- await assert.rejects(guardar('r1',T,false,'2026-1'),/no sincronizados/);
+ await assert.rejects(guardar('r2',T),/sin archivar/,'el ramo de otra cuenta');
+ await assert.rejects(guardar('r1',T,false,'2026-1'),/sin archivar/);
  for(const [malo,motivo] of [['corta',/largo/],['x'.repeat(401),/largo/],['Te paso el resumen en www.ejemplo.cl/guias',/contacto/],['Escríbeme a persona@ejemplo.cl y te ayudo',/contacto/],
   ['Háblame al +56 9 1234 5678 si te cuesta',/contacto/],['Sígueme en instagram para más consejos',/contacto/],['El ayudante es un huevón, mejor ni vayas a verlo',/lenguaje/],['Todos son unos imbéciles en este ramo, cuidado',/lenguaje/]])
   await assert.rejects(guardar('r1',malo),motivo,malo);
@@ -51,10 +51,17 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await admin();assert.equal((await q('select count(*)::int n from ramo_cartas'))[0].n,1,'una por ramo y período');
  // Un ramo en curso todavía no se cuenta: hay que archivarlo.
  await cuenta(6,{ramos:[ramo('r6')],periodoRamos:'2026-2'});await soy(6);await assert.rejects(guardar('r6',T),/sin archivar/);
- await cuenta(7,{tipoCuenta:'profesor',historial:[{id:'h',label:'2026-2',ramos:[ramo('r7')]}]});await soy(7);await assert.rejects(guardar('r7',T),/profesor/);
+ await cuenta(7,{tipoCuenta:'profesor',historial:[{id:'h',label:'2026-2',ramos:[ramo('r7')]}]});await soy(7);await assert.rejects(guardar('r7',T),/sin archivar/);
 
  // Marzo: nadie recibe nada sin revisión.
  await hoy('2027-03-10T12:00:00-03:00');await admin();await q('select ramo_finales_refrescar()');
+ // Se les pide a quienes ya lo tomaron, aunque no hayan anotado la sección, y no de nuevo a quien ya escribió.
+ const pedir=async()=>(await q('select ramo_cartas_pedir() j'))[0].j;
+ await soy(1);assert.deepEqual(await pedir(),[]);await soy(2);assert.deepEqual(await pedir(),[{ramo_id:'r2',periodo:'2026-2'}]);
+ await cuenta(8,{historial:[{id:'a',label:'2026-2',ramos:[ramo('nuevo',{seccion:null}),ramo('raro',{sigla:'TST900'})]},{id:'b',label:'2026-1',ramos:[ramo('viejo')]}]});await soy(8);
+ assert.deepEqual(await pedir(),[{ramo_id:'nuevo',periodo:'2026-2'}],'una vez por ramo, y no el que casi nadie tomó');
+ assert.equal((await guardar('nuevo',T)).mia.estado,'pendiente','sin sección también se puede');assert.deepEqual(await pedir(),[]);await q("select ramo_carta_borrar('nuevo','2026-2')");
+ await soy(7);assert.deepEqual(await pedir(),[]);
  const marzo=i=>cuenta(i,{ramos:[ramo('n'+i)],periodoRamos:'2027-1'});await marzo(20);await marzo(21);
  await soy(20);assert.deepEqual(await recibidas(),[]);
  await assert.rejects(q('select admin_cartas()'),/sin acceso/);
@@ -107,13 +114,13 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await admin();await q('delete from ramo_finales where user_id=$1',[u(5)]);await soy(23);assert.equal((await recibidas()).length,0);
 
  // Borrar, y borrar la cuenta.
- await soy(1);assert.equal((await q("select ramo_carta_borrar('r1',1,'2026-2') j"))[0].j,true);assert.equal((await mia('r1')).mia,null);
+ await soy(1);assert.equal((await q("select ramo_carta_borrar('r1','2026-2') j"))[0].j,true);assert.equal((await mia('r1')).mia,null);
  await admin();await q('delete from auth.users where id=$1',[u(2)]);await q('delete from auth.users where id=$1',[u(23)]);
  assert.equal((await q('select count(*)::int n from ramo_cartas'))[0].n,3);assert.equal((await q('select count(*)::int n from ramo_carta_lecturas where user_id=$1',[u(23)]))[0].n,0);
 
  // Nada directo: ni tablas, ni ayudas internas, ni sin sesión.
- await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()',"select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select * from ramo_carta_contexto('r3',1,'2026-2')"])await assert.rejects(q(s),/permission denied/,s);
- await admin();await db.exec('set role anon');for(const s of ['ramo_cartas_recibidas()',"ramo_carta_mia('r3',1,'2026-2')",'admin_cartas()'])await assert.rejects(q('select '+s),/permission denied/,s);
+ await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()','select * from ramo_cartas_archivados()',"select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select * from ramo_carta_contexto('r3','2026-2')"])await assert.rejects(q(s),/permission denied/,s);
+ await admin();await db.exec('set role anon');for(const s of ['ramo_cartas_recibidas()','ramo_cartas_pedir()',"ramo_carta_mia('r3','2026-2')",'admin_cartas()'])await assert.rejects(q('select '+s),/permission denied/,s);
  // Reaplicable sin tocar lo guardado.
  await admin();const antes=await q('select * from ramo_cartas order by id');await db.exec(delta);assert.deepEqual(await q('select * from ramo_cartas order by id'),antes);
  console.log('ramo-cartas-sql: OK');

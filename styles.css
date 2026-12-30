@@ -11027,6 +11027,9 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .ramo-carta[hidden]{display:none;}
 .ramo-carta-aviso{color:var(--primary);font-weight:600;}
 .carta-historial{display:block;}
+#home-cartas .semestre-nuevo-acciones{margin-left:-12px;}
+:root .semestre-nuevo button.carta-ahora-no{color:var(--fg2);font-weight:500;}
+.rc-cerrados small{display:block;color:var(--fg2);font-size:.8125rem;}
 .carta-hoja .carta-borrar{color:var(--red);}
 .carta-oculto{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .adm-hoy #admin-cartas .clase-accion{flex:1;width:auto;margin:0;}

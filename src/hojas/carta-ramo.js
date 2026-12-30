@@ -100,9 +100,9 @@ function cartaEscribirHTML(r,{nota=null,mia=null}={}){
     <div class="modal-btns"><button type="button" class="btn-cancel" data-carta-cancelar>Cancelar</button><button type="submit" class="btn-confirm">${mia?'Guardar':'Enviar'}</button></div></form>`;
 }
 async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
-  const c=contextoCalificarRamo(r,periodo),caja=document.getElementById('modal-content'),cliente=supabaseClient,cuenta=currentUser?.id;
-  if(!c||!caja||!cliente)return false;
-  const args=argumentosCalificarRamo(c);let form=null;
+  const args=contextoCarta(r,periodo),caja=document.getElementById('modal-content'),cliente=supabaseClient,cuenta=currentUser?.id;
+  if(!args||!caja||!cliente)return false;
+  let form=null;
   const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
   let estado;
   try{
@@ -136,7 +136,7 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
     try{
       const {error:e}=await cliente.rpc(rpc,{...args,...extra});if(e)throw e;
       if(currentUser?.id!==cuenta||!form.isConnected)return;
-      const dicho=cerrar(true)===true;if(!dicho)showToast(hecho);
+      cartaEscrita(r);const dicho=cerrar(true)===true;if(!dicho)showToast(hecho);
     }catch(e){
       if(!form.isConnected)return;
       error.textContent=errorCarta(e);if(/carta: (largo|contacto|lenguaje)/.test(String(e?.message))){texto.setAttribute('aria-invalid','true');texto.focus();}
@@ -151,4 +151,20 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
   const borrar=form.querySelector('[data-carta-borrar]');
   if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu carta?','Nadie más la va a recibir. No se puede deshacer.',()=>llamar('ramo_carta_borrar',{},'Borramos tu carta'),{label:'Borrar',focusCancel:true});
   return true;
+}
+// Quien ya tomó varios ramos elige de cuál escribir y vuelve a la lista.
+function abrirPedirCartas(lista,recibida=false){
+  const caja=document.getElementById('modal-content');if(!caja||!lista.length)return false;
+  if(!recibida&&typeof track==='function')track('carta_pedida',{accion:'escribir'});
+  const escribir=x=>abrirCartaRamo(x.r,{periodo:x.periodo,desde:'inicio',alVolver:lista.length===1?null:guardado=>{
+    const quedan=guardado?ramosParaCarta():lista;
+    if(!quedan.length){closeModal();return false;}
+    abrirPedirCartas(quedan,guardado);return !!guardado;
+  }});
+  if(lista.length===1&&!recibida)return escribir(lista[0]);
+  caja.innerHTML=`<div class="modal-title">${recibida?'¿Otra más?':'¿De qué ramo quieres escribir?'}</div><p class="carta-bajada">${recibida?'Recibimos tu carta. La revisamos antes de entregarla.':'Cada carta le llega a quien tome ese ramo después de ti.'}</p>
+    <div class="rc-cerrados">${lista.map((x,i)=>`<button type="button" data-carta-ramo="${i}"><span>${esc(x.r.nombre)} <small>${esc(x.periodo)}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
+  caja.querySelectorAll('[data-carta-ramo]').forEach(b=>b.onclick=()=>escribir(lista[Number(b.dataset.cartaRamo)]));
+  openModal();return true;
 }

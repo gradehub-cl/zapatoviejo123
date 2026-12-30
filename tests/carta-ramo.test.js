@@ -27,6 +27,13 @@ const cargar=async()=>{await run('cargarCartasRamo()');await turno();};
   run('cartasRamo.lista[0].leida=true');assert.equal(run('cartaPorAbrir(S.ramos[0])'),false);
   // Otra cuenta en el mismo equipo no hereda las cartas, ni siquiera si falla.
   respuesta={error:{message:'red'}};entrar('c',[ramo('x','TST100')]);await cargar();assert.equal(run('cartasRamo.lista.length'),0);
+  // Pedirles a quienes ya tomaron ramos: la tarjeta, y «Ahora no» la calla.
+  entrar('e',[],{historial:[{id:'h',label:'2026-2',ramos:[ramo('p','TST100'),ramo('q','TST200')]}]});
+  ctx.__pedir=async n=>({data:n==='ramo_cartas_pedir'?[{ramo_id:'p',periodo:'2026-2'},{ramo_id:'q',periodo:'2026-2'},{ramo_id:'borrado',periodo:'2026-2'}]:[]});run('supabaseClient={rpc:__pedir};opinarEntreSemestres=()=>null');
+  el('home-cartas').querySelector=()=>nodo();await cargar();await turno();
+  assert.equal(el('home-cartas').hidden,false);assert.match(el('home-cartas').innerHTML,/Ya tomaste Ramo p y 1 ramo más/);
+  run("cartaEscrita({id:'p'})");assert.match(el('home-cartas').innerHTML,/Ya tomaste Ramo q\./);
+  run('callarPedirCartas()');assert.equal(el('home-cartas').hidden,true);
   // Un profesor no consulta.
   llamadas=[];entrar('d',[ramo('x','TST100')],{tipoCuenta:'profesor'});await cargar();assert.equal(llamadas.length,0);
 

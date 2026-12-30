@@ -19,7 +19,7 @@
 begin;
 
 do $$ begin
-  if to_regprocedure('public.ramo_calificacion_contexto(text,integer,text)') is null
+  if to_regprocedure('public.opiniones_tenant_valido(text)') is null
      or to_regprocedure('public.ramo_finales_nota(jsonb,boolean)') is null
      or to_regprocedure('public.opiniones_periodo_valido(text)') is null
      or to_regprocedure('admin.exigir_administrador()') is null then
@@ -94,31 +94,69 @@ returns text language sql immutable set search_path = '' as $$
   end;
 $$;
 
--- El ramo archivado de quien llama: universidad, clave y nota final. Reusa la
--- validación de las opiniones (sesión, cuenta de estudiante, sección, período).
-create or replace function public.ramo_carta_contexto(p_ramo_id text, p_seccion integer, p_periodo text)
+-- Los ramos archivados de quien llama, con la misma clave que ramo_finales. A
+-- diferencia de las opiniones no pide la sección: la carta nunca la usa y en los
+-- semestres antiguos casi nadie la anotó.
+create or replace function public.ramo_cartas_archivados()
+returns table(ramo_id text, tenant text, ramo_clave text, periodo text, nota numeric)
+language sql stable security definer set search_path = '' as $$
+  select x.id, x.tenant, x.clave, x.periodo,
+    case when public.ramo_finales_escala_valida(x.tenant) then public.ramo_finales_nota(x.r, true) end
+  from (
+    select r, r->>'id' as id, t.tenant, public.ramo_finales_periodo(h->>'label') as periodo,
+      public.ramo_carta_clave(t.tenant, public.ramo_finales_clave(r)) as clave
+    from public.user_ramos u,
+      jsonb_array_elements(case when jsonb_typeof(u.data->'historial')='array' then u.data->'historial' else '[]'::jsonb end) h,
+      jsonb_array_elements(case when jsonb_typeof(h->'ramos')='array' then h->'ramos' else '[]'::jsonb end) r,
+      lateral (select coalesce(nullif(r->'origen'->>'tenant',''), nullif(r->'cierre'->>'tenant',''), u.data->>'tenant') as tenant) t
+    where u.user_id = auth.uid() and coalesce(u.data->>'tipoCuenta','') <> 'profesor'
+  ) x
+  where x.id is not null and x.clave is not null and x.periodo is not null
+    and char_length(x.clave) <= 200 and public.opiniones_tenant_valido(x.tenant)
+    -- Un período futuro es una errata: a lo más el verano que viene.
+    and public.ramo_finales_orden(x.periodo) <= public.ramo_finales_orden(public.profesor_periodo_actual()) + 1;
+$$;
+
+create or replace function public.ramo_carta_contexto(p_ramo_id text, p_periodo text)
 returns table(tenant text, ramo_clave text, nota numeric)
 language plpgsql stable security definer set search_path = '' as $$
-declare c record;
 begin
-  select * into strict c from public.ramo_calificacion_contexto(p_ramo_id, p_seccion, p_periodo);
-  return query
-  select c.tenant, public.ramo_carta_clave(c.tenant, c.ramo_clave),
-    case when public.ramo_finales_escala_valida(c.tenant) then public.ramo_finales_nota(r, true) end
-  from public.user_ramos u,
-    jsonb_array_elements(case when jsonb_typeof(u.data->'historial')='array' then u.data->'historial' else '[]'::jsonb end) h,
-    jsonb_array_elements(case when jsonb_typeof(h->'ramos')='array' then h->'ramos' else '[]'::jsonb end) r
-  where u.user_id = auth.uid() and public.ramo_finales_periodo(h->>'label') = p_periodo and r->>'id' = p_ramo_id
-  limit 1;
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  return query select a.tenant, a.ramo_clave, a.nota from public.ramo_cartas_archivados() a
+    where a.ramo_id = p_ramo_id and a.periodo = p_periodo limit 1;
   if not found then raise exception 'carta: ramo sin archivar'; end if;
 end;
 $$;
 
-create or replace function public.ramo_carta_mia(p_ramo_id text, p_seccion integer, p_periodo text)
+-- ¿Terminó suficiente gente ese ramo en ese período para no delatar a nadie?
+create or replace function public.ramo_carta_hay_gente(p_tenant text, p_clave text, p_periodo text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select count(distinct f.user_id) >= 5 from public.ramo_finales f
+  where f.tenant = p_tenant and f.ramo_clave = p_clave and f.periodo = p_periodo;
+$$;
+
+-- A quién pedirle una carta: sus ramos ya terminados sin carta suya, uno por
+-- ramo (la última vez que lo tomó). Solo los que se podrían entregar: pedir una
+-- carta que después no le llega a nadie sería hacerle perder el tiempo.
+create or replace function public.ramo_cartas_pedir()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('ramo_id', x.ramo_id, 'periodo', x.periodo) order by x.orden desc, x.ramo_id)
+    from (select distinct on (a.tenant, a.ramo_clave) a.*, public.ramo_finales_orden(a.periodo) as orden
+          from public.ramo_cartas_archivados() a
+          order by a.tenant, a.ramo_clave, public.ramo_finales_orden(a.periodo) desc) x
+    where public.ramo_carta_hay_gente(x.tenant, x.ramo_clave, x.periodo)
+      and not exists (select 1 from public.ramo_cartas k
+        where k.user_id = auth.uid() and k.tenant = x.tenant and k.ramo_clave = x.ramo_clave)), '[]'::jsonb);
+end;
+$$;
+
+create or replace function public.ramo_carta_mia(p_ramo_id text, p_periodo text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare c record; k public.ramo_cartas;
 begin
-  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_seccion, p_periodo);
+  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_periodo);
   select * into k from public.ramo_cartas x
    where x.user_id = auth.uid() and x.tenant = c.tenant and x.ramo_clave = c.ramo_clave and x.periodo = p_periodo;
   return jsonb_build_object('puede_escribir', true, 'nota', c.nota,
@@ -130,12 +168,12 @@ begin
 end;
 $$;
 
-create or replace function public.ramo_carta_guardar(p_ramo_id text, p_seccion integer, p_periodo text,
+create or replace function public.ramo_carta_guardar(p_ramo_id text, p_periodo text,
   p_texto text, p_mostrar_nota boolean default false)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare c record; v_texto text; v_motivo text; v_nota numeric;
 begin
-  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_seccion, p_periodo);
+  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_periodo);
   v_texto := btrim(regexp_replace(regexp_replace(replace(coalesce(p_texto,''), E'\r', ''), '[ \t]+', ' ', 'g'), ' ?\n ?(\n ?)+', E'\n\n', 'g'), E' \n');
   v_motivo := public.ramo_carta_motivo(v_texto);
   if v_motivo is not null then raise exception 'carta: %', v_motivo; end if;
@@ -152,15 +190,15 @@ begin
     set texto = excluded.texto, nota = excluded.nota, estado = 'pendiente', confirmada = false,
         version = k.version + 1, actualizada = now(), revisada_at = null, revisada_por = null
     where k.texto is distinct from excluded.texto or k.nota is distinct from excluded.nota;
-  return public.ramo_carta_mia(p_ramo_id, p_seccion, p_periodo);
+  return public.ramo_carta_mia(p_ramo_id, p_periodo);
 end;
 $$;
 
-create or replace function public.ramo_carta_borrar(p_ramo_id text, p_seccion integer, p_periodo text)
+create or replace function public.ramo_carta_borrar(p_ramo_id text, p_periodo text)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare c record;
 begin
-  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_seccion, p_periodo);
+  select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_periodo);
   delete from public.ramo_cartas x
    where x.user_id = auth.uid() and x.tenant = c.tenant and x.ramo_clave = c.ramo_clave and x.periodo = p_periodo;
   return found;
@@ -197,8 +235,7 @@ language sql stable security definer set search_path = '' as $$
     left join public.ramo_carta_lecturas l on l.carta_id = k.id and l.user_id = auth.uid()
     where k.user_id <> auth.uid() and l.reportada is not true
       and public.ramo_finales_orden(k.periodo) < public.ramo_finales_orden(m.periodo)
-      and (select count(distinct f.user_id) from public.ramo_finales f
-           where f.tenant = k.tenant and f.ramo_clave = k.ramo_clave and f.periodo = k.periodo) >= 5
+      and public.ramo_carta_hay_gente(k.tenant, k.ramo_clave, k.periodo)
   )
   select ramo_id, id, periodo, texto, nota, leida, util, orden from posibles where orden <= 3;
 $$;
@@ -272,18 +309,22 @@ $$;
 
 revoke all on function public.ramo_carta_clave(text,text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_motivo(text) from public, anon, authenticated;
-revoke all on function public.ramo_carta_contexto(text,integer,text) from public, anon, authenticated;
+revoke all on function public.ramo_carta_contexto(text,text) from public, anon, authenticated;
+revoke all on function public.ramo_cartas_archivados() from public, anon, authenticated;
+revoke all on function public.ramo_carta_hay_gente(text,text,text) from public, anon, authenticated;
+revoke all on function public.ramo_cartas_pedir() from public, anon;
+grant execute on function public.ramo_cartas_pedir() to authenticated;
 revoke all on function public.ramo_cartas_para_mi() from public, anon, authenticated;
-revoke all on function public.ramo_carta_mia(text,integer,text) from public, anon;
-revoke all on function public.ramo_carta_guardar(text,integer,text,text,boolean) from public, anon;
-revoke all on function public.ramo_carta_borrar(text,integer,text) from public, anon;
+revoke all on function public.ramo_carta_mia(text,text) from public, anon;
+revoke all on function public.ramo_carta_guardar(text,text,text,boolean) from public, anon;
+revoke all on function public.ramo_carta_borrar(text,text) from public, anon;
 revoke all on function public.ramo_cartas_recibidas() from public, anon;
 revoke all on function public.ramo_carta_marcar(uuid,text) from public, anon;
 revoke all on function public.admin_cartas() from public, anon;
 revoke all on function public.admin_revisar_carta(uuid,integer,boolean) from public, anon;
-grant execute on function public.ramo_carta_mia(text,integer,text) to authenticated;
-grant execute on function public.ramo_carta_guardar(text,integer,text,text,boolean) to authenticated;
-grant execute on function public.ramo_carta_borrar(text,integer,text) to authenticated;
+grant execute on function public.ramo_carta_mia(text,text) to authenticated;
+grant execute on function public.ramo_carta_guardar(text,text,text,boolean) to authenticated;
+grant execute on function public.ramo_carta_borrar(text,text) to authenticated;
 grant execute on function public.ramo_cartas_recibidas() to authenticated;
 grant execute on function public.ramo_carta_marcar(uuid,text) to authenticated;
 grant execute on function public.admin_cartas() to authenticated;
