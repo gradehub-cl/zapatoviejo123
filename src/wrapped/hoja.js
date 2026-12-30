@@ -118,7 +118,9 @@ function gomaWrapped(cifra,borrada){
 // El borrón son rayas de lápiz cruzadas, con trazos fijos: el mismo en cada
 // apertura. Tapa la cifra sin ser un rectángulo negro.
 function rayarGomaWrapped(canvas,completa){
-  const caja=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=caja.width,h=caja.height;
+  // Medidas de diseño, no de pantalla: la hoja todavía está entrando, achicada
+  // por la animación, y el borrón quedaba estirado respecto del dedo.
+  const dpr=window.devicePixelRatio||1,w=canvas.offsetWidth,h=canvas.offsetHeight;
   canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));
   const c=canvas.getContext('2d');if(!c)return null;
   c.scale(dpr,dpr);c.lineCap='round';c.lineJoin='round';c.strokeStyle=getComputedStyle(canvas).color||'#1D1D1F';
@@ -148,7 +150,7 @@ function rayarGomaWrapped(canvas,completa){
     c.stroke();
   });
   c.globalAlpha=1;c.globalCompositeOperation='destination-out';c.lineWidth=44;
-  return {c,ancho:canvas.width,alto:canvas.height};
+  return {c,w,h,ancho:canvas.width,alto:canvas.height};
 }
 // Cuánto se destapó: de la zona donde está la cifra si se conoce, para que
 // frotar lejos de la nota no la revele.

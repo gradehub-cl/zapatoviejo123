@@ -4495,7 +4495,9 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .hoja-goma{position:relative;padding:6px 12px 10px 0;}
 .hoja-goma canvas{position:absolute;inset:-8px -8px -8px -12px;width:calc(100% + 20px);height:calc(100% + 16px);color:var(--tinta);touch-action:none;cursor:crosshair;}
 .hoja-goma.borrada .wrapped-big{animation:hojaRellena 320ms var(--ease-out) backwards;}
-.wrapped-slide[data-tipo="goma"]{position:relative;}
+/* Sin la copia que se despide (.wrapped-fantasma): con `relative` entraba en la
+   columna, le quitaba media pantalla a la hoja y la goma borraba más abajo del dedo. */
+.wrapped-slide[data-tipo="goma"]:not(.wrapped-fantasma){position:relative;}
 /* La goma a pantalla completa: toda la hoja rayada y la nota en algún lado. */
 .hoja-goma.pantalla{position:absolute;inset:0;padding:0;}
 .hoja-goma.pantalla .wrapped-big{font-size:clamp(44px,13vw,60px);line-height:1;position:absolute;left:var(--x);top:var(--y);margin:0;transform:translate(-50%,-50%);}
