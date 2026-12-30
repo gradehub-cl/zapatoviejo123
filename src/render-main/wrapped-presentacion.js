@@ -634,17 +634,22 @@ function armarGomaWrapped(canvas){
     if(_wrapped!==estado||estado.i!==i||!canvas.isConnected)return;
     const g=rayarGomaWrapped(canvas,canvas.closest('.pantalla'));if(!g)return borrarGomaWrapped();
     const cifra=canvas.parentElement.querySelector('.wrapped-big');
-    if(cifra){const a=canvas.getBoundingClientRect(),b=cifra.getBoundingClientRect(),k=g.ancho/Math.max(a.width,1);
-      g.zona={x:Math.max(0,Math.round((b.left-a.left)*k)),y:Math.max(0,Math.round((b.top-a.top)*k)),w:Math.round(b.width*k),h:Math.round(b.height*k)};}
+    // Todo se mide al frotar, no al armar: si la hoja cambió de tamaño (entrada,
+    // giro), el lienzo se ve estirado y el dedo se lleva a esa misma escala.
+    const lista=()=>{
+      if(cifra){const a=canvas.getBoundingClientRect(),b=cifra.getBoundingClientRect(),kx=g.ancho/Math.max(a.width,1),ky=g.alto/Math.max(a.height,1);
+        g.zona={x:Math.max(0,Math.round((b.left-a.left)*kx)),y:Math.max(0,Math.round((b.top-a.top)*ky)),w:Math.round(b.width*kx),h:Math.round(b.height*ky)};}
+      return borradoGomaWrapped(g)>=GOMA_BORRADO_WRAPPED;
+    };
     let ultimo=null,trazos=0;
-    const punto=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+    const punto=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*g.w/Math.max(r.width,1),(e.clientY-r.top)*g.h/Math.max(r.height,1)];};
     canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId);ultimo=punto(e);clearTimeout(estado.timer);});
     canvas.addEventListener('pointermove',e=>{
       if(!ultimo)return;
       const p=punto(e);g.c.beginPath();g.c.moveTo(...ultimo);g.c.lineTo(...p);g.c.stroke();ultimo=p;
-      if(++trazos%8===0&&borradoGomaWrapped(g)>=GOMA_BORRADO_WRAPPED)borrarGomaWrapped();
+      if(++trazos%8===0&&lista())borrarGomaWrapped();
     });
-    ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>{ultimo=null;if(borradoGomaWrapped(g)>=GOMA_BORRADO_WRAPPED)borrarGomaWrapped();}));
+    ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>{ultimo=null;if(lista())borrarGomaWrapped();}));
   });
 }
 function borrarGomaWrapped(){
