@@ -94,6 +94,10 @@ function planEstados(estado,equivalencias=new Map()){
   const h=planHistorial(estado),uc=estado.tenant==='uc'?requisitosDesdeEstado(estado):null;
   const cursando=new Set((estado.ramos||[]).flatMap(r=>r?[planClave(r.nombre),r.sigla].filter(Boolean):[]));
   if(uc){uc.aprobadas.forEach(s=>h.aprobados.add(s));}
+  // Un ramo de este semestre que ya cerró reprobado queda por repetir, sin
+  // esperar a que lo archive. Solo en la pantalla del plan (planE): la ficha
+  // necesita verlo en curso para decir cuánto atrasa.
+  const cerro=estado.planCierra?new Set((estado.ramos||[]).filter(r=>r&&planComoVa(r)?.reprobado).flatMap(r=>[planClave(r.nombre),r.sigla].filter(Boolean))):new Set();
   const esta=(set,r)=>set.has(r.clave)||(!!r.sigla&&(set.has(r.sigla)||requisitosTiene(r.sigla,set,equivalencias)));
   // Con todos los semestres cargados, lo que no aparece de verdad falta.
   const semestres=new Set((estado.historial||[]).filter(x=>x&&(x.ramos||[]).length&&/^\d{4}-[12]$/.test(codigoPeriodo(x.label)||'')).map(x=>x.label)).size;
@@ -101,7 +105,8 @@ function planEstados(estado,equivalencias=new Map()){
   return planRamosDeMalla(estado).map(r=>{
     const marca=marcas[r.clave];
     let e,supuesto=false;
-    if(esta(cursando,r))e='cursando';
+    if(esta(cerro,r))e=esta(h.aprobados,r)?'aprobado':'falta';
+    else if(esta(cursando,r))e='cursando';
     else if(marca)e=marca;
     else if(esta(h.aprobados,r))e='aprobado';
     else if(esta(h.pendientes,r))e='cursando';
@@ -113,7 +118,7 @@ function planEstados(estado,equivalencias=new Map()){
     const resta=r.semestre+r.dura-objetivo;
     if(!marca&&(e==='cursando'||e==='aprobado')&&r.dura>1&&objetivo>r.semestre&&resta>0)
       return {...r,estado:'falta',supuesto:false,reprobado:false,atrasado:false,sigue:true,enCurso:e==='cursando',semestre:objetivo,dura:resta,duraTotal:r.dura};
-    return {...r,estado:e,supuesto,reprobado:e==='falta'&&esta(h.reprobados,r),atrasado:e==='falta'&&r.semestre<objetivo};
+    return {...r,estado:e,supuesto,reprobado:e==='falta'&&(esta(h.reprobados,r)||esta(cerro,r)),atrasado:e==='falta'&&r.semestre<objetivo};
   });
 }
 
@@ -139,6 +144,13 @@ function planSemestreVisto(sigla,vistos){
   if(!en.length)return null;
   const uno=en.some(p=>p.endsWith('-1')),dos=en.some(p=>p.endsWith('-2'));
   return uno&&dos?null:uno?1:2;
+}
+// La oferta del semestre que viene ya está completa y el ramo no sale. Si la
+// malla lo pone en el otro semestre del año, se dicta solo ahí ('otro'). Si lo
+// pone en este, lo más probable es que cambió de sigla: se avisa y no se mueve.
+function planFaltaEnOferta(r,vistos,primero){
+  if(!r.sigla||!vistos||!((vistos.leidos||{})[primero]>=PLAN_PERIODO_COMPLETO)||((vistos.siglas||{})[r.sigla]||[]).includes(primero))return null;
+  return (r.semestre%2===1)===primero.endsWith('-1')?'sigla':'otro';
 }
 function planSemestreAnunciado(sigla){
   return sigla&&typeof UC_SEMESTRE_UNICO_2027!=='undefined'&&Object.hasOwn(UC_SEMESTRE_UNICO_2027,sigla)?UC_SEMESTRE_UNICO_2027[sigla]:null;
@@ -220,6 +232,7 @@ function planEntrada(estado,fuentes={},conCursando=false){
     }
     req=rutaY(req,propios.filter(j=>!planMencionadas(req).includes(j)));
     const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),visto=planSemestreVisto(r.sigla,fuentes.vistos);
+    const falta=planFaltaEnOferta(r,fuentes.vistos,primero),otro=!anunciado&&!visto&&falta==='otro'&&!r.sigue?3-Number(primero.slice(-1)):null;
     const duraMarcada=r.sigue?0:(guardado.dura||{})[r.clave];
     const pospuesto=guardado.desde&&guardado.desde[r.clave]?planDistancia(primero,guardado.desde[r.clave]):0;
     const puesto=guardado.en&&guardado.en[r.clave]?planDistancia(primero,guardado.en[r.clave]):-1,quiere=puesto>=0?puesto:undefined;
@@ -231,8 +244,8 @@ function planEntrada(estado,fuentes={},conCursando=false){
       // Sin prerrequisitos conocidos no se adelanta un ramo: no sabemos si puede.
       // Tampoco si además exige algo que no vemos, como un nivel de inglés.
       desde:quiere!==undefined?quiere:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
-      dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto,
-      dictaSabida:!!(marcada||anunciado||visto),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':null,
+      dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto||otro,
+      dictaSabida:!!(marcada||anunciado||visto||otro),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':otro?'oferta':null,sinSeccion:falta==='sigla',
       aprueban:x&&Number.isFinite(x.aprueban)?x.aprueban:null,dificil:!!(x&&Number.isFinite(x.aprueban)&&x.aprueban<PLAN_APRUEBAN_DIFICIL)};
   });
   const nElectivos=Number.isInteger(guardado.electivos)?guardado.electivos:0;
@@ -310,7 +323,7 @@ function planComoVa(r){
   const avg=r?ramoAvg(r):null,e=escalaNotas(),pct=avg===null?0:ramoProgress(r).pct;
   if(avg===null||!(pct>=PLAN_AVANCE_MINIMO)||calculoRamo.pesoSinDeclarar(r)||partesDelVinculo(r)||notaNecesariaCondicional(r)||reglaDescarteConCantidadAbierta(r))return null;
   const vas=`Vas ${fmtNotaRamo(r,avg)}`;
-  if(pct>=100)return notaAprobadaRamo(r,avg)?{nivel:'bien',aprobado:true,texto:`Cerró en ${fmtNotaRamo(r,avg)}`}:{nivel:'mal',texto:`Cerró en ${fmtNotaRamo(r,avg)}`};
+  if(pct>=100)return notaAprobadaRamo(r,avg)?{nivel:'bien',aprobado:true,texto:`Cerró en ${fmtNotaRamo(r,avg)}`}:{nivel:'mal',reprobado:true,texto:`Cerró en ${fmtNotaRamo(r,avg)}`};
   const n=notaNecesaria(r);
   if(n===null)return null;
   if(n>e.max)return {nivel:'mal',texto:vas};
