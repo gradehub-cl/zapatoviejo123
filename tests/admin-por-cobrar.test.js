@@ -89,5 +89,47 @@ opciones[1].listeners.click();monto.value='$500';monto.listeners.input();
   monto.value='$9.999';await confirmar.listeners.click();
   assert.equal(llamadas.length,1,'no deja pagar más de lo que debe');
   assert.match(error.textContent,/entre \$1 y \$1\.000/);
+  // Sin señal supabase-js no lanza: devuelve el error del fetch, que no llega crudo a la hoja.
+  ctx.marcarCobroAdmin=async()=>({error:{message:'TypeError: Load failed',details:'',hint:'',code:''}});
+  monto.value='$500';await confirmar.listeners.click();
+  assert.equal(error.textContent,'No se guardó el pago. Actualiza e intenta de nuevo.');
+  assert.doesNotMatch(error.textContent,/TypeError/);
+  assert.equal(repintado,1,'un pago fallido no repinta');
+  // mensajeErrorAdmin (admin-hoy.js) también es el de Denuncias: solo pasa un P0001 corto o un Error propio.
+  const msj=(e)=>{ctx.__e=e;return run("mensajeErrorAdmin(__e,'Respaldo.')");};
+  assert.equal(msj({message:'TypeError: Failed to fetch',code:''}),'Respaldo.');
+  assert.equal(msj({message:'permission denied for function admin_resolver_denuncia',code:'42501'}),'Respaldo.');
+  assert.equal(msj({message:'column "x" does not exist',code:'P0001'}),'Respaldo.','P0001 con texto de Postgres tampoco');
+  assert.equal(msj({message:'la denuncia ya fue resuelta',code:'P0001'}),'La denuncia ya fue resuelta');
+  assert.equal(msj(run("new TypeError('Load failed')")),'Respaldo.');
+  assert.equal(msj(run("new TypeError('Cannot read properties of null')")),'Respaldo.','un TypeError de código no se muestra');
+  assert.equal(msj(run("Error('Elige un PDF de hasta 10 MB.')")),'Elige un PDF de hasta 10 MB.');
+  assert.equal(msj(null),'Respaldo.');assert.equal(msj(undefined),'Respaldo.');
+  // Hoy, Personas y «Cobrado por mes» dicen lo mismo que Por cobrar (21-12-2026).
+  assert.equal(r.deudas.reduce((t,x)=>t+x.monto,0),r.debe,'cada peso de «Te deben» tiene su fecha');
+  ctx.vistaAdmin=ctx.vistaAdmin||{};
+  const hoy=run('hoyAdminHTML(__profes,__ahora,[],__inicios)');
+  assert.match(hoy,/\$12\.000 por cobrar/);
+  assert.match(hoy,/data-hoy-n="2"/,'cuenta las dos campañas terminadas que deben, no las que no tienen fila de cobro');
+  assert.match(hoy,/2 campañas terminadas · Profe Uno</,'solo nombra a quien debe');
+  assert.match(hoy,/data-admin-gestion-prof="p1"/,'con una sola persona, abre su cuenta directo');
+  // Campaña terminada sin consumo y sin fila de cobro: antes salía «1 campaña por cobrar» con Por cobrar al día.
+  ctx.__alDia=[{user_id:'p3',nombre:'Profe Tres',estado:'aprobado',anuncios:[anuncio('z1',{publicado_at:d(-9),vence_at:d(-1),campana:campana(0,0,0,10000),cobros:[]})]}];
+  assert.equal(run('porCobrarAdmin(__alDia,__ahora).debe'),0);
+  assert.doesNotMatch(run('hoyAdminHTML(__alDia,__ahora,[])'),/por cobrar|adm-hoy-deuda/,'sin deuda no aparece en Hoy');
+  const personas=run('panelProfesoresAdminHTML(__profes,__ahora,__inicios)');
+  assert.match(personas,/Profe Uno<\/b><span><button[^>]*data-admin-ir="anuncios:cobros"[^>]*>Debe \$12\.000 ›/,'Por resolver dice cuánto debe');
+  assert.match(personas,/Te debe<\/small><b>\$12\.000<\/b>/);
+  assert.doesNotMatch(personas,/Profe Dos<\/b><span><button[^>]*anuncios:cobros/,'quien pagó todo no aparece por resolver');
+  const graficos=run('clasesEstadisticasAdminHTML(__profes,null,__ahora,__inicios)');
+  assert.match(graficos,/cobrados en seis meses · \$12\.000 por cobrar/,'el gráfico usa la misma deuda que Por cobrar');
+  // «Terminó hoy/ayer/hace N días» cuenta días de Chile, no bloques de 24 h (lunes 21-12 09:00 Chile).
+  ctx.__lun=Date.parse('2026-12-21T12:00:00Z');
+  for(const [vence,texto] of [['2026-12-20T23:00:00Z','terminó ayer'],['2026-12-20T02:00:00Z','terminó hace 2 días'],['2026-12-21T11:00:00Z','terminó hoy'],['2026-12-16T15:00:00Z','terminó hace 5 días']]){
+    ctx.__v=vence;
+    assert.equal(run('cuandoTerminoAdmin({enCurso:false,fin:Date.parse(__v)},__lun)'),texto,'por cobrar '+vence);
+    const t=run("vigenciaTextoAdmin({publicado_at:'2026-12-01T15:00:00Z',vence_at:__v},'expirado',__lun)");
+    assert.ok(t.endsWith('· '+texto),'clases '+vence+': '+t);
+  }
   console.log('PASS por cobrar: saldo calculado, republicación, tope, atrasos, sin costo y pago que suma');
 })().catch(e=>{console.error(e);process.exit(1);});

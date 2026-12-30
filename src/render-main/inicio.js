@@ -39,7 +39,16 @@ function renderRecorreccionesHome(){
       </div>
     </article>`).join('')}`;
 }
-function renderHome(){
+// En diciembre salían la toma de ramos y el cierre del semestre, una sobre otra,
+// y «Mis ramos» quedaba fuera de la primera pantalla. La toma tiene fecha, así
+// que va arriba; el cierre la espera debajo de los ramos (Lucas, 2026-12-24).
+function ordenarCierreInicio(){
+  const tomas=document.getElementById('home-tomas'),ancla=document.getElementById(tomas&&!tomas.hidden?'home-clases':'home-semestre-nuevo');
+  if(!ancla||typeof ancla.before!=='function')return;
+  ['home-wrapped','home-cierre'].forEach(id=>{const caja=document.getElementById(id);if(caja&&ancla.previousElementSibling!==caja)ancla.before(caja);});
+}
+function renderHome(){return pintarConMemoria(dibujarHome);}
+function dibujarHome(){
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();
@@ -47,6 +56,7 @@ function renderHome(){
   if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
+  renderHorarioInicio();
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
@@ -63,7 +73,9 @@ function renderHome(){
   const tagsEl=document.getElementById('gpa-tags');
   const deltaEl=document.getElementById('gpa-delta');
   const first=(S.userName||'').split(' ')[0]||'';
-  document.getElementById('home-greeting').innerHTML=`${fraseInicio()}${first?', <span class="greet-name">'+esc(first)+'</span>':''}`;
+  medirMomento();
+  const terminado=S.ramos.length&&momentoSemestre()==='terminado';
+  document.getElementById('home-greeting').innerHTML=`${terminado?'Cerrando '+esc(periodoSinCorte(etiquetaPeriodoRamos())):fraseInicio()}${first?', <span class="greet-name">'+esc(first)+'</span>':''}`;
   refreshAvatar();
   // Glifo de la universidad junto al wordmark
   const bg=document.getElementById('brand-glyph');
@@ -79,7 +91,7 @@ function renderHome(){
     // presentación emoji y muchos sistemas los dibujan a color, así que
     // quedaban como emoji sueltos en una interfaz que no usa ninguno. `.ic`
     // mide 1em y ya está alineado para ir dentro de una línea de texto.
-    const labels={manual:'Manual',avg:'Por nota',name:'A-Z'};
+    const labels={manual:'Ordenar',avg:'Por nota',name:'A-Z'};
     const iconos={
       manual:'<path d="M7 6h13M7 12h13M7 18h13"/><circle cx="3.5" cy="6" r=".8" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r=".8" fill="currentColor" stroke="none"/>',
       avg:'<path d="M5 6h14M8 12h11M11 18h8"/>',
@@ -87,7 +99,7 @@ function renderHome(){
     };
     const label=labels[S.sortMode]||labels.manual;
     sortBtn.innerHTML=`<span>${label}</span><svg class="ic sort-mode-icon" viewBox="0 0 24 24" aria-hidden="true">${iconos[S.sortMode]||iconos.manual}</svg>`;
-    sortBtn.setAttribute('aria-label',`Ordenar ramos. Ahora: ${label}`);
+    sortBtn.setAttribute('aria-label',`Ordenar ramos. Ahora: ${S.sortMode==='avg'||S.sortMode==='name'?label:'Manual'}`);
   }
 
   const simGlobalBtn=document.getElementById('sim-global-btn');
@@ -109,9 +121,10 @@ function renderHome(){
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
     if(ins){ins.innerHTML='';ins.style.display='none';}
-    ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';return;
+    ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';renderHoyInicio();return;
   }
   if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
+  ordenarCierreInicio();
   emptyHint.style.display='none';gpaSub.style.display='block';ramosHd.style.display='flex';
   // El simulador global tiene sentido con 2+ ramos (con 1 es igual al del ramo)
   if(simGlobalBtn)simGlobalBtn.style.display=S.ramos.length>=2?'flex':'none';
@@ -149,7 +162,7 @@ function renderHome(){
   const modo=gpaMode(S.ramos);
   const periodoActual=etiquetaPeriodoRamos();
   const detalleActual=`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'}`
-    +(modo==='creditos'?` · ${cr} créditos`:'');
+    +(modo==='creditos'?` · ${cr} ${Number(cr)===1?'crédito':'créditos'}`:'');
   // El costado derecho del promedio estaba vacío. Llevar aquí el contexto que
   // ya aparecía debajo equilibra el bloque sin inventar otra estadística.
   gpaSub.innerHTML=`<strong>${esc(periodoActual)}</strong><span>${detalleActual}</span>`;
@@ -159,7 +172,7 @@ function renderHome(){
     gpaMethod.textContent=detalleMetodo.texto;
     gpaMethod.style.display='block';
   }else if(g===null){
-    gpaMethod.textContent='Abre un ramo para ingresar tu primera nota.';
+    gpaMethod.textContent=textoSinPromedioInicio();
     gpaMethod.style.display='block';
   }else gpaMethod.style.display='none';
 
@@ -179,11 +192,15 @@ function renderHome(){
         else warn++;
       }else bad++;
     });
+    // El punto lleva el mismo color que las notas de la lista: en claro, --green
+    // es casi el turquesa del acento y no se leía como el verde de un 5,5.
+    const e=escalaNotas(),tramo=(e.max-e.aprueba)/3;
+    const puntos={good:getColor(e.aprueba+tramo),warn:getColor(e.aprueba+tramo/2),bad:getColor(e.aprueba-tramo/2)};
     const parts=[];
-    if(good)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good"></span>${good} aprobado${good!==1?'s':''}</span>`);
-    if(goodEnCurso)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good"></span>${goodEnCurso} ${goodEnCurso===1?'va':'van'} aprobando</span>`);
-    if(warn)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot warn"></span>${warn} en riesgo</span>`);
-    if(bad)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot bad"></span>${bad} bajo ${notaDeAprobar()}</span>`);
+    if(good)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good" style="--grade-color:${puntos.good}"></span>${good} aprobado${good!==1?'s':''}</span>`);
+    if(goodEnCurso)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot good" style="--grade-color:${puntos.good}"></span>${goodEnCurso} ${goodEnCurso===1?'va':'van'} aprobando</span>`);
+    if(warn)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot warn" style="--grade-color:${puntos.warn}"></span>${warn} al borde</span>`);
+    if(bad)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot bad" style="--grade-color:${puntos.bad}"></span>${bad} bajo ${notaDeAprobar()}</span>`);
     if(pend)parts.push(`<span class="gpa-tag"><span class="gpa-tag-dot neutral"></span>${pend} pendiente${pend!==1?'s':''}</span>`);
     tagsEl.innerHTML=parts.join('');
     tagsEl.style.display=parts.length?'flex':'none';
@@ -209,46 +226,27 @@ function renderHome(){
     }
   }
 
-  // Bajo el listado: las dos situaciones académicas comparten jerarquía.
+  // Bajo el promedio, una fila: qué viene y cuándo. Sin próxima evaluación
+  // queda la última nota. «Ramo en riesgo» se sacó (Lucas, 2026-11-10):
+  // mostraba un solo ramo aunque hubiera varios bajo 4,0.
   const insightsEl=document.getElementById('home-insights');
   if(insightsEl){
-    const cards=[];
-    const ne=nextExam();
+    const fila=(ramo,titulo,nombre,meta,valor)=>`<button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(ramo.id))}">
+        <span class="insight-body"><span class="sr-only">${titulo}: </span><span class="insight-title">${esc(nombre)}</span><span class="insight-meta">${esc(meta)}</span></span>
+        ${valor}<span class="chevron-r" aria-hidden="true">›</span>
+      </button>`;
+    const ne=nextExam(),lg=ne?null:latestGrade();
     if(ne){
-      const daysLabel=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`${ne.daysUntil} días`;
+      const cuando=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`En ${ne.daysUntil} días`;
       const fecha=[ne.date.getFullYear(),String(ne.date.getMonth()+1).padStart(2,'0'),String(ne.date.getDate()).padStart(2,'0')].join('-');
-      cards.push(`
-        <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Próxima evaluación</h2><button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(ne.ramo.id))}">
-          <span class="insight-body">
-
-            <span class="insight-title">${esc(ne.nombre)}</span>
-            <span class="insight-meta">${esc(ne.ramo.nombre)}</span>
-          </span>
-          <span class="home-insight-value"><strong>${daysLabel}</strong><small>${esc(fechaCorta(fecha))}</small></span>
-          <span class="chevron-r" aria-hidden="true">›</span>
-        </button></section>`);
-    }
-    // Sin próxima evaluación queda la última nota. «Ramo en riesgo» se sacó
-    // (Lucas, 2026-11-10): mostraba un solo ramo aunque hubiera varios bajo 4,0
-    // y repetía lo que ya dicen los promedios de arriba.
-    if(cards.length===0){
-      const lg=latestGrade();
-      if(lg){
-        cards.push(`
-          <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(lg.ramo.id))}">
-            <span class="insight-body">
-
-              <span class="insight-title">${esc(lg.cat.nombre)}</span>
-              <span class="insight-meta">${esc(lg.ramo.nombre)}</span>
-            </span>
-            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>Nota</small></span>
-            <span class="chevron-r" aria-hidden="true">›</span>
-          </button></section>`);
-      }
-    }
-    insightsEl.innerHTML=cards.join('');
-    insightsEl.style.display=cards.length?'grid':'none';
+      insightsEl.innerHTML=fila(ne.ramo,'Próxima evaluación',ne.nombre,`${ne.ramo.nombre} · ${fechaCorta(fecha).replace(/ /g,'\u00a0')}`,`<strong class="home-insight-value">${cuando}</strong>`);
+    }else if(lg){
+      insightsEl.innerHTML=fila(lg.ramo,'Última nota',nombreNotaCasilla(lg.ramo,lg.cat,lg.nota),`Última nota · ${lg.ramo.nombre}${lg.cuando.fecha?' · '+textoFechaEvolucion(lg.cuando):''}`,
+        `<strong class="home-insight-value nota" style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong>`);
+    }else insightsEl.innerHTML='';
+    insightsEl.style.display=ne||lg?'grid':'none';
   }
+  renderHoyInicio();
 
   const recordatoriosNotas=enAppNativa()?[]:recordatoriosNotasFaltantes();
   let ramos=[...S.ramos];
@@ -274,14 +272,19 @@ function renderHome(){
     const prog=ramoProgress(r);
     const completo=prog.pct===100;
     const recienCerrado=ramoRecienCerrado(progresosAnteriores.get(r.id),prog.pct);
+    const porUbicar=textoSueltasInicio(r);
     let metaHtml;
-    if(nc===0){
+    if(porUbicar&&nn===0){
+      metaHtml=`<span class="ramo-meta-text">${porUbicar}</span>`;
+    } else if(nc===0){
       metaHtml=`<span class="ramo-meta-text">${ramoSinNota(r)?'Sin nota · por asistencia':'Sin evaluaciones'}</span>`;
     } else if(nn===0){
-      metaHtml=`<span class="ramo-meta-text">${nc} ${nc===1?'evaluación':'evaluaciones'}</span>`;
+      // Tres controles son tres evaluaciones, igual que en la ficha.
+      const ne=r.categorias.reduce((a,cat)=>a+Math.max(1,Number(cat.slots)||0,Array.isArray(cat.notas)?cat.notas.length:0),0);
+      metaHtml=`<span class="ramo-meta-text">${ne} ${ne===1?'evaluación':'evaluaciones'}</span>`;
     } else {
       const pctLabel=completo?'100%':`${prog.pct}% evaluado`;
-      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}</span>`;
+      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}${porUbicar?' · '+porUbicar:''}</span>`;
     }
     const sig=siglaDeRamo(r);
     const div=document.createElement('div');div.className='ramo-row';div.dataset.ramoId=r.id;div.onclick=()=>openRamo(r.id);
@@ -302,7 +305,7 @@ function renderHome(){
     div.innerHTML=`
       <div class="ramo-band" aria-hidden="true" style="background:${esc(r.color)}"></div>
       <div class="ramo-info"><button type="button" class="ramo-name">${esc(r.nombre)}</button><div class="ramo-meta">${sig?`<span class="ramo-sigla">${esc(sig)}</span>`:''}${metaHtml}</div></div>
-      <div class="ramo-grade-action"><div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>${control}</div>
+      <div class="ramo-grade-action">${avg===null&&porUbicar?`<div class="ramo-nota neutral rango-sueltas">${textoRangoSueltas(r,true)}</div>`:`<div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>`}${control}</div>
       ${recordatorioNotaHTML(recordatoriosNotas.find(e=>e.ramo.id===r.id))}
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;
     c.appendChild(div);
@@ -326,7 +329,9 @@ function renderHome(){
 // suben el semestre. Ya en verano, el texto dice para qué son los ramos.
 function veranoInicioDisponible(fecha=new Date()){
   return !esCuentaProfesor()&&temporadaVerano(fecha)
-    &&!enVerano(fecha)&&!!(S.historial||[]).length;
+    &&!enVerano(fecha)&&!!(S.historial||[]).length
+    // Ya archivó el de este año: no se le vuelve a ofrecer.
+    &&!S.historial.some(h=>h&&codigoPeriodo(h.label)===finDeVerano(fecha).slice(0,4)+'-v');
 }
 // Ya en verano y sin ningún ramo, el mismo botón deshace el toque (Lucas
 // 16-12: lo apretó sin querer y no veía cómo salir). Con ramos se sale en
@@ -352,10 +357,11 @@ function pintarHorarioGuardadoInicio(){
   if(!btn)return;
   const h=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
   btn.style.display=h?'inline-flex':'none';
-  // Sin horario guardado, cualquier universidad puede subir el de su portal
-  // (solo app, secundario: «Agregar ramo» sigue siendo la acción principal).
+  // Sin horario guardado, cualquier universidad puede subir el de su portal,
+  // en la app y en la web: el lector corre en el dispositivo (fuenteHorarioFoto).
+  // Secundario: «Agregar ramo» sigue siendo la acción principal.
   const foto=document.getElementById('gpa-foto-btn');
-  if(foto)foto.style.display=!h&&typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()
+  if(foto)foto.style.display=!h&&!esCuentaProfesor()
     &&typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto()?'inline-flex':'none';
   if(caja)caja.classList[h?'add':'remove']('con-plan');
   if(!h)return;
@@ -372,6 +378,10 @@ function pintarHorarioGuardadoInicio(){
 const CLAVE_SEMESTRE_NUEVO_VISTO='gradehub_semestre_nuevo_visto';
 function claveSemestreNuevoVisto(){return (typeof currentUser!=='undefined'&&currentUser?.id||'local')+'|'+periodoActual();}
 function semestreNuevoDescartado(){try{return localStorage.getItem(CLAVE_SEMESTRE_NUEVO_VISTO)===claveSemestreNuevoVisto();}catch(e){return false;}}
+// La misma tarjeta pregunta si lo agregado en enero es de TAV (momento-semestre.js).
+const CLAVE_VERANO_NO='gradehub_verano_no';
+function claveVeranoNo(){return cuentaCierreVisto()+'|'+finDeVerano();}
+function veranoDescartado(){try{return localStorage.getItem(CLAVE_VERANO_NO)===claveVeranoNo();}catch(e){return false;}}
 function descartarSemestreNuevo(){
   try{localStorage.setItem(CLAVE_SEMESTRE_NUEVO_VISTO,claveSemestreNuevoVisto());}catch(e){}
   if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'siguen'});
@@ -389,13 +399,30 @@ function renderSemestreNuevoInicio(){
   const caja=document.getElementById('home-semestre-nuevo');if(!caja)return;
   // En la web también (2026-12-19): ahí quedaban ramos de 2026-2 mezclados con
   // los de 2027-1 y el promedio del semestre nuevo partía con notas viejas.
-  const texto=!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
+  const texto=esCuentaProfesor()?null:(!veranoDescartado()&&textoPreguntaVerano())||(!semestreNuevoDescartado()&&textoSemestreNuevo())||null;
   if(!texto){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
   caja.innerHTML=`<h2 id="semestre-nuevo-titulo">${esc(texto.titulo)}</h2><p>${esc(texto.detalle)}</p>
-    <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">Mis ramos siguen</button></div>`;
+    <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">${texto.verano?'No':'Mis ramos siguen'}</button></div>`;
+  if(texto.verano){
+    caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>responderVerano(true));
+    caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',()=>{
+      try{localStorage.setItem(CLAVE_VERANO_NO,claveVeranoNo());}catch(e){}
+      responderVerano(false);
+    });
+    return;
+  }
   caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>{if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'archivar'});prepararArchivoSemestre();});
   caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',descartarSemestreNuevo);
+}
+// ─── Sin notas todavía (2026-12-23) ───
+// Bajo el promedio vacío. Sin evaluaciones no hay dónde poner una nota, y en
+// marzo nadie tiene una: se dice lo que sí se puede hacer.
+function textoSinPromedioInicio(ramos=S.ramos){
+  if((ramos||[]).some(r=>notasPorUbicar(r).length))return 'Tus notas sin porcentaje entran al promedio cuando las ubiques.';
+  return (ramos||[]).some(r=>(r.categorias||[]).length)
+    ?'Aparece con tu primera nota.'
+    :'Abre un ramo y agrega sus evaluaciones.';
 }
 // ─── Pedir el programa a quien tiene el ramo (Lucas, 2026-12-15) ───
 // Las fuentes públicas se agotaron: lo que falta lo tienen los estudiantes. A
@@ -405,6 +432,12 @@ function renderSemestreNuevoInicio(){
 // Antes de pedirlo se pregunta al servidor si ya hay programa, una lectura en
 // curso o ponderaciones de otros estudiantes (estado_programa_curso): solo con
 // 'disponible' sale el aviso. Sin respuesta clara, no se pide nada.
+//
+// Antes de pedir nada se mira si otro estudiante ya reportó ese ramo
+// (2026-12-22): la sugerencia solo se veía al abrir la ficha, y en la UDD
+// Lectura Crítica y Pensamiento Crítico tenían ponderaciones reportadas y casi
+// todos seguían con el ramo vacío. Eso sale en la web y en la app; subir el PDF
+// sigue siendo de la app.
 const CLAVE_PROGRAMA_INICIO_NO='gh_programa_inicio_no';
 const PROGRAMA_INICIO_VIGENCIA=10*60*1000,PROGRAMA_INICIO_CONSULTAS=4;
 const estadosProgramaInicio=new Map(),programaInicioVisto=new Set();
@@ -422,7 +455,7 @@ function descartarProgramaInicio(r){
 // no se aprueban sin nota y sin programa ni sugerencia a la vista. Primero los
 // que tienen sigla: su programa les sirve a todos los que toman ese curso.
 function candidatosProgramaInicio(estado=S){
-  if(!enAppNativa()||esCuentaProfesor()||typeof abrirProgramaPdf!=='function')return [];
+  if(esCuentaProfesor())return [];
   const no=new Set(programaInicioDescartados());
   return (estado.ramos||[]).filter(r=>Array.isArray(r.categorias)&&r.categorias.length===0&&
     pautaCatalogoSinOficial(r)&&!ramoSinNota(r)&&!ramoTieneProgramaCargado(r)&&!no.has(claveProgramaInicio(r)))
@@ -446,12 +479,17 @@ function ocultarProgramaInicio(caja){caja.hidden=true;caja.innerHTML='';delete c
 async function renderProgramaInicio(){
   const caja=document.getElementById('home-programa');if(!caja)return;
   const version=++versionProgramaInicio;
-  // Una pregunta a la vez: si Inicio ya pide una nota, el programa espera.
-  const notaVisible=document.getElementById('home-nota-pendiente')?.hidden===false;
-  if(notaVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
+  // Una pregunta a la vez: si Inicio ya pide una nota o el horario, el programa espera.
+  const otraVisible=['home-nota-pendiente','home-horario'].some(id=>document.getElementById(id)?.hidden===false);
+  if(otraVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
   const usuario=currentUser.id,estado=S;
   const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
+  const pidePdf=enAppNativa()&&typeof abrirProgramaPdf==='function';
   for(const r of candidatosProgramaInicio().slice(0,PROGRAMA_INICIO_CONSULTAS)){
+    const sugerida=await sugerenciaInicio(r);
+    if(!vigente())return;
+    if(sugerida){pintarSugerenciaInicio(caja,r,sugerida);return;}
+    if(!pidePdf)continue;
     const curso=await estadoProgramaInicio(r);
     if(!vigente())return;
     if(curso==='disponible'){pintarProgramaInicio(caja,r);return;}

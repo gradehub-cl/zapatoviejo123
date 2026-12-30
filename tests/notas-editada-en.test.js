@@ -4,7 +4,7 @@ const ids={},almacen=new Map(),RealDate=Date;
 const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},value:'',checked:false,innerHTML:'',textContent:'',dataset:{},children:[],addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return[]},focus(){},select(){},remove(){}});
 const get=id=>ids[id]||(ids[id]=el());
 const ctx={console,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:get,createElement:el,addEventListener(){},documentElement:el(),body:el(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem:k=>almacen.get(k)||null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)},navigator:{},location:{origin:'',pathname:'/',hash:''}};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','herramientas.js','app-session.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),json=s=>JSON.parse(run('JSON.stringify('+s+')'));
 const reloj=iso=>{ctx.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[iso]));}static now(){return RealDate.parse(iso);}};};
 run(`renderRamo=()=>{};renderHome=()=>{};renderAgenda=()=>{};track=()=>{};syncToCloud=()=>{};publicarResumenWidgets=()=>{};showToast=()=>{};closeModal=()=>{};openModal=()=>{};animarPromedio=()=>{};mostrarEcoGpa=()=>{};

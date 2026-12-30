@@ -80,4 +80,5 @@ ctx.uai=uai;ctx.uandes=uandes;
   await run("renderAlumnosProfesor(raiz,{alumnoId:'al-uandes'})");
   assert.match(nodos.get('#alumnos-ficha-contenido').innerHTML,/vs. 5 estudiantes en GradeHub/);
   console.log('OK UAI/UAndes: suben ramoAvg por nombre normalizado y el panel respeta el piso de cinco');
+  setImmediate(()=>process.exit(0)); // sin esperar los temporizadores de la app
 })().catch(e=>{console.error(e);process.exit(1)});

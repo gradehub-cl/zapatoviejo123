@@ -163,7 +163,7 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ENCUESTAS_CAPTURAS
  await page.evaluate(()=>{document.documentElement.style.fontSize='';document.getElementById('toast').style.visibility='';});
  await page.locator('[name=inicio]').fill(await page.evaluate(()=>diaChileEncuesta()));
  await page.locator('[name=pregunta]').fill('¿Qué herramienta te sirve?');await page.locator('[name=opciones]').fill('Una sola');
- await page.getByRole('button',{name:'Crear encuesta',exact:true}).click();assert.match(await page.locator('[data-crear-estado]').textContent(),/2 y 6/);
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click();assert.match(await page.locator('[data-error-de="opciones"]').textContent(),/2 y 6/);
  await page.locator('[name=tipo]').selectOption('texto');assert(await page.locator('[data-opciones-admin]').isHidden());
  await page.locator('[name=publico]').selectOption('uai');await page.getByRole('button',{name:'Crear encuesta',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('[data-encuesta-admin]').length===2);
@@ -196,10 +196,10 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ENCUESTAS_CAPTURAS
  await panel.getByRole('button',{name:'Vista previa del anuncio'}).click();
  await panel.locator('[data-vista-comunicado] img').waitFor();assert.equal(await page.evaluate(()=>comunicadoQA),null);assert(await panel.locator('[data-vista-comunicado] img').evaluate(img=>img.complete&&img.naturalWidth===40));
  await panel.getByRole('button',{name:'Quitar imagen'}).click();assert(await panel.locator('[data-vista-comunicado]').isHidden());
- await panel.locator('[type=file]').setInputFiles(adjunto);await panel.getByRole('button',{name:'Publicar en la app'}).click();
+ await panel.locator('[type=file]').setInputFiles(adjunto);await panel.getByRole('button',{name:'Publicar en Inicio'}).click();
  await panel.getByRole('button',{name:'Retirar anuncio'}).waitFor();await panel.screenshot({path:salida+'/comunicado-admin.png'});
- await page.evaluate(()=>consultarEncuestaAlEntrar());assert.equal(await page.locator('#inicio-comunicado').count(),0);
- await page.evaluate(()=>{window.Capacitor={isNativePlatform:()=>true};return consultarEncuestaAlEntrar();});
+ // Web, sin Capacitor: el anuncio sale igual que en la app.
+ await page.evaluate(()=>{delete window.Capacitor;return consultarEncuestaAlEntrar();});
  const aviso=page.locator('#inicio-comunicado');await aviso.waitFor({state:'attached'});assert.equal(await aviso.locator('img').count(),1);
  await panel.getByRole('button',{name:'Quitar imagen'}).click();await page.waitForFunction(()=>!document.querySelector('#inicio-comunicado img'));
  assert.match(await aviso.textContent(),/Cierre de semestre/);

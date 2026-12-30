@@ -23,9 +23,10 @@ function pintarSubtituloAuth(){
   const centro=typeof textoAuthCentro==='function'?textoAuthCentro():'';
   if(sub)sub.textContent=centro&&!profesor?centro:profesor?'Entra para publicar tus clases particulares.'
     :authMode==='login'?'Tus notas, tu promedio y cuánto te falta para aprobar.':'Guarda tus notas y revísalas desde cualquier dispositivo.';
+  if(typeof pintarInvitacionAcceso==='function')pintarInvitacionAcceso(!profesor&&!centro);
   if(boton)boton.textContent=profesor?'Soy estudiante':'Soy profesor particular';
   const botonCentro=document.getElementById('auth-centro');
-  if(botonCentro)botonCentro.textContent=centro?'Soy estudiante':'Soy centro de alumnos';
+  if(botonCentro)botonCentro.textContent=typeof entradaCentro==='function'&&entradaCentro()?'Soy estudiante':'Soy centro de alumnos';
 }
 function alternarEntradaProfesor(){guardarEntradaProfesor(!entradaProfesor());pintarSubtituloAuth();}
 function authError(msg,kind){
@@ -89,7 +90,7 @@ function medirLaserAuth(){
   // El trazo va 1 px hacia adentro, para que se vea sobre el borde y no afuera.
   const a=w-2,b=h-2,ri=Math.max(r-1,0);
   const perimetro=2*(a+b)-8*ri+2*Math.PI*ri;
-  Object.assign(svg.style,{left:btn.offsetLeft+'px',top:btn.offsetTop+'px',width:w+'px',height:h+'px'});
+  Object.assign(svg.style,{width:w+'px',height:h+'px'});
   svg.setAttribute('viewBox','0 0 '+w+' '+h);
   // Doce capas, de la más larga y delgada a la más corta y gruesa. Cada una
   // se repite a media vuelta (dos puntos) y parte centrada en el mismo lugar.
@@ -107,7 +108,9 @@ function medirLaserAuth(){
   });
 }
 if(typeof window.addEventListener==='function')window.addEventListener('resize',()=>{const b=document.getElementById('auth-btn');if(b&&b.classList.contains('auth-listo'))medirLaserAuth();});
-document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id))revisarAuthListo();});
+// Al corregir el campo, el aviso anterior ya no corresponde. Solo si la persona
+// escribe: el autocompletado al cargar no borra «Falta un paso: abre el enlace…».
+document.addEventListener('input',e=>{if(e.target&&/^auth-(user|pass2?)$/.test(e.target.id)){if(e.target===document.activeElement)authError('');revisarAuthListo();}});
 let temporizadorCargaInicial=null;
 function ocultarCargaInicial(){
   if(temporizadorCargaInicial!==null){clearTimeout(temporizadorCargaInicial);temporizadorCargaInicial=null;}
@@ -128,6 +131,8 @@ function prepararCargaInicial(){
 }
 function showAuthScreen(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
+  // Si la sesión se cerró con el tutorial abierto, no queda encima del login.
+  if(typeof cerrarTutorial==='function')cerrarTutorial();
   ocultarCargaInicial();
   ['home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   document.getElementById('bottom-nav').style.display='none';
@@ -137,10 +142,14 @@ function showAuthScreen(){
   // 2026-10-06). Se sale del carrusel igual que en showAppErrorScreen.
   const app=document.querySelector('.app');
   if(app)app.classList.remove('tab-mode','dragging');
+  pintarBarraSistema();
   try{window.scrollTo(0,0);}catch(e){}
-  document.getElementById('screen-auth').classList.add('active');
+  const acceso=document.getElementById('screen-auth');
+  acceso.classList.add('active');
   marcarUltimoLogin();
   ponerModoAuth(modoAuthInicial());
+  // En la app se desplaza la pantalla y no el documento: parte desde el logo.
+  acceso.scrollTop=0;
   if(typeof prepararCaptcha==='function')prepararCaptcha();
   if(typeof mostrarContextoInvitacionProfesor==='function')mostrarContextoInvitacionProfesor();
   // El esqueleto se pinta YA, con el alto definitivo: la RPC tarda cerca de un
@@ -197,7 +206,7 @@ async function cargarEstadisticasPublicas(){
 // Una sesión válida que falla al dibujarse no es un error de login. Esta
 // pantalla conserva esa distinción: no expone el stack, no cierra la sesión y
 // ofrece una acción que sí puede ayudar (cargar la app completa de nuevo).
-function showAppErrorScreen(fase){
+function showAppErrorScreen(fase,error){
   ocultarCargaInicial();
   ['auth','home','stats','agenda','ramo','onboard','reset','app-error'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
   const app=document.querySelector('.app');
@@ -208,11 +217,14 @@ function showAppErrorScreen(fase){
   // 'leer_nube': la sesión es válida, pero no se pudieron traer los ramos y
   // este dispositivo no tiene una copia propia (ver afterLogin).
   const sinNube=fase==='leer_nube';
+  const servidor=sinNube&&!!error&&!falloDeRed(error);
   const title=document.getElementById('app-error-title');
   const desc=document.getElementById('app-error-desc');
-  if(title)title.textContent=sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
-  if(desc)desc.textContent=sinNube
-    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate y vuelve a intentarlo.'
+  if(title)title.textContent=servidor?'GradeHub no responde':sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
+  if(desc)desc.textContent=servidor
+    ?'No pudimos traer tus ramos a este dispositivo. No es tu internet y no se borró nada: intenta de nuevo en unos minutos.'
+    :sinNube
+    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate e intenta de nuevo.'
     :comprobando
     ?'Parece un problema de conexión. Tus datos no se borraron; recarga para intentarlo de nuevo.'
     :'Tu sesión sigue activa y tus datos no se borraron. Recarga para intentarlo de nuevo.';

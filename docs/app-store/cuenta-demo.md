@@ -9,9 +9,13 @@
 > La segunda cuenta tiene solo Cálculo II. Ambas están en
 > `admin.cuentas_excluidas_metricas` y se verificó que no registran alcance.
 > Las tablas de abajo quedan como referencia del plan original.
+>
+> **Antes de cada envío:** mover las evaluaciones pendientes a las próximas
+> semanas (las fechas de noviembre ya vencieron) y revisar que la cuenta principal
+> tenga username, un amigo con horario y un grupo. Al 22-dic-2026 el repo no
+> permite confirmar ninguna de las dos cosas.
 
-Guion preparado el 18-nov-2026; **no se creó ninguna cuenta ni se tocó
-producción**. Lucas carga todo desde la app con correo y contraseña. La cuenta
+Guion preparado el 18-nov-2026, antes de crear las cuentas. Lucas carga todo desde la app con correo y contraseña. La cuenta
 principal se conserva durante la revisión; una segunda cuenta permite probar
 el borrado. Usuarios y contraseñas van solo en **App Store Connect → App Review
 Information → Sign-In Information / Notes**, nunca en git, capturas ni issues.
@@ -129,9 +133,14 @@ revisor, el flujo pide reautenticación con Apple antes de borrarla; las cuentas
 demo con correo no demuestran esa revocación. Lucas repone solo la desechable
 si otro revisor necesita repetir la prueba.
 
-## Anuncios: riesgo encontrado y propuesta sin aplicar
+## Anuncios: riesgo encontrado y solución
 
-El repo **no reconoce hoy cuentas demo**:
+> **Aplicada.** Ambas cuentas demo están en `admin.cuentas_excluidas_metricas`
+> (arriba), y el 26-nov la tabla tenía 2 filas. Lo que sigue es el análisis
+> anterior a aplicarla; sirve si se crea otra cuenta demo, que hay que inscribir
+> **antes** de cargarle ramos.
+
+Sin esa exclusión, el repo no reconoce cuentas demo:
 
 - `supabase/clases_particulares.sql`, `cuenta_para_campana`: excluye al autor,
   a administradores y a quien no tiene `user_ramos`. Una demo de estudiante con
@@ -142,8 +151,8 @@ El repo **no reconoce hoy cuentas demo**:
 - `supabase/anuncio_totales.sql`, `registrar_evento_anuncio`, agrega los totales
   informativos incluso si la campaña ya agotó su tope. También aceptaría la demo.
 
-**Propuesta para aprobación de Lucas:** [cuentas_demo_metricas.sql](../../supabase/cuentas_demo_metricas.sql).
-No se aplicó. Es manual y reaplicable, va **después** de los SQL de clases/admin,
+**Solución:** [cuentas_demo_metricas.sql](../../supabase/cuentas_demo_metricas.sql).
+Es manual y reaplicable, va **después** de los SQL de clases/admin,
 `anuncio_eventos.sql`, `metricas_dia_chile.sql` y `anuncio_totales.sql`.
 
 Crea un registro privado de UUID excluidos en `admin`, sin permisos de cliente

@@ -62,6 +62,18 @@ const visible = campo(300);           // bien arriba del teclado
 val('asegurarVisibleSobreTeclado')(visible.el);
 chk('un campo que ya se ve no se mueve', !visible.subio());
 
+// En la web, Guardar va pegado sobre el teclado: un campo detrás de él tampoco se ve.
+const tras = campo(470);
+tras.cont.querySelector = () => ({ contains: () => false, offsetHeight: 68 });
+ctx.getComputedStyle = () => ({ position: 'sticky' });
+val('asegurarVisibleSobreTeclado')(tras.el);
+chk('un campo detrás de Guardar se sube', tras.subio());
+const libre = campo(470);
+libre.cont.querySelector = tras.cont.querySelector;
+ctx.getComputedStyle = () => ({ position: 'static' });
+val('asegurarVisibleSobreTeclado')(libre.el);
+chk('y si Guardar no está pegado, se queda donde está', !libre.subio());
+
 console.log('\n=== Sin teclado ===');
 conTeclado(812);                      // el teclado se cerró: nada tapado
 chk('no hay alto que prestar', val('espacioTeclado')() === 0);

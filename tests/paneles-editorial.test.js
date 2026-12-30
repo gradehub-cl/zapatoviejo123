@@ -45,6 +45,16 @@ ctx.__historial=[{anuncio_id:'aviso-sintetico',publicacion:'anterior',dia:'2026-
  {anuncio_id:'aviso-sintetico',publicacion:'actual',dia:'2026-10-31',vistas:3}];
 run('enlazarAdminEditorial(__raiz,__historial,null,__noche)');listeners.click();
 assert.match(destino.innerHTML,/<strong>503<\/strong>/,'el gráfico sí incluye ambas publicaciones desde el inicio');
+// Cambiar la métrica rehace el gráfico: el foco vuelve al botón nuevo (HIG
+// Focus and selection). El primer pintado y el período no lo mueven.
+const metricaBoton=nodo(),focos=[];let tocar;
+metricaBoton.dataset.admMetrica='contactos';metricaBoton.addEventListener=(tipo,fn)=>{tocar=fn;};
+destino.querySelectorAll=s=>s==='[data-adm-metrica]'?[metricaBoton]:[];
+destino.querySelector=s=>({focus(o){focos.push([s,o.preventScroll]);}});
+run('enlazarAdminEditorial(__raiz,__historial,null,__noche)');listeners.click();
+assert.deepEqual(focos,[],'pintar o cambiar el período no mueve el foco');
+tocar();
+assert.deepEqual(focos,[['[data-adm-metrica="contactos"]',true]]);
 // Compara con el período anterior solo si el historial lo cubre entero.
 ctx.__previo=[{dia:'2026-10-18',vistas:10},{dia:'2026-10-27',vistas:20}];
 assert.equal(run("comparacionAlcanceAdmin(__previo,'7',__noche).vistas"),10);
@@ -61,7 +71,8 @@ ctx.__resProfesor=[
 const resumenProfesor=run("resumenProfesorEditorialHTML(__resProfesor,'7',__noche,{metrica:'contactos'})");
 assert.match(resumenProfesor,/data-adm-metrica="contactos" aria-pressed="true"><span>Contactos<\/span><strong>11<\/strong>/);
 assert.match(resumenProfesor,/vs. período anterior/);
-assert.match(resumenProfesor,/<span>Tope<\/span><strong>\$3\.000<\/strong>/,'una campaña gratis no oculta el tope de la pagada');
+assert.match(resumenProfesor,/<small>de \$3\.000 de tope<\/small>/,'una campaña gratis no oculta el tope de la pagada');
+assert.doesNotMatch(run("resumenProfesorEditorialHTML(__resProfesor.slice(1),'7',__noche)"),/<span>Tope<\/span>|de tope/,'sin tope no se muestra «Tope —»');
 assert.match(resumenProfesor,/data-cr-ver="pagada"/);
 assert.doesNotMatch(resumenProfesor,/99[.,]?999[.,]?999|En deuda|Cobrado/);
 const desconocido=run("resumenProfesorEditorialHTML(__resProfesor.map((d,i)=>i?{...d,historial:null}:d),'7',__noche)");
@@ -110,6 +121,25 @@ run(`globalThis.__evol={id:'sintetico',evaluaciones:[
 const graf=run('graficoFichaAlumnoHTML(__evol,"sintetico")');
 assert.match(graf,/1 ago<\/span><span>1 oct/,'extremos temporales reales');
 assert.doesNotMatch(graf,/ah-evolucion-periodos|Antes · \d/);
+// Una nota se muestra como se escribió (5,14, no 5,1) en el punto y en VoiceOver;
+// la de un decimal queda igual. La escala es la del alumno, no la del profe.
+run(`globalThis.__dec={id:'dec',metodo:'fecha',evaluaciones:[
+ {fecha:'2026-08-01',nota:5.14,curso:4,lado:'antes',evaluacion:'Control A'},
+ {fecha:'2026-09-01',nota:4.2,curso:4,lado:'ahora',evaluacion:'Control B'},
+ {fecha:'2026-10-01',nota:6,curso:null,lado:'ahora',evaluacion:'Control C'}]};`);
+assert.deepEqual(json(`__dec.evaluaciones.map(e=>fmtNota(e.nota))`),['5,14','4,2','6,0']);
+const gDec=run('graficoFichaAlumnoHTML(__dec,"dec")');
+assert.match(gDec,/Control A · 1 ago, nota 5,14/,'VoiceOver lee 5,14');
+assert.match(gDec,/data-nota="5,14"/,'el punto muestra 5,14');
+assert.match(gDec,/Control B · 1 sep, nota 4,2[^0-9]/,'un decimal queda igual');
+assert.match(gDec,/Control C · 1 oct, nota 6,0/,'un entero en la escala de 1 a 7 sigue con su ,0');
+assert.doesNotMatch(gDec,/nota 5,1[^4]/);
+assert.match(run(`conUniversidadPanel('usm',()=>graficoFichaAlumnoHTML({...__dec,evaluaciones:[{fecha:'2026-08-01',nota:62,curso:55,lado:'antes',evaluacion:'Certamen'}]},'usm'))`),
+ /Certamen · 1 ago, nota 62[^,0-9]/,'alumno de la USM visto por un profe UC: 62, no 62,0');
+assert.equal(run('S.tenant'),'uc');
+const filaDec=run(`ramoAlumnoEditorialHTML(__al,{...__al.ramos[0],categorias:[{id:'cd',nombre:'Controles',peso:100,notas:[{id:'nd1',nombre:'Control decimal',valor:5.14,fecha:'2026-09-20'},{id:'nd2',nombre:'Control corto',valor:4.2,fecha:'2026-09-21'}]}]},null,null,false,__ahora)`);
+assert.match(filaDec,/<strong class="fap-nota">5,14<\/strong>/,'la fila muestra la nota como se escribió');
+assert.match(filaDec,/<strong class="fap-nota">4,2<\/strong>/);
 assert.equal(run('pesoEvaluacionPrivada({cat:{peso:20,slots:2,notas:[]}})'), '20% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,notas:[{id:"a",valor:4,slot:0,fecha:"2026-08-01"}]}})'), '10% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,dropLowest:{count:1},notas:[]}})'), 'Peso variable');

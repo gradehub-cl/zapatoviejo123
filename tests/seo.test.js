@@ -32,12 +32,13 @@ const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 // deriva de los archivos: así agregar una página y olvidar el sitemap falla
 // acá, que es justo el descuido que deja una página sin que nadie la encuentre.
 // La 404 no va: se sirve, pero no se indexa.
-const publicables = fs.readdirSync(raiz).filter(f => f.endsWith('.html') && !['404.html','unirse.html','captcha.html'].includes(f));
+const publicables = fs.readdirSync(raiz).filter(f => f.endsWith('.html') && !['404.html','unirse.html','horario.html','captcha.html'].includes(f));
 // Sin .html: es la URL final después del 308 de Cloudflare Pages.
 const urlFinal = ruta => 'https://gradehub.cl/' + (ruta === 'index.html' ? '' : ruta.replace(/\.html$/, ''));
 const enSitemap = ruta => urls.includes(urlFinal(ruta));
 chk('la página interna del CAPTCHA queda fuera de los buscadores', /name="robots" content="noindex"/.test(leer('captcha.html')) && !enSitemap('captcha.html'));
 chk('la invitación de un grupo queda fuera de los buscadores', /name="robots" content="noindex"/.test(leer('unirse.html')) && !enSitemap('unirse.html'));
+chk('el horario que alguien comparte queda fuera de los buscadores', /name="robots" content="noindex"/.test(leer('horario.html')) && !enSitemap('horario.html'));
 publicables.forEach(f => chk(`${f} está en el sitemap`, enSitemap(f)));
 chk('y el sitemap no lista páginas de más', urls.length === publicables.length);
 chk('todas absolutas y en https', urls.every(u => u.startsWith('https://gradehub.cl/')));
@@ -51,7 +52,7 @@ chk('cada URL corresponde a un archivo que existe',
 chk('ninguna URL lleva .html: Pages la redirigiría', urls.every(u => !u.endsWith('.html')));
 
 console.log('\n=== Metadatos de las páginas ===');
-const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['profes.html', 'la página de profes'], ['centros.html', 'la página de centros de alumnos']];
+const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['nota-examen.html', 'la nota del examen'], ['promedio.html', 'el promedio'], ['notas-uc.html', 'las notas en UC'], ['notas-uchile.html', 'las notas en U. de Chile, Beauchef'], ['notas-uai.html', 'las notas en UAI'], ['notas-uandes.html', 'las notas en UAndes'], ['notas-udd.html', 'las notas en UDD'], ['notas-udp.html', 'las notas en UDP'], ['profes.html', 'la página de profes'], ['centros.html', 'la página de centros de alumnos']];
 PAGINAS.forEach(([f, que]) => {
   const html = leer(f);
   const titulo = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
@@ -62,6 +63,21 @@ PAGINAS.forEach(([f, que]) => {
 // Dos páginas con el mismo título compiten entre sí en los resultados.
 const titulos = PAGINAS.map(([f]) => (leer(f).match(/<title>([^<]+)</) || [])[1]);
 chk('los títulos son distintos entre sí', new Set(titulos).size === titulos.length);
+
+// Al pegar el link en WhatsApp, Instagram o un correo, la vista previa sale de
+// estas etiquetas. Sin ellas el link llega pelado (pasó con preguntas,
+// privacidad y términos hasta dic-2026). La canónica es la URL final, sin .html.
+['preguntas.html', 'privacidad.html', 'terminos.html', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html', 'profes.html', 'centros.html', 'convenios.html'].forEach(f => {
+  const html = leer(f);
+  const meta = p => (html.match(new RegExp('<meta property="og:' + p + '" content="([^"]+)"')) || [])[1] || '';
+  const canonica = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  chk(`${f}: canónica = ${urlFinal(f)}`, canonica === urlFinal(f));
+  chk(`${f}: og:url igual a la canónica`, meta('url') === urlFinal(f));
+  chk(`${f}: vista previa con título, descripción e imagen que existe`,
+    meta('title').length > 10 && meta('description').length > 40 &&
+    /^https:\/\/gradehub\.cl\/[\w-]+\.png$/.test(meta('image')) && fs.existsSync(path.join(raiz, meta('image').split('/').pop())));
+  chk(`${f}: tarjeta grande en X`, /<meta name="twitter:card" content="summary_large_image"\/>/.test(html));
+});
 
 console.log('\n=== Preguntas frecuentes ===');
 // Google premia el FAQPage mostrando las preguntas desplegables en el resultado,
@@ -142,7 +158,7 @@ const ESPERADO = {
   '--primary-light': TEMA.darkPrimaryLight, '--accent': TEMA.accent,
   '--secondary': TEMA.darkSecondary,
 };
-['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'profes.html', 'centros.html'].forEach(f => {
+['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'calculadoras.css', 'profes.html', 'centros.html'].forEach(f => {
   const bloque = (leer(f).match(/:root\{([^}]+)\}/) || [])[1] || '';
   const fijados = Object.fromEntries(
     bloque.split(';').filter(p => p.includes(':')).map(p => {

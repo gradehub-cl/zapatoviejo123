@@ -107,6 +107,29 @@ chk('el selector marca el módulo que calza con la hora guardada',()=>{
   const otra=run('selectBloquesEditor(opcionesBloquesEditor("udd"),{inicio:"09:00",fin:"10:00"},0)');
   assert.match(otra,/<option value="" selected>Otra hora<\/option>/);
 });
+// En la web también (#1443; Martín, 2026-12-22: lo nuevo va a la web y a la app
+// por igual). Sin Capacitor en el contexto, enAppNativa() es falso.
+const editorWeb=(tenant)=>{
+  const caja={innerHTML:'',querySelector:()=>nuevo(),querySelectorAll:()=>[]};
+  const getById=ctx.document.getElementById;
+  ctx.document.getElementById=id=>id==='modal-content'?caja:getById(id);
+  try{
+    run(`openModal=()=>{};S.tenant=${JSON.stringify(tenant)};S.carrera='';
+      abrirEditorHorario({titulo:'Cálculo',bloques:[],alGuardar:()=>null});1`);
+  }finally{ctx.document.getElementById=getById;run(`_cancelarEditorHorario=null;S.tenant='uc';1`);}
+  return caja.innerHTML;
+};
+chk('en la web el editor ofrece los módulos de la UDD',()=>{
+  assert.equal(run('enAppNativa()'),false);
+  const html=editorWeb('udd');
+  assert.match(html,/name="modulo"/);
+  assert.match(html,/<option value="08:30\|09:40">1 · 08:30–09:40<\/option>/);
+});
+chk('en la web, una U sin tabla (UAI) sigue con las horas a mano',()=>{
+  const html=editorWeb('uai');
+  assert.doesNotMatch(html,/name="modulo"/);
+  assert.match(html,/name="inicio"/);
+});
 console.log('\n=== Planes guardados con otra tabla ===');
 chk('un plan USACH armado con horas sigue a la misma hora con la tabla nueva',()=>{
   const g=run(`armadorManualPlanAlDia({id:'p1',manual:true,tabla:'horas',ramos:[{sigla:'Cálculo I'}],

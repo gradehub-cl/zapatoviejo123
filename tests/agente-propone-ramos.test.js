@@ -38,6 +38,11 @@ chk('una sección fuera de rango no pasa',
   /entre 1 y 999/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I', seccion: 2.5 }] })));
 chk('el mismo ramo dos veces no pasa',
   /viene dos veces/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I' }, { nombre: 'cálculo i' }] })));
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f => chk('fuente ' + JSON.stringify(f).slice(0, 20) + ' no pasa', /de dónde salió.*500/.test(validar({ ...bueno, fuente: f }) || '')));
+chk('una fuente de 500 sí pasa', validar({ ...bueno, fuente: 'x'.repeat(500) }) === null);
+chk('un nombre que no es texto no pasa', /necesita un nombre/.test(validar({ ...bueno, ramos: [{ nombre: 123 }] }) || ''));
+chk('una sigla que no es texto no pasa', /sigla.*texto/.test(validar({ ...bueno, ramos: [{ nombre: 'Cálculo I', sigla: 456 }] }) || ''));
+chk('proponer_ramos declara la fuente con tope de 500', tool.args.fuente.maxLength === 500);
 
 console.log('\n=== El SQL: pendiente, sin lectura y atado al token ===');
 chk('agrega el tipo ramos sin botar los otros tres',
@@ -140,6 +145,29 @@ console.log('\n=== Lo que ya está no se agrega dos veces ===');
   const ramos = k.val('S.ramos');
   chk('no duplica el que ya tenía', ramos.filter(r => r.nombre === 'Cálculo I').length === 1);
   chk('y agrega el que faltaba', ramos.some(r => r.nombre === 'Dinámica') && ramos.length === 2);
+}
+
+console.log('\n=== Un segundo toque mientras se guarda no hace nada ===');
+for (const falla of [false, true]) {
+  const caso = falla ? ' (rpc fallida)' : '';
+  const checks = [casilla(0), casilla(1), { ...casilla(2), checked: false }];
+  const k = arnes(checks);
+  k.val(`S=normalize({ramos:[],tenant:'uc',carrera:'ING-PC',userName:'P',careerSemestre:1,historial:[]});
+    globalThis.__guardados=0;globalThis.__avisos=0;save=()=>{__guardados++;};showToast=()=>{__avisos++;};
+    supabaseClient={rpc:async(nombre,args)=>{__rpcs.push({nombre,args});if(${falla})throw new Error('sin red');return {data:null,error:null};}};
+    propuestasRamosAgente=[{id:'p1',fuente:'Horario',createdAt:null,ramos:[
+      {nombre:'Cálculo I',sigla:'MAT1610',seccion:3},{nombre:'Dinámica',sigla:'FIS1514',seccion:null},{nombre:'Ramo desmarcado',sigla:null,seccion:null}]}];`);
+  await Promise.all([k.val('aplicarRamosPropuestos()'), k.val('aplicarRamosPropuestos()')]);
+  chk('quedan solo los dos marcados' + caso,
+    JSON.stringify(k.val('S.ramos.map(r=>r.nombre)')) === '["Cálculo I","Dinámica"]');
+  chk('se guarda, se resuelve y se avisa una sola vez' + caso,
+    k.val('__guardados') === 1 && k.rpcs.length === 1 && k.val('__avisos') === 1);
+  // El candado se soltó: la propuesta que llega después se aplica normal.
+  checks.splice(0, checks.length, casilla(0));
+  k.val(`propuestasRamosAgente=[{id:'p2',fuente:'Horario',createdAt:null,ramos:[{nombre:'Ramo nuevo',sigla:null,seccion:null}]}];`);
+  await k.val('aplicarRamosPropuestos()');
+  chk('la propuesta siguiente se puede aplicar' + caso,
+    k.val('S.ramos.length') === 3 && k.val(`S.ramos.some(r=>r.nombre==='Ramo nuevo')`) && k.rpcs.length === 2);
 }
 
 console.log('\n=== Texto ajeno: llega de un agente, se limpia al entrar ===');

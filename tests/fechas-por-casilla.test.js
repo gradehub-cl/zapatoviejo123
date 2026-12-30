@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Cada evaluación de un grupo puede tener su propia fecha, y un agente puede
 // proponerlas.
 //

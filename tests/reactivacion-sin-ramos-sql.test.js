@@ -24,9 +24,12 @@ const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
   const viejo="now()-interval '10 days'";
   // 1 admin, 2 demo, 3 profe con perfil, 4 baja, 5 sin fila, 6 ramos vacíos, 7 con ramos, 8 recién creada,
   // 9 sin correo, 10 fila sin ramos, 11 solo historial, 12 profesor sin perfil, 13 relay de Apple, 14..113 sin ramos
-  const correo=n=>n===9?null:n===13?`p${n}@privaterelay.appleid.com`:`p${n}@ejemplo.test`;
+  const correo=n=>n===9?null:n===13?`p${n}@privaterelay.appleid.com`:`p${n}@ejemplo.cl`;
   for(let n=1;n<=13;n++)await db.query(`insert into auth.users(id,email,created_at) values ($1,$2,${n===8?'now()':viejo})`,[uid(n),correo(n)]);
   for(let n=14;n<114;n++)await db.query(`insert into auth.users(id,email,created_at) values ($1,$2,${viejo}+make_interval(mins=>$3))`,[uid(n),correo(n),n]);
+  // Dominios de prueba y correos mal formados: Resend rechaza la tanda entera si trae uno.
+  for(const [n,e] of [[200,'demo@example.com'],[201,'qa@EXAMPLE.org'],[202,'x@algo.test'],[203,'y@maquina.local'],[204,'sin-arroba'],[205,'z@dominio']])
+    await db.query(`insert into auth.users(id,email,created_at) values ($1,$2,${viejo})`,[uid(n),e]);
   await db.query(`insert into admin.administradores values ($1)`,[uid(1)]);
   await db.query(`insert into admin.cuentas_excluidas_metricas values ($1)`,[uid(2)]);
   await db.query(`insert into public.tutor_perfiles values ($1)`,[uid(3)]);
@@ -47,8 +50,8 @@ const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
   assert.match(env[0].url,/\/emails\/batch$/);
   const para=env[0].body.map(c=>c.to[0]);
   assert.equal(para.length,70);assert.equal(new Set(para).size,70,'nadie recibe dos veces en la tanda');
-  for(const n of [1,2,3,4,7,8,11,12,13])assert.ok(!para.includes(`p${n}@ejemplo.test`)&&!para.includes(correo(n)),`no le llega a la cuenta ${n}`);
-  assert.ok(para.includes('p5@ejemplo.test')&&para.includes('p6@ejemplo.test')&&para.includes('p10@ejemplo.test'),'las más antiguas primero');
+  for(const n of [1,2,3,4,7,8,11,12,13])assert.ok(!para.includes(`p${n}@ejemplo.cl`)&&!para.includes(correo(n)),`no le llega a la cuenta ${n}`);
+  assert.ok(para.includes('p5@ejemplo.cl')&&para.includes('p6@ejemplo.cl')&&para.includes('p10@ejemplo.cl'),'las más antiguas primero');
   const c0=env[0].body[0];
   assert.match(c0.text,/responde «baja»/);
   assert.match(c0.headers['List-Unsubscribe'],/mailto:hola@gradehub\.cl/);
@@ -74,8 +77,8 @@ const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
   const antes=(await q(`select count(*) n from net.envios`))[0].n;
   assert.equal((await q(`select admin.enviar_reactivacion_prueba() n`))[0].n,1,'la prueba va solo a administradores');
   const prueba=(await q(`select body from net.envios order by id desc limit 1`))[0].body;
-  assert.deepEqual(prueba.map(c=>c.to[0]),['p1@ejemplo.test']);
-  assert.equal((await q(`select admin.enviar_reactivacion_prueba('extra@ejemplo.test') n`))[0].n,2,'la prueba puede ir también a otro correo');
+  assert.deepEqual(prueba.map(c=>c.to[0]),['p1@ejemplo.cl']);
+  assert.equal((await q(`select admin.enviar_reactivacion_prueba('extra@ejemplo.cl') n`))[0].n,2,'la prueba puede ir también a otro correo');
   assert.equal(Number((await q(`select count(*) n from net.envios`))[0].n),Number(antes)+2);
   assert.equal(await anotadas(),103,'la prueba no anota');
   await db.query(`delete from auth.users where id=$1`,[uid(5)]);

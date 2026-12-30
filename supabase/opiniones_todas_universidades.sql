@@ -18,9 +18,10 @@
 -- finales desde 5; desde 17-12 notas finales desde 3 y etiquetas desde 1.
 --
 -- Reaplicable: lo que ya usa opiniones_tenant_valido se salta. Reaplicar después
--- un archivo de origen (profesores.sql, ramo_calificaciones.sql,
--- ramo_calificaciones_externas.sql, profesor_buscar.sql) vuelve a la lista de
--- siete: en ese caso hay que reaplicar este archivo. Va DESPUÉS de
+-- profesores.sql o profesor_buscar.sql vuelve a la lista de siete: en ese caso
+-- hay que reaplicar este archivo. ramo_calificaciones.sql,
+-- calificaciones_etiquetas.sql y ramo_calificaciones_externas.sql se detienen
+-- solos si este ya está aplicado. Va DESPUÉS de
 -- universidades_chile.sql y de ramo_calificaciones_externas.sql, y ANTES de
 -- mergear la PR que abre Ramos y profes a todas las universidades.
 

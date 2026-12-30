@@ -47,6 +47,30 @@ const rcd=ctx.presetRamo('Razonamiento Cuantitativo con Datos I','uai','COM',at)
 assert.equal(rcd.categorias.find(c=>c.nombre==='Controles').slots,5);
 assert.equal(rcd.categorias.find(c=>c.nombre==='Pruebas teóricas').slots,2);
 assert.equal(rcd.creditos,null,'No hay créditos en el programa MAT125');
+// «ET y EP deben ser al menos 4,0»: la final es la menor de las dos si una falla.
+// Antes solo se avisaba, y un 5,0 de promedio con la práctica en 3,3 se veía aprobado.
+const rcdCon=notas=>{
+  const q=ctx.presetRamo('Razonamiento Cuantitativo con Datos I','uai','COM',at);
+  q.categorias.forEach(c=>{c.notas=[].concat(notas[c.nombre]??[]).map((valor,i)=>({id:c.id+i,valor,peso:1,...(c.slots?{slot:i}:{})}));});
+  return {id:'rcd',nombre:'Razonamiento Cuantitativo con Datos I',origen:{tenant:'uai',carrera:'COM'},...q};
+};
+// Falta la frase textual (#627): mientras no se cite, la ficha dice qué se supuso.
+assert.ok(ctx.reglasNoCalculadas(rcdCon({})).some(t=>/4,0 en cada examen por separado/.test(t)),'La duda queda a la vista');
+const parejo=v=>[v,v,v,v,v];
+const fallaPractica=rcdCon({'Pruebas teóricas':[6.5,6.5],'Controles':parejo(3.5),'Trabajo aplicado':3.5,'Examen teórico':7,'Examen práctico':3});
+assert.ok(Math.abs(ctx.ramoAvg(fallaPractica)-(0.7*3.5+0.3*3))<1e-9,'Queda con la menor de las dos: '+ctx.ramoAvg(fallaPractica));
+const aprueba=rcdCon({'Pruebas teóricas':[4,4],'Controles':parejo(4),'Trabajo aplicado':4,'Examen teórico':4,'Examen práctico':4});
+assert.ok(Math.abs(ctx.ramoAvg(aprueba)-4)<1e-9);
+// Con 3,5 en lo práctico hace falta un 5,0 en ese examen (0,7·3,5 + 0,3·5,0 = 3,95),
+// aunque sobre en lo teórico. Sin los dos requisitos la app decía que ya estaba aprobado.
+const pendiente=rcdCon({'Pruebas teóricas':[6.5,6.5],'Controles':parejo(3.5),'Trabajo aplicado':3.5,'Examen teórico':7});
+const pide=x=>Math.ceil(ctx.notaNecesaria(x,4)*10-1e-6)/10;
+assert.equal(pide(pendiente),5);
+assert.ok(pide({...pendiente,gates:[]})<=1);
+// Quien ya tenía el ramo no cambia solo: se le ofrece.
+const previo=rcdCon({});previo.gates=[];previo.pautaHuella=ctx.huellaPauta(previo.categorias);
+assert.equal(ctx.normalize({ramos:[JSON.parse(JSON.stringify(previo))]}).ramos[0].gates.length,0);
+assert.deepEqual(plain(ctx.cambioDePauta(previo).cambios.map(c=>c.tipo)),['regla','regla']);
 const micro=ctx.presetRamo('Introducción a la Microeconomía','uai','COM',at);
 assert.equal(micro.recuperativo,null,'No hereda el recuperativo de Micro FEN');
 assert.equal(micro.gates.length,0,'ECO122 no exige mínimo de examen');

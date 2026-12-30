@@ -6,7 +6,7 @@ function chk(nombre,ok){
   else{console.error('  FAIL',nombre);fail++;}
 }
 
-const app=fs.readFileSync('app.js','utf8');
+const app=(fs.readFileSync('app.js','utf8')+fs.readFileSync('herramientas.js','utf8'));
 const modo=app.match(/\['sistema','Sistema','([^']*)'\]/);
 
 console.log('\n=== Modo Sistema habla para cualquier dispositivo ===');

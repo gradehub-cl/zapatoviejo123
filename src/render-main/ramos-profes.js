@@ -67,17 +67,22 @@ function ajustarPestanaRamosProfes(){
 
 // Datos por ramo: notas (ramos_dificultad_breve, en tanda) y opiniones
 // (ramo_resumen_publico, una por ramo, con caché en ramo-resumen.js).
-const rpOpiniones=new Map(),rpCoordinado=new Map();
-let rpRepintar=null,rpConsulta='',rpVersion=0,rpTemporizador=null;
+const rpOpiniones=new Map(),rpCoordinado=new Map(),rpNotas=new Map();
+const RP_POR_PAGINA=8;
+let rpRepintar=null,rpConsulta='',rpLimite=RP_POR_PAGINA,rpTemporizador=null;
+// La búsqueda de profes en curso: una consulta por texto, aunque la lista se
+// repinte varias veces mientras llegan los datos de cada ramo.
+let rpProfes={clave:'',estado:'',items:[]};
+function rpOlvidarRamo(tenant,clave){rpOpiniones.delete(tenant+'|'+clave);rpPendientes=null;rpPedirRepintar();}
 function rpPedirRepintar(){clearTimeout(rpRepintar);rpRepintar=setTimeout(()=>pintarListaRamosProfes(),120);}
 function rpDatos(r,tenant=S.tenant){
   const clave=claveCalificarRamo(r),k=tenant+'|'+clave;
   const notas=typeof dificultadBreveDe==='function'?dificultadBreveDe(tenant,clave):null;
   const op=rpOpiniones.get(k);
-  const opiniones=op&&op!=='pidiendo'&&resumenRamoDisponible(op)?op:null;
+  const opiniones=op&&resumenRamoDisponible(op)?op:null;
   const notasOk=notas&&grupoNotasValido(notas)?notas:null;
-  const cargando=op==='pidiendo'||(typeof dificultadBreve!=='undefined'&&dificultadBreve.get(k)==='pidiendo');
-  return {clave,cargando,notas:notasOk,opiniones,coordinado:rpCoordinado.has(k)?rpCoordinado.get(k):undefined,
+  const cargando=op==='pidiendo'||rpNotas.get(k)==='pidiendo';
+  return {clave,cargando,fallo:op==='error',notas:notasOk,opiniones,coordinado:rpCoordinado.has(k)?rpCoordinado.get(k):undefined,
     score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:recomiendanRamoONull(opiniones),
       aprueban:notasOk?.aprueban,diferencia:notasOk?.diferencia,promedio:notasOk?.promedio})};
 }
@@ -88,33 +93,50 @@ function rpDatos(r,tenant=S.tenant){
 // ramos de malla salían por profe; Cálculo I, además, si se abría antes de que
 // llegaran las mallas o desde la ficha de un profe.
 function rpCoordinacionAhora(r,tenant=S.tenant){
-  try{const c=coordinacionRamo({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
+  try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 async function rpCoordinacionSabida(r,tenant=S.tenant){
   const ya=rpCoordinacionAhora(r,tenant);if(ya!==null)return ya;
-  try{await asegurarMallasCoordinacion(tenant);}catch(e){}
+  try{await asegurarCoordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}},tenant);}catch(e){}
   return rpCoordinacionAhora(r,tenant);
 }
 function rpAsegurar(ramos,tenant=S.tenant){
   const claves=ramos.map(r=>claveCalificarRamo(r)).filter(Boolean);
-  if(typeof asegurarDificultadBreve==='function')asegurarDificultadBreve(tenant,claves,rpPedirRepintar);
+  // Se repinta al llegar aunque no traiga nada: si no, un ramo sin notas
+  // finales se quedaba en «Cargando…» para siempre.
+  const sinNotas=claves.filter(c=>!rpNotas.has(tenant+'|'+c));
+  if(sinNotas.length&&typeof asegurarDificultadBreve==='function'){
+    sinNotas.forEach(c=>rpNotas.set(tenant+'|'+c,'pidiendo'));
+    const listo=()=>{sinNotas.forEach(c=>rpNotas.set(tenant+'|'+c,'listo'));rpPedirRepintar();};
+    Promise.resolve(asegurarDificultadBreve(tenant,sinNotas)).then(listo,listo);
+  }
   ramos.forEach(r=>{
     const clave=claveCalificarRamo(r),k=tenant+'|'+clave;if(!clave)return;
     if(!rpOpiniones.has(k)){rpOpiniones.set(k,'pidiendo');
       Promise.resolve(typeof cargarResumenRamo==='function'?cargarResumenRamo(tenant,clave):null)
-        .then(d=>{rpOpiniones.set(k,d||null);rpPedirRepintar();},()=>rpOpiniones.delete(k));}
+        .then(d=>{rpOpiniones.set(k,d||null);rpPedirRepintar();},()=>{rpOpiniones.set(k,'error');rpPedirRepintar();});}
     if(!rpCoordinado.has(k)){const ya=rpCoordinacionAhora(r,tenant);rpCoordinado.set(k,ya);
       if(ya===null)rpCoordinacionSabida(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
   });
 }
 const COLORES_RP=['#2563eb','#db2777','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#4f46e5'];
 function rpCifra(valor,texto,de=''){return `<span class="rp-cifra"><b>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></span>`;}
+// De cuánta gente salen las cifras. Un 10,0 de una sola opinión no es lo mismo
+// que un 8,5 de cuarenta, y en la lista los dos se veían iguales (22-12).
+function fuentesRamoTexto(n,o,sep=' y '){
+  return [n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(sep);
+}
+function fuentesTarjetaHTML(n,o){const t=fuentesRamoTexto(n,o,' · ');return t?`<span class="rp-fuentes">${esc(t)}</span>`:'';}
+function fraseScoreRamo(s,n,o){
+  const fuentes=fuentesRamoTexto(n,o);
+  return !n&&o&&o.total<3?`${palabraScore(s.valor)}, pero con solo ${fuentes}.`:`${palabraScore(s.valor)}. Con ${fuentes}.`;
+}
 function tarjetaRamoProfesHTML(r,i){
   const d=rpDatos(r),n=d.notas,o=d.opiniones;
   const sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',r.propio&&r.semestre?`${r.semestre}.° semestre de tu malla`:''].filter(Boolean).join(' · ');
   // Una línea: cifra arriba y etiqueta corta abajo (Lucas: menos peso).
   const cifras=[n?rpCifra(decimalRamo(n.promedio),'Promedio'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
-    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('')
+    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(recomiendanPctRamo(o),'Recomiendan'):''].filter(Boolean).join('')
     // Opiniones sin facilidad ni recomendación (solo etiquetas o asistencia): se cuentan igual.
     ||(o?rpCifra(String(o.total),o.total===1?'Opinión':'Opiniones'):'');
   const coord=d.coordinado===true?'<span class="rp-etiqueta">Coordinado</span>'
@@ -122,7 +144,7 @@ function tarjetaRamoProfesHTML(r,i){
   return `<button type="button" class="rp-tarjeta" data-rp-ramo="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
     <span class="rp-cabeza"><span class="rp-textos"><span class="rp-nombre"><i class="rp-punto-color" aria-hidden="true"></i>${esc(r.nombre)}</span>${sub||coord?`<span class="rp-sub">${coord}${esc(sub)}</span>`:''}</span>
     <span class="rp-score">${scoreRamoHTML(d.score)}</span></span>
-    ${cifras?`<span class="rp-cifras">${cifras}</span>${comentariosRepetidosHTML(o,{max:2,conMas:false})}`:`<span class="rp-pocos">${d.cargando?'Cargando…':'Todavía no hay suficientes datos de este ramo.'}</span>`}
+    ${cifras?`<span class="rp-cifras">${cifras}</span>${comentariosRepetidosHTML(o,{max:2,conMas:false})}${fuentesTarjetaHTML(n,o)}`:`<span class="rp-pocos">${d.cargando?'Cargando…':d.fallo?'No pudimos cargar los datos. Ábrelo para intentar de nuevo.':'Todavía no hay suficientes datos de este ramo.'}</span>`}
     </button>`;
 }
 
@@ -143,44 +165,105 @@ function renderRamosProfes(){
     </div>`;
     const entrada=body.querySelector('#rp-buscar');if(entrada){entrada.value=rpConsulta;
     entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});}
+    // Un solo escucha para toda la lista: las filas se rehacen al llegar datos y
+    // antes las de profes quedaban un rato sin responder al toque.
+    body.querySelector('#rp-lista')?.addEventListener('click',tocarListaRamosProfes);
   }
+  // Lo que falló por la red se vuelve a pedir al entrar de nuevo a la pestaña.
+  for(const [k,v] of rpOpiniones)if(v==='error'){rpOpiniones.delete(k);rpNotas.delete(k);}
+  if(rpProfes.estado==='error')rpProfes={clave:'',estado:'',items:[]};
   pintarListaRamosProfes();
 }
 function rpVacio(texto){return `<p class="rp-vacio">${esc(texto)}</p>`;}
+let rpRamosVisibles=[];
 function pintarListaRamosProfes(){
   const caja=document.getElementById('rp-lista');if(!caja)return;
-  if(typeof currentUser==='undefined'||!currentUser){caja.innerHTML=rpVacio('Inicia sesión para ver cómo les fue a otros en cada ramo.');return;}
-  if(typeof OPINIONES_UNIVERSIDADES!=='undefined'&&!OPINIONES_UNIVERSIDADES.has(S.tenant)){caja.innerHTML=rpVacio('Todavía no tenemos opiniones ni notas de ramos de tu universidad.');return;}
-  const texto=rpConsulta.trim(),version=++rpVersion;
-  let ramos,titulo;
+  const poner=html=>{
+    if(caja.dataset&&caja.dataset.rpHtml===undefined)rpHtmlPintado=null;
+    if(html===rpHtmlPintado)return;
+    // Al repintar no se pierde el foco de quien navega con teclado o lector.
+    const activo=typeof caja.contains==='function'&&caja.contains(document.activeElement)?document.activeElement:null;
+    const dato=activo&&['rpRamo','rpProfe','rpMasRamos','rpOpinar','rpReintentar'].find(k=>activo.dataset?.[k]!==undefined),valor=dato&&activo.dataset[dato];
+    caja.innerHTML=html;rpHtmlPintado=html;if(caja.dataset)caja.dataset.rpHtml='1';
+    if(dato)[...caja.querySelectorAll('button')].find(b=>b.dataset[dato]===valor)?.focus({preventScroll:true});
+  };
+  rpRamosVisibles=[];
+  if(typeof currentUser==='undefined'||!currentUser){poner(rpVacio('Inicia sesión para ver cómo les fue a otros en cada ramo.'));return;}
+  if(typeof OPINIONES_UNIVERSIDADES!=='undefined'&&!OPINIONES_UNIVERSIDADES.has(S.tenant)){poner(rpVacio('Todavía no tenemos opiniones ni notas de ramos de tu universidad.'));return;}
+  const texto=rpConsulta.trim(),conProfes=normName(texto).length>=3,clave=[currentUser.id,S.tenant,texto].join('|');
+  // Clave vacía = repetir la misma búsqueda: conserva los ramos ya ampliados.
+  if(rpProfes.clave!==clave){if(rpProfes.clave)rpLimite=RP_POR_PAGINA;rpProfes={clave,estado:conProfes?'buscando':'',items:[]};
+    clearTimeout(rpTemporizador);if(conProfes)rpBuscarProfes(texto,clave);}
+  pedirCatalogoOpiniones(texto,rpPedirRepintar);
+  let ramos,titulo,hayMas=false;
   if(!texto){const s=opinionesSugeridas();ramos=s.ramos;titulo=s.objetivo?`Tu ${s.objetivo}.° semestre`:'De tu malla';}
-  else{ramos=opinionesRamosDeBusqueda(texto);titulo='Ramos';}
-  rpAsegurar(ramos);
-  const profes=caja.querySelector('[data-rp-profes]')?.outerHTML||'';
-  caja.innerHTML=(ramos.length?`<h2 class="rp-grupo">${esc(titulo)}</h2>${ramos.map((r,i)=>tarjetaRamoProfesHTML(r,i)).join('')}`
-    :rpVacio(texto?(normName(texto).length>=3?'':'Sigue escribiendo para buscar.'):'Busca un ramo para ver cómo les fue a otros.'))
-    +(texto&&normName(texto).length>=3?(profes||'<div data-rp-profes></div>'):'');
-  caja.querySelectorAll('[data-rp-ramo]').forEach(b=>b.addEventListener('click',()=>{const r=ramos[Number(b.dataset.rpRamo)];if(r)abrirRamoProfes(r);}));
-  const estado=document.getElementById('rp-estado');if(estado)estado.textContent=texto?`${ramos.length} ${ramos.length===1?'ramo':'ramos'}`:'';
-  if(texto&&normName(texto).length>=3)rpBuscarProfes(texto,version);
+  else{ramos=opinionesRamosDeBusqueda(texto,S,rpLimite+1);titulo='Ramos';hayMas=ramos.length>rpLimite;ramos=ramos.slice(0,rpLimite);}
+  const encontrados=ramos.length,profes=rpProfes.items,buscando=rpProfes.estado==='buscando'||catalogoOpinionesEnCamino();
+  let aviso='';
+  if(texto&&!encontrados&&!profes.length){
+    if(!conProfes&&!buscando)aviso=rpVacio('Sigue escribiendo para buscar.');
+    else if(buscando)aviso=rpVacio('Buscando…');
+    else if(rpProfes.estado!=='error'){
+      ramos=opinionesRamosDeBusqueda(texto,S,4,{parecidos:true});titulo='¿Buscabas alguno de estos?';
+      if(!ramos.length)aviso=rpVacio('No encontramos ramos ni profes con ese nombre. Prueba con la sigla o solo el apellido.');
+    }
+  }else if(!texto&&!ramos.length)aviso=rpVacio('Busca un ramo para ver cómo les fue a otros.');
+  rpAsegurar(ramos);rpRamosVisibles=ramos;
+  poner((texto?'':opinarPendientesHTML())
+    +(ramos.length?`<h2 class="rp-grupo">${esc(titulo)}</h2>${ramos.map((r,i)=>tarjetaRamoProfesHTML(r,i)).join('')}`:'')
+    +(hayMas?'<button type="button" class="docente-link rp-mas-ramos" data-rp-mas-ramos>Mostrar más ramos</button>':'')+aviso
+    +(profes.length?`<h2 class="rp-grupo">Profes</h2><div class="px-resultados">${profes.map((x,i)=>`<button type="button" class="px-resultado bo-fila" data-rp-profe="${i}"><span class="bo-texto"><span class="bo-nombre">${esc(x.docente)}</span><span class="bo-detalle">${esc(x.ramos.map(r=>r.nombre).join(' · '))}</span></span>${CHEVRON_OPINIONES}</button>`).join('')}</div>`:'')
+    +(rpProfes.estado==='error'?rpVacio('No pudimos buscar profes. Revisa tu conexión.')+'<button type="button" class="docente-link" data-rp-reintentar>Reintentar</button>':''));
+  const estado=document.getElementById('rp-estado');
+  if(estado){const t=!texto||(buscando&&!encontrados)?'':`${encontrados} ${encontrados===1?'ramo':'ramos'}${profes.length?` y ${profes.length} ${profes.length===1?'profe':'profes'}`:''}`;if(estado.textContent!==t)estado.textContent=t;}
+}
+let rpHtmlPintado=null;
+function tocarListaRamosProfes(e){
+  const b=e.target?.closest?.('button');if(!b)return;
+  if(b.dataset.rpRamo!==undefined){const r=rpRamosVisibles[Number(b.dataset.rpRamo)];if(r)abrirRamoProfes(r);}
+  else if(b.dataset.rpProfe!==undefined){const x=rpProfes.items[Number(b.dataset.rpProfe)];if(x)abrirFichaProfesor(x.docente,{filas:x.filas});}
+  else if(b.dataset.rpMasRamos!==undefined){
+    const desde=rpLimite;rpLimite+=RP_POR_PAGINA;pintarListaRamosProfes();
+    document.querySelector(`#rp-lista [data-rp-ramo="${desde}"]`)?.focus({preventScroll:true});
+  }
+  else if(b.dataset.rpReintentar!==undefined){
+    // El botón desaparece mientras busca: si tenía el foco, pasa al campo.
+    const conFoco=document.activeElement===b;
+    rpProfes={clave:'',estado:'',items:[]};pintarListaRamosProfes();
+    if(conFoco&&!document.querySelector('#rp-lista [data-rp-reintentar]'))document.getElementById('rp-buscar')?.focus({preventScroll:true});
+  }
+  else if(b.dataset.rpOpinar!==undefined&&rpPendientes?.ramos?.length)ofrecerCalificarRamosCerrados(rpPendientes.ramos,rpPendientes.periodo,{desde:'ramos_profes',avisar:true});
+}
+// Tus ramos del último semestre archivado que todavía no opinas. Se ofrecía una
+// sola vez, al archivar: con «Ahora no» había que buscar cada ramo a mano.
+// Lo usa también el primer paso de Inicio entre semestres.
+let rpPendientes=null;
+function opinionesPendientesCierre(){
+  const h=(S.historial||[]).find(x=>/^20\d{2}-[12]$/.test(x?.label||'')),clave=[currentUser?.id,S.tenant,h?.label,(h?.ramos||[]).length].join('|');
+  if(!h||typeof ramosPorOpinar!=='function')return null;
+  // Sin conexión no se da por respondido: se intenta de nuevo al rato.
+  if(rpPendientes?.clave!==clave||Date.now()-rpPendientes.fallo>30000){
+    const este=rpPendientes={clave,periodo:h.label,ramos:[]};
+    Promise.resolve(ramosPorOpinar(h.ramos||[],h.label)).then(ramos=>{if(rpPendientes!==este||!ramos.length)return;
+      este.ramos=ramos;rpPedirRepintar();if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
+    },()=>{if(rpPendientes===este)este.fallo=Date.now();});
+  }
+  return rpPendientes;
+}
+function opinarPendientesHTML(){
+  const p=opinionesPendientesCierre(),n=p?p.ramos.length:0;
+  return n?`<div class="px-resultados rp-opinar"><button type="button" class="px-resultado bo-fila" data-rp-opinar><span class="bo-texto"><span class="bo-nombre">Opina de tus ramos de ${esc(p.periodo)}</span><span class="bo-detalle">${n===1?'Te falta 1':`Te faltan ${n}`} · sin tu nombre</span></span>${CHEVRON_OPINIONES}</button></div>`:'';
 }
 // Profes: profesor_buscar_ramos (solo docentes con consenso público).
-function rpBuscarProfes(texto,version){
-  clearTimeout(rpTemporizador);
-  const cliente=typeof supabaseClient!=='undefined'&&supabaseClient,cuenta=currentUser?.id;if(!cliente)return;
+function rpBuscarProfes(texto,clave){
+  const cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
+  const listo=(estado,items=[])=>{if(rpProfes.clave!==clave)return;rpProfes={clave,estado,items};pintarListaRamosProfes();};
+  if(!cliente){rpProfes={clave,estado:'error',items:[]};return;}
   rpTemporizador=setTimeout(async()=>{
-    let filas=[];
-    try{const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:S.tenant,p_q:texto});if(error)throw error;
-      filas=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string');}catch(e){filas=null;}
-    if(version!==rpVersion||currentUser?.id!==cuenta)return;
-    const zona=document.querySelector('#rp-lista [data-rp-profes]');if(!zona)return;
-    if(filas===null){zona.innerHTML=rpVacio('No pudimos buscar profes. Revisa tu conexión.');return;}
-    // Una fila por profe con sus ramos abajo; abre su ficha (Lucas, 16-12).
-    const items=agruparProfesBusqueda(filas);
-    zona.innerHTML=items.length?`<h2 class="rp-grupo">Profes</h2><div class="px-resultados">${items.map((x,i)=>`<button type="button" class="px-resultado bo-fila" data-rp-profe="${i}"><span class="bo-texto"><span class="bo-nombre">${esc(x.docente)}</span><span class="bo-detalle">${esc(x.ramos.map(r=>r.nombre).join(' · '))}</span></span>${CHEVRON_OPINIONES}</button>`).join('')}</div>`:'';
-    zona.querySelectorAll('[data-rp-profe]').forEach(b=>b.addEventListener('click',()=>{const x=items[Number(b.dataset.rpProfe)];if(x)abrirFichaProfesor(x.docente,{filas:x.filas});}));
-    const lista=document.getElementById('rp-lista');
-    if(!items.length&&lista&&!lista.querySelector('.rp-tarjeta'))zona.innerHTML=rpVacio('No encontramos ramos ni profes con ese nombre.');
+    try{const filas=await buscarProfesOpiniones(texto,{cliente,ampliar:!opinionesRamosDeBusqueda(texto,S,1).length});
+      // Una fila por profe con sus ramos abajo; abre su ficha (Lucas, 16-12).
+      listo('listo',agruparProfesBusqueda(filas));
+    }catch(e){listo('error');}
   },300);
 }
 
@@ -210,12 +293,12 @@ function variantesRamoProfes(notas,opiniones){
 function tarjetaVarianteHTML(v,i){
   const n=v.notas,o=v.op;
   const cifras=[n?rpCifra(decimalRamo(n.promedio),'Promedio'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
-    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('')
+    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(recomiendanPctRamo(o),'Recomiendan'):''].filter(Boolean).join('')
     ||(o?rpCifra(String(o.total),o.total===1?'Opinión':'Opiniones'):'');
   return `<button type="button" class="rp-tarjeta rp-variante" data-rp-variante="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
     <span class="rp-cabeza"><span class="rp-textos"><span class="rp-nombre"><i class="rp-punto-color" aria-hidden="true"></i>Con ${esc(v.nombre)}</span>${v.estrellas?`<span class="rp-sub">${estrellaCifraHTML(v.estrellas.promedio)}</span>`:''}</span>
     <span class="rp-score">${scoreRamoHTML(v.score)}</span></span>
-    ${cifras?`<span class="rp-cifras">${cifras}</span>`:'<span class="rp-pocos">Aún no hay suficientes datos con este profe.</span>'}
+    ${cifras?`<span class="rp-cifras">${cifras}</span>${fuentesTarjetaHTML(n,o)}`:'<span class="rp-pocos">Aún no hay suficientes datos con este profe.</span>'}
     </button>`;
 }
 let rpVariantesActuales=[],rpContextoRamo=null;
@@ -260,15 +343,16 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const n=typeof dificultadDisponible==='function'&&dificultadDisponible(notas)?notas:null;
   const o=resumenRamoDisponible(opiniones)?opiniones:null;
   const etiqueta=coordinado===true?'<p><span class="rp-etiqueta">Coordinado</span></p>':coordinado===false?'<p><span class="rp-etiqueta rp-no-coord">No coordinado</span></p>':'';
+  // Sin nada de nada, una sola frase: antes la hoja decía tres veces que faltaban datos.
+  if(!n&&!o)return {solo:true,html:`${etiqueta}<div class="rr-vacio" role="status"><h3>Aún no hay opiniones de este ramo</h3><p>Tampoco suficientes notas finales. Si ya lo tomaste, tu opinión puede ser la primera.</p></div>`};
   // No coordinado (o sin saberlo) y con datos por profe: solo sus variantes.
   const variantes=coordinado===true?[]:variantesRamoProfes(n,o);
   rpVariantesActuales=variantes;
   if(variantes.length)return {solo:true,html:`${etiqueta}<section class="rr-bloque rp-variantes"><h3>Con cada profe</h3>
     <div class="rp-variantes-lista">${variantes.map(tarjetaVarianteHTML).join('')}</div></section>`};
   const s=gradehubScore({facilidad:o?.facilidad,recomiendan:recomiendanRamoONull(o),aprueban:n?.aprueban,diferencia:n?.diferencia,promedio:n?.promedio});
-  const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(' y ');
   return `<section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
-    <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Aún no hay suficientes datos para darle nota a este ramo.'}</p>
+    <p>${s?esc(fraseScoreRamo(s,n,o)):'Aún no hay suficientes datos para darle nota a este ramo.'}</p>
     ${etiqueta}</div></section>
     ${comentariosRepetidosHTML(o)}`;
 }
@@ -279,7 +363,6 @@ function abrirVarianteRamo(v,{r=rpContextoRamo?.r,alVolver=null,alAgregar=rpCont
   // La ficha del profe vuelve a esta hoja.
   hojaResumenRamoActual={r,reabrir:()=>abrirVarianteRamo(v,{r,alVolver,alAgregar,textoAgregar})};
   const n=v.notas,o=v.op,e=v.estrellas,s=v.score;
-  const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(' y ');
   // Sin tarjeta alrededor: los rectángulos bastan (Lucas, 19-12). Sin la
   // diferencia con el promedio de antes: confundía (Lucas, 19-12); el score la sigue usando.
   const notasHTML=n?`<div class="fp-datos rv-notas">${datoFichaProfe(decimalRamo(n.promedio),'Promedio final')}${datoFichaProfe(n.aprueban+'%','Aprueban')}</div>`
@@ -292,7 +375,7 @@ function abrirVarianteRamo(v,{r=rpContextoRamo?.r,alVolver=null,alAgregar=rpCont
     <p class="rc-nombre rr-sigla">Con ${fichaProfeDisponible()?`<button type="button" class="rp-variante-profe" data-rr-profe="${esc(v.nombre)}">${esc(v.nombre)}${CHEVRON_FICHA_PROFE}</button>`:esc(v.nombre)}</p>
     <div class="rr-contenido" data-rr-body>
     <section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
-      <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Aún no hay suficientes datos para darle nota con este profe.'}</p></div></section>
+      <p>${s?esc(fraseScoreRamo(s,n,o)):'Aún no hay suficientes datos para darle nota con este profe.'}</p></div></section>
     ${comentariosRepetidosHTML(o)}
     ${notasArribaHTML(notasHTML,opHTML+profeHTML)}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-rv-volver>${alVolver?'Volver':'Cerrar'}</button>${alAgregar?`<button type="button" class="btn-confirm" data-rv-agregar>${esc(textoAgregar)}</button>`:''}</div>`;
@@ -380,12 +463,14 @@ function datoFichaProfe(valor,texto,{color=null,de='',ancho=false}={}){
   return `<div class="fp-dato${ancho?' fp-dato-ancho':''}"><b${color?` class="fp-con-punto" style="--rp-score:${color}"`:''}>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></div>`;
 }
 function filaRamoFichaProfeHTML(x,i){
-  const r=x.r,sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',x.periodo?periodoRamoTexto(x.periodo):''].filter(Boolean).join(' · ');
+  // El período es el último en que lo dio (profesor_buscar_ramos): se dice
+  // así para que «2026-2» no parezca el único semestre.
+  const r=x.r,periodo=x.periodo?periodoRamoTexto(x.periodo):'',sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',periodo?`Último: ${periodo}`:''].filter(Boolean).join(' · ');
   // Sin facilidad: en la ficha del profe todo habla del profe (Lucas, 18-12).
   const linea=[x.notas?`Promedio ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:''].filter(Boolean);
   return `<button type="button" class="fp-ramo" data-fp-ramo="${i}">
     <span class="fp-ramo-textos"><span class="fp-ramo-nombre">${esc(r.nombre)}</span>${sub?`<span class="fp-ramo-sub">${esc(sub)}</span>`:''}
-    <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Todavía con pocas opiniones'}</span></span>
+    <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Aún no hay suficientes datos'}</span></span>
     ${x.estrellas?`<span class="fp-ramo-score">${estrellaCifraHTML(x.estrellas.promedio)}</span>`:''}
     ${CHEVRON_FICHA_PROFE}</button>`;
 }
@@ -397,24 +482,33 @@ function contenidoFichaProfeHTML(nombre,ramos){
   const hero=e&&e.v>=1&&e.v<=5?`<section class="fp-hero" aria-label="Calificación del profe: ${decimalRamo(e.v)} de 5">
       <div class="fp-hero-fila"><span class="fp-hero-cifra" aria-hidden="true">${decimalRamo(e.v)}</span><span class="fp-hero-de">${estrellasProfeHTML(e.v)}<small>de 5 · ${e.n} ${e.n===1?'estudiante':'estudiantes'}</small></span></div>
     </section>`
-    :`<section class="fp-hero fp-hero-vacio"><p>Sin estrellas todavía. Aparecen cuando alguien lo califique.</p></section>`;
-  const fuentes=[t.opiniones?`${t.opiniones} ${t.opiniones===1?'opinión':'opiniones'}`:'',t.notas?`${t.notas} notas finales`:''].filter(Boolean).join(' y ');
+    :`<section class="fp-hero fp-hero-vacio"><p>Aún no hay suficientes calificaciones.</p></section>`;
   // Sin GradeHub Score: es del ramo, no del profe (Lucas, 17-12). Tampoco
   // facilidad ni «lo recomiendan»: salen de la encuesta del ramo y no
-  // describen al profe (Lucas, 18-12). En su lugar, lo que más dicen de él en
-  // su propia encuesta; el resto de lo que dicen va en chips abajo.
+  // describen al profe (Lucas, 18-12). En su lugar, lo que dicen de él en su
+  // propia encuesta, en una sola fila de chips con la más repetida primero y
+  // destacada (antes iba sola en una tarjeta y el resto en otro bloque: dos
+  // cosas para leer lo mismo; pulido 20-12).
   // Tampoco promedio final ni % que aprueba juntando sus ramos: un profe puede
   // dar ramos muy distintos (Lucas, 19-12). Esas cifras van por ramo, en «Sus ramos».
-  const top=t.etiquetas[0],resto=t.etiquetas.slice(1);
-  const datos=[top?datoFichaProfe(top.texto,`Lo que más dicen · ${top.n} ${top.n===1?'persona':'personas'}`,{ancho:true}):''].filter(Boolean);
-  return `<div class="fp-arriba">${hero}${datos.length?`<div class="fp-datos">${datos.join('')}</div>`:''}</div>
-    ${resto.length?`<section class="fp-bloque"><h3>Más de lo que dicen de sus clases</h3>${comentariosProfeHTML(resto)}</section>`:''}
-    <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>
-    ${fuentes?`<p class="rp-nota">Con ${esc(fuentes)} de sus ramos.</p>`:''}`;
+  // Sin la nota «Con N opiniones y M notas finales»: contaba opiniones del
+  // ramo, que la ficha no muestra, y no calzaba con los estudiantes de arriba.
+  const dicen=t.etiquetas.length?`<section class="fp-bloque fp-dicen"><h3>Lo que más dicen de sus clases</h3>${comentariosProfeHTML(t.etiquetas,{destacar:true})}</section>`:'';
+  return `<div class="fp-arriba">${hero}${dicen}</div>
+    <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>`;
 }
-function comentariosProfeHTML(lista){
-  const max=4,resto=lista.length-max;
-  return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+function comentariosProfeHTML(lista,{destacar=false}={}){
+  const max=destacar?5:4,resto=lista.length-max;
+  return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}${destacar&&i===0?' class="fp-top"':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+}
+// Mientras llegan sus ramos (web y app): la forma de lo que pinta
+// `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
+// dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
+// Loading). El texto solo queda de respaldo si falta `esqueletoHTML`.
+function cargandoFichaProfeHTML(){
+  if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';
+  const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
+  return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
 }
 let versionFichaProfe=0;
 // filas: lo que ya devolvió profesor_buscar_ramos (desde la búsqueda); r: el
@@ -430,19 +524,23 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   const reabrir=()=>abrirFichaProfesor(nombre,{filas:lista.map(x=>({ramo_clave:x.clave,periodo:x.periodo,docente:nombre})),alVolver});
   caja.innerHTML=`<div class="fp-cabeza"><span class="fp-avatar" aria-hidden="true">${esc(inicialesProfe(nombre))}</span>
     <div class="fp-cabeza-textos"><div class="modal-title fp-nombre">${esc(nombre)}</div><p class="fp-sub" data-fp-sub>Profe</p></div></div>
-    <div class="fp-contenido" data-fp-body><p role="status">Cargando sus ramos…</p></div>
+    <div class="fp-contenido" data-fp-body>${cargandoFichaProfeHTML()}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-fp-volver>${alVolver?'Volver':'Cerrar'}</button></div>`;
   caja.querySelector('[data-fp-volver]').onclick=()=>alVolver?alVolver():closeModal();
   openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');if(typeof enfocarEnHoja==='function')enfocarEnHoja(titulo);
   const vigente=()=>version===versionFichaProfe&&currentUser?.id===cuenta&&caja.querySelector('[data-fp-body]')&&document.getElementById('modal').classList.contains('open');
   // 1) Sus ramos.
-  let filasProfe=Array.isArray(filas)?filas:null;
+  let filasProfe=Array.isArray(filas)?filas:null,falloProfe=false;
   if(!filasProfe&&cliente&&nombreProfeNormal(nombre).length>=3){
     try{const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:tenant,p_q:nombre});if(error)throw error;
-      filasProfe=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string'&&mismoProfe(x.docente,nombre));}
-    catch(e){filasProfe=[];}
+      filasProfe=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string'&&mismoProfe(x.docente,nombre));
+      if(filasProfe.length&&typeof nombrarClavesRamos==='function')await nombrarClavesRamos(filasProfe.map(x=>x.ramo_clave),tenant);}
+    catch(e){filasProfe=[];falloProfe=true;}
   }
   if(!vigente())return;
+  // Sin red no se sabe si hay datos de este profe: no se dice que no los hay.
+  const fallar=()=>pintarFalloCarga(caja.querySelector('[data-fp-body]'),'los ramos de este profe',()=>abrirFichaProfesor(nombre,{filas,r,alVolver}));
+  if(falloProfe&&!r){fallar();return;}
   const vistas=new Set();
   if(r){const c=claveCalificarRamo(r);if(c){vistas.add(c);lista.push({r,clave:c,periodo:null,cargando:true});}}
   (filasProfe||[]).forEach(x=>{if(vistas.has(x.ramo_clave))return;vistas.add(x.ramo_clave);lista.push({r:ramoOpinionDeClave(x.ramo_clave),clave:x.ramo_clave,periodo:x.periodo||null,cargando:true});});
@@ -455,14 +553,16 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   pintar();
   // 2) Su bloque en cada ramo (las dos fuentes por separado: una que falle no tapa a la otra).
   await Promise.all(lista.map(async x=>{
-    const [op,notas]=await Promise.all([cargarResumenRamo(tenant,x.clave).catch(()=>null),cargarDificultadRamo(tenant,x.clave).catch(()=>null)]);
+    let fallas=0;const sinDato=()=>{fallas++;return null;};
+    const [op,notas]=await Promise.all([cargarResumenRamo(tenant,x.clave).catch(sinDato),cargarDificultadRamo(tenant,x.clave).catch(sinDato)]);
     const suyo=(arr,valido)=>(Array.isArray(arr)?arr:[]).find(p=>typeof p?.nombre==='string'&&mismoProfe(p.nombre,nombre)&&valido(p))||null;
     const p=resumenRamoDisponible(op)?suyo(op.docentes,()=>true):null;
     x.op=p&&bloqueRamoValido(p.opiniones)?p.opiniones:null;
     x.estrellas=p&&Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&Number(p.estrellas?.promedio)>=1&&Number(p.estrellas?.promedio)<=5?p.estrellas:null;
     x.notas=dificultadDisponible(notas)?suyo(notas.docentes,grupoNotasValido):null;
-    x.cargando=false;
+    x.cargando=false;x.fallo=fallas===2;
   }));
+  if(lista.every(x=>x.fallo)){if(vigente())fallar();return;}
   // Los ramos con más estrellas primero; los sin datos, al final.
   lista.sort(ordenProfesRamo);
   pintar();

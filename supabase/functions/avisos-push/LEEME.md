@@ -5,6 +5,10 @@ invitaciones a grupos y salas nuevas). La cola la llena `supabase/amigos_avisos.
 
 ## Ponerlo en marcha (una vez)
 
+Ya se hizo el 2026-11-21. Los pasos quedan para repetirlos si cambia la llave o el
+proyecto; el paso 4 también sirve para publicar un cambio de la función, que
+ningún deploy sube solo.
+
 1. **Llave de Apple.** Developer → Certificates, IDs & Profiles → Keys → crear
    una llave con **Apple Push Notifications service (APNs)**. Bajar el `.p8`
    (se baja una sola vez) y anotar el Key ID. Puede ser la misma llave de

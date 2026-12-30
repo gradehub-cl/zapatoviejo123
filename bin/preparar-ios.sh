@@ -75,6 +75,7 @@ npx --no-install cap sync "$PLATAFORMA"
 if [ "$PLATAFORMA" = android ]; then
   GRADEHUB_SERVIDOR="${GRADEHUB_SERVIDOR:-https://gradehub.cl}"
   CONFIG_NATIVA=android/app/src/main/assets/capacitor.config.json
+  sed "s|__SERVIDOR__|$GRADEHUB_SERVIDOR|g" android/sin-conexion.html > android/app/src/main/assets/public/sin-conexion.html
 else
   CONFIG_NATIVA=ios/App/App/capacitor.config.json
 fi
@@ -83,6 +84,8 @@ if [ -n "${GRADEHUB_SERVIDOR:-}" ]; then
     const f=process.env.CONFIG_NATIVA,fs=require("fs");
     const c=JSON.parse(fs.readFileSync(f,"utf8"));
     c.server={url:process.env.GRADEHUB_SERVIDOR};
+    // Sin red y sin nada en caché, Android mostraba el error de Chrome.
+    if(f.startsWith("android/"))c.server.errorPath="sin-conexion.html";
     fs.writeFileSync(f,JSON.stringify(c,null,2)+"\n");
     console.log("La app carga desde "+c.server.url);'
 fi

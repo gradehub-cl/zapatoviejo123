@@ -31,6 +31,18 @@ for(const html of [c.agendaDestacadaHTML(informe,0),c.agendaItemHTML(informe),c.
   assert.match(html,/Informe 0/);
   assert.doesNotMatch(html,/>70%/);
 }
+// La fila de «Después» solo despliega su detalle: si llevara data-accion, el
+// escucha general abriría el ramo encima y el detalle no se alcanzaría a ver.
+{
+  const fila=c.agendaItemHTML(informe);
+  const boton=fila.match(/<button[^>]*>/)[0];
+  assert.doesNotMatch(boton,/data-accion|data-args|onclick/,'la fila de «Después» no salta al ramo');
+  assert.match(boton,/class="ag-row baja"/);
+  assert.match(fila,/class="ag-row-name">Informe 0</,'sigue el nombre');
+  const f=c.formatEventDate(informe.fecha);
+  assert.ok(fila.includes(`<span class="ag-row-date">${f.day} ${f.mon}`),'sigue la fecha');
+  assert.match(fila,/class="ag-row-peso[^"]*">11,67% del ramo</,'sigue el peso');
+}
 assert.ok(c.withPriority(ev[1]).score>c.withPriority(ev[0]).score,'Recomendado también usa el peso individual');
 assert.equal(JSON.stringify(c.r),before,'mostrar la fracción no cambia pesos guardados');
 // Si el grupo conserva fecha, no vuelve a sumar los informes con fecha propia.

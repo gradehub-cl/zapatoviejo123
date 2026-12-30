@@ -46,7 +46,7 @@ function enlazarPreparacionPanel(caja,al,r,rpc,alGuardar,vigente,{alEditar=()=>{
   const botones=[...caja.querySelectorAll('button,input')],deshabilitados=botones.map(b=>b.disabled);botones.forEach(b=>b.disabled=true);
   try{if(await guardarPreparacionPanel(al,r,marcas,rpc,vigente)){alCancelar();alGuardar();}}
   catch(e){if(vigente()){
-   const estado=panel.querySelector('[data-preparacion-estado]');if(estado)estado.textContent='No pudimos guardar. Las marcas anteriores siguen vigentes. Reintenta o cancela.';
+   const estado=panel.querySelector('[data-preparacion-estado]');if(estado)estado.textContent='No pudimos guardar. Las marcas anteriores siguen vigentes. Intenta de nuevo o cancela.';
    botones.forEach((b,i)=>b.disabled=deshabilitados[i]);
   }}finally{guardando=false;}
  };
@@ -60,10 +60,17 @@ function comparacionPreparadasHTML(m){
 function grupoPreparadasHTML(g){return `<section class="preparacion-panel"><h2>Por evaluaciones marcadas</h2><p>${g.totalAlumnos} ${g.totalAlumnos===1?'alumno':'alumnos'} en ${g.totalRamos} ${g.totalRamos===1?'ramo':'ramos'}. Cambio mediano: ${g.cambioMediana===null?'No disponible':esc(conSignoPanel(g.cambioMediana))+' puntos'}. No es una comparación por fecha.</p>${percentilesPanelHTML(g.percentiles,{grupo:true,manual:true})}${g.alumnos.map(m=>`<div><button type="button" data-ver-alumno="${esc(m.id)}" data-alumno-ramo="${esc(m.ramoId)}"><b>${esc(m.nombre)} · ${esc(m.ramo)}</b>${m.sigla?` <small class="ah-fila-sigla">${esc(m.sigla)}</small>`:''}</button>${comparacionPreparadasHTML(m)}</div>`).join('')}</section>`;}
 async function verPreparacionCompartida(id){
  const cuenta=currentUser?.id,caja=document.getElementById('modal-content');if(!cuenta||!caja)return;
- caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><p role="status">Consultando…</p><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';caja.querySelector('button').onclick=closeModal;openModal();
- try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(currentUser?.id!==cuenta||!caja.querySelector('[data-preparacion-volver]'))return;
-  caja.querySelector('[role=status]').innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p><ul>${(r.marcas||[]).map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul></section>`).join('');
- }catch(e){if(currentUser?.id===cuenta&&caja.querySelector('[role=status]'))caja.querySelector('[role=status]').textContent='No pudimos cargar las marcas. Vuelve a intentarlo; puedes dejar de compartir desde Ajustes.';}
+ caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><div data-preparacion-fallo></div><div role="status">Consultando…</div><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';
+ caja.querySelector('[data-preparacion-volver]').onclick=closeModal;openModal();
+ const estado=caja.querySelector('[role=status]'),fallo=caja.querySelector('[data-preparacion-fallo]');
+ // El modal conserva su HTML al cerrarse: además del nodo hay que mirar si sigue abierto.
+ const vigente=()=>currentUser?.id===cuenta&&estado.isConnected&&document.getElementById('modal').classList.contains('open');
+ try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(!vigente())return;
+  estado.innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p>${r.marcas?.length?`<ul>${r.marcas.map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul>`:'<p>Tu profe todavía no marca evaluaciones en este ramo.</p>'}</section>`).join('')||'<p>Ya no tienes en tu cuenta los ramos que compartiste.</p>';
+ }catch(e){if(!vigente())return;
+  estado.innerHTML='<p>Puedes dejar de compartir desde Ajustes.</p>';
+  pintarFalloCarga(fallo,'las marcas',()=>verPreparacionCompartida(id));
+ }
 }
 
 function gruposParecidosFormularioHTML(al,r){
@@ -79,13 +86,22 @@ function gruposParecidosFormularioHTML(al,r){
  return `<details class="est-tarjeta-grande fap-grupos" data-grupos-parecidos>
    <summary><strong>Alumnos que partieron igual</strong></summary>
    <p>Elige una evaluación y un rango de nota. Se comparan evaluaciones posteriores con fecha en ambos grupos.</p>
-   <form>
+   <form novalidate>
      <label>Evaluación de partida<select name="base">${bases.map(e=>`<option value="${esc(e.nota_id)}">${esc(e.nombre)}</option>`).join('')}</select></label>
      <div class="fap-grupos-rango"><label>Nota desde${campo('minimo',2.5)}</label><label>Nota hasta${campo('maximo',3.5)}</label></div>
      <button type="submit" class="est-control">Comparar grupo</button>
    </form>
    <div data-grupos-resultado role="status"></div>
  </details>`;
+}
+// Avisos del rango en español, sin la burbuja del navegador: devuelve el texto
+// y el campo donde va el foco, o null si el rango se puede consultar.
+function avisoRangoGrupos(minimo,maximo){
+ const vacio=c=>!String(c.value).trim()||!Number.isFinite(Number(c.value));
+ if(vacio(minimo)||vacio(maximo))return {texto:'Escribe la nota desde y la nota hasta.',campo:vacio(minimo)?minimo:maximo};
+ const escala=escalaNotas(),fuera=c=>Number(c.value)<escala.min||Number(c.value)>escala.max;
+ if(fuera(minimo)||fuera(maximo))return {texto:`Las notas van de ${fmtNota(escala.min)} a ${fmtNota(escala.max)}.`,campo:fuera(minimo)?minimo:maximo};
+ return null;
 }
 function gruposParecidosResultadoHTML(x){
  if(!x?.disponible||!Number.isInteger(x.gradehub?.n)||x.gradehub.n<5||!Number.isInteger(x.propios?.n)||x.propios.n<1)return '<p>No hay suficientes estudiantes con notas y fechas en este rango. Prueba con un rango más amplio u otra evaluación de partida.</p>';
@@ -101,8 +117,10 @@ function enlazarGruposParecidos(caja,al,r,rpc,vigente,puedeSalirFicha){
  form.addEventListener('input',()=>{salida.textContent='Vuelve a comparar para aplicar la selección.';});
  form.addEventListener('submit',async evento=>{
   evento.preventDefault();
-  if(consultando||!puedeSalirFicha()||!sigue()||!form.reportValidity())return;
-  const {base,minimo,maximo}=form.elements,desde=Number(minimo.value),hasta=Number(maximo.value);
+  if(consultando||!puedeSalirFicha()||!sigue())return;
+  const {base,minimo,maximo}=form.elements,aviso=avisoRangoGrupos(minimo,maximo);
+  if(aviso){salida.textContent=aviso.texto;aviso.campo.focus?.();return;}
+  const desde=Number(minimo.value),hasta=Number(maximo.value);
   if(desde>hasta){salida.textContent='El mínimo no puede superar el máximo.';return;}
   consultando=true;
   const controles=[...form.querySelectorAll('input,select,button')];
@@ -115,7 +133,7 @@ function enlazarGruposParecidos(caja,al,r,rpc,vigente,puedeSalirFicha){
    salida.innerHTML=gruposParecidosResultadoHTML(data);
   }catch(e){
    if(sigue())salida.textContent=['PGRST202','42883'].includes(e?.code)
-     ?'Esta comparación no está disponible por ahora.':'No pudimos comparar el grupo. Vuelve a intentarlo.';
+     ?'Esta comparación no está disponible por ahora.':'No pudimos comparar el grupo. Intenta de nuevo.';
   }finally{
    consultando=false;
    if(sigue())controles.forEach(b=>b.disabled=false);

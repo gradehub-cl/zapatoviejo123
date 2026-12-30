@@ -36,7 +36,7 @@ let selectedTenant='fen';
 // Universidades que se ofrecen al elegir. Una oculta sigue apareciendo si el
 // estudiante ya la tiene seleccionada, para no dejarlo sin su opción actual.
 function tenantsVisibles(actual,consulta=''){
-  const palabras=normalizarBusquedaUniversidad(consulta).split(' ').filter(Boolean);
+  const q=normalizarBusquedaUniversidad(consulta),palabras=q.split(' ').filter(Boolean);
   // «Otra institución» (alFinal) siempre al final y siempre a la vista, también
   // cuando la búsqueda no encuentra nada: es la salida de quien no está.
   return Object.entries(TENANTS).filter(([code,cfg])=>{
@@ -44,7 +44,19 @@ function tenantsVisibles(actual,consulta=''){
     if(!palabras.length||cfg.alFinal)return true;
     const nombres=normalizarBusquedaUniversidad([code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].join(' '));
     return palabras.every(p=>nombres.includes(p));
-  }).sort((a,b)=>(a[1].alFinal?1:0)-(b[1].alFinal?1:0));
+  }).map(([code,cfg],i)=>({code,cfg,i,orden:cfg.alFinal?3:ordenBusquedaUniversidad(code,cfg,q,palabras)}))
+    .sort((a,b)=>a.orden-b.orden||a.i-b.i).map(x=>[x.code,x.cfg]);
+}
+// Con búsqueda, primero la que se llama así: «UC» ponía arriba la U. de Chile
+// (su alias «UChile» contiene «uc») y el novato UC tocaba la primera. Después
+// las que tienen palabras que EMPIEZAN con lo escrito, y al final las que solo
+// lo contienen. Sin búsqueda, el orden de siempre.
+function ordenBusquedaUniversidad(code,cfg,q,palabras){
+  if(!palabras.length)return 0;
+  const exactos=[code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].map(normalizarBusquedaUniversidad);
+  if(exactos.includes(q))return 0;
+  const texto=' '+exactos.join(' ');
+  return palabras.every(p=>texto.includes(' '+p))?1:2;
 }
 function normalizarBusquedaUniversidad(texto){
   return normName(texto).replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -93,6 +105,11 @@ function applyTheme(){
   const modo=dark?'oscuro':'claro';
   const fondo=FONDOS[(S&&S.fondo)||'neutro']||FONDOS.neutro;
   const surf=fondo[modo];
+  const raiz=document.documentElement;
+  // Cada botón y tarjeta traía su propio fundido de color y el tema cambiaba a
+  // pedazos. Mientras se aplica no hay fundidos: todo cambia en el mismo cuadro.
+  const cambia=!!(raiz.classList&&typeof r.getPropertyValue==='function'&&r.getPropertyValue('--bg')&&typeof getComputedStyle==='function');
+  if(cambia)raiz.classList.add('cambia-tema');
   const sem=SEMAFORO[modo];
   // Acentos: valen en ambos modos
   r.setProperty('--primary',dark?(th.darkPrimary||th.primary):th.primary);
@@ -108,15 +125,25 @@ function applyTheme(){
   r.setProperty('--red',sem.red);
   r.setProperty('--red-bg',sem.redBg);
   SURFACE_KEYS.forEach(k=>r.setProperty('--'+k,surf[k]));
+  r.setProperty('--fondo-agrupado',surf.agrupado);
+  pintarBarraSistema();
+  if(cambia)requestAnimationFrame(()=>requestAnimationFrame(()=>raiz.classList.remove('cambia-tema')));
+}
+// La barra del navegador va del color de lo que tiene debajo: el gris de las
+// pantallas, o el fondo del acceso y la bienvenida.
+function pintarBarraSistema(){
+  // La landing tiene su propio fondo, que sigue al sistema y no al modo forzado:
+  // mientras está a la vista mandan los valores fijos del HTML.
+  if(document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains('landing'))return;
+  const surf=(FONDOS[(S&&S.fondo)||'neutro']||FONDOS.neutro)[prefersDark()?'oscuro':'claro'];
+  const app=document.querySelector('.app');
+  const color=app&&app.classList&&app.classList.contains('tab-mode')?surf.agrupado:surf.bg;
   // Son dos metas (claro y oscuro, por media). El navegador usa la que calza con
   // el sistema, así que se actualizan las dos: si solo cambiaba la primera, en
   // claro la barra quedaba en el gris fijo del HTML aunque el fondo fuera otro.
   const sel='meta[name="theme-color"]';
   const metas=typeof document.querySelectorAll==='function'?document.querySelectorAll(sel):[document.querySelector(sel)];
-  // La landing tiene su propio fondo, que sigue al sistema y no al modo forzado:
-  // mientras está a la vista mandan los valores fijos del HTML.
-  const enLanding=document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains('landing');
-  if(!enLanding)metas.forEach(m=>{if(m)m.setAttribute('content',surf.bg);});
+  metas.forEach(m=>{if(m)m.setAttribute('content',color);});
 }
 // Si el sistema cambia de claro a oscuro, recalcular las superficies del tema
 if(window.matchMedia){

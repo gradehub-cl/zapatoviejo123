@@ -108,7 +108,7 @@ ctx.__metodosAnterior=metodosAnterior;
 const pendiente=run('cambioDePauta(__metodosAnterior)');
 chk('el curso UC anterior ofrece incorporar el control, sin tocar su nota',
   pendiente?.cambios.some(x=>x.tipo==='llega'&&x.nombre==='Control optativo')&&
-  run('reglasNoCalculadas(__metodosAnterior)').some(x=>/reemplazo optativo.*actualizar/i.test(x))&&
+  run('reglasNoCalculadas(__metodosAnterior)').some(x=>/reemplazo optativo.*solo con sus ponderaciones/i.test(x))&&
   metodosAnterior.categorias[1].notas[0].valor===4.2);
 ctx.__cambioMetodos=pendiente;
 run('aplicarCambioDePauta(__metodosAnterior,__cambioMetodos)');

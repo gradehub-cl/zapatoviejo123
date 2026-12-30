@@ -63,6 +63,22 @@ console.log('\n=== Una compuerta del programa topa la nota ===');
   chk('con 3,0 en el examen vale el promedio ponderado (4,8)', Math.abs(g('ramoAvg')(r) - 4.8) < 1e-9);
 }
 
+console.log('\n=== Investigación Operativa: eximición con presentación de 5,5 ===');
+{
+  const p = g('presetRamo')('Investigación Operativa', 'fen', 'IICG');
+  // NP = 0,5·S + 0,3·NC + 0,2·(0,3·T1 + 0,7·T2)
+  const ramo = (S, C, T1, T2, examen = null) => ({ id: 'io', nombre: 'Investigación Operativa', origen: { tenant: 'fen', carrera: 'IICG' }, gates: p.gates,
+    categorias: p.categorias.map(c => { const v = { Solemne: S, 'Taller Computacional 1': T1, 'Taller Computacional 2': T2, Examen: examen }[c.nombre];
+      const valor = v === undefined ? C : v; return { ...c, notas: valor === null ? [] : [{ id: 'n' + c.id, valor, peso: 1 }] }; }) });
+  const exime = r => g('estadoEximicion')(r);
+  const justo = ramo(5.0, 6.0, 6.0, 6.0);
+  chk('5,5 justo exime y la final es la presentación', exime(justo).activa === true && Math.abs(g('ramoAvg')(justo) - 5.5) < 1e-9);
+  chk('5,45 no exime: no se redondea a favor', exime(ramo(4.9, 6.0, 6.0, 6.0)).activa === false);
+  chk('con un control pendiente todavía no se sabe', exime(ramo(7, null, 7, 7)).pendiente === true);
+  const rinde = ramo(5.0, 6.0, 6.0, 6.0, 4.0);
+  chk('si igual rinde el examen, cuenta (4,9)', exime(rinde).activa === false && Math.abs(g('ramoAvg')(rinde) - 4.9) < 1e-9);
+}
+
 console.log('\n=== Una cuenta que ya tenía el ramo no cambia sola ===');
 {
   // Pauta propia, distinta de la del programa, con notas y sin compuertas.

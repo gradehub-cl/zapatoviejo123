@@ -15,7 +15,7 @@ function contexto({plugin=null,nativa=true}={}){
     setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL,atob:s=>Buffer.from(s,'base64').toString('binary'),Blob,
     currentUser:{id:'00000000-0000-0000-0000-000000000001'}};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js','herramientas.js'].map(leer).join('\n'),ctx);
   vm.runInContext(`S.tenant='fen';S.carrera='Ingeniería Comercial';esCuentaProfesor=()=>false;track=()=>{};`,ctx);
   return ctx;
 }
@@ -109,6 +109,22 @@ await check('Solemnes y exámenes: fecha, hora y número por ramo',()=>{
   ]);
 });
 
+await check('una solemne repetida no corre la numeración; una fecha imposible no entra',()=>{
+  const c=contexto();
+  const fila=(f,h,sala)=>[f,h,'ENTST2005/06','ALUMNO - GESTIÓN DE LA PRUEBA','DOCENTE',sala];
+  const tablas=[[['Solemnes','Fecha','Hora','Código','Cátedra','Profesor','Sala'],
+    fila('MARTES 22 SEP 2099','12:00 - 15:00 HRS.','H-101'),fila('MARTES 22 SEP 2099','12:00 - 15:00 HRS.','H-101'),
+    fila('JUEVES 31 SEP 2099','12:00 - 15:00 HRS.',''),fila('LUNES 2 NOV 2099','8:30 - 11:30 HRS.','H-201')]];
+  const r=json(run(c,`leerSolemnesFen(${JSON.stringify(tablas)})`));
+  assert.deepEqual(r.map(e=>[e.nombre,e.fecha]),[['Solemne 1','2099-09-22'],['Solemne 2','2099-11-02']]);
+});
+
+await check('una nota sobre 7 no se importa',()=>{
+  const c=contexto();
+  const r=json(run(c,`leerNotasFen(${JSON.stringify([['Otoño 2026'],['TST1005/04','RAMO SINTÉTICO','APROBADA','7,5','6','CURSADA','O','','']])})`));
+  assert.deepEqual(r,{filas:[],omitidos:1});
+});
+
 await check('las fechas caen en la evaluación del mismo nombre; lo pasado no',()=>{
   const c=contexto();
   run(c,`S.ramos=[{id:'r1',nombre:'Gestión de la Prueba',sigla:'TST2005',categorias:[
@@ -160,9 +176,7 @@ await check('los pasos siguen en orden y terminan',()=>{
   assert.equal(run(c,'seguirImportacionFen()'),false,'sin importación no hace nada');
 });
 
-// En main viven solo las piezas web: los plugins nativos se arman desde ios.
-const nativos=fs.existsSync(path.join(raiz,'ios/App/App/FENPlugin.swift'));
-if(nativos)await check('Swift y Java corren el mismo script, sin barras invertidas',()=>{
+await check('Swift y Java corren el mismo script, sin barras invertidas',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),java=leer('android/app/src/main/java/cl/gradehub/app/GradeHubFEN.java');
   const deSwift=n=>(new RegExp(`static let ${n} = #"""\\n([\\s\\S]*?)\\n"""#`).exec(swift)||[])[1];
   const deJava=n=>(new RegExp(`static final String ${n} = """\\n([\\s\\S]*?)\\n""";`).exec(java)||[])[1];
@@ -183,7 +197,7 @@ if(nativos)await check('Swift y Java corren el mismo script, sin barras invertid
   assert.equal((leer('ios/App/App.xcodeproj/project.pbxproj').match(/FENPlugin\.swift/g)||[]).length,6);
 });
 
-if(nativos)await check('la política de navegación es la misma en Swift y Java',()=>{
+await check('la política de navegación es la misma en Swift y Java',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),java=leer('android/app/src/main/java/cl/gradehub/app/GradeHubFEN.java');
   const rutas=t=>(t.match(/"(\/[a-z\/]*|)"(?=[,\]\)])/g)||[]).join();
   assert.equal(rutas(/rutasSinLectura[^\n]*/.exec(swift)[0]),rutas(/RUTAS_SIN_LECTURA[\s\S]*?\)\);/.exec(java)[0]));

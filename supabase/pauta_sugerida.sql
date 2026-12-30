@@ -113,7 +113,11 @@ create or replace function public.pauta_sugerida(
 returns table(estructura jsonb, huella text, respaldos integer)
 language plpgsql volatile security definer set search_path = '' as $$
 begin
-  if not public.programas_permitir(p_tenant,p_ramo_key) then return; end if;
+  -- Sin programas_proteccion.sql aplicado (to_regprocedure nulo) entrega como antes,
+  -- en vez de fallar para todos. IF anidado: SQL no asegura el orden de un AND.
+  if to_regprocedure('public.programas_permitir(text,text,text)') is not null then
+    if not public.programas_permitir(p_tenant,p_ramo_key) then return; end if;
+  end if;
   return query select * from public.pauta_sugerida_datos(p_tenant,p_periodo,p_ramo_key,p_seccion);
 end;
 $$;

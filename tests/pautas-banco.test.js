@@ -80,5 +80,35 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  assert.match(ctx.estadoLecturaAdminTexto({autoriza_ia:true},{estado:'revision'}),/arma las ponderaciones a mano/,'nadie del equipo revisa PDFs');
  const pdfHTML=ctx.filaPautaBancoHTML({...base,variantes:[]},0,[{id:'e1',seccion:2,paginas:3,created_at:'2026-12-01',autoriza_ia:true,lectura:{estado:'listo',propuesta:{}}}]);
  assert(pdfHTML.includes('PDFs de estudiantes')&&pdfHTML.includes('data-programa-descargar="e1"')&&!/Confirmar|Publicado<|No sirvió/.test(pdfHTML),'el PDF vive en su ramo, sin acciones de revisión');
- await db.close();console.log('PASS banco: reaplicación, admin+MFA, RLS, Storage privado, hash, FK y HTML');
+ // Guardar la revisión: sin señal el aviso sale en español y no «TypeError: Load failed»;
+ // los avisos propios del handler («Elige un PDF de hasta 10 MB.») siguen saliendo.
+ vm.runInContext(read('src/profesor/admin-hoy.js'),ctx);
+ const nodo=(sel={})=>({dataset:{},isConnected:true,textContent:'',innerHTML:'',listeners:{},addEventListener(k,f){this.listeners[k]=f;},querySelector:s=>sel[s]||null,querySelectorAll:s=>sel[s+'[]']||[],closest(){return this.detalle||null;},prepend(){}});
+ const aviso=nodo(),envio={disabled:false},archivo={files:[]};
+ const form=Object.assign(nodo({'[data-pauta-aviso]':aviso,'[type=submit]':envio}),{elements:{documento:archivo,estado:{value:'oficial'},nota:{value:'Sintética'}}});
+ form.dataset.pautaForm='0';form.detalle=nodo({':scope > summary > .programas-chip':nodo()});
+ const resultados=nodo({'[data-pauta-form][]':[form]});
+ const filtros=Object.assign(nodo(),{elements:{tenant:{value:'uc'},periodo:{value:'2026-2'},buscar:{value:'SYN100'}}});
+ const caja=nodo({form:filtros,'[data-pautas-resultados]':resultados});
+ let rpcGuardar=()=>({error:{message:'TypeError: Load failed',details:'',hint:'',code:''}}),subir=()=>({error:null});
+ Object.assign(ctx,{TENANTS:{uc:{label:'UC'}},semester:()=>'2026-2',botonEnvioDe:f=>f.querySelector('[type=submit]'),TextDecoder,crypto:globalThis.crypto,
+   supabaseClient:{rpc:async n=>n==='admin_pautas_banco'?{data:[{...base,sigla:'SYN100',variantes:[]}]}:n==='admin_guardar_pauta_banco'?rpcGuardar():{data:[]},
+     storage:{from:()=>({upload:async()=>subir()})}}});
+ ctx.pdfsProgramaPeriodoAdmin=async()=>[];
+ await ctx.renderAdminPautas(caja);
+ const enviar=async()=>{aviso.textContent='';await form.listeners.submit({preventDefault(){}});return aviso.textContent;};
+ assert.equal(await enviar(),'No pudimos guardar. Intenta de nuevo.','la RPC sin señal');
+ rpcGuardar=()=>({error:{message:'permission denied for function admin_guardar_pauta_banco',code:'42501'}});
+ assert.equal(await enviar(),'No pudimos guardar. Intenta de nuevo.','un error de Postgres tampoco sale crudo');
+ assert.equal(envio.disabled,false,'el botón vuelve a quedar activo');
+ const pdf={type:'application/pdf',size:1000,arrayBuffer:async()=>new TextEncoder().encode('%PDF-1.4 sintético').buffer};
+ archivo.files=[pdf];subir=()=>({error:Object.assign(new Error('TypeError: Load failed'),{name:'StorageUnknownError'})});
+ const sinSenal=await enviar();assert.equal(sinSenal,'No pudimos guardar. Intenta de nuevo.','la subida a Storage sin señal');assert.doesNotMatch(sinSenal,/TypeError/);
+ archivo.files=[{type:'application/pdf',size:20*1024*1024}];
+ assert.equal(await enviar(),'Elige un PDF de hasta 10 MB.','el aviso propio del handler sigue saliendo');
+ archivo.files=[{...pdf,arrayBuffer:async()=>new TextEncoder().encode('hola').buffer}];
+ assert.equal(await enviar(),'Ese archivo no parece un PDF.');
+ archivo.files=[];rpcGuardar=()=>({error:null});
+ assert.equal(await enviar(),'Revisión guardada','el éxito no cambia');
+ await db.close();console.log('PASS banco: reaplicación, admin+MFA, RLS, Storage privado, hash, FK, HTML y avisos de error en español');
 })().catch(e=>{console.error(e);process.exit(1)});

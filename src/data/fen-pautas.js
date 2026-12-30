@@ -271,6 +271,8 @@ const PRESETS_FEN={
       'Las dos solemnes y el examen comparten una única recuperativa, que se rinde después del examen y a la que solo accede quien justificó su inasistencia',
       'La asistencia a las ayudantías es obligatoria, y los controles se rinden en ese horario',
     ],
+    // Lo que reparte cada sección: la ficha pregunta si en la suya es así.
+    parteSeccion:['Controles','Trabajo Final'],
     evals:[
       ['Controles',15,{slots:2}],
       ['Trabajo Final',15],
@@ -312,6 +314,7 @@ const PRESETS_FEN={
       'Las evaluaciones no se repiten. Con prueba recuperativa autorizada se recupera solo una, Solemne o Examen, y nunca los controles',
       'La Solemne (25%) es igual en todas las secciones, pero el resto lo reparte cada sección a su manera. Si en la tuya Controles, Trabajo Práctico y Examen Final no valen 25% cada uno, edita las ponderaciones',
     ],
+    parteSeccion:['Controles','Trabajo Práctico','Examen Final'],
     evals:[
       ['Solemne',25],
       ['Controles',25,{lista:true}],
@@ -549,12 +552,6 @@ const PRESETS_FEN={
   'Introducción a la Macroeconomía':{
     periodo:'2026-1',
     creditos:6,
-    // "Promedio simple entre Controles y Examen Final igual o superior a 3.5":
-    // la compuerta de grupo pondera por peso (50 y 30), que no es un promedio
-    // simple. No se aproxima con la regla equivocada.
-    noCalcula:[
-      'Además del 4,0 final, para aprobar necesitas 3,5 o más en el promedio simple entre tu nota de Controles y el Examen',
-    ],
     reglasDelCurso:[
       'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya son distintas, edita las ponderaciones',
       'Si faltas justificadamente a más de un control, ese porcentaje pasa al Examen',
@@ -573,6 +570,10 @@ const PRESETS_FEN={
     // Macro Influencers es grupal: regla general de la cabecera.
     grupos:[
       {nombre:'Evaluaciones individuales',evals:['Controles','Examen','Seguimiento Macro','Análisis Flash'],min:4.0,cap:'self'},
+      // "Promedio simple entre Controles y Examen Final igual o superior a 3.5".
+      // No dice que se aproxime, así que un 3,45 no cumple, ni con qué nota se
+      // reprueba: queda en 3,9.
+      {nombre:'Controles y Examen',evals:['Controles','Examen'],promedio:'simple',min:3.5,cap:3.9,exacto:true},
     ],
   },
   // Estadística II · ENMES2505 (el programa lo cita MES-250) · Otoño 2026,
@@ -751,9 +752,12 @@ const PRESETS_FEN={
   'Investigación Operativa':{
     periodo:'2026-1',
     creditos:6,
-    noCalcula:[
-      'Te eximes del examen si tu nota de presentación (solemne 50%, controles 30% y talleres 20%) es 5,5 o más',
-    ],
+    // Sin el examen, los pesos que quedan (30, 18 y 12) son la fórmula de NP.
+    eximicion:{
+      evaluacion:'Examen',
+      segun:['Solemne','Control 1','Control 2','Control 3','Taller Computacional 1','Taller Computacional 2'],
+      min:5.5,ignoraDescartes:true,requierePautaOriginal:true,
+    },
     reglasDelCurso:[
       'Si faltas justificadamente a la solemne, su nota se reemplaza por la del examen',
       'Un control al que faltas justificadamente se reemplaza por la nota de una pregunta de la solemne, que elige el equipo docente',

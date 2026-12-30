@@ -119,7 +119,7 @@ function controlRecorreccionHTML(n,fechaEvaluacion,fechaRespaldo){
   </label>
   <div class="recorreccion-plazo" id="m-recorreccion-plazo" data-fecha-respaldo="${esc(fechaRespaldo||'')}" style="display:${marcada?'block':'none'};">
     ${avisoPlazoRecorreccionHTML(fechaEvaluacion)}
-    <label class="modal-label" for="m-recorreccion-hasta"><span id="m-recorreccion-hasta-rotulo">${rotuloPlazoRecorreccion(fechaEvaluacion)}</span> <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— opcional</span></label>
+    <label class="modal-label" for="m-recorreccion-hasta"><span id="m-recorreccion-hasta-rotulo">${rotuloPlazoRecorreccion(fechaEvaluacion)}</span> <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional)</span></label>
     <div class="modal-input"><input type="date" id="m-recorreccion-hasta" value="${esc(hasta)}"/></div>
   </div>`;
 }
@@ -165,10 +165,10 @@ function aplicarRecorreccion(n){
 // días hábiles; acá solo se expresa cuán cerca está en el calendario.
 function diasParaRecorreccion(n,cat,tenant=S.tenant,ahora=new Date()){
   const fecha=plazoRecorreccion(n,cat,tenant).fecha;
-  const limite=fechaLocalDesdeISO(fecha);
-  if(!limite)return null;
-  const hoy=new Date(ahora);hoy.setHours(12,0,0,0);
-  return Math.round((limite-hoy)/86400000);
+  if(!fechaLocalDesdeISO(fecha))return null;
+  // «Hoy» es el día de Chile, no el del teléfono: con otra zona horaria la
+  // tarjeta decía «vence hoy» cuando aún quedaba un día.
+  return Math.round((Date.parse(fecha+'T12:00:00Z')-Date.parse(fechaHorarioChile(ahora)+'T12:00:00Z'))/864e5);
 }
 function recorreccionUrgente(n,cat,tenant=S.tenant,ahora=new Date()){
   const dias=diasParaRecorreccion(n,cat,tenant,ahora);

@@ -1,7 +1,8 @@
 function obTrackPaso(){
   if(obPasosVistos.has(obStep))return;
   obPasosVistos.add(obStep);
-  track('onboarding_step',{paso:obStep,etapa:OB_ETAPAS[obStep]});
+  // Con la universidad marcada hasta ahora: S.tenant recién cambia al terminar.
+  track('onboarding_step',{paso:obStep,etapa:OB_ETAPAS[obStep],...(selectedTenant&&obTipo!=='profesor'?{tenant:selectedTenant}:{})});
 }
 // Entrar al onboarding reinicia el embudo: si alguien cierra sesión y entra con
 // otra cuenta sin recargar, su paso 1 tiene que volver a contarse.
@@ -13,6 +14,7 @@ function obTrackPaso(){
 // la malla de otra universidad. `obStepValid(2)` ya exige un tenant; lo que faltaba
 // era no dárselo puesto.
 function obIniciar(){
+  obOrdenUniversidadPrimero=false;
   obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;
   // Solo el borrador del onboarding: no modifica el semestre de S.
   obGeneracion=null;selectedSem=1;obSemManual=false;obVerano=false;obSemInvalido=false;
@@ -33,6 +35,25 @@ function obIniciar(){
   montarRuletasOnboarding();renderTenantPick();obRender();checkOb();
   // QR de bienvenida de un centro: deja la universidad elegida si nadie eligió.
   if(typeof aplicarBienvenidaCentro==='function')aplicarBienvenidaCentro().catch(()=>{});
+  decidirOrdenOnboarding();
+}
+// La prueba A/B se decide antes de que se vea el primer paso: la pantalla
+// espera a lo más OB_ESPERA_PRUEBA_MS sin mostrarse (los flags se piden al
+// entrar con la cuenta, así que casi siempre ya están). Si no llegan, va el
+// orden de siempre y esa persona no cuenta en la prueba.
+const OB_ESPERA_PRUEBA_MS=1200;
+let obPruebaGeneracion=0;
+function decidirOrdenOnboarding(){
+  const screen=typeof document!=='undefined'&&document.getElementById('screen-onboard');
+  const gen=++obPruebaGeneracion;
+  if(obTipo==='profesor'||typeof esperarVarianteExperimento!=='function'){if(screen)screen.classList.remove('ob-decidiendo');return;}
+  if(screen)screen.classList.add('ob-decidiendo');
+  esperarVarianteExperimento('onboarding-universidad-primero',OB_ESPERA_PRUEBA_MS).then(v=>{
+    if(gen!==obPruebaGeneracion)return;
+    if(screen)screen.classList.remove('ob-decidiendo');
+    if(v!=='universidad-primero'||obTipo==='profesor'||obStep!==1)return;
+    obOrdenUniversidadPrimero=true;obStep=obPasos()[0];obRender();
+  });
 }
 
 function obRender(){
@@ -92,8 +113,15 @@ function obRender(){
 
 // Avanza y retrocede por los pasos del camino elegido, no de a uno: el
 // profesor va del 1 a su paso propio.
+// Enter con el paso a medias: del nombre pasa al apellido; en cualquier otro
+// campo baja el teclado, que tapaba lo que falta por responder.
+function obEnterIncompleto(){
+  const campo=document.activeElement,apellido=document.getElementById('ob-apellido');
+  if(campo&&campo.id==='ob-name'&&apellido)apellido.focus();
+  else if(campo&&campo.tagName==='INPUT')campo.blur();
+}
 function obNext(){
-  if(!obStepValid(obStep))return;
+  if(!obStepValid(obStep)){obEnterIncompleto();return;}
   const pasos=obPasos(),i=pasos.indexOf(obStep);
   if(i>=0&&i<pasos.length-1){obStep=pasos[i+1];obRender();}
   else completeOnboarding();
@@ -125,7 +153,7 @@ function tituloUniversidadOnboarding(nombre){
   const primero=String(nombre||'').trim().split(/\s+/)[0]||'';
   return primero?`${primero}, ¿cuál es tu universidad?`:'¿Cuál es tu universidad?';
 }
-function completeOnboarding({conFoto=false,miUC=false}={}){
+function completeOnboarding({conFoto=false,miUC=false,yaLeido=false}={}){
   const name=document.getElementById('ob-name').value.trim();
   // UNA sola fuente de verdad para "¿se puede seguir?": la misma función que
   // decide si el botón va habilitado. Antes esta guarda derivaba su propia
@@ -171,10 +199,10 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
     :presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,siglaDe(item));
   ramosOb.forEach(item=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(item.nombre)))return;
-    const seccion=seccionDe(item),preset=presetDe(item,seccion);
+    const seccion=seccionDe(item),programa=presetDe(item,seccion),preset=programaAlAgregar(programa);
     const mallaUchile=usaMallaUchile(selectedTenant,selectedCarrera);
     const creditos=typeof item.creditos==='number'?item.creditos:mallaUchile&&item.manual?null
-      :creditosDe(item.nombre,selectedTenant,preset,item.sigla,selectedCarrera);
+      :creditosDe(item.nombre,selectedTenant,programa,item.sigla,selectedCarrera);
     const sigla=mallaUchile&&!item.manual?siglaDe(item):null;
     S.ramos.push({id:uid(),nombre:item.nombre,color:nextRamoColor(item.nombre),origen:item.manual?null:origenActual(item.nombre,item.sigla),creditos,...(sigla?{sigla}:{}),...(seccion!=null?{seccion}:{}),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
@@ -191,11 +219,13 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   // texto suyo — lo prohíbe tests/analitica.test.js y lo promete la política.
   // La bandera dice lo único que la analítica necesita: si le pudimos cargar la
   // malla o no. Quién estudia qué se cuenta en la base, no acá.
+  if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
+  if(typeof marcarCuentaNuevaCurso==='function'){marcarCuentaNuevaCurso(ramosOb.length);setTimeout(abrirCursoPendiente,1200);}
   enterApp();
-  if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
-  const oficiales=ramosOb.filter(item=>!!presetDe(item,seccionDe(item))).length;
-  mostrarRamosCargados(ramosOb.length,oficiales);
+  if(conFoto){if(!yaLeido)abrirFotoHorarioOnboarding(miUC);return;}
+  const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
+  mostrarRamosCargados(ramosOb.length,oficiales,(S.ramos||[]).filter(ramoSinNota).length);
 }
 // La cuenta de profesor queda creada solo si la postulación llegó: sin su
 // `tutor_perfiles` sería una cuenta sin nada adentro. Si ya existía (un reintento
@@ -226,6 +256,7 @@ async function completarOnboardingProfesor(name){
   syncProfile();
   registrarDeclaracionEdad();
   if(typeof olvidarPerfilProfesor==='function')olvidarPerfilProfesor();
+  if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
   track('onboarding_complete',{tipo:'profesor'});
   enterApp();
   // Si se recuperó una postulación previa, Clases ya muestra su estado exacto.
@@ -238,18 +269,18 @@ async function completarOnboardingProfesor(name){
     <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
   openModal();
 }
-// Recién creada la cuenta se abre la misma importación por foto de Inicio. Al
+// Desde el paso de ramos se abre la misma importación por foto de Inicio. Al
 // terminar se muestra el resumen de siempre, contando lo que quedó en el
-// semestre; si cancela, el de "agrega tu primer ramo desde Inicio".
+// semestre. Al cancelar se sigue en el paso de ramos (obSubirFotoHorario).
 function abrirFotoHorarioOnboarding(miUC=false){
   // Eligió Mi UC: trae todo (semestre y semestres pasados) con un login.
   if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
-    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))).length);
+    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length,ramos.filter(ramoSinNota).length);
   };
-  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0);
+  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0,0,true);
 }
 // Quien ya pasó su primer semestre tiene notas anteriores: se le ofrece cargarlas
 // todas de una con la ficha académica (Lucas, 2026-11-11). Es opcional; si no
@@ -271,47 +302,76 @@ function abrirFichaDesdeMiUC(){
   if(typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   openAvanceCurricular();
 }
-function mostrarRamosCargados(cantidad,oficiales){
+function subirHorarioDesdeResumen(){
+  track('horario_paso',{lugar:'resumen',accion:'subir'});
+  abrirImportarHorarioBuscacursos();
+}
+// sinNota: ramos que se aprueban por asistencia (Deporte UAI). No tienen
+// evaluaciones que agregar, así que no cuentan como pendientes.
+function mostrarRamosCargados(cantidad,oficiales,sinNota=0,trasHorario=false){
   const modal=document.getElementById('modal-content');
+  const horario=!trasHorario&&horarioPorSubir()&&empujaHorario();
+  if(horario)track('horario_paso',{lugar:'resumen',accion:'ver',ramos:cantidad});
   if(!cantidad){
+    // Sin ramos no hay nada que mirar en la app: el paso siguiente es
+    // cargarlos. Si recién canceló la lectura del horario, se ofrecen a mano.
     modal.innerHTML=`
-      <div class="modal-title">Ya puedes explorar GradeHub</div>
+      <div class="modal-title">Faltan tus ramos</div>
       <div class="courses-loaded">
-        <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">Cuando quieras, agrega tu primer ramo desde Inicio.</p>
+        <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${horario
+          ?'Sube tu horario y los agregamos con sus clases. También puedes elegirlos desde Inicio.'
+          :'Agrega los que tomas este semestre. Puedes partir por uno.'}</p>
       </div>
       ${ofertaFichaOnboardingHTML()}
-      <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ir a Inicio</button></div>`;
-    openModal();return;
+      <div class="modal-btns"><button class="btn-cancel" data-accion="closeModal">Ahora no</button>${horario
+        ?'<button class="btn-confirm" data-accion="subirHorarioDesdeResumen">Subir mi horario</button>'
+        :'<button class="btn-confirm" data-accion="openAddRamoModal">Agregar ramo</button>'}</div>`;
+    openModal();abrirLinkAmigoAlCerrar();return;
   }
 
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
   const oficialesTxt=`${oficiales} ramo${oficiales!==1?'s':''} con programa`;
-  const pendientes=cantidad-oficiales;
+  const pendientes=Math.max(0,cantidad-oficiales-sinNota);
   // «4 ramos agregados» solo suma algo cuando no todos traen programa; si no,
   // repetía el «4 ramos con programa» de arriba.
   let titulo,principal,detalle;
-  if(oficiales===cantidad){
+  if(!pendientes){
     titulo='Tu semestre está listo';
-    principal=oficialesTxt;
-    detalle='Ya tienen sus porcentajes. Ingresa tus notas en cada ramo.';
+    principal=oficiales?oficialesTxt:ramosTxt;
+    detalle=!oficiales?'Se aprueba por asistencia, sin nota.':`${oficiales===1?'Ya tiene':'Ya tienen'} sus porcentajes. Cuando tengas una nota, anótala en su ramo.`;
   }else if(oficiales>0){
     titulo='Tus ramos están listos';
     principal=oficialesTxt;
-    detalle=`Ya tienen sus porcentajes. ${pendientes===1?'Al otro agrégale':`A los otros ${pendientes} agrégales`} sus evaluaciones.`;
+    detalle=`${oficiales===1?'Ya tiene':'Ya tienen'} sus porcentajes. ${pendientes===1?'Al otro agrégale':`A los otros ${pendientes} agrégales`} sus evaluaciones.`;
   }else{
     titulo='Ahora, las evaluaciones';
     principal=ramosTxt;
     detalle='Agrega las evaluaciones y sus porcentajes en cada ramo.';
+  }
+  // Un solo paso siguiente: con el horario pendiente, es ese. Con uno o dos
+  // ramos, el horario además trae los que faltan.
+  if(horario){
+    titulo='Ahora, tu horario';principal=ramosTxt;
+    detalle=`Sube tu horario y tus clases quedan en la Agenda.${cantidad<3?' Si te falta algún ramo, también lo agregamos.':''}`;
   }
   modal.innerHTML=`
     <div class="modal-title">${titulo}</div>
     <div class="courses-loaded">
       <div class="courses-loaded-count">${principal}</div>
       <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${detalle}</p>
-      ${oficiales&&pendientes?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${ramosTxt}</p>`:''}
+      ${oficiales&&(oficiales<cantidad||horario)?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${horario?oficialesTxt:ramosTxt}</p>`:''}
     </div>
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
-    <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ver mis ramos</button></div>`;
-  openModal();
+    <div class="modal-btns">${horario
+      ?'<button class="btn-cancel" data-accion="closeModal">Ahora no</button><button class="btn-confirm" data-accion="subirHorarioDesdeResumen">Subir mi horario</button>'
+      :'<button class="btn-confirm" data-accion="closeModal">Ver mis ramos</button>'}</div>`;
+  openModal();abrirLinkAmigoAlCerrar();
+}
+// Llegó por el link de un amigo o de un grupo: durante el onboarding el link
+// espera (abrirAmigoPendiente no saca a nadie de ahí) y se abre al cerrar esta
+// hoja. closeModal llama alCancelarAgregarRamo al cerrar, sea como sea.
+function abrirLinkAmigoAlCerrar(){
+  if(typeof hayLinkAmigoPendiente!=='function'||!hayLinkAmigoPendiente())return;
+  alCancelarAgregarRamo=()=>{if(typeof abrirAmigoPendiente==='function')abrirAmigoPendiente();};
 }

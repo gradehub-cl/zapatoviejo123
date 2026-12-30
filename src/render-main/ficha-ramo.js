@@ -63,7 +63,7 @@ function barraCategoriaFichaHTML(r,cat,calculo,serie=[cat]){
 function pluralSerieFicha(base){
   const enlace=base.match(/^(.*?) (de|del|para|con) (.+)$/i);
   if(enlace)return pluralSerieFicha(enlace[1])+' '+enlace[2]+' '+enlace[3];
-  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests',quiz:'Quizzes'};
+  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests',quiz:'Quizzes',paper:'Papers'};
   // «Análisis», «Tesis», «Crisis» no cambian (antes salía «Análisises de
   // textos» en Escritura Argumentativa UAI). «Lab», «Paper» o «Ticket» son
   // préstamos: llevan s, no es. El es queda para l, r, n, d, j e y.
@@ -130,7 +130,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   const cat=ramo&&(ramo.categorias||[]).find(c=>c.id===boton.dataset.catId);
   const puntaje=cat?puntajeDeCategoria(ramo,cat):null;
   if(puntaje){
-    input.maxLength=7;input.placeholder='pts';
+    input.maxLength=7;input.placeholder='pts';input.dataset.puntos='1';
     input.setAttribute('aria-label',`${boton.getAttribute('aria-label')}, en puntos de ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`);
   }
   const valido=()=>!input.value.trim()||!isNaN(puntaje?leerNotaEnCategoria(input.value,ramo,cat).valor:parseNota(input.value));
@@ -183,12 +183,13 @@ function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
   }
   const av=document.getElementById('ramo-avance');
   if(av){
-    const {peso,n}=cerrado?{peso:0,n:0}:pendienteFicha(calculo);
+    const n=cerrado?0:pendientesFicha(calculo);
     if(!n||!r.categorias.length){av.hidden=true;av.innerHTML='';}
     else{
-      // Se trunca: un 99,6 % evaluado no puede decir 100 % con algo pendiente.
-      const evaluado=Math.max(0,Math.min(99,Math.floor((1-peso)*100+1e-9)));
-      const texto=`${evaluado} % del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
+      // El mismo avance que muestran Inicio y Estadísticas; con algo pendiente
+      // (un bonus sin peso, por ejemplo) nunca dice 100 %.
+      const evaluado=Math.max(0,Math.min(99,calculoRamo.avanceRamo(r,calculo).pct));
+      const texto=`${evaluado}% del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
       av.hidden=false;
       av.innerHTML=`<div class="ficha-avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${evaluado}" aria-label="${esc(texto)}"><i style="width:${evaluado}%"></i></div><span aria-hidden="true">${esc(texto)}</span>`;
     }
@@ -197,19 +198,17 @@ function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
 // Lo que falta: las casillas sin nota (emptyLeaves, con su peso efectivo) más
 // las evaluaciones que todavía no tienen ni una casilla (un examen sin nota no
 // tiene hojas y emptyLeaves no lo ve). Mismo reparto que gh_effWeights.
-function pendienteFicha(calculo){
-  const vacias=(calculo.res&&calculo.res.emptyLeaves)||[];
-  let peso=vacias.reduce((s,l)=>s+(Number(l.effectiveWeight)||0),0),n=vacias.length;
+function pendientesFicha(calculo){
+  let n=((calculo.res&&calculo.res.emptyLeaves)||[]).length;
   const over=calculo.res?.weightOverrides||{};
-  const walk=(nodo,pw)=>{
-    if(!nodo||nodo.type==='leaf')return;
-    const hijos=nodo.children||[];
-    if(!hijos.length){if(pw>0){peso+=pw;n++;}return;}
-    const total=hijos.reduce((s,c)=>s+(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0),0);
-    for(const c of hijos)walk(c,total>0?pw*(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0)/total:0);
+  const contar=nodo=>{
+    for(const c of nodo.children||[]){
+      if(c.type==='leaf'||!(gh_weightOf(c,over)>0))continue;
+      if((c.children||[]).length)contar(c);else n++;
+    }
   };
-  if(calculo.estructura)(calculo.estructura.children||[]).length?walk(calculo.estructura,1):null;
-  return {peso:Math.min(1,peso),n};
+  if(calculo.estructura)contar(calculo.estructura);
+  return n;
 }
 // Cuánto vale cada casilla en el ramo entero, con las reglas vigentes (pesos
 // efectivos del motor). Solo se muestra: no cambia ningún cálculo.
@@ -227,7 +226,7 @@ function pesosCasillasFicha(calculo){
 function pctFichaHTML(w){
   if(!Number.isFinite(w)||w<=0)return '';
   const t=pesoTexto(w*100);
-  return `<span class="ficha-pct" aria-label="vale ${esc(t)} % del ramo">${esc(t)} %</span>`;
+  return `<span class="ficha-pct" aria-label="vale ${esc(t)}% del ramo">${esc(t)}%</span>`;
 }
 // «Cómo les fue a otros» en «Sobre el ramo» (maqueta aprobada 2026-12): abre la
 // misma hoja de notas finales y opiniones de Buscar ramos y profes. Solo con
@@ -239,16 +238,17 @@ function pintarComoLesFueFicha(r){
 }
 const ICONO_MAS_FICHA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-function renderRamo(){
+function renderRamo(){return pintarConMemoria(dibujarRamo);}
+function dibujarRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r){goHome();return;}
   document.getElementById('grade-gpa-echo')?.remove();
   document.getElementById('ramo-title').textContent=r.nombre;
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('ficha',r.id);
   const subtitulo=document.getElementById('ramo-subtitulo');
-  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:''].filter(Boolean).join(' · ');
+  if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`:'',r.seccion?`Sección ${r.seccion}`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
   const tieneOficial=notaRegistradaRamo(r)!==null;
-  const exacto=tieneOficial?null:gh_modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
+  const exacto=tieneOficial?null:modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
   const contextoVinculo=contextoVinculoRamo(r);
   const contextoEl=document.getElementById('ramo-vinculo-contexto');
   if(contextoEl){contextoEl.hidden=!contextoVinculo;contextoEl.innerHTML=contextoVinculo?`<p>${contextoVinculo.soloCatedra?'<b>Solo cátedra</b> · ':''}${contextoVinculo.html}</p>${contextoVinculo.falta?'<button type="button" class="btn-cancel" data-accion="agregarLaboratorioVinculado">Agregar laboratorio</button>':''}`:'';}
@@ -272,6 +272,8 @@ function renderRamo(){
   pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra:!!contextoVinculo?.soloCatedra});
   pintarHorarioRamo(r);
   pintarComoLesFueFicha(r);
+  if(typeof pintarPronosticoRamo==='function')pintarPronosticoRamo(r);
+  if(typeof pintarRutaRamo==='function')pintarRutaRamo(r);
   pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
@@ -285,9 +287,8 @@ function renderRamo(){
   if(soloEl)soloEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',exacto);pintarSoloCatedra();};
   const tp=r.categorias.reduce((a,c)=>a+c.peso,0);
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
-  document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
-    ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)} % ponderado`:'';
+    ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)}% ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
   renderDocenteRamo(r,opinionRamo);
   if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
@@ -427,12 +428,15 @@ function renderRamo(){
   // El simulador, con la meta adentro («Nota mínima» se juntó con él, 2026-10-23)
   const hayCats=r.categorias.length>0;
   document.getElementById('sim-btn').style.display=hayCats&&!tieneOficial?'inline-flex':'none';
+  // Notas sin porcentaje: rango o «sin tu Control 1», y ubicarlas (notas-sueltas.js).
+  pintarSueltasFicha(r,avg);
 
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');
   if(r.categorias.length>0 && Math.abs(tp-100)>0.05){
-    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b> — ajústalas para que sumen 100%</div>`;
-  } else {pw.style.display='none';}
+    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b>. Ajústalas para que sumen 100%</div>`;
+    pw.className='ramo-warning';
+  } else if(!pintarExamenQueFalta(r,pw)){pw.style.display='none';}
 
   // El origen de las ponderaciones se dice en un solo lugar: chico, bajo el
   // título «Evaluaciones» (rediseño 2026-12, Lucas: «✓ Programa oficial
@@ -444,14 +448,17 @@ function renderRamo(){
     const consenso=r.consensoRespaldos&&(sugerida?intacta:
       (intacta||yaAportada(r,estructuraParaConsenso(estructuraDe(r)))));
     const info=infoPeriodoPauta(r);
-    const def=!sugerida&&!consenso&&r.origen?.tenant?pautaOficialDelRamo(r.nombre,r.origen.tenant):null;
+    const def=!sugerida&&!consenso&&r.origen?.tenant?pautaOficialDelRamo(r.nombre,r.origen.tenant,r.origen.carrera):null;
     const publicado=def&&!pautaEditada(r)&&programaQueCalza(r,def);
     // `consenso` es sí o no; el número vive en el ramo (se leía «según true estudiantes»).
     const programa=t=>/^Programa oficial/.test(t)?'✓ '+esc(t):esc(t);
     const texto=consenso?`Ponderaciones de ${Number(r.consensoRespaldos)} estudiantes`
       :sugerida&&intacta?programa(textoProcedenciaSugerida(sugerida))
       :publicado?programa(textoReferenciaSugerida(publicado))
+      :veranoConProgramaDelSemestre(r)?`Del semestre${info&&info.periodo?' '+esc(info.periodo):''}: ${esc(enPeriodoVerano())} puede cambiar`
       :info&&info.periodo&&intacta?`✓ Programa oficial ${esc(info.periodo)}`
+      // Las que vienen cargadas sin semestre conocido no son de la persona.
+      :info&&intacta&&r.pautaHuella?'Ponderaciones cargadas por GradeHub'
       :r.categorias.length?'Tus ponderaciones':'';
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
     else{
@@ -463,6 +470,7 @@ function renderRamo(){
     }
   }
 
+  if(typeof pintarAyudantiasRamo==='function')pintarAyudantiasRamo(r);
   pintarProgramaPdfRamo(r);
 
   // La pauta oficial cambió y este ramo sigue con la vieja. No se toca nada sin
@@ -470,19 +478,23 @@ function renderRamo(){
   const pcw=document.getElementById('pauta-cambio');
   if(pcw){
     const oferta=ofertaPautaSeccion(r);
-    const cambio=cambioDePauta(r);
-    if(oferta){
+    const cambio=cambioDePauta(r),delSemestre=ofertaProgramaSemestreHTML(r);
+    if(delSemestre){
+      pcw.style.display='flex';pcw.className='pauta-seccion-oferta';pcw.innerHTML=delSemestre;
+    }else if(oferta){
       pcw.style.display='flex';pcw.className='pauta-seccion-oferta';
       pcw.innerHTML=`<p>Hay programa de la sección ${esc(r.seccion)}.</p><div><button type="button" class="btn-cancel" data-accion="confirmarPautaSeccion" data-args="${argsAccion(String(r.id))}">Cargarlo</button><button type="button" class="btn-cancel" data-accion="descartarPautaSeccion" data-args="${argsAccion(String(r.id))}">Ahora no</button></div>`;
     }else if(cambio){
       const cuantos=cambio.cambios.length;
       pcw.style.display='flex';pcw.className='weight-setup-nudge';
       pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Las ponderaciones de este ramo cambiaron.</b><br>${cuantos} ${cuantos===1?'cambio':'cambios'} respecto de lo que tienes hoy. Tu promedio se calcula con lo que tienes ahora.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verCambioDePauta" data-args="${argsAccion(String(r.id))}">Ver qué cambia</button></div></div>`;
+    }else if(!tieneOficial&&parteDeSeccionPorConfirmar(r)){
+      pcw.style.display='flex';pcw.className='pauta-seccion-oferta';pcw.innerHTML=parteDeSeccionHTML(r);
     }else if(r.consensoRespaldos&&(!r.pautaSugerida?.aceptada||!pautaEditada(r))){
       // Esta pauta la reportaron estudiantes, no sale de un programa oficial.
       // Decirlo es la diferencia entre una pauta y una ponderación inventada.
       pcw.style.display='flex';pcw.className='weight-setup-nudge';
-      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Ponderaciones reportadas por estudiantes.</b><br>Las enviaron ${r.consensoRespaldos} personas de tu universidad. No salen del programa del curso: compáralas con las tuyas.</div>`;
+      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Ponderaciones reportadas por estudiantes.</b><br>Las enviaron ${r.consensoRespaldos} personas de tu universidad. No salen del programa del curso: compáralas con las tuyas.${botonInvitarRamo(r)}</div>`;
     }else{pcw.style.display='none';pcw.innerHTML='';}
   }
 
@@ -509,7 +521,7 @@ function renderRamo(){
     // su promedio puede no calzar con el del profesor, y esconderlo del todo
     // sería peor que ocuparle espacio. Por eso el resumen lleva la cuenta.
     const total=noCalcula.length+delCurso.length+calculadas.length;
-    const resumen=calculadas.length?`${total} reglas del programa: ${calculadas.length} en el cálculo`:`${total} regla${total!==1?'s':''} del programa que el promedio no incluye`;
+    const resumen=calculadas.length?`${total} regla${total!==1?'s':''} del ramo: ${calculadas.length} en el cálculo`:`${total} regla${total!==1?'s':''} del programa que el promedio no incluye`;
     const abierto=reglasRamoAbiertas[r.id]===true;
     ncw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div>
       <button type="button" class="reglas-toggle" aria-expanded="${abierto?'true':'false'}" data-accion="toggleReglasRamo" data-args="${argsAccion(String(r.id))}">
@@ -534,7 +546,7 @@ function renderRamo(){
 
 
       <p>${eximicion.activa?`Te eximiste. El examen conserva su peso y vale ${nf(eximicion.notaExamen)}, la mayor nota previa.`:eximicion.razon==='examen_rendido'?'La nota de examen que ingresaste se conserva.':eximicion.razon==='asistencia'?(faltasActivas(r)?`Con ${r.faltas.cantidad} inasistencias no cumples el máximo de ${eximicion.regla.maxInasistencias}.`:'Activa tu contador de inasistencias para comprobar la asistencia.'):eximicion.pendiente?'Al completar las evaluaciones previas se comprobará si puedes eximirte.':eximicion.elegible?'La eximición se calcula con tus notas y el contador de inasistencias.':'Todavía no alcanzas el mínimo para eximirte.'}</p>
-      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" data-accion="openEditRamoModal">Activar el contador en Editar ramo</button>':''}</div>`;
+      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" data-accion="abrirFaltas">Contar mis faltas</button>':''}</div>`;
   }else if(ew&&eximicion&&eximicion.regla.requiereConfirmacion===true){
     let texto='',accion='';
     const examenes=eximicion.regla.etiqueta?`de ${esc(eximicion.regla.etiqueta)}`:`del ${esc(eximicion.regla.evaluacion)}`;
@@ -625,14 +637,14 @@ function renderRamo(){
           const n=Number.isInteger(valor)?valor:0;
           return `<div class="bonus-card mejoras-programa"><div class="mejoras-programa-campo"><span>${esc(b.pregunta)}</span><div class="faltas-ctrl">
             <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),-1)}" aria-label="Restar una décima de talleres"${n===0?' disabled':''}>−</button>
-            <span class="faltas-num" aria-live="polite">${n}<small>décimas</small></span>
+            <span class="faltas-num" aria-live="polite">${n}<small> ${n===1?'décima':'décimas'}</small></span>
             <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una décima de talleres"${n>=topeBonus(b)?' disabled':''}>+</button>
             </div></div><p>${esc(detalle||b.ayuda)}</p></div>`;
         }
         const v=r.bonusIngresado&&Number.isInteger(r.bonusIngresado[b.id])?r.bonusIngresado[b.id]:null;
         const unidad=b.entrada==='decimas'?['décima','décimas']:['falta','faltas'];
         let detalle;
-        if(v===null)detalle=esc(b.ayuda);
+        if(v===null)detalle=esc(b.ayuda||'Anota las que vayas ganando.');
         else if(b.entrada==='decimas'){
           detalle=v===0?'Anota las que vayas ganando.'
             :!cumple(b.si)?`Todavía no suman: tu promedio ponderado de ${esc(nombres(b.si.catIds))} tiene que superar ${coma(b.si.mayorQue.toFixed(1))}.`
@@ -651,7 +663,7 @@ function renderRamo(){
               <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una ${unidad[0]}" ${v>=topeBonus(b)?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>`;
         return `<div class="faltas-card bonus-card${b.entrada==='faltas'&&v>b.hasta?' is-excedido':''}" role="group" aria-label="${esc(b.pregunta)}">
-          <div class="faltas-txt"><span class="faltas-titulo">${b.entrada==='decimas'?'Décimas':esc(b.pregunta)}</span><span class="faltas-detalle">${detalle}</span></div>${control}</div>`;
+          <div class="faltas-txt"><span class="faltas-titulo">${b.entrada==='decimas'&&b.ayuda?'Décimas':esc(b.pregunta)}</span><span class="faltas-detalle">${detalle}</span></div>${control}</div>`;
       }).join('');
     }
   }
@@ -687,6 +699,15 @@ function renderRamo(){
   // donde el estudiante se da cuenta.
   // Va sin await: es una lectura de red y la ficha ya está pintada.
   pintarConsensoDisponible(r);
+
+  const compartir=document.getElementById('ramo-compartir');
+  if(compartir)compartir.hidden=esCuentaProfesor();
+  const faltas=document.getElementById('ramo-faltas');
+  if(faltas){
+    faltas.hidden=esCuentaProfesor();
+    const detalle=faltas.querySelector('small');
+    if(detalle)detalle.textContent=faltasActivas(r)?'Cambiar el máximo o dejar de contar':'Cuántas llevas y cuántas te quedan';
+  }
 
   const rep=document.getElementById('ramo-report');
   if(rep){
@@ -725,44 +746,8 @@ function renderRamo(){
       <div class="empty-title">Este ramo no lleva nota</div>
       <div class="empty-sub">${incluido?'Se aprueba por asistencia. Lo tienes incluido en tu promedio: puedes sacarlo en Editar ramo.':'Se aprueba por asistencia y no cuenta para tu promedio.'}</div>
     </div>`;
-  } else if(r.categorias.length===0){
-    // Un ramo del catálogo sin pauta oficial NO es lo mismo que uno que el
-    // estudiante creó a mano. En el primero la app le prometió el ramo y le
-    // quedó debiendo las evaluaciones, y decírselo es más honesto que un
-    // "Sin evaluaciones" que parece que él no hizo algo.
-    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
-    // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
-    // tarjeta de arriba dependía de una respuesta del servidor y podía no
-    // salir. El formulario revisa si ya tenemos ese programa antes de subir.
-    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
-    const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
-    const sub=avisoSeccion||(delCatalogo
-      ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
-      : 'Agrega tus pruebas, controles o tareas con su porcentaje del ramo. Puedes incluir la fecha para que aparezcan en la Agenda.');
-    cl.innerHTML=`<div class="empty" style="padding:32px 20px;">
-      <div class="empty-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-      <div class="empty-title">${titulo}</div>
-      <div class="empty-sub">${esc(sub)}</div>
-      <button type="button" class="btn-primary empty-accion" data-accion="openPautaManualModal">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
-      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
-    </div>`;
-    cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
-    // Con Canvas conectado y el PDF del programa a la vista, traerlo pasa a
-    // ser la acción principal: el formulario lo adjunta solo y la persona
-    // solo da el permiso para leerlo (Lucas 15-12).
-    if(ofrecePdf&&typeof programaCanvasDelRamo==='function')programaCanvasDelRamo(r).then(encontrado=>{
-      const boton=cl.querySelector('[data-ficha-subir-pdf]'),armar=boton?.previousElementSibling;
-      if(!encontrado||!boton?.isConnected||currentRamoId!==r.id||!armar)return;
-      boton.textContent='Traer programa de Canvas';
-      boton.className='btn-primary empty-accion';
-      armar.className='empty-accion empty-accion-pdf';
-      armar.before(boton);
-      if(!avisoSeccion){
-        const texto=boton.parentElement.querySelector('.empty-sub');
-        if(texto)texto.textContent='Encontramos «'+encontrado.nombre+'» en tu Canvas. Lo leemos y te proponemos las ponderaciones para que las revises.';
-      }
-    });
-  }
+  } else if(r.categorias.length===0)pintarRamoVacio(cl,r,delCatalogo);
+  else{const sueltas=htmlSueltasFicha(r);if(sueltas)cl.innerHTML=sueltas;}
   // Con ponderaciones que no suman 100 % el motor reparte en proporción y el
   // «vale X %» no calzaría con el encabezado: ahí manda el aviso de arriba.
   const pesosCasillas=Math.abs(tp-100)<=0.05?pesosCasillasFicha(calculo):new Map();
@@ -776,7 +761,7 @@ function renderRamo(){
       const tarjeta=document.createElement('section');tarjeta.className='eval-group ficha-serie';
       const peso=resumenCategoriasCalculadas(r,calculo).filter(c=>serie.categorias.some(x=>x.id===c.id)).reduce((n,c)=>n+c.peso,0);
       // Sin barra: cuánto vale cada una ya va en su fila (rediseño 2026-12).
-      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)} · ${pesoTexto(peso)} %</h2></header>`;
+      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)} · ${pesoTexto(peso)}%</h2></header>`;
       const lista=document.createElement('div');lista.className='ficha-serie-lista';tarjeta.appendChild(lista);
       listasSeries.set(serie,lista);cl.appendChild(tarjeta);
     }
@@ -886,7 +871,7 @@ function renderRamo(){
         wrap.innerHTML=`
           <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
             <div style="flex:1;min-width:0;">
-              <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
+              <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)}%</div>
               ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
               <div class="eval-row-weight">${notasCount} de ${cat.slots} con nota${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
               ${avisoBonus}
@@ -909,11 +894,11 @@ function renderRamo(){
       if(g!=null)row.style.borderLeftColor=getColor(g);
       row.innerHTML=`
         <div class="eval-row-info" role="button" tabindex="0" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}" style="cursor:pointer;">
-          <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)} %`}</div>${derivada}
+          <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)}%`}</div>${derivada}
           ${fechaChip||exenta||recorreccion?`<div class="eval-row-weight">${fechaChip}${exenta?`${fechaChip?' · ':''}exento/a`:''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>`:''}
         </div>
         ${enSerie?pctFichaHTML((Number(cat.peso)||0)/100):''}
-        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" data-al-cambiar="setDirectNota" data-args="${argsAccion(String(cat.id),'$valor')}" data-detener aria-label="Nota de ${esc(cat.nombre)}"/>`}
+        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNotaGuardada(notas[0])}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" data-al-cambiar="setDirectNota" data-args="${argsAccion(String(cat.id),'$valor')}" data-detener aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
       adjuntarCategoria(row,cat);
@@ -970,7 +955,7 @@ function renderRamo(){
     wrap.innerHTML=`
       <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
         <div style="flex:1;min-width:0;">
-          <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
+          <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)}%</div>
           ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
           <div class="eval-row-weight">${notas.length?`${conNota} de ${notas.length} con nota`:'Sin notas todavía'}${fechaChip?' '+fechaChip:''}</div>
         </div>
@@ -1050,4 +1035,58 @@ function confirmarPautaSeccion(id){
     if(!S.ramos.includes(r)||r.seccion!==seccion||!ofertaPautaSeccion(r))return;
     ponerPautaDeSeccion(r,p);save();renderRamo();
   },{label:'Reemplazar evaluaciones',danger:true});
+}
+
+// Un programa común puede dejar una parte a cada sección (`parteSeccion`: en
+// Tecnología y Sistemas de Información, el 30% de Controles y Trabajo Final).
+// Se carga completo, pero la ficha pregunta si en la suya es así. Es una
+// pregunta: no cambia pesos ni notas, y se calla en cuanto la persona responde
+// o edita. La respuesta queda en el dispositivo, fuera de gradehub_v1.
+function claveParteDeSeccion(r){
+  return PREFIJO_OFERTA_PAUTA_SECCION+['parte',typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id,r.seccion,r.pautaHuella].join('|');
+}
+function parteDeSeccionPorConfirmar(r){
+  if(!r?.origen?.tenant||!r.pautaHuella||r.consensoRespaldos||r.pautaSugerida?.aceptada||pautaEditada(r))return null;
+  const def=definicionPresetDelRamo(r),nombres=!Array.isArray(def)&&def&&def.parteSeccion;
+  if(!Array.isArray(nombres))return null;
+  const evals=nombres.map(n=>catsDePauta(r.categorias).find(c=>normName(c.nombre)===normName(n)));
+  if(!evals.length||!evals.every(Boolean))return null;
+  const clave=claveParteDeSeccion(r);
+  try{if(localStorage.getItem(clave)==='confirmada')return null;}catch(e){}
+  return ofertasPautaSeccionDescartadas.has(clave)?null:evals;
+}
+function parteDeSeccionHTML(r){
+  const evals=parteDeSeccionPorConfirmar(r);if(!evals)return '';
+  const partes=evals.map(c=>`${esc(c.nombre)} ${pesoTexto(c.peso)}%`),ultima=partes.pop();
+  const total=pesoTexto(evals.reduce((s,c)=>s+(Number(c.peso)||0),0));
+  return `<p><b>El ${total}% lo reparte cada sección.</b> ¿En la tuya es ${partes.length?partes.join(', ')+' y ':''}${ultima}?</p><div><button type="button" class="btn-cancel" data-accion="confirmarParteDeSeccion" data-args="${argsAccion(String(r.id))}">Sí, es así</button><button type="button" class="btn-cancel" data-accion="openPautaManualModal">No es así</button></div>`;
+}
+function confirmarParteDeSeccion(id){
+  const r=S.ramos.find(r=>r.id===id);if(!r)return;
+  const clave=claveParteDeSeccion(r);ofertasPautaSeccionDescartadas.add(clave);
+  try{localStorage.setItem(clave,'confirmada');}catch(e){}
+  renderRamo();
+}
+
+// Invitar al grupo del ramo: el consenso de ponderaciones mejora con cada
+// compañero del mismo ramo, así que es el mejor motivo para mandar un link a
+// un grupo de WhatsApp. Solo en la app: usa la hoja de compartir del teléfono.
+function botonInvitarRamo(r){
+  if(typeof enAppNativa!=='function'||!enAppNativa())return '';
+  return `<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="invitarGrupoRamo" data-args="${argsAccion(String(r.id))}">Pídele a tu grupo que las revise</button></div>`;
+}
+function textoInvitarRamo(nombre){
+  return `Estoy usando GradeHub para ${nombre}: el ramo ya viene con las ponderaciones que reportamos los estudiantes. Revisa si te cuadran:`;
+}
+async function invitarGrupoRamo(id){
+  const r=(typeof S!=='undefined'&&Array.isArray(S.ramos))?S.ramos.find(x=>x.id===id):null;
+  if(!r)return;
+  const u=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
+  const link=u&&typeof linkAmigo==='function'?linkAmigo(u):'https://gradehub.cl/';
+  const texto=textoInvitarRamo(r.nombre);
+  if(typeof track==='function')track('invitar_ramo',{con_usuario:!!u});
+  try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(`${texto} ${link}`);showToast('Link copiado');}
+  catch(e){showToast(link);}
 }

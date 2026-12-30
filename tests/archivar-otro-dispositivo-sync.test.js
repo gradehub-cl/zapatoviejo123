@@ -90,5 +90,46 @@ console.log('\n=== Sin archivo de por medio la fusión no cambia ===');
   chk('historial vacío',f.historial.length===0);
 }
 
+console.log('\n=== El mismo semestre archivado en los dos dispositivos ===');
+{
+  const b=base(),local=archivar(b),nube=archivar(b);
+  local.historial[0].id='h-zz';nube.historial[0].id='h-aa';
+  nube.historial[0].ramos.find(r=>r.id==='fis').notaOficial=6.2;
+  local.historial[0].ramos.find(r=>r.id==='calc').notaOficial=5.4;
+  const f=fusionar(b,local,nube),otra=fusionar(b,nube,local);
+  chk('queda una sola carpeta, sin ramos repetidos',f.historial.length===1&&f.historial[0].ramos.map(r=>r.id).sort().join()==='calc,fis');
+  chk('con la nota oficial que se puso en cada uno',ramoArchivado(f,'fis').notaOficial===6.2&&ramoArchivado(f,'calc').notaOficial===5.4);
+  chk('y su promedio recalculado',Math.abs(f.historial[0].gpa-g('gpa')(f.historial[0].ramos))<1e-9);
+  chk('los dos dispositivos eligen la misma carpeta',f.historial[0].id==='h-aa'&&otra.historial[0].id==='h-aa');
+  const tercero=fusionar(nube,local,f);
+  chk('volver a fusionar no la duplica',tercero.historial.length===1&&tercero.historial[0].ramos.length===2);
+  const manual=clon(local);manual.historial[0].manual=true;manual.historial[0].ramos=[ramo('m','A mano',[5,5])];
+  chk('un semestre cargado a mano no se junta solo',fusionar(b,manual,nube).historial.length===2);
+}
+
+console.log('\n=== El historial queda ordenado y con su promedio al día ===');
+{
+  const viejo={id:'h-viejo',label:'2026-1',archivedAt:1,gpa:5,ramos:[ramo('v1','Uno',[5,5]),ramo('v2','Dos',[5,5])]};
+  const b={...base(),historial:[viejo],periodoRamos:'2026-2'},nube=archivar(b),local=clon(b);
+  local.historial[0].ramos[0].avgOverride=7;
+  const f=fusionar(b,local,nube);
+  chk('2026-2 llega de la nube y queda primero',f.historial.map(h=>h.label).join()==='2026-2,2026-1');
+  chk('sin ramos no queda un sello viejo',f.periodoRamos===null);
+  const n2=clon(b);n2.historial[0].ramos[1].avgOverride=3;
+  chk('corregido en los dos lados, el promedio es el de las dos notas',fusionar(b,local,n2).historial[0].gpa===5);
+  const raro=clon(nube);raro.historial.push({id:'h-raro',label:'segundo de 2025',archivedAt:1,ramos:[]});
+  chk('un nombre escrito a mano se conserva',fusionar(b,local,raro).historial.length===3);
+}
+
+console.log('\n=== Pauta completada en cada copia con ids distintos ===');
+{
+  const conPauta=(d,x)=>{const c=clon(d),r=c.ramos.find(r=>r.id==='calc');r.origen={tenant:'uc',nombre:'Cálculo I'};
+    r.categorias=[1,2].map(i=>({id:`c${x}${i}`,nombre:'Prueba '+i,peso:50,directNota:true,notas:x==='a'?[{id:'na'+i,nombre:'Prueba '+i,valor:5,peso:1}]:[]}));return c;};
+  const b=base();b.ramos[0].categorias=[];
+  const f=fusionar(b,conPauta(b,'b'),archivar(conPauta(b,'a'))),calc=ramoArchivado(f,'calc');
+  chk('el ramo archivado no queda con 200%',calc.categorias.reduce((s,c)=>s+c.peso,0)===100);
+  chk('y conserva sus notas',calc.categorias.flatMap(c=>c.notas).map(n=>n.valor).join()==='5,5');
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);

@@ -1,5 +1,9 @@
 # Programas de asignatura de las universidades de Chile
 
+> Foto del 26 al 28-11-2026. Desde entonces entraron a GradeHub mallas de UDP,
+> UNAB, USACH, USM, USS, PUCV, UCN y UACh, y 23 pautas de Derecho UACh: lo vigente
+> está en `docs/mallas-*.md`. Lo de abajo sirve para saber dónde publica cada una.
+
 Corte: **26 de noviembre de 2026, noche, hora de Chile**. Es investigación: no cambia
 `src/`, SQL ni nada que llegue a producción, y **no carga ninguna pauta**. Sigue el
 método de [fuentes públicas](../../fuentes-publicas.md) y continúa el paso 3 del

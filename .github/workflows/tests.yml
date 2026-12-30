@@ -19,6 +19,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Tres máquinas a la vez. El total sale de la lista: agregar un 4 basta.
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,7 +33,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npm test
+      - run: npm test -- --parte=${{ matrix.parte }}/${{ strategy.job-total }}
 
       # Ya no compara contra la base —el número lo pone el deploy, no el PR—,
       # solo revisa que las dos mitades del sellado sigan puestas. En main lo

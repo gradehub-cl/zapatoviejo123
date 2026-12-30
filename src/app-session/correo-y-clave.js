@@ -68,6 +68,19 @@ async function cambiarCorreoCuenta(){
   }
 }
 
+// El cambio pedido sigue esperando que abran el enlace: al volver a Ajustes no
+// se veía y parecía que no había pasado nada.
+function textoCorreoPendiente(usuario){
+  const nuevo=String(usuario&&usuario.new_email||'').trim();
+  return nuevo?'Falta confirmar '+nuevo+': abre el enlace que mandamos a esa dirección. Mientras tanto, sigues con tu correo actual.':'';
+}
+function ayudaCorreoCuenta(usuario){
+  const proveedor={google:'Google',apple:'Apple'}[usuario?.app_metadata?.provider];
+  return proveedor
+    ?`Entras con ${proveedor}, y eso no cambia. Si cambias este correo, te mandaremos un enlace a la dirección nueva para confirmarla.`
+    :'Te mandaremos un enlace a la dirección nueva para confirmarla. Revisa que esté bien escrita: con ella entras y recuperas tu cuenta.';
+}
+
 // El proveedor original manda también cuando hay una identidad vinculada.
 function cuentaConClave(usuario){
   return !!usuario?.email&&usuario.app_metadata?.provider==='email';
@@ -77,7 +90,7 @@ function cuentaConClave(usuario){
 // el lock y vuelve a guardarla al recibir la respuesta. Para esta operación
 // usamos el mismo endpoint con el token de la visita que abrió la hoja (#579).
 async function peticionClaveCuenta(token,ruta,atributos){
-  const respuesta=await fetch(SUPABASE_URL+'/auth/v1/'+ruta,{
+  const respuesta=await fetchConPlazo(SUPABASE_URL+'/auth/v1/'+ruta,{
     method:atributos?'PUT':'GET',credentials:'omit',cache:'no-store',redirect:'error',
     headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json','X-Supabase-Api-Version':'2024-01-01'},
     ...(atributos?{body:JSON.stringify(atributos)}:{})
@@ -127,7 +140,7 @@ async function cambiarClaveCuenta(form){
     if(!sesion)throw {code:'session_not_found'};
     if(sesion.user.id!==usuario.id)return false;
     // El ingreso de comprobación no puede sobrescribir la sesión de esta u otra pestaña.
-    temporal=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{
+    temporal=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:fetchConPlazo},auth:{
       persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'verificar-'+crypto.randomUUID()
     }});
     const ingreso=await temporal.auth.signInWithPassword({email:usuario.email,password:actual,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
@@ -167,10 +180,12 @@ async function cambiarClaveCuenta(form){
       authError('Tu sesión venció. Vuelve a entrar para cambiar la contraseña.');
     }else if(e?.status===429||code==='over_request_rate_limit'){
       el('estado').textContent='Hubo varios intentos. Espera unos minutos y vuelve a probar.';
-    }else if(e instanceof TypeError||e?.name==='AuthRetryableFetchError'||e?.status===0){
+    }else if(falloDeServidor(e)){
+      el('estado').textContent='GradeHub no está respondiendo y no pudimos confirmar el cambio. Intenta de nuevo en unos minutos.';
+    }else if(falloDeRed(e)||e instanceof TypeError||e?.status===0){
       el('estado').textContent='No pudimos confirmar el cambio. Revisa tu conexión a internet.';
     }else{
-      el('estado').textContent='No pudimos cambiar la contraseña. Inténtalo de nuevo.';
+      el('estado').textContent='No pudimos cambiar la contraseña. Intenta de nuevo.';
     }
     return false;
   }finally{

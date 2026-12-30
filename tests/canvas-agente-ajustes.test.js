@@ -10,6 +10,7 @@ const ctx={console,Intl,URL,window:{addEventListener(){},matchMedia:()=>({matche
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},sessionStorage:{getItem(){return null},setItem(){},removeItem(){}},
   navigator:{},location:{origin:'capacitor://localhost',protocol:'capacitor:',pathname:'/',hash:'',search:''},setTimeout(){},clearTimeout(){},
   fetch:async(url,op)=>{pedidos.push({url,op});const [status,cuerpo]=respuesta(op);return {ok:status>=200&&status<300,status,json:async()=>cuerpo};}};
+ctx.fetchConPlazo=(...a)=>ctx.fetch(...a);
 vm.createContext(ctx);
 for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);

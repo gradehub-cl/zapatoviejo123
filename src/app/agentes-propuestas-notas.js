@@ -74,14 +74,13 @@ async function aplicarPropuestaFechas(id,valores){
   if(!ramo){showToast('Ese ramo ya no está en tu semestre',true);return;}
   const aplicar=(valores&&valores.length?valores:propuesta.fechas);
   try{
-    await resolverPropuestaPauta(id,'aplicada');
     propuestasFechasAgente=propuestasFechasAgente.filter(p=>p.id!==id);
     let puestas=0;
     aplicar.forEach(f=>{
       const cat=(ramo.categorias||[]).find(c=>normName(c.nombre)===normName(f.evaluacion));
       if(escribirFechaPropuesta(ramo,cat,f))puestas++;
     });
-    save();
+    guardarPropuestaAplicada(id);
     track('fechas_agente_confirmadas',{fechas:puestas,editadas:!!(valores&&valores.length)});
     closeModal();
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
@@ -200,9 +199,9 @@ function escribirNotaPropuesta(cat,propuesta,ramo){
   return true;
 }
 // `valores` permite aplicar lo editado en vez de lo propuesto: es el mismo
-// camino, con otros números. Lo que no cambia es que la propuesta se marca
-// resuelta ANTES de tocar el ramo, para que una red caída no deje una propuesta
-// que se pueda aplicar dos veces.
+// camino, con otros números. Primero se guarda y después se avisa al servidor
+// (guardarPropuestaAplicada): al revés, si la respuesta se perdía o llegaba con
+// la app cerrada, la propuesta quedaba gastada y las notas nunca se anotaban.
 async function aplicarPropuestaNotas(id,valores){
   const propuesta=propuestasNotasAgente.find(p=>p.id===id);
   if(!propuesta)return;
@@ -215,13 +214,12 @@ async function aplicarPropuestaNotas(id,valores){
     return;
   }
   try{
-    await resolverPropuestaPauta(id,'aplicada');
     propuestasNotasAgente=propuestasNotasAgente.filter(p=>p.id!==id);
     let puestas=0;
     aplicar.forEach(n=>{
       if(escribirNotaPropuesta(categoriaDe(n),n,ramo))puestas++;
     });
-    save();
+    guardarPropuestaAplicada(id);
     track('notas_agente_confirmadas',{notas:puestas,editadas:!!(valores&&valores.length)});
     closeModal();
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
@@ -236,8 +234,9 @@ function abrirEditarPropuestaNotas(id){
   const filas=propuesta.notas.map((n,i)=>`
     <div class="prop-nota-row">
       <label for="prop-nota-${i}">${esc(n.evaluacion)}${n.casilla?` · casilla ${n.casilla}`:''}</label>
-      <input type="text" id="prop-nota-${i}" class="eval-row-input" inputmode="decimal" value="${esc(String(n.valor).replace('.',','))}" maxlength="4"/>
-    </div>`).join('');
+      <input type="text" id="prop-nota-${i}" class="eval-row-input" inputmode="decimal" value="${esc(String(n.valor).replace('.',','))}" maxlength="4" aria-describedby="prop-nota-${i}-error" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion('prop-nota-'+i,'prop-nota-'+i+'-error')}"/>
+    </div>
+    <p id="prop-nota-${i}-error" role="alert" hidden style="margin:-6px 0 0;font-size:0.8125rem;text-align:right;color:var(--red);"></p>`).join('');
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Revisar las notas propuestas</div>
     <p class="settings-help" style="margin-top:0;">Cambia lo que no calce y guarda. Nada se aplica hasta que aprietes Guardar.</p>
@@ -252,14 +251,21 @@ function abrirEditarPropuestaNotas(id){
 function guardarPropuestaNotasEditada(id){
   const propuesta=propuestasNotasAgente.find(p=>p.id===id);
   if(!propuesta)return;
-  const valores=[];
+  const valores=[],invalidos=[];
   for(let i=0;i<propuesta.notas.length;i++){
     const campo=document.getElementById('prop-nota-'+i);
-    const v=parseNota(campo?campo.value:'');
-    // Una casilla que quedó vacía o con algo que no es nota se omite, no se
-    // guarda como 1,0 ni se inventa: omitir es lo que la persona quiso decir.
-    if(!notaPortalValida(v))continue;
-    valores.push({...propuesta.notas[i],valor:v});
+    const texto=campo?campo.value:'';
+    // Un campo vacío se omite: eso quiso decir la persona. Uno con algo que no
+    // es nota se avisa y frena todo: omitirlo perdía esa nota sin decirlo.
+    if(!texto.trim())continue;
+    const v=parseNota(texto);
+    if(notaPortalValida(v))valores.push({...propuesta.notas[i],valor:v});
+    else invalidos.push(i);
+  }
+  if(invalidos.length){
+    // Del último al primero: mostrarErrorCampo enfoca, y el foco queda en el primero.
+    invalidos.reverse().forEach(i=>mostrarErrorCampo('prop-nota-'+i,'prop-nota-'+i+'-error','Escribe una nota '+rangoNotasTexto()+' o deja el campo vacío.'));
+    return;
   }
   if(!valores.length){showToast('No quedó ninguna nota válida para guardar',true);return;}
   aplicarPropuestaNotas(id,valores);

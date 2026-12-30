@@ -1,7 +1,7 @@
 // HTML público mínimo y cuentas SQL sintéticas. Nunca red en npm test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
-const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
+const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,periodoTav,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
 const {prepararLotes,subir,conteos}=require('../bin/buscacursos-uc-subir');
 const {busquedaDe}=require('../bin/catalogo-uc-csv');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -70,12 +70,23 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
  const interior=await recolectar({periodo:'2026-2',log:()=>{},lector:{consultas:40,pedir:async u=>{const pref=new URL(u).searchParams.get('cxml_sigla');return unaUnidad(pref==='ZZZZZZ999'?vacio:!pref?dinamica+'Sólo se muestran los primeros 500 resultados.':['F','I','S'].includes(pref)?dinamica:vacio)}}});assert.equal(interior.periodos[0].secciones.length,1);
  const publicada=(h,p)=>unaUnidad(h).replace('<option value="2026-2"  selected="selected">','<option value="2027-1" '+(p==='2027-1'?'selected="selected"':'')+'>2027 Primer Semestre</option><option value="2026-2" '+(p==='2026-2'?'selected="selected"':'')+'>');
  const ambos=await recolectar({ahora:new Date('2026-11-03T12:00Z'),log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return publicada(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});assert.deepEqual(ambos.periodos.map(p=>p.periodo),['2026-2','2027-1']);
+ // TAV: la UC lo publica como «2026-3» (enero 2027). La diaria NO lo lee; solo a mano.
+ assert.equal(periodoTav('2026-2'),'2026-3');assert.equal(periodoTav('2027-1'),null);
+ const conTav=(h,p)=>publicada(h,p).replace('<option value="2027-1" ','<option value="2026-3" '+(p==='2026-3'?'selected="selected"':'')+'>2026 TAV</option><option value="2027-1" ');
+ const tres=await recolectar({ahora:new Date('2026-12-20T12:00Z'),log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return conTav(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});
+ assert.deepEqual(tres.periodos.map(p=>p.periodo),['2026-2','2027-1'],'la diaria no lee el TAV');
+ const soloTav=await recolectar({periodo:'2026-3',log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return conTav(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});
+ assert.deepEqual(soloTav.periodos.map(p=>p.periodo),['2026-3'],'el TAV se puede leer a mano con --periodo 2026-3');assert(soloTav.periodos[0].secciones.every(s=>s.periodo==='2026-3'),'las secciones del TAV quedan con su período, aparte del semestre');
  await assert.rejects(recolectar({periodo:'2026-2',anteriores:{'2026-2':100},log:()=>{},lector:{consultas:2,pedir:async u=>unaUnidad(new URL(u).searchParams.get('cxml_sigla')?vacio:dinamica)}}),/70%/);
  let aviso='';const preparados=prepararLotes(conDatos(),{catalogo:[{sigla:'TST100',creditos:8}],log:s=>aviso=s});assert.equal(preparados[0].secciones[0].busqueda,busquedaDe(f.nombre));assert.equal(preparados[0].secciones[0].creditos_catalogo,8);assert(/Créditos distintos/.test(aviso));
  const pedidos=[];const falso=async(url,op)=>{pedidos.push({url,op});return {ok:true,status:200,headers:new Headers({'content-range':'*/0'}),json:async()=>op.method==='GET'?[]:{leidas:1001}}};
  const muchos=conDatos(Array.from({length:1001},(_,i)=>({...f,nrc:i+1})));await subir({datos:muchos,url:'https://sintetico.invalid',clave:'secreto-sintetico',fetch:falso,catalogo:[],log:()=>{}});
  const lotes=pedidos.filter(p=>p.url.includes('lotes?'));assert.deepEqual(lotes.map(p=>JSON.parse(p.op.body).length),[1000,1]);assert(pedidos.at(-1).url.endsWith('rpc/catalogo_uc_secciones_consolidar'));assert(pedidos.every(p=>p.op.headers.apikey==='secreto-sintetico'));
  const antes=pedidos.length;await subir({datos:conDatos(),clave:null,log:()=>{}});assert.equal(pedidos.length,antes);
+ // Las áreas van aparte, sin repetir, y si fallan las secciones ya quedaron.
+ const desde=pedidos.length;await subir({datos:conDatos([{...f,area_fg:'Artes'},{...f,nrc:f.nrc+1,area_fg:'Artes'},{...f,nrc:f.nrc+2,area_fg:null}]),url:'https://sintetico.invalid',clave:'k',fetch:falso,catalogo:[],log:()=>{}});
+ const areas=pedidos.slice(desde).filter(p=>p.url.endsWith('rpc/catalogo_uc_areas_cargar'));assert.deepEqual(areas.map(p=>JSON.parse(p.op.body).p_filas),[[{sigla:f.sigla,area:'Artes'}]]);assert.equal(pedidos.at(-1),areas[0]);
+ const avisos=[],r0=await subir({datos:conDatos([{...f,area_fg:'Artes'}]),url:'https://sintetico.invalid',clave:'k',catalogo:[],log:x=>avisos.push(x),fetch:async(url,op)=>url.includes('areas_cargar')?new Response('{}',{status:404}):falso(url,op)});assert.equal(r0.length,1);assert.match(avisos.at(-1),/áreas/);
  let escrituras=0;await assert.rejects(subir({datos:conDatos(),url:'https://sintetico.invalid',clave:'k',catalogo:[],log:()=>{},fetch:async(url,op)=>{if(op.method!=='GET')escrituras++;return{ok:true,headers:new Headers({'content-range':'0-9/10'}),json:async()=>Array(10).fill({periodo:'2026-2'})}}}),/70%/);assert.equal(escrituras,0);
  let paginas=0;const paginado=await conteos({url:'https://sintetico.invalid',clave:'k',fetch:async(url,op)=>{const inicio=Number(op.headers.Range.split('-')[0]);paginas++;return{ok:true,headers:new Headers({'content-range':`${inicio}-${Math.min(inicio+99,1000)}/1001`}),json:async()=>Array(Math.min(100,1001-inicio)).fill({periodo:'2026-2'})}}});assert.equal(paginado.conteos['2026-2'],1001);assert.equal(paginas,11,'respeta un límite REST menor a 1000, sin saltar filas');
  // API nueva sin SQL: detener antes de escribir y sin revelar respuesta/secreto.
@@ -119,6 +130,22 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
   const nuevo={...f,nrc:11,sigla:'TST200',nombre:'Ramo nuevo III'},alta=await preparar([...diez.slice(0,7),nuevo]);r=(await q('select catalogo_uc_secciones_consolidar($1,$2,8) as r',[alta,'2026-2']))[0].r;assert.equal(r.cursos_nuevos,1);assert.equal((await q("select busqueda from catalogo_uc where sigla='TST200'"))[0].busqueda,busquedaDe(nuevo.nombre));
   await db.exec('reset role');await db.exec(sql);await db.exec('set role anon');assert.equal((await q("select count(*)::int as n from catalogo_uc_secciones_publicas('2026-2')"))[0].n,8,'reaplicar conserva datos y filtrado');
  }finally{await db.close();}
+ // En pausa ninguna lectura programada consulta a la UC, ni siquiera a GitHub.
+ {
+  const cfg=require('../bin/buscacursos-uc-config'),enToma=new Date('2027-01-04T12:10Z');
+  assert.equal(correspondeProgramado(enToma,null,{...cfg,pausa:null}),true,'sin pausa, la toma se lee');
+  assert.equal(correspondeProgramado(enToma,null,{...cfg,pausa:'Motivo'}),false,'con pausa, no');
+  if(cfg.pausa){
+   const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'gh-buscacursos-pausa-'));
+   try{
+    const stub=path.join(dir,'red.cjs'),salida=path.join(dir,'salida');
+    fs.writeFileSync(stub,"global.fetch=async()=>{console.log('HUBO_RED');throw Error('sin red');};");
+    const r=require('node:child_process').spawnSync(process.execPath,['--require',stub,path.join(__dirname,'../bin/buscacursos-uc.js'),'--programado'],{encoding:'utf8',env:{...process.env,GITHUB_OUTPUT:salida,GITHUB_REPOSITORY:'x/y',GITHUB_TOKEN:'sintetico'}});
+    assert.equal(r.status,0);assert.match(r.stdout,/en pausa/);assert(!r.stdout.includes('HUBO_RED'));
+    assert.match(fs.readFileSync(salida,'utf8'),/^ejecutar=false$/m);
+   }finally{fs.rmSync(dir,{recursive:true,force:true});}
+  }
+ }
  const wf=read('.github/workflows/buscacursos-uc.yml');assert(/environment: supabase/.test(wf)&&/contents: read/.test(wf)&&/cancel-in-progress: false/.test(wf));assert(wf.includes("github.ref == 'refs/heads/main'"));
  const config=require('../bin/buscacursos-uc-config'),crons=[...wf.matchAll(/cron: '([^']+)'/g)].map(m=>m[1].split(' '));
  assert(wf.includes('periodo: ${{ steps.horario.outputs.periodo }}')&&wf.includes('PERIODO: ${{ inputs.periodo || needs.horario.outputs.periodo }}'),'la toma pasa su período al lector');

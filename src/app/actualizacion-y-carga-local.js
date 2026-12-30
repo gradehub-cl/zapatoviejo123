@@ -5,19 +5,20 @@
 // versión anterior hasta que el SW nuevo toma el control, y la página que ya
 // está abierta conserva el JS viejo aunque eso pase.
 //
-// Un relevo del SW no implica que la página esté vieja: al abrir online el
-// HTML y sus scripts ya pueden traer la versión nueva. Se compara el commit de
-// la página (<meta name="gh-version">) con el del SW que acaba de activarse.
+// Un relevo del SW no implica que la página esté vieja: si abrió desde la red,
+// el HTML y sus scripts ya pueden traer la versión nueva. Se compara el commit
+// de la página (<meta name="gh-version">) con el del SW que acaba de activarse.
 //
 // Se actualiza sola, sin botón (Lucas, 2026-11-17: con tantos deploys el
 // aviso «Actualizar» molestaba). Nunca a mitad de algo: solo recarga cuando
 // no hay un campo con el cursor, un formulario a medias ni una subida a la
-// nube pendiente. Y solo en momentos en que nadie pierde el hilo:
-// - recién abierta, si todavía no tocó nada (el SW nuevo llega a los segundos);
-// - cuando sale de la app o vuelve a ella.
-// Si no es seguro, espera a la próxima ocasión; la versión vieja sigue
-// funcionando mientras tanto.
-let actualizacionPendiente=false,interactuoActualizacion=false;
+// nube pendiente. Desde el 2026-12-22 la app abre con la copia guardada (sw.js),
+// así que lo normal es que el SW nuevo llegue segundos después de abrir. Por
+// eso ya no recarga a la vista de nadie, ni borra el lugar donde alguien iba:
+// - al salir de la app, si estaba en Inicio y sin nada abierto;
+// - al volver, si estaba en Inicio o pasaron más de 10 minutos.
+// Si no, la versión nueva se ve la próxima vez que se abre.
+let actualizacionPendiente=false;
 // SHA del commit publicado, o null en local / HTML de antes de la meta.
 function versionCommitPagina(){
   try{
@@ -25,7 +26,15 @@ function versionCommitPagina(){
     return /^[a-f0-9]{7}$/.test(v)?v:null;
   }catch(e){return null;}
 }
-const cargaActualizacion=Date.now();
+// En Inicio y sin ficha, hoja ni menú encima: recargar deja a la persona en el
+// mismo lugar.
+function enInicioActualizacion(){
+  try{
+    if(document.getElementById('screen-ramo')?.classList.contains('active'))return false;
+    if(typeof capaEncima==='function'&&capaEncima())return false;
+    return typeof currentTab==='undefined'||currentTab===(typeof pestanaInicial==='function'?pestanaInicial():'home');
+  }catch(e){return false;}
+}
 function recargaSeguraActualizacion(){
   try{if(typeof cambiosSinGuardarNav==='function'&&cambiosSinGuardarNav())return false;}catch(e){}
   try{if(_syncTimer||_subida)return false;}catch(e){}
@@ -41,14 +50,7 @@ function aplicarActualizacion(motivo){
   location.reload();
   return true;
 }
-function marcarActualizacion(){
-  actualizacionPendiente=true;
-  if(!interactuoActualizacion&&Date.now()-cargaActualizacion<15000)aplicarActualizacion('al_abrir');
-}
-
 if('serviceWorker' in navigator){
-  for(const tipo of ['pointerdown','keydown'])
-    window.addEventListener(tipo,()=>{interactuoActualizacion=true;},{capture:true,passive:true});
   // El deploy sella <meta name="gh-version"> y el cache del SW con el mismo
   // SHA del commit (los ?v= llevan un resumen de cada archivo, que no cambia
   // si el archivo no cambió). HTML viejo sin la meta: el ?v= de app.js, que
@@ -70,8 +72,9 @@ if('serviceWorker' in navigator){
       if(revision!==revisionVersion||controlador!==navigator.serviceWorker.controller)return;
       const version=evento.data?.version;
       if(typeof version!=='string'||!/^[a-f0-9]{7}$/.test(version))return;
-      if(version===versionCargada)actualizacionPendiente=false;
-      else marcarActualizacion();
+      actualizacionPendiente=version!==versionCargada;
+      // Llegó con la app ya en segundo plano: es el mejor momento.
+      if(actualizacionPendiente&&document.visibilityState==='hidden'&&enInicioActualizacion())aplicarActualizacion('al_salir');
     };
     try{controlador.postMessage({tipo:'GH_VERSION'},[canal.port2]);}
     catch(e){cerrar();}
@@ -90,21 +93,22 @@ if('serviceWorker' in navigator){
   // ícono, queda en segundo plano y se vuelve a ella. Por eso, al volver al
   // primer plano se le pide al navegador que revise si sw.js cambió (con un
   // mínimo entre revisiones: cada una es una petición de red).
-  let reg=null,ultimaRevision=Date.now();
+  let reg=null,ultimaRevision=Date.now(),salioActualizacion=0;
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState==='hidden'){
+      salioActualizacion=Date.now();
       // Al salir, la subida pendiente arranca en este mismo evento: se
       // reintenta un rato hasta que termine. Si el teléfono congela la
       // página antes, queda para cuando vuelva.
       let intentos=0;
       const probar=()=>{
-        if(!actualizacionPendiente||document.visibilityState!=='hidden'||aplicarActualizacion('al_salir')||++intentos>10)return;
+        if(!actualizacionPendiente||document.visibilityState!=='hidden'||!enInicioActualizacion()||aplicarActualizacion('al_salir')||++intentos>10)return;
         setTimeout(probar,500);
       };
       probar();
       return;
     }
-    if(aplicarActualizacion('al_volver'))return;
+    if((enInicioActualizacion()||Date.now()-salioActualizacion>600000)&&aplicarActualizacion('al_volver'))return;
     if(!reg||Date.now() - ultimaRevision < 60000)return;
     ultimaRevision = Date.now();
     reg.update().catch(() => {});
@@ -131,4 +135,7 @@ if(loaded){S={...S,...loaded};}
 // Solo si cargó bien: si no, S no sale de ese texto y no hay base común.
 notarDiscoPestana(loaded?copiaLocalCruda:null);
 selectedTenant=S.tenant||'fen';applyTheme();
-initSemGrid();renderTenantPick();initCarreraGrid();
+// Las listas del onboarding las arma obIniciar() al entrar a él. A quien ya lo
+// terminó no se le arman: medir esa lista obligaba al navegador a calcular la
+// página entera antes de tiempo, en cada apertura.
+if(!S.onboardingDone){initSemGrid();renderTenantPick();initCarreraGrid();}

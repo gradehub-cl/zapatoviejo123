@@ -101,5 +101,38 @@ chk('no quedan estilos de la tarjeta antigua', !/\.(cat-card|cat-header|cat-body
 });
 chk('y agregar/quitar reservan también 44px de ancho', /min-width:\s*44px/.test(reglaDe('.casillas-btn')));
 
+console.log('\n=== Plantillas de ponderaciones, aviso de instalar y vista previa del perfil ===');
+// Tres controles que se tocan con el dedo y medían 36, 36/32 y 38 px de alto
+// (medidos en Chrome a 390px, 2026-12-19). HIG Buttons: "a hit region of at
+// least 44x44 pt". Se miran todas las reglas con ese selector exacto, también
+// las de un @media: ninguna puede declarar un alto bajo 44px y alguna tiene que
+// llegar a 44.
+const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const reglasCon = sel => [...sinComentarios.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(m => m[1].split(',').some(s => s.trim() === sel)).map(m => m[2]);
+const altos = cuerpo => [...cuerpo.matchAll(/(?:^|;|\s)(?:min-)?height:\s*([^;]+)/g)].map(m => m[1].trim());
+const pxDe = v => (/^[\d.]+px$/.test(v) ? parseFloat(v) : NaN);
+[['.pauta-plantillas-opciones button', 'los botones de plantilla del editor de ponderaciones'],
+ ['.instalar-acciones button', '«Instalar», «Ahora no» y «Entendido» del aviso de instalar'],
+ ['.pfe .pfe-seg button', '«Tarjeta / Ficha» de la vista previa del perfil']].forEach(([sel, que]) => {
+  const declarados = reglasCon(sel).flatMap(altos);
+  chk(que + ' reservan 44px de alto', declarados.some(v => pxDe(v) >= 44));
+  const bajos = declarados.filter(v => !(pxDe(v) >= 44));
+  chk('y ninguna regla de ' + sel + ' los baja de 44px' + (bajos.length ? ' (dice ' + bajos.join(', ') + ')' : ''), !bajos.length);
+});
+// La × del aviso se dibuja chica a propósito (no compite con el título): su
+// área de toque de 44×44 sale de un ::after invisible. Si se pierde el ::after
+// o el position:relative que lo ancla, la × vuelve a medir 27×32 al dedo.
+const cerrar = reglasCon('.instalar-cerrar').join(';');
+const areaCerrar = reglasCon('.instalar-cerrar::after').join(';');
+const llegaA44 = (cuerpo, prop) => {
+  const v = (cuerpo.match(new RegExp('(?:^|;|\\s)' + prop + ':\\s*([^;]+)')) || [])[1] || '';
+  return pxDe(v.trim()) >= 44 || /^max\(\s*100%\s*,\s*(4[4-9]|[5-9]\d|\d{3,})px\s*\)$/.test(v.trim());
+};
+chk('la × del aviso de instalar ancla su área extendida (position:relative)', /position:\s*relative/.test(cerrar));
+chk('y el ::after es invisible y va encima de la ×', /content:\s*""/.test(areaCerrar) && /position:\s*absolute/.test(areaCerrar));
+chk('con 44px de alto', llegaA44(areaCerrar, 'height'));
+chk('y 44px de ancho', llegaA44(areaCerrar, 'width'));
+
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

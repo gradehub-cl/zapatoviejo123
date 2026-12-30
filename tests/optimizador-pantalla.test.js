@@ -1,0 +1,263 @@
+require('./fijar-fecha')('2026-12-22'); // la toma 2027-1 todavía no parte
+// Lo que se lee del mejor horario (src/optimizador/pantalla.js): por qué sirve,
+// qué cede, por dónde partir y qué soltar cuando no calza. Siglas, nombres y
+// horarios INVENTADOS, sin red.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..'),elementos={};
+function elemento(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return true}},
+  addEventListener(){},appendChild(){},contains(){return false},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []}};}
+const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
+  document:{getElementById:id=>elementos[id]||(elementos[id]=elemento()),querySelector:()=>elemento(),querySelectorAll:()=>[],
+    createElement:elemento,addEventListener(){},documentElement:elemento(),body:elemento(),head:{appendChild(){}}},
+  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},
+  location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
+  setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
+vm.createContext(ctx);
+const cargar=f=>vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+['data.js','engine.js','app.js','app-session.js','render-main.js'].forEach(cargar);
+for(const f of ['closeModal','openModal','showToast','track','save'])ctx[f]=()=>{};
+const run=c=>vm.runInContext(c,ctx),texto=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+let nrc=30000;
+const sec=(sigla,seccion,dias,modulo,extra={})=>({nrc:++nrc,sigla,seccion,nombre:'Ramo '+sigla,profesores:['Docente '+sigla+seccion],campus:'San Joaquín',formato:'Presencial',
+  vacantes_total:60,vacantes_disponibles:30,horario:[{dias,modulo,tipo:'CLAS'}],vigente:true,vista_por_ultima_vez:'2026-12-22T12:00:00Z',...extra});
+// Deja el armador con estos ramos y ajustes, y devuelve lo que calcula.
+function armar(filas,ajustes='{}'){
+  const siglas=[...new Set(filas.map(f=>f.sigla))];
+  ctx.__f=filas;ctx.__s=siglas;
+  run(`_proximo=Object.assign(proximoEstadoInicial(),{ramos:__s.map(s=>({sigla:s,nombre:s})),estadoHorarios:'listo'},${ajustes});
+    for(const s of __s)_proximo.secciones.set(proximoPeriodo()+'|'+s,__f.filter(f=>f.sigla===s));`);
+  return run('proximoResultadoActual()');
+}
+const porque=(d,i=0)=>texto(ctx.optPorQueHTML(d.resultado.combinaciones[i],i,d.resultado));
+const mensaje=d=>ctx.proximoMensajeHorarios(d,'listo');
+const botones=h=>[...h.matchAll(/data-opt="([^"]+)"><span>([^<]*)/g)].map(x=>[x[1],x[2]]);
+run("S={...S,tenant:'uc',userName:'Persona Sintética',ramos:[],historial:[]}");
+
+console.log('\nSin el archivo diferido');
+{
+  const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)]);
+  chk('propone igual, con el armador de siempre',d.resultado.combinaciones.length===1&&!d.resultado.combinaciones[0].rol);
+  chk('y no deja huecos en la pantalla',ctx.proximoPorQueHTML(d.resultado.combinaciones[0],0,d.resultado)===''&&ctx.proximoTituloOpcion(d.resultado.combinaciones[0],0)==='Opción 1');
+}
+cargar('optimizador.js');
+
+console.log('\nPor qué sirve y qué cedes');
+{
+  // Con la 1 son dos días y una ventana; con la 2, cuatro días sin ventanas.
+  const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],4),sec('TST1002',2,['M','J'],2)]);
+  const cs=d.resultado.combinaciones,t=porque(d);
+  chk('la primera es la equilibrada y nombra los días libres',ctx.optTitulo(cs[0],0)==='La más equilibrada'&&/Martes, jueves y viernes sin clases\. No se puede con menos días\./.test(t));
+  chk('dice lo que cede y dónde no pasa',/Qué cedes 2 ventanas, 2 h 40 a la semana\. En «Menos ventanas» no hay, pero vas 4 días\./.test(t));
+  chk('la otra dice cuántos días más',/Vas 2 días más que en «La más equilibrada», que tiene 2 ventanas\./.test(porque(d,1)));
+}
+{
+  const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1002',2,['L','W'],1)]);
+  const i=d.resultado.combinaciones.findIndex(c=>c.rol==='otra');
+  chk('una casi igual se llama por lo que cambia',i>0&&ctx.optTitulo(d.resultado.combinaciones[i],i)==='Cambia TST1002'&&/Igual a la primera, salvo TST1002 \(secc\. \d en vez de \d\)/.test(porque(d,i)));
+}
+{
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1002',2,['M','J'],3)];
+  const l=ctx.optOpinionesDe({docentes:[{nombre:'Docente TST10022',estrellas:{total:12,promedio:'4.8'}},{nombre:'Docente TST10021',opiniones:{total:4,recomiendan_de_10:5}},{nombre:'Sin informar',estrellas:{total:9,promedio:5}},{nombre:'Nadie',estrellas:{total:0,promedio:5}}]});
+  chk('mandan las estrellas; sin ellas, cuántos lo recomiendan; vacías no cuentan',l.length===2&&l[0].frase==='4,8 de 5 en 12 opiniones'&&l[1].frase==='lo recomienda el 50% de 4 opiniones');
+  ctx.__l=l;run("_optOpiniones.set('uc|TST1002',__l);_optVersion++");
+  const d=armar(f),t=d.resultado.combinaciones.map((c,i)=>porque(d,i)).join(' ');
+  chk('nombra al profe bien evaluado con su cifra',/TST1002 con Docente TST10022: 4,8 de 5 en 12 opiniones\./.test(t));
+  chk('y si queda fuera, lo dice como lo que cedes',/En TST1002 queda fuera Docente TST10022: 4,8 de 5/.test(t));
+  const e=armar(f,"{fijas:{TST1002:{evita:'Docente TST10022'}}}");
+  chk('al que evitas no se lo echa de menos',e.resultado.combinaciones.every(c=>c.ramos[1].secciones[0].seccion===1)&&!/queda fuera/.test(porque(e)));
+  run("_optOpiniones.clear();_optVersion++");
+}
+{
+  const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2),sec('TST1002',2,['L','W'],3)],"{diasLibres:new Set(['W'])}");
+  chk('un ajuste que deja sin secciones se explica y se ofrece soltar',/TST1001 se queda sin secciones/.test(texto(mensaje(d)))&&botones(mensaje(d))[0][0]==='dia|W');
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1002',2,['L','W'],7)];
+  chk('dice cuánto cuesta un ajuste',/Bloquear esas horas te suma \d+ ventanas\./.test(porque(armar(f,"{bloqueos:new Set(['L3'])}"))));
+}
+
+console.log('\nSecciones sin horario publicado');
+{
+  // Caso de la revisión del 24-12: «Por fijar» llega vacío y ganaba por no tener horario.
+  const uno=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];
+  const vacia=sec('TST1001',2,[],2,{horario:[]}),rota=sec('TST1001',3,[],2,{horario:[{dias:['L'],modulo:2,tipo:'CLAS'},{dias:[],modulo:null,tipo:'CLAS'}]});
+  const nrcs=d=>d.resultado.combinaciones.flatMap(c=>c.ramos.flatMap(r=>r.secciones.map(s=>s.nrc)));
+  const d=armar([...uno,vacia,rota]);
+  chk('vacía o a medias no compite con la que tiene horario',d.resultado.combinaciones.length===1&&!nrcs(d).includes(vacia.nrc)&&!nrcs(d).includes(rota.nrc));
+  chk('ni entra en «lo menos posible»',d.resultado.minimos.dias===4);
+  chk('ni en el plan B',!/pasa a la secc/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1001'))&&!(run('proximoPlanBDe(proximoResultadoActual().resultado.combinaciones[0],proximoResultadoActual())').TST1001||[]).length);
+  const a=run('armarHorarios(__f,__s,{})');
+  chk('el armador de respaldo hace lo mismo',a.combinaciones.length===1&&a.combinaciones[0].ramos[0].secciones[0].nrc===uno[0].nrc);
+  const t=armar([vacia,uno[1]]),c=t.resultado.combinaciones[0];
+  chk('si ninguna lo tiene, se propone y se avisa',!!c&&/Falta el horario de TST1001/.test(ctx.proximoAvisosHorario(c).join()));
+  chk('sin prometer días libres ni ventanas',/Falta el horario de TST1001: los días y las ventanas pueden cambiar/.test(porque(t))&&!/sin clases|Sin ventanas|No se puede con menos/.test(porque(t)));
+  const f=armar([...uno,vacia],`{fijas:{TST1001:{nrc:${vacia.nrc}}}}`);
+  chk('la que fijas se respeta, con el aviso',nrcs(f).includes(vacia.nrc)&&f.resultado.combinaciones[0].avisos.some(x=>x.falta));
+  const ayu=sec('TST1001',4,['L','W'],2,{horario:[{dias:['L','W'],modulo:2,tipo:'CLAS'},{dias:[],modulo:null,tipo:'AYU'}]});
+  const y=armar([...uno,ayu]);
+  chk('si solo falta la ayudantía, sigue compitiendo y se avisa',y.resultado.combinaciones.some(x=>x.ramos[0].secciones[0].nrc===ayu.nrc&&x.avisos.some(z=>z.tipo==='horario_incompleto'&&!z.falta)));
+}
+
+console.log('\nUn semestre con laboratorio a medias y práctica sin horario (30-12-2026)');
+{
+  const lab=(n,dia,modulo)=>sec('TST1003',n,[],1,{creditos:0,horario:[{dias:[dia],modulo,tipo:'LAB'},{dias:[],modulo:null,tipo:'LAB'}]});
+  const prac=sec('TST1004',1,[],1,{creditos:0,horario:[{dias:[],modulo:null,tipo:'CLAS'}],vacantes_total:1000,vacantes_disponibles:1000});
+  const f=[sec('TST1001',1,['L','W'],2,{creditos:10}),sec('TST1002',1,['M','J'],3,{creditos:10}),lab(1,'M',2),prac];
+  const d=armar(f),c=d.resultado.combinaciones[0],t=porque(d),avisos=ctx.proximoAvisosHorario(c).join();
+  chk('la práctica no tapa el día libre',/Viernes sin clases/.test(t));
+  chk('el laboratorio con hora no «falta»: está incompleto',!/Falta el horario de TST1003/.test(avisos)&&/horario completo de TST1003/.test(avisos));
+  chk('la práctica sí avisa que no tiene horario',/Falta el horario de TST1004/.test(avisos));
+  chk('la práctica con cupos de sobra va al final',c.apuro[c.apuro.length-1].sigla==='TST1004'&&!/Parte por TST1004/.test(t));
+  const pocos=armar([...f.slice(0,3),{...prac,vacantes_total:10,vacantes_disponibles:2}]).resultado.combinaciones[0];
+  chk('con pocos cupos sí puede ir primero',pocos.apuro[0].sigla==='TST1004');
+  const conCreditos=porque(armar([...f.slice(0,3),{...prac,creditos:10}]));
+  chk('un ramo con créditos y sin horario sigue sin prometer días',!/sin clases/.test(conCreditos));
+}
+
+console.log('\nPor dónde partir');
+{
+  const f=[sec('TST1001',1,['L','W'],2,{vacantes_disponibles:40}),sec('TST1001',2,['L','W'],2,{vacantes_disponibles:40}),sec('TST1002',1,['L','W'],3,{vacantes_disponibles:2}),sec('TST1003',1,['L','W'],4,{vacantes_disponibles:40})];
+  const d=armar(f),t=porque(d);
+  chk('primero el de pocos cupos y sin reemplazo',/Parte por TST1002 ?: le quedan 2 cupos y no hay otra sección que calce\./.test(t));
+  chk('lo repite al lado del ramo',/ninguna otra sección con cupos y horario publicado calza/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[0],'TST1002')));
+  const c=d.resultado.combinaciones[0];
+  ctx.__g={id:'g1',nombre:'Plan A',periodo:run('proximoPeriodo()'),diasFijos:2,ventanas:0,bloques:c.bloques.map(b=>({...b})),ramos:c.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre,seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,otras:[],planB:[]}))};
+  chk('el plan guardado dice el mismo orden',/Parte por TST1002/.test(texto(run('optOrdenGuardadoHTML(__g)'))));
+  chk('lo ya inscrito sale del orden',!/TST1002/.test(texto(run("optOrdenGuardadoHTML({...__g,inscritos:['TST1002']})"))));
+  chk('un plan a mano no lleva orden',run('optOrdenGuardadoHTML({...__g,manual:true})')==='');
+}
+{
+  // Si se llena la única de TST1002 que calza, la otra obliga a mover TST1001.
+  const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1001',2,['M','J'],2),sec('TST1002',1,['L','W'],3,{vacantes_disponibles:3}),sec('TST1002',2,['L','W'],2)]);
+  const i=d.resultado.combinaciones.findIndex(c=>c.ramos[0].secciones[0].seccion===1);
+  chk('cuando el reemplazo mueve otro ramo, lo dice con los dos NRC',/pasa a la secc\. 2 \(NRC \d+\) y mueve TST1001 a la 2 \(NRC \d+\)/.test(ctx.optRespaldoTexto(d.resultado.combinaciones[i],'TST1002')));
+}
+
+{
+  const con=(dias,modulo,ayu)=>({horario:[{dias,modulo,tipo:'CLAS'},{dias:[ayu],modulo:1,tipo:'AYU'}]});
+  const t=porque(armar([sec('TST1001',1,['L','W'],2,con(['L','W'],2,'V')),sec('TST1002',1,['L','W'],3)]));
+  chk('un día con ayudantía no se cuenta como sin clases',/Martes y jueves sin clases y viernes solo con ayudantía\./.test(t));
+  const d=armar([sec('TST1001',1,['L','W'],2,{vacantes_disponibles:0}),sec('TST1002',1,['L','W'],3)]),c=d.resultado.combinaciones[0];
+  chk('a una sin cupos no le dice «Si se llena»',!!c&&!/Si se llena/.test(ctx.optRespaldoTexto(c,'TST1001')));
+}
+
+console.log('\nTopes que aceptas');
+{
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];f[0].horario.push({dias:['V'],modulo:3,tipo:'LAB'});
+  armar(f);
+  const h=()=>run('optTopesHTML(_proximo)'),marca=v=>new RegExp(`data-valor="${v.replace(/[|*]/g,'\\$&')}" aria-checked="(\\w+)"`).exec(h())?.[1],toca=v=>run(`proximoCambiarAjuste('topa','${v}')`);
+  chk('parte aceptando solo las ayudantías',!/TST1001\|ayu/.test(h())&&marca('TST1001|cat')==='false'&&run("proximoAcepta('TST1001','ayu')")===true);
+  chk('sin laboratorio lo dice, y sin ayudantías no hay columna',/No tiene/.test(h())&&!/>Ayudantía</.test(h())&&marca('TST1001|lab')==='false'&&!marca('TST1002|lab'));
+  toca('TST1001|cat');
+  chk('un ramo marcado deja «Todos» a medias',marca('TST1001|cat')==='true'&&marca('*|cat')==='mixed'&&marca('TST1002|cat')==='false');
+  toca('*|cat');chk('«Todos» marca a los que faltan',marca('*|cat')==='true'&&marca('TST1002|cat')==='true');
+  toca('*|cat');chk('y los desmarca, sin dejar ajustes puestos',marca('*|cat')==='false'&&marca('TST1001|cat')==='false'&&run('proximoHayAjustes()')===false);
+}
+
+console.log('\nCuando no hay horario');
+{
+  const topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2),sec('TST1003',1,['M','J'],3)];
+  let h=mensaje(armar(topan));
+  chk('nombra el par que no cabe',/TST1001 y TST1002 topan en todas sus secciones/.test(texto(h)));
+  chk('ofrece aceptar el tope y dejar uno de los dos, no el que no estorba',JSON.stringify(botones(h).map(x=>x[0]).sort())===JSON.stringify(['quitar|TST1001','quitar|TST1002','topes|1']));
+  h=mensaje(armar(topan,"{rearme:{inscritos:['TST1001'],conserva:{},original:{}}}"));
+  chk('con algo inscrito no propone botar ramos',!/quitar/.test(h)&&/topes/.test(h));
+  // Hacen falta dos cambios.
+  const dos=armar([sec('TST1001',1,['L','W'],2)],"{diasLibres:new Set(['L']),hasta:1}");
+  h=mensaje(dos);
+  chk('si uno no alcanza, busca con dos',/Con dos cambios sí hay horario/.test(h)&&botones(h).length===1&&botones(h)[0][0]==='dia|L+hasta|');
+  run("optSoltar('dia|L+hasta|')");
+  chk('y el botón los aplica',run('proximoResultadoActual().resultado.combinaciones.length')===1);
+}
+{
+  // El botón tocado vive en #px-horarios: al repintar se va, y el foco con él.
+  const doc=ctx.document,body=doc.body,deId=doc.getElementById,topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2)];
+  let pasos=[],sinBuscador=false;
+  const enfocable=(id,extra={})=>Object.assign(elemento(),{isConnected:true,contains:()=>false,focus(o){pasos.push(['foco',id,o]);doc.activeElement=this;}},extra);
+  elementos['px-ajustes']=enfocable('px-ajustes');
+  const caja=enfocable('px-horarios'),buscar=enfocable('px-buscar');
+  let html='';
+  Object.defineProperty(caja,'innerHTML',{get:()=>html,set(v){html=v;pasos.push(['pinta']);const a=doc.activeElement;if(a&&a.enCaja){a.isConnected=false;doc.activeElement=body;}}});
+  Object.assign(elementos,{'px-horarios':caja,'px-buscar':buscar});
+  doc.getElementById=id=>id==='px-buscar'&&sinBuscador?null:deId(id);
+  const soltar=(filas,aj,id,foco=enfocable('boton',{enCaja:true}))=>{armar(filas,aj);pasos=[];doc.activeElement=foco;ctx.__id=id;run('optSoltar(__id)');return pasos.filter(x=>x[0]==='foco');};
+  let f=soltar(topan,'{}','topes|1');
+  chk('soltar un ajuste deja el foco en los horarios',doc.activeElement===caja&&caja.tabIndex===-1&&f.length===1&&f[0][2]?.preventScroll===true);
+  f=soltar(topan,"{paso:'todo'}",'quitar|TST1002');
+  chk('dejar un ramo para otro semestre lo conserva en el buscador',doc.activeElement===buscar&&f.length===1);
+  sinBuscador=true;soltar(topan,"{paso:'horarios'}",'quitar|TST1002');sinBuscador=false;
+  chk('en el celular, sin buscador a la vista, va a los horarios',doc.activeElement===caja);
+  f=soltar([sec('TST1001',1,['L','W'],2)],"{diasLibres:new Set(['L']),hasta:1}",'dia|L+hasta|');
+  chk('con dos cambios enfoca una sola vez, al final',doc.activeElement===caja&&f.length===1&&pasos.filter(x=>x[0]==='pinta').length===2&&pasos.at(-1)[0]==='foco');
+  const otro=enfocable('otro');f=soltar(topan,'{}','topes|1',otro);
+  chk('si el foco sigue en otro lugar, no lo mueve',doc.activeElement===otro&&!f.length);
+  doc.getElementById=deId;delete doc.activeElement;delete elementos['px-horarios'];delete elementos['px-ajustes'];delete elementos['px-buscar'];
+}
+{
+  // Cada botón que se ofrece lleva a un horario de verdad.
+  let s=7;const azar=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;},uno=x=>x[Math.floor(azar()*x.length)];
+  let mirados=0,malos=0;
+  for(let i=0;i<150;i++){
+    const f=[];
+    for(let r=1;r<=4;r++)for(let k=1,n=1+Math.floor(azar()*3);k<=n;k++)f.push(sec('TST100'+r,k,uno([['L','W'],['M','J'],['W','V']]),1+Math.floor(azar()*4),{campus:uno(['San Joaquín','Casa Central'])}));
+    const aj=uno(["{diasLibres:new Set(['V']),desde:2}","{bloqueos:new Set(['L2','J3']),campus:new Set(['San Joaquín'])}","{hasta:3,fijas:{TST1001:{nrc:"+f[0].nrc+"}}}"]);
+    const d=armar(f,aj);if(d.resultado.combinaciones.length)continue;
+    for(const [id] of botones(mensaje(d))){armar(f,aj);ctx.__id=id.replace(/&#39;/g,"'");run('optSoltar(__id)');mirados++;if(!run('proximoResultadoActual().resultado.combinaciones.length'))malos++;}
+  }
+  chk(`cada botón destraba de verdad (${mirados} probados)`,mirados>60&&malos===0);
+}
+{
+  const d=armar([sec('TST1001',1,['L','W'],2,{profesores:['<img src=x>']}),sec('TST1002',1,['L','W'],2)],"{fijas:{TST1001:{evita:'<img src=x>'}}}");
+  chk('los nombres van escapados',!/<img/.test(mensaje(d)));
+}
+console.log('\nTomar N entre los candidatos');
+{
+  const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','J'],2),sec('TST1003',2,['L','W'],2)];
+  let d=armar(f,'{cuantos:2}');
+  const c=d.resultado.combinaciones[0];
+  chk('la primera toma los dos que mejor calzan',c.ramos.length===2&&c.diasFijos===2);
+  chk('dice qué toma y qué queda fuera',/^Tomas TST100\d y TST100\d\. Queda fuera TST100\d\./.test(porque(d)));
+  const j=d.resultado.combinaciones.findIndex(x=>x.rol==='otra');
+  chk('otra opción se llama por el ramo que entra y dice por cuál',j>0&&/^TST100\d por TST100\d$/.test(ctx.optTitulo(d.resultado.combinaciones[j],j))&&/Toma TST100\d en vez de TST100\d\./.test(porque(d,j))&&!/undefined/.test(porque(d,j)));
+  chk('el selector nombra al que falta',/Sin TST100\d/.test(texto(ctx.proximoSelectorHTML(d.resultado.combinaciones,0))));
+  d=armar(f,"{cuantos:2,seguros:new Set(['TST1003'])}");
+  chk('el del candado va en todas',d.resultado.combinaciones.every(x=>x.ramos.some(r=>r.sigla==='TST1003')));
+  chk('el control dice cuántos y no deja menos que los candados',/Todos \(3\)/.test(ctx.optCuantosHTML())&&/value="2" selected/.test(ctx.optCuantosHTML())&&!/disabled/.test(ctx.optCuantosHTML()));
+  chk('el candado se ve puesto o suelto',/aria-pressed="true"/.test(ctx.optSeguroHTML('TST1003'))&&/aria-pressed="false"/.test(ctx.optSeguroHTML('TST1001')));
+  run("proximoCambiarAjuste('seguro','TST1001');proximoCambiarAjuste('seguro','TST1002')");
+  chk('más candados que ramos a tomar: no se pone',run('[..._proximo.seguros].join()')==='TST1003,TST1001');
+  chk('con dos candados, tomar uno solo no se puede elegir',/value="1" disabled/.test(ctx.optCuantosHTML()));
+  run("proximoQuitar('TST1001')");
+  chk('quitar un ramo se lleva su candado y vuelve a «Todos»',run('[..._proximo.seguros].join()')==='TST1003'&&run('proximoCuantos()')===null);
+  d=armar(f.slice(0,3));
+  chk('sin elegir cuántos no aparecen candados ni «Tomas»',ctx.optSeguroHTML('TST1001')===''&&!/Tomas/.test(porque(d))&&ctx.optSinHTML(d.resultado.combinaciones[0])==='');
+  // Dos con candado que siempre topan.
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1003',1,['M','J'],2)],"{cuantos:2,seguros:new Set(['TST1001','TST1002'])}");
+  const m=mensaje(d);
+  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 y TST1002 topan/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
+  run("optSoltar('seguro|TST1001')");
+  chk('y el botón lleva a un horario',run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Se llena una sección de una opción: se rearma con los mismos ramos.
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1001',2,['M','J'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','V'],5)],"{cuantos:2,dueno:proximoDueno()}");
+  const suyos=d.resultado.combinaciones[0].ramos.map(r=>r.sigla).join();
+  ctx.__n=d.resultado.combinaciones[0].ramos.find(r=>r.sigla==='TST1001').secciones[0].nrc;
+  run("proximoSeLleno('TST1001',__n)");
+  chk('rearma con los mismos ramos',run('proximoResultadoActual().resultado.combinaciones[0].ramos.map(r=>r.sigla).join()')===suyos);
+  d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M','V'],5)],"{cuantos:2,dueno:proximoDueno()}");
+  ctx.__n=d.resultado.combinaciones[0].ramos[0].secciones[0].nrc;ctx.__q=d.resultado.combinaciones[0].ramos[0].sigla;
+  run('proximoSeLleno(__q,__n)');
+  chk('si con esos no hay cómo, cambia uno por otro candidato y lo dice',run('proximoResultadoActual().resultado.combinaciones.length')===1&&/cambian alguno por otro de tu lista/.test(ctx.proximoLlenasHTML(true)));
+}
+
+console.log('\nCómo terminaron los cupos del semestre pasado');
+{
+  const x=(t,d)=>({sigla:'TST1001',vacantes_total:t,vacantes_disponibles:d,vista_por_ultima_vez:'2026-12-20T12:29:00Z'}),t=fs=>ctx.optCierreTexto(fs,'2026-2');
+  chk('suma las secciones, con miles y fecha',t([x(1000,100),x(854,99)])==='Cupos 2026-2: quedaban 199 libres de 1.854 el 20 de diciembre.');
+  chk('uno y ninguno',/quedaba 1 libre de 60/.test(t([x(60,1)]))&&/no quedaban libres de 60/.test(t([x(60,0)])));
+  chk('sin dato, no dice nada',t([])===''&&t(null)===''&&t([x(null,3)])===''&&t([x(0,0)])==='');
+  chk('no promete nada sobre la toma',!/llen|toma/.test(t([x(60,0)])));
+  chk('el semestre anterior',ctx.proximoPeriodoAnterior('2027-1')==='2026-2'&&ctx.proximoPeriodoAnterior('2027-2')==='2027-1'&&ctx.proximoPeriodoAnterior('x')===null);
+}
+
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);

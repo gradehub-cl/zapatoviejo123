@@ -125,18 +125,18 @@ function contexto({search='',sesion=false}={}){
   chk('quien llega sin link ve el registro normal',
     sinInvitacion.run('__avisos["auth-invitacion-profesor"].hidden&&__avisos["ob-invitacion-profesor"].hidden'));
   const sinRed=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  sinRed.run(`S.onboardingDone=true;showToast=texto=>{globalThis.__aviso=texto};
+  sinRed.run(`S.onboardingDone=true;falloInvitacionProfesor=()=>{globalThis.__aviso='reintentar'};
     supabaseClient={rpc:async()=>({data:null,error:{code:'NETWORK'}})};`);
   chk('un error de red conserva el link y dice cómo reintentar',
     (await sinRed.run('revisarInvitacionProfesor()'))===false&&
     sinRed.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG'&&
-    /Recarga GradeHub/.test(sinRed.run('__aviso')));
+    sinRed.run('__aviso')==='reintentar'&&!/Recarga GradeHub/.test(leer('src/marketplace/alumnos-compartir.js')));
   sinRed.run(`supabaseClient={rpc:async()=>({data:[{nombre_publico:'Profesora sintética'}],error:null})};
     abrirHojaInvitacionProfesor=()=>{globalThis.__abierta=true};`);
   chk('cuando vuelve la conexión se puede retomar la misma invitación',
     (await sinRed.run('revisarInvitacionProfesor()'))===true&&sinRed.run('__abierta')===true);
   const excepcion=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  excepcion.run(`S.onboardingDone=true;showToast=()=>{};supabaseClient={rpc:async()=>{throw Error('sin red')}};`);
+  excepcion.run(`S.onboardingDone=true;showToast=()=>{};falloInvitacionProfesor=()=>{};supabaseClient={rpc:async()=>{throw Error('sin red')}};`);
   chk('una excepción de red tampoco borra el link',
     (await excepcion.run('revisarInvitacionProfesor()'))===false&&
     excepcion.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
@@ -238,7 +238,7 @@ function contexto({search='',sesion=false}={}){
     (await sinSql.run('revisarInvitacionProfesor()'))===true&&
     sinSql.run('__hoja[2]')===null);
   const falloRed=contexto({search:'?profe=AB3CDEFG',sesion:true});
-  falloRed.run(`S.onboardingDone=true;
+  falloRed.run(`S.onboardingDone=true;falloInvitacionProfesor=()=>{};
     supabaseClient={rpc:async nombre=>nombre==='profesor_por_codigo'
       ?{data:[{nombre_publico:'Academia X'}],error:null}
       :{data:null,error:{code:'NETWORK'}}};
@@ -302,6 +302,14 @@ function contexto({search='',sesion=false}={}){
   chk('y "—" cuando no, sin repetir "aún pocos datos"',/Interrogación 2<\/td><td>5,6<\/td><td><span class="panel-alumnos-sin">—/.test(html));
   chk('el ramo completo contra GradeHub, con la etiqueta',/4,7<small>vs. 23 estudiantes en GradeHub/.test(html));
   chk('las categorías sin notas no aparecen',!/Examen/.test(html));
+  // Una nota se muestra como se escribió (4,25, no 4,3); los promedios siguen con un decimal.
+  const decimales=a.run(`ramoPanelHTML({id:'r8',nombre:'Ramo sintético',sigla:'SYN100',gates:[],categorias:[
+    {id:'d1',nombre:'Controles',peso:50,notas:[{id:'x1',nombre:'Control 1',valor:4.25},{id:'x2',nombre:'Control 2',valor:6}]},
+    {id:'d2',nombre:'Examen final',peso:50,notas:[{id:'x3',nombre:'Examen final',valor:5.14}]}]},
+    {ramo:null,evaluaciones:[],categorias:[]})`);
+  chk('una nota con dos decimales sale como se escribió',/Control 1<\/td><td>4,25<\/td>/.test(decimales));
+  chk('un entero de la escala 1 a 7 conserva su ,0',/Control 2<\/td><td>6,0<\/td>/.test(decimales));
+  chk('la categoría de una sola nota también',/Examen final<\/td><td>5,14<\/td>/.test(decimales));
   // Como Martín: notas renombradas ("1", "(Falté)"). Igual se comparan por categoría.
   const renombradas=a.run(`ramoPanelHTML({id:'r9',nombre:'Contabilidad',sigla:'EAA1210',gates:[],categorias:[
     {id:'k1',nombre:'Controles',peso:30,notas:[{id:'a',nombre:'1',valor:7},{id:'b',nombre:'(Falté)',valor:1}]},
@@ -328,6 +336,9 @@ function contexto({search='',sesion=false}={}){
   chk('con un 1,0 que pesa 70%, con esta sola no alcanza',prox(1.0,70).inalcanzable===true);
   chk('una evaluación que ya pasó no es la próxima',prox(3.0,50,'2026-10-01')===null);
   chk('hoy sí cuenta',prox(3.0,50,'2026-10-12')?.fecha==='2026-10-12');
+  // 02:00 UTC del 15 son las 23:00 del 14 en Chile: la I2 del 14 todavía es la próxima.
+  chk('la próxima se busca desde el día de Chile, no el del dispositivo',
+    a.run(`proximaEvaluacionPanel(ramoParaPanel(__conI2(3.0,50,'2026-10-14')),new Date('2026-10-15T02:00:00Z'))`)?.fecha==='2026-10-14');
   const hp=a.run(`ramoPanelHTML(__conI2(3.0),null,__hoy)`);
   chk('la ficha del alumno lo dice: evaluación, fecha y nota necesaria',
     /Próxima: <b>Interrogación 2<\/b> · 15 oct<\/span><span>necesita <b>4,9<\/b> para ir con 4/.test(hp));

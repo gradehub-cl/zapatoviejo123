@@ -9,7 +9,7 @@ const leer=f=>fs.readFileSync(raiz+f,'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
-const app=leer('app.js'),html=leer('index.html'),css=leer('styles.css'),mk=leer('marketplace.js')+'\n'+leer('profesor.js');
+const app=(leer('app.js')+leer('herramientas.js')),html=leer('index.html'),css=leer('styles.css'),mk=leer('marketplace.js')+'\n'+leer('profesor.js');
 
 console.log('=== En Ajustes va la puerta, no el trabajo ===');
 chk('hay una sección de clases particulares',

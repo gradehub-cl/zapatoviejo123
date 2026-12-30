@@ -1,13 +1,21 @@
 # Fuentes JavaScript por tema
 
-Los nueve scripts grandes de raíz son **generados**, ignorados por git y por
+Los catorce scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
-el ensamblado concatena bytes sin minificar, añadir wrappers, cambiar nombres ni
+el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
+`dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
 introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
-las mismas URL, ámbito global, hoisting, orden y precache. Los otros dos se
+las mismas URL, ámbito global, hoisting, orden y precache. Los otros siete se
 piden con `cargarBundleDiferido()` (`src/app/catalogo-carga.js`), con la versión
-del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin, y
-`wrapped.js` al ver la tarjeta del Wrapped. Una función de un bundle diferido que
+del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin,
+`wrapped.js` al ver la tarjeta del Wrapped y `plan-carrera.js` al abrir «Planifica
+tu carrera», `optimizador.js` (el mejor horario para la toma) al abrir el armador,
+`lector-horario.js` al abrir «Sube tu horario» y `hojas.js` unos
+segundos después de abrir la app, o al tocar algo que lo use. A `hojas.js` va una
+hoja que solo se abre con un toque y necesita red: basta mover su fuente a
+`src/hojas/` y dejar la entrada. `herramientas.js` se baja igual y trae Ajustes,
+el simulador, las notas desde Excel y la FEN: sus fuentes siguen en `src/app/` y
+sus entradas en `src/app/entradas-herramientas.js`. Una función de un bundle diferido que
 se llame desde afuera tiene una entrada con su mismo nombre en el arranque
 (`function abrirWrapped(...a){return llamarDiferido('wrapped.js',abrirWrapped,a);}`):
 al llegar el archivo, la de verdad la reemplaza. No hay dependencias nuevas
@@ -77,14 +85,19 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | Fuente | Temas |
 |---|---|
 | `src/data/` | colores, universidades, carreras, créditos, pautas por universidad, profesores sugeridos |
-| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador |
-| `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
+| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador, lector de pautas en programas |
+| `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS; también las fuentes de `herramientas.js` |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
-| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, recomendación, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
+| `src/marketplace/` | perfil/logo, catálogo, directorio, campañas/métricas, recomendación, centros de alumnos, denuncias, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
 | `src/profesor/` | paneles de profes y admin, carga diferida: alumnos, editor de anuncios, gráficos, resumen, admin |
 | `src/wrapped/` | presentación, hoja, música y compartir del Wrapped, carga diferida (la tarjeta y los datos siguen en `src/render-main/`) |
-| `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor |
-| `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla |
+| `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor, opiniones de ramos, «Ramos y profes» |
+| `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla, horario de la semana, plan de estudio, calendario académico, vista día/mes |
+| `src/lector-horario/` | lector de fotos, PDF y calendarios del horario, carga diferida |
+| `src/hojas/` | hojas que se abren con un toque: subir programa, calificar ramo y profesor, pegar BuscaCursos; carga diferida |
+| `src/optimizador/` | el mejor horario para la toma: motor y pantalla; carga diferida |
+| `src/plan-carrera/` | «Planifica tu carrera»: motor, datos, ruta, aviso y pantalla; carga diferida |
+| `src/herramientas/` | solo la línea de cierre de `herramientas.js`; el resto de ese bundle vive en `src/app/` |
 
 Las piezas son unidades de edición, no módulos ES independientes. Una función
 grande se mantiene completa; un catálogo literal también. No se cortan por una
@@ -101,13 +114,15 @@ npm test                     # ensambla ANTES de ejecutar toda la suite
 npm test -- --resumen         # mismos tests; detalle en .cache/tests.log
 npm test -- canvas sync       # solo los archivos cuyo nombre contiene esas palabras
 npm test -- --serie           # de a uno (por defecto, uno por núcleo a la vez)
+npm test -- --parte=1/3       # un tercio de los archivos (así corre en GitHub)
+npm test -- --limite=600      # segundos por archivo antes de cortarlo (300 por defecto)
 node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 ```
 
 Los tests corren en paralelo, así que uno que escriba archivos usa su propia
 carpeta (`fs.mkdtempSync`), nunca una ruta fija del repo.
 
-También `npm ci`, `npm run deploy` y `bash bin/preparar-ios.sh` ensamblan. Las
+También `npm ci` y `bash bin/preparar-ios.sh` ensamblan. Las
 fuentes no se publican ni se empaquetan en iOS. `index.html` y `sw.js` conservan
 los assets y el sellado existentes. Para servir localmente: después de `npm ci`,
 `python3 -m http.server 8080`; usa watch mientras editas. Comprueba la versión
@@ -123,6 +138,9 @@ bundle modificado a mano: pasa primero ese cambio a `src/`. Si quieres descartar
 **solo los generados** y reconstruirlos, `npm run build -- --recrear` lo hace
 explícitamente. `.cache/js-generados.json` guarda sus hashes para esa protección.
 
+Un bundle nuevo (otra clave en `src/orden.json`) se declara además en
+`_headers`, `.gitignore`, la lista `archivos_app` de `deploy.yml` y `sw.js`.
+
 Al agregar una fuente, regístrala en `src/orden.json` en la posición correcta.
 Al mover código entre scripts clásicos, revisa sus dependencias y añade una
 prueba de arranque: cambiar el orden entre scripts sí puede cambiar la app.
@@ -137,8 +155,8 @@ Luego quita el bundle del índice con `git rm --cached <archivo.js>`, reconstruy
 con `npm run build -- --recrear` y corre la suite. Verifica que todo el cambio de
 tu PR esté en las fuentes; los generados nunca son la fuente de verdad.
 
-Los carriles por persona se conservan sobre `src/<nombre-del-script>/`; el
-contenido de `src/data/` sigue repartido por universidad. Esta reorganización no
+No hay carriles por persona: cualquiera puede tocar cualquier carpeta de `src/`.
+El contenido de `src/data/` se reparte por universidad. La separación en fuentes no
 cambia el modelo, almacenamiento, permisos, SQL, métricas ni cálculos. Cuentas
 existentes y nuevas reciben el mismo código de la app.
 

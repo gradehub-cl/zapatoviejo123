@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const leer=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 const raiz=(process.env.GRADEHUB_ROOT||(__dirname+'/..')).replace(/\/$/,'')+'/';
 const appPath=process.env.GRADEHUB_APP||raiz+'app.js';
-const src=[raiz+'data.js',raiz+'engine.js',appPath,raiz+'app-session.js',raiz+'render-main.js',raiz+'render-agenda.js']
+const src=[raiz+'data.js',raiz+'engine.js',appPath,raiz+'herramientas.js',raiz+'app-session.js',raiz+'render-main.js',raiz+'render-agenda.js']
   .map(f=>fs.readFileSync(f,'utf8')).join('\n');
 
 function classList(){const clases=new Set();return{add(...xs){xs.forEach(x=>clases.add(x));},remove(...xs){xs.forEach(x=>clases.delete(x));},toggle(x){clases.has(x)?clases.delete(x):clases.add(x);},contains(x){return clases.has(x);}};}

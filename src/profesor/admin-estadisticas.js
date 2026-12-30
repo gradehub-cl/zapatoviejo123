@@ -117,7 +117,7 @@ function graficosCrecimientoAdminHTML(semanas,ahora){
 // Lo de clases particulares: alcance de los anuncios (admin_estadisticas.sql),
 // cobros por mes y anuncios por estado. Sale de lo que el panel ya cargó,
 // salvo el alcance diario; sin ese SQL, se explica qué falta y lo demás sigue.
-function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
+function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now(),inicios=null){
   const pesos=pesosClase;
   let alcanceHTML='';
   if(Array.isArray(alcance)&&alcance.length){
@@ -128,7 +128,7 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
     const puntos=clave=>alcance.map(d=>({eje:fechaCortaAdmin(d.dia),valor:n(d[clave]),lectura:lectura(d)}));
     const tabla={columnas:['Día','Vieron','Abrieron','Contactaron'],filas:alcance.slice().reverse().map(d=>[fechaLargaAdmin(d.dia),milesViz(n(d.vieron)),milesViz(n(d.abrieron)),milesViz(n(d.contactaron))])};
     const vista=(id,titulo,vacio,elegida,conTabla)=>vistaAdminHTML(id,elegida,columnasAdminHTML({titulo,vacio,puntos:puntos(id),sinCabeza:true,
-      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} cuentas por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
+      resumen:id==='vieron'&&vieron?`${milesViz(vieron)} ${vieron===1?'cuenta':'cuentas'} por campaña en 30 días; el día con más fue el ${fechaLargaAdmin(mejor.dia)}, con ${milesViz(n(mejor.vieron))}.`:'',tabla:conTabla?tabla:null}));
     alcanceHTML=`<div class="adm-dos"><section class="adm-tarjeta" data-adm-grupo aria-label="Alcance de los anuncios, últimos 30 días">
       <div class="adm-metricas adm-metricas-tres" role="group" aria-label="Elegir qué muestra el gráfico">
         ${metricaAdminHTML({id:'vieron',titulo:'Vieron un anuncio',valor:milesViz(vieron),pie:'30 días',elegida:true})}
@@ -146,22 +146,25 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
       <p class="adm-tasa"><strong>${esc(pctViz(contactaron,abrieron))}</strong><span>de abrir a contactar</span></p>
     </section></div>`;
   }
-  // Cobros por el mes en que se publicó la campaña, los últimos seis.
+  // Cobros por el mes en que se publicó la campaña, los últimos seis. Lo que
+  // falta cobrar es la cuenta de «Por cobrar» (consumido menos pagado), no
+  // solo lo marcado «En deuda» a mano, para que las dos cifras cuadren.
   const hoy=new Date(ahora),meses=[];
   for(let k=5;k>=0;k--){const m=new Date(hoy.getFullYear(),hoy.getMonth()-k,1);meses.push({anio:m.getFullYear(),mes:m.getMonth(),fecha:m,cobrado:0,deuda:0});}
+  const delMes=t=>{const f=new Date(t);return meses.find(x=>x.anio===f.getFullYear()&&x.mes===f.getMonth());};
   for(const p of profesores||[])for(const a of p.anuncios||[])
     for(const c of Array.isArray(a.cobros)?a.cobros:(a.cobro?[{...a.cobro,publicado_at:a.publicado_at}]:[])){
-      const f=new Date(c.publicado_at),m=meses.find(x=>x.anio===f.getFullYear()&&x.mes===f.getMonth());
-      if(m&&(c.estado==='cobrado'||c.estado==='deuda'))m[c.estado]+=Number(c.monto_clp)||0;
+      const m=c.estado==='cobrado'&&delMes(c.publicado_at);if(m)m.cobrado+=Number(c.monto_clp)||0;
     }
+  for(const d of porCobrarAdmin(profesores,ahora,inicios).deudas){const m=delMes(d.t);if(m)m.deuda+=d.monto;}
   const nombreMes=(m,o)=>{const t=m.fecha.toLocaleDateString('es-CL',o);return t.charAt(0).toUpperCase()+t.slice(1);};
   const cobrado=meses.reduce((t,m)=>t+m.cobrado,0),deuda=meses.reduce((t,m)=>t+m.deuda,0);
   const cobros=`<section class="adm-tarjeta" aria-label="Cobrado por mes">
-    <div class="adm-metricas adm-metricas-una">${metricaAdminHTML({titulo:'Cobrado en seis meses',valor:pesos(cobrado),variacion:deuda?{texto:`${pesos(deuda)} en deuda`,clase:'est-baja'}:null})}</div>
+    <div class="adm-metricas adm-metricas-una">${metricaAdminHTML({titulo:'Cobrado en seis meses',valor:pesos(cobrado),variacion:deuda?{texto:`${pesos(deuda)} por cobrar`,clase:'est-baja'}:null})}</div>
     ${columnasAdminHTML({titulo:'Cobrado por mes',formato:pesos,vacio:'Todavía no hay cobros registrados en los últimos seis meses.',sinCabeza:true,
-    resumen:`${pesos(cobrado)} cobrados en seis meses${deuda?` · ${pesos(deuda)} en deuda`:''}. Cuenta el mes en que se publicó cada campaña.`,
-    puntos:meses.map(m=>({eje:nombreMes(m,{month:'short'}),valor:m.cobrado,lectura:`${nombreMes(m,{month:'long',year:'numeric'})} · ${pesos(m.cobrado)} cobrado${m.deuda?` · ${pesos(m.deuda)} en deuda`:''}`})),
-    tabla:{columnas:['Mes','Cobrado','En deuda'],filas:meses.slice().reverse().map(m=>[nombreMes(m,{month:'long',year:'numeric'}),pesos(m.cobrado),pesos(m.deuda)])}})}
+    resumen:`${pesos(cobrado)} cobrados en seis meses${deuda?` · ${pesos(deuda)} por cobrar`:''}. Cuenta el mes en que se publicó cada campaña.`,
+    puntos:meses.map(m=>({eje:nombreMes(m,{month:'short'}),valor:m.cobrado,lectura:`${nombreMes(m,{month:'long',year:'numeric'})} · ${pesos(m.cobrado)} cobrado${m.deuda?` · ${pesos(m.deuda)} por cobrar`:''}`})),
+    tabla:{columnas:['Mes','Cobrado','Por cobrar'],filas:meses.slice().reverse().map(m=>[nombreMes(m,{month:'long',year:'numeric'}),pesos(m.cobrado),pesos(m.deuda)])}})}
   </section>`;
   const porEstado=new Map();
   filasAdminHig(profesores,ahora).filter(f=>f.a.estado!=='eliminado').forEach(f=>porEstado.set(f.estado[0],(porEstado.get(f.estado[0])||0)+1));
@@ -225,15 +228,16 @@ function crecimientoAdminHTML(semanas,ahora=Date.now()){
   return `<section class="adm-tarjeta admin-crecimiento" data-adm-grupo aria-labelledby="admin-crecimiento-titulo"><h3 id="admin-crecimiento-titulo" class="adm-oculto">Crecimiento semanal</h3>${graficosCrecimientoAdminHTML(semanas,ahora)}${tabla}</section>`;
 }
 const AREAS_ADMIN=['hoy','personas','anuncios','pautas','crecimiento','comunicar'];
-function panelProfesoresAdminHTML(profesores,ahora){
+function panelProfesoresAdminHTML(profesores,ahora,inicios=null){
+  const debePorProfe=new Map(porCobrarAdmin(profesores,ahora,inicios).profes.map(x=>[x.p.user_id,x.debe]));
   const conteos=Object.fromEntries(FILTROS_PROFESORES_ADMIN.map(([estado])=>[estado,profesores.filter(p=>p.estado===estado).length]));
   const filtro=vistaAdmin.profesores||(conteos.pendiente?'pendiente':'aprobado');
   const solicitudes=[],filas=[],gestion=[];
   for(const p of profesores){
-    const cifras=cifrasProfesorAdmin(p,ahora),persona=personaAdminHigHTML(p,cifras);
+    const cifras=cifrasProfesorAdmin(p,ahora,debePorProfe.get(p.user_id)||0),persona=personaAdminHigHTML(p,cifras);
     if(p.estado==='pendiente')solicitudes.push(persona);else filas.push(persona);
-    const enlaces=[[cifras.deudas,'cobros','cobro en deuda','cobros en deuda'],[cifras.revision,'revision','anuncio en revisión','anuncios en revisión']]
-      .filter(([n])=>n>0).map(([n,seccion,uno,varios])=>`<button type="button" data-admin-ir="anuncios:${seccion}" data-admin-gestion-prof="${esc(p.user_id)}" aria-label="${esc(p.nombre)} · ${n} ${n===1?uno:varios}">${n} ${n===1?uno:varios} ›</button>`);
+    const enlaces=[[cifras.deudas,'cobros',`Debe ${pesosClase(cifras.deudas)}`],[cifras.revision,'revision',`${cifras.revision} ${cifras.revision===1?'anuncio en revisión':'anuncios en revisión'}`]]
+      .filter(([n])=>n>0).map(([,seccion,texto])=>`<button type="button" data-admin-ir="anuncios:${seccion}" data-admin-gestion-prof="${esc(p.user_id)}" aria-label="${esc(p.nombre)} · ${esc(texto)}">${esc(texto)} ›</button>`);
     if(enlaces.length)gestion.push(`<li data-admin-atencion-prof="${esc(p.user_id)}"><b>${esc(p.nombre||'Sin nombre')}</b><span>${enlaces.join('')}</span></li>`);
   }
   const tabs=FILTROS_PROFESORES_ADMIN.map(([v,t])=>`<button type="button" role="tab" id="adm-prof-tab-${v}" aria-controls="admin-lista-profesores" aria-selected="${v===filtro}" tabindex="${v===filtro?0:-1}" data-admin-filtro-prof="${v}">${t} <span>${conteos[v]}</span></button>`).join('');
@@ -261,7 +265,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       ${tab('hoy','Hoy')}${tab('personas','Personas')}${tab('anuncios','Anuncios')}${tab('pautas','Programas')}${tab('crecimiento','Crecimiento')}${tab('comunicar','Comunicar')}
     </div>
     ${panel('hoy',hoyAdminHTML(profesores,ahora,crecimiento,inicios))}
-    ${panel('personas',personasAdminHTML(profesores,ahora,vistaAdmin.personas))}
+    ${panel('personas',personasAdminHTML(profesores,ahora,vistaAdmin.personas,inicios))}
     ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance,inicios)}
     <div class="adm-lista">
       <div class="adm-lista-barra">
@@ -273,7 +277,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora,inicios)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p></div>
     </div>
-    <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
+    <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora,inicios)}</div>`)}
     ${panel('crecimiento',`<div class="est adm"><h2 class="adm-oculto">Crecimiento</h2>
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
       <div class="adm-dos" id="admin-crecimiento-extra"></div></div>`)}
@@ -284,15 +288,17 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
 
 // Un tema a la vez y lo ven todos. Navidad conserva los colores de cada persona
 // y suma la guirnalda; fuera del 1-dic al 6-ene no se ve aunque quede prendida.
-const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad']];
+// Año Nuevo hace lo mismo con chispas y fuegos artificiales, del 30-dic al 3-ene.
+const TEMAS_FESTIVOS_ADMIN=[['','Sin tema'],['halloween','Halloween'],['navidad','Navidad'],['ano_nuevo','Año Nuevo']];
 function muestraTemaFestivoAdminHTML(tema){
   if(typeof FONDOS==='undefined'||typeof ACENTOS==='undefined'||typeof prefersDark!=='function')return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">Vista previa no disponible</span>';
   const oscuro=prefersDark(),fondo=FONDOS[S.fondo]||FONDOS.neutro,acento=ACENTOS[S.acento]||ACENTOS.turquesa;
   const propia={...fondo[oscuro?'oscuro':'claro'],primary:oscuro?acento.darkPrimary:acento.primary};
-  const paleta=tema==='navidad'?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
+  const sinPaleta=tema==='navidad'||tema==='ano_nuevo';
+  const paleta=sinPaleta?propia:tema?(typeof paletaTemaFestivo==='function'?paletaTemaFestivo(tema,oscuro):null):propia;
   if(!paleta)return '<span class="adu-tema-muestra adu-tema-pendiente" aria-hidden="true">—</span>';
   const estilo=`--muestra-bg:${paleta.bg};--muestra-card:${paleta.card};--muestra-linea:${paleta.border};--muestra-fg:${paleta.fg};--muestra-acento:${paleta.primary};`;
-  return `<span class="adu-tema-muestra${tema==='navidad'?' adu-tema-navidad':''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
+  return `<span class="adu-tema-muestra${sinPaleta?' adu-tema-'+tema.replace('_','-'):''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
 }
 function temaFestivoAdminHTML(abierto=false){
   const actual=typeof temaFestivo==='string'?temaFestivo:'';
@@ -342,6 +348,9 @@ async function pintarPanelAdmin(raiz){
   const vigente=()=>currentUser===usuario&&supabaseClient===cliente&&version===versionPanelAdminEditorial&&raiz.isConnected!==false;
   raiz.innerHTML='<p class="profesor-info" role="status">Cargando…</p>';
   let profesores;
+  // Las cifras de al lado no dependen de la lista de profes: se piden al mismo
+  // tiempo en vez de esperar a que llegue (el panel abría con dos idas y vueltas).
+  const extras=Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes'),supabaseClient.rpc('admin_inicio_campanas')]);
   try{
     const {data,error}=await supabaseClient.rpc('admin_panel_clases');
     if(!vigente())return;
@@ -353,7 +362,7 @@ async function pintarPanelAdmin(raiz){
   // Si el SQL agregado aún no se aplicó, las campañas siguen disponibles.
   // Lo mismo con el alcance diario (admin_estadisticas.sql): null = sin SQL.
   let crecimiento=[],alcance=null,historial=null,inicios=null;
-  const [rc,ra,rh,re,ri]=await Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes'),supabaseClient.rpc('admin_inicio_campanas')]);
+  const [rc,ra,rh,re,ri]=await extras;
   // Desde cuándo cuenta cada campaña (anuncios_por_cobrar.sql). Sin el SQL, null.
   if(ri.status==='fulfilled'&&ri.value&&!ri.value.error&&Array.isArray(ri.value.data))inicios=iniciosCampanaAdmin(ri.value.data);
   // Cambios que los profesores enviaron sobre anuncios publicados. Sin el SQL, ninguno.
@@ -559,7 +568,7 @@ async function pintarPanelAdmin(raiz){
     try{
       const {data,error}=await supabaseClient.rpc(fn,args);
       if(error&&alError&&alError(error))return;
-      if(error||data!==true){showToast(error?.message||'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.',true);return;}
+      if(error||data!==true){showToast(mensajeErrorAdmin(error,'No se aplicó el cambio. Actualiza el panel e intenta de nuevo.'),true);return;}
       showToast(ok);await repintar();
     }catch(e){showToast('No pudimos completar la acción. Revisa tu conexión e intenta de nuevo.',true);}
   };
@@ -614,7 +623,7 @@ async function pintarPanelAdmin(raiz){
     showConfirm('¿Terminar esta campaña?',`Deja de mostrarse al tiro y se cierra con lo que lleva. ${sinCosto?'No genera cobros.':'Queda lista para cobrar lo consumido.'} Para volver a mostrarla, el profesor la manda a revisión otra vez.`,async()=>{
       try{
         const pausa=await supabaseClient.rpc('admin_pausar_anuncio',{p_anuncio_id:id});
-        if(pausa.error||pausa.data!==true){showToast(pausa.error?.message||'No se pudo terminar. Actualiza el panel e intenta de nuevo.',true);return;}
+        if(pausa.error||pausa.data!==true){showToast(mensajeErrorAdmin(pausa.error,'No se pudo terminar. Actualiza el panel e intenta de nuevo.'),true);return;}
         const fin=await supabaseClient.rpc('admin_terminar_anuncio_pausado',{p_anuncio_id:id,p_publicado_at:b.dataset.publicadoAt});
         if(fin.error||fin.data!==true){showToast('Quedó pausada, pero no se pudo cerrar. Abre la campaña y aprieta «Terminar campaña».',true);await repintar();return;}
         showToast(sinCosto?'Campaña terminada sin costo':'Campaña terminada y lista para cobro');await repintar();
@@ -642,7 +651,7 @@ async function pintarPanelAdmin(raiz){
     b.disabled=true;
     try{
       const {data,error}=await supabaseClient.rpc('admin_nota_profesor',{p_user_id:b.dataset.adminNota,p_texto:caja?caja.value:''});
-      showToast(error||data!==true?(error?.message||'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
+      showToast(error||data!==true?mensajeErrorAdmin(error,'No se guardó la nota. Actualiza el panel e intenta de nuevo.'):'Nota guardada',!!(error||data!==true));
     }catch(e){showToast('No pudimos guardar la nota. Revisa tu conexión.',true);}
     if(b.isConnected)b.disabled=false;
   }));
@@ -669,7 +678,7 @@ async function pintarPanelAdmin(raiz){
       try{
         const resultado=await marcarCobroAdmin({p_anuncio_id:fila.dataset.adminCobro,p_publicado_at:fila.dataset.publicadoAt,
           p_estado:estado,p_monto_clp:estado==='pendiente'?null:valor});
-        if(resultado.error||resultado.data!==true){showToast(resultado.error?.message||'No se pudo guardar el cobro.',true);return;}
+        if(resultado.error||resultado.data!==true){showToast(mensajeErrorAdmin(resultado.error,'No se pudo guardar el cobro.'),true);return;}
         showToast('Cobro guardado'+(compatibilidadSqlClases.cobros?' con el SQL anterior':''));await repintar();
       }catch(e){showToast('No pudimos guardar el cobro. Intenta de nuevo.',true);}
       finally{if(guardar.isConnected)guardar.disabled=false;}
@@ -686,6 +695,21 @@ function descargarResultadosEncuesta(e,r){
 function resultadosEncuestaAdminHTML(r){
   const opciones=r.opciones||[],textos=r.textos||[];
   return `<div class="encuesta-resultados"><p class="encuesta-resultados-total"><b>${Number(r.total)||0}</b> respuestas</p>${opciones.length?barrasAdminHTML({titulo:'Respuestas por opción',resumen:'Cantidad de personas que eligieron cada opción.',filas:opciones.map(x=>({nombre:x.opcion,valor:Number(x.total)||0}))}):''}${textos.map(x=>`<blockquote>${esc(x.texto)} <span>(${Number(x.total)||0})</span></blockquote>`).join('')}<button type="button" data-encuesta-csv>Descargar CSV</button></div>`;
+}
+// Encuestas y anuncios van con novalidate: la burbuja del navegador sale en el
+// idioma del sistema. Cada error se dice en español bajo su campo (HIG: Entering data).
+function errorCampoAdmin(form,nombre,texto){
+  const aviso=form.querySelector(`[data-error-de="${nombre}"]`),campo=form.elements[nombre];
+  aviso.textContent=texto;
+  if(texto){campo.setAttribute('aria-invalid','true');campo.setAttribute('aria-describedby',aviso.id);}
+  else{campo.removeAttribute('aria-invalid');campo.removeAttribute('aria-describedby');}
+}
+// Marca todos los errores, lleva el foco al primero y dice si hubo alguno.
+function marcarErroresAdmin(form,errores){
+  const nombres=Object.keys(errores);
+  nombres.forEach(n=>errorCampoAdmin(form,n,errores[n]));
+  if(nombres.length)form.elements[nombres[0]].focus();
+  return nombres.length>0;
 }
 async function renderAdminEncuestas(raiz){
   const uid=currentUser?.id,version=encuestaVersion;
@@ -705,12 +729,12 @@ async function renderAdminEncuestas(raiz){
   const hoy=diaChileEncuesta();
   const estadoVisible=e=>e.estado==='terminada'||e.termino<hoy?'Terminada':e.estado==='pausada'?'Pausada':e.inicio>hoy?'Programada':'Activa';
   const vigentes=lista.filter(e=>estadoVisible(e)!=='Terminada'),terminadas=lista.filter(e=>estadoVisible(e)==='Terminada');
-  pintar(`<details class="encuesta-crear"><summary>Crear encuesta</summary><form>
-    <label>Pregunta<input type="text" name="pregunta" maxlength="280" required></label>
+  pintar(`<details class="encuesta-crear"><summary>Crear encuesta</summary><form novalidate>
+    <div><label>Pregunta<input type="text" name="pregunta" maxlength="280" required></label><p class="rc-error" id="encuesta-error-pregunta" data-error-de="pregunta"></p></div>
     <label>Tipo<select name="tipo"><option value="una">Una opción</option><option value="varias">Varias opciones</option><option value="texto">Texto corto</option></select></label>
-    <label data-opciones-admin>Opciones<textarea name="opciones" rows="3" placeholder="Una por línea, entre 2 y 6" required></textarea></label>
+    <div data-opciones-admin><label>Opciones<textarea name="opciones" rows="3" placeholder="Una por línea, entre 2 y 6" required></textarea></label><p class="rc-error" id="encuesta-error-opciones" data-error-de="opciones"></p></div>
     <label>Público<select name="publico">${publicos.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('')}</select></label>
-    <div class="encuesta-fechas"><label>Inicio<input type="date" name="inicio" value="${hoy}" required></label><label>Término<input type="date" name="termino" value="${hoy}" required></label></div>
+    <div class="encuesta-fechas"><div><label>Inicio<input type="date" name="inicio" value="${hoy}" required></label><p class="rc-error" id="encuesta-error-inicio" data-error-de="inicio"></p></div><div><label>Término<input type="date" name="termino" value="${hoy}" required></label><p class="rc-error" id="encuesta-error-termino" data-error-de="termino"></p></div></div>
     <p>Fechas completas de Chile, incluido el día de término. Una encuesta simultánea por público.</p>
     <p role="status" data-crear-estado></p><button type="button" data-encuesta-preview>Vista previa</button><button type="submit" class="encuesta-enviar">Crear encuesta</button>
     </form></details><div data-panel-comunicado></div><div class="encuestas-lista">${[...vigentes,...terminadas].map(e=>`<section data-encuesta-admin="${esc(e.id)}"><div class="adu-encuesta-cabeza"><h4>${esc(e.pregunta)}</h4><span class="adu-estado">${estadoVisible(e)}</span></div><p class="adu-nota">${esc(publicos.find(([id])=>id===e.publico)?.[1]||e.publico)} · ${esc(e.inicio.split('-').reverse().join('/'))} a ${esc(e.termino.split('-').reverse().join('/'))}</p>
@@ -718,23 +742,41 @@ async function renderAdminEncuestas(raiz){
   renderAdminComunicado(raiz.querySelector('[data-panel-comunicado]'));
   const form=raiz.querySelector('.encuesta-crear form'),f=form.elements,estado=raiz.querySelector('[data-crear-estado]');
   f.tipo.addEventListener('change',()=>{const texto=f.tipo.value==='texto';raiz.querySelector('[data-opciones-admin]').hidden=texto;f.opciones.required=!texto;});
+  const opcionesEscritas=()=>f.tipo.value==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const erroresContenido=()=>{
+    const errores={},n=opcionesEscritas().length;
+    if(!f.pregunta.value.trim())errores.pregunta='Escribe la pregunta.';
+    if(f.tipo.value!=='texto'&&(n<2||n>6))errores.opciones='Escribe entre 2 y 6 opciones, una por línea.';
+    return errores;
+  };
+  // Las fechas son días AAAA-MM-DD: se comparan como texto, sin pasar por Date.
+  const erroresFechas=()=>{
+    const errores={},inicio=f.inicio.value,termino=f.termino.value;
+    if(!inicio)errores.inicio='Elige la fecha de inicio.';
+    if(!termino)errores.termino='Elige la fecha de término.';
+    else if(inicio&&termino<inicio)errores.termino='El término no puede ser anterior al inicio.';
+    return errores;
+  };
+  // Al corregir se limpia el campo; el tipo decide si van opciones y el inicio, si el término calza.
+  form.addEventListener('input',event=>{
+    const nombre=event.target.name;
+    ({pregunta:['pregunta'],opciones:['opciones'],tipo:['opciones'],inicio:['inicio','termino'],termino:['termino']}[nombre]||[]).forEach(n=>errorCampoAdmin(form,n,''));
+  });
   form.querySelector('[data-encuesta-preview]').addEventListener('click',()=>{
-    const pregunta=f.pregunta.value.trim(),tipo=f.tipo.value;
-    const opciones=tipo==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(!pregunta){estado.textContent='Escribe la pregunta para ver la vista previa.';f.pregunta.focus();return;}
-    if(tipo!=='texto'&&(opciones.length<2||opciones.length>6)){estado.textContent='Escribe entre 2 y 6 opciones, una por línea.';f.opciones.focus();return;}
     estado.textContent='';
-    abrirHojaEncuesta({pregunta,tipo,opciones},{vistaPrevia:true});
+    if(marcarErroresAdmin(form,erroresContenido()))return;
+    abrirHojaEncuesta({pregunta:f.pregunta.value.trim(),tipo:f.tipo.value,opciones:opcionesEscritas()},{vistaPrevia:true});
   });
   form.addEventListener('submit',async event=>{
     event.preventDefault();const boton=botonEnvioDe(form);if(boton.disabled)return;
-    const opciones=f.tipo.value==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
-    if(f.tipo.value!=='texto'&&(opciones.length<2||opciones.length>6)){estado.textContent='Escribe entre 2 y 6 opciones, una por línea.';return;}
+    estado.textContent='';
+    if(marcarErroresAdmin(form,{...erroresContenido(),...erroresFechas()}))return;
+    const opciones=opcionesEscritas();
     boton.disabled=true;estado.textContent='Creando…';
     try{
       const {data,error}=await supabaseClient.rpc('admin_crear_encuesta',{p_pregunta:f.pregunta.value.trim(),p_tipo:f.tipo.value,p_opciones:opciones,p_publico:f.publico.value,p_inicio:f.inicio.value,p_termino:f.termino.value});
       if(!encuestaSigue(uid,version)||!form.isConnected)return;
-      if(error||!data){estado.textContent=error?.message||'No se creó la encuesta. Intenta de nuevo.';return;}
+      if(error||!data){estado.textContent=mensajeErrorAdmin(error,'No se creó la encuesta. Intenta de nuevo.');return;}
       await renderAdminEncuestas(raiz);
     }catch(e){if(form.isConnected)estado.textContent='No se creó la encuesta. Revisa tu conexión.';}finally{if(form.isConnected)boton.disabled=false;}
   });
@@ -746,7 +788,7 @@ async function renderAdminEncuestas(raiz){
         b.disabled=true;
         try{const {data,error}=await supabaseClient.rpc('admin_estado_encuesta',{p_encuesta:e.id,p_estado:b.dataset.encuestaCambiar});
           if(!encuestaSigue(uid,version)||!caja.isConnected)return;
-          if(error||data!==true){totales.textContent=error?.message||'No se aplicó el cambio.';return;}await renderAdminEncuestas(raiz);
+          if(error||data!==true){totales.textContent=mensajeErrorAdmin(error,'No se aplicó el cambio.');return;}await renderAdminEncuestas(raiz);
         }catch(error){if(caja.isConnected)totales.textContent='No se aplicó el cambio. Revisa tu conexión.';}finally{if(b.isConnected)b.disabled=false;}
       };
       if(b.dataset.encuestaCambiar==='terminada')showConfirm('¿Terminar esta encuesta?','Se dejarán de aceptar respuestas. Los resultados se conservan.',aplicar,{label:'Terminar',focusCancel:true});else aplicar();
@@ -786,7 +828,9 @@ async function renderAdminComunicado(raiz){
     if(error)throw error;
     actual=data;
   }catch(error){
-    if(vigente())raiz.textContent=sqlEncuestasAusente(error)?'Los anuncios todavía no están habilitados.':'No pudimos cargar el anuncio. Usa Actualizar para reintentar.';
+    if(!vigente())return;
+    if(sqlEncuestasAusente(error))raiz.textContent='Los anuncios todavía no están habilitados.';
+    else pintarFalloCarga(raiz,'el anuncio',()=>renderAdminComunicado(raiz));
     return;
   }
   if(actual){
@@ -802,36 +846,42 @@ async function renderAdminComunicado(raiz){
         if(!vigente())return;
         if(error)throw error;
         if(!data)showToast('El anuncio ya había cambiado.');
-        if(typeof enAppNativa==='function'&&enAppNativa())consultarComunicadoInicio();
+        if(typeof consultarComunicadoInicio==='function')consultarComunicadoInicio();
         await renderAdminComunicado(raiz);
       }catch(e){if(vigente())estado.textContent='No se pudo guardar el cambio. Revisa tu conexión e intenta de nuevo.';}
       finally{botones.forEach(b=>b.disabled=false);}
     };
     raiz.querySelector('[data-quitar-imagen]')?.addEventListener('click',()=>cambiar(true));
-    raiz.querySelector('[data-retirar]').addEventListener('click',()=>showConfirm('¿Retirar el anuncio?','Dejará de aparecer al entrar a la app.',()=>cambiar(false),{label:'Retirar',focusCancel:true}));
+    raiz.querySelector('[data-retirar]').addEventListener('click',()=>showConfirm('¿Retirar el anuncio?','Dejará de aparecer en Inicio.',()=>cambiar(false),{label:'Retirar',focusCancel:true}));
     return;
   }
-  raiz.innerHTML=`<details class="encuesta-crear"><summary>Crear anuncio</summary><form>
+  raiz.innerHTML=`<details class="encuesta-crear"><summary>Crear anuncio</summary><form novalidate>
     <p>Aparecerá en Inicio hasta que lo retires. Cada persona puede cerrarlo en su dispositivo.</p>
-    <label>Título<input name="titulo" maxlength="100" required></label>
-    <label>Mensaje<textarea name="mensaje" rows="4" maxlength="2000" required></textarea></label>
+    <div><label>Título<input name="titulo" maxlength="100" required></label><p class="rc-error" id="comunicado-error-titulo" data-error-de="titulo"></p></div>
+    <div><label>Mensaje<textarea name="mensaje" rows="4" maxlength="2000" required></textarea></label><p class="rc-error" id="comunicado-error-mensaje" data-error-de="mensaje"></p></div>
     <label>Imagen (opcional)<input name="imagen" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <p>JPG, PNG o WebP de hasta 5 MB. Incluye en el mensaje lo importante de la imagen.</p>
     <button type="button" data-quitar-imagen hidden>Quitar imagen</button>
     <div data-vista-comunicado hidden></div><p role="status"></p>
     <button type="button" data-preview>Vista previa del anuncio</button>
-    <button type="submit" class="encuesta-enviar">Publicar en la app</button></form></details>`;
+    <button type="submit" class="encuesta-enviar">Publicar en Inicio</button></form></details>`;
   const form=raiz.querySelector('form'),f=form.elements,estado=form.querySelector('[role=status]'),preview=form.querySelector('[data-vista-comunicado]');
   const quitar=form.querySelector('[data-quitar-imagen]');
   let revision=0,enviando=false;
   const limpiarPrevia=()=>{revision++;preview.hidden=true;preview.replaceChildren();estado.textContent='';quitar.hidden=!f.imagen.files.length;};
-  form.addEventListener('input',limpiarPrevia);
+  form.addEventListener('input',event=>{
+    limpiarPrevia();
+    const nombre=event.target.name;if(nombre==='titulo'||nombre==='mensaje')errorCampoAdmin(form,nombre,'');
+  });
   f.imagen.addEventListener('change',limpiarPrevia);
   quitar.addEventListener('click',()=>{f.imagen.value='';limpiarPrevia();f.imagen.focus();});
   const preparar=async publicar=>{
-    if(enviando||!form.reportValidity())return;
+    if(enviando)return;
     const titulo=f.titulo.value.trim(),mensaje=f.mensaje.value.trim();
-    if(!titulo||!mensaje){estado.textContent='Completa el título y el mensaje.';(!titulo?f.titulo:f.mensaje).focus();return;}
+    const errores={};
+    if(!titulo)errores.titulo='Escribe el título.';
+    if(!mensaje)errores.mensaje='Escribe el mensaje.';
+    if(Object.keys(errores).length){limpiarPrevia();marcarErroresAdmin(form,errores);return;}
     const turno=++revision,archivo=f.imagen.files[0],controles=[...form.elements];
     if(publicar){enviando=true;controles.forEach(c=>c.disabled=true);estado.textContent='Publicando…';}
     try{
@@ -841,7 +891,7 @@ async function renderAdminComunicado(raiz){
       const {data,error}=await supabaseClient.rpc('admin_publicar_comunicado',{p_titulo:titulo,p_mensaje:mensaje,p_imagen:imagen});
       if(!vigente()||!form.isConnected)return;
       if(error||!data){estado.textContent=error?.message?.includes('Ya hay un anuncio')?'Ya hay un anuncio publicado. Actualiza el panel.':'No se pudo publicar. Revisa tu acceso y conexión.';return;}
-      if(typeof enAppNativa==='function'&&enAppNativa())consultarComunicadoInicio();
+      if(typeof consultarComunicadoInicio==='function')consultarComunicadoInicio();
       showToast('Anuncio publicado');await renderAdminComunicado(raiz);
     }catch(e){if(vigente()&&turno===revision)estado.textContent=e instanceof TypeError?'No se pudo completar. Intenta de nuevo.':e.message;}
     finally{if(publicar){enviando=false;controles.forEach(c=>c.disabled=false);}}

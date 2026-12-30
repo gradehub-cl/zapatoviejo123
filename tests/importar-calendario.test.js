@@ -114,18 +114,26 @@ chk('lee el curso y lo desescapa', fila(0).curso==='CURSO, A-1'&&fila(2).curso==
 chk('un evento sin curso no inventa uno', !('curso' in fila(3)));
 chk('el título solo no asigna ramo', [0,1,2,3].every(i=>fila(i).ramoId===null&&fila(i).target===null));
 val("asignarRamoIcs(0,'a')");
-chk('elegir el ramo vale para los otros eventos del curso', fila(1).ramoId==='a'&&fila(1).target===null);
+chk('elegir el ramo vale para los otros eventos del curso', fila(1).ramoId==='a');
+// Con el ramo elegido, el mismo nombre se propone (la persona lo ve y lo
+// confirma), igual que las coincidencias de cualquier otro calendario.
+chk('y propone la evaluación del mismo nombre', fila(0).target==='a|c1|'&&fila(1).target==='a|c2|');
 chk('y no para los de otro curso ni los que no traen', fila(2).ramoId===null&&fila(3).ramoId===null);
 val("asignarRamoIcs(1,'b')");
 chk('cambiar uno después no arrastra al que ya tenía ramo', fila(0).ramoId==='a');
 val("asignarRamoIcs(1,'')");
 chk('quitar el ramo tampoco arrastra', fila(0).ramoId==='a'&&fila(1).ramoId===null);
-chk('nada llega al estado sin elegir evaluación', val('aplicarPropuestasIcs(icsImportDraft)')===0&&val('S.ramos[0].categorias[0].fecha')===null);
+chk('nada llega al estado sin confirmar', val('S.ramos[0].categorias[0].fecha')===null);
 val("asignarDestinoIcs(0,'a|c1|')");
 chk('lo elegido guarda la fecha de Chile', val('aplicarPropuestasIcs(icsImportDraft)')===1&&val('S.ramos[0].categorias[0].fecha')==='2026-12-01');
 chk('y una fecha que ya existía sigue igual', val('S.ramos[1].categorias[0].fecha')==='2026-06-02');
 chk('la categoría de otro calendario no es un curso', !('curso' in parsear(archivo('-//Outlook//ES',evento('Reunión','20261202T120000Z','Personal')))[0]));
 chk('un día inexistente en UTC se sigue rechazando', falla(()=>parsear(archivo(MOODLE,evento('X','20261399T025900Z')))));
+const horaDe=(linea)=>parsear(['BEGIN:VCALENDAR','BEGIN:VEVENT','SUMMARY:X',linea,'END:VEVENT','END:VCALENDAR'].join('\r\n'))[0].hora;
+chk('trae la hora: UTC pasa a la de Chile, en verano y en invierno',horaDe('DTSTART:20261203T180000Z')==='15:00'&&horaDe('DTSTART:20260601T180000Z')==='14:00');
+chk('sin huso o con el de Santiago vale la escrita',horaDe('DTSTART:20261203T083000')==='08:30'&&horaDe('DTSTART;TZID=America/Santiago:20261203T083000')==='08:30'&&horaDe('DTSTART;TZID="Pacific SA Standard Time":20261203T083000')==='08:30');
+chk('de otro huso, de día completo o a las 00:00 no se inventa una hora',[horaDe('DTSTART;TZID=Europe/Madrid:20261203T083000'),horaDe('DTSTART;VALUE=DATE:20261203'),horaDe('DTSTART:20261203T000000')].every(h=>h===undefined));
+chk('lo elegido guarda también la hora',val('S.ramos[0].categorias[0].hora')==='23:59');
 chk('una fecha de día completo no se mueve', parsear(archivo(MOODLE,evento('X','20261202')))[0].fecha==='2026-12-02');
 
 console.log('\n=== Los pasos salen donde hay portal ===');
@@ -134,5 +142,35 @@ chk('la UAI ve cómo exportar desde Webcursos', /webc\.uai\.cl\/calendar\/export
 chk('la USM ve cómo exportar desde Aula USM', /aula\.usm\.cl\/calendar\/export\.php" target="_blank" rel="noopener"/.test(modal('usm'))&&/Exportar calendario en Aula USM/.test(modal('usm')));
 chk('las demás no', ['uc','fen','uandes','udd'].every(t=>!/Webcursos|Aula USM|avance-pasos/.test(modal(t))));
 
-console.log('\nPASS: '+ok+'   FAIL: '+fail);
-process.exit(fail?1:0);
+// Archivos reales traen BOM, marcas en minúscula o con espacios, alarmas
+// dentro del evento y clases canceladas. Datos sintéticos.
+const cal=(...l)=>['BEGIN:VCALENDAR'].concat(l,['END:VCALENDAR']).join('\r\n');
+chk('acepta el BOM de Outlook',parsear('\uFEFF'+cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART;VALUE=DATE:20270410','END:VEVENT')).length===1);
+chk('marcas con espacio al final y en minúscula',parsear(cal('begin:vevent ','SUMMARY:I1 Ramo','DTSTART:20270410','end:vevent').replace('BEGIN:VCALENDAR','BEGIN:VCALENDAR ')).length===1);
+const conAlarma=parsear(cal('BEGIN:VEVENT','DTSTART:20270410','BEGIN:VALARM','ACTION:EMAIL','SUMMARY:Recordatorio','END:VALARM','SUMMARY:I2 Ramo','END:VEVENT'));
+chk('el SUMMARY de una alarma no tapa el título',conAlarma.length===1&&conAlarma[0].titulo==='I2 Ramo');
+const cancel=parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','STATUS:CANCELLED','END:VEVENT','BEGIN:VEVENT','SUMMARY:I3 Ramo','DTSTART:20270412','END:VEVENT'));
+chk('una evaluación cancelada no se propone',cancel.length===1&&cancel[0].titulo==='I3 Ramo');
+chk('solo canceladas: avisa que no hay eventos',falla(()=>parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','STATUS:CANCELLED','END:VEVENT'))));
+chk('«\\\\n» es una barra y una n, no un salto',parsear(cal('BEGIN:VEVENT','SUMMARY:a\\\\nb\\, c','DTSTART:20270410','END:VEVENT'))[0].titulo==='a\\nb, c');
+
+console.log('\n=== Botón propio para elegir el archivo (#1376) ===');
+(async()=>{
+  const html=modal('uc');
+  chk('el botón en español apunta al campo',/<label class="btn-confirm horario-foto-btn" for="ics-file">Elegir archivo \.ics<\/label>/.test(html));
+  chk('el campo del navegador queda oculto tras el botón',/<input type="file" id="ics-file" class="horario-foto-input"[^>]*aria-describedby="ics-file-help"/.test(html));
+  chk('una sola etiqueta para el campo',(html.match(/for="ics-file"/g)||[]).length===1);
+  chk('hay una línea de estado que se anuncia',/<p id="ics-file-estado"[^>]*role="status"[^>]*aria-live="polite"/.test(html));
+  const leer=val('leerArchivoIcs');
+  const campo={value:'C:\\fakepath\\clases.ics',files:[{name:'clases.ics',size:100,text:async()=>'BEGIN:VCALENDAR\nEND:VCALENDAR'}]};
+  stub.textContent='';
+  await leer({target:campo});
+  chk('el estado nombra el archivo elegido',/clases\.ics/.test(stub.textContent));
+  chk('y dice por qué no sirvió, sin toast',/no trae|eventos|calendario/i.test(stub.textContent));
+  chk('limpia el campo para poder elegir el mismo archivo otra vez',campo.value==='');
+  const grande={value:'x',files:[{name:'enorme.ics',size:600*1024,text:async()=>''}]};
+  await leer({target:grande});
+  chk('un archivo muy pesado se avisa en el estado',/enorme\.ics: supera el límite de 500 KB/.test(stub.textContent)&&grande.value==='');
+  console.log('\nPASS: '+ok+'   FAIL: '+fail);
+  process.exit(fail?1:0);
+})();

@@ -52,8 +52,11 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
   const desdeFecha = `--since=${dias}.days`;
   // Todo número de PR que la otra rama menciona en sus mensajes recientes.
   const mencionados = new Set(numerosPR(git(['log', '--format=%B', `--since=${dias + 30}.days`, hacia], { raiz })));
-  const commits = git(['rev-list', '--first-parent', '--no-merges', '--reverse', desdeFecha, desde, '^' + hacia], { raiz })
-    .split('\n').filter(Boolean);
+  // Con --first-parent, una PR es un solo paso: su commit si entró con squash o
+  // su merge commit. Saltarse los merges escondió 52 arreglos (22-12-2026).
+  // Todo en una sola llamada a git: título, cuerpo y diff contra el primer padre.
+  const commits = git(['log', '--first-parent', '-m', '--reverse', '-p', '-U0', '--no-renames', '--format=%x00%H%x01%s%x01%b%x01', desdeFecha, desde, '^' + hacia, '--', ...COMPARTIDO], { raiz })
+    .split('\0').slice(1).map(t => { const [sha, asunto, cuerpo, diff] = t.split('\x01'); return { sha, asunto, cuerpo, diff: diff || '' }; });
   const cache = new Map();
   const lineasDe = (rama, archivo) => {
     const clave = rama + ':' + archivo;
@@ -64,16 +67,19 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
     return cache.get(clave);
   };
   const salida = [];
-  for (const sha of commits) {
-    const titulo = git(['log', '-1', '--format=%s', sha], { raiz }).trim();
+  for (const { sha, asunto, cuerpo, diff: diffTotal } of commits) {
+    const deMerge = /^Merge pull request (#\d+)/.exec(asunto);
+    // El título de una PR mergeada va en el cuerpo del merge.
+    const titulo = deMerge ? `${cuerpo.trim().split('\n')[0] || asunto} (${deMerge[1]})` : asunto;
     const prs = numerosPR(titulo);
     const pr = prs[prs.length - 1] || null;
     const ignorado = ignorados.get(pr) || ignorados.get(sha.slice(0, 7)) || [...ignorados.keys()].filter(k => !k.startsWith('#') && sha.startsWith(k)).map(k => ignorados.get(k))[0];
     if (ignorado) continue;
     if (prs.some(n => mencionados.has(n))) continue;
     const archivos = [];
-    for (const archivo of git(['diff', '--name-only', sha + '^', sha, '--', ...COMPARTIDO], { raiz }).split('\n').filter(Boolean)) {
-      const diff = git(['diff', '-U0', sha + '^', sha, '--', archivo], { raiz });
+    for (const diff of diffTotal.split(/^(?=diff --git )/m).slice(1)) {
+      const archivo = (/^\+\+\+ "?b\/(.*?)"?$/m.exec(diff) || [])[1];
+      if (!archivo) continue; // borrado
       const presentes = lineasDe(hacia, archivo);
       // Solo cuenta lo que sigue vivo en `desde`: una línea que un commit
       // posterior ya cambió no es algo pendiente de llevar.
@@ -94,6 +100,13 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
   return salida;
 }
 
+// El código nativo de las dos tiendas se edita en ios y main lleva una copia
+// igual. Devuelve los archivos que no calzan entre las dos ramas.
+const NATIVO = ['ios', 'android'];
+function nativoDistinto(main, ios, { raiz = RAIZ } = {}) {
+  return git(['diff', '--name-only', '--no-renames', main, ios, '--', ...NATIVO], { raiz }).split('\n').filter(Boolean);
+}
+
 if (require.main === module) {
   const args = process.argv.slice(2);
   if (args.includes('--help')) {
@@ -112,21 +125,27 @@ if (require.main === module) {
     }
   }
   const resultado = { 'falta en ios': faltantes(main, ios, { dias, raiz }), 'falta en main': faltantes(ios, main, { dias, raiz }) };
+  const nativo = nativoDistinto(main, ios, { raiz });
+  resultado['nativo distinto'] = nativo;
   if (args.includes('--json')) console.log(JSON.stringify(resultado, null, 2));
   else if (args.includes('--resumen')) {
     console.log(`main ↔ ios (${dias} días): ${resultado['falta en ios'].length} commits de main sin llevar a ios, ` +
       `${resultado['falta en main'].length} de ios sin llevar a main. Detalle: node bin/divergencia.js`);
+    if (nativo.length) console.log(`Código nativo: ${nativo.length} archivos de ios/ y android/ no calzan entre las dos ramas.`);
   } else {
-    for (const [direccion, lista] of Object.entries(resultado)) {
+    for (const direccion of ['falta en ios', 'falta en main']) {
+      const lista = resultado[direccion];
       console.log(`\n=== ${direccion.toUpperCase()} (${lista.length}) ===`);
       for (const c of lista) {
         console.log(`${c.sha} ${c.titulo.slice(0, 100)}`);
         console.log('    ' + c.archivos.map(a => `${a.archivo} (${a.faltan}/${a.total})`).join(', '));
       }
     }
+    console.log(`\n=== NATIVO DISTINTO (${nativo.length}) ===`);
+    if (nativo.length) console.log(nativo.map(a => '    ' + a).join('\n') + '\nPara igualarlo, desde una rama de main: git checkout origin/ios -- ios android');
     console.log('\nPara cerrar uno: llévalo con una PR que nombre el número original, o anótalo en docs/divergencia-ignorar.txt.');
   }
-  if (args.includes('--estricto') && (resultado['falta en ios'].length || resultado['falta en main'].length)) process.exit(1);
+  if (args.includes('--estricto') && (resultado['falta en ios'].length || resultado['falta en main'].length || nativo.length)) process.exit(1);
 }
 
-module.exports = { faltantes, leerIgnorados };
+module.exports = { faltantes, leerIgnorados, nativoDistinto };

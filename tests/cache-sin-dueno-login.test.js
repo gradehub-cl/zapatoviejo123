@@ -170,5 +170,5 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
   }
 
   console.log(`\n${ok} OK, ${fail} FAIL`);
-  if(fail)process.exit(1);
+  setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app
 })().catch(e=>{console.error(e);process.exit(1);});

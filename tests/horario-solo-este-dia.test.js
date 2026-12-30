@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // «Solo este día» (Martín, 2026-12-03): no ir a una clase o cambiarle el día,
 // la hora o la sala UNA fecha, sin tocar las demás semanas. Datos sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
@@ -98,17 +99,40 @@ run('save()');
 const guardado=JSON.parse(disco.get('gradehub_v1'));
 assert.deepEqual(run('normalize')(guardado).ramos[0].horario[0].cambios,guardado.ramos[0].horario[0].cambios);
 
-// La pantalla: la clase movida lleva su fecha original y su marca; fuera de la app no hay «solo este día».
+// La pantalla: la clase movida lleva su fecha original y su marca; y la hoja de la clase trae «solo este día».
 const html=run("horarioSemanaHTML(S.ramos,new Date('2026-12-03T15:00:00Z'))");
 assert.match(html,/horario-semana-clase no-voy" data-horario-ramo="a" data-horario-bloque="[^"]+" data-horario-fecha="2026-12-03"/);
 run(`cambiarDiaHorario('a','${id}','2026-12-03',{fecha:'2026-12-04',inicio:'12:00',fin:'13:20'})`);
 assert.match(run("horarioSemanaHTML(S.ramos,new Date('2026-12-03T15:00:00Z'))"),/horario-semana-clase cambiada" data-horario-ramo="a" data-horario-bloque="[^"]+" data-horario-fecha="2026-12-03"[^>]*aria-label="[^"]*Viernes de 12:00 a 13:20[^"]*cambiada solo este día"/);
 assert.match(run("diaAgendaHTML('2026-12-04',new Date('2026-12-03T15:00:00Z'))"),/12:00–13:20 · K201 · Solo este día/);
 ctx.document.querySelector=()=>nodo();
+// Regla nueva (Martín, 2026-12-22): «solo este día» va a la web y a la app por igual.
+const hojaSoloEsteDia=/Solo el vie 4 de diciembre[\s\S]*Voy este día[\s\S]*Volver al horario de siempre[\s\S]*Todas las semanas/;
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
-assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'en la web la hoja de la clase queda como estaba');
+assert.match(porId('modal-content').innerHTML,hojaSoloEsteDia,'en la web la hoja también trae «solo este día»');
+porId('modal-content').innerHTML='';
+run(`abrirClaseHorario('a','${id}',null)`);
+assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'sin fecha queda solo lo de siempre');
 assert.match(porId('modal-content').innerHTML,/Voy a esta clase/);
+porId('modal-content').innerHTML='';
+run("S.tipoCuenta='profesor'");run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);run("delete S.tipoCuenta");
+assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'una cuenta de profesor no recibe «solo este día»');
 ctx.window.Capacitor={isNativePlatform:()=>true};
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
-assert.match(porId('modal-content').innerHTML,/Solo el vie 4 de diciembre[\s\S]*Voy este día[\s\S]*Volver al horario de siempre[\s\S]*Todas las semanas/);
+assert.match(porId('modal-content').innerHTML,hojaSoloEsteDia);
+// Feriado (2026-12-21): el viernes 25 de diciembre no hay clase de siempre,
+// ni en el widget ni en la semana; una que la persona cambió ese día sí sale.
+ctx.__f=estado([ramo('f',[{dias:['V'],inicio:'08:20',fin:'09:30',sala:'A1',tipo:'Cátedra'}])]);run('S=__f');
+assert.equal(run("feriadoHorario('2026-12-25')"),'Navidad');assert.equal(run("feriadoHorario('2026-12-18')"),null);
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")),[],'Navidad sin clases');
+assert.equal(js(run("clasesDeFechaHorario(S.ramos,'2026-12-18')")).length,1,'el viernes anterior sí');
+assert.equal(js(run("resumenHorarioClases(S.ramos,new Date('2026-12-24T12:00:00-03:00'))")).clasesProximas.some(c=>c.fecha==='2026-12-25'),false,'el widget no la anuncia');
+run("S.ramos[0].horario[0].cambios={'2026-12-25':{inicio:'10:00',fin:'11:00'}}");
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")).map(c=>c.inicio),['10:00'],'cambiada ese día, sale');
+run("S.ramos[0].horario[0].cambios={'2026-12-18':{fecha:'2026-12-25',inicio:'08:20',fin:'09:30'}}");
+assert.deepEqual(js(run("clasesDeFechaHorario(S.ramos,'2026-12-25')")).map(c=>c.original),['2026-12-18'],'movida al feriado, sale');
+run("delete S.ramos[0].horario[0].cambios");
+assert.match(run("diaAgendaHTML('2026-12-25',new Date('2026-12-25T10:00:00-03:00'))"),/Feriado · Navidad\. No hay clases\./);
+assert.doesNotMatch(run("diaAgendaHTML('2026-12-25',new Date('2026-12-25T10:00:00-03:00'))"),/Nada agendado/);
+
 console.log('PASS horario solo este día: no voy, hora, sala, traslado, vuelta, validación, poda, foto, fusión, guardado y pantalla');

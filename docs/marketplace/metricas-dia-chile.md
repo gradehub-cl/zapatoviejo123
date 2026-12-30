@@ -1,5 +1,9 @@
 # Día de las métricas: Chile (decisión de Lucas, 2026-11-02)
 
+> Registro de #933, mergeada el 2026-11-02. El día de Chile sigue vigente; los
+> cupos por cuenta cambiaron después (ver
+> [personas y repeticiones](metricas-repeticiones.md)).
+
 Aplicar primero `supabase/metricas_dia_chile.sql`, después de los SQL vigentes de
 clases/admin, historial y eventos. Es reaplicable. No se aplicó desde Codex.
 El cambio rige **desde el instante de aplicación**, registrado sin reiniciarlo

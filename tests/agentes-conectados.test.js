@@ -3,7 +3,7 @@
 // base se aplica manualmente antes de mergear, así que el CI no puede llamarla.
 const fs=require('fs');
 const raiz=__dirname+'/../';
-const app=fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8');
+const app=(fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8'));
 const css=fs.readFileSync(process.env.GRADEHUB_CSS||raiz+'styles.css','utf8');
 let ok=0,fail=0;
 const chk=(nombre,condicion)=>{console.log(`  ${condicion?'OK  ':'FAIL'} ${nombre}`);if(condicion)ok++;else fail++;};
@@ -70,9 +70,8 @@ chk('elegir un agente se puede con el teclado (flechas) y es un radio',
 chk('las opciones y botones miden 44 px o más',/\.agent-opcion\{[^}]*min-height:5[0-9]px/.test(css)&&/\.agentes \.agent-refresh\{min-height:44px/.test(css)&&/\.agent-abrir\{[^}]*min-height:44px/.test(css));
 
 console.log('\n=== Conectar tu IA en Herramientas, hasta conectarse ===');
-chk('Herramientas pregunta agenteEnHerramientas, en Inicio y en Perfil',
-  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\}\);/.test(app)&&
-  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\n  \}\);/.test(app));
+chk('Herramientas de Inicio pregunta agenteEnHerramientas',
+  /conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas\(\)\}\);/.test(app));
 chk('cuenta como conectado cuando el agente ya usó el enlace, no al crearlo',
   /function agenteYaSeUso\(\)\{return agentesConectados\.some\(a=>a\.last_used_at\);\}/.test(app)&&/return !agenteYaSeUso\(\);/.test(app));
 chk('sin lista de esta cuenta no se muestra y se pide una sola vez',
@@ -97,7 +96,10 @@ chk('la pantalla explica qué puede hacer el agente',!!explica);
 if(explica){
   const t=explica[0];
   chk('dice que ve ramos, notas y fechas',/ramos/i.test(t)&&/notas/i.test(t)&&/fechas/i.test(t));
-  chk('dice que puede agregar un ramo y proponer una pauta',/agregar un ramo/i.test(t)&&/ponderaciones/i.test(t));
+  // El agente no agrega ramos: proponer_ramos los deja pendientes y la persona
+  // los acepta (functions/mcp/herramientas.js). La web decía «puede agregar un
+  // ramo» y no era cierto.
+  chk('dice que prepara propuestas de ramos y ponderaciones, no que los agrega',/propuestas de ramos, ponderaciones/i.test(t)&&!/agregar un ramo/i.test(t));
   chk('y dice el límite: no escribe notas',/no puede escribir tus notas/i.test(t));
 }
 chk('la URL y las fichas siguen legibles en pantalla angosta',/\.agent-url-value\{[^}]*word-break:break-all/.test(css)&&/\.agent-link-heading b\{[^}]*text-overflow:ellipsis/.test(css));
@@ -126,17 +128,29 @@ chk('los tres prohíben inventar y piden avisar cuando falta un dato',
   [P.repaso.texto,P.proxima.texto,P.plan.texto].every(t=>/no (inventes|la inventes)/i.test(t)&&/(pídemel|dime qué falta|dime cuál|ayúdame a poner)/i.test(t)));
 // Un desplegable y un botón, no tres tarjetas: la sección se usa una vez y no
 // puede ocupar media pantalla de Ajustes.
-chk('los tres están en un solo desplegable, con un botón para copiar',
-  /id="s-agent-prompt-pick"/.test(html)&&
-  Object.values(P).filter(p=>!p.soloApp).every(p=>html.includes(p.titulo))&&
-  (html.match(/<option value="(repaso|proxima|plan)"/g)||[]).length===3&&
-  (html.match(/data-ag="copiarIdea"/g)||[]).length===1);
-chk('en iOS aparecen las propuestas como una acción que la persona decide aplicar',
-  htmlApp.includes('preparar propuestas de ramos, ponderaciones, notas y fechas')&&
-  htmlApp.includes('Tú revisas y eliges qué propuestas aplicar')&&!htmlApp.includes('agregar un ramo'));
-chk('solo en iOS aparece el ejemplo de importar notas o fechas',
-  P.importar.soloApp&&htmlApp.includes(P.importar.titulo)&&!html.includes(P.importar.titulo)&&
+// Regla cambiada el 2026-12-22 (CLAUDE.md: lo nuevo va a la web y a la app por
+// igual). Antes «importar» era solo de la app; la web ya revisa y aplica las
+// propuestas de notas y fechas en la ficha del ramo, así que va en las dos.
+chk('los cuatro están en un solo desplegable, con un botón para copiar, en la web y en la app',
+  [html,htmlApp].every(h=>/id="s-agent-prompt-pick"/.test(h)&&
+    Object.values(P).every(p=>h.includes(p.titulo))&&
+    (h.match(/<option value="(repaso|proxima|plan|importar)"/g)||[]).length===4&&
+    (h.match(/data-ag="copiarIdea"/g)||[]).length===1)&&
+  Object.values(P).every(p=>!('soloApp' in p)));
+chk('web y app dicen lo mismo de lo que puede hacer el agente',
+  [html,htmlApp].every(h=>h.includes('preparar propuestas de ramos, ponderaciones, notas y fechas')&&
+    h.includes('Tú revisas y eliges qué propuestas aplicar')&&!h.includes('agregar un ramo'))&&
+  /<ul class="agent-explainer"[^]*?<\/ul>/.exec(html)[0]===/<ul class="agent-explainer"[^]*?<\/ul>/.exec(htmlApp)[0]);
+chk('el ejemplo de importar notas o fechas pide emparejar y dejar propuestas',
   /evaluaci[oó]n y casilla/.test(P.importar.texto)&&/como propuestas/.test(P.importar.texto));
+// Elegir «importar» en la web pinta su texto; antes volvía a «repaso».
+{
+  const pintado={};
+  const ctx={PROMPTS_AGENTE:P,enAppNativa:()=>false,document:{getElementById:id=>id==='s-agent-prompt-pick'?{value:'importar'}:(pintado[id]=pintado[id]||{})}};
+  vm.runInNewContext(app.match(/\nfunction promptAgenteElegido\(\)\{[^]*?\n\}/)[0]+app.match(/\nfunction pintarPromptAgente\(\)\{[^]*?\n\}/)[0]+';pintarPromptAgente();',ctx);
+  chk('en la web, elegir «importar» pinta su texto y no vuelve a «repaso»',
+    pintado['s-agent-prompt-texto'].textContent===P.importar.texto&&pintado['s-agent-prompt-bajada'].textContent===P.importar.bajada);
+}
 chk('las marcas encabezan la portada, en la web y en la app',
   [html,htmlApp].every(h=>/agentes-hero-marcas[^]*?agent-brand-icon[^]*?agent-brand-chatgpt/.test(h))&&!html.includes('agent-brand-footer'));
 chk('el mensaje elegido se ve antes de copiarlo',

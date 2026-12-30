@@ -21,6 +21,7 @@ function pluginCanvas(){
 // No espera a Canvas ni falla: es solo borrar del llavero de este iPhone.
 async function olvidarCanvasCuenta(){
   if(typeof limpiarAvisosCanvas==='function')limpiarAvisosCanvas(true);
+  if(typeof olvidarNotasVistasCanvas==='function')olvidarNotasVistasCanvas();
   try{const p=pluginCanvas();if(p)await p.desconectar();}catch(e){}
   if(typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   if(typeof entradaNotaInicio!=='undefined')entradaNotaInicio=null;
@@ -49,9 +50,11 @@ function cursosCanvasDelSemestre(cursos,ahora){
   // año anterior (y las del verano, que ya llevan el año nuevo). Antes se
   // buscaba «primer semestre» del año nuevo y no había ningún ramo justo
   // cuando se publican las finales.
-  const verano=ahora.getMonth()<2;
-  const anio=String(ahora.getFullYear()-(verano?1:0)),parte=verano||ahora.getMonth()>=6?'segundo':'primer';
-  const anioNuevo=String(ahora.getFullYear());
+  // Año y mes con el día de Chile, no con la zona del teléfono.
+  const [anioCl,mesCl]=fechaHorarioChile(ahora).split('-').map(Number);
+  const verano=mesCl-1<2;
+  const anio=String(anioCl-(verano?1:0)),parte=verano||mesCl-1>=6?'segundo':'primer';
+  const anioNuevo=String(anioCl);
   const conCodigo=(Array.isArray(cursos)?cursos:[]).map(c=>{
     const m=CODIGO_CANVAS_RE.exec(String(c&&c.course_code||'').trim().toUpperCase());
     const id=Number(c&&c.id);
@@ -74,8 +77,76 @@ const ACCIONES_CANVAS={
   fechas:{titulo:'Traer fechas',detalle:'Tareas, eventos y anuncios',icono:'calendario',importar:traerFechasCanvas},
   notas:{titulo:'Traer notas',detalle:'Calificaciones publicadas',icono:'ficha',importar:traerNotasCanvas}
 };
+// Los builds desde el 1.0.5 conectan Canvas con la cuenta UC, sin token: la
+// sesión queda en la memoria del teléfono hasta que se cierra la app. Un build
+// anterior no manda `cuentaUC` y sigue con el token.
+let _canvasConCuentaUC=false;
+function canvasConCuentaUC(){return _canvasConCuentaUC&&typeof portalUCDisponible==='function'&&portalUCDisponible();}
 const AVISO_AJUSTES_CANVAS='<p class="canvas-aviso" id="s-canvas-estado" role="status" aria-atomic="true"></p>';
-function formularioConexionCanvas(caja,accion){
+// La pantalla de conexión no trae su propio «Volver»: con la flecha de arriba
+// eran dos, y cada uno llevaba a otra parte (Lucas, 2026-12-25). La flecha
+// retrocede un paso si se llegó desde el menú de Canvas o desde la otra forma de
+// conectar; si se entró directo desde Herramientas, sale. El botón de abajo queda
+// solo donde Ajustes no muestra la flecha (índice y detalle lado a lado).
+function pasoAtrasCanvas(caja,paso){
+  caja.pasoAtras=paso;
+  const flecha=document.querySelector('#modal.open .settings-back');
+  if(!flecha)return;
+  if(!flecha.dataset.destino)flecha.dataset.destino=flecha.getAttribute('aria-label')||'Volver';
+  flecha.setAttribute('aria-label',paso?'Volver':flecha.dataset.destino);
+}
+function volverEnCanvas(){
+  const paso=document.getElementById('s-canvas')?.pasoAtras;
+  if(!paso)return false;
+  paso();
+  return true;
+}
+function botonVolverCanvas(){
+  const flecha=document.querySelector('#modal.open .settings-back');
+  return flecha&&typeof getComputedStyle==='function'&&getComputedStyle(flecha).display!=='none'?'':'<button type="button" class="btn-cancel" id="s-canvas-volver">Volver</button>';
+}
+function engancharVolverCanvas(caja){
+  const boton=caja.querySelector('#s-canvas-volver');
+  if(boton)boton.onclick=()=>{if(!volverEnCanvas())pintarCanvasAjustes({enfocar:true});};
+}
+function conexionCanvasConCuentaUC(caja,accion){
+  caja.innerHTML=`<div class="canvas-token">
+    <h3 id="s-canvas-titulo" tabindex="-1">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
+    <p>Entra con tu cuenta UC, la misma de siempre. No necesitas un token.</p>
+    ${AVISO_AJUSTES_CANVAS}
+    <button type="button" class="btn-confirm canvas-conectar" id="s-canvas-uc">Entrar con mi cuenta UC</button>
+    <p id="s-canvas-privacidad">Tu clave va solo a la UC. GradeHub lee Canvas desde este teléfono y no cambia nada ahí. La conexión dura hasta que cierres la app.</p>
+    <button type="button" class="btn-cancel" id="s-canvas-con-token">Usar un token, que queda guardado</button>
+    ${botonVolverCanvas()}
+  </div>`;
+  const entrar=caja.querySelector('#s-canvas-uc');
+  entrar.onclick=()=>conectarCanvasConCuentaUC(caja,entrar,accion);
+  const anterior=caja.pasoAtras;
+  caja.querySelector('#s-canvas-con-token').onclick=()=>{
+    pasoAtrasCanvas(caja,()=>{pasoAtrasCanvas(caja,anterior);conexionCanvasConCuentaUC(caja,accion);});
+    formularioConexionCanvas(caja,accion,true);
+  };
+  engancharVolverCanvas(caja);
+  caja.querySelector('#s-canvas-titulo').focus({preventScroll:true});
+}
+async function conectarCanvasConCuentaUC(caja,boton,accion){
+  if(boton.disabled)return;
+  const cuenta=currentUser?.id,estado=S;
+  const vigente=()=>!!boton.closest('#modal.open')&&currentUser?.id===cuenta&&S===estado;
+  boton.disabled=true;boton.textContent='Abriendo la UC…';avisoCanvas('');
+  const r=await traerDePortalUC('canvas');
+  if(r&&typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
+  if(r)track('canvas_conectado',{con:'cuenta_uc'});
+  if(!vigente())return;
+  if(!r){
+    boton.disabled=false;boton.textContent='Entrar con mi cuenta UC';
+    avisoCanvas('No quedó conectado. Puedes volver a intentarlo.',true);
+    return;
+  }
+  await pintarCanvasAjustes({enfocar:true,accion});
+}
+function formularioConexionCanvas(caja,accion,conToken=false){
+  if(!conToken&&canvasConCuentaUC()){conexionCanvasConCuentaUC(caja,accion);return;}
   caja.innerHTML=`<form class="canvas-token" data-al-enviar="enviarTokenCanvas" data-args="[&quot;$evento&quot;]">
     <h3 id="s-canvas-titulo">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
     <p id="s-canvas-ayuda">Para continuar, pega tu token de Canvas UC autorizado para GradeHub.</p>
@@ -85,10 +156,15 @@ function formularioConexionCanvas(caja,accion){
     ${AVISO_AJUSTES_CANVAS}
     <p id="s-canvas-privacidad">El token queda cifrado solo en este teléfono. Podrás volver a usar Canvas sin pegarlo otra vez.</p>
     <button type="submit" class="btn-confirm canvas-conectar" id="s-canvas-conectar">${accion?'Conectar y continuar':'Conectar Canvas'}</button>
-    <button type="button" class="btn-cancel" data-accion="cancelarTokenCanvas" data-args="[&quot;$this&quot;]">Volver</button>
+    ${botonVolverCanvas()}
   </form>`;
   caja.dataset.accionCanvas=accion||'';
+  engancharVolverCanvas(caja);
   caja.querySelector('#s-canvas-token').focus();
+}
+function conectarDesdeMenuCanvas(caja,accion){
+  pasoAtrasCanvas(caja,()=>pintarCanvasAjustes({enfocar:true}));
+  formularioConexionCanvas(caja,accion);
 }
 async function pintarCanvasAjustes({enfocar=false,accion}={}){
   const caja=document.getElementById('s-canvas');
@@ -96,8 +172,9 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
   if(!caja||!plugin)return;
   const cuenta=currentUser.id,estado=S;
   const vigente=()=>!!caja.closest('#modal.open')&&currentUser?.id===cuenta&&S===estado;
-  let conectado;
-  try{conectado=(await plugin.estado()).conectado;}
+  pasoAtrasCanvas(caja,null);
+  let conectado,sesion;
+  try{({conectado,sesion}=leerEstadoCanvas(await plugin.estado()));}
   catch(e){
     if(!vigente())return;
     caja.innerHTML=`<div class="canvas-aviso es-error" role="status">No pudimos revisar la conexión en este dispositivo.</div>
@@ -111,7 +188,7 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
   caja.innerHTML=`<div class="canvas-cabecera">
     <span class="canvas-marca">${iconoAjustesCanvas(ICONO_CANVAS)}</span>
     <div><h3 id="s-canvas-titulo" tabindex="-1">${conectado?'Canvas conectado':'Canvas UC'}</h3>
-      <p>${conectado?'Acceso guardado en este dispositivo.':'Elige qué quieres traer. Te pediremos el token para conectar Canvas.'}</p></div>
+      <p>${sesion?'Con tu cuenta UC, hasta que cierres la app.':conectado?'Acceso guardado en este dispositivo.':canvasConCuentaUC()?'Elige qué quieres traer. Entras con tu cuenta UC, sin token.':'Elige qué quieres traer. Te pediremos el token para conectar Canvas.'}</p></div>
     </div>
     <section class="canvas-importar" aria-labelledby="s-canvas-importar">
       <h4 id="s-canvas-importar">Importar a GradeHub</h4>
@@ -126,12 +203,12 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
     ${conectado?'<button type="button" class="canvas-desconectar" id="s-canvas-desconectar">Desconectar Canvas</button>':'<button type="button" class="btn-cancel" id="s-canvas-solo-conectar">Solo conectar Canvas</button>'}`;
   for(const boton of caja.querySelectorAll('[data-canvas-importar]')){
     const clave=boton.dataset.canvasImportar;
-    boton.onclick=()=>conectado?ejecutarImportacionCanvas(boton,ACCIONES_CANVAS[clave].importar):formularioConexionCanvas(caja,clave);
+    boton.onclick=()=>conectado?ejecutarImportacionCanvas(boton,ACCIONES_CANVAS[clave].importar):conectarDesdeMenuCanvas(caja,clave);
   }
   const desconectar=caja.querySelector('#s-canvas-desconectar');
   if(desconectar)desconectar.onclick=()=>{if(desconectar.getAttribute('aria-disabled')!=='true')desconectarCanvas();};
   const soloConectar=caja.querySelector('#s-canvas-solo-conectar');
-  if(soloConectar)soloConectar.onclick=()=>formularioConexionCanvas(caja,'');
+  if(soloConectar)soloConectar.onclick=()=>conectarDesdeMenuCanvas(caja,'');
   if(enfocar)caja.querySelector('#s-canvas-titulo').focus({preventScroll:true});
   if(conectado&&accion&&Object.hasOwn(ACCIONES_CANVAS,accion)){
     const boton=caja.querySelector(`[data-canvas-importar="${accion}"]`);
@@ -150,13 +227,17 @@ async function ejecutarImportacionCanvas(boton,importar){
     acciones.forEach(b=>b.removeAttribute('aria-disabled'));
   }
 }
+function leerEstadoCanvas(e){
+  _canvasConCuentaUC=e?.cuentaUC===true;
+  return {conectado:e?.conectado,sesion:e?.conectado===true&&e.sesion===true};
+}
 async function estadoConexionCanvas(){
-  try{return (await pluginCanvas()?.estado())?.conectado;}
+  try{return leerEstadoCanvas(await pluginCanvas()?.estado()).conectado;}
   catch(e){return undefined;}
 }
 async function avisarErrorLecturaCanvas(error,mensaje){
   const codigo=Number(error?.code);
-  if(codigo===429){avisoCanvas('Canvas recibió muchas consultas. Espera un momento y vuelve a intentar.',true);return;}
+  if(codigo===429){avisoCanvas('Canvas recibió muchas consultas. Espera un momento e intenta de nuevo.',true);return;}
   if(codigo!==401){avisoCanvas(mensaje,true);return;}
   const caja=document.querySelector('#modal.open #s-canvas');
   const cuenta=currentUser?.id,estado=S;
@@ -164,8 +245,8 @@ async function avisarErrorLecturaCanvas(error,mensaje){
   if(cuenta!==currentUser?.id||estado!==S)return;
   if(caja&&!caja.closest?.('#modal.open'))return;
   if(conectado!==false){avisoCanvas(conectado?'Canvas no dio acceso a esos datos.':mensaje,true);return;}
-  if(caja)formularioConexionCanvas(caja,caja.querySelector('[data-canvas-buscando]')?.dataset.canvasImportar);
-  if(!caja||caja.closest?.('#modal.open'))avisoCanvas('El acceso de Canvas venció o fue revocado. Si tienes un acceso autorizado vigente, vuelve a conectar Canvas.',true);
+  if(caja)conectarDesdeMenuCanvas(caja,caja.querySelector('[data-canvas-buscando]')?.dataset.canvasImportar);
+  if(!caja||caja.closest?.('#modal.open'))avisoCanvas('El acceso de Canvas venció o fue revocado. Vuelve a conectar Canvas para seguir.',true);
 }
 async function falloLecturaOpcionalCanvas(error){
   const codigo=Number(error?.code);
@@ -176,11 +257,6 @@ async function falloLecturaOpcionalCanvas(error){
 function enviarTokenCanvas(evento){
   evento.preventDefault();
   conectarCanvas();
-}
-function cancelarTokenCanvas(boton){
-  const form=boton.form;
-  if(form){form.reset();form.remove();}
-  pintarCanvasAjustes({enfocar:true});
 }
 async function conectarCanvas(){
   if(!canvasDisponible())return;
@@ -213,8 +289,8 @@ async function conectarCanvas(){
     const codigo=String(e?.code);
     if(codigo==='401'){campo.value='';campo.setAttribute('aria-invalid','true');campo.focus();}
     const mensajes={'401':'Canvas rechazó el token. Pega uno vigente para continuar.','403':'Canvas no autorizó el acceso con esta cuenta.',
-      '429':'Canvas recibió muchas consultas. Espera un momento y vuelve a intentar.','0':'No pudimos llegar a Canvas. Revisa tu conexión y vuelve a intentar.'};
-    avisoCanvas(mensajes[codigo]||'No pudimos conectar Canvas. Inténtalo de nuevo.',true);
+      '429':'Canvas recibió muchas consultas. Espera un momento e intenta de nuevo.','0':'No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.'};
+    avisoCanvas(mensajes[codigo]||'No pudimos conectar Canvas. Intenta de nuevo.',true);
     return;
   }
   await pintarCanvasAjustes({enfocar:true,accion});
@@ -223,7 +299,7 @@ function desconectarCanvas(){
   if(!canvasDisponible())return;
   const plugin=pluginCanvas(),estado=S,cuenta=currentUser.id;
   const vigente=()=>S===estado&&currentUser?.id===cuenta;
-  showConfirm('Desconectar Canvas','Borraremos el token de este teléfono. Tus ramos y fechas no cambian.',async()=>{
+  showConfirm('Desconectar Canvas','Borraremos el acceso de este teléfono. Tus ramos y fechas no cambian.',async()=>{
     if(!vigente())return;
     try{
       await plugin.desconectar();
@@ -235,7 +311,7 @@ function desconectarCanvas(){
       canvasPesosRamo.clear();canvasProgramaRamo.clear();
       track('canvas_desconectado');
       await pintarCanvasAjustes({enfocar:true});
-    }catch(e){if(vigente())avisoCanvas('No pudimos desconectar Canvas. Inténtalo de nuevo.',true);}
+    }catch(e){if(vigente())avisoCanvas('No pudimos desconectar Canvas. Intenta de nuevo.',true);}
   },{label:'Desconectar',focusCancel:true});
 }
 async function canvasGet(path,params){
@@ -244,7 +320,21 @@ async function canvasGet(path,params){
   return r&&r.data;
 }
 async function cursosCanvas(){
-  return cursosCanvasDelSemestre(await canvasGet('courses',{enrollment_state:'active','include[]':['term'],per_page:50}));
+  return cursosCanvasDelSemestre(listaCanvas(await canvasGet('courses',{enrollment_state:'active','include[]':['term'],per_page:50})));
+}
+// Canvas contesta con una lista, aunque sea vacía. Otra cosa (una página de
+// mantención, una respuesta cortada) es una falla, no «no tienes ramos».
+function listaCanvas(datos){
+  if(!Array.isArray(datos))throw Object.assign(new Error('Canvas no respondió con una lista'),{code:'0'});
+  return datos;
+}
+// Si un curso no deja leer sus datos, los demás igual se traen. Se corta solo
+// si no hay conexión, si Canvas pide esperar o si el acceso venció.
+async function fallaTodoCanvas(error){
+  return !(Number(error?.code)>0)||await falloLecturaOpcionalCanvas(error);
+}
+function avisoCursosSinLeerCanvas(que,nombres){
+  return nombres.length?'No pudimos leer '+que+' de '+nombres.join(', ')+'.':'';
 }
 async function traerRamosCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
@@ -252,7 +342,7 @@ async function traerRamosCanvas(vistaVigente=()=>true){
   const ctx={estado:S,cuenta:currentUser?.id,periodo:semester(),tenant:S.tenant};
   let cursos;
   try{cursos=await cursosCanvas();}
-  catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus ramos. Revisa la conexión e inténtalo de nuevo.');return;}
+  catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus ramos. Revisa la conexión e intenta de nuevo.');return;}
   if(!vistaVigente())return;
   if(!await leerDocenciaCanvas(cursos,ctx)||!vistaVigente())return;
   const tienes=new Set((S.ramos||[]).map(siglaRamoCanvas).filter(Boolean));
@@ -281,7 +371,8 @@ function isoMasDiasCanvas(ahora,dias){
 async function traerFechasCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
   avisoCanvas('Buscando fechas en Canvas…');
-  let propuestas=[],ramos=0,anunciosSinLeer=0,eventosSinLeer=0;
+  let propuestas=[],ramos=0,anunciosSinLeer=0,eventosSinLeer=0,ultimoFallo=null;
+  const sinTareas=[];
   const estado=S,cuenta=currentUser?.id||null;
   const ctx={estado,cuenta:currentUser?.id,periodo:semester(),tenant:S.tenant};
   // La revisión de sección y equipo reemplaza la vista de Ajustes: después de
@@ -299,7 +390,13 @@ async function traerFechasCanvas(vistaVigente=()=>true){
       const ramo=(estado.ramos||[]).find(r=>cursoCanvasParaRamo(r,cursos)?.id===c.id);
       if(!ramo)continue;
       ramos++;
-      const tareas=await canvasGet(`courses/${c.id}/assignments`,{bucket:'future',per_page:100});
+      let tareas=[];
+      try{tareas=listaCanvas(await canvasGet(`courses/${c.id}/assignments`,{bucket:'future',per_page:100}));}
+      catch(error){
+        if(!vigente())return;
+        if(await fallaTodoCanvas(error))throw error;
+        sinTareas.push(ramo.nombre);ultimoFallo=error;
+      }
       // Sin fechas, Canvas devuelve solo los eventos de hoy.
       let eventos=[];
       try{
@@ -323,7 +420,8 @@ async function traerFechasCanvas(vistaVigente=()=>true){
       lecturas.push({curso:c,ramo,tareas,eventos,anuncios});
       for(const k of Object.keys(conteos))conteos[k]+=r.conteos[k]||0;
     }
-  }catch(e){if(vigente())await avisarErrorLecturaCanvas(e,'No pudimos leer las fechas. Revisa la conexión e inténtalo de nuevo.');return;}
+    if(ramos&&sinTareas.length===ramos)throw ultimoFallo;
+  }catch(e){if(vigente())await avisarErrorLecturaCanvas(e,'No pudimos leer las fechas. Revisa la conexión e intenta de nuevo.');return;}
   if(!vigente())return;
   // Guardar la sección puede completar fechas oficiales; las propuestas se
   // vuelven a calcular antes de abrir la revisión, sin reutilizar un destino ya fechado.
@@ -341,7 +439,7 @@ async function traerFechasCanvas(vistaVigente=()=>true){
   propuestas=proponer(new Date());
   avisoAnunciosCanvas=anunciosSinLeer?'No pudimos leer los anuncios de '+anunciosSinLeer+' curso'+(anunciosSinLeer===1?'':'s')+'.':'';
   const avisoEventos=eventosSinLeer?'No pudimos leer los eventos del calendario de '+eventosSinLeer+' curso'+(eventosSinLeer===1?'':'s')+'.':'';
-  const avisos=[avisoEventos,avisoAnunciosCanvas].filter(Boolean).join(' ');
+  const avisos=[avisoCursosSinLeerCanvas('las evaluaciones',sinTareas),avisoEventos,avisoAnunciosCanvas].filter(Boolean).join(' ');
   track('canvas_fechas',{propuestas:propuestas.length,sin_fecha:conteos.sinFecha,pasadas:conteos.pasadas,
     duplicadas:conteos.duplicadas,sin_destino:conteos.sinDestino,eventos:conteos.eventos,no_evaluacion:conteos.noEvaluacion,anuncios:propuestas.filter(p=>p.origen==='canvas-anuncio').length,anuncios_sin_leer:anunciosSinLeer});
   const continuar=()=>{

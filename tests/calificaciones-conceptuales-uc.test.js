@@ -21,7 +21,7 @@ const ctx={
   setTimeout,clearTimeout,console,getComputedStyle:()=>({getPropertyValue:()=> '0ms'}),
 };
 vm.createContext(ctx);
-['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'].forEach(f=>vm.runInContext(leer(f),ctx,{filename:f}));
+['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js'].forEach(f=>vm.runInContext(leer(f),ctx,{filename:f}));
 const run=s=>vm.runInContext(s,ctx);
 run('save=()=>{};track=()=>{};closeModal=()=>{};openModal=()=>{};showToast=()=>{};animarPromedio=()=>{};mostrarEcoGpa=()=>{};renderHome=()=>{};renderAgenda=()=>{};');
 let ok=0,fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(c)ok++;else fail++};

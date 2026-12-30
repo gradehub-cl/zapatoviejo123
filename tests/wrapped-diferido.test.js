@@ -43,7 +43,7 @@ const cargador=fuente.slice(fuente.indexOf('function versionCargaDiferida'),fuen
   +fuente.slice(fuente.indexOf('const _diferidosPendientes'),fuente.indexOf('function panelProfesorCargado'));
 async function probar(){
   let responder='ok';
-  const ctx={toasts:[],showToast(t){ctx.toasts.push(t);},
+  const ctx={toasts:[],setTimeout,clearTimeout,showToast(t){ctx.toasts.push(t);},
     document:{querySelector:()=>({content:'abc1234'}),createElement:()=>({remove(){}}),
       head:{appendChild(s){setTimeout(()=>{
         if(responder==='ok'){vm.runInContext('function abrirWrapped(x){return "real:"+x;}',ctx);ctx.GH_CARGADO={'wrapped.js':true};}

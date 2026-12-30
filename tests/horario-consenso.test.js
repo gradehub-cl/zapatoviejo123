@@ -39,7 +39,7 @@ chk('el horario se describe con días y hora de inicio',run(`armadorManualDescri
 
 run('armadorManualPintarGrilla()');
 const zona=el('am-grilla-zona').innerHTML;
-chk('la grilla pide la sección del ramo activo',/id="am-seccion"/.test(zona)&&/Sección de Cálculo Diferencial/.test(zona));
+chk('la grilla pide la sección del ramo activo',/id="am-seccion"/.test(zona)&&/Sección<span class="am-de-ramo"> de Cálculo Diferencial/.test(zona));
 chk('y muestra lo que pusieron otros',/Lo que pusieron otros de tu U/.test(zona)&&/Confirmado por 4 estudiantes/.test(zona));
 
 // Tomar la sugerencia de la sección 1.
@@ -67,4 +67,4 @@ chk('la RPC exige sesión y no la ve anon',/auth\.uid\(\) is not null/.test(sql)
 chk('la RPC no devuelve user_id',!/returns table \([^)]*user_id/.test(sql));
 chk('la tabla cache tiene RLS y sin permisos',/alter table public\.horario_consenso_cache enable row level security/.test(sql)&&/revoke all on table public\.horario_consenso_cache from public, anon, authenticated/.test(sql));
 
-console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
+console.log(`\n${ok} ok, ${fail} fail`);setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app

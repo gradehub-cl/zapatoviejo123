@@ -31,7 +31,9 @@ const ctx={console,URL,Intl,S:{tenant:'uc',get ramos(){throw Error('No leer ramo
  openModal(){},setTimeout(f,ms){const id=++timerId;timers.set(id,{f,ms});return id;},clearTimeout(id){timers.delete(id);},
  IntersectionObserver:class{constructor(cb,opts){this.cb=cb;this.opts=opts;this.nodes=[];observers.push(this);}observe(n){this.nodes.push(n);}disconnect(){}},
  supabaseClient:{rpc:async(n,p)=>{calls.push({n,p});if(n==='directorio_perfiles')return {data:null,error:{code:'42883'}};return {data:true,error:null};}}};
-vm.createContext(ctx);const run=s=>vm.runInContext(s,ctx);run(fuente);
+vm.createContext(ctx);const run=s=>vm.runInContext(s,ctx);
+// esqueletoHTML vive en app.js, que en producción va antes de marketplace.js: desde el 2026-12-22 la web también pinta el esqueleto de Clases.
+run(fs.readFileSync(require('node:path').join(__dirname,'../src/app/estado-y-notas.js'),'utf8').match(/function esqueletoHTML[\s\S]*?\n}/)[0]);run(fuente);
 const base={id:'pagado',estado:'publicado',titulo:'Cálculo sintético',descripcion:'Apoyo',ramos_siglas:['MAT1620'],precio_clp:15000,ubicacion:'online',contacto_tipo:'email',contacto_valor:'prueba@example.com',publicado_at:'2026-09-01T00:00:00Z',vence_at:'2099-01-01T00:00:00Z'};
 ctx.fixtures=[base,{...base,id:'gratis',precio_clp:0},{...base,id:'presencial',ubicacion:'presencial',precio_clp:20000},{...base,id:'pausado',estado:'pausado'}];
 // Una clase híbrida no puede desaparecer al elegir Online ni Presencial.

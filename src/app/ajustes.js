@@ -1,5 +1,14 @@
+// Va en herramientas.js, que se baja después de abrir la app (ver
+// entradas-herramientas.js, con lo que se llama desde afuera).
 
 let _repintarSettings=null;
+// ¿Hay algo en Ajustes que se perdería al cerrar? Solo lo que va con «Guardar»
+// (nombre, universidad, carrera, semestre); lo demás se guarda al tocarlo.
+let _cambiosAjustes=null;
+function ajustesSinGuardar(){
+  const modal=document.getElementById('modal');
+  return !!(_cambiosAjustes&&modal&&modal.classList.contains('open')&&document.querySelector('.settings-shell')&&_cambiosAjustes());
+}
 // Repinta Ajustes solo si está abierto de verdad. Sin la guarda, llamarla con el
 // modal cerrado le escribiría encima a la siguiente ventana que se abra.
 function renderSettingsSiAbierto(){
@@ -8,9 +17,6 @@ function renderSettingsSiAbierto(){
   if(!document.querySelector('.settings-shell'))return;
   _repintarSettings();
 }
-// Avisos de Amigos: solo con su SQL aplicado y el plugin de la app.
-function avisosAmigosEnAjustes(){return typeof amigosAvisosDisponible!=='undefined'&&amigosAvisosDisponible&&typeof pluginAvisosAmigos==='function'&&!!pluginAvisosAmigos();}
-function avisosSeccionDisponible(){return avisosAmigosEnAjustes()||(typeof avisosPruebasDisponibles==='function'&&avisosPruebasDisponibles());}
 function openSettings(){
   const initialSection=arguments[0];
   // Quien abre una sección directo (la pestaña Perfil) puede pedir que la flecha
@@ -41,7 +47,7 @@ function openSettings(){
     perfil:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.4 3.5-5.3 7.5-5.3s6.7 1.9 7.5 5.3"/></svg>',
     profesor:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/></svg>',
     academico:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    calendario:iconoGoogleCalendar(),
+    calendario:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PERFIL_ICONOS.calendario+'</svg>',
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     // El logo de Claude también en la web (Lucas, 2026-12-15): antes solo en la app.
@@ -57,19 +63,19 @@ function openSettings(){
   // cambia en la misma hoja que abre Perfil, con el plazo dicho antes de escribir.
   const miUsername=typeof amigosVisible==='function'&&amigosVisible()&&amigosEstadoCache&&amigosEstadoCache.username||'';
   const sections=[
-    ['Tu cuenta','perfil','Perfil','Tu nombre y correo de acceso','cambiar nombre correo email'],
+    ['Tu cuenta','perfil','Nombre y correo','Cómo te llamas y con qué correo entras','perfil cambiar nombre apellido correo email'],
     ...(miUsername?[['Tu cuenta','username','Username','@'+esc(miUsername),'nombre de usuario arroba amigos cambiar']]:[]),
     ...(conClave?[['Tu cuenta','clave','Cambiar contraseña','Verifica tu contraseña actual','clave password seguridad']]:[]),
     ['Tu cuenta','agentes','Agentes conectados','Conectar o desconectar un agente','chatgpt claude gemini inteligencia artificial url revocar permisos'],
-    ['Tu cuenta','datos','Datos y cuenta','Respaldos, reinicio y eliminación','exportar importar copia respaldo borrar eliminar cuenta reiniciar dispositivo privacidad terminos profesor compartir notas dejar de compartir pauta ponderaciones programa anonimo consenso bloquear bloqueados desbloquear denunciar'],
+    ['Tu cuenta','datos','Datos y cuenta','Respaldos, reinicio y eliminación','cerrar sesion otros dispositivos sesiones exportar importar copia respaldo borrar eliminar cuenta reiniciar dispositivo privacidad terminos profesor compartir notas dejar de compartir pauta ponderaciones programa anonimo consenso bloquear bloqueados desbloquear denunciar'],
     ['Tu cuenta','profesor','Ofrecer clases o material','Publica en Apoyo: clases, material o tu app','profesor particular clases particulares apoyo material app plataforma ofrecer anuncio tutor postular enseñar dar clases hacer clases'],
     ['Tu semestre','academico','Información académica','Universidad, carrera y semestre','cambiar carrera universidad agregar semestre anterior historial ramos malla cursos obligatorios'],
     ['Tu semestre','calendario','Calendario','Importar fechas o suscribirte','apple google outlook importar archivo ics fechas copiar url suscripcion'],
     ...(canvasSeccionDisponible()?[['Tu semestre','canvas','Canvas',canvasDisponible()?'Ramos, fechas y notas de Canvas UC':'Fechas de '+canvasIcsTenant().nombre,'canvas uc fen token ramos tareas fechas notas programa pesos calendario']]:[]),
     ['La app','apariencia','Apariencia','Modo, acento y fondo','tema claro oscuro sistema color cambiar fondo'],
     // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y se juntan
-    // acá con los de evaluaciones. Solo en la app: en la web no hay avisos.
-    ...(avisosSeccionDisponible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio']]:[]),
+    // acá con los de evaluaciones. En la web dice que llegan en la app.
+    ...(avisosSeccionVisible()?[['La app','avisos','Avisos','Amigos, grupos y evaluaciones','notificaciones avisos push alertas amigos grupos salas solicitudes invitaciones evaluaciones pruebas recordatorio semana domingo']]:[]),
     ['La app','sugerencias','Sugerencias y comentarios','Cuéntanos qué mejorar','ayuda problema reportar falla comentario enviar contactar soporte denunciar abuso']
   ].filter(([,id])=>!soloProfesor||seccionesProfesor.includes(id));
 
@@ -98,7 +104,7 @@ function openSettings(){
       <p class="settings-help">Revisamos cada postulación antes de que puedas publicar.</p>`;
     const estados={
       pendiente:['Tu postulación está en revisión.','Te avisamos cuando la revisemos.'],
-      aprobado:['Estás aprobado como profesor particular.','Preparas tus anuncios en la pestaña <b>Clases</b>.'],
+      aprobado:['Estás aprobado como profesor particular.','Prepara tus anuncios en la pestaña <b>Clases</b>.'],
       rechazado:['Tu postulación no fue aprobada.','Puedes escribirnos desde Sugerencias y comentarios para revisar el motivo.'],
       suspendido:['Tu acceso de profesor está suspendido.','Tus notas y tu semestre siguen igual. Escríbenos si crees que es un error.'],
     };
@@ -114,20 +120,20 @@ function openSettings(){
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-name" value="${esc(settingsName)}" maxlength="30" autocomplete="off" aria-describedby="s-name-hint s-name-error"/></div>
         <p id="s-name-error" role="alert" ${settingsNameError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsNameError)}</p>
-        <p class="settings-name-hint" id="s-name-hint">${soloProfesor?'Es el nombre que ves en tu cuenta.':'Aparece en el saludo de inicio.'}</p>
+        <p class="settings-name-hint" id="s-name-hint">${soloProfesor?'Es el nombre que ves en tu cuenta.':miUsername?'Aparece en tu Inicio y en Amigos.':'Aparece en el saludo de inicio.'}</p>
       </div>
       <label class="modal-label" for="s-apellido">Apellido</label>
       <div class="settings-name-field">
         <div class="modal-input"><input type="text" id="s-apellido" value="${esc(settingsApellido)}" maxlength="60" autocomplete="family-name" autocapitalize="words" aria-describedby="s-apellido-hint s-apellido-error"/></div>
         <p id="s-apellido-error" role="alert" ${settingsApellidoError?'':'hidden'} style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);">${esc(settingsApellidoError)}</p>
-        <p class="settings-name-hint" id="s-apellido-hint">No se muestra a otros estudiantes.</p>
+        <p class="settings-name-hint" id="s-apellido-hint">${soloProfesor?'No se muestra a los estudiantes.':miUsername?(amigosEstadoCache.muestra_apellido===false?'En Amigos lo ven solo tus amigos. Lo cambias en Perfil › Privacidad.':'En Amigos lo ven, junto a tu nombre, las personas de tu universidad.'):'Solo se ve si usas Amigos, y solo en tu universidad.'}</p>
       </div>
       ${guardarBtn()}
       ${currentUser?`<div class="settings-account-access">
         <label class="modal-label" for="s-account-email">Correo de acceso</label>
-        <div class="modal-input"><input type="email" id="s-account-email" value="${esc(currentUser.email||'')}" maxlength="60" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" aria-describedby="s-account-email-help s-account-email-status"/></div>
-        <p class="settings-help" id="s-account-email-help" style="margin:7px 0 10px;">Te mandaremos un enlace a la dirección nueva para confirmarla. Revisa que esté bien escrita: con ella entras y recuperas tu cuenta.</p>
-        <p id="s-account-email-status" role="alert" aria-live="polite" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;"></p>
+        <div class="modal-input"><input type="email" id="s-account-email" value="${esc(currentUser.email||'')}" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" aria-describedby="s-account-email-help s-account-email-status"/></div>
+        <p class="settings-help" id="s-account-email-help" style="margin:7px 0 10px;">${esc(ayudaCorreoCuenta(currentUser))}</p>
+        <p id="s-account-email-status" role="alert" aria-live="polite"${textoCorreoPendiente(currentUser)?'':' hidden'} style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;color:var(--fg2);">${esc(textoCorreoPendiente(currentUser))}</p>
         <button type="button" class="settings-reset-btn" id="s-account-email-save" data-accion="cambiarCorreoCuenta">Cambiar correo</button>
       </div>`:''}`;
     if(section==='academico')return `
@@ -143,7 +149,7 @@ function openSettings(){
       <div id="s-carrera-grid" class="settings-carrera-grid"></div>
       <label class="modal-label">Semestre de carrera</label>
       <div class="sem-grid" id="s-sem-grid"></div>
-      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} data-al-cambiar="marcarVeranoAjustes" data-args="[&quot;$marcado&quot;]"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>Tus ramos de ahora se archivan como ${esc(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4)))}. El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
+      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} data-al-cambiar="marcarVeranoAjustes" data-args="[&quot;$marcado&quot;]"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>${esc(textoVeranoAjustes(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4))))} El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
       ${guardarBtn()}
       <!-- Aparte y al final: no se guarda con el botón de arriba, abre otra hoja.
            Entre Carrera y Semestre partía en dos lo que ese botón guarda, y el
@@ -164,15 +170,18 @@ function openSettings(){
       <div id="s-canvas"><p class="settings-help">Revisando…</p></div>`
       :canvasIcsDisponible()?'<div id="s-canvas-ics"></div>':'<p class="settings-help settings-help-top">Canvas está disponible para '+new Intl.ListFormat('es',{type:'conjunction'}).format(Object.values(CANVAS_ICS_POR_TENANT).map(c=>c.universidad))+'.</p>';
     if(section==='calendario')return `
-      <p class="settings-help settings-help-top">Tus evaluaciones en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas.</p>
+      <p class="settings-help settings-help-top">Tus evaluaciones y tomas de ramos en Google, Apple u Outlook. Se agrega una vez y se actualiza solo cada pocas horas, también el próximo semestre.</p>
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
+      <div class="settings-data-actions"><button type="button" id="s-cal-ver" aria-controls="s-cal-url" data-accion="alternarFeedVisible" disabled>Mostrar URL</button></div>
       <div class="settings-data-actions">
+        <button type="button" data-accion="abrirFeedEnGoogle">Agregar a Google Calendar</button>
+        ${feedAppleDisponible()?'<button type="button" data-accion="abrirFeedEnApple">Agregar a Calendario de Apple</button>':''}
         <button type="button" data-accion="copiarFeedCalendario">Copiar URL</button>
         <button type="button" data-accion="revocarFeedCalendario">Generar una nueva</button>
       </div>
-      <p class="settings-help">En Google Calendar: <b>Otros calendarios · + · Desde URL</b>.</p>
+      <p class="settings-help">Para Outlook u otro calendario, copia la URL y agrégala como calendario <b>desde URL</b> (en Google, desde el computador: <b>Otros calendarios · + · Desde URL</b>).</p>
       <p class="settings-help">Quien tenga esta URL ve tus evaluaciones y fechas. <b>Tus notas no salen nunca.</b> Si se filtra, genera una nueva.</p>`
       :`<p class="settings-help">Inicia sesión para suscribirte.</p>`}
       <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
@@ -180,19 +189,24 @@ function openSettings(){
       <p class="settings-help" style="margin-top:0;">Sube un archivo <b>.ics</b> de tu calendario. Revisas cada fecha antes de agregarla.</p>
       <div class="settings-data-actions" style="margin-bottom:0;">
         <button type="button" data-accion="abrirImportarCalendario">Importar archivo .ics</button>
+        ${fechasUCDisponible()?'<button type="button" data-accion="traerFechasDeLaUC">Buscar mis fechas en la UC</button>':''}
       </div>`;
+    if(section==='avisos'&&!avisosSeccionDisponible())return avisosEnLaWebHTML();
     if(section==='avisos')return `
       ${avisosAmigosEnAjustes()?`<label class="amigos-ajuste" for="amigos-avisos"><span><b>Amigos y grupos</b><small>Solicitudes, invitaciones a grupos y salas nuevas. Nunca tus notas.</small></span>
         <input id="amigos-avisos" type="checkbox" role="switch"${avisosAmigosActivos()?' checked':''}></label>`:''}
       ${avisosPruebasDisponibles()?`${avisosAmigosEnAjustes()?'<div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>':''}
-      <label class="modal-label">Avisos antes de tus evaluaciones</label>
-      <p class="settings-help" style="margin-top:0;">${enAppIOS()?'Para las evaluaciones con hora: último repaso, baño y agua, y el camino a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Solo en este iPhone.'
-        :'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Solo en este teléfono.'}</p>
-      <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-avisos-pruebas" data-accion="alternarAvisosPruebas">${avisosPruebasActivos()?'Desactivar avisos':'Activar avisos'}</button></div>
-      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
+      <label class="amigos-ajuste" for="s-avisos-pruebas"><span><b>Avisos antes de tus evaluaciones</b><small id="s-avisos-detalle">${enAppIOS()?'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
+        :'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</small></span>
+        <input id="s-avisos-pruebas" type="checkbox" role="switch"${avisosPruebasActivos()?' checked':''} data-al-cambiar="alternarAvisosPruebas"></label>
+      <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>
+      <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
+      <label class="amigos-ajuste" for="s-aviso-semana"><span><b>Tu semana, los domingos</b><small>A las 19:00, las evaluaciones que vienen de lunes a domingo. Si no tienes, no llega nada. Solo en este ${enAppIOS()?'iPhone':'teléfono'}.</small></span>
+        <input id="s-aviso-semana" type="checkbox" role="switch"${avisoSemanaActivo()?' checked':''} data-al-cambiar="alternarAvisoSemana"></label>
+      <p class="settings-help" id="s-semana-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
-      <div class="modo-grid" id="s-modo-grid"></div>
+      <div class="modo-grid" id="s-modo-grid" role="radiogroup" aria-label="Claro u oscuro"></div>
       <label class="modal-label accent-picker-label">Color de acento</label>
       <div class="accent-grid" id="s-acento-grid" role="radiogroup" aria-label="Color de acento"></div>
       <label class="modal-label accent-picker-label">Fondo</label>
@@ -218,7 +232,7 @@ function openSettings(){
       :`<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así evitamos spam y podemos entender a qué cuenta corresponde el comentario.</p></div>${contacto}`;
     }
     return `
-      <p class="settings-help settings-help-top">Guarda una copia antes de cambiar de dispositivo.</p>
+      <p class="settings-help settings-help-top">${currentUser?`${soloProfesor?'Tus datos':'Tus ramos y notas'} ya se guardan en tu cuenta. Exporta una copia si la quieres aparte.`:'Guarda una copia antes de cambiar de dispositivo.'}</p>
       <div class="settings-data-actions">
         <button type="button" data-accion="exportarDatos">Exportar mis datos</button>
         <button type="button" data-accion="abrirImportar">Importar datos</button>
@@ -228,37 +242,42 @@ function openSettings(){
           <span class="toggle-label">Compartir mis ponderaciones en forma anónima</span>
           <span class="toggle"><input id="s-compartir-pautas" type="checkbox" role="switch" ${S.aportarPautasAutomaticamente===false?'':'checked'} data-al-cambiar="cambiarCompartirPautas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-pautas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-pautas-ayuda">Se comparten los nombres y porcentajes de las evaluaciones, nunca tus notas. Al apagarlo dejas de aportar nuevas ponderaciones; lo ya aportado se conserva en el consenso anónimo y agregado.</p>
+        <p class="settings-help" id="s-pautas-ayuda">Se comparten los nombres y porcentajes de las evaluaciones, nunca tus notas. Si lo apagas, lo que ya aportaste sigue en el consenso anónimo.</p>
       </div>`:''}
       ${!soloProfesor&&typeof cambiarAnunciosConNotas==='function'&&(typeof recomendacionesEnInicio!=='function'||recomendacionesEnInicio())?`<div class="settings-pautas">
         <label class="toggle-row" for="s-anuncios-notas">
           <span class="toggle-label">Usar mis notas para elegir anuncios</span>
           <span class="toggle"><input id="s-anuncios-notas" type="checkbox" role="switch" ${S.anunciosConNotas===false?'':'checked'} data-al-cambiar="cambiarAnunciosConNotas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-anuncios-notas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-anuncios-notas-ayuda">Las clases particulares recomendadas en Inicio se eligen en este dispositivo según tus ramos y notas; tus notas no se envían para eso. Si lo apagas, no verás recomendaciones en Inicio y puedes seguir buscando en Apoyo.</p>
+        <p class="settings-help" id="s-anuncios-notas-ayuda">Las clases particulares recomendadas en Inicio se eligen en este dispositivo según tus ramos y notas; tus notas no se envían para eso. Si lo apagas, no salen en Inicio y puedes seguir buscando en Apoyo.</p>
       </div>`:''}
       ${typeof enAppNativa==='function'&&enAppNativa()&&typeof cambiarAnaliticaApp==='function'?`<div class="settings-pautas">
         <label class="toggle-row" for="s-analitica">
           <span class="toggle-label">Estadísticas de uso</span>
           <span class="toggle"><input id="s-analitica" type="checkbox" role="switch" ${analiticaApagadaEnEsteTelefono()?'':'checked'} data-al-cambiar="cambiarAnaliticaApp" data-args="[&quot;$marcado&quot;]" aria-describedby="s-analitica-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-analitica-ayuda">Nos dicen qué partes de la app se usan, nunca tus notas, ramos ni tu nombre. Si las apagas, este teléfono deja de enviarlas.</p>
+        <p class="settings-help" id="s-analitica-ayuda">Nos dicen qué partes de la app se usan, nunca tus notas, ramos ni tu nombre. Si las apagas, este dispositivo deja de enviarlas.</p>
       </div>`:''}
       ${currentUser&&!soloProfesor?`<div class="settings-compartidos">
         <label class="modal-label">Compartido con profesores</label>
         <p class="settings-help" style="margin-top:0;">Los profesores a los que les aceptaste el link ven tus notas de los ramos que elegiste.</p>
-        <div id="s-compartidos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando con quién compartes','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
+        <div id="s-compartidos" aria-live="polite">${typeof esqueletoHTML==='function'?esqueletoHTML('Cargando con quién compartes','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>
       <div class="settings-compartidos settings-bloqueos">
         <div class="modal-label" role="heading" aria-level="3">Profesores bloqueados</div>
         <p class="settings-help" style="margin-top:0;">No ves sus clases, perfiles ni anuncios. Para denunciar algo, toca «Denunciar o bloquear» en el anuncio o el perfil, o escríbenos a gradehub.app@gmail.com.</p>
-        <div id="s-bloqueos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando profesores bloqueados','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
+        <div id="s-bloqueos" aria-live="polite">${typeof esqueletoHTML==='function'?esqueletoHTML('Cargando profesores bloqueados','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>`:''}
-      <div class="settings-danger-zone">
+      ${currentUser?`<div class="settings-pautas" style="margin-bottom:22px;">
+        <div class="modal-label" role="heading" aria-level="3">Tus sesiones</div>
+        <p class="settings-help" style="margin-top:0;">«Cerrar sesión» te saca solo de este dispositivo. Si dejaste tu cuenta abierta en otro, ciérrala desde acá.</p>
+        <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" data-accion="confirmarCerrarOtrasSesiones">Cerrar sesión en otros dispositivos</button></div>
+      </div>`:''}
+      ${currentUser?`<div class="settings-danger-zone">
         <div class="settings-danger-label">Zona sensible</div>
         <button type="button" class="settings-danger-btn" data-accion="confirmarEliminarCuenta">Eliminar mi cuenta</button>
         <p>${soloProfesor?'Borra tu cuenta y sus datos, en este dispositivo y en la nube.':'Borra tu cuenta y todas tus notas, en este dispositivo y en la nube.'} No se puede deshacer.</p>
-      </div>
+      </div>`:''}
       ${currentUser?`<div class="settings-reset-zone"><button type="button" class="settings-reset-btn" data-accion="confirmResetApp">Borrar datos de este dispositivo</button><p>Borra los datos de este dispositivo y cierra sesión. ${soloProfesor?'Tus datos':'Tus notas'} en la nube se conservan.</p></div>`:`<div class="settings-danger-zone settings-reset-danger-zone"><div class="settings-danger-label">Zona sensible</div><button type="button" class="settings-danger-btn" data-accion="confirmResetApp">Borrar datos de este dispositivo</button><p>Borra todos tus datos de este dispositivo. No se puede deshacer.</p></div>`}
       <p class="settings-privacy"><a href="/terminos.html" target="_blank" rel="noopener">Términos de uso</a> · <a href="/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p>`;
   }
@@ -292,7 +311,7 @@ function openSettings(){
     document.getElementById('modal-content').innerHTML=`
       <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}${directo?' settings-directo':''}">
         <div id="modal-titulo" class="modal-title settings-modal-title">Ajustes</div>
-        <button type="button" class="settings-cerrar" data-accion="closeModal">Cerrar</button>
+        <button type="button" class="settings-cerrar" data-accion="pedirCerrarModal">Cerrar</button>
       </div>
       <div class="settings-shell${activeSection?' settings-detail-open':''}${directo?' settings-directo':''}">
         <nav class="settings-nav" aria-label="Secciones de Ajustes">
@@ -309,8 +328,9 @@ function openSettings(){
     const search=document.getElementById('settings-search');
     search.oninput=()=>{settingsSearch=search.value;renderSettingsNav();};
     const back=document.querySelector('.settings-back');if(back)back.onclick=()=>{
+      if(activeSection==='canvas'&&volverEnCanvas())return;
       // Si se entró desde afuera a esta misma sección, volver es cerrar.
-      if(volverA&&activeSection===directSection){closeModal();return;}
+      if(volverA&&activeSection===directSection){pedirCerrarModal();return;}
       const previous=activeSection;activeSection='';renderSettings();
       entrarDesde(document.querySelector('.settings-shell'),'pop');
       const option=document.querySelector(`[data-settings-section="${previous}"]`);
@@ -327,8 +347,7 @@ function openSettings(){
       };
       const malla=document.getElementById('s-malla');
       if(malla)malla.onclick=()=>{
-        if(settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre||settingsVerano!==enVerano()
-          ||settingsCarreraNombre!==(S.carreraNombre||null)||settingsName!==S.userName||settingsApellido!==(S.userApellido||'')){
+        if(hayCambios()){
           showToast('Guarda tus cambios en Ajustes antes de ver tu malla.');return;
         }
         openMallaModal();
@@ -352,7 +371,9 @@ function openSettings(){
       if(inp){
         inp.addEventListener('input',()=>{settingsName=inp.value;if(settingsNameError){settingsNameError='';limpiarErrorCampo('s-name','s-name-error');}checkSave();});
         inp.addEventListener('keydown',e=>{if(e.key==='Enter')window.saveSettings();});
-        enfocarEnHoja(inp,()=>inp.select());
+        // En el teléfono abría el teclado con el nombre seleccionado: una letra
+        // lo borraba, y muchas veces se entra solo a mirar el correo.
+        if(punteroDeMouse())enfocarEnHoja(inp,()=>inp.select());
       }
       const ape=document.getElementById('s-apellido');
       if(ape){
@@ -367,8 +388,13 @@ function openSettings(){
   // para que al volver del modal la sección muestre "en revisión" y no siga
   // ofreciendo postular.
   _repintarSettings=renderSettings;
+  _cambiosAjustes=hayCambios;
   openModal();
 
+  function hayCambios(){
+    return settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre||settingsVerano!==enVerano()
+      ||settingsCarreraNombre!==(S.carreraNombre||null)||settingsName!==S.userName||settingsApellido!==(S.userApellido||'');
+  }
   function checkSave(){
     const btn=document.getElementById('s-save-btn');
     // El nombre se valida al guardar para poder explicar qué falta. Dejar el
@@ -383,6 +409,7 @@ function openSettings(){
         const b=document.createElement('button');
         b.type='button';
         b.className='modo-opt'+(modoColor()===val?' sel':'');
+        b.setAttribute('role','radio');b.setAttribute('aria-checked',modoColor()===val?'true':'false');
         b.innerHTML=`<span class="modo-opt-name">${esc(nom)}</span>${sub?`<span class="modo-opt-sub">${esc(sub)}</span>`:''}`;
         b.onclick=()=>setModo(val);
         g.appendChild(b);
@@ -477,7 +504,7 @@ function openSettings(){
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que
     // el buscador de ramos, y el campo de arriba dice qué hacer para verla.
     const elegidaDe=c=>(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
-    const vistas=q?todas.filter(c=>coincideBusquedaCarrera(c,q)):todas.filter(elegidaDe);
+    const vistas=q?ordenarBusquedaCarreras(todas.filter(c=>coincideBusquedaCarrera(c,q)),q):todas.filter(elegidaDe);
     if(!q&&!vistas.length&&settingsCarreraNombre){
       // Declaró algo que no está en la lista oficial: igual tiene que verlo.
       const b=document.createElement('button');
@@ -485,6 +512,9 @@ function openSettings(){
       b.onclick=()=>{const i=document.getElementById('s-carrera-buscar');if(i)i.focus();};
       g.appendChild(b);
     }
+    // Al cambiar de universidad se suelta la carrera anterior: que se note.
+    if(!q&&!vistas.length&&!settingsCarreraNombre)
+      g.innerHTML=`<p class="settings-help" style="margin-top:0;">Todavía no eliges tu carrera en ${esc(TENANTS[settingsTenant].short)}. Escribe su nombre arriba.</p>`;
     vistas.forEach(c=>{
       const elegida=(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
       const b=document.createElement('button');
@@ -504,7 +534,8 @@ function openSettings(){
       g.appendChild(b);
     }
   }
-  window.saveSettings=function(){
+  window.saveSettings=function(escalaConfirmada){
+    escalaConfirmada=escalaConfirmada===true;
     const name=settingsName.trim();
     if(!name){
       settingsNameError='Escribe tu nombre para guardar los cambios.';
@@ -518,12 +549,24 @@ function openSettings(){
       return false;
     }
     const cambioUni=settingsTenant!==S.tenant;
+    // Las notas no se convierten: un 5,5 leído en una escala de 0 a 100 se ve
+    // reprobado. Se avisa antes, porque «tus notas no se tocan» sonaba a que
+    // todo seguía igual.
+    if(cambioUni&&!escalaConfirmada&&contarNotas(S.ramos)&&!gh_mismaEscalaNotas(settingsTenant,S.tenant)){
+      const e=gh_reglasNota(settingsTenant).grade_scale;
+      showConfirm('Cambia la escala de notas',
+        `En ${TENANTS[settingsTenant].short} las notas van de ${e.min} a ${e.max}. Las que ya anotaste no se convierten: van a leerse en esa escala. Si son de tu universidad anterior, archiva ese semestre antes de cambiarte.`,
+        ()=>window.saveSettings(true),{label:'Cambiar igual',focusCancel:true});
+      return false;
+    }
     S.userName=name;S.userApellido=apellido;S.careerSemestre=settingsSem;S.carrera=settingsCarrera;S.carreraNombre=settingsCarreraNombre;S.tenant=settingsTenant;
     // Solo cambia si se tocó: así no se alarga ni se acorta un verano vigente.
-    if(!soloProfesor&&settingsVerano!==enVerano())S.verano=settingsVerano?{hasta:finDeVerano()}:null;
+    if(!soloProfesor&&settingsVerano!==enVerano())cambiarVerano(settingsVerano);
     selectedTenant=settingsTenant;
     applyTheme();
-    save();syncProfile();track('settings_saved',{cambio_universidad:cambioUni});
+    save();syncProfile();
+    if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
+    track('settings_saved',{cambio_universidad:cambioUni});
     closeModal();renderHome();renderStats();renderAgenda();
     showToast('Cambios guardados');
   };
@@ -571,5 +614,34 @@ function abrirCambioClaveCuenta(){
 }
 
 // Antes vivían como dos llamadas dentro de un onclick/oninput.
+// La web no puede avisar: lo que hace la app, y el calendario para quien no la
+// quiere instalar. Los badges son los oficiales de cada tienda.
+function avisosEnLaWebHTML(){
+  const plataforma=plataformaTiendaWrapped();
+  const tiendas=[['ios',WRAPPED_TIENDA_IOS,'marcas/app-store-es.svg','Descargar en el App Store',144],
+    ['android',WRAPPED_TIENDA_ANDROID,'marcas/google-play-es.png','Disponible en Google Play',161]].filter(t=>!plataforma||t[0]===plataforma);
+  return `<p class="settings-help settings-help-top">Los avisos llegan en la app de GradeHub: la noche antes de cada evaluación, y cuando te invitan a un grupo. Entras con esta misma cuenta.</p>
+    <div class="invitacion-tiendas">${tiendas.map(([id,url,img,alt,ancho])=>`<a class="inv-app-badge" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(alt)}" width="${ancho}" height="48"></a>`).join('')}</div>
+    <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
+    <p class="settings-help" style="margin-top:0;">También puedes ver tus evaluaciones en el calendario de tu teléfono o computador, con sus propios avisos.</p>
+    <div class="settings-data-actions"><button type="button" data-accion="openSettings" data-args="${argsAccion('calendario',{volverA:'Perfil'})}">Llevarlas a mi calendario</button></div>`;
+}
 function abrirSemestreAnteriorDesdeAjustes(){closeModal();openSemestreAnteriorModal();}
 function alEscribirSugerencia(){actualizarSugerencia();actualizarCorreoSugerencia();}
+// El aviso de los domingos (ios-avisos-pruebas.js): se prende y se apaga solo acá.
+async function alternarAvisoSemana(){
+  const ln=pluginNotificaciones(),estado=document.getElementById('s-semana-estado'),caja=document.getElementById('s-aviso-semana');
+  if(!ln)return false;
+  const prender=!avisoSemanaActivo();
+  let permiso=null;
+  if(prender)try{permiso=await ln.requestPermissions();}catch(e){}
+  const listo=prender&&!!permiso&&permiso.display==='granted';
+  try{if(listo)localStorage.setItem(CLAVE_AVISO_SEMANA,'1');else localStorage.removeItem(CLAVE_AVISO_SEMANA);}catch(e){}
+  await programarAvisosPruebas();
+  if(caja)caja.checked=avisoSemanaActivo();
+  if(estado)estado.textContent=listo?'Listo. Llega el domingo antes de cada semana con evaluaciones.'
+    :!prender?'Aviso de los domingos desactivado.'
+    :`Para recibirlo, permite las notificaciones de GradeHub en ${enAppIOS()?'la app Ajustes del iPhone':'los ajustes del teléfono'}.`;
+  if(listo||!prender)track(listo?'aviso_semana_activado':'aviso_semana_desactivado');
+  return listo;
+}

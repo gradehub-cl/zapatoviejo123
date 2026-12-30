@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path');
 const raiz=path.join(__dirname,'..');
-const app=fs.readFileSync(path.join(raiz,'app.js'),'utf8');
+const app=(fs.readFileSync(path.join(raiz,'app.js'),'utf8')+fs.readFileSync(path.join(raiz,'herramientas.js'),'utf8'));
 const css=fs.readFileSync(path.join(raiz,'styles.css'),'utf8');
 const sql=fs.readFileSync(path.join(raiz,'supabase/user_feedback.sql'),'utf8');
 let fallos=0;

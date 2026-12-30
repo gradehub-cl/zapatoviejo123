@@ -49,3 +49,16 @@ assert.ok(vm.runInContext("mallaDeCarrera('uandes','UA-INGENIERIA-CIVIL-INDUSTRI
 assert.equal(vm.runInContext("mallaDeCarrera('uandes','ING-UA')",ctx),null,'ING-UA no inventa una malla');
 assert.equal(vm.runInContext("mallaDeCarrera('uai','COM-UA')",ctx),null,'no se cruza con otra universidad');
 console.log('OK: carreras y mallas UAndes oficiales sin perder los códigos guardados');
+
+// Revisión del 2026-12-22: Obstetricia y Puericultura faltaba, y tres carreras
+// cambiaron su malla para Admisión 2027 sin tocar la de quienes ya entraron.
+const nombresUa=g=>Array.from(ctx.carrerasDeclarables('uandes',g),c=>c.n);
+assert.ok(nombresUa(2026).includes('Obstetricia y Puericultura')&&nombresUa(2027).includes('Obstetricia y Puericultura'));
+assert.ok(ctx.mallaDeCarrera('uandes','UA-OBSTETRICIA-Y-PUERICULTURA')[1].includes('Fundamentos de Matronería'));
+for(const n of ['Ingeniería Civil Industrial','Ingeniería Civil en Obras Civiles','Kinesiología']){
+  assert.ok(nombresUa(2026).includes(n)&&!nombresUa(2026).includes(n+' (plan 2027)'),n+': hasta 2026, la de siempre');
+  assert.ok(nombresUa(2027).includes(n+' (plan 2027)')&&!nombresUa(2027).includes(n),n+': desde 2027, la nueva');
+}
+assert.ok(ctx.mallaDeCarrera('uandes','UA-INGENIERIA-CIVIL-INDUSTRIAL')[6].includes('Bases de Datos'),'la malla anterior no cambia');
+assert.ok(ctx.mallaDeCarrera('uandes','UA-INGENIERIA-CIVIL-INDUSTRIAL-2027')[8].includes('Series de Tiempo'));
+console.log('OK UAndes: Obstetricia y planes 2027');

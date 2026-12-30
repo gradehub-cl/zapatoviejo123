@@ -13,20 +13,30 @@ function gh_cumpleMinimo(valor,min){return gh_excelRound(valor+1e-9,1)>=min;}
 // solo absorbe el punto flotante de un 3,0 exacto, no redondea.
 // Un programa puede medir el mínimo a la centésima (`decimales:2`): IIC2233
 // calcula todas sus notas parciales con dos decimales, así que 3,945 cumple
-// 3,95 y 3,944 no.
+// 3,95 y 3,944 no. Si una propuesta trae las dos cosas manda «sin aproximar»,
+// que es lo que se le muestra a la persona: 3,996 no es 4,0.
 function gh_cumpleCompuerta(valor,g){
+  if(g&&g.exacto===true)return valor+1e-9>=g.min;
   if(g&&Number.isInteger(g.decimales)&&g.decimales>=0)return gh_excelRound(valor+1e-9,g.decimales)>=g.min-1e-9;
-  return g&&g.exacto===true?valor+1e-9>=g.min:gh_cumpleMinimo(valor,g.min);
+  return gh_cumpleMinimo(valor,g.min);
 }
 // «Tres o más capítulos bajo 4,0 reprueba» (MED310B). Cuenta las evaluaciones
 // del conjunto que ya tienen nota y quedan bajo el mínimo, medidas como
 // cualquier compuerta. null si ninguna tiene nota todavía.
-function gh_conteoBajoMinimo(g,valorDe){
-  const ids=Array.isArray(g&&g.catIds)?g.catIds:[];
-  const conNota=ids.map(id=>({id,valor:valorDe(id)})).filter(x=>typeof x.valor==='number');
+//
+// `groups_below` cuenta partes del curso en vez de evaluaciones sueltas: Física I
+// de Tecnología Médica (TMA01002) mira el promedio de cada unidad. `valorDeGrupo`
+// recibe las evaluaciones de la parte. Con `cap:'self'` la final es la menor de
+// las que quedaron bajo el mínimo; `tope` ya viene resuelto.
+function gh_conteoBajoMinimo(g,valorDe,valorDeGrupo){
+  const partes=g&&g.type==='groups_below'
+    ?(Array.isArray(g.grupos)?g.grupos:[]).map(x=>({id:x.nombre,nombre:x.nombre,valor:valorDeGrupo(x.catIds)}))
+    :(Array.isArray(g&&g.catIds)?g.catIds:[]).map(id=>({id,valor:valorDe(id)}));
+  const conNota=partes.filter(x=>typeof x.valor==='number');
   if(!conNota.length)return null;
   const bajo=conNota.filter(x=>!gh_cumpleCompuerta(x.valor,g));
-  return {bajo,cuenta:bajo.length,incumple:bajo.length>=g.cantidad};
+  return {bajo,cuenta:bajo.length,incumple:bajo.length>=g.cantidad,
+    tope:g.cap==='self'?Math.min(...bajo.map(x=>x.valor)):g.cap};
 }
 // La nota oficial que ve la persona: redondeada a la décima con margen de punto
 // flotante. Un final de exactamente 3,95 puede llegar como 3,9499999999999993
@@ -90,14 +100,24 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // UDD, DR50/26 (marzo 2026), arts. 36 y 37: examen mínimo 3,0;
   // si no se cumple, la final ES la nota del examen. Respaldo para pautas
   // manuales sin compuerta, solo con una evaluación final inequívoca.
-  udd:{examenFinal:{nombres:['examen','examen final','evaluacion final'],min:3}},
+  // `pesoHabitual`: el mismo reglamento (art. 35 en la edición 2026) exige una
+  // evaluación final en todo ramo, «normalmente» entre 30% y 50%, y ninguna
+  // parcial puede pesar igual o más. Hay excepciones autorizadas, así que no
+  // entra al cálculo: solo sirve para avisar de una pauta sin examen.
+  udd:{examenFinal:{nombres:['examen','examen final','evaluacion final'],min:3,pesoHabitual:[30,50]}},
   // Reglamento General N.º 1 USM (Régimen Curricular, Casa Central; actualizado
   // al 05-05-2003), art. 29: "Las notas en una asignatura se expresarán en
   // términos de una escala de 0 a 100. Para aprobar una asignatura el alumno
   // deberá obtener en ella una nota final igual o superior a 55." El reglamento
   // no dice cómo se aproxima la final: queda la décima de la regla común, que
   // nunca da por aprobado un 54,9.
-  usm:{grade_scale:{min:0,max:100},passing_grade:55},
+  usm:{grade_scale:{min:0,max:100},passing_grade:55},  // UDP, Evaluaciones y reconocimiento académico
+  // (https://estudiantes.udp.cl/formacion-academica/evaluaciones-y-reconocimiento-academico/):
+  // el PGP se pondera por número de sesiones, con tope de 6 CFG. GradeHub
+  // pondera por créditos y así se queda (Lucas, 2026-11-26): solo se avisa.
+  // `gh_reglasNota` no lo copia porque no entra al cálculo; lo lee
+  // `descripcionMetodoGpa`.
+  udp:{promedioGeneral:{aproximado:'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.'}},
 };
 function gh_reglasNota(tenant){
   const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:{};

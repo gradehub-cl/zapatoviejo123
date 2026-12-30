@@ -34,19 +34,23 @@ function cuentaCampanaAdmin(a,ahora=Date.now(),inicios=null){
   const deCampana=c=>t(c)>=Math.min(inicio,pub)&&t(c)<=pub;
   const pagado=cobros.filter(c=>c.estado==='cobrado'&&deCampana(c)).reduce((n,c)=>n+(Number(c.monto_clp)||0),0);
   // Campañas anteriores del mismo anuncio: solo cuenta lo anotado («En deuda»).
-  const deudaAnterior=cobros.filter(c=>c.estado==='deuda'&&!deCampana(c)).reduce((n,c)=>n+(Number(c.monto_clp)||0),0);
+  const deudasAnteriores=cobros.filter(c=>c.estado==='deuda'&&!deCampana(c));
+  const deudaAnterior=deudasAnteriores.reduce((n,c)=>n+(Number(c.monto_clp)||0),0);
   const vig=vigenciaAnuncio(a,ahora),enCurso=vig==='publicado'||vig==='programado';
   const consumido=costo.total,saldo=Math.max(0,consumido-pagado);
   const vence=Date.parse(a.vence_at||''),fin=enCurso?vence:Math.min(Number.isFinite(vence)?vence:ahora,ahora);
   const atrasado=!enCurso&&saldo>0&&Number.isFinite(fin)&&ahora-fin>DIAS_ATRASO_COBRO*864e5;
   const ultimoPago=cobros.filter(c=>c.estado==='cobrado'&&deCampana(c)).map(c=>Date.parse(c.actualizado_at||c.publicado_at)).filter(Number.isFinite).sort((x,y)=>y-x)[0]??null;
-  return {a,costo,consumido,pagado,saldo,deudaAnterior,enCurso,vig,fin,atrasado,ultimoPago,
+  return {a,costo,consumido,pagado,saldo,deudaAnterior,deudasAnteriores,enCurso,vig,fin,atrasado,ultimoPago,
     pagadoPublicacion:cobros.filter(c=>c.estado==='cobrado'&&t(c)===pub).reduce((n,c)=>n+(Number(c.monto_clp)||0),0)};
 }
 function mesChileAdmin(t){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit'}).format(new Date(t));}
 // Totales para las cifras de arriba y para otros paneles (bandeja «Hoy»).
 function porCobrarAdmin(profesores,ahora=Date.now(),inicios=null){
-  const r={debe:0,enCurso:0,topeEnCurso:0,activas:0,terminadasDebe:0,pagadoMes:0,pagadoTotal:0,desde:null,proximo:null,profes:[]};
+  // deudas: cada monto que suma «Te deben», con la fecha de su publicación
+  // (el gráfico «Cobrado por mes» los reparte por mes sin contar distinto).
+  const r={debe:0,enCurso:0,topeEnCurso:0,activas:0,terminadasDebe:0,pagadoMes:0,pagadoTotal:0,desde:null,proximo:null,profes:[],deudas:[]};
+  const anotar=(publicado,monto)=>{if(monto>0)r.deudas.push({t:Date.parse(publicado),monto});};
   const mes=mesChileAdmin(ahora);
   for(const p of profesores||[]){
     const campanas=[];let debe=0,enCurso=0,pagado=0,atrasadas=0,conCosto=0,sinCosto=0;
@@ -59,12 +63,13 @@ function porCobrarAdmin(profesores,ahora=Date.now(),inicios=null){
       if(!k){
         if(a.publicado_at&&costoCampanaClase(a.campana)?.sinCosto){sinCosto++;continue;}
         // Sin cuenta de campaña (anuncio antiguo): solo vale lo anotado «En deuda».
-        const anotado=cobrosAnuncioAdmin(a).filter(c=>c.estado==='deuda').reduce((n,c)=>n+(Number(c.monto_clp)||0),0);
-        debe+=anotado;continue;
+        for(const c of cobrosAnuncioAdmin(a))if(c.estado==='deuda'){const m=Number(c.monto_clp)||0;debe+=m;anotar(c.publicado_at,m);}
+        continue;
       }
       conCosto++;campanas.push(k);pagado+=k.pagado;debe+=k.deudaAnterior;
+      for(const c of k.deudasAnteriores)anotar(c.publicado_at,Number(c.monto_clp)||0);
       if(k.enCurso){enCurso+=k.saldo;r.enCurso+=k.saldo;r.activas++;r.topeEnCurso+=k.costo.tope||0;}
-      else{debe+=k.saldo;if(k.saldo>0)r.terminadasDebe++;if(k.atrasado)atrasadas++;}
+      else{debe+=k.saldo;if(k.saldo>0){r.terminadasDebe++;anotar(a.publicado_at,k.saldo);}if(k.atrasado)atrasadas++;}
       const candidato=!k.enCurso&&k.saldo>0?{k,p,peso:0,t:k.fin}:k.enCurso&&k.saldo>0?{k,p,peso:1,t:k.fin}:null;
       if(candidato&&(!r.proximo||candidato.peso<r.proximo.peso||candidato.peso===r.proximo.peso&&candidato.t<r.proximo.t))r.proximo=candidato;
     }
@@ -78,7 +83,7 @@ function porCobrarAdmin(profesores,ahora=Date.now(),inicios=null){
 const fechaCobroAdmin=t=>new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',timeZone:'America/Santiago'}).format(new Date(t));
 function cuandoTerminoAdmin(k,ahora){
   if(k.enCurso)return Number.isFinite(k.fin)?`termina ${fechaCobroAdmin(k.fin)}`:'activa';
-  const dias=Math.floor((ahora-k.fin)/864e5);
+  const dias=diasEntreFechasClase(diaMetricasChile(k.fin),diaMetricasChile(ahora));
   return dias<=0?'terminó hoy':dias===1?'terminó ayer':`terminó hace ${dias} días`;
 }
 // Barra apilada: pagado | debe | en curso. Partes en proporción del total.
@@ -174,7 +179,7 @@ function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
     showConfirm('¿Deshacer el pago?',`Se quita el pago de ${pesosClase(k.pagadoPublicacion)} de esta publicación y vuelve a quedar por cobrar.`,async()=>{
       try{
         const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'pendiente',p_monto_clp:null});
-        if(r.error||r.data!==true){showToast(r.error?.message||'No se pudo deshacer.',true);return;}
+        if(r.error||r.data!==true){showToast(mensajeErrorAdmin(r.error,'No se pudo deshacer.'),true);return;}
         showToast('Pago quitado');await repintar();
       }catch(e){showToast('No pudimos deshacer el pago. Intenta de nuevo.',true);}
     },{label:'Deshacer',danger:false,focusCancel:true});
@@ -208,7 +213,7 @@ function abrirPagoCampanaAdmin(b,hoja,k,repintar,prefijo='pc'){
     confirmar.disabled=true;
     try{
       const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'cobrado',p_monto_clp:total});
-      if(r.error||r.data!==true){error.textContent=r.error?.message||'No se guardó el pago. Actualiza e intenta de nuevo.';return;}
+      if(r.error||r.data!==true){error.textContent=mensajeErrorAdmin(r.error,'No se guardó el pago. Actualiza e intenta de nuevo.');return;}
       showToast(`Pago de ${pesosClase(v)} registrado`);await repintar();
     }catch(e){error.textContent='No pudimos guardar el pago. Revisa tu conexión.';}
     finally{if(confirmar.isConnected)confirmar.disabled=false;}

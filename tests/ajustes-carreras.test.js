@@ -7,7 +7,7 @@
 // buscador, el mismo que ya existía en el paso 3 del onboarding.
 const fs=require('fs');
 const raiz=__dirname+'/../';
-const app=fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8');
+const app=(fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8'));
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
 console.log('=== Ajustes ofrece lo mismo que el onboarding ===');

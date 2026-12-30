@@ -23,7 +23,7 @@ nombremos.
 - **La clave `sb_publishable_*` en el código.** Es pública por diseño. Todo el
   acceso está restringido a nivel de base de datos: cada cuenta solo alcanza sus
   propias filas, y quien no inició sesión no alcanza ninguna.
-- **Que el código sea legible.** GradeHub corre entero en el navegador. Que se
+- **Que el código sea legible.** La app corre en el navegador. Que se
   pueda leer no es un descuido, es cómo funciona.
 - Faltas de cabeceras que no tengan un impacto concreto que puedas demostrar.
 

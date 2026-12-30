@@ -97,4 +97,21 @@ run(`S.ramos[0].gates.push({type:'group_min',catIds:['t1','lab'],min:4,cap:'self
 chk('el requisito pierde solo la evaluación borrada',val("JSON.stringify(S.ramos[0].gates.find(g=>g.nombre==='Mixto').catIds)")==='["t1"]');
 chk('el del programa sigue igual',val("JSON.stringify(S.ramos[0].gates.find(g=>g.nombre==='Del programa').catIds)")==='["t1","t2"]');
 
+
+console.log('\n=== Al reabrir, los valores del editor hablan en la escala de la universidad ===');
+const reabrir=(tenant,gate)=>{run(`S={tenant:${JSON.stringify(tenant)},ramos:[{id:'e',nombre:'Ramo Sintético',categorias:[
+  {id:'a',nombre:'A',peso:50,directNota:true,notas:[]},{id:'b',nombre:'B',peso:50,directNota:true,notas:[]}],
+  gates:[Object.assign({type:'group_min',origen:'editor',nombre:'Parte',catIds:['a','b']},${JSON.stringify(gate)})]}]};`);
+  return val('requisitosGrupoEditor(S.ramos[0])[0]');};
+let q=reabrir('usm',{min:55,cap:'self',efecto:'reemplazar'});
+chk('USM: un mínimo de 55 se reabre como «55», no «55,0»',q.min==='55');
+chk('USM: «reemplazar» deja el tope en 54, no 3,9',q.efecto==='reemplazar'&&q.tope==='54');
+q=reabrir('usm',{min:55,cap:50});
+chk('USM: un tope de 50 se reabre como «50»',q.tope==='50'&&q.efecto==='tope');
+chk('USM: un requisito nuevo dice «55» y tope «54»',val('requisitoGrupoVacio().min')==='55'&&val('requisitoGrupoVacio().tope')==='54');
+q=reabrir('uc',{min:4,cap:'self',efecto:'reemplazar'});
+chk('UC: un mínimo de 4 se reabre como «4,0» y el tope como «3,9»',q.min==='4,0'&&q.tope==='3,9');
+q=reabrir('uc',{min:4.25,cap:3.5});
+chk('UC: 4,25 sigue 4,25 y un tope de 3,5 queda «3,5»',q.min==='4,25'&&q.tope==='3,5');
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

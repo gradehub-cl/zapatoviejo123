@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Horario para la toma de ramos · GradeHub</title>
+<meta name="description" content="Míralo y arma el tuyo con los mismos ramos y secciones. Gratis.">
+<meta property="og:title" content="Te compartieron un horario para la toma">
+<meta property="og:description" content="Míralo sin crear cuenta y arma el tuyo con los mismos ramos y secciones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GradeHub">
+<meta property="og:locale" content="es_CL">
+<meta property="og:url" content="https://gradehub.cl/horario">
+<meta property="og:image" content="https://gradehub.cl/og-horario.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GradeHub: arma tu horario con tu grupo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#080809" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- El horario que alguien compartió desde el armador (compartir-horario.js),
+     sin cuenta ni app.js. Va en el #fragmento: no llega al servidor. La
+     medición recibe la dirección sin él. -->
+<script async src="/ga/gtag.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-TS791S6PDM', { server_container_url: location.origin + '/ga', page_location: location.origin + '/horario', page_title: 'Horario compartido' });
+</script>
+<style>
+:root{color-scheme:light dark;--fondo:#fff;--tarjeta:#fff;--celda:#f4f4f6;--borde:#e7e7e9;--texto:#19191c;--texto2:#54545b;--primario:#0d7a6b;--sobre:#fff;--mezcla:#fff;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root{--fondo:#080809;--tarjeta:#111113;--celda:#151518;--borde:#27272c;--texto:#f1f1f3;--texto2:#b4b4bd;--primario:#2dd4bf;--sobre:#04231e;--mezcla:#111113}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.45 var(--font-ui);-webkit-text-size-adjust:100%}
+main{max-width:60rem;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.marca{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--texto);font-weight:650;letter-spacing:-.02em;text-decoration:none}
+.marca img{display:block;border-radius:8px}
+h1{margin:12px 0 4px;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.12;letter-spacing:-.03em;overflow-wrap:anywhere}
+#resumen{margin:0 0 20px;color:var(--texto2);font-variant-numeric:tabular-nums}
+.cuerpo{display:grid;gap:24px}
+.grilla{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+.grilla th{padding:4px 0;color:var(--texto2);font-size:.8125rem;font-weight:600}
+.grilla thead th:first-child{width:44px}
+.grilla tbody th{padding-right:6px;font-size:.75rem;font-weight:500;text-align:right}
+.grilla td{height:46px;padding:2px;border-radius:8px;background:var(--celda);text-align:center;font-size:clamp(.5rem,2.8vw,.6875rem);font-weight:650;line-height:1.2;letter-spacing:-.02em;overflow:hidden;overflow-wrap:anywhere}
+.grilla td.con{background:color-mix(in srgb,var(--c) 20%,var(--mezcla));box-shadow:inset 3px 0 0 var(--c)}
+.grilla td.ayu{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,var(--mezcla))}
+.leyenda{margin:6px 0 0;color:var(--texto2);font-size:.8125rem}
+.ramos{list-style:none;margin:0;padding:0;border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta)}
+.ramos li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 14px}
+.ramos li+li{border-top:1px solid var(--borde)}
+.punto{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ramos div{flex:1;min-width:0}
+.ramos b{display:block;font-size:1rem;font-weight:600;line-height:1.3}
+.ramos small{color:var(--texto2);font-size:.875rem;font-variant-numeric:tabular-nums}
+.nrc{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--borde);border-radius:10px;background:none;color:var(--texto);font:inherit;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.barra{position:fixed;inset:auto 0 0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--fondo);border-top:1px solid var(--borde)}
+.barra div{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:26rem;margin:0 auto}
+#armar{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:8px 16px;border-radius:12px;background:var(--primario);color:var(--sobre);font-weight:650;text-align:center;text-decoration:none}
+#app{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--primario);font-size:.9375rem;font-weight:600;text-decoration:none}
+.nota{margin:16px 0 0;color:var(--texto2);font-size:.875rem}
+a:focus-visible,button:focus-visible{outline:3px solid var(--primario);outline-offset:2px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+.c0{--c:#2563eb}.c1{--c:#7c3aed}.c2{--c:#db2777}.c3{--c:#0891b2}.c4{--c:#4f46e5}.c5{--c:#c026d3}.c6{--c:#64748b}.c7{--c:#0369a1}
+@media(prefers-color-scheme:dark){.c0{--c:#6d9bff}.c1{--c:#a78bfa}.c2{--c:#f472b6}.c3{--c:#22b8d6}.c4{--c:#8b8cf8}.c5{--c:#e07af0}.c6{--c:#94a3b8}.c7{--c:#38a9e4}}
+@media(min-width:820px){.cuerpo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.grilla td{height:54px;font-size:.8125rem}.barra{position:static;border:0;padding:24px 0 0}.barra div{margin:0}main{padding-bottom:48px}}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="/"><img src="/icon.svg" alt="" width="32" height="32">GradeHub</a>
+  <h1 id="titulo">Horario para la toma</h1>
+  <p id="resumen"></p>
+  <div class="cuerpo" id="cuerpo" hidden>
+    <section aria-label="Semana"><div id="grilla"></div><p class="leyenda" id="leyenda" hidden>Con borde: ayudantía.</p></section>
+    <section aria-label="Ramos"><ul class="ramos" id="ramos"></ul>
+      <p class="nota" id="nota"></p></section>
+  </div>
+  <p class="oculto" id="estado" role="status" aria-live="polite"></p>
+  <div class="barra"><div><a id="armar" href="/">Arma tu horario gratis</a><a id="app" hidden>Ya tengo la app</a></div></div>
+</main>
+<script src="/horario.js"></script>
+</body>
+</html>

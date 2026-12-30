@@ -90,7 +90,7 @@ let ok=0;const paso=n=>{ok++;console.log('  OK   '+n);};
   const fuentes=[];const recorrer=d=>{for(const f of fs.readdirSync(path.join(raiz,d),{withFileTypes:true})){
     const p=path.join(d,f.name);if(f.isDirectory())recorrer(p);else if(/\.(js|html|swift)$/.test(f.name))fuentes.push(p);}};
   for(const d of ['src','functions/mcp'])recorrer(d);
-  for(const f of ['index.html','profes.html','centros.html','calculadora.html','preguntas.html','unirse.js'])if(fs.existsSync(path.join(raiz,f)))fuentes.push(f);
+  for(const f of ['index.html','profes.html','centros.html','calculadora.html','nota-examen.html','promedio.html','preguntas.html','unirse.js'])if(fs.existsSync(path.join(raiz,f)))fuentes.push(f);
   for(const f of fuentes){const t=read(f);
     assert(!/exportar_programas|programas_catalogo_completo|trampa_registrar/.test(t),f+' llama a un señuelo');
     // El MCP sí llama /api/v1/ de Canvas, pero en el host de la U, no el nuestro.

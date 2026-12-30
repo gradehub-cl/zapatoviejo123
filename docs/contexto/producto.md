@@ -1,8 +1,7 @@
 # Dirección del producto
 
-> Extraído de `docs/contexto.md` sin cambiar el contenido. Sus fechas, cifras y
-> estados describen el momento en que se anotaron: verifica el código y git
-> antes de tratarlos como actuales. [Índice](../contexto.md).
+> Decisiones con su fecha; el estado de avisos y widgets se revisó el 2026-12-22.
+> Verifica el código y git antes de tratarlas como actuales. [Índice](../contexto.md).
 
 ### Hacia dónde va el producto
 
@@ -21,12 +20,9 @@ pasa alrededor de una evaluación, porque es el único que tiene las
 ponderaciones. Una función que podría vivir igual de bien en una app de notas
 genérica es una función que se va a comparar con gigantes y va a perder.
 
-**Notificaciones y widgets NO son del mismo tamaño.** Las notificaciones se
-pueden hacer sin tienda: iOS las soporta en PWA desde 16.4 si el estudiante la
-agregó a su pantalla de inicio, `sw.js` ya existe —solo le falta el handler de
-push— y Supabase trae `pg_cron` instalado para disparar el aviso diario. Los
-widgets, en cambio, **no se pueden hacer desde una PWA**: los de iOS necesitan
-WidgetKit y una app nativa. O sea, widgets implica App Store, y eso arrastra
-US$99 al año, la revisión de Apple —que rechaza envoltorios de sitios web— y su
-comisión sobre pagos digitales, que choca con la decisión de monetización
-todavía abierta. Notificaciones primero; widgets solo si se decide ir a nativo.
+**Avisos y widgets viven en la app.** Cuando se escribió esto GradeHub era solo
+web, y los widgets obligaban a ir a una app nativa. Ese paso ya se dio: la app
+está en las tiendas, con avisos push (`supabase/functions/avisos-push`) y widgets
+de iOS (`ios/App/GradeHubWidgets`). Lo demás va a la web y a la app por igual; la
+regla vigente está en [AGENTS.md](../../AGENTS.md). `sw.js` sigue sin recibir
+avisos push, así que la web instalada no los tiene.

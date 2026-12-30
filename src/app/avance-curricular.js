@@ -72,6 +72,19 @@ function ordenSemestre(label){
   return p?p.anio*10+({v:0,1:1,2:2})[p.periodo]:null;
 }
 
+// El primer semestre que todavía no se puede importar. semester() es el último
+// que empezó, así que en enero y febrero bloqueaba 2026-2, ya terminado, como
+// «en curso»; y en marzo dejaba importarlo con sus ramos aún sin archivar, y al
+// archivarlos quedaba repetido. Mandan los ramos actuales, hasta donde diga la
+// fecha: desde el 15 de diciembre y el 15 de julio el semestre ya cerró. El día
+// es el de Chile, como en el conector: el reloj del teléfono puede estar en otra zona.
+function semestreEnCursoAvance(estado=S,fecha=new Date()){
+  const [y,mes,dia]=fechaHorarioChile(fecha).split('-').map(Number),m=mes-1,quincena=dia>=15;
+  const hoy=m<=1?etiquetaSemestre(y,'v'):m===11&&quincena?etiquetaSemestre(y+1,'v'):
+    m<6||(m===6&&!quincena)?`${y}-1`:`${y}-2`;
+  const ramos=(estado.ramos||[]).length?etiquetaPeriodoRamos(estado):null;
+  return ramos&&ordenSemestre(ramos)<ordenSemestre(hoy)?ramos:hoy;
+}
 // Por qué una fila no se puede importar; null si se puede.
 function bloqueoAvance(fila,historial,actual){
   if(!fila.periodo)return 'sin-semestre';
@@ -98,8 +111,70 @@ function ramosHistorialAvance(filas){
   }));
 }
 
+// Las finales que la UC ya publicó de los ramos que siguen en Inicio (Lucas,
+// 2026-12-23). No entran al historial desde acá: rellenan la hoja de archivar,
+// donde se revisan y se guardan. Los «agregados al final» son de otro semestre.
+// → {label, notas: Map(id del ramo → nota), total} o null. No escribe nada.
+function notasUCDelSemestre(filas,label=etiquetaCierreRamos()){
+  if(S.tenant!=='uc'||!(S.ramos||[]).length)return null;
+  const orden=ordenSemestre(label);if(orden===null)return null;
+  const porSigla=new Map((filas||[]).filter(f=>ordenSemestre(f.periodo)===orden&&notaPortalValida(f.nota)).map(f=>[f.sigla,f.nota]));
+  const dudosos=ramosDudososCierre(),propios=S.ramos.filter(r=>dudosos.get(r.id)!==false);
+  const notas=new Map(propios.map(r=>[r.id,porSigla.get(siglaRamoCanvas(r))]).filter(([,n])=>n!==undefined));
+  return notas.size?{label,notas,total:propios.length}:null;
+}
+// Con todas publicadas se ofrece archivar; con algunas, solo se cuenta.
+function notasUCListas(){return !!(avance.finales&&avance.finales.notas.size===avance.finales.total);}
+function textoNotasUC(f){
+  return f.notas.size===f.total?`La UC ya publicó tus notas finales de ${f.label}. Después las revisas para archivar el semestre.`
+    :`La UC publicó ${f.notas.size} de ${f.total} notas finales de ${f.label}. Cuando estén todas, tráelas de nuevo para archivar el semestre.`;
+}
 let avance={filas:[],bloqueadas:[],omitidos:0};
 let versionLecturaAvance=0;
+// ─── LO QUE DICE LA UC ──────────────────────────────────────────────────────
+// S.registroUC = {aprobadas:[siglas], ppa, fecha}: se guarda al confirmar una
+// ficha. No entra al cálculo de GradeHub: las aprobadas completan la malla y
+// los requisitos (convalidaciones incluidas) y el PPA es solo para comparar.
+function copiarRegistroUC(v){
+  if(!v||typeof v!=='object')return null;
+  const aprobadas=[...new Set((Array.isArray(v.aprobadas)?v.aprobadas:[]).filter(x=>typeof x==='string'&&/^[A-Z]{2,5}\d{2,4}[A-Z]{0,2}$/.test(x)))].slice(0,400);
+  const ppa=typeof v.ppa==='number'&&v.ppa>=1&&v.ppa<=7?Math.round(v.ppa*100)/100:null;
+  const fecha=typeof v.fecha==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)?v.fecha:null;
+  return aprobadas.length||ppa!==null?{aprobadas,ppa,fecha}:null;
+}
+function textoRegistroUC(r){
+  const partes=[
+    r.aprobadas.length?`${r.aprobadas.length===1?'1 ramo que la UC da por aprobado':r.aprobadas.length+' ramos que la UC da por aprobados'} (con convalidados y aprobados sin nota), para tu malla y los requisitos`:'',
+    r.ppa!==null?`tu PPA oficial (${nf(r.ppa,2)}), para compararlo con el nuestro`:''
+  ].filter(Boolean);
+  return partes.length?`También guardamos ${partes.join(' y ')}. No cambian tus notas ni tu promedio en GradeHub.`:'';
+}
+// ─── APROBADOS SIN NOTA ─────────────────────────────────────────────────────
+// S.aprobadosSinNota = {SIGLA:'AAAA-MM-DD'}: lo que la persona marcó con «Ya lo
+// aprobé» en el armador (Lucas, 2026-12-30). Va aparte de registroUC porque
+// cargar otra ficha lo reemplaza entero, y en mapa, no en lista, para que el
+// sync junte lo marcado en dos dispositivos. Solo sirve para requisitos: no
+// entra a ningún promedio.
+const SIGLA_SIN_NOTA_RE=/^[A-Z]{2,5}\d{2,4}[A-Z]{0,2}$/;
+function copiarAprobadosSinNota(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return {};
+  return Object.fromEntries(Object.entries(v).filter(([s,f])=>SIGLA_SIN_NOTA_RE.test(s)&&typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f)).slice(0,100));
+}
+function cambiarAprobadoSinNota(sigla,fecha){
+  const otros={...copiarAprobadosSinNota(S.aprobadosSinNota)};
+  if(fecha)otros[sigla]=fecha;else delete otros[sigla];
+  S.aprobadosSinNota=otros;save();
+}
+// PPA oficial junto al de GradeHub, y un aviso si no calzan.
+function comparacionPPAUC(nuestro){
+  const r=S.tenant==='uc'?S.registroUC:null;
+  if(!r||typeof r.ppa!=='number')return '';
+  const cuando=r.fecha?` al ${r.fecha.split('-').reverse().join('-')}`:'';
+  const dif=typeof nuestro==='number'?Math.abs(Math.round(nuestro*100)-Math.round(r.ppa*100))/100:null;
+  const nota=dif===null?'':dif<0.05?' Calza con el nuestro.'
+    :` No calza con el nuestro (${nf(dif,2)} de diferencia): puede faltar un semestre, créditos de algún ramo, o que hayas tenido notas después de esa fecha.`;
+  return `<p class="stats-hist-vacio">PPA oficial de la UC${esc(cuando)}: <strong>${nf(r.ppa,2)}</strong>.${esc(nota)}</p>`;
+}
 
 function avanceCurricularDisponible(){return !esCuentaProfesor()&&!!AVANCE_CURRICULAR[S.tenant];}
 
@@ -117,11 +192,11 @@ function openAvanceCurricular(){
   // El PDF va primero. La misma ficha y el seguimiento se pueden pegar como texto.
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Cargar tus semestres anteriores</div>
-    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y antes de agregar nada vas a poder revisarlo.</p>
+    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y revisas todo antes de agregarlo.</p>
     ${botonPortalUC('traerAvanceDePortalUC','Traer desde Mi UC')}
     <details class="horario-texto-alt">
       <summary>Prefiero subir el PDF</summary>`:''}
-    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos en tu teléfono: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
+    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. <b>El archivo no sale de tu dispositivo</b> y revisas todo antes de agregarlo.</p>
     <ol class="avance-pasos">
       <li>Abre <a href="${esc(fuente.url)}" target="_blank" rel="noopener">${esc(fuente.sistema)}</a> con tu cuenta UC. Elige tu programa y toca «Consultar».</li>
       <li>Elige la pestaña «${esc(fuente.pestanaFicha)}».</li>
@@ -135,7 +210,7 @@ function openAvanceCurricular(){
     <details class="horario-texto-alt">
       <summary>Pegar texto de ${esc(fuente.portal)}</summary>
       <p class="settings-help" id="m-avance-texto-ayuda">Copia la tabla de ramos con sus encabezados desde «${esc(fuente.pestanaFicha)}». También puedes copiar la página de «${esc(fuente.pestanaAvance)}» con los ramos que ya cursaste.</p>
-      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-avance-leer&quot;,&quot;$this&quot;]"></textarea>
+      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" data-al-escribir="alEscribirAvancePegado" data-args="[&quot;$this&quot;]"></textarea>
       <button type="button" class="btn-cancel" id="m-avance-leer" disabled data-accion="leerAvancePegado">Revisar texto</button>
       <p class="settings-help" id="m-avance-texto-aviso" role="status" aria-live="polite"></p>
     </details>
@@ -145,34 +220,38 @@ function openAvanceCurricular(){
   openModal();
 }
 
+function alEscribirAvancePegado(campo){
+  habilitarSiHayTexto('m-avance-leer',campo);
+  limpiarErrorCampo('m-avance-texto','m-avance-texto-aviso');
+}
+
 async function leerAvancePegado(){
   const campo=document.getElementById('m-avance-texto');
   if(!campo)return;
   const ficha=leerFichaPegada(campo.value);
-  const {filas,omitidos}=ficha||leerAvanceCurricular(campo.value);
-  if(!filas.length){
-    const aviso=document.getElementById('m-avance-texto-aviso');
+  const {filas,omitidos,registro}=ficha||leerAvanceCurricular(campo.value);
+  if(fichaSinRamos(filas,registro)){
     // Distingue "no hay notas" (copió solo los ramos en curso) de "no es el avance".
     const conSiglas=ficha||campo.value.match(SIGLA_AVANCE_RE);
-    if(aviso)aviso.textContent=conSiglas
+    mostrarErrorCampo('m-avance-texto','m-avance-texto-aviso',conSiglas
       ?'No encontramos ramos con nota. Copia la tabla de los ramos cursados con sus encabezados.'
-      :'No reconocimos el texto. Copia la tabla de la ficha o la página de Seguimiento Curricular.';
+      :'No reconocimos el texto. Copia la tabla de la ficha o la página de Seguimiento Curricular.');
     return;
   }
   const vigente=iniciarLecturaAvance(()=>document.getElementById('m-avance-texto')===campo);
-  await revisarFilasAvance(filas,omitidos,vigente);
+  await revisarFilasAvance(filas,omitidos,vigente,registro);
 }
 
 // Lo comparten el texto pegado y la ficha académica en PDF: completa nombre y
 // créditos desde el catálogo, marca lo que no se puede importar y abre la
 // revisión si todavía corresponde a la última lectura de la hoja.
-async function revisarFilasAvance(filas,omitidos,vigente){
+async function revisarFilasAvance(filas,omitidos,vigente,registro){
   if(!vigente())return;
   // El nombre y los créditos oficiales salen del catálogo. Sin él (sin conexión)
   // quedan el nombre leído y créditos en null, igual que un ramo escrito a mano.
   await cargarCursosUC();
   if(!vigente())return;
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   const conDatos=filas.map(r=>{
     const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.
@@ -182,7 +261,10 @@ async function revisarFilasAvance(filas,omitidos,vigente){
   avance={
     filas:conDatos.filter(r=>!r.bloqueo).sort((a,b)=>ordenSemestre(b.periodo)-ordenSemestre(a.periodo)),
     bloqueadas:conDatos.filter(r=>r.bloqueo),
-    omitidos
+    omitidos,
+    // Lo que dice la UC (ficha-academica.js). Solo UC; se guarda al confirmar.
+    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:fechaHorarioChile(new Date())}):null,
+    finales:notasUCDelSemestre(conDatos.filter(r=>r.bloqueo==='en-curso'))
   };
   renderRevisionAvance();
 }
@@ -191,7 +273,7 @@ function textoNoImportadosAvance(){
   const cuenta=b=>avance.bloqueadas.filter(r=>r.bloqueo===b).length;
   const ya=[...new Set(avance.bloqueadas.filter(r=>r.bloqueo==='ya-esta').map(r=>r.periodo))];
   const fuera=[
-    cuenta('en-curso')&&`del semestre en curso (${cuenta('en-curso')})`,
+    cuenta('en-curso')&&!avance.finales&&`del semestre en curso (${cuenta('en-curso')})`,
     cuenta('sin-semestre')&&`sin semestre (${cuenta('sin-semestre')})`,
     // La ficha también deja fuera notas con letra (A, R) y ramos sin créditos.
     avance.omitidos&&`convalidados, retirados o sin nota numérica (${avance.omitidos})`
@@ -218,17 +300,23 @@ function renderRevisionAvance(){
   // Desde una propuesta del agente (agentes-inicio.js) no hay paso anterior:
   // «Atrás» pasa a ser Descartar y se dice de dónde salieron las notas.
   const propuesta=avance.propuesta||null;
+  // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js): se puede
+  // saltar y «Volver» va al paso anterior, no a la pantalla de pegar la ficha.
+  const pasoMiUCAca=!propuesta&&typeof pasoMiUC==='function'&&pasoMiUC()==='pasados';
+  const algoQueGuardar=avance.filas.length||avance.registro||notasUCListas();
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">Revisa antes de guardar</div>
+    ${pasoMiUCAca?encabezadoPasoMiUC('pasados'):''}<div class="modal-title">${pasoMiUCAca&&!algoQueGuardar?'Tus semestres pasados ya están':'Revisa antes de guardar'}</div>
     ${propuesta?`<p class="modal-desc">Tu agente las sacó ${esc(typeof deFuenteAgente==='function'?deFuenteAgente(propuesta.fuente):'de '+propuesta.fuente)}. <b>Todavía no están guardadas.</b></p>`:''}
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin-bottom:10px;">
       ${filas?'Compara con tu portal y desmarca lo que no calce. Se agregan como semestres nuevos a tu historial.':'No hay semestres nuevos para agregar.'}
     </p>
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
+    ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
+    ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
     <div class="modal-btns">
-      ${propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
-      <button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>
+      ${pasoMiUCAca?botonesPasoMiUC('pasados',!!algoQueGuardar):propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
+      ${pasoMiUCAca&&!algoQueGuardar?'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>':'<button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>'}
     </div>`;
   actualizarBotonAvance();
   openModal();
@@ -243,8 +331,9 @@ function marcarAvance(i,marcada){
 function actualizarBotonAvance(){
   const boton=document.getElementById('m-avance-guardar');if(!boton)return;
   const n=avance.filas.filter(r=>r.marcada).length;
-  boton.disabled=!n;
-  boton.textContent=n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
+  // Sin ramos nuevos todavía se puede guardar lo que dice la UC.
+  boton.disabled=!n&&!avance.registro&&!notasUCListas();
+  boton.textContent=!n&&notasUCListas()?`Revisar notas de ${avance.finales.label}`:!n&&avance.registro?'Guardar lo de la UC':n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
 }
 
 function guardarAvanceCurricular(){
@@ -254,14 +343,19 @@ function guardarAvanceCurricular(){
     if(!porSemestre.has(r.periodo))porSemestre.set(r.periodo,[]);
     porSemestre.get(r.periodo).push(r);
   }
-  if(!porSemestre.size)return;
+  const registro=avance.registro||null;
+  const finales=notasUCListas()?avance.finales:null;
+  if(!porSemestre.size&&!registro&&!finales)return;
+  // Una lectura que solo trajo el PPA no borra los ramos aprobados ya guardados.
+  if(registro)S.registroUC=registro.aprobadas.length||!S.registroUC?registro:{...registro,aprobadas:S.registroUC.aprobadas||[]};
   let total=0;
   for(const [label,filas] of porSemestre){
     const ramos=ramosHistorialAvance(filas);
     total+=ramos.length;
     insertarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),manual:true,gpa:gpa(ramos),ramos});
   }
-  save();track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(avance.propuesta?{agente:true}:{})});
+  if(porSemestre.size||registro)save();
+  track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(finales?{finales:finales.notas.size}:{}),...(avance.propuesta?{agente:true}:{})});
   // Primero se guarda y después se marca la propuesta: si la red falla, la
   // persona tiene sus semestres y la propuesta se cierra sola al volver.
   if(avance.propuesta&&typeof quitarPropuestaSemestres==='function'){
@@ -269,8 +363,14 @@ function guardarAvanceCurricular(){
     Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:avance.propuesta.id,p_accion:'aplicada'})).catch(()=>{});
   }
   avance={filas:[],bloqueadas:[],omitidos:0};
-  closeModal();renderHome();renderStats();
-  showToast(`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`);
+  if(registro)track('registro_uc_guardado',{aprobadas:registro.aprobadas.length,ppa:registro.ppa!==null});
+  // Paso de «Traer todo desde Mi UC»: tras guardar sigue el cierre de los pasos.
+  const enPasoMiUC=!finales&&typeof pasoMiUC==='function'&&pasoMiUC()==='pasados';
+  if(!enPasoMiUC)closeModal();
+  renderHome();renderStats();
+  if(finales){archivarConNotasUC(finales);return;}
+  showToast(total?`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`:'Guardamos lo que dice la UC');
+  if(enPasoMiUC){seguirPasoMiUC('guardado');return;}
   // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }

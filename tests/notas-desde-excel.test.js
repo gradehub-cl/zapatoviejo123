@@ -13,7 +13,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:true,ad
   location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
   setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','herramientas.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 // Sync y pantallas viven en otros bundles: acá basta con que no fallen.
 for(const f of ['syncToCloud','renderHome','closeModal','openModal','showToast'])if(typeof ctx[f]!=='function')ctx[f]=()=>{};
 const run=c=>vm.runInContext(c,ctx);
@@ -104,6 +104,31 @@ console.log('\nGuardar sin pisar');
   chk('aplicar de nuevo no pisa: solo llena la casilla libre que quedaba',otra.puestas===1&&rs[0].categorias[1].notas.length===1&&rs[0].categorias[3].notas.length===3);
 }
 
+console.log('\nEscala de 0 a 100 (USM)');
+{
+  const tenantAntes=run('S.tenant');
+  run(`S.tenant='usm'`);
+  const larga=extraer('Cálculo Inventado'+T+'I1'+T+'62\nCálculo Inventado'+T+'I2'+T+'48');
+  chk('USM larga: 62 y 48 son notas',larga.length===2&&larga[0].valor===62&&larga[1].valor===48&&larga[1].evaluacion==='I2');
+  const ancha=extraer(['Ramo'+T+'I1'+T+'I2'+T+'Examen','Cálculo Inventado'+T+'62'+T+'48'+T+'70,5'].join('\n'));
+  chk('USM ancha: el encabezado da las evaluaciones',ancha.length===3&&ancha[0].valor===62&&ancha[1].valor===48&&ancha[2].valor===70.5);
+  const pct=extraer(['I1'+T+'20%'+T+'62','I2'+T+'30%'+T+'48'].join('\n'));
+  chk('USM: «20%» sigue sin ser nota',pct.length===2&&pct[0].valor===62&&pct[1].valor===48);
+  const conEnc=extraer(['Evaluación'+T+'Ponderación'+T+'Nota','I1'+T+'20'+T+'62','I2'+T+'30'+T+'48'].join('\n'));
+  chk('USM: la columna «Ponderación» sin % no es nota',conEnc.length===2&&conEnc[0].valor===62&&conEnc[1].valor===48);
+  const sinEnc=extraer(['I1'+T+'30'+T+'62','I2'+T+'30'+T+'48','Examen'+T+'40'+T+'55'].join('\n'));
+  chk('USM: sin encabezado, la columna que suma 100 junto a otra nota es ponderación',sinEnc.length===3&&sinEnc.map(n=>n.valor).join()==='62,48,55');
+  const suma100=extraer('I1'+T+'62\nI2'+T+'38');
+  chk('USM: notas solas que suman 100 siguen siendo notas',suma100.length===2&&suma100[1].valor===38);
+  const filaPond=extraer(['Ramo'+T+'I1'+T+'I2','Ponderación'+T+'40'+T+'60','Cálculo Inventado'+T+'62'+T+'48'].join('\n'));
+  chk('USM ancha: la fila «Ponderación» no es un ramo',filaPond.length===2&&filaPond.every(n=>n.ramo==='Cálculo Inventado'));
+  chk('USM: fuera de 0 a 100 no entra',extraer('I1'+T+'101\nI2'+T+'250').length===0);
+  const c=calzar('Cálculo Inventado'+T+'I1'+T+'62',ramos());
+  chk('USM: 62 calza con Interrogación 1',c[0].estado==='lista'&&c[0].catId==='c11'&&c[0].valor===62);
+  run(`S.tenant=${JSON.stringify(tenantAntes)}`);
+  chk('de vuelta en 1 a 7, «54» no es nota',extraer('I2'+T+'54').length===0);
+}
+
 console.log('\nPantalla');
 {
   run(`S={...S,tenant:'uc',userName:'Persona Sintética',ramos:${JSON.stringify(ramos())},historial:[]}`);
@@ -112,8 +137,12 @@ console.log('\nPantalla');
   chk('en la app es un enlace discreto',/class="ob-excel-enlace"/.test(run('excelOfertaOnboardingHTML()')));
   chk('sin ramos con pauta no se ofrece',run(`(()=>{const g=S.ramos;S.ramos=[{id:'x',nombre:'Sin pauta',categorias:[]}];const h=excelOfertaOnboardingHTML();S.ramos=g;return h;})()`)==='');
   delete ctx.window.Capacitor;
-  elementos['m-excel-texto']=elemento();elementos['m-excel-aviso']=elemento();
+  // La caja guarda sus atributos para poder revisar aria-invalid y aria-describedby.
+  const conAtributos=()=>{const e=elemento();e.attrs={};e.setAttribute=(k,v)=>{e.attrs[k]=String(v);};e.removeAttribute=k=>{delete e.attrs[k];};return e;};
+  elementos['m-excel-texto']=conAtributos();elementos['m-excel-aviso']=elemento();elementos['m-excel-error']=elemento();
+  elementos['m-excel-aviso'].textContent='El texto no sale de tu dispositivo.';
   run('abrirNotasDesdeExcel()');
+  chk('el formulario trae el error aparte, anunciado',/<p class="calif-error" id="m-excel-error" role="alert"><\/p>/.test(elementos['modal-content'].innerHTML)&&/El texto no sale de tu dispositivo\./.test(elementos['modal-content'].innerHTML));
   elementos['m-excel-texto'].value='Cálculo Inventado\tI1\t5,4\nCálculo Inventado\tTarea extra\t7,0\nQuímica Imaginaria\tI1\t4,0';
   run('revisarNotasDesdeExcel()');
   const html=elementos['modal-content'].innerHTML;
@@ -139,12 +168,70 @@ console.log('\nPantalla');
   chk('abrir desde el enlace parte en blanco',/><\/textarea>/.test(elementos['modal-content'].innerHTML)&&/id="m-excel-leer" disabled/.test(elementos['modal-content'].innerHTML));
   elementos['m-excel-texto'].value='solo texto sin notas';
   run('revisarNotasDesdeExcel()');
-  chk('sin notas, explica qué copiar',/No encontramos notas/.test(elementos['m-excel-aviso'].textContent));
+  // «hola» no trae notas: el error va en su párrafo y marca la caja.
+  elementos['m-excel-texto'].value='hola';
+  run('revisarNotasDesdeExcel()');
+  const caja=elementos['m-excel-texto'];
+  chk('sin notas, explica qué copiar en el párrafo del error',/No encontramos notas/.test(elementos['m-excel-error'].textContent));
+  chk('sin notas, la caja queda marcada y enlazada al error',caja.attrs['aria-invalid']==='true'&&/\bm-excel-error\b/.test(caja.attrs['aria-describedby']));
+  chk('sin notas, el aviso de privacidad sigue',elementos['m-excel-aviso'].textContent==='El texto no sale de tu dispositivo.');
+  caja.value='hola I1';
+  run(`alEscribirNotasExcel(document.getElementById('m-excel-texto'))`);
+  chk('al escribir se borra el error y la marca',elementos['m-excel-error'].textContent===''&&!('aria-invalid' in caja.attrs)&&caja.attrs['aria-describedby']==='m-excel-aviso');
+  chk('al escribir, «Revisar» se habilita',elementos['m-excel-leer'].disabled===false);
+  chk('el aviso de privacidad sigue después de escribir',elementos['m-excel-aviso'].textContent==='El texto no sale de tu dispositivo.');
+  // Sin la columna del ramo, con dos o más ramos, no se sabe de cuál son.
+  elementos['m-excel-texto'].value='I1\t5,4\nI2\t6,1';
+  run('revisarNotasDesdeExcel()');
+  const sinCol=elementos['modal-content'].innerHTML;
+  chk('sin columna de ramo: no dice «Sin ramo»',!/Sin ramo/.test(sinCol)&&!/No encontramos este ramo/.test(sinCol));
+  chk('sin columna de ramo: dice de cuántas notas no sabemos el ramo',/No sabemos de qué ramo son estas 2 notas: copia también la columna con el nombre del ramo\./.test(sinCol));
+  elementos['m-excel-texto'].value='I1\t5,4';
+  run('revisarNotasDesdeExcel()');
+  chk('sin columna de ramo, una nota: en singular',/No sabemos de qué ramo es esta nota:/.test(elementos['modal-content'].innerHTML));
+  elementos['m-excel-texto'].value='Química Imaginaria\tI1\t4,0\nQuímica Imaginaria\tI2\t5,0';
+  run('revisarNotasDesdeExcel()');
+  const otro=elementos['modal-content'].innerHTML;
+  chk('ramo con nombre que no existe: el mensaje de siempre',/No encontramos este ramo en tu semestre, así que no se agregan sus 2 notas: Química Imaginaria\./.test(otro)&&!/No sabemos de qué ramo/.test(otro));
   elementos['m-excel-texto'].value='Cálculo Inventado\tLab 4\t6,0';
   run('revisarNotasDesdeExcel()');
   const fuera=elementos['modal-content'].innerHTML;
   chk('la revisión muestra Lab 4 para elegir y no habilita el guardado',/Elige dónde va/.test(fuera)&&/Lab 4/.test(fuera)&&/class="btn-confirm" disabled/.test(fuera));
+
+  // Elegir, corregir y arrepentirse, sin perder el select ni el foco.
+  run(`S.ramos=${JSON.stringify(ramos())}`);
+  elementos['m-excel-texto'].value='Cálculo Inventado\tI1\t5,4\nCálculo Inventado\tTarea extra\t7,0\nCálculo Inventado\tTrabajo raro\t6,0';
+  run('revisarNotasDesdeExcel()');
+  let foco=null;
+  const paso=(i,catId)=>{
+    foco=null;
+    for(const k of [1,2])elementos['m-excel-cat-'+k]={...elemento(),focus(){foco='m-excel-cat-'+k;}};
+    run(`asignarNotaExcel(${i},'${catId}')`);
+    const h=elementos['modal-content'].innerHTML,[arriba,abajo='']=h.split('Elige dónde va');
+    const sel=(abajo.match(new RegExp(`<select id="m-excel-cat-${i}"[\\s\\S]*?</select>`))||[''])[0];
+    return {h,arriba,sel,marcadas:[...sel.matchAll(/<option value="([^"]*)" selected>/g)].map(m=>m[1]).join()};
+  };
+  let p=paso(1,'c12');
+  chk('al elegir, el select sigue con la opción marcada',!!p.sel&&p.marcadas==='c12');
+  chk('la elegida no se repite arriba',!/Tarea extra/.test(p.arriba)&&/\(I1\)/.test(p.arriba));
+  chk('al elegir, el botón la cuenta y el foco sigue en su select',/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-1');
+  p=paso(1,'c13');
+  chk('se puede cambiar a otra evaluación',p.marcadas==='c13'&&/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-1');
+  p=paso(2,'c12');
+  chk('la segunda se elige sin tocar la primera',p.marcadas==='c12'&&/value="c13" selected/.test(p.h)&&/Guardar 3 notas/.test(p.h)&&foco==='m-excel-cat-2');
+  p=paso(2,'');
+  chk('«No agregar» la deja fuera, con su select y el foco',!!p.sel&&p.marcadas===''&&/Guardar 2 notas/.test(p.h)&&foco==='m-excel-cat-2');
+  const trackAntes=ctx.track;let evento=null;
+  ctx.track=(nombre,datos)=>{if(nombre==='notas_excel_guardadas')evento=plano(datos);};
+  run('guardarNotasDesdeExcel()');
+  ctx.track=trackAntes;
+  chk('guarda en la última evaluación elegida',run('S.ramos[0].categorias[2].notas[0].valor')===7&&run('S.ramos[0].categorias[1].notas.length')===0);
+  chk('el evento cuenta solo las que siguen asignadas',!!evento&&evento.asignadas===1&&evento.notas===2&&evento.sin_calce===1);
+  elementos['m-excel-texto'].value='Cálculo Inventado\tTarea extra\t7,0';
+  run('revisarNotasDesdeExcel()');
+  p=paso(0,'c13');
+  chk('si ninguna calzó sola, se sigue diciendo al elegir a mano',/Ninguna nota calzó sola/.test(p.h)&&/Guardar 1 nota</.test(p.h)&&p.marcadas==='c13');
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
-if(fail)process.exit(1);
+setImmediate(()=>process.exit(fail?1:0)); // sin esperar los temporizadores de la app

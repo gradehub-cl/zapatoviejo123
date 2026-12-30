@@ -39,7 +39,7 @@ function listaAnunciosProfesorHTML(filas,pesos,ahora,filtro,compras){
     <p class="admin-hig-nota profesor-anuncios-estado" role="status" aria-atomic="true" data-profesor-cantidad></p>
     ${filas.length&&!filas.some(f=>f.vista==='activas')?`<p class="profesor-hig-vacio" data-profesor-sin-activas hidden>No tienes anuncios activos.${compras?' Puedes crear uno.':''}</p>`:''}
     <p class="profesor-hig-vacio" data-profesor-vacio hidden></p>
-    <p class="clase-sin-datos" data-profesor-comentarios role="alert" hidden>No pudimos cargar los comentarios de revisión. Vuelve a abrir tu espacio para intentarlo de nuevo.</p>
+    ${filas.some(f=>f.a.comentario_revision_error)?`<div data-profesor-comentarios hidden>${falloCargaHTML('los comentarios de revisión')}</div>`:''}
     <div class="clase-lista">${lista}</div>
   </div>`;
 }
@@ -173,14 +173,16 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
   // la barra lateral y el control de abajo se oculta. El Resumen dice primero
   // lo que pide algo del profesor.
   const enHoja=raiz.id==='modal-content';
-  const enDias=a=>diasRestantesAnuncio(a,ahora);
+  // Días del calendario de Chile, no bloques de 24 h: una campaña que vence
+  // hoy a las 15:00 dice «hasta hoy», no «hasta mañana».
+  const enDias=a=>{const v=Date.parse(a&&a.vence_at||'');return Number.isFinite(v)?diasEntreFechasClase(diaMetricasChile(ahora),diaMetricasChile(v)):null;};
   const porVencer=g.activos.filter(a=>{const d=enDias(a);return d!==null&&d>=0&&d<=3;});
   const devueltos=g.borradores.filter(a=>a.comentario_revision);
   const agotados=g.cerrados.filter(a=>vigenciaAnuncio(a,ahora)==='agotado');
   const pendientesHTML=[
     ...devueltos.map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Devuelto · ${esc(a.comentario_revision)}</small></span>${compras?`<button type="button" class="agent-refresh" data-editar="${esc(a.id)}">Revisar</button>`:''}</li>`),
     ...anuncios.filter(a=>a.edicion_propia&&a.edicion_propia.estado==='rechazada').map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Cambios no aprobados · ${esc(a.edicion_propia.comentario||'')}</small></span>${compras?`<button type="button" class="agent-refresh" data-editar-publicado="${esc(a.id)}">Revisar</button>`:''}</li>`),
-    ...porVencer.map(a=>{const d=enDias(a);return `<li><span><b>${esc(a.titulo||'Sin título')}</b><small>${d<=1?'Campaña por vencer · hasta mañana':`Campaña por vencer · ${d} días`}</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`;}),
+    ...porVencer.map(a=>{const d=enDias(a);return `<li><span><b>${esc(a.titulo||'Sin título')}</b><small>${d<=0?'Campaña por vencer · hasta hoy':d===1?'Campaña por vencer · hasta mañana':`Campaña por vencer · ${d} días`}</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`;}),
     ...agotados.map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Tope alcanzado</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`),
     ...ediciones.map(e=>{const a=anuncios.find(a=>a.id===e.anuncio_id);const fecha=new Date(e.editado_at).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Santiago'});return `<li data-aviso-edicion="${esc(a.id)}"><span><b>${esc(a.titulo||'Sin título')}</b><small>GradeHub editó tu anuncio · ${esc(fecha)}</small></span><button type="button" class="agent-refresh" data-ver-edicion="${esc(a.id)}">Ver anuncio</button></li>`;}),
   ].join('');
@@ -283,6 +285,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
       const e=a.edicion_propia;
       renderBorradorProfesor(raiz,e&&e.datos&&typeof e.datos==='object'?{...a,...e.datos,edicion_estado:e.estado}:a,{propio:true});
     }));
+  raiz.querySelector('[data-profesor-comentarios] [data-fallo-reintentar]')?.addEventListener('click',e=>{e.currentTarget.disabled=true;repintar();});
   raiz.querySelectorAll('[data-pausar]').forEach(b=>
     b.addEventListener('click',()=>pausarAnuncioClase(b.dataset.pausar,repintar)));
   // Volver a publicar = volver a borrador y abrirlo: el anuncio pasa por
@@ -314,7 +317,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
     if(!caja||!caja.isConnected)continue;
     const importe=raiz.querySelector(`[data-costo-campana="${d.a.id}"]`);
     if(importe)importe.textContent=d.costo?pesos(d.costo.total):'No disponible';
-    if(d.error){caja.innerHTML='<p class="clase-sin-datos" role="alert">No pudimos cargar todas las estadísticas. Vuelve a abrir tu espacio para intentarlo de nuevo.</p>';continue;}
+    if(d.error){pintarFalloCarga(caja,'todas las estadísticas',repintar);continue;}
     caja.innerHTML=detalleMetricasClaseHTML(d,pesos,ahora);
   }
 
@@ -331,7 +334,12 @@ async function renderPerfilProfesor(caja){
   const ficha=await perfilProfesorActual();
   if(cuenta!==sesionProfesorClase())return;
   if(!caja.isConnected)return;
-  const p=ficha.ok?await perfilConDirectorio(ficha.perfil):null;
+  if(!ficha.ok){
+    if(ficha.red)pintarFalloCarga(caja,'tu perfil',()=>renderPerfilProfesor(caja));
+    else caja.innerHTML=`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`;
+    return;
+  }
+  const p=await perfilConDirectorio(ficha.perfil);
   if(!caja.isConnected||cuenta!==sesionProfesorClase())return;
   if(!p){caja.innerHTML='';return;}
   if(!tienePerfilCompleto(p)){caja.innerHTML='<p class="profesor-info">Muy pronto vas a poder armar tu perfil público acá.</p>';return;}

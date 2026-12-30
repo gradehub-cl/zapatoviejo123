@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm');
 const h = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const DATA = fs.readFileSync(__dirname + '/../data.js', 'utf8');
 const ENGINE = fs.readFileSync(__dirname + '/../engine.js', 'utf8');
-const APP = fs.readFileSync(__dirname + '/../app.js', 'utf8');
+const APP = (fs.readFileSync(__dirname + '/../app.js', 'utf8')+fs.readFileSync(__dirname + '/../herramientas.js', 'utf8'));
 const AGENDA = fs.readFileSync(__dirname + '/../render-agenda.js', 'utf8');
 const src = DATA + '\n' + ENGINE + '\n' + APP + '\n' + AGENDA;
 new vm.Script(src);
@@ -247,6 +247,15 @@ Object.entries(acentos).forEach(([key,a])=>{
   chk(`${key}: no se confunde con ramos ni semáforo`,
     [a.primary,a.darkPrimary].every(color=>[...vm.runInContext('COLORS',dark),'#2ecc40','#ffc94d','#ff5f7a'].every(c=>separaDe(color,c))));
 });
+// Dos acentos que se ven iguales son una opción de más (#1376: Azul e Índigo).
+// Mismo criterio que identidad contra ramos, en los dos modos.
+const claves=Object.keys(acentos);
+claves.forEach((k1,i)=>claves.slice(i+1).forEach(k2=>{
+  [['claro','primary'],['oscuro','darkPrimary']].forEach(([modo,campo])=>{
+    chk(`${k1} y ${k2} se distinguen en ${modo} (${acentos[k1][campo]} / ${acentos[k2][campo]})`,
+      separaDe(acentos[k1][campo],acentos[k2][campo]));
+  });
+}));
 vm.runInContext('S.acento="violeta";applyTheme()',dark);
 chk('applyTheme aplica la elección guardada',
   P['--primary']===acentos.violeta.darkPrimary&&P['--primary-fg']===acentos.violeta.darkPrimaryFg);
@@ -284,7 +293,7 @@ vm.runInContext('S.fondo="neutro"',dark);
 console.log('\n=== Texto y semáforo legibles en ambos modos ===');
 const semaforo=vm.runInContext('SEMAFORO',dark);
 Object.entries(fondos).forEach(([fondoKey,fondo])=>[['claro',fondo.claro,semaforo.claro],['oscuro',fondo.oscuro,semaforo.oscuro]].forEach(([modo,f,s])=>{
-  ['bg','bg2','card'].forEach(superficie=>{
+  ['bg','bg2','card','agrupado'].forEach(superficie=>{
     chk(`${fondoKey} ${modo}: texto principal sobre ${superficie} ≥7`,ratio(f.fg,f[superficie])>=7);
     chk(`${fondoKey} ${modo}: texto secundario sobre ${superficie} ≥4.5`,ratio(f.fg2,f[superficie])>=4.5);
     chk(`${fondoKey} ${modo}: texto terciario sobre ${superficie} ≥4.5`,ratio(f.fg3,f[superficie])>=4.5);
@@ -379,7 +388,7 @@ for (let d = 10; d <= 70; d++) {
   if (!m) { peorNota = { r: 0, donde: `${nota}: ${c}` }; break; }
   [['claro', varsClaro], ['oscuro', varsOscuro]].forEach(([modo, v]) => {
     const color = hslRgb(Number(m[1]), Number(m[2]), luzResuelta(m[3], v));
-    Object.entries(fondos).forEach(([fk, f]) => ['bg', 'bg2', 'card'].forEach(sup => {
+    Object.entries(fondos).forEach(([fk, f]) => ['bg', 'bg2', 'card', 'agrupado'].forEach(sup => {
       const r = ratio(color, f[modo][sup]);
       if (r < peorNota.r) peorNota = { r, donde: `${nota} en ${fk} ${modo} sobre ${sup}` };
     }));

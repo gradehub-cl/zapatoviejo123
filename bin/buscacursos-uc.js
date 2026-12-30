@@ -86,7 +86,13 @@ function periodoActual(ahora=new Date()){
  const y=Number(p.year),m=Number(p.month);return m<=2?`${y-1}-2`:m<=7?`${y}-1`:`${y}-2`;
 }
 function siguientePeriodo(p){return p.endsWith('-1')?p.slice(0,4)+'-2':String(Number(p.slice(0,4))+1)+'-1';}
-function validarPeriodo(p){if(!/^20\d{2}-[12]$/.test(p))throw Error('Período inválido: usa YYYY-1 o YYYY-2.');return p;}
+// La UC llama «YYYY-3» al TAV (Temporada Académica de Verano) que se dicta en
+// enero de YYYY+1: «2026-3» es el TAV de enero 2027. En la app ese verano se
+// archiva como «2027-v». NO va en la diaria (Lucas, 2026-12-20): la toma del
+// TAV es una sola y de a lo más un ramo, así que al armador le da lo mismo. Se
+// lee a mano (workflow_dispatch con periodo YYYY-3) para tener secciones y profes.
+function periodoTav(p){return /^20\d{2}-2$/.test(p||'')?p.slice(0,4)+'-3':null;}
+function validarPeriodo(p){if(!/^20\d{2}-[123]$/.test(p))throw Error('Período inválido: usa YYYY-1, YYYY-2 o YYYY-3 (TAV).');return p;}
 function validarCobertura(secciones,anterior=0){
  if(!secciones.length||!Number.isSafeInteger(anterior)||anterior<0)throw Error('Corrida vacía o referencia inválida. No se escribe nada.');
  if(secciones.length<anterior*.7)throw Error(`Guarda del 70%: llegaron ${secciones.length} de ${anterior} secciones anteriores. No se escribe nada.`);
@@ -163,6 +169,7 @@ function lecturasTomaConPeriodo(config){
 // GitHub igual recupera la del día o la del bloque. La diaria lee el período
 // actual y el siguiente (periodo null); la de toma, solo el de esa toma.
 function lecturaPendiente(ahora=new Date(),ultimoIntento=null,config=require('./buscacursos-uc-config.js')){
+ if(config.pausa)return null;
  const hoy=partesChile(ahora),ayer=partesChile(sumarMin(ahora,-24*60)),dia=p=>`${p.year}-${p.month}-${p.day}`;
  const objetivos=[{instante:instanteChile(dia(ayer),config.diaria),periodo:null},{instante:instanteChile(dia(hoy),config.diaria),periodo:null},...lecturasTomaConPeriodo(config)].filter(o=>o.instante<=ahora);
  const pendiente=objetivos.sort((a,b)=>b.instante-a.instante)[0];
@@ -190,6 +197,11 @@ async function ultimoIntentoLectura({fetch:pedir=fetch,repo=process.env.GITHUB_R
 }
 async function main(args=process.argv.slice(2)){
  if(args.includes('--programado')){
+  const {pausa}=require('./buscacursos-uc-config.js');
+  if(pausa){
+   if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'ejecutar=false\nperiodo=\n');
+   console.log(`::notice::Lecturas en pausa; no se consulta a la UC. ${pausa}`);return;
+  }
   const ahora=new Date();let ultimo;
   try{ultimo=await ultimoIntentoLectura();console.log(`Último intento de lectura: ${ultimo?ultimo.toISOString():'ninguno reciente'}.`);}
   // Sin GitHub, solo cuenta una lectura vencida en los últimos 10 minutos.
@@ -209,4 +221,4 @@ async function main(args=process.argv.slice(2)){
  console.log(JSON.stringify({periodos:datos.periodos.map(p=>({periodo:p.periodo,leidas:p.secciones.length})),consultas:datos.consultas,duracion_segundos:datos.duracion_segundos,archivo:destino}));
 }
 if(require.main===module)main().catch(e=>{console.error(`::error::${e.message}`);process.exitCode=1;});
-module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda,main};
+module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,periodoTav,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda,main};

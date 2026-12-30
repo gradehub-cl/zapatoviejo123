@@ -17,25 +17,25 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 
 // `estado` es lo que devuelve la RPC agente_datos: el estado del dueño de ESE
 // token y de nadie más. `null` simula token vencido o revocado.
-function servidor(estado) {
+function servidor(estado, motorCompleto = false) {
   const llamadas = [];
   const ctx = {
     console, Response, structuredClone, AbortSignal, leerJson: peticion => peticion.json(),
-    HERRAMIENTAS: [], NOMBRES: ['estado_semestre', 'simular', 'resumen_para_hoy', 'listar_ramos', 'ver_ramo', 'evaluaciones_proximas', 'que_necesito_para_aprobar', 'proponer_pauta', 'agregar_ramo'],
+    HERRAMIENTAS: [], NOMBRES: ['estado_semestre', 'simular', 'resumen_para_hoy', 'listar_ramos', 'ver_ramo', 'evaluaciones_proximas', 'que_necesito_para_aprobar', 'proponer_pauta', 'agregar_ramo', 'puntaje_a_nota'],
     validarPropuestaPauta: () => null,
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => structuredClone(estado) }; },
     module: { exports: {} }, exports: {},
   };
   vm.createContext(ctx);
   vm.runInContext(leer('engine.js'), ctx, { filename: 'engine.js' });
-  ctx.motorCompartido = { gh_crearCalculoRamo: ctx.module.exports.gh_crearCalculoRamo };
+  ctx.motorCompartido = motorCompleto ? ctx.module.exports : { gh_crearCalculoRamo: ctx.module.exports.gh_crearCalculoRamo };
   const src = leer('functions/mcp/[[ruta]].js').replace(/^import .*;\s*$/gm, '').replace(/^export /gm, '');
   vm.runInContext(src + '\n;globalThis.__mcp={onRequestPost};', ctx, { filename: 'mcp.js' });
   return { llamadas, llamar: ctx.__mcp.onRequestPost };
 }
 const TOKEN = 'c'.repeat(64);
-async function tool(estado, name, args) {
-  const s = servidor(estado);
+async function tool(estado, name, args, motorCompleto = false) {
+  const s = servidor(estado, motorCompleto);
   const r = await s.llamar({
     params: { ruta: [TOKEN] },
     request: { json: async () => ({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args || {} } }) },
@@ -302,6 +302,50 @@ const ramo = (nombre, notas, extra = {}) => ({
   llamar = servidorPropuestas({ agente_datos: { cuerpo: null }, retirar_propuesta_agente: { cuerpo: true } });
   rp = await llamar('retirar_propuesta', { id: ID });
   chk('con token muerto se corta antes de retirar', !!rp.cuerpo.error && !rp.llamadas.some(x => x.url.endsWith('/retirar_propuesta_agente')));
+
+  console.log('\n=== Un nombre que calza con dos ramos no elige uno en silencio (2026-12-21) ===');
+  const dosCalculos = { tenant: 'uc', ramos: [ramo('Cálculo I', [5, 5]), ramo('Cálculo II', [3, 3]), ramo('Programación', [6, 6])] };
+  let amb = await tool(dosCalculos, 'que_necesito_para_aprobar', { ramo: 'Cálculo' });
+  chk('«Cálculo» con Cálculo I y II es un error que nombra a los dos', amb.cuerpo.result.isError === true
+    && /Cálculo I, Cálculo II/.test(salida(amb.cuerpo).error) && /Pregunta cuál/.test(salida(amb.cuerpo).error));
+  amb = await tool(dosCalculos, 'simular', { ramo: 'calculo 2', notas: [{ evaluacion: 'Examen', valor: 4 }] });
+  chk('«calculo 2» encuentra Cálculo II (romano = número)', salida(amb.cuerpo).ramo === 'Cálculo II');
+  amb = await tool(dosCalculos, 'ver_ramo', { ramo: 'CALCULO-I' });
+  chk('«CALCULO-I» encuentra Cálculo I, no Cálculo II', salida(amb.cuerpo).nombre === 'Cálculo I');
+  amb = await tool(dosCalculos, 'ver_ramo', { ramo: 'progra' });
+  chk('una parte del nombre sigue sirviendo si calza con un solo ramo', salida(amb.cuerpo).nombre === 'Programación');
+  amb = await tool(dosCalculos, 'ver_ramo', { ramo: 'Física' });
+  chk('un ramo que no está sigue diciendo «No encontré ese ramo»', salida(amb.cuerpo).error === 'No encontré ese ramo');
+  amb = await tool(dosCalculos, 'proponer_pauta', { ramo: 'Cálculo', fuente: 'Programa sintético', evaluaciones: [{ nombre: 'Examen', peso: 100 }] });
+  chk('una propuesta tampoco cae en el Cálculo equivocado', !!amb.cuerpo.error && /más de un ramo/.test(amb.cuerpo.error.message)
+    && !amb.llamadas.some(x => /guardar|propuesta/.test(x.url)));
+
+  console.log('\n=== puntaje_a_nota usa la escala de la cuenta, como la app ===');
+  let pn = await tool({ tenant: 'usm', ramos: [] }, 'puntaje_a_nota', { puntaje: 10, total: 10 }, true);
+  chk('en la USM, 10 de 10 es 100 y no 7', salida(pn.cuerpo).nota === 100 && salida(pn.cuerpo).escala.max === 100);
+  pn = await tool({ tenant: 'usm', ramos: [] }, 'puntaje_a_nota', { puntaje: 5, total: 10 }, true);
+  chk('en la USM, la mitad con 50 % es 55 (la de aprobación)', salida(pn.cuerpo).nota === 55);
+  pn = await tool({ tenant: 'uc', ramos: [ramo('Química', [5, 5], { exigencia: '60 %' })] }, 'puntaje_a_nota', { puntaje: 6, total: 10, ramo: 'Química' }, true);
+  chk('una exigencia guardada como «60 %» se usa, como en la app', salida(pn.cuerpo).exigencia === 60 && salida(pn.cuerpo).nota === 4 && salida(pn.cuerpo).escala === undefined);
+
+  console.log('\n=== «decideAprobar» con la final oficial: 3,95 aprueba en la UC ===');
+  // Prueba 50 % con 3,9 y Tarea 50 % pendiente: con un 1 queda 2,45; con un 7, 5,45.
+  const borde = { tenant: 'uc', ramos: [{ id: 'b', nombre: 'Borde', gates: [], origen: { tenant: 'uc' }, categorias: [
+    { id: 'p', nombre: 'Prueba', peso: 50, directNota: true, notas: [{ id: 'pn', nombre: 'Prueba', valor: 3.9, peso: 1 }] },
+    { id: 't', nombre: 'Tarea', peso: 50, directNota: true, notas: [] },
+  ] }] };
+  const imp = salida((await tool(borde, 'simular', { ramo: 'Borde' }, true)).cuerpo).impacto;
+  chk('la tarea decide si aprueba', imp[0].decideAprobar === true);
+  const borde2 = structuredClone(borde); borde2.ramos[0].categorias[0].notas[0].valor = 6.9;
+  borde2.ramos[0].categorias[1].peso = 1; borde2.ramos[0].categorias[0].peso = 99;
+  const imp2 = salida((await tool(borde2, 'simular', { ramo: 'Borde' }, true)).cuerpo).impacto;
+  chk('una tarea de 1 % con 6,9 en lo demás no decide nada', imp2[0].decideAprobar === false);
+  const borde3 = structuredClone(borde); borde3.ramos[0].categorias[0].notas[0].valor = 3.96;
+  borde3.ramos[0].categorias[1].peso = 1; borde3.ramos[0].categorias[0].peso = 99;
+  // Con un 1 en la tarea: 3,9304 → 3,9; con un 7: 3,9904 → 4,0 oficial. El
+  // promedio crudo (3,99 < 4) decía que no aprobaba ni con un 7.
+  const imp3 = salida((await tool(borde3, 'simular', { ramo: 'Borde' }, true)).cuerpo).impacto;
+  chk('con 3,99 crudo (4,0 oficial) un 7 en la tarea sí aprueba', imp3[0].decideAprobar === true);
 
   console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
   process.exit(fail ? 1 : 0);

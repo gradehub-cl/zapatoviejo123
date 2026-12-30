@@ -39,6 +39,14 @@ async function conteos({url,clave,fetch}){
  for(let inicio=filas.length;inicio<total;){const otra=await peticion(url,clave,'catalogo_uc_secciones?select=periodo&vigente=eq.true&order=periodo,nrc',{fetch,method:'GET',headers:{Range:`${inicio}-${inicio+999}`,'Range-Unit':'items'}});const pagina=await otra.json();if(!pagina.length||inicio+pagina.length>total)throw Error('Referencia incompleta para la guarda del 70%.');for(const f of pagina)conteos[f.periodo]=(conteos[f.periodo]||0)+1;inicio+=pagina.length;}
  return {conteos};
 }
+// El área de Formación General de cada curso va en su propia tabla
+// (supabase/catalogo_uc_areas.sql). Si falta o falla, las secciones ya quedaron.
+async function subirAreas(p,{url,clave,fetch,log}){
+ const pares=[...new Map(p.secciones.filter(s=>s.area_fg).map(s=>[s.sigla+'|'+s.area_fg,{sigla:s.sigla,area:s.area_fg}])).values()];
+ if(!pares.length)return;
+ try{await peticion(url,clave,'rpc/catalogo_uc_areas_cargar',{fetch,method:'POST',body:JSON.stringify({p_periodo:p.periodo,p_filas:pares})});}
+ catch(e){log(`::warning::No se actualizaron las áreas de ${p.periodo}: ${e.message}`);}
+}
 async function subir({datos,url,clave,fetch,catalogo,log=console.log}){
  if(!clave){log('::notice::Falta SUPABASE_SECRET_KEY: no se subió ni modificó nada.');return [];}
  const periodos=prepararLotes(datos,{catalogo,log}),estado=await conteos({url,clave,fetch});
@@ -50,6 +58,7 @@ async function subir({datos,url,clave,fetch,catalogo,log=console.log}){
    await peticion(url,clave,'catalogo_uc_secciones_lotes?on_conflict=carga_id,periodo,nrc',{fetch,method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(lote)});
   }
   const r=await peticion(url,clave,'rpc/catalogo_uc_secciones_consolidar',{fetch,method:'POST',body:JSON.stringify({p_carga_id:carga_id,p_periodo:p.periodo,p_total:p.secciones.length})});resumen.push(await r.json());
+  await subirAreas(p,{url,clave,fetch,log});
  }
  return resumen;
 }

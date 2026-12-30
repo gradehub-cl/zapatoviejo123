@@ -23,8 +23,23 @@ Datos útiles para un agente:
   tus notas, qué universidades sirven y de dónde salen las ponderaciones.
 - [Calculadora de notas por puntaje](https://gradehub.cl/calculadora): convierte
   un puntaje en nota de 1,0 a 7,0 con cualquier exigencia, sin cuenta.
+- [¿Qué nota necesito en el examen?](https://gradehub.cl/nota-examen): la nota
+  mínima en el examen según la presentación y su peso, con las reglas de UC,
+  UChile (Beauchef), UAI, UAndes, UDD y UDP, sin cuenta.
+- [Promedio ponderado](https://gradehub.cl/promedio): promedio de un ramo por
+  porcentajes, o del semestre y el PPA por créditos, sin cuenta.
+- Reglas de notas, examen, asistencia y promedio por universidad, con el artículo
+  del reglamento: [UC](https://gradehub.cl/notas-uc),
+  [U. de Chile, Beauchef](https://gradehub.cl/notas-uchile),
+  [UAI](https://gradehub.cl/notas-uai),
+  [UAndes](https://gradehub.cl/notas-uandes),
+  [UDD](https://gradehub.cl/notas-udd),
+  [UDP](https://gradehub.cl/notas-udp).
 - [Profesores particulares](https://gradehub.cl/profes): cómo anunciar una clase
   a estudiantes que están tomando ese ramo.
+- [Centros de alumnos](https://gradehub.cl/centros): convenio y espacio para un
+  centro de alumnos.
+- [Convenios](https://gradehub.cl/convenios): descuentos de marcas para estudiantes.
 - [Privacidad](https://gradehub.cl/privacidad) y [términos](https://gradehub.cl/terminos).
 
 ## Conectar un agente (MCP)
@@ -33,9 +48,10 @@ GradeHub tiene un servidor MCP para que ChatGPT, Claude, Gemini u otro agente
 lea los ramos, notas y fechas de un estudiante y le proponga cambios.
 
 - Quien conecta es el estudiante, desde la app: Ajustes → Agentes conectados →
-  «Crear URL de conexión». La URL dura 90 días, se muestra una sola vez y se
+  elige su agente → «Crear mi enlace». El enlace dura 90 días, se muestra una sola vez y se
   pega en la configuración de conectores del agente, no en el chat.
-- El agente puede ver el semestre, simular notas, calcular la nota necesaria y
+- El agente puede ver el semestre, el horario, el historial y la malla (y Canvas,
+  si el estudiante lo conecta), simular notas, calcular la nota necesaria y
   dejar avisos en Inicio. Todo cambio (notas, fechas, ponderaciones, ramos)
   queda como propuesta que el estudiante confirma en la app. El agente no puede
   borrar nada.

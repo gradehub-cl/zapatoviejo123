@@ -170,5 +170,19 @@ async function ejecutar(estado,args){
   const labRojo=await llamar({ramos:[catedra2,lab]},'que_necesito_para_aprobar',{ramo:'Dinámica',evaluacion:'Examen',supuestos:[{evaluacion:'Informe final',valor:3}]});
   assert.equal(labRojo.estado,'fuera_de_escala','con el laboratorio bajo su mínimo no hay examen que salve el ramo');
 
+  // Una nota sin porcentaje: el agente la ve, y no recibe una nota necesaria.
+  const conSuelta=ramo('Curso con suelta',[categoria('Prueba',50,[nota('Prueba',6)]),categoria('Examen',50,[])],{notasSueltas:[{id:'s',nombre:'Control 1',valor:2}]});
+  const s1=await llamar({ramos:[conSuelta]},'que_necesito_para_aprobar',{ramo:'Curso con suelta'});
+  assert.equal(s1.estado,'faltan_notas_por_ubicar');
+  assert.equal(s1.promedioNecesario,null);assert.equal(s1.promedioNecesarioRedondeado,null);assert.equal(s1.factibleEnEscala,null);
+  assert.deepEqual(s1.notasSinPorcentaje,[{nombre:'Control 1',valor:2}]);
+  assert.match(s1.avisoSinPorcentaje,/No digas cuánto necesita/);
+  const s2=await llamar({ramos:[conSuelta]},'que_necesito_para_aprobar',{ramo:'Curso con suelta',evaluacion:'Examen'});
+  assert.equal(s2.notaNecesaria,null);assert.equal(s2.estado,'no_calculable');assert.match(s2.motivo,/porcentaje|promedio/);
+  const s3=await llamar({ramos:[conSuelta]},'simular',{ramo:'Curso con suelta'});
+  assert.deepEqual(s3.impacto,[]);assert.ok(s3.avisoSinPorcentaje);
+  const s4=await llamar({ramos:[{...conSuelta,notasSueltas:[{id:'s',nombre:'Control 1',valor:2,noCuenta:true}]}]},'que_necesito_para_aprobar',{ramo:'Curso con suelta'});
+  assert.equal(s4.estado,'alcanzable');assert.equal(s4.avisoSinPorcentaje,undefined);
+
   console.log('OK: el MCP calcula metas con el motor compartido y solo responde por el estado autorizado');
 })().catch(error=>{console.error(error);process.exit(1);});

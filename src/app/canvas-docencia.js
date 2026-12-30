@@ -62,7 +62,7 @@ function abrirRevisionDocenciaCanvas(ramos=S.ramos,alTerminar=null){
   if(!filas.length)return false;
   revisionDocenciaCanvas={filas,alTerminar,estado:S,cuenta:currentUser.id,periodo:semester(),tenant:S.tenant};
   document.getElementById('modal-content').innerHTML='<div class="modal-title">Sección y equipo de Canvas</div>'
-    +'<p class="settings-help">La sección se guarda en tu cuenta. El equipo queda en esta sesión de la app. Informar al profesor se confirma aparte al calificar.</p>'
+    +'<p class="settings-help">La sección se guarda en tu cuenta. El equipo docente se muestra solo mientras tengas abierta la app. Al calificar al profesor te preguntamos aparte si quieres informarle.</p>'
     +filas.map((p,i)=>'<section style="padding:14px 0;border-top:1px solid var(--border);"><h3 style="font-size:1rem;margin:0 0 8px;">'+esc(p.ramo.nombre)+'</h3>'
       +(!p.seccionAntes?'<label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" data-canvas-seccion="'+i+'" checked data-al-cambiar="cambiarSeccionDocenciaCanvas" data-args="'+argsAccion(i,'$marcado')+'"><span>Agregar sección '+p.curso.seccion+'</span></label>':'<p class="settings-help">Sección '+p.seccionAntes+' · se conserva</p>')
       +(p.nueva?listaDocenciaCanvasHTML(p.personas)+'<label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" data-canvas-equipo="'+i+'" checked><span>Mostrar este equipo en mi ficha</span></label>':'')+'</section>').join('')

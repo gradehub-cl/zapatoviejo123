@@ -9,7 +9,10 @@ function avanceEvaluaciones(ramos){
     total+=progreso.total;
     evaluado+=progreso.total-progreso.pending;
   });
-  return {total,evaluado,pct:total>0?Math.round(evaluado/total*100):0};
+  // Mismo criterio que ramoProgress: 100% significa cierre. Con algo pendiente
+  // el redondeo no puede llegar a 100.
+  const pct=total>0?Math.round(evaluado/total*100):0;
+  return {total,evaluado,pct:pct>=100&&total-evaluado>1e-6?99:pct};
 }
 // confirmArchiveSemester agrega lo más reciente al inicio; nunca usar el último
 // elemento del array para comparar el semestre actual.
@@ -59,7 +62,8 @@ function lecturaHistorialPrevio(historial){
 function ramoConPendientesEn(ramo,valor){
   const ausencias=(ramo.ausenciasJustificadas||[]).length?estadoAusenciasJustificadas(ramo):null;
   const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
-  return {...ramo,categorias:(ramo.categorias||[]).map(c=>{
+  // Lo que falta agregar para llegar a 100 % también está por rendirse.
+  return {...ramo,categorias:(calculoRamo.conPesoSinDeclarar(ramo).categorias||[]).map(c=>{
     if(categoriaEximida(ramo,c)||justificadas.has(c.id))return c;
     if(Number.isInteger(c.slots)&&c.slots>1){
       const notas=(c.notas||[]).slice();
@@ -82,7 +86,7 @@ function ramoConPendientesEn(ramo,valor){
 function proyeccionSemestre(ramos){
   const lista=(ramos||[]).filter(r=>notaRegistradaRamo(r)!==null||(r.categorias||[]).length);
   if(!lista.length)return null;
-  const pendientes=lista.some(r=>notaRegistradaRamo(r)===null&&categoriasVigentes(r).some(c=>{
+  const pendientes=lista.some(r=>notaRegistradaRamo(r)===null&&categoriasVigentes(calculoRamo.conPesoSinDeclarar(r)).some(c=>{
     const objetivo=Number.isInteger(c.slots)&&c.slots>1?c.slots:1;
     return (c.notas||[]).filter(n=>n.valor!==null&&n.valor!==undefined).length<objetivo;
   }));

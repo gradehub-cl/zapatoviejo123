@@ -40,9 +40,15 @@ async function evaluar(expression){
   if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
   return r.result.value;
 }
+// Lo que se espera puede no estar aún en la página (hojas.js se baja al abrir la
+// hoja): mientras falte, sigue esperando. Si se acaba el tiempo, dice por qué.
 async function esperar(expression){
-  for(let i=0;i<40;i++){if(await evaluar(expression))return;await delay(100);}
-  throw Error('Timeout: '+expression);
+  let ultimo='';
+  for(let i=0;i<40;i++){
+    try{if(await evaluar(expression))return;ultimo='';}catch(e){ultimo=' · '+e.message.split('\n')[0];}
+    await delay(100);
+  }
+  throw Error('Timeout: '+expression+ultimo);
 }
 const dir=process.env.GH_QA_OUTPUT||path.resolve('.cache/programas-pdf');fs.mkdirSync(dir,{recursive:true});
 const q=s=>`document.querySelector(${JSON.stringify(s)})`;
@@ -61,7 +67,10 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBlockedURLs',{urls:['https://*']});
  for(const ancho of [1440,375])for(const modo of ['claro','oscuro']){
  await cdp('Emulation.setDeviceMetricsOverride',{width:ancho,height:1000,deviceScaleFactor:1,mobile:ancho===375});await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
- await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
+ await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");
+ // El computador va como web y el celular como app: subir el programa sirve en las dos.
+ await evaluar(ancho===1440?semilla.replace('enAppNativa=()=>true','enAppNativa=()=>false'):semilla);
+ assert.equal(await evaluar('enAppNativa()'),ancho!==1440);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
  // El botón solo aparece si no hay ningún programa para el ramo o su sección.
  await esperar("!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton').hidden");
  await evaluar("document.querySelector('.programa-pdf-ficha').scrollIntoView({block:'center'})");await delay(300);await captura('ficha-sin-programa-'+ancho+'-'+modo+'.png');
@@ -165,7 +174,9 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});
  await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);
  const documento=fs.readFileSync('.cache/programa-sintetico.pdf').toString('base64');
- await evaluar(`S.tenant='uc';S.ramos[0].sigla='MAT1620';S.ramos[0].periodo='2026-2';
+ // La ficha también lee los anuncios de Canvas por su cuenta: acá se apagan para
+ // contar solo lo que consulta el formulario.
+ await evaluar(`pintarAvisosCanvas=()=>{};S.tenant='uc';S.ramos[0].sigla='MAT1620';S.ramos[0].periodo='2026-2';
    S.modo='claro';aplicarModo();window.pdfCanvasQA=${JSON.stringify(documento)};window.canvasConsultas=[];window.termQA='2026 Segundo Semestre';
    window.pausarDescargaQA=false;window.archivosQA=[{id:67,nombre:'Programa del curso',tipo:'archivo',modulo:'Programa'},{id:68,nombre:'Guía.pdf',tipo:'pdf',modulo:'Archivos'}];
    window.Capacitor={...window.Capacitor,Plugins:{...window.Capacitor?.Plugins,GradeHubCanvas:{

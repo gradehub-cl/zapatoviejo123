@@ -1,9 +1,10 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const elementos=new Map(),almacen=new Map();
 function nodo(){return {hidden:false,style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},dataset:{},innerHTML:'',textContent:'',isConnected:true,value:'',setAttribute(){},removeAttribute(){},appendChild(){},addEventListener(){},querySelector(){return null},querySelectorAll(){return []},focus(){}};}
 const doc={getElementById:id=>{if(!elementos.has(id))elementos.set(id,nodo());return elementos.get(id);},createElement:nodo,documentElement:nodo(),body:nodo(),addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
 const ctx={console,setTimeout,clearTimeout,URL,window:{addEventListener(){},matchMedia:()=>({matches:true,addListener(){},addEventListener(){}})},document:doc,navigator:{},location:{origin:'http://prueba.test',pathname:'/',hash:''},localStorage:{getItem:k=>almacen.get(k)||null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)}};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js','hojas.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 run(`var currentUser={id:'cuenta-sintetica'},supabaseClient=null;S=normalize({tenant:'uc',tipoCuenta:'estudiante',ramos:[{id:'r',nombre:'Ramo propio',sigla:'TST100',seccion:2,creditos:10,gates:[],categorias:[{id:'p',nombre:'Prueba',peso:50,directNota:true,notas:[{id:'n1',nombre:'Prueba',valor:5,peso:1}]},{id:'e',nombre:'Examen',peso:50,directNota:true,notas:[]}]}],historial:[]});globalThis.r=S.ramos[0];`);
 const sql=fs.readFileSync(__dirname+'/../supabase/ramo_calificaciones.sql','utf8');
@@ -25,9 +26,14 @@ assert.equal(run('avisoCalificarRamoVisto({...__ctx,p_periodo:"2027-1"})'),false
 assert.equal(run('elegibleAvisoCalificarRamo(r,__ctx,{puede_calificar:true,mia:{carga:1}})'),false);
 run("S.tipoCuenta='profesor'");assert.equal(run('contextoCalificarRamo(r)'),null);run("S.tipoCuenta='estudiante'");
 assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
+// Un ramo de otro semestre (2027-1 cargado en febrero, 2026-2 sin archivar en
+// marzo) no se califica como del semestre de hoy.
+run("S.periodoRamos='2099-1'");assert.equal(run('contextoCalificarRamo(r)'),null);assert.equal(run('contextoDocente(r)'),null);run('S.periodoRamos=null');
 assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
 // Sin la línea «N estudiantes respondieron» (Lucas, 19-12: «eso sácalo»).
 assert(!run('contenidoResumenRamoHTML({disponible:true,total:2,docentes:[]})').includes('respondi'),'no muestra cuántos respondieron');
+// Con una sola opinión (piso 1) VoiceOver lee «1 de 1 dice», no «dicen»: manda el número que encabeza la frase.
+for(const [b,frase] of [[{total:1,asistencia:{si:1,no:0}},'1 de 1 dice que se toma asistencia'],[{total:1,asistencia:{si:0,no:1}},'1 de 1 dice que no se toma asistencia'],[{total:2,asistencia:{si:1,no:1}},'1 de 2 dice que se toma asistencia'],[{total:9,asistencia:{si:2,no:7}},'7 de 9 dicen que no se toma asistencia']]){ctx.__a=b;assert.equal(run('asistenciaRamoTexto(__a)'),frase);}
 // Ramo sintético con dos profesores que evalúan distinto (como Fariña y Carmona).
 const bloque=(facilidad,si,no,rec,horas)=>({total:10,carga:[1,2,3,4].map(opcion=>({opcion,n:opcion===horas?7:opcion===horas%4+1?3:0})),facilidad,asistencia:{si,no},recomiendan_de_10:rec,etiquetas:[]});
 ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:0},{id:'texto_inventado',n:9}],

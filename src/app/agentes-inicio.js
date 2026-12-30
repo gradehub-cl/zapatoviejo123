@@ -6,8 +6,9 @@
 // faltas. Antes las propuestas vivían en dos cajas distintas y las de notas o
 // fechas solo se veían si uno abría el ramo justo.
 //
-// Solo en la app (enAppNativa): hasta el lanzamiento, lo nuevo va a la app. En
-// la web siguen las dos cajas de siempre, sin cambios.
+// En la web y en la app por igual (decisión de Martín, 2026-12-22): las dos
+// cajas viejas de propuestas ya no se pintan en ningún lado. `agenteInicioActivo`
+// sigue existiendo porque esas cajas la consultan antes de pintarse.
 //
 // Sin nada pendiente el bloque no existe: una cuenta sin agente ve Inicio
 // exactamente igual que antes.
@@ -16,13 +17,17 @@
 // de que la respuesta llegue, o después, no se pintan: los avisos de una cuenta
 // no pueden asomarse en el Inicio de otra.
 let avisosAgente={uid:null,filas:[]};
+// Ids que la persona descartó en esta sesión. La fila sigue en `filas` y solo no
+// se muestra: si la base falla, sale de acá y el aviso vuelve a su lugar, sin
+// tocar a los demás. Una carga que venía en camino tampoco lo revive.
+const avisosDescartados=new Set();
 // Horarios propuestos (proponer_horario). Con la cuenta, como los avisos.
 let propuestasHorarioAgente={uid:null,filas:[]};
 // Sección, créditos o nota final propuestos (proponer_datos_ramo).
 let propuestasDatosAgente={uid:null,filas:[]};
 
 function agenteInicioActivo(){
-  return typeof enAppNativa==='function'&&enAppNativa();
+  return true;
 }
 
 function avisoAgenteLimpio(valor){
@@ -59,7 +64,7 @@ async function cargarAvisosAgente(){
 function avisosAgenteVigentes(){
   if(!currentUser||avisosAgente.uid!==currentUser.id)return [];
   const hoy=fechaHorarioChile(new Date());
-  return avisosAgente.filas.filter(a=>a.vence>=hoy);
+  return avisosAgente.filas.filter(a=>a.vence>=hoy&&!avisosDescartados.has(a.id));
 }
 
 // «Hasta hoy», «Hasta mañana», «Hasta el jue 11». La fecha es del día en
@@ -123,7 +128,8 @@ const ICONO_AGENTE_CERRAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true
 function renderAgenteInicio(){
   const caja=document.getElementById('home-agente');
   if(!caja)return;
-  if(!agenteInicioActivo()){caja.hidden=true;caja.innerHTML='';return;}
+  // Todo lo del agente es de una cuenta: sin sesión no hay nada que mostrar.
+  if(!agenteInicioActivo()||typeof currentUser==='undefined'||!currentUser){caja.hidden=true;caja.innerHTML='';return;}
   const avisos=avisosAgenteVigentes();
   const pendientes=pendientesAgenteInicio();
   const total=avisos.length+pendientes.length;
@@ -155,20 +161,38 @@ function renderAgenteInicio(){
     </li>`).join('')}</ul>`:''}`;
 }
 
+// Descartar rehace el bloque y se lleva el botón que tenía el foco. Pasa a la ✕
+// que quedó en su lugar (la siguiente o, si era la última, la anterior); sin
+// avisos, a lo primero por revisar o a «Agregar ramo», que viene justo después.
+function enfocarTrasDescartar(i){
+  const caja=document.getElementById('home-agente');
+  const cerrar=[...caja.querySelectorAll('.home-agente-cerrar')];
+  const destino=cerrar[Math.min(i,cerrar.length-1)]||caja.querySelector('.home-agente-revisar')
+    ||[...document.querySelectorAll('#screen-home [data-accion="openAddRamoModal"]')].find(b=>b.getClientRects().length);
+  if(destino)destino.focus();
+}
+
 // Descartar se ve al tiro y se guarda después. Si la base falla, el aviso
 // vuelve: mejor que reaparezca a que la persona crea que lo sacó y no.
 async function descartarAvisoAgente(id){
-  if(!currentUser||avisosAgente.uid!==currentUser.id)return;
-  const uid=currentUser.id,antes=avisosAgente.filas;
-  avisosAgente={uid,filas:antes.filter(a=>a.id!==id)};
+  if(!currentUser||avisosAgente.uid!==currentUser.id||avisosDescartados.has(id))return;
+  const uid=currentUser.id,caja=document.getElementById('home-agente');
+  // -1 si el foco no estaba en la ✕ de este aviso: entonces no se mueve.
+  const i=[...caja.querySelectorAll('.home-agente-cerrar')].findIndex(b=>b===document.activeElement&&JSON.parse(b.dataset.args)[0]===id);
+  avisosDescartados.add(id);
   renderAgenteInicio();
+  if(i>=0)enfocarTrasDescartar(i);
   try{
     const {error}=await supabaseClient.rpc('descartar_aviso_agente',{p_id:id});
     if(error)throw error;
   }catch(e){
+    avisosDescartados.delete(id);
     if(currentUser&&currentUser.id===uid){
-      avisosAgente={uid,filas:antes};
+      // El foco no va al aviso que vuelve: se queda en el mismo control del
+      // bloque donde estaba, que este repintado reemplaza por uno igual.
+      const foco=caja.contains(document.activeElement)?document.activeElement.dataset:null;
       renderAgenteInicio();
+      if(foco)[...caja.querySelectorAll('button')].find(b=>b.dataset.accion===foco.accion&&b.dataset.args===foco.args)?.focus();
       showToast('No pudimos descartar el aviso. Intenta de nuevo.',true);
     }
   }
@@ -414,7 +438,7 @@ function abrirPropuestaMarca(id){
     cuerpo='<p class="agent-proposal-warning">Esta evaluación no tiene nota en GradeHub, así que no hay qué recorregir.</p>';
   }else{
     const plazo=typeof plazoRecorreccion==='function'?plazoRecorreccion({...nota,recorreccionPendiente:true,...(p.hasta?{recorreccionHasta:p.hasta}:{})},cat,S.tenant):{fecha:null};
-    cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(nf(nota.valor))}</b></dd></div>
+    cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(textoCalificacionNota(nota))}</b></dd></div>
       <div><dt>Plazo</dt><dd>${esc(plazo.fecha?textoPlazoRecorreccion(plazo):'Sin plazo calculable')}</dd></div></dl>
       <p class="agent-proposal-help">Queda como «Falta mandar» en la ficha. La nota no cambia.</p>`;
     boton=`<button type="button" class="btn-confirm" data-accion="aplicarPropuestaMarca" data-args="${argsAccion(String(p.id))}">Marcar pendiente</button>`;
@@ -626,14 +650,16 @@ function quitarPropuestaSemestres(id){
   propuestasSemestresAgente={uid:propuestasSemestresAgente.uid,filas:propuestasSemestresAgente.filas.filter(p=>p.id!==id)};
 }
 function filasNuevasSemestres(p){
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   return p.filas.filter(f=>!bloqueoAvance(f,S.historial,actual));
 }
 function semestresPendientesInicio(){
   const out=[];
   for(const p of propuestasSemestresVigentes().slice()){
     const nuevas=filasNuevasSemestres(p);
-    // Ya los cargó por su cuenta: no queda nada que agregar.
+    // Ya los cargó por su cuenta: no queda nada que agregar. Si lo que falta es
+    // del semestre en curso, la propuesta espera a que lo archive.
+    if(!nuevas.length&&p.filas.some(f=>bloqueoAvance(f,S.historial,semestreEnCursoAvance())==='en-curso'))continue;
     if(!nuevas.length){
       quitarPropuestaSemestres(p.id);
       Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:p.id,p_accion:'aplicada'})).catch(()=>{});
@@ -647,7 +673,7 @@ function semestresPendientesInicio(){
 function abrirPropuestaSemestres(id){
   const p=propuestasSemestresVigentes().find(x=>x.id===id);
   if(!p){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   const conDatos=p.filas.map(f=>({...f,
     creditos:f.creditos!==null?f.creditos:(typeof creditosDe==='function'?creditosDe(f.nombre,S.tenant,null,f.sigla||undefined)??null:null),
     bloqueo:bloqueoAvance(f,S.historial,actual),marcada:true}));

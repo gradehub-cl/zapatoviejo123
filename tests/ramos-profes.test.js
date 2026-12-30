@@ -97,12 +97,20 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
 
 // Singular (16-12): con el piso en 1, «1 opinión» y no «1 opiniones»; #rp-estado lo lee VoiceOver.
 const enc=total=>vm.runInContext(`encabezadoRamoProfesHTML(null,${JSON.stringify({disponible:true,total,facilidad:4,recomiendan_de_10:8})},null)`,ctx);
-chk('una opinión va en singular',/Con 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
-chk('dos opiniones siguen en plural',/Con 2 opiniones\./.test(enc(2)));
+// Regla cambiada (22-12): con una o dos opiniones y sin notas, se dice que son pocas.
+chk('una opinión va en singular y se dice que es poca',/, pero con solo 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
+chk('dos opiniones siguen en plural',/con solo 2 opiniones\./.test(enc(2)));
+chk('desde tres opiniones, la frase de siempre',/\. Con 3 opiniones\./.test(enc(3)));
 const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rpAsegurar=()=>{};rpBuscarProfes=()=>{};tarjetaRamoProfesHTML=()=>'';
   opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
 chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
 chk('varios siguen en plural',estadoRp(3)==='3 ramos');
+// Gemela en Buscar opiniones: #bo-estado también lo lee VoiceOver.
+const estadoBo=n=>{const antes=vm.runInContext('typeof opinionesRamosDeBusqueda==="function"?opinionesRamosDeBusqueda:null',ctx);
+  vm.runInContext(`currentUser={id:'x'};opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));buscarOpiniones('ab');currentUser=null;`,ctx);
+  ctx.__antes=antes;vm.runInContext('if(__antes)opinionesRamosDeBusqueda=__antes',ctx);return el('bo-estado').textContent;};
+chk('buscar opiniones: un resultado va en singular',estadoBo(1)==='1 resultado');
+chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
 
 // Coordinado con la regla de toda la app (Lucas 19-12, cambia la del 16-12):
 // después del programa y los reportes, la malla como criterio adicional.
@@ -147,8 +155,14 @@ chk('varios siguen en plural',estadoRp(3)==='3 ramos');
   chk('no mezcla las etiquetas del ramo',!te.etiquetas.some(e=>/lectura/i.test(e.texto)));
   chk('escritas solo con tres que coinciden',!te.etiquetas.some(e=>e.texto==='Suelta'));
   const he=vm.runInContext("contenidoFichaProfeHTML('Profe B',__e)",ctx);
-  chk('lo que más dicen va donde estaba facilidad',/fp-dato fp-dato-ancho"><b>Motiva<\/b><span>Lo que más dicen · 3 personas/.test(he));
-  chk('el resto va en chips',/Más de lo que dicen de sus clases/.test(he)&&/Exigente <small>3/.test(he)&&!/Mucha lectura/.test(he));
+  // Pulido 20-12: lo que dicen va en una sola fila de chips, la más repetida primero y destacada.
+  chk('lo que más dicen va primero y destacado',/<h3>Lo que más dicen de sus clases<\/h3><ul class="rp-comentarios"[^>]*><li class="fp-top">(Buenas clases|Exigente|Motiva) <small>3/.test(he)&&!/fp-dato/.test(he));
+  chk('todo en chips, sin las del ramo',/Exigente <small>3/.test(he)&&/Motiva <small>3/.test(he)&&!/Mucha lectura/.test(he)&&!/Más de lo que dicen/.test(he));
+  chk('sin la nota de opiniones del ramo',!/de sus ramos\./.test(he));
+  ctx.__p=[{r:{nombre:'Ramo Uno',sigla:'SIN1001'},periodo:'2026-2',op:null,estrellas:null,notas:null,cargando:false}];
+  const hp=vm.runInContext("contenidoFichaProfeHTML('Profe C',__p)",ctx);
+  chk('el período dice que es el último',/SIN1001 · Último: 2026-2/.test(hp));
+  chk('sin datos no explica pisos',/Aún no hay suficientes datos/.test(hp)&&/Aún no hay suficientes calificaciones/.test(hp)&&!/pocas opiniones|Aparecen cuando/.test(hp));
   // En la hoja del ramo, las estrellas del profe se ven como estrellas (Lucas 18-12).
   const fila=vm.runInContext("filaRamoHTML('Profe C',ENSENA_RAMO.dato({estrellas:{total:2,promedio:4.2}}))",ctx);
   chk('la fila del profe muestra estrellas y no «de 5»',/fp-estrellas/.test(fila)&&/4,2 de 5 estrellas/.test(fila)&&!/rr-riel/.test(fila)&&!/<small>de 5/.test(fila));
@@ -157,5 +171,42 @@ chk('varios siguen en plural',estadoRp(3)==='3 ramos');
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
   chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
+  // Ficha del profe mientras llegan sus ramos: en la web y en la app, el esqueleto
+  // con la forma de lo que viene (HIG: Loading); el texto solo de respaldo.
+  {
+    const caja={_h:'',cuerpo:null,sub:{textContent:''},volver:{},titulo:nuevoStub(),
+      set innerHTML(v){this._h=v;const m=v.match(/data-fp-body>([\s\S]*)<\/div>\s*<div class="modal-btns">/);this.cuerpo={innerHTML:m?m[1]:null,querySelectorAll:()=>[]};},
+      get innerHTML(){return this._h;},
+      querySelector(q){return q==='[data-fp-body]'?this.cuerpo:q==='[data-fp-sub]'?this.sub:q==='[data-fp-volver]'?this.volver:q==='.modal-title'?this.titulo:null;}};
+    ids['modal-content']=caja;el('modal').classList.contains=()=>true;
+    vm.runInContext(`openModal=()=>{};enfocarEnHoja=()=>{};track=()=>{};hojaResumenRamoActual=null;currentUser={id:'x'};
+      cargarResumenRamo=async()=>null;cargarDificultadRamo=async()=>null;var __llamadas=[];
+      supabaseClient={rpc:(n,a)=>{__llamadas.push([n,a]);return new Promise(r=>{__resolver=d=>r({data:d,error:null});});}};var __resolver=null;`,ctx);
+    const abrir=app=>{vm.runInContext(`enAppNativa=()=>${app};var __p=abrirFichaProfesor('Ana Rojas');`,ctx);return caja.cuerpo.innerHTML;};
+    const llegar=async filas=>{ctx.__filas=filas;vm.runInContext('__resolver(__filas)',ctx);await vm.runInContext('__p',ctx);return caja.cuerpo.innerHTML;};
+    const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
+    const cargandoApp=abrir(true);
+    chk('app: la ficha espera con el esqueleto, etiqueta para el lector y formas ocultas',cargandoApp===`<div class="esqueleto fp-esqueleto" role="status" aria-label="Cargando sus ramos"><div aria-hidden="true"><div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div></div></div>`);
+    chk('app: un solo role="status" y sin el texto de la web',caja.innerHTML.split('role="status"').length===2&&!caja.innerHTML.includes('Cargando sus ramos…'));
+    chk('app: la cabecera y el botón no cambian',/<div class="modal-title fp-nombre">Ana Rojas<\/div><p class="fp-sub" data-fp-sub>Profe<\/p>/.test(caja.innerHTML)&&/data-fp-volver>Cerrar<\/button>/.test(caja.innerHTML));
+    const listoApp=await llegar([{ramo_clave:'sin1001',docente:'Ana Rojas',periodo:'2026-2'},{ramo_clave:'sin1002',docente:'Ana Rojas',periodo:'2026-2'}]);
+    chk('app: al llegar, sus ramos reemplazan al esqueleto',/<h3>Sus ramos<\/h3>/.test(listoApp)&&(listoApp.match(/class="fp-ramo"/g)||[]).length===2&&!/esqueleto|class="esq /.test(listoApp)&&caja.sub.textContent==='Profe de 2 ramos');
+    abrir(true);
+    const vacioApp=await llegar([]);
+    chk('app: sin ramos sale el vacío de siempre',vacioApp==='<div class="rr-vacio" role="status"><h3>Todavía no hay datos de este profe</h3><p>Aparecen cuando sus estudiantes lo nombran en GradeHub.</p></div>');
+    chk('web: el mismo esqueleto que la app',abrir(false)===cargandoApp);
+    vm.runInContext('var __esq=esqueletoHTML;esqueletoHTML=undefined;',ctx);
+    chk('sin esqueletoHTML sale el texto de respaldo',abrir(false)==='<p role="status">Cargando sus ramos…</p>'&&abrir(true)==='<p role="status">Cargando sus ramos…</p>');
+    vm.runInContext('esqueletoHTML=__esq;',ctx);
+    abrir(false);
+    const vacioWeb=await llegar([]);
+    chk('web: mismo vacío',vacioWeb===vacioApp);
+    chk('misma consulta, una por apertura',vm.runInContext('__llamadas.length===6&&__llamadas.every(l=>l[0]==="profesor_buscar_ramos"&&l[1].p_q==="Ana Rojas")',ctx));
+    const fuente=fs.readFileSync(path.join(raiz,'src/render-main/ramos-profes.js'),'utf8'),css=fs.readFileSync(path.join(raiz,'styles.css'),'utf8');
+    chk('el esqueleto ya no depende de la app, solo de que exista esqueletoHTML',fuente.includes(`if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';`));
+    const reglas=css.split('\n').filter(l=>l.includes('.fp-esqueleto '));
+    chk('el CSS va junto a .fp-hero, sin !important ni grises fijos',reglas.length>0&&css.indexOf('.fp-esqueleto ')>css.indexOf(':root .fp-hero-vacio p:last-child{')&&css.indexOf('.fp-esqueleto ')<css.indexOf(':root .fp-estrellas{')&&!reglas.some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
+    vm.runInContext('currentUser=null;supabaseClient=null;',ctx);
+  }
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();

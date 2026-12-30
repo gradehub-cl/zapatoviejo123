@@ -174,12 +174,14 @@ export const HERRAMIENTAS = [
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).
     nombre: 'puntaje_a_nota',
+    titulo: 'Convertir puntaje a nota',
     tipo: 'lectura',
-    resumen: 'Pasa un puntaje a nota con la escala chilena y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
+    resumen: 'Pasa un puntaje a nota con la escala de la universidad (1,0 a 7,0; en la USM, 0 a 100) y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
+    requeridos: ['puntaje', 'total'],
     args: {
       puntaje: { type: 'number', description: 'Puntaje obtenido' },
       total: { type: 'number', description: 'Puntaje máximo de la evaluación' },
-      exigencia: { type: 'number', description: 'Exigencia en porcentaje, entre 1 y 99 (por ejemplo 60)' },
+      exigencia: { type: 'number', minimum: 1, maximum: 99, description: 'Exigencia en porcentaje, entre 1 y 99 (por ejemplo 60)' },
       ramo: 'opcional: nombre o sigla, para usar la exigencia guardada en ese ramo',
     },
   },
@@ -405,7 +407,7 @@ export const HERRAMIENTAS = [
           },
         },
       },
-      fuente: 'De dónde salió la nota: el correo, la publicación del curso, la foto',
+      fuente: { type: 'string', maxLength: 500, description: 'De dónde salió la nota: el correo, la publicación del curso, la foto' },
     },
   },
   {
@@ -437,7 +439,7 @@ export const HERRAMIENTAS = [
           },
         },
       },
-      fuente: 'De dónde salió el calendario: el programa, el correo, la publicación del curso',
+      fuente: { type: 'string', maxLength: 500, description: 'De dónde salió el calendario: el programa, el correo, la publicación del curso' },
     },
   },
   {
@@ -464,7 +466,7 @@ export const HERRAMIENTAS = [
         },
       },
       faltas: { type: 'integer', minimum: 0, maximum: 60, description: 'Total de faltas a clases que lleva, para el contador de faltas del ramo' },
-      fuente: 'De dónde salió el dato: la planilla de asistencia, el correo, la publicación del curso',
+      fuente: { type: 'string', maxLength: 500, description: 'De dónde salió el dato: la planilla de asistencia, el correo, la publicación del curso' },
     },
   },
   {
@@ -495,7 +497,7 @@ export const HERRAMIENTAS = [
           },
         },
       },
-      fuente: 'De dónde salió la lista: el horario de la universidad, el correo de inscripción, la captura',
+      fuente: { type: 'string', maxLength: 500, description: 'De dónde salió la lista: el horario de la universidad, el correo de inscripción, la captura' },
     },
   },
   {
@@ -736,7 +738,7 @@ export function validarAviso(args, hoy) {
   if (args.ramo != null && !textoCorto(args.ramo, 160)) return 'Aviso inválido: el ramo no es válido.';
   if (args.fuente != null && (typeof args.fuente !== 'string' || args.fuente.trim().length > 200)) return 'Aviso inválido: la fuente es demasiado larga.';
   if (args.vence != null) {
-    if (typeof args.vence !== 'string' || !FECHA_RE.test(args.vence) || Number.isNaN(Date.parse(args.vence + 'T12:00:00Z'))) return 'Aviso inválido: vence va como AAAA-MM-DD.';
+    if (typeof args.vence !== 'string' || !fechaExiste(args.vence)) return 'Aviso inválido: vence va como AAAA-MM-DD.';
     if (hoy) {
       const tope = new Date(hoy + 'T12:00:00Z'); tope.setUTCDate(tope.getUTCDate() + 14);
       if (args.vence < hoy || args.vence > tope.toISOString().slice(0, 10)) return 'Aviso inválido: vence tiene que ser entre hoy y 14 días más.';
@@ -755,16 +757,15 @@ const normalizarNombre = texto => String(texto || '').toLowerCase().normalize('N
 // dominio, y un error tiene que volver como mensaje MCP que el agente pueda
 // leer y corregir, no como una excepción de Postgres.
 export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
-  const fuente = String(args && args.fuente || '').trim();
   const notas = args && args.notas;
-  if (!fuente) return 'Propuesta inválida: di de dónde salió la nota (el correo, la publicación del curso, la foto).';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: di de dónde salió la nota (el correo, la publicación del curso, la foto), en un texto de hasta 500 caracteres.';
   if (!Array.isArray(notas) || notas.length < 1 || notas.length > 60) return 'Propuesta inválida: entrega entre 1 y 60 notas.';
   const vistas = new Set();
   for (const n of notas) {
-    const evaluacion = String(n && n.evaluacion || '').trim();
-    const valor = Number(n && n.valor);
+    const evaluacion = typeof (n && n.evaluacion) === 'string' ? n.evaluacion.trim() : '';
+    const valor = n && n.valor;
     const casilla = n && n.casilla;
-    if (!evaluacion) return 'Propuesta inválida: cada nota necesita el nombre de su evaluación.';
+    if (!evaluacion) return 'Propuesta inválida: cada nota necesita el nombre de su evaluación, como texto.';
     // En la escala chilena (1,0 a 7,0) un 0 o un 8 no es una nota baja o alta:
     // es un dato mal leído, y aceptarlo lo mete en el promedio de alguien. En
     // la USM la escala es 0 a 100.
@@ -781,23 +782,29 @@ export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
 // 2031 en el calendario de un semestre es un dato mal leído, y una fecha mal
 // puesta manda una evaluación al fondo de la Agenda o la saca de la vista.
 const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
+// AAAA-MM-DD de un día que existe. Date.parse no sirve para esto: en V8 el 30
+// de febrero no da NaN, se corre al 2 de marzo. Se arma la fecha y se compara
+// de vuelta.
+export function fechaExiste(fecha) {
+  if (typeof fecha !== 'string' || !FECHA_RE.test(fecha)) return false;
+  const d = new Date(fecha + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === fecha;
+}
 const HORA_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function validarPropuestaFechas(args) {
-  const fuente = String(args && args.fuente || '').trim();
   const fechas = args && args.fechas;
-  if (!fuente) return 'Propuesta inválida: di de dónde salió el calendario (el programa, el correo, la publicación).';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: di de dónde salió el calendario (el programa, el correo, la publicación), en un texto de hasta 500 caracteres.';
   if (!Array.isArray(fechas) || fechas.length < 1 || fechas.length > 60) return 'Propuesta inválida: entrega entre 1 y 60 fechas.';
   const anioAhora = new Date().getUTCFullYear();
   const vistas = new Set();
   for (const f of fechas) {
-    const evaluacion = String(f && f.evaluacion || '').trim();
+    const evaluacion = typeof (f && f.evaluacion) === 'string' ? f.evaluacion.trim() : '';
     const fecha = String(f && f.fecha || '').trim();
     const hora = f?.hora == null ? null : String(f.hora).trim();
     const casilla = f && f.casilla;
-    if (!evaluacion) return 'Propuesta inválida: cada fecha necesita el nombre de su evaluación.';
+    if (!evaluacion) return 'Propuesta inválida: cada fecha necesita el nombre de su evaluación, como texto.';
     if (!FECHA_RE.test(fecha)) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no es AAAA-MM-DD.`;
-    const d = new Date(fecha + 'T00:00:00Z');
-    if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== fecha) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no existe.`;
+    if (!fechaExiste(fecha)) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no existe.`;
     const anio = Number(fecha.slice(0, 4));
     if (anio < anioAhora - 1 || anio > anioAhora + 1) return `Propuesta inválida: "${evaluacion}" cae en ${anio}, fuera del año académico en curso.`;
     if (hora !== null && hora !== '' && !HORA_RE.test(hora)) return `Propuesta inválida: "${evaluacion}" tiene una hora que no es HH:MM.`;
@@ -830,18 +837,17 @@ const esEntero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const textoCorto = (v, max) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= max;
 
 export function validarPropuestaPauta(args, escala = ESCALA_COMUN) {
-  const fuente = String(args && args.fuente || '').trim();
   const evaluaciones = args && args.evaluaciones;
-  if (!fuente) return 'Propuesta inválida: explica de qué documento o sección salieron las ponderaciones.';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: explica de qué documento o sección salieron las ponderaciones (texto de hasta 500 caracteres).';
   if (!Array.isArray(evaluaciones) || evaluaciones.length < 1 || evaluaciones.length > 30) return 'Propuesta inválida: entrega entre 1 y 30 evaluaciones.';
   const nombres = new Set();
   let suma = 0;
   for (const evaluacion of evaluaciones) {
-    const nombre = String(evaluacion && evaluacion.nombre || '').trim();
-    const peso = Number(evaluacion && evaluacion.peso);
+    const nombre = typeof (evaluacion && evaluacion.nombre) === 'string' ? evaluacion.nombre.trim() : '';
+    const peso = evaluacion && evaluacion.peso;
     const casillas = evaluacion && evaluacion.casillas;
     const clave = normalizarNombre(nombre);
-    if (!nombre || nombre.length > 120 || !Number.isFinite(peso) || peso <= 0 || peso > 100) return 'Propuesta inválida: cada evaluación necesita un nombre y un peso entre 0 y 100.';
+    if (!nombre || nombre.length > 120 || !(typeof peso === 'number' && Number.isFinite(peso) && peso > 0 && peso <= 100)) return 'Propuesta inválida: cada evaluación necesita un nombre y un peso entre 0 y 100.';
     if (nombres.has(clave)) return 'Propuesta inválida: no repitas una evaluación con el mismo nombre.';
     if (casillas != null && (!Number.isInteger(casillas) || casillas < 2 || casillas > 100)) return 'Propuesta inválida: las casillas deben ser un entero entre 2 y 100.';
     const error = validarReglasEvaluacion(evaluacion, nombre, escala);
@@ -1006,16 +1012,15 @@ export function idDecimas(pregunta) {
 }
 
 export function validarPropuestaAjustes(args) {
-  const fuente = String(args && args.fuente || '').trim();
-  if (!fuente) return 'Propuesta inválida: di de dónde salió el dato (la planilla de asistencia, el correo, la publicación).';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: di de dónde salió el dato (la planilla de asistencia, el correo, la publicación), en un texto de hasta 500 caracteres.';
   const decimas = args && args.decimas == null ? [] : args && args.decimas;
   const faltas = args && args.faltas;
   if (!Array.isArray(decimas) || decimas.length > 6) return 'Propuesta inválida: «decimas» es una lista de hasta 6 filas.';
   if (!decimas.length && faltas == null) return 'Propuesta inválida: propón al menos «decimas» o «faltas».';
   const vistas = new Set();
   for (const d of decimas) {
-    const regla = String(d && d.regla || '').trim();
-    if (!regla) return 'Propuesta inválida: cada fila de «decimas» nombra su regla con el id o la pregunta que entrega ver_ramo.';
+    const regla = typeof (d && d.regla) === 'string' ? d.regla.trim() : '';
+    if (!regla) return 'Propuesta inválida: cada fila de «decimas» nombra su regla, como texto, con el id o la pregunta que entrega ver_ramo.';
     if (!esEntero(d.cantidad, 0, 60)) return `Propuesta inválida: la cantidad de «${regla}» es un entero de 0 a 60.`;
     const clave = normalizarNombre(regla);
     if (vistas.has(clave)) return `Propuesta inválida: «${regla}» viene dos veces.`;
@@ -1029,16 +1034,16 @@ export function validarPropuestaAjustes(args) {
 // sección. Nada de notas ni ponderaciones — para eso están proponer_pauta y
 // proponer_notas, cada una con su confirmación.
 export function validarPropuestaRamos(args) {
-  const fuente = String(args && args.fuente || '').trim();
   const ramos = args && args.ramos;
-  if (!fuente) return 'Propuesta inválida: di de dónde salió la lista (el horario, el correo de inscripción).';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: di de dónde salió la lista (el horario, el correo de inscripción), en un texto de hasta 500 caracteres.';
   if (!Array.isArray(ramos) || ramos.length < 1 || ramos.length > 20) return 'Propuesta inválida: entrega entre 1 y 20 ramos.';
   const vistos = new Set();
   for (const r of ramos) {
-    const nombre = String(r && r.nombre || '').trim();
-    const sigla = r?.sigla == null ? '' : String(r.sigla).trim();
+    const nombre = typeof (r && r.nombre) === 'string' ? r.nombre.trim() : '';
     const seccion = r && r.seccion;
     if (!nombre || nombre.length > 120) return 'Propuesta inválida: cada ramo necesita un nombre de hasta 120 caracteres.';
+    if (r.sigla != null && typeof r.sigla !== 'string') return `Propuesta inválida: la sigla de "${nombre}" va como texto.`;
+    const sigla = r.sigla == null ? '' : r.sigla.trim();
     if (sigla.length > 40) return `Propuesta inválida: la sigla de "${nombre}" es demasiado larga.`;
     if (seccion != null && (!Number.isInteger(seccion) || seccion < 1 || seccion > 999)) {
       return `Propuesta inválida: la sección de "${nombre}" tiene que ser un entero entre 1 y 999.`;
@@ -1054,7 +1059,7 @@ export function validarPropuestaRamos(args) {
 // lo busca el conector contra el horario del ramo.
 export function validarCambioClase(args) {
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el cambio.' };
-  if (typeof args.fecha !== 'string' || !FECHA_RE.test(args.fecha) || Number.isNaN(Date.parse(args.fecha + 'T12:00:00Z'))) return { error: 'Propuesta inválida: la fecha va como AAAA-MM-DD.' };
+  if (typeof args.fecha !== 'string' || !fechaExiste(args.fecha)) return { error: 'Propuesta inválida: la fecha va como AAAA-MM-DD.' };
   if (args.inicio != null && (typeof args.inicio !== 'string' || !HORA_RE.test(args.inicio))) return { error: 'Propuesta inválida: «inicio» va como HH:MM.' };
   const suspendida = args.suspendida === true;
   const sala = typeof args.sala === 'string' ? args.sala.replace(/\s+/g, ' ').trim().slice(0, 100) : null;

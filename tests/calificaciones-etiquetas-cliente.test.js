@@ -8,7 +8,7 @@ function nodo(){const n={hidden:false,checked:false,disabled:false,value:'',styl
 const elementos=new Map();
 const doc={getElementById:id=>{if(!elementos.has(id))elementos.set(id,nodo());return elementos.get(id);},createElement:nodo,documentElement:nodo(),body:nodo(),addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
 const ctx={console,setTimeout,clearTimeout,URL,window:{addEventListener(){},matchMedia:()=>({matches:true,addListener(){},addEventListener(){}})},document:doc,navigator:{},location:{origin:'http://prueba.test',pathname:'/',hash:''},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js','hojas.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),json=s=>JSON.parse(run(`JSON.stringify(${s})`));
 run(`var currentUser={id:'cuenta-sintetica'};S=normalize({tenant:'uc',tipoCuenta:'estudiante',ramos:[{id:'r',nombre:'Ramo sintético',sigla:'TST100',seccion:1,gates:[],categorias:[{id:'p',nombre:'Prueba',peso:100,directNota:true,notas:[]}]}],historial:[]});globalThis.r=S.ramos[0];globalThis.__c=contextoCalificarRamo(r);`);
 const base={facilidad:3,asistencia:null,recomienda:3};ctx.__b=base;
@@ -21,8 +21,8 @@ assert.equal(json("payloadOpinarRamo(__c,{...__b,recomienda:2})").p_recomienda_n
 for(const cambio of ['{facilidad:6}','{facilidad:undefined}','{asistencia:undefined}','{recomienda:null}','{recomienda:true}','{recomienda:0}','{recomienda:4}'])
  assert.throws(()=>run(`payloadOpinarRamo(__c,{...__b,...${cambio}})`),/preguntas/);
 assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,etiquetas:['mucha_lectura','interesante'],otros:['Muy practico','Mucha tarea']})"),/hasta 3/);
-assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['ab']})"),/entre 3 y 40/);
-assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(41)]})"),/entre 3 y 40/);
+assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['ab']})"),/de 3 a 40/);
+assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(41)]})"),/de 3 a 40/);
 assert.equal(run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(40)]})").p_otros[0].length,40,'40 caracteres se aceptan');
 assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,etiquetas:['inventada']})"),/lista/);
 
@@ -91,7 +91,7 @@ assert.equal(run("typeof estudioRamoHTML"),'undefined','sin pregunta de estudio'
 const et=run("etiquetasRamoHTML({etiquetas:[{id:'mucha_lectura',n:5}],escritas:[{texto:'<i>Mucha</i> tarea',n:3},{texto:'Poca gente',n:2}]})");
 assert(et.includes('Mucha lectura')&&et.includes('&lt;i&gt;Mucha'),'escrita escapada');assert(!et.includes('Poca gente'),'una escrita con dos cuentas no aparece');
 const res=run("contenidoResumenRamoHTML({disponible:true,total:6,facilidad:3,recomiendan_de_10:5,mas_o_menos_de_10:3,asistencia:{si:0,no:0},carga:[{opcion:2,n:6}],docentes:[]},{coordinado:true})");
-assert(res.includes('Horas a la semana'),'las horas antiguas siguen en el resumen');assert(res.includes('5 de cada 10 lo recomiendan')&&res.includes('3 de 10, más o menos'),'más o menos va aparte');
+assert(res.includes('Horas a la semana'),'las horas antiguas siguen en el resumen');assert(res.includes('El 50% lo recomienda; el 30%, más o menos')&&res.includes('30% más o menos'),'más o menos va aparte');
 assert(!run("contenidoResumenRamoHTML({disponible:true,total:6,facilidad:3,recomiendan_de_10:5,asistencia:{si:0,no:0},docentes:[]},{coordinado:true})").includes('más o menos'),'sin dato, no se menciona');
 // ── «¿Lo recomendarías?» según el tipo de ramo (Lucas, 2026-11-18) ──
 // Solo en un ramo de malla coordinado no se pregunta; en los demás, «¿Lo recomendarías?».

@@ -21,7 +21,8 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
   const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>':'';
   raiz.innerHTML=cabecera('Espacio de profesor')+'<p class="profesor-info" role="status">Revisando tu acceso…</p>';
   const ficha=await perfilProfesorActual();
-  if(!ficha.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
+  const fallar=()=>{raiz.innerHTML=cabecera('Espacio de profesor')+'<div data-profesor-fallo></div>'+salida();pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tu espacio de profesor',()=>renderEspacioProfesor(raiz,{titulo}));};
+  if(!ficha.ok){if(ficha.red)return fallar();raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
   if(!ficha.perfil){renderPostulacionProfesor(raiz);return;}
   if(ficha.perfil.estado==='pendiente'){
     const mios=await misAnunciosClase();
@@ -39,8 +40,9 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
         ?borradores.length
           ?`<div class="clase-lista">${borradores.map(a=>`<div class="clase-card"><div class="clase-card-top"><strong>${esc(a.titulo||'Sin título')}</strong><span class="clase-estado">Borrador</span></div><p class="clase-card-meta">Nadie lo ve todavía.</p><button type="button" class="clase-accion" data-borrador-pendiente="${esc(a.id)}">Seguir preparando</button></div>`).join('')}</div>`
           :'<p class="profesor-info">Todavía no tienes un borrador.</p><button type="button" class="btn-confirm" id="clase-nueva-pendiente">Preparar anuncio</button>'
-        :`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`)+
+        :'<div data-profesor-fallo></div>')+
       '</section></div>'+salida());
+    if(!mios.ok)pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tus borradores',()=>renderEspacioProfesor(raiz,{titulo}));
     const nueva=raiz.querySelector('#clase-nueva-pendiente');
     if(nueva)nueva.addEventListener('click',()=>renderBorradorProfesor(raiz,null,{pendiente:true}));
     if(typeof raiz.querySelectorAll==='function')raiz.querySelectorAll('[data-borrador-pendiente]').forEach(b=>b.addEventListener('click',()=>{
@@ -55,7 +57,7 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
     return;
   }
   const mios=await misAnunciosClase();
-  if(!mios.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`+salida();return;}
+  if(!mios.ok)return fallar();
   await renderPanelProfesor(raiz,mios.anuncios,{cabecera,salida});
 }
 async function misAnunciosClase(){
@@ -226,9 +228,11 @@ function gruposPanelClases(anuncios,ahora=Date.now()){
   }
   return g;
 }
+// Días del calendario de Chile, no bloques de 24 h: una campaña que vence hoy a
+// las 15:00 «termina hoy» (0), como «Campaña por vencer» en resumen-profesor.js.
 function diasRestantesAnuncio(a,ahora=Date.now()){
   const vence=Date.parse(a&&a.vence_at||'');
-  return Number.isFinite(vence)?Math.max(0,Math.ceil((vence-ahora)/864e5)):null;
+  return Number.isFinite(vence)?Math.max(0,diasEntreFechasClase(diaMetricasChile(ahora),diaMetricasChile(vence))):null;
 }
 // Cuánto de la campaña ya pasó, entre 0 y 1, para el riel de vigencia.
 function avanceCampanaAnuncio(a,ahora=Date.now()){
@@ -255,10 +259,13 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
     ...(codigos?[['Pidieron el código de primera clase',codigos.primera,null,false,true],['Pidieron el código de alumno que vuelve',codigos.vuelve,null,false,true]]
       .filter(([t,n])=>Number.isInteger(n)&&(!a||(t.includes('primera')?a.descuento_gradehub_pct:a.descuento_vuelve_pct)!=null)):[])];
   const maxPersonas=Math.max(1,...etapas.map(([,p])=>Number(p)||0));
+  // Con exactamente 1 persona la etiqueta va en singular («1 persona distinta»).
+  const etiquetaUna=String(etiquetaPersonas).replace(/\bpersonas\b/g,'persona').replace(/\bdistintas\b/g,'distinta');
   const mitad=(v,d)=>`<div><b>${v}</b><small>${d}</small></div>`;
+  const personas=p=>mitad(miles(p),Number(p)===1?etiquetaUna:etiquetaPersonas);
   const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v,,sinVeces])=>
     `<div class="clase-etapa${t==='Te contactaron'?' clase-etapa-contactos':''}"><span>${t}</span><div class="clase-par">${
-      [p!==null&&p!==undefined?mitad(miles(p),etiquetaPersonas):campana||!v?mitad('—',etiquetaPersonas):'',
+      [p!==null&&p!==undefined?personas(p):campana||!v?mitad('—',etiquetaPersonas):'',
        medido&&!sinVeces?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
   const f=[];
   if(costo&&!costo.sinCosto&&!conPresupuesto)f.push(['Va costando',pesos(costo.total),costo.tope!==null?`de tu tope de ${pesos(costo.tope)}`:'hasta ahora']);
@@ -266,7 +273,7 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
   const ocultos=medido&&['impresion','clic','contacto'].some(k=>eventos[k]===null)?' Los totales menores a 15 quedan ocultos.':'';
   const fecha=d=>new Date(d).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long',year:'numeric'});
   const nota=eventos?.cada_vez_desde&&!eventos.anterior?
-    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50 % visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
+    `Desde el ${fecha(eventos.cada_vez_desde)} se cuenta cada vista de al menos un segundo con un 50% visible, apertura y toque en un contacto, con límites contra abuso. Antes, el total es un mínimo: una vez por persona antes de la medición y repeticiones limitadas después. Estos totales no cambian el cobro.`+ocultos
     :eventos?.anterior?'Esta campaña terminó antes de contar cada vez: el total cuenta una vez por persona.'+ocultos
     :medido?`Desde el ${new Date(eventos.desde).toLocaleDateString('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'long'})} se cuentan repeticiones limitadas; antes, una vez por persona. El total es un mínimo histórico.`+ocultos
     :'El total de veces aún no está disponible. Las cifras de personas distintas se conservan.';

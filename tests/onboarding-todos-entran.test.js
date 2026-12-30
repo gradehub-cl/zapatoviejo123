@@ -82,6 +82,11 @@ chk('UAndes aparece al elegir universidad', run('tenantsVisibles().some(([codigo
 chk('la USACH se ofrece también fuera de la app', run('tenantsVisibles().some(([codigo])=>codigo==="usach")'));
 chk('buscar «santiago» deja solo la USACH, más la salida «Otra institución»', run('tenantsVisibles(null,"santiago").map(([codigo])=>codigo).join()')==='usach,otra');
 chk('una institución que no está deja la salida y nada más', run('tenantsVisibles(null,"harvard").map(([codigo])=>codigo).join()')==='otra');
+// Novatos UC escriben «UC» y tocan la primera: no puede ser la U. de Chile.
+chk('buscar «UC» pone primero la UC, no la U. de Chile', run('tenantsVisibles(null,"UC")[0][0]')==='uc');
+chk('buscar «Chile» deja primero la U. de Chile y la sigue mostrando', run('tenantsVisibles(null,"chile")[0][0]')==='fen');
+chk('buscar «católica» sigue mostrando la UC entre las primeras', run('tenantsVisibles(null,"catolica").slice(0,3).some(([c])=>c==="uc")'));
+chk('con búsqueda, «Otra institución» sigue al final', run('tenantsVisibles(null,"uc").map(([c])=>c).pop()')==='otra');
 chk('«Otra institución» va al final de la lista completa', run('tenantsVisibles(null,"").map(([codigo])=>codigo).pop()')==='otra');
 chk('Duoc se encuentra por su nombre corto', run('tenantsVisibles(null,"duoc").map(([codigo])=>codigo).join()')==='duoc,otra');
 run('selectedTenant="uandes"'); run('selectedCarrera="ING-UA"');

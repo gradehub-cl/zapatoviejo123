@@ -15,10 +15,13 @@ const PDF_BASE='/pdf/';
 let _pdfjsCargando=null;
 function cargarPdfJs(){
   if(!_pdfjsCargando){
-    _pdfjsCargando=import(PDF_BASE+'pdf.min.mjs').then(m=>{
+    // Con la señal colgada la descarga no falla sola: a los 30 s se da por perdida.
+    let reloj;
+    const plazo=new Promise((_,mal)=>{reloj=setTimeout(()=>mal(Error('pdf-no-carga')),30000);});
+    _pdfjsCargando=Promise.race([import(PDF_BASE+'pdf.min.mjs'),plazo]).then(m=>{
       m.GlobalWorkerOptions.workerSrc=PDF_BASE+'pdf.worker.min.mjs';
       return m;
-    }).catch(()=>{_pdfjsCargando=null;return null;});
+    }).catch(()=>{_pdfjsCargando=null;return null;}).finally(()=>clearTimeout(reloj));
   }
   return _pdfjsCargando;
 }
@@ -46,16 +49,49 @@ function lineasDeItemsPdf(items){
 const FILA_FICHA_RE=/^([A-Z]{2,5}\d{2,4}[A-Z]{0,2})\t(?:(\d{0,3})\t)?(\d{1,3})\t([^\t]+)\t(?:([^\t]*)\t)?([^\t]+)\t(20\d{2})(?:\t\((\d)\))?$/;
 const TABLA_FICHA_RE=/\bsigla\s+secci[oó]n\s+cr\.\s+nombre\s+curso\s+calif(?:\(\*\))?\s+sem\.\s+año\b/i;
 const INICIO_FILA_FICHA_RE=/(?=^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}(?=[\t\n]|$))/m;
-function leerFichaAcademica(lineas){
-  const filas=[],vistos=new Set();
+// El PPA que la UC escribe al pie de la ficha («PPA» y el número, en la misma
+// línea o en la siguiente). Si aparece más de una vez, vale el último.
+function ppaDeFicha(texto){
+  // Primero como tabla («Cumplimiento de Programa» del Seguimiento Curricular):
+  // «PPA» es el título de una columna y el valor viene en la fila siguiente, en
+  // la misma columna. «PPA Cursos Aprob.» es otra columna y no se toma. Va antes
+  // que la etiqueta suelta, que si no tomaría la primera celda de esa fila.
+  const lineas=String(texto||'').split('\n');
+  for(let i=lineas.length-2;i>=0;i--){
+    const titulos=lineas[i].split('\t').map(c=>c.replace(/\u00a0/g,' ').trim());
+    const col=titulos.findIndex(c=>/^PPA$/i.test(c));
+    if(col<0)continue;
+    const celda=(lineas[i+1].split('\t')[col]||'').replace(/\u00a0/g,' ').trim();
+    if(!/^[1-7][.,]\d{1,2}$/.test(celda))continue;
+    const v=Number(celda.replace(',','.'));
+    if(v>=1&&v<=7)return v;
+  }
+  const todos=[...String(texto||'').matchAll(/(?:^|[\n\t])[ \u00a0]*PPA[ \t\u00a0:]*\n?[ \t\u00a0]*([1-7][.,]\d{1,2})(?![\d.,])/gi)];
+  if(todos.length){
+    const v=Number(todos[todos.length-1][1].replace(',','.'));
+    return v>=1&&v<=7?v:null;
+  }
+  return null;
+}
+// `registro` es lo que dice la UC, aparte de las notas que van al historial:
+// las siglas que da por aprobadas (también convalidadas o aprobadas con «A»,
+// que no entran al promedio) y su PPA oficial. Sirve para la malla, los
+// requisitos y para comparar con el PPA que calcula GradeHub (Lucas, 21-12-2026).
+function leerFichaAcademica(lineas,textoCrudo){
+  const filas=[],vistos=new Set(),lineasVistas=new Set(),aprobadas=new Set();
+  const reglasUC=typeof gh_reglasNota==='function'?gh_reglasNota('uc'):null;
   let omitidos=0;
   for(const linea of lineas||[]){
     const m=FILA_FICHA_RE.exec(String(linea||'').trim());
     if(!m)continue;
+    // La misma fila puede venir dos veces (tabla y texto de la página).
+    if(lineasVistas.has(m[0]))continue;
+    lineasVistas.add(m[0]);
     const [,sigla,,creditosTxt,nombre,notaTxt,semTxt,anio,convalidacion]=m;
     // Sin nota: el ramo se está cursando. No es historial.
     if(!notaTxt)continue;
     const nota=/^[1-7][.,]\d$/.test(notaTxt)?Number(notaTxt.replace(',','.')):null;
+    if(convalidacion||/^A$/i.test(notaTxt.trim())||(nota!==null&&nota<=7&&reglasUC&&gh_notaOficial(nota,reglasUC)>=reglasUC.passing_grade))aprobadas.add(sigla);
     const creditos=Number(creditosTxt);
     // Convalidado, aprobado con letra o sin créditos (ECE, inglés, Ruta Novata):
     // no va al promedio. Se cuenta para decir cuántos quedaron fuera.
@@ -68,7 +104,8 @@ function leerFichaAcademica(lineas){
     vistos.add(clave);
     filas.push({sigla,nombre:nombre.trim(),nota,creditos,periodo});
   }
-  return {filas,omitidos};
+  const ppa=ppaDeFicha(textoCrudo!==undefined?textoCrudo:(lineas||[]).join('\n'));
+  return {filas,omitidos,registro:aprobadas.size||ppa!==null?{aprobadas:[...aprobadas],ppa}:null};
 }
 
 function leerFichaPegada(texto){
@@ -82,7 +119,7 @@ function leerFichaPegada(texto){
       .replace(/(\t[ \u00a0]*)\n(?=[^\n])/g,'$1').split('\n',1)[0];
     return linea.split('\t').map(celda=>celda.trim()).join('\t');
   });
-  return leerFichaAcademica(lineas);
+  return leerFichaAcademica(lineas,texto);
 }
 
 async function lineasDePdf(archivo,pdfjs,{metadatos=false,maxPaginas=10,pararConTexto=false,porPagina=false}={}){
@@ -109,6 +146,13 @@ function esSeguimientoCurricular(lineas){
 }
 
 const FICHA_PDF_MAX=5*1024*1024;
+// El PPA solo no es una ficha leída: el Seguimiento Curricular también lo trae.
+// Sin ningún ramo se avisa, en vez de ofrecer guardar algo que no sirve para la
+// malla ni los requisitos (Lucas, 2026-12-30).
+function fichaSinRamos(filas,registro){
+  const r=copiarRegistroUC(registro);
+  return !filas.length&&!(r&&r.aprobadas.length);
+}
 async function subirFichaAcademica(input){
   const archivo=input&&input.files&&input.files[0];
   if(!archivo)return;
@@ -127,13 +171,13 @@ async function subirFichaAcademica(input){
   decir('Leyendo tu ficha…');
   const pdfjs=await cargarPdfJs();
   if(!vigente())return;
-  if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e inténtalo de nuevo.');return;}
+  if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e intenta de nuevo.');return;}
   let lineas;
   try{lineas=await lineasDePdf(archivo,pdfjs);}
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}
   if(!vigente())return;
-  const {filas,omitidos}=leerFichaAcademica(lineas);
-  if(!filas.length){
+  const {filas,omitidos,registro}=leerFichaAcademica(lineas);
+  if(fichaSinRamos(filas,registro)){
     if(!lineas.length){
       decir('El PDF no tiene texto legible. Descarga la ficha en PDF desde Mi UC o pega la tabla de la ficha más abajo.');
     }else if(esSeguimientoCurricular(lineas)){
@@ -143,5 +187,5 @@ async function subirFichaAcademica(input){
     }
     return;
   }
-  await revisarFilasAvance(filas,omitidos,vigente);
+  await revisarFilasAvance(filas,omitidos,vigente,registro);
 }

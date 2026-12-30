@@ -19,24 +19,49 @@ function reglaDescarteConCantidadAbierta(ramo){
 }
 // Convierte una nota recién ingresada en una consecuencia académica concreta.
 // El cálculo habla solo de lo que queda pendiente y respeta compuertas activas.
-function lecturaDespuesDeNota(ramo){
+// `antes` es el promedio previo: si se ve distinto, el aviso dice de cuánto a cuánto.
+// Los dos momentos buenos de un ramo: lo aprobaste, o ya no hay nota pendiente
+// que te lo quite. Antes, pasar un ramo decía «ramo completamente evaluado».
+// «Asegurado» lo decide el modelo de notas sombra, que comprueba el mínimo de la
+// escala con la pauta completa y calla si hay reglas que no representa. Un ramo
+// con laboratorio vinculado queda fuera: ahí decide una de sus partes.
+function logroRamo(r){
+  const nota=ramoAvg(r);
+  if(nota===null||partesDelVinculo(r)||!notaAprobadaRamo(r,nota))return null;
+  if(notaRegistradaRamo(r)!==null||ramoCompletamenteEvaluado(r))return {tipo:'aprobado',texto:`Aprobaste ${r.nombre} con un ${fmtNotaRamo(r,nota)}`};
+  const m=modeloNotasSombra(r);
+  return m&&m.estado==='ya'?{tipo:'asegurado',texto:`Ya aprobaste ${r.nombre}`,detalle:`aunque saques ${textoNotaSombra(m.minimo)} en lo que queda`}:null;
+}
+function lecturaDespuesDeNota(ramo,antes=null){
   const desdeInicio=typeof consumirEntradaNotaInicio==='function'&&consumirEntradaNotaInicio(ramo);
   const avg=ramoAvg(ramo);
   if(avg===null)return 'Nota guardada';
   if(notaRegistradaRamo(ramo)!==null)return `Nota guardada · final oficial ${fmtNotaRamo(ramo,avg)}`;
+  const ahora=fmtNotaRamo(ramo,avg),previo=antes===null?ahora:fmtNotaRamo(ramo,antes);
+  const vas=`Vas ${ahora}${previo===ahora?'':` (antes ${previo})`}`;
   const gate=gatesActivas(ramo)[0];
   if(gate&&gate.conteo)return `${gate.resumen} · nota topada en ${fmtPromedio(gate.cap)}`;
   if(gate)return `${gate.nombre} quedó en ${fmtPromedio(gate.actual)} · nota topada en ${fmtPromedio(gate.cap)}`;
+  const sueltas=notasPorUbicar(ramo);
+  if(sueltas.length)return `${vas}, sin ${nombreSueltas(sueltas)} · ubícala${sueltas.length>1?'s':''} para saber cuánto necesitas`;
+  const delLab=sueltasDelVinculado(ramo);
+  if(delLab)return `${vas} · ubica ${nombreSueltas(delLab.notas)} en ${delLab.ramo.nombre} para saber cuánto necesitas`;
   const descarteAbierto=reglaDescarteConCantidadAbierta(ramo);
-  if(descarteAbierto)return `Vas ${fmtNotaRamo(ramo,avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
-  const necesita=notaNecesaria(ramo);
-  if(necesita===null)return `Vas ${fmtNotaRamo(ramo,avg)} · ramo completamente evaluado`;
-  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza sólo con lo pendiente`;
-  if(notaNecesariaCondicional(ramo))return `Vas ${fmtNotaRamo(ramo,avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
-  if(necesita<=escalaNotas().min)return `Vas ${fmtNotaRamo(ramo,avg)} · tienes margen para aprobar`;
+  if(descarteAbierto)return `${vas} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
+  const necesita=notaNecesaria(ramo),logro=logroRamo(ramo);
+  if(logro)return logro.detalle?`${logro.texto}, ${logro.detalle}`:logro.texto+(previo===ahora?'':` (antes ${previo})`);
+  if(necesita===null)return `${vas} · ramo completamente evaluado`;
+  if(necesita>escalaNotas().max)return `${vas} · ya no alcanza solo con lo pendiente`;
+  // Todo lo que agregó ya tiene nota, pero al ramo le faltan ponderaciones: no
+  // está terminado, y pedir una nota «en lo pendiente» no diría en qué.
+  const sinDeclarar=calculoRamo.pesoSinDeclarar(ramo);
+  if(sinDeclarar&&estadoParaNotaNecesaria(ramo).pendiente*100<=sinDeclarar+1e-6)
+    return `${vas} · falta agregar el ${pesoTexto(sinDeclarar)}% del ramo`;
+  if(notaNecesariaCondicional(ramo))return `${vas} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
+  if(necesita<=escalaNotas().min)return `${vas} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;
-  if(nivelNota(notaFinalOficial(avg,ramo),true)==='good'&&necesita<=escalaNotas().aprueba)return `Vas ${fmtNotaRamo(ramo,avg)} · buen margen en lo pendiente`;
-  return `Vas ${fmtNotaRamo(ramo,avg)} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
+  if(nivelNota(notaFinalOficial(avg,ramo),true)==='good'&&necesita<=escalaNotas().aprueba)return `${vas} · buen margen en lo pendiente`;
+  return `${vas} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
 }
 
 // Hasta dónde llega "ahora". Un mes es lo que alguien alcanza a preparar y
@@ -155,10 +180,12 @@ function cuandoTexto(dias){
   if(dias<0)return dias===-1?'Ayer':`Hace ${Math.abs(dias)} días`;
   if(dias===0)return 'Hoy';
   if(dias===1)return 'Mañana';
-  if(dias<=7)return `En ${dias} días`;
   if(dias<=13)return `En ${dias} días`;
-  if(dias<=30){const sem=Math.round(dias/7);return `En ${sem} semana${sem!==1?'s':''}`;}
-  const m=Math.round(dias/30);return `En ${m} mes${m!==1?'es':''}`;
+  // Hasta ocho semanas se cuenta en semanas. Con meses redondeados desde el
+  // día 31, 44 días decían «En 1 mes» y 46 «En 2 meses»: una diferencia de
+  // dos días se leía como un mes entero, justo en la recta final del semestre.
+  if(dias<=59){const sem=Math.round(dias/7);return `En ${sem} semana${sem!==1?'s':''}`;}
+  const m=Math.round(dias/30.44);return `En ${m} meses`;
 }
 
 // El aviso del ramo en la Agenda: ramo bajo 4,0, nota exigente en lo pendiente
@@ -213,13 +240,15 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
   const f=formatEventDate(e.fecha);
   const peso=pesoEventoAgenda(e);
   const alerta=e.mostrarAlerta?avisoHTML(e):'';
-  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}" data-accion="openRamo" data-args="${argsAccion(String(e.ramo.id))}">
+  // Sin data-accion: tocar la fila solo despliega su detalle (activarDetallesAgenda),
+  // igual que «Tus prioridades» y «Ya rendidas». Al ramo se va con «Ver ramo».
+  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
       <div class="ag-row-top">
         <span class="ag-row-when ${e.nivel}">${cuandoTexto(e.dias)}</span>
         <span class="ag-row-date">${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}${salaVisible(e)?' · '+esc(salaVisible(e)):''}</span>
-        <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e)}</span>
+        <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e,true)}</span>
       </div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
       <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}${e.avg!==null?` · ${notaRegistradaRamo(e.ramo)===null?'vas':'final oficial'} ${fmtNotaRamo(e.ramo,e.avg)}`:''}</div>
@@ -227,4 +256,11 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
     </div>
     <span class="chevron-r">›</span>
   </button>`;
+}
+
+// Segunda línea de cada fila del plan de estudio (plan-estudio.js): ramo y
+// cuándo. Si no caben juntos, el punto que los separa no queda colgando al
+// principio ni al final de una línea; lo pone styles.css (.plan-datos).
+function datosPlanHTML(e,detalle=cuandoTexto(e.dias).toLowerCase().replace(/ /g,'\u00a0')){
+  return `<small><span class="plan-datos"><span>${esc(e.ramo.nombre)}</span>${detalle?` <span>${detalle}</span>`:''}</span></small>`;
 }

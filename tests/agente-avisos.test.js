@@ -30,6 +30,8 @@ const TOKEN = 'c'.repeat(64);
   chk('muy largo no', /entre 3 y 180/.test(validarAviso({ texto: 'x'.repeat(181) }, HOY)));
   chk('sin enlaces', /sin enlaces/.test(validarAviso({ texto: 'Revisa https://ejemplo.invalid ahora' }, HOY)));
   chk('vence con formato', /AAAA-MM-DD/.test(validarAviso({ texto: 'Aviso sintético', vence: '8/12' }, HOY)));
+  chk('vence en un día que no existe no', validarAviso({ texto: 'Mañana hay control', vence: '2026-02-30' }, '2026-02-20') === 'Aviso inválido: vence va como AAAA-MM-DD.');
+  chk('vence real dentro de los 14 días sí', validarAviso({ texto: 'Mañana hay control', vence: '2026-02-28' }, '2026-02-20') === null);
   chk('vence no en el pasado', /entre hoy y 14/.test(validarAviso({ texto: 'Aviso sintético', vence: '2026-12-07' }, HOY)));
   chk('ni a más de 14 días', /entre hoy y 14/.test(validarAviso({ texto: 'Aviso sintético', vence: '2026-12-23' }, HOY)) && validarAviso({ texto: 'Aviso sintético', vence: '2026-12-22' }, HOY) === null);
 

@@ -99,6 +99,28 @@ struct Resumen: Decodable {
     }
     let fechaHoy: String?
     let clasesProximas: ListaClases?
+    // true cuando la persona ya cerró el semestre (vio su Wrapped o archivó al
+    // cierre): la lista viene vacía a propósito. Opcional: un resumen de antes no lo trae.
+    let clasesTerminadas: Bool?
+    // Si algún ramo tiene horario: `clasesProximas` trae solo ocho días y en un
+    // receso viene vacía. Opcional: un resumen de antes no lo trae.
+    let conHorario: Bool?
+    // La frase de «Hoy» de Inicio, ya escrita por la app para los días que vienen:
+    // cada una vale desde su instante hasta la siguiente. Sin `titulo`, en ese
+    // rato no hay nada cierto que decir. Opcional: un resumen de antes no lo trae.
+    struct Hoy: Decodable {
+        struct Frase: Decodable {
+            let desde: String
+            let tipo: String?
+            let titulo: String?
+            let detalle: String?
+            let enlace: String?
+        }
+        let hasta: String
+        let frases: [Frase]
+    }
+    let hoy: Hoy?
+    var sinHorario: Bool { !(conHorario ?? !(clasesProximas?.lista ?? []).isEmpty) }
 }
 
 enum Almacen {
@@ -151,10 +173,23 @@ enum Fechas {
         let meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"]
         return "\(dias[(c.weekday ?? 1) - 1]) \(c.day ?? 0) \(meses[(c.month ?? 1) - 1])"
     }
-    // La próxima evaluación que todavía no pasa, vista desde la fecha de la entrada.
-    static func proxima(_ r: Resumen?, desde ahora: Date) -> Resumen.Evaluacion? {
-        r?.agenda.first { (diasHasta($0.fecha, desde: ahora) ?? -1) >= 0 }
+    // Cuándo empieza, si se sabe la hora (de Chile, como en la app).
+    static func inicio(_ e: Resumen.Evaluacion) -> Date? {
+        guard let partes = e.hora?.split(separator: ":").compactMap({ Int($0) }), partes.count == 2,
+              let d = Clases.dia.date(from: e.fecha) else { return nil }
+        return Clases.cal.date(bySettingHour: partes[0], minute: partes[1], second: 0, of: d)
     }
+    // Ya empezó, o es de un día anterior. La misma regla de la Agenda
+    // (estadoEventoAgenda): sin hora, vale todo el día.
+    static func paso(_ e: Resumen.Evaluacion, _ ahora: Date) -> Bool {
+        if let i = inicio(e) { return i <= ahora }
+        return (diasHasta(e.fecha, desde: ahora) ?? -1) < 0
+    }
+    // Las que todavía no pasan, en orden, vistas desde la fecha de la entrada.
+    static func porVenir(_ r: Resumen?, desde ahora: Date) -> [Resumen.Evaluacion] {
+        (r?.agenda ?? []).filter { !paso($0, ahora) }
+    }
+    static func proxima(_ r: Resumen?, desde ahora: Date) -> Resumen.Evaluacion? { porVenir(r, desde: ahora).first }
 }
 
 func enlaceRamo(_ id: String) -> URL {
@@ -236,14 +271,53 @@ enum Clases {
     static func hora(_ o: Ocurrencia, _ ahora: Date) -> String {
         enCurso(o, ahora) ? "hasta las \(o.clase.fin)" : o.clase.inicio
     }
+    // «Sala K201», pero «Auditorio 2» o «Lab 3» tal cual (textoSalaEvaluacion en la app).
+    static func textoSala(_ sala: String?) -> String? {
+        guard let s = sala?.trimmingCharacters(in: .whitespaces), !s.isEmpty else { return nil }
+        let propia = s.range(of: "^(sala|aula|auditorio|aud\\.|lab|laboratorio|edificio|edif\\.|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)(?![a-záéíóúñ])",
+                             options: [.regularExpression, .caseInsensitive]) != nil
+        return propia ? s : "Sala \(s)"
+    }
     // "Sala K201 · CLAS". El tipo es texto libre de cada universidad: va tal cual.
     static func lugar(_ c: Resumen.Clase) -> String? {
-        let partes = [c.sala.map { "Sala \($0)" }, c.tipo].compactMap { $0 }.filter { !$0.isEmpty }
+        let partes = [textoSala(c.sala), c.tipo].compactMap { $0 }.filter { !$0.isEmpty }
         return partes.isEmpty ? nil : partes.joined(separator: " · ")
     }
     static func enlace(_ c: Resumen.Clase) -> URL { c.enlace.flatMap { URL(string: $0) } ?? enlaceRamo(c.ramoId) }
     // El color no viaja con la clase: es el de su ramo.
     static func color(_ c: Resumen.Clase, _ r: Resumen?) -> String? { r?.ramos.first { $0.id == c.ramoId }?.color }
+}
+
+// MARK: - Hoy (la frase de Inicio)
+
+// Qué frase toca según la hora: es lo único que decide el widget.
+enum FraseHoy {
+    static func vencido(_ r: Resumen?, _ ahora: Date) -> Bool {
+        guard let h = r?.hoy, let fin = Clases.instante.date(from: h.hasta) else { return true }
+        return ahora >= fin
+    }
+    static func actual(_ r: Resumen?, _ ahora: Date) -> Resumen.Hoy.Frase? {
+        guard !vencido(r, ahora) else { return nil }
+        let f = r?.hoy?.frases.last { (Clases.instante.date(from: $0.desde) ?? .distantFuture) <= ahora }
+        return f?.titulo == nil ? nil : f
+    }
+    // «con un 5,2», «a las 14:00» y «3 de marzo» no se parten en dos líneas.
+    static func sinCortes(_ s: String) -> String {
+        var t = s
+        for (busca, pone) in [("(con) (un) (?=\\d)", "$1\u{00A0}$2\u{00A0}"), ("(a) (las) (?=\\d)", "$1\u{00A0}$2\u{00A0}"),
+                              ("(\\d) de (?=[a-z])", "$1\u{00A0}de\u{00A0}")] {
+            t = t.replacingOccurrences(of: busca, with: pone, options: [.regularExpression, .caseInsensitive])
+        }
+        return t
+    }
+    // «Mañana a las 08:20.»: lo primero del detalle, para donde no cabe entero.
+    static func primeraParte(_ s: String) -> String {
+        s.range(of: ". ").map { String(s[..<$0.lowerBound]) + "." } ?? s
+    }
+    static func cambios(_ r: Resumen?, desde ahora: Date) -> [Date] {
+        guard let h = r?.hoy else { return [] }
+        return (h.frases.map(\.desde) + [h.hasta]).compactMap { Clases.instante.date(from: $0) }.filter { $0 > ahora }.sorted()
+    }
 }
 
 // MARK: - Hoy en la u (Amigos)
@@ -260,6 +334,8 @@ struct AmigosHoy: Decodable {
     let fechaHoy: String
     let total: Int
     let amigos: [Amigo]
+    // true cuando la persona ya cerró el semestre: la lista viene vacía a propósito.
+    var clasesTerminadas: Bool? = nil
 }
 
 enum AlmacenAmigos {
@@ -361,11 +437,15 @@ enum EnLaU {
         case .llega(let d): return "Llega \(hora.string(from: d))"
         }
     }
+    // «Sofía e Isi», pero «Sofía y Hiela».
+    static func suenaI(_ s: String) -> Bool {
+        s.range(of: "^h?[ií](?!e)", options: [.regularExpression, .caseInsensitive]) != nil
+    }
     // «Beto», «Beto y Dani», «Beto, Dani y 2 más».
     static func nombres(_ lista: [Persona], maximo: Int = 2) -> String {
         let n = lista.map(\.nombre)
         if n.count <= 1 { return n.first ?? "" }
-        if n.count <= maximo + 1 { return n.dropLast().joined(separator: ", ") + " y " + n.last! }
+        if n.count <= maximo + 1 { return n.dropLast().joined(separator: ", ") + (suenaI(n.last!) ? " e " : " y ") + n.last! }
         return n.prefix(maximo).joined(separator: ", ") + " y \(n.count - maximo) más"
     }
     static func enlace(_ p: Persona) -> URL { URL(string: "cl.gradehub.app://amigo/\(p.id)") ?? URL(string: "cl.gradehub.app://amigos")! }

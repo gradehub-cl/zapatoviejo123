@@ -13,7 +13,7 @@ function sandbox(){
   const document={getElementById:id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,addEventListener(){},documentElement:element(),body:element(),querySelector(){return null;},querySelectorAll(){return [];}};
   const ctx={console,document,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},setTimeout(){return 1;},clearTimeout(){},requestAnimationFrame(){}};
   vm.createContext(ctx);
-  for(const file of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js']){
+  for(const file of ['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js']){
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
   }
   ctx.run=source=>vm.runInContext(source,ctx);

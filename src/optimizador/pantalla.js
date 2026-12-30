@@ -1,0 +1,426 @@
+// ─── EL MEJOR HORARIO PARA LA TOMA: LO QUE SE VE ────────────────────────────
+// Une el motor (motor.js) con el armador (src/app/proximo-semestre.js): junta
+// opiniones y hora de la toma, y escribe por qué conviene cada opción, qué cede,
+// por dónde partir a inscribir y qué soltar si no hay horario. Nada de esto se
+// guarda. Los botones llevan data-opt y un único escucha, para que el archivo sea
+// el mismo en la web y en la app.
+const OPT_ROLES={equilibrio:'La más equilibrada',dias:'Menos días',ventanas:'Menos ventanas',profes:'Profes mejor evaluados'};
+// Una parecida a la primera se llama por lo que cambia, no «Otra opción».
+function optTitulo(c,i){
+  const t=optTituloSolo(c,i),todas=_optMemo.resultado?.combinaciones||[],n=c?.ramos?optCambios(c):[];
+  // Dos que cambian los mismos ramos se distinguen por la sección.
+  return n.length&&todas.some((x,j)=>j!==i&&optTituloSolo(x,j)===t)?`Cambia ${proximoLista(n.map(x=>`${x.sigla} a secc.\u00a0${x.a}`))}`:t;
+}
+function optTituloSolo(c,i){
+  const {entran,salen}=optRamosDistintos(c);
+  if(c&&c.rol==='otra'&&entran.length)return entran.length===1?`${entran[0]} por ${salen[0]}`:entran.length<3?`Con ${proximoLista(entran)}`:`Con otros ${entran.length} ramos`;
+  const n=c&&c.rol==='cerca'?c.cambia:c&&c.rol==='otra'?optCambios(c).map(x=>x.sigla):null;
+  if(n)return !n.length?`Opción ${i+1}`:n.length<3?`Cambia ${proximoLista(n)}`:`Cambia ${n.length} ramos`;
+  return c&&OPT_ROLES[c.rol]||`Opción ${i+1}`;
+}
+// Los ramos en que una opción va en otra sección que la primera.
+function optCambios(c){
+  const base=_optMemo.resultado&&_optMemo.resultado.combinaciones[0];
+  if(!base||base===c)return [];
+  return c.ramos.filter(r=>base.ramos.some(x=>x.sigla===r.sigla)).map(r=>({sigla:r.sigla,a:r.secciones[0].seccion,de:base.ramos.find(x=>x.sigla===r.sigla)?.secciones[0].seccion})).filter(x=>x.a!==x.de);
+}
+// Los ramos que una opción toma y la primera no, y al revés.
+function optRamosDistintos(c){
+  const base=_optMemo.resultado&&_optMemo.resultado.combinaciones[0];
+  if(!c||!base)return {entran:[],salen:[]};
+  const fuera=(a,b)=>a.ramos.map(r=>r.sigla).filter(s=>!b.ramos.some(r=>r.sigla===s));
+  return {entran:fuera(c,base),salen:fuera(base,c)};
+}
+const optPlural=(n,uno,varios)=>`${n} ${n===1?uno:varios}`;
+
+// ── Opiniones ───────────────────────────────────────────────────────────────
+// Las mismas de «Ramos y profes» (ramo_resumen_publico). Mandan las estrellas del
+// profe; sin estrellas, cuántos recomiendan el ramo con esa persona. Sin sesión o
+// sin red se arma igual, sin mirar profes.
+const _optOpiniones=new Map();
+let _optVersion=0;
+function optOpinionesDe(resumen){
+  const lista=[];
+  for(const d of Array.isArray(resumen?.docentes)?resumen.docentes:[]){
+    if(typeof d?.nombre!=='string'||/^sin informar$/i.test(d.nombre))continue;
+    const e=d.estrellas,o=d.opiniones;
+    if(typeof estrellasProfeValidas==='function'&&estrellasProfeValidas(e))
+      lista.push({nombre:d.nombre,valor:(Number(e.promedio)-1)/4,total:Number(e.total),frase:`${decimalRamo(e.promedio)} de 5 en ${optPlural(Number(e.total),'opinión','opiniones')}`});
+    else if(typeof bloqueRamoValido==='function'&&bloqueRamoValido(o)&&recomiendanRamoONull(o)!==null)
+      lista.push({nombre:d.nombre,valor:recomiendanRamoONull(o)/10,total:Number(o.total),frase:`lo recomienda el ${recomiendanPctRamo(o)} de ${optPlural(Number(o.total),'opinión','opiniones')}`});
+  }
+  return lista;
+}
+function optTraerOpiniones(siglas,alLlegar){
+  if(typeof cargarResumenRamo!=='function'||typeof opinionesRamosDisponibles!=='function'||!opinionesRamosDisponibles())return;
+  const tenant=S.tenant,faltan=siglas.filter(s=>!_optOpiniones.has(tenant+'|'+s));
+  if(!faltan.length)return;
+  faltan.forEach(s=>_optOpiniones.set(tenant+'|'+s,[]));
+  Promise.all(faltan.map(async s=>{
+    try{const l=optOpinionesDe(await cargarResumenRamo(tenant,claveCalificarRamo({sigla:s})));_optOpiniones.set(tenant+'|'+s,l);return l.length;}
+    catch(e){_optOpiniones.delete(tenant+'|'+s);return 0;}
+  })).then(n=>{if(n.some(Boolean)){_optVersion++;alLlegar();}});
+}
+
+// ── Preferencias completas ──────────────────────────────────────────────────
+function optChile(ms){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return [`${p.year}-${p.month}-${p.day}`,`${p.hour}:${p.minute}`];
+}
+function optTurno(){
+  const toma=typeof proximaToma==='function'?proximaToma():null,etapa=toma&&optEtapaDe(toma.fecha);
+  if(!etapa)return ()=>({});
+  const yo=optAvance(etapa,toma.fecha,toma.hora),memo=new Map();
+  return fila=>{
+    const k=fila.vista_por_ultima_vez;
+    if(!memo.has(k)){
+      const t=Date.parse(k),llevan=Number.isFinite(t)?optAvance(etapa,...optChile(t)):0;
+      memo.set(k,{antes:Math.max(0,yo-llevan),llevan});
+    }
+    return memo.get(k);
+  };
+}
+function optOpinionesPor(siglas){return Object.fromEntries(siglas.map(s=>[s,_optOpiniones.get(S.tenant+'|'+s)||[]]));}
+function optPreferencias(plan=_proximo){
+  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,acepta:optAcepta(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
+    opiniones:optOpinionesPor(plan.ramos.map(r=>r.sigla)),
+    cerca:plan.rearme&&plan.rearme.movidos&&!plan.rearme.cambia?plan.rearme.original:null};
+}
+// Cuántos toma y cuáles sí o sí. Lo ya inscrito no se cambia por otro ramo.
+function optEleccion(plan=_proximo){
+  const cuantos=proximoCuantos(plan);
+  return cuantos?{cuantos,seguros:[...new Set([...plan.seguros,...(plan.rearme?.inscritos||[])])]}:{};
+}
+// El armador pregunta lo mismo varias veces por repintado: se guarda lo último.
+let _optMemo={clave:'',resultado:null};
+function optClave(filas,siglas,plan=_proximo){
+  const toma=typeof proximaToma==='function'?proximaToma():null;
+  return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,plan.acepta,plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
+    filas.map(f=>f.nrc+':'+f.vacantes_disponibles+':'+f.vista_por_ultima_vez)]);
+}
+function optimizarParaArmador(filas,siglas){
+  const clave=optClave(filas,siglas);
+  if(_optMemo.clave===clave)return copia(_optMemo.resultado);
+  const resultado=optimizarHorarios(filas,siglas,optPreferencias());
+  _optMemo={clave,resultado,siLlena:new Map(),costos:null,filas,siglas};
+  return copia(resultado);
+  // El armador agrega motivos a sinOpciones: que no toque lo guardado.
+  function copia(r){return {...r,sinOpciones:r.sinOpciones.slice(),sinSecciones:r.sinSecciones.slice()};}
+}
+// Qué cambiar si se llena cada ramo de una opción. Solo de la que se mira.
+function optSiLlena(c){
+  if(!_optMemo.siLlena||!c||!c.rol)return {};
+  const k=proximoFirma(c);
+  if(!_optMemo.siLlena.has(k))_optMemo.siLlena.set(k,optimizarSiSeLlena(_optMemo.filas,c,{...optPreferencias(),cerca:null},_proximo.rearme?.inscritos||[]));
+  return _optMemo.siLlena.get(k);
+}
+
+// ── Por qué esta opción ─────────────────────────────────────────────────────
+function optHoras(h){const m=Math.round(h*60/5)*5;return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+m%60:''}`;}
+function optDiasSinClases(c){
+  const con=new Set(c.bloques.filter(b=>b.fijo).map(b=>b.dia)),nombres=Object.fromEntries(DIAS_HORARIO);
+  return PROXIMO_DIAS_SEMANA.filter(d=>!con.has(d)).map(d=>nombres[d].toLowerCase());
+}
+// «Miércoles sin clases y viernes solo con ayudantía»: un día con ayudantía no
+// es un día sin nada, aunque se pueda faltar.
+function optDiasLibresTexto(c,libres){
+  const nombres=Object.fromEntries(DIAS_HORARIO),con=new Set(c.bloques.filter(b=>!b.fijo).map(b=>nombres[b.dia].toLowerCase()));
+  const nada=libres.filter(d=>!con.has(d)),ayu=libres.filter(d=>con.has(d));
+  return optMayuscula([nada.length?`${proximoLista(nada)} sin clases`:'',ayu.length?`${proximoLista(ayu)} solo con ayudantía`:''].filter(Boolean).join(' y '));
+}
+const optMayuscula=t=>t.charAt(0).toUpperCase()+t.slice(1);
+// Lo que gana y lo que cede, contra lo mejor posible con los mismos ramos. «Lo
+// mínimo» solo se dice si la búsqueda terminó.
+function optRazones(c,i,resultado){
+  const gana=[],cede=[],m=c.medidas,min=resultado.minimos,seguro=!resultado.incompleto&&!resultado.margen,todas=resultado.combinaciones;
+  if(!m)return {gana,cede};
+  const libres=optDiasSinClases(c),libresTexto=optDiasLibresTexto(c,libres);
+  const otra=(campo,valor)=>todas.findIndex((x,j)=>j!==i&&x.medidas[campo]===valor);
+  // Con un ramo sin horario no se sabe qué días quedan libres. Una práctica (sin
+  // créditos ni horario) no lo tapa: su aviso ya va bajo la grilla.
+  const sin=c.avisos.filter(a=>a.falta&&!c.practicas?.includes(a.siglas[0])).map(a=>a.siglas[0]);
+  if(sin.length)cede.push(`Falta el horario de ${proximoLista(sin)}: los días y las ventanas pueden cambiar.`);
+  else if(min){
+    if(m.dias===min.dias&&seguro)gana.push(libres.length?`${libresTexto}. No se puede con menos días.`:'Usa los cinco días: con estos ramos no hay forma de dejar uno libre.');
+    else{
+      if(libres.length)gana.push(`${libresTexto}.`);
+      const j=otra('dias',min.dias);
+      if(m.dias>min.dias)cede.push(j>=0?`Vas ${optPlural(m.dias-min.dias,'día','días')} más que en «${optTitulo(todas[j],j)}», que tiene ${optPlural(todas[j].ventanas,'ventana','ventanas')}.`:`Se puede ir ${optPlural(m.dias-min.dias,'día','días')} menos.`);
+    }
+    if(!m.ventanas)gana.push('Sin ventanas.');
+    else if(m.horas<=min.horas+1e-6){if(seguro)gana.push(`${optPlural(m.ventanas,'ventana','ventanas')} a la semana (${optHoras(m.horas)}). No se puede con menos.`);}
+    else{
+      const j=todas.findIndex((x,k)=>k!==i&&x.medidas.horas<=min.horas+1e-6);
+      cede.push(`${optPlural(m.ventanas,'ventana','ventanas')}, ${optHoras(m.horas)} a la semana${j>=0?`. En «${optTitulo(todas[j],j)}» ${todas[j].ventanas===1?'es 1':todas[j].ventanas?'son '+todas[j].ventanas:'no hay'}${todas[j].medidas.dias>m.dias?`, pero vas ${optPlural(todas[j].medidas.dias,'día','días')}`:''}`:''}.`);
+    }
+  }
+  // Profes: el mejor que tomas y el mejor que dejas pasar.
+  const profes=optProfes(c);
+  for(const p of profes.con.slice(0,2))gana.push(`${p.sigla} con ${p.nombre}: ${p.frase}.`);
+  for(const p of profes.sin.slice(0,1))cede.push(`En ${p.sigla} queda fuera ${p.nombre}: ${p.frase}.`);
+  const nombres=Object.fromEntries(DIAS_HORARIO);
+  if(m.cargados.length)cede.push(`${optMayuscula(proximoLista(m.cargados.map(d=>nombres[d].toLowerCase())))} con seis módulos o más.`);
+  if(m.temprano>1)cede.push(`Partes antes de las 9 ${m.temprano} días.`);
+  if(m.campus)cede.push(`Cambias de campus ${m.campus===1?'un día':m.campus+' días'} entre clases.`);
+  if(i===0)for(const t of optCostoAjustes(c))cede.push(t);
+  return {gana,cede};
+}
+function optProfes(c){
+  const con=[],sin=[],nombreDe=(ps,o)=>(ps||[]).find(p=>armadorProfeCoincide(o.nombre,p)||armadorProfeCoincide(p,o.nombre));
+  for(const r of c.ramos){
+    const lista=_optOpiniones.get(S.tenant+'|'+r.sigla)||[],s=r.secciones[0];
+    // Solo quien está en la oferta de este semestre, y no quien la persona evita.
+    const evita=armadorNombreNormal(_proximo.fijas[r.sigla]?.evita||'');
+    const oferta=lista.filter(o=>_optMemo.filas.some(f=>f.sigla===r.sigla&&nombreDe(f.profesores,o))&&armadorNombreNormal(o.nombre)!==evita).sort((a,b)=>optOpinion(b)-optOpinion(a));
+    const suya=oferta.find(o=>nombreDe(s.profesores,o)),mejor=oferta[0];
+    if(suya&&optOpinion(suya)>=.68)con.push({...suya,sigla:r.sigla});
+    if(mejor&&mejor!==suya&&optOpinion(mejor)-(suya?optOpinion(suya):OPT_OPINION_NEUTRA)>.1)sin.push({...mejor,sigla:r.sigla,pierde:optOpinion(mejor)-(suya?optOpinion(suya):OPT_OPINION_NEUTRA)});
+  }
+  con.sort((a,b)=>optOpinion(b)-optOpinion(a));sin.sort((a,b)=>b.pierde-a.pierde);
+  return {con,sin};
+}
+
+// ── Qué cuesta cada restricción y qué soltar ────────────────────────────────
+// Cada ajuste puesto, con el armador tal como quedaría sin él. `texto`: el botón.
+// `queda`: cómo se nombra en una frase.
+function optSoltables(siglas,plan=_proximo){
+  const nombres=Object.fromEntries(DIAS_HORARIO),mod=armadorModulosValidos(),v=[];
+  const pon=(id,texto,queda,sin)=>v.push({id,texto,queda,sin});
+  for(const d of plan.diasLibres)pon('dia|'+d,`Soltar ${nombres[d].toLowerCase()} libre`,`dejar libre el ${nombres[d].toLowerCase()}`,p=>({...p,diasLibres:new Set([...p.diasLibres].filter(x=>x!==d))}));
+  if(plan.desde)pon('desde|',`Llegar antes de las ${mod[plan.desde][0]}`,`no llegar antes de las ${mod[plan.desde][0]}`,p=>({...p,desde:null}));
+  if(plan.hasta)pon('hasta|',`Quedarte después de las ${mod[plan.hasta][1]}`,`irte a las ${mod[plan.hasta][1]}`,p=>({...p,hasta:null}));
+  if(plan.bloqueos.size)pon('sinbloqueos|','Quitar las horas bloqueadas','bloquear esas horas',p=>({...p,bloqueos:new Set()}));
+  if(plan.campus.size)pon('todocampus|','Aceptar cualquier campus','elegir campus',p=>({...p,campus:new Set()}));
+  if(plan.formato.size)pon('todoformato|','Aceptar cualquier modalidad','elegir modalidad',p=>({...p,formato:new Set()}));
+  for(const [s,f] of Object.entries(plan.fijas))if(siglas.includes(s))
+    pon('fija|'+s+'|',f.evita?`Aceptar a ${f.evita} en ${s}`:`Soltar lo fijado en ${s}`,f.evita?`evitar a ${f.evita}`:`fijar ${s}`,p=>{const fijas={...p.fijas};delete fijas[s];return {...p,fijas};});
+  for(const [t,,de] of OPT_TOPES)if(t!=='cat'&&siglas.some(s=>!proximoAcepta(s,t,plan))&&(t==='ayu'||optTiene(null,t)))
+    pon('topa|*|'+t,`Aceptar topes de ${de}`,`no aceptar topes de ${de}`,p=>({...p,acepta:proximoAceptaCon(p,'*',t,true)}));
+  if(proximoCuantos(plan))for(const s of plan.seguros)
+    pon('seguro|'+s,`Quitar el candado de ${s}`,`tomar ${s} sí o sí`,p=>({...p,seguros:new Set([...p.seguros].filter(x=>x!==s))}));
+  return v;
+}
+// Las secciones que deja pasar un armador así, sin mover lo que ya se inscribió.
+function optSirven(filas,plan){
+  const conserva=plan.rearme?.conserva||{};
+  return filas.filter(f=>!plan.llenas.has(Number(f.nrc))&&(!plan.campus.size||plan.campus.has(f.campus))&&(!plan.formato.size||plan.formato.has(f.formato))
+    &&(!conserva[f.sigla]||conserva[f.sigla].includes(Number(f.nrc))));
+}
+function optVariante(v,siglas,filas,plan){return {...v,siglas,secciones:optSirven(filas,plan),preferencias:{...optPreferencias(plan),maximo:1,cerca:null}};}
+// «Dejar libre el viernes te suma 3 ventanas»: el precio de cada ajuste.
+function optCostoAjustes(c){
+  // El costo se compara con la más equilibrada, no con la que la persona puso primero.
+  if(_proximo.rearme||!_optMemo.siLlena||c.rol!=='equilibrio')return [];
+  if(!_optMemo.costos){
+    const filas=optFilas(),vs=optSoltables(_optMemo.siglas).slice(0,4).map(v=>optVariante(v,_optMemo.siglas,filas,v.sin(_proximo)));
+    _optMemo.costos=optimizarSoltando(vs).filter(x=>x.costo<c.costo-2).map(x=>{
+      const v=vs.find(y=>y.id===x.id),ventanas=c.medidas.ventanas-x.medidas.ventanas,dias=c.medidas.dias-x.medidas.dias;
+      const suma=[ventanas>0?optPlural(ventanas,'ventana','ventanas'):'',dias>0?optPlural(dias,'día de clases','días de clases'):''].filter(Boolean);
+      return suma.length?`${optMayuscula(v.queda)} te suma ${proximoLista(suma)}.`:'';
+    }).filter(Boolean).slice(0,1);
+  }
+  return _optMemo.costos;
+}
+function optFilas(){const p=proximoPeriodo();return _proximo.ramos.flatMap(r=>_proximo.secciones.get(p+'|'+r.sigla)||[]);}
+// No hay horario: por qué, y qué lo destraba. Primero con un solo cambio; si con
+// uno no alcanza, con dos. Cada botón se probó: siempre lleva a un horario.
+function optDestrabarHTML(filas,siglas){
+  const p=_proximo,sueltos=optSoltables(siglas),inscritos=p.rearme?.inscritos||[],n=proximoCuantos(p);
+  if(!p.topes)sueltos.push({id:'topes|1',texto:'Aceptar un módulo con tope de clases',sin:x=>({...x,topes:1})});
+  const vs=sueltos.map(v=>optVariante(v,siglas,filas,v.sin(p)));
+  if(n){if(n>1&&p.seguros.size<n&&!inscritos.length)vs.push({...optVariante({id:'cuantos|'+(n-1),texto:`Tomar ${n-1} en vez de ${n}`},siglas,filas,{...p,cuantos:n-1}),ultimo:true});}
+  else if(siglas.length>1&&!inscritos.length)for(const s of siglas)
+    vs.push({...optVariante({id:'quitar|'+s,texto:`Dejar ${s} para otro semestre`},siglas.filter(x=>x!==s),filas,p),ultimo:true});
+  const probar=lista=>optimizarSoltando(lista).map(x=>({...x,v:lista.find(y=>y.id===x.id)}));
+  let sirven=probar(vs),cambios='un solo cambio';
+  if(!sirven.length){
+    const pares=[];
+    for(let a=0;a<sueltos.length;a++)for(let b=a+1;b<sueltos.length;b++){
+      const u=sueltos[a],v=sueltos[b];
+      pares.push(optVariante({id:u.id+'+'+v.id,texto:`${u.texto} y ${v.texto.charAt(0).toLowerCase()+v.texto.slice(1)}`},siglas,filas,v.sin(u.sin(p))));
+    }
+    sirven=probar(pares.slice(0,15));cambios='dos cambios';
+  }
+  const lista=[...sirven.filter(x=>!x.v.ultimo),...sirven.filter(x=>x.v.ultimo)].slice(0,4);
+  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),n?siglas.filter(s=>p.seguros.has(s)):siglas,{maxTopes:p.topes||0,acepta:optAcepta(p)}).slice(0,2)
+    .map(([a,b])=>`<p class="px-vacio">${esc(a)} y ${esc(b)} topan en todas sus secciones: no caben juntos.</p>`).join('');
+  if(!lista.length)return porque;
+  return `${porque}<div class="opt-destraba"><h3>Con ${cambios} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.id)}"><span>${esc(x.v.texto)}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul></div>`;
+}
+
+// ── Por dónde partir ────────────────────────────────────────────────────────
+// Primero el ramo que más duele perder: pocos cupos y difícil de reemplazar.
+function optPrimero(c,siLlena,inscritos){
+  const ya=new Set(inscritos||[]),orden=(c.apuro||[]).filter(x=>!ya.has(x.sigla));
+  if(orden.length<2)return null;
+  const a=orden[0],caso=siLlena[a.sigla],motivos=[];
+  if(Number.isInteger(a.cupos)&&a.cupos>0&&a.cupos<=15)motivos.push(proximoCuposDel(a.sigla)?`le quedaban ${optPlural(a.cupos,'cupo','cupos')}`:a.cupos===1?'le queda 1 cupo':`le quedan ${a.cupos} cupos`);
+  if(caso?.tipo==='nada')motivos.push('no hay otra sección que calce');
+  else if(caso?.tipo==='cambio'&&caso.ramos.length>1)motivos.push('cambiarlo obliga a mover otro ramo');
+  return motivos.length&&a.perdida>.2?{sigla:a.sigla,motivo:motivos.join(' y '),despues:orden.slice(1).map(x=>x.sigla)}:null;
+}
+function optPorQueHTML(c,i,resultado){
+  if(!c||!c.rol)return '';
+  const {gana,cede}=optRazones(c,i,resultado),primero=optPrimero(c,optSiLlena(c),_proximo.rearme?.inscritos);
+  const {entran,salen}=optRamosDistintos(c);
+  if(entran.length)gana.unshift(`Toma ${proximoLista(entran)} en vez de ${proximoLista(salen)}.`);
+  else if(c.rol==='otra')gana.unshift(`Igual a la primera, salvo ${proximoLista(optCambios(c).map(x=>`${x.sigla} (secc. ${x.a} en vez de ${x.de})`))}.`);
+  const lista=(titulo,xs,clase)=>xs.length?`<h4>${titulo}</h4><ul class="${clase}">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const toma=optTomaHTML(c,resultado);
+  if(!gana.length&&!cede.length&&!primero&&!toma)return '';
+  return `<div class="opt-porque px-num">${toma}${lista('Por qué sirve',gana,'opt-gana')}${lista('Qué cedes',cede,'opt-cede')}
+    ${optPrimeroHTML(primero)}</div>`;
+}
+
+// ── Tomar solo algunos ──────────────────────────────────────────────────────
+// La persona agrega los ramos que le interesan, dice cuántos va a tomar y pone
+// candado a los que van sí o sí. El motor prueba todas las combinaciones de ramos.
+const OPT_CANDADO='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',OPT_SUELTO='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
+function optCuantosHTML(p=_proximo){
+  const total=p.ramos.length,n=proximoCuantos(p);
+  if(total<2)return '';
+  return `<label class="opt-topes"><span>¿Cuántos vas a tomar?</span><select class="px-aj-sel px-num" data-opt-cuantos><option value="">Todos (${total})</option>${Array.from({length:total-1},(_,i)=>total-1-i)
+    .map(x=>`<option value="${x}"${x===n?' selected':''}${x<p.seguros.size?' disabled':''}>${x} de ${total}</option>`).join('')}</select></label>
+    <p class="px-nota">${n?'Pon candado a los que tomas sí o sí. Del resto elegimos los que mejor calzan.':'Si agregas más de los que vas a tomar, elegimos los que mejor calzan.'}</p>`;
+}
+function optSeguroHTML(sigla,p=_proximo){
+  if(!proximoCuantos(p))return '';
+  const si=p.seguros.has(sigla);
+  return `<button type="button" class="px-aj-op opt-seguro" data-opt-seguro="${esc(sigla)}" aria-pressed="${si}" aria-label="Tomar ${esc(sigla)} sí o sí"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${si?OPT_CANDADO:OPT_SUELTO}</svg>Sí o sí</button>`;
+}
+// Qué ramos elegidos deja fuera una opción.
+// Qué ramos se pueden topar y qué opción va primero (Lucas, 2026-12-26).
+const OPT_PRIORIDADES=[['','Un equilibrio'],['dias','Menos días'],['ventanas','Menos ventanas'],['profes','Mejores profes']];
+function optPrioridadHTML(p,op,grupo){return grupo('Qué te importa más',OPT_PRIORIDADES.map(([v,t])=>op('prioridad',v,t,p.prioridad===v)).join(''),' px-aj-dos');}
+// Qué topes se aceptan, por tipo de clase y por ramo (Lucas, 2026-12-26): una
+// fila para todos y una por ramo. Marcado, puede faltar a eso si le topa.
+const OPT_TOPES=[['ayu','Ayudantía','ayudantía'],['lab','Lab','laboratorio o taller'],['cat','Cátedra','cátedra']];
+function optAcepta(p=_proximo){return Object.fromEntries(p.ramos.map(r=>[r.sigla,OPT_TOPES.map(x=>x[0]).filter(t=>proximoAcepta(r.sigla,t,p))]));}
+// ¿El ramo (o alguno) tiene clases de ese tipo? Sin sus secciones no se sabe: puede ser.
+function optTiene(sigla,tipo,p=_proximo){
+  const filas=optFilas().filter(f=>!sigla||f.sigla===sigla);
+  return !filas.length||filas.some(f=>armadorBloquesSeccion(f).bloques.some(b=>armadorTipoTope(b)===tipo));
+}
+function optTopesResumen(p){
+  const de=OPT_TOPES.filter(([t])=>proximoAceptaTodo(t,p)).map(x=>x[1]);
+  return de.length?proximoLista(de):OPT_TOPES.some(([t])=>p.ramos.some(r=>proximoAcepta(r.sigla,t,p)))?'Según el ramo':'Ninguno';
+}
+function optTopesHTML(p){
+  const siglas=p.ramos.length>1?p.ramos.map(r=>r.sigla):[],tipos=OPT_TOPES.filter(([t])=>optTiene(null,t,p)),marca='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+  const celda=(s,t,de)=>{
+    if(s!=='*'&&!optTiene(s,t,p))return `<td><span class="opt-tp-no" aria-hidden="true">–</span><span class="px-oculto">No tiene</span></td>`;
+    const suyas=siglas.filter(x=>optTiene(x,t,p)),si=s==='*'?proximoAceptaTodo(t,p,suyas):proximoAcepta(s,t,p),mixto=s==='*'&&!si&&suyas.some(x=>proximoAcepta(x,t,p));
+    return `<td><button type="button" class="opt-tp" role="checkbox" data-aj="topa" data-valor="${esc(s)}|${t}" aria-checked="${mixto?'mixed':si}" aria-label="Puede topar: ${de} de ${s==='*'?'todos los ramos':esc(s)}"><span>${mixto?'':marca}</span></button></td>`;
+  };
+  const fila=(s,nombre)=>`<tr><th scope="row"${s==='*'?'':' class="px-num"'}>${nombre}</th>${tipos.map(([t,,de])=>celda(s,t,de)).join('')}</tr>`;
+  return `<div class="px-aj-grupo"><span class="px-label" id="opt-tp-t">Topes que aceptas</span><p class="px-nota opt-tp-nota">Marca a qué puedes faltar si te topa con otro ramo.</p>
+    <table class="opt-tps" aria-labelledby="opt-tp-t"><thead><tr><td></td>${tipos.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
+    <tbody>${fila('*','Todos')}${siglas.map(s=>fila(s,esc(s))).join('')}</tbody></table></div>`;
+}
+function optFuera(c){return proximoCuantos()?_proximo.ramos.map(r=>r.sigla).filter(s=>!c.ramos.some(r=>r.sigla===s)):[];}
+function optSinHTML(c){const f=optFuera(c);return f.length?`<span class="px-resumen px-num">Sin ${esc(proximoLista(f))}</span>`:'';}
+function optTomaHTML(c,resultado){
+  const f=optFuera(c),saltados=(resultado.saltados||[]).filter(s=>f.includes(s)),periodo=proximoPeriodo();
+  if(!f.length)return '';
+  const sin=saltados.filter(s=>!proximoTieneSecciones(_proximo,periodo,s)),ajustes=saltados.filter(s=>!sin.includes(s));
+  return `<p>Tomas ${esc(proximoLista(c.ramos.map(r=>r.sigla)))}. ${f.length>1?'Quedan':'Queda'} fuera ${esc(proximoLista(f))}.${sin.length?` No tenemos secciones de ${esc(proximoLista(sin))}.`:''}${ajustes.length?` Con tus ajustes, ${esc(proximoLista(ajustes))} ${ajustes.length>1?'se quedan':'se queda'} sin secciones.`:''}</p>`;
+}
+
+// ── Cómo terminaron los cupos el semestre pasado ────────────────────────────
+// La última lectura de BuscaCursos del período anterior. No es de la toma, así
+// que se dice el número y su fecha, nunca si «se llena».
+const _optCierre=new Map();
+function optCierreTexto(filas,periodo){
+  const f=(Array.isArray(filas)?filas:[]).filter(x=>x&&Number.isInteger(x.vacantes_total)&&x.vacantes_total>0&&Number.isInteger(x.vacantes_disponibles));
+  const total=f.reduce((a,x)=>a+x.vacantes_total,0),libres=f.reduce((a,x)=>a+Math.max(0,x.vacantes_disponibles),0),t=proximoCuposHora(f),mil=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+  if(!total||!t)return '';
+  return `Cupos ${periodo}: ${libres===1?'quedaba 1 libre':libres?`quedaban ${mil(libres)} libres`:'no quedaban libres'} de ${mil(total)} el ${proximoFechaChile(t)}.`;
+}
+function optTraerCierre(siglas){
+  const cliente=proximoCliente(),periodo=proximoPeriodo(),antes=proximoPeriodoAnterior(periodo);
+  if(!cliente||proximoOferta()||!antes)return;
+  const faltan=siglas.filter(s=>!_optCierre.has(antes+'|'+s));
+  if(!faltan.length)return;
+  faltan.forEach(s=>_optCierre.set(antes+'|'+s,''));
+  Promise.all(faltan.map(async s=>{
+    try{
+      const {data,error}=await proximoConEspera(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:antes,p_sigla:s}));
+      if(error)throw error;
+      const t=optCierreTexto(data,antes);_optCierre.set(antes+'|'+s,t);return t;
+    }catch(e){_optCierre.delete(antes+'|'+s);return '';}
+  })).then(xs=>{if(xs.some(Boolean)&&document.getElementById('px-ramos'))proximoPintarRamos();});
+}
+function optCierreHTML(sigla){
+  const t=_optCierre.get(proximoPeriodoAnterior(proximoPeriodo())+'|'+sigla);
+  return t?`<p class="px-req-detalle px-num">${esc(t)}</p>`:'';
+}
+function optPrimeroHTML(x){
+  return x?`<h4>Orden para inscribir</h4><p><b>Parte por ${esc(x.sigla)}</b>: ${esc(x.motivo)}. Después, ${esc(proximoLista(x.despues))}.</p>`:'';
+}
+// El mismo orden en el plan guardado, que es lo que se abre el día de la toma,
+// con los cupos de ahora y sin lo que ya se inscribió.
+let _optGuardado={clave:'',html:''};
+function optOrdenGuardadoHTML(g){
+  if(!g||g.manual)return '';
+  const siglas=g.ramos.map(r=>r.sigla),ya=g.inscritos||[],nrcs=Object.fromEntries(g.ramos.map(r=>[r.sigla,[Number(r.nrc)]]));
+  const filas=siglas.flatMap(s=>_proximo.secciones.get(g.periodo+'|'+s)||[]).filter(f=>!_proximo.llenas.has(Number(f.nrc))||nrcs[f.sigla]?.includes(Number(f.nrc)))
+    // Lo inscrito ya es suyo: ni se mueve ni importa cuántos cupos le queden.
+    .flatMap(f=>!ya.includes(f.sigla)?[f]:nrcs[f.sigla]?.includes(Number(f.nrc))?[{...f,vacantes_disponibles:null}]:[]);
+  if(siglas.length-ya.length<2||!filas.length)return '';
+  const clave=JSON.stringify([g.id,ya,optClave(filas,siglas)]);
+  if(_optGuardado.clave===clave)return _optGuardado.html;
+  const fijos=g.bloques.filter(b=>b.fijo),encima=b=>fijos.some(x=>x.sigla!==b.sigla&&x.dia===b.dia&&x.modulo===b.modulo);
+  const c=proximoComboDeGuardado(g),pref={falta:[...new Set(fijos.filter(encima).map(b=>b.sigla))],turno:optTurno(),opiniones:optOpinionesPor(siglas)},apuro=optimizarApuro(filas,c,pref);
+  // Si una sección del plan ya no está o se llenó, mandan los avisos y el plan B.
+  const sano=apuro.length&&apuro.every(x=>x.cupos!==0);
+  const primero=sano?optPrimero({apuro},optimizarSiSeLlena(filas,c,pref,ya),ya):null;
+  _optGuardado={clave,html:primero?`<div class="opt-porque px-num">${optPrimeroHTML(primero)}</div>`:''};
+  return _optGuardado.html;
+}
+// Al lado de cada ramo, cuando reemplazarlo obliga a mover otro o no se puede.
+function optRespaldoTexto(c,sigla){
+  const x=optSiLlena(c)[sigla];
+  if(!x)return '';
+  // «Si se llena» no va al lado de una que ya dice «sin cupos».
+  const s=c.ramos.find(r=>r.sigla===sigla)?.secciones[0],llena=!!s&&(s.cupos===0||proximoEstaLlena(s.nrc));
+  if(x.tipo==='nada'&&llena)return 'Ninguna otra sección con cupos y horario publicado calza con el resto.';
+  if(x.tipo==='nada')return 'Si se llena, ninguna otra sección con cupos y horario publicado calza con el resto.';
+  if(x.tipo!=='cambio'||x.ramos.length<2)return '';
+  const [a,...resto]=x.ramos;
+  return `${llena?'Como está llena':'Si se llena'}: pasa a la secc. ${a.seccion} (NRC ${a.nrc}) y mueve ${proximoLista(resto.map(r=>`${r.sigla} a la ${r.seccion} (NRC ${r.nrc})`))}.`;
+}
+// El plan B que menos rompe va primero.
+function optOrdenarPlanB(c,sigla,lista){
+  const x=optSiLlena(c)[sigla];
+  if(!x||x.tipo!=='cambio'||x.ramos.length!==1)return lista;
+  const r=x.ramos[0],mejor=lista.find(o=>Number(o.nrc)===Number(r.nrc))||{seccion:r.seccion,nrc:r.nrc,cuando:proximoCuandoTexto(r.bloques),cupos:r.cupos};
+  return [mejor,...lista.filter(o=>o!==mejor)].slice(0,Math.max(2,lista.length));
+}
+function optSoltar(ids){
+  const partes=String(ids).split('+').map(x=>{const [tipo,...resto]=x.split('|');return {tipo,valor:resto.join('|')};});
+  if(typeof track==='function')track('proximo_destrabar',{tipo:partes.map(x=>x.tipo).join('+')});
+  const foco=document.activeElement;
+  for(const {tipo,valor} of partes){
+    if(tipo==='quitar'){proximoQuitar(valor);if(_proximo.paso!=='todo')proximoPintarHorarios();}
+    else proximoCambiarAjuste(tipo,valor);
+  }
+  // El botón tocado se fue con el repintado: el foco sigue en los horarios, salvo
+  // que ya haya quedado en otro lugar (proximoQuitar lo deja en el buscador).
+  const caja=document.getElementById('px-horarios'),ahora=document.activeElement;
+  if(caja&&foco&&!foco.isConnected&&(!ahora||ahora===document.body)){caja.tabIndex=-1;caja.focus({preventScroll:true});}
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest?e.target.closest('[data-opt],[data-opt-seguro]'):null;
+    if(!b)return;
+    if(b.dataset.optSeguro){
+      proximoCambiarAjuste('seguro',b.dataset.optSeguro);
+      document.querySelector(`#px-ramos [data-opt-seguro="${b.dataset.optSeguro}"]`)?.focus({preventScroll:true});
+    }else optSoltar(b.dataset.opt);
+  });
+  document.addEventListener('change',e=>{
+    if(!e.target||!e.target.dataset||!('optCuantos' in e.target.dataset))return;
+    proximoCambiarAjuste('cuantos',e.target.value);
+    document.querySelector('#px-cuantos [data-opt-cuantos]')?.focus({preventScroll:true});
+  });
+}

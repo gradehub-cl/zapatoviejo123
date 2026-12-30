@@ -11,7 +11,7 @@
 // parseFloat falle acá y no en el teléfono de alguien.
 const fs = require('fs'), vm = require('vm');
 const raiz = __dirname + '/../';
-const src = ['data.js', 'engine.js', 'app.js', 'render-agenda.js']
+const src = ['data.js', 'engine.js', 'app.js','herramientas.js', 'render-agenda.js']
   .map(f => fs.readFileSync(raiz + f, 'utf8')).join('\n');
 
 const stub = { style: { setProperty() {}, removeProperty() {} }, addEventListener() {}, appendChild() {}, classList: { add() {}, remove() {}, contains() { return false } }, value: '', innerHTML: '', textContent: '', focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelectorAll() { return [] }, querySelector() { return stub }, clientWidth: 400, dataset: {}, click() {} };
@@ -52,7 +52,7 @@ eq('"7,01" está fuera de la escala', parseNota('7,01'), NaN);
 chk('se muestra como se escribió (5,14)', val('textoCalificacionNota')({valor:5.14}) === '5,14');
 chk('una nota con décima sigue con una (5,1)', val('textoCalificacionNota')({valor:5.1}) === '5,1');
 const ficha = fs.readFileSync(raiz + 'render-main.js', 'utf8');
-chk('editar una nota no la vuelve a redondear a la décima', !/asignarCalificacionNota\(n,rawNota,Math\.round/.test(fs.readFileSync(raiz + 'app.js', 'utf8')));
+chk('editar una nota no la vuelve a redondear a la décima', !/asignarCalificacionNota\(n,rawNota,Math\.round/.test((fs.readFileSync(raiz + 'app.js', 'utf8')+fs.readFileSync(raiz + 'herramientas.js','utf8'))));
 chk('los campos de nota de la ficha dejan escribir "5,14"', (ficha.match(/class="eval-row-input[^"]*"[^>]*maxlength="(\d)"/g) || []).every(m => +m.match(/maxlength="(\d)"/)[1] >= 4));
 
 console.log('\n=== Un dígito solo se respeta ===');
@@ -72,7 +72,7 @@ console.log('\n=== Todos los campos de nota pasan por el mismo parser ===');
 // parseFloat legítimo para las duraciones del CSS y otro para los PESOS, que
 // son porcentajes y no se autocorrigen (un peso de 55 es 55%, no 5,5%). Así
 // que se nombran los campos que SÍ son notas y se revisa cada uno.
-const app = fs.readFileSync(raiz + 'app.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const app = (fs.readFileSync(raiz + 'app.js', 'utf8')+fs.readFileSync(raiz + 'herramientas.js','utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const cuerpo = nombre => {
   const i = app.search(new RegExp(`(function\\s+${nombre}\\s*\\(|${nombre}\\s*=\\s*function\\s*\\()`));
   if (i < 0) return null;

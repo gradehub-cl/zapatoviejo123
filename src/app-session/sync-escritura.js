@@ -7,7 +7,17 @@
 function estadoVacioSync(d){
   return !!d&&!(d.ramos&&d.ramos.length)&&!(d.historial&&d.historial.length)&&!d.onboardingDone;
 }
+// ¿S es de esta cuenta? Entre que la sesión cambia y afterLogin() termina de
+// leer la nube, S todavía es de quien usó antes este dispositivo (una sesión que
+// venció, o la app usada sin cuenta). Volver a la app o recuperar la red en ese
+// rato gatillaba una subida, y esos ramos quedaban en la cuenta que recién entraba.
+let _entrandoSinCopia=null;
+function copiaEsDe(uid){
+  const dueno=getCacheOwner();
+  return dueno===uid||(!dueno&&_entrandoSinCopia!==uid);
+}
 async function subirConVersion(uid){
+  if(!copiaEsDe(uid))return false;
   // Salir y volver a entrar con la misma cuenta mientras esta subida viaja: el
   // uid es el mismo, pero la base ya es la que leyó la nueva entrada.
   const visita=_visitaSesion,otraSesion=()=>!currentUser||currentUser.id!==uid||visita!==_visitaSesion;
@@ -18,9 +28,11 @@ async function subirConVersion(uid){
         console.warn('Subida omitida: la copia local está vacía y la nube tiene datos');
         return false;
       }
-      // Las ediciones durante el envío deben seguir pendientes frente a esta copia.
-      const enviado={...clonarSync(S),_rev:(revSync(base)||0)+1};
+      // Copia aparte: las ediciones durante el envío siguen pendientes frente a ella.
+      const enviado=prepararEnvio(uid,base);
       let escrito;
+      // Queda anotado hasta saber qué pasó con él (reconocerEnvioPropio).
+      anotarEnvioIncierto(uid,enviado);
       if(!base){
         // Sin base, solo podemos crear el respaldo. Si otro dispositivo ya
         // creó la fila, el conflicto abre la misma fusión que un cambio de rev.
@@ -36,6 +48,9 @@ async function subirConVersion(uid){
         if(error)throw error;
         escrito=Array.isArray(filas)&&filas.length>0;
       }
+      // Si no entró, puede ser porque un intento anterior del mismo envío ya había
+      // llegado: se resuelve al leer la nube.
+      if(escrito)_enviosInciertos=[];
       if(escrito){
         // Si entretanto se cambió de cuenta, S y el disco ya son de la otra:
         // la subida quedó hecha, pero no se le anota esta base ni este dueño.
@@ -52,10 +67,11 @@ async function subirConVersion(uid){
       // Otro dispositivo escribió desde la última vez: se fusiona y se reintenta.
       // Nunca sobre la cuenta que entró después: loadFromCloud lee la sesión actual.
       if(otraSesion())return false;
-      const cloud=await loadFromCloud();
+      const antes=leerBaseSync(uid),cloud=nubeNoAtrasada(uid,antes,await loadFromCloud());
       if(otraSesion())return false;
       if(cloud===null){guardarBaseSync(uid,null);continue;}
-      if(!fusionarConNube(uid,base,cloud))return false;
+      if(reconocerEnvioPropio(uid,cloud))continue;
+      if(!fusionarConNube(uid,leerBaseSync(uid),cloud))return false;
     }
     return false;
   }catch(e){
@@ -74,11 +90,23 @@ function modalAbiertoSync(){
   const modal=typeof document!=='undefined'&&document.getElementById&&document.getElementById('modal');
   return !!(modal&&modal.classList&&modal.classList.contains('open'));
 }
+// Al juntar un ramo repetido, el de acá toma los ids del de la nube. Si se está
+// escribiendo una nota, se espera como con un modal: el campo la guarda buscando
+// la evaluación por el id con que se dibujó.
+function cambiaRamoEnUsoSync(base,cloud){
+  return typeof escribiendoAhora==='function'&&escribiendoAhora()&&emparejarNuevosSync(base,S,cloud).ids.size>0;
+}
+// La ficha abierta sigue en su ramo aunque el id haya cambiado.
+function seguirRamoAbiertoSync(ids){
+  if(typeof currentRamoId!=='undefined'&&ids.has(currentRamoId))currentRamoId=ids.get(currentRamoId);
+}
 function fusionarConNube(uid,base,cloud){
-  if(modalAbiertoSync()){setTimeout(syncToCloud,1500);return false;}
+  if(modalAbiertoSync()||cambiaRamoEnUsoSync(base,cloud)){setTimeout(syncToCloud,1500);return false;}
+  cloud=pestanasAntesDeNube(uid,cloud);base=leerBaseSync(uid);
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const anterior=S;
-  S=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),S,nube)});
+  seguirRamoAbiertoSync(emparejarNuevosSync(base,S,nube).ids);
+  S=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),localNormalizadoSync(S),nube)});
   if(typeof continuarPestana==='function')continuarPestana(anterior);
   try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   guardarBaseSync(uid,nube);

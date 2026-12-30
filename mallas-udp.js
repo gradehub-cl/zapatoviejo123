@@ -598,3 +598,27 @@ SIGLAS_UDP_EXTRA['UDP-EIT-2020']={
   'Evaluación de Proyectos TIC':'CIT2207', 'Arquitecturas Emergentes':'CIT3100', 'Arquitectura de Software':'CIT3000',
   'Data Science':'CIT3202',
 };
+// Ciencia de Datos e IA: de la página de descriptores eit.udp.cl/asignaturas-2
+// (leída el 23-12-2026, SHA-256 7d9d46ed6bde071b; la página cambia de hash en
+// cada visita por los tokens de Cloudflare, no por la lista), confirmada con los
+// 42 PDFs, que imprimen el mismo código que la página. Solo entran los nombres
+// que calzan tal cual (tildes y mayúsculas aparte): 35 de los 40 casilleros.
+// Quedan SIN sigla porque el nombre difiere: Estructuras de Datos y Algoritmos
+// («Estructura de datos…», CDI-1100), Arquitecturas para IN («…para la
+// inteligencia de negocios», CDI-2013), Retos en Inteligencia Artificial
+// («Retos en IA», CDI-3003) y DS en Sector Industrial I y II (un solo
+// descriptor «I/II» con CDI-3001/CDI-3002, sin decir cuál es cuál).
+SIGLAS_UDP_EXTRA['UDP-INGENIERIA-CIVIL-EN-CIENCIA-DE-DATOS-E-INTELIGENCIA-ARTIFICIAL']={
+  'Introducción a la Ingeniería':'FIC1100', 'Introducción al Álgebra':'CBM1100', 'Introducción al Cálculo':'CBM1101',
+  'Programación':'CIT1100', 'Química':'CBQ1100', 'Álgebra Lineal':'CBM1102',
+  'Cálculo Diferencial e Integral':'CBM1103', 'Mecánica':'CBF1100', 'Programación Avanzada':'CIT1110',
+  'Cálculo en Varias Variables':'CBM1106', 'Calor y Ondas':'CBF1101', 'Data Science: Datos y Visualización':'CDI1101',
+  'Ecuaciones Diferenciales':'CBM1105', 'Bases de Datos':'CDI1104', 'Electromagnetismo y Física Moderna':'CBF1102',
+  'Fundamentos de Computación':'CDI1103', 'Probabilidades y Estadísticas':'CDI1102', 'Redes de Datos':'CDI1105',
+  'Big Data':'CDI2003', 'Modelos Estocásticos y Simulación':'CDI2001', 'Optimización':'CDI2000',
+  'Proyecto de Integración I':'CDI2002', 'Algoritmos e Integración de Sistemas':'CDI2005', 'Computación Científica':'CDI2007',
+  'Gestión de Proyectos':'CDI2006', 'Gestión Organizacional':'CDI2004', 'Introducción a la Economía':'CDI2012',
+  'Fundamentos de Ingeniería y Arquitectura de Software':'CDI2009', 'Inferencia Estadística':'CDI2010', 'Inteligencia Artificial':'CDI2011',
+  'Seguridad y Gobernanza de Datos':'CDI2008', 'Evaluación de Proyectos':'CDI2016', 'Inteligencia Artificial Avanzada':'CDI2015',
+  'Métodos Econométricos':'CDI2014', 'Proyecto de Integración II':'CDI3004',
+};

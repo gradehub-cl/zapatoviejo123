@@ -24,6 +24,10 @@
 -- y una cuenta borrada deja de contar en el refresco siguiente. La tabla no
 -- guarda user_id: solo lo mismo que la función ya devolvía.
 --
+-- MÁS LIVIANO (2026-12-25), mismo resultado. Con 2.392 cuentas ya tardaba 5 s:
+-- recorría el JSON dos veces, normalizaba el nombre de las ~47.000 notas antes
+-- de botar las que no tienen fecha y leía el registro de pautas por cada ramo.
+--
 -- PERÍODO Y SECCIÓN (#1438, 2026-12-07). Antes se agrupaba solo por
 -- universidad, ramo y evaluación: en un ramo no coordinado (cada sección con
 -- su profe y sus fechas) se mezclaban las secciones, y los aportes sin
@@ -133,60 +137,73 @@ language sql
 stable
 set search_path = ''
 as $$
-  with raw as (
-    -- Fecha de la categoría completa.
+  with raw as materialized (
+    -- La fecha de la categoría completa y la propia de cada nota, en una sola
+    -- pasada por el JSON. La fecha se filtra acá, antes de normalizar nombres:
+    -- son decenas de miles de notas y casi ninguna tiene fecha.
     select
       u.user_id,
       nullif(r->'origen'->>'tenant', '') as tenant,
       nullif(r->'origen'->>'ramoKey', '') as ramo_key,
       case when r->>'seccion' ~ '^[0-9]{1,3}$' and (r->>'seccion')::int >= 1 then (r->>'seccion')::int end as seccion,
-      public.gradehub_consensus_norm(c->>'nombre') as categoria_key,
-      null::text as nota_key,
-      nullif(c->>'fecha', '') as fecha,
-      nullif(c->>'hora', '') as hora,
-      c->>'fechaOrigen' as fecha_origen,
-      c->>'horaOrigen' as hora_origen
+      c->>'nombre' as categoria,
+      x.es_nota,
+      x.e->>'nombre' as nota,
+      x.e->>'fecha' as fecha,
+      nullif(x.e->>'hora', '') as hora,
+      x.e->>'fechaOrigen' as fecha_origen,
+      x.e->>'horaOrigen' as hora_origen
     from public.user_ramos as u
     cross join lateral jsonb_array_elements(coalesce(u.data->'ramos', '[]'::jsonb)) as r
     cross join lateral jsonb_array_elements(coalesce(r->'categorias', '[]'::jsonb)) as c
-
-    union all
-
-    -- Fecha propia de una nota dentro de una categoría.
+    cross join lateral (
+      select c as e, false as es_nota
+      union all
+      select n, true from jsonb_array_elements(coalesce(c->'notas', '[]'::jsonb)) as n
+    ) as x
+    where x.e->>'fecha' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+  ),
+  normales as materialized (
     select
-      u.user_id,
-      nullif(r->'origen'->>'tenant', '') as tenant,
-      nullif(r->'origen'->>'ramoKey', '') as ramo_key,
-      case when r->>'seccion' ~ '^[0-9]{1,3}$' and (r->>'seccion')::int >= 1 then (r->>'seccion')::int end as seccion,
-      public.gradehub_consensus_norm(c->>'nombre') as categoria_key,
-      public.gradehub_consensus_norm(n->>'nombre') as nota_key,
-      nullif(n->>'fecha', '') as fecha,
-      nullif(n->>'hora', '') as hora,
-      n->>'fechaOrigen' as fecha_origen,
-      n->>'horaOrigen' as hora_origen
-    from public.user_ramos as u
-    cross join lateral jsonb_array_elements(coalesce(u.data->'ramos', '[]'::jsonb)) as r
-    cross join lateral jsonb_array_elements(coalesce(r->'categorias', '[]'::jsonb)) as c
-    cross join lateral jsonb_array_elements(coalesce(c->'notas', '[]'::jsonb)) as n
+      raw.user_id, raw.tenant, raw.ramo_key, raw.seccion,
+      public.gradehub_consensus_norm(raw.categoria) as categoria_key,
+      case when raw.es_nota then public.gradehub_consensus_norm(raw.nota) end as nota_key,
+      raw.fecha, raw.hora, raw.fecha_origen, raw.hora_origen
+    from raw
+    where raw.tenant is not null
+      and raw.ramo_key is not null
+      and to_char(to_date(raw.fecha, 'YYYY-MM-DD'), 'YYYY-MM-DD') = raw.fecha
+      -- Las fechas se reaprenden por semestre. Se conserva algo de pasado para
+      -- evaluaciones recién rendidas y cinco meses hacia delante para el curso.
+      and to_date(raw.fecha, 'YYYY-MM-DD') between current_date - 42 and current_date + 150
   ),
   fechas as (
     select *
-    from raw
-    where tenant is not null
-      and ramo_key is not null
-      and categoria_key <> ''
+    from normales
+    where categoria_key <> ''
       and (nota_key is null or nota_key <> '')
-      and fecha ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-      and to_char(to_date(fecha, 'YYYY-MM-DD'), 'YYYY-MM-DD') = fecha
-      -- Las fechas se reaprenden por semestre. Se conserva algo de pasado para
-      -- evaluaciones recién rendidas y cinco meses hacia delante para el curso.
-      and to_date(fecha, 'YYYY-MM-DD') between current_date - 42 and current_date + 150
   ),
-  ramos as (
-    -- Una consulta al registro por ramo, no por fila.
-    select distinct f.tenant, f.ramo_key,
-      public.date_consensus_no_coordinado(f.tenant, f.ramo_key) as no_coordinado
-    from fechas as f
+  no_coordinados as materialized (
+    -- El registro se lee una vez, no una por ramo. Mismo criterio que
+    -- date_consensus_no_coordinado.
+    select pr.tenant, pr.clave, pr.nombre_norm
+    from public.pautas_catalogo_registro as pr
+    where pr.definicion->>'coordinado' = 'false'
+  ),
+  ramos as materialized (
+    -- Materializado a propósito: si no, el planificador lo mezcla con `valid`
+    -- y vuelve a mirar el registro por cada fecha en vez de una vez por ramo.
+    select k.tenant, k.ramo_key,
+      exists (
+        select 1
+        from no_coordinados as nc
+        where nc.tenant = k.tenant
+          and (nc.clave = k.ramo_key or nc.clave = upper(k.ramo_key) or nc.nombre_norm = k.ramo_norm)
+      ) as no_coordinado
+    from (
+      select d.tenant, d.ramo_key, public.gradehub_consensus_norm(d.ramo_key) as ramo_norm
+      from (select distinct f.tenant, f.ramo_key from fechas as f) as d
+    ) as k
   ),
   valid as (
     -- `seccion` pasa a ser parte de la llave solo en ramos no coordinados;
@@ -215,33 +232,17 @@ as $$
     group by v.tenant, v.ramo_key, v.periodo, v.seccion, v.categoria_key, v.nota_key, v.fecha
     having count(distinct user_id) >= 1
   ),
-  date_top as (
-    select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, max(respaldos) as respaldos
-    from date_votes
-    group by tenant, ramo_key, periodo, seccion, categoria_key, nota_key
-  ),
-  date_winners as (
-    -- Si dos fechas empatan en el mayor respaldo no se elige ninguna.
-    select
-      d.tenant,
-      d.ramo_key,
-      d.periodo,
-      d.seccion,
-      d.categoria_key,
-      d.nota_key,
-      min(d.fecha) as fecha,
-      t.respaldos
-    from date_votes as d
-    join date_top as t
-      on t.tenant = d.tenant
-     and t.ramo_key = d.ramo_key
-     and t.periodo = d.periodo
-     and t.seccion is not distinct from d.seccion
-     and t.categoria_key = d.categoria_key
-     and t.nota_key is not distinct from d.nota_key
-     and t.respaldos = d.respaldos
-    group by d.tenant, d.ramo_key, d.periodo, d.seccion, d.categoria_key, d.nota_key, t.respaldos
-    having count(*) = 1
+  date_winners as materialized (
+    -- Si dos fechas empatan en el mayor respaldo no se elige ninguna. Se
+    -- ordena una vez en vez de cruzar cada fecha con todas las demás.
+    select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha, respaldos
+    from (
+      select d.*,
+        rank() over (partition by tenant, ramo_key, periodo, seccion, categoria_key, nota_key order by respaldos desc) as puesto,
+        count(*) over (partition by tenant, ramo_key, periodo, seccion, categoria_key, nota_key, respaldos) as empatadas
+      from date_votes as d
+    ) as x
+    where puesto = 1 and empatadas = 1
   ),
   hour_votes as (
     select
@@ -268,36 +269,17 @@ as $$
     group by v.tenant, v.ramo_key, v.periodo, v.seccion, v.categoria_key, v.nota_key, v.fecha, v.hora
     having count(distinct user_id) >= 1
   ),
-  hour_top as (
-    select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha, max(respaldos) as respaldos
-    from hour_votes
-    group by tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha
-  ),
-  hour_winners as (
+  hour_winners as materialized (
     -- La hora tiene su propio umbral y su propio empate. Una fecha puede ganar
     -- aunque todavía no exista una hora compartida.
-    select
-      h.tenant,
-      h.ramo_key,
-      h.periodo,
-      h.seccion,
-      h.categoria_key,
-      h.nota_key,
-      h.fecha,
-      min(h.hora) as hora,
-      t.respaldos
-    from hour_votes as h
-    join hour_top as t
-      on t.tenant = h.tenant
-     and t.ramo_key = h.ramo_key
-     and t.periodo = h.periodo
-     and t.seccion is not distinct from h.seccion
-     and t.categoria_key = h.categoria_key
-     and t.nota_key is not distinct from h.nota_key
-     and t.fecha = h.fecha
-     and t.respaldos = h.respaldos
-    group by h.tenant, h.ramo_key, h.periodo, h.seccion, h.categoria_key, h.nota_key, h.fecha, t.respaldos
-    having count(*) = 1
+    select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha, hora, respaldos
+    from (
+      select h.*,
+        rank() over (partition by tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha order by respaldos desc) as puesto,
+        count(*) over (partition by tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha, respaldos) as empatadas
+      from hour_votes as h
+    ) as x
+    where puesto = 1 and empatadas = 1
   )
   select
     d.tenant,

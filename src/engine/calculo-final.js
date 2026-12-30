@@ -159,6 +159,16 @@ function calculateFinalGrade(structure,grades,overrides={}){
         acc+=(Number.isInteger(d)?gh_excelRound(subtotal/peso+1e-9,d):gh_notaOficial(subtotal/peso))*peso-subtotal;
       }
     }
+    // Programas que llevan cada parte a un decimal antes de ponderarla, al más
+    // cercano o cortando: Pruebas 5,16 y Tareas 6,0 se ponderan como 5,2 y 6,0.
+    for(const regla of node.redondearGrupos||[]){
+      const partes=regla.ids.map(id=>valores.get(id));
+      if(!partes.length||!partes.every(k=>k?.complete))continue;
+      const peso=partes.reduce((s,k)=>s+k.weight,0);
+      if(!(peso>0))continue;
+      const subtotal=partes.reduce((s,k)=>s+k.value*k.weight,0);
+      acc+=gh_notaOficial(subtotal/peso,{rounding:{decimals:1,modo:regla.modo}})*peso-subtotal;
+    }
     let value=ambiguo?null:sumW>0?acc/sumW:null;
     if(node.aggregation_rule==='gated_average'&&value!==null){const p=node.rule_params||{};const off=known.filter(k=>!gh_cumpleMinimo(k.value,p.min_required));const locked=off.filter(o=>o.complete);const ok=off.length===0;gates.push({nodeId:node.id,kind:'gated_average',ok,min_required:p.min_required,fail_cap:p.fail_cap,offenders:off.map(o=>o.child.name),lockedOffenders:locked.map(o=>o.child.name),pending:known.length<node.children.length});if(!ok)value=Math.min(value,p.fail_cap);}
     // Puntos con denominador variable (IIC2233): cada casilla guarda 1 + los

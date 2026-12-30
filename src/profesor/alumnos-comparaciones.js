@@ -14,7 +14,7 @@ function diaLocalPanel(f){
   // que en Chile todavía es el día anterior (el 1 de septiembre salía 31 de agosto).
   if(typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f))return f;
   const d=f instanceof Date?f:new Date(f);if(f==null||isNaN(d))return null;
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return fechaHorarioChile(d);
 }
 const mediaPanel=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 function medianaPanel(xs){
@@ -152,5 +152,7 @@ function resumenPercentilesPanel(m){
 function percentilesPanelHTML(p,{manual=false,grupo=false}={}){
  if(!p||p.antes===null||p.ahora===null)return '<p class="clase-privacidad">Percentiles no disponibles: se necesitan dos evaluaciones por grupo con referencias de al menos cinco estudiantes.</p>';
  const titulo=grupo?'Mediana de percentiles por alumno y ramo':'Posición dentro de GradeHub';
- return `<section class="panel-percentiles"><h3>${titulo}</h3><p>Del p${Math.round(p.antes)} al p${Math.round(p.ahora)} <b class="${p.cambio>0?'ah-sube':p.cambio<0?'ah-baja':''}">${grupo?'Mediana del cambio: ':''}${p.cambio>0?'↑':p.cambio<0?'↓':'='} ${Math.abs(p.cambio).toFixed(0)} puntos percentiles</b></p>${[[manual?'No preparadas':'Antes',p.antes],[manual?'Preparadas':'Ahora',p.ahora]].map(([titulo,v])=>`<div><span>${titulo} · p${Math.round(v)}</span><progress max="100" value="${v}" aria-label="${titulo}, percentil ${Math.round(v)}"></progress></div>`).join('')}<small>Promedio de posiciones por evaluación; no es una nota ni demuestra causalidad. Empates: rango medio.</small></section>`;
+ // Se redondea antes de elegir flecha y color: un 0,4 no se anuncia como «↑ 0».
+ const n=Math.round(p.cambio),puntos=Math.abs(n);
+ return `<section class="panel-percentiles"><h3>${titulo}</h3><p>Del p${Math.round(p.antes)} al p${Math.round(p.ahora)} <b class="${n>0?'ah-sube':n<0?'ah-baja':''}">${grupo?'Mediana del cambio: ':''}${n>0?'↑':n<0?'↓':'='} ${puntos} ${puntos===1?'punto percentil':'puntos percentiles'}</b></p>${[[manual?'No preparadas':'Antes',p.antes],[manual?'Preparadas':'Ahora',p.ahora]].map(([titulo,v])=>`<div><span>${titulo} · p${Math.round(v)}</span><progress max="100" value="${v}" aria-label="${titulo}, percentil ${Math.round(v)}"></progress></div>`).join('')}<small>Promedio de posiciones por evaluación; no es una nota ni demuestra causalidad. Empates: rango medio.</small></section>`;
 }

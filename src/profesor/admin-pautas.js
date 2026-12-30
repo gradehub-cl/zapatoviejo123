@@ -177,7 +177,7 @@ function estadoLecturaAdminTexto(p,vista){
 function pdfsProgramaAdminHTML(pdfs){
   if(!pdfs.length)return '';
   return `<section class="programas-pdfs"><h3>PDFs de estudiantes</h3>${pdfs.map(p=>`<article>
-    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL')].filter(Boolean).join(' · '))}</strong></p>
+    <p><strong>${esc([p.seccion?'Sección '+p.seccion:null,p.paginas+' '+(p.paginas===1?'página':'páginas'),new Date(p.created_at).toLocaleDateString('es-CL',{timeZone:'America/Santiago'})].filter(Boolean).join(' · '))}</strong></p>
     <p>${esc(estadoLecturaAdminTexto(p,p.lectura))}</p>
     <div class="programas-pdf-acciones"><button type="button" data-programa-descargar="${esc(p.id)}">Descargar PDF</button>${p.lectura?.propuesta?`<button type="button" data-programa-ver="${esc(p.id)}">Ver lectura</button>`:''}</div>
     <div data-programa-resultado="${esc(p.id)}"></div></article>`).join('')}</section>`;
@@ -216,25 +216,28 @@ function programasAgrupadosHTML(filas,pdfsDe,sueltos){
 async function renderAdminPautas(caja){
   if(!caja||caja.dataset.pautasLista)return;
   caja.dataset.pautasLista='1';
-  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros"><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
+  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros" novalidate><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input id="pautas-banco-periodo" name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required aria-describedby="pautas-banco-periodo-error"></label><label>Ramo<input name="buscar" type="search" placeholder="Sigla o nombre, por ejemplo Cálculo II" maxlength="160"></label><button type="submit">Buscar</button></form><p class="calif-error" role="alert" id="pautas-banco-periodo-error" hidden></p><p class="programas-ayuda">Elige la universidad y busca un ramo para ver en qué estado está su programa.</p><div data-pautas-resultados role="status"></div>`;
   const filtros=caja.querySelector('form'),resultados=caja.querySelector('[data-pautas-resultados]');
   let peticion=0;
   async function cargar(){
-    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value;
+    const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value.trim();
     resultados.textContent='Cargando programas…';
+    // Los usos sin cambios y los PDFs no dependen de la búsqueda del banco: se
+    // piden al mismo tiempo (antes eran tres esperas, una detrás de otra).
+    const pedir=f=>{try{return Promise.resolve(f()).catch(()=>({error:true}));}catch(e){return Promise.resolve({error:true});}};
+    const usosPedidos=pedir(()=>supabaseClient.rpc('admin_programas_sin_cambios',{p_tenant:tenant}));
+    const pdfsPedidos=pdfsProgramaPeriodoAdmin(tenant,periodo).catch(()=>[]);
     try{
       const {data,error}=await supabaseClient.rpc('admin_pautas_banco',{p_tenant:tenant,p_periodo:periodo,p_busqueda:filtros.elements.buscar.value.trim()});
       if(esta!==peticion||caja.isConnected===false)return;
       if(error)throw error;
       const filas=Array.isArray(data)?data:[];
       // Opcional: sin el SQL aplicado, el banco se ve igual que antes.
-      try{
-        const usos=await supabaseClient.rpc('admin_programas_sin_cambios',{p_tenant:tenant});
-        if(esta!==peticion)return;
-        const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
-        filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
-      }catch(e){}
-      const pdfs=await pdfsProgramaPeriodoAdmin(tenant,periodo);
+      const usos=await usosPedidos;
+      if(esta!==peticion)return;
+      const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
+      filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
+      const pdfs=await pdfsPedidos;
       if(esta!==peticion||caja.isConnected===false)return;
       const siglas=new Set(filas.map(f=>f.sigla)),pdfsDe=f=>pdfs.filter(p=>p.sigla&&p.sigla===f.sigla);
       filas.forEach(f=>{f.grupo=grupoProgramaAdmin(f,pdfsDe(f));});
@@ -251,17 +254,18 @@ async function renderAdminPautas(caja){
         if(!p?.lectura?.propuesta||!salida||typeof htmlSugerenciaProgramaPdf!=='function')return;
         const abierta=!!salida.innerHTML;salida.innerHTML=abierta?'':htmlSugerenciaProgramaPdf(p.lectura.propuesta);b.textContent=abierta?'Ver lectura':'Ocultar lectura';
       }));
+      const cargarProfes=async(profes,sigla)=>{
+        profes.textContent='Consultando cada profe…';
+        let r;try{r=await supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:sigla});}catch{r={error:true};}
+        if(!profes.isConnected)return;
+        if(r.error)pintarFalloCarga(profes,'los profes',()=>cargarProfes(profes,sigla));
+        else profes.innerHTML=profesProgramaAdminHTML(r.data);
+      };
       const cargarDetalle=async detalle=>{
         if(!detalle.open||detalle.dataset.discrepanciasCargadas)return;
         const f=filas[Number(detalle.dataset.fila)],destino=detalle.querySelector('[data-pauta-discrepancias]');detalle.dataset.discrepanciasCargadas='1';
         const profes=detalle.querySelector('[data-programa-profes]');
-        if(profes){
-          profes.textContent='Consultando cada profe…';
-          supabaseClient.rpc('pautas_sugeridas',{p_tenant:tenant,p_periodo:periodo,p_ramo_key:f.sigla}).then(r=>{
-            if(!profes.isConnected)return;
-            profes.innerHTML=r.error?'<p>No pudimos consultar los profes. Intenta de nuevo.</p>':profesProgramaAdminHTML(r.data);
-          },()=>{if(profes.isConnected)profes.innerHTML='<p>No pudimos consultar los profes. Intenta de nuevo.</p>';});
-        }
+        if(profes)void cargarProfes(profes,f.sigla);
         try{
           const {data,error}=await supabaseClient.rpc('admin_discrepancias_pauta',{p_tenant:tenant,p_sigla:f.sigla,p_periodo:periodo});
           if(error)throw error;
@@ -293,7 +297,7 @@ async function renderAdminPautas(caja){
             }
           }
           aviso.textContent='Revisión guardada';
-        }catch(error){aviso.textContent=error.message||'No pudimos guardar. Intenta de nuevo.';}finally{boton.disabled=false;}
+        }catch(error){aviso.textContent=mensajeErrorAdmin(error,'No pudimos guardar. Intenta de nuevo.');}finally{boton.disabled=false;}
       }));
       resultados.querySelectorAll('[data-pauta-documento]').forEach(b=>b.addEventListener('click',async()=>{
         const f=filas[Number(b.dataset.pautaDocumento)];
@@ -301,5 +305,9 @@ async function renderAdminPautas(caja){
       }));
     }catch(error){resultados.textContent=sqlClasesDesactualizado(error)?'Aplica pautas_banco.sql para consultar el banco.':'No pudimos cargar los programas. Revisa tu sesión con segundo factor e intenta de nuevo.';}
   }
-  filtros.addEventListener('submit',e=>{e.preventDefault();cargar();});await cargar();
+  filtros.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!/^\d{4}-[12v]$/.test(filtros.elements.periodo.value.trim())){mostrarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error','Escribe el período como 2026-1, 2026-2 o 2026-v (verano).');return;}
+    limpiarErrorCampo('pautas-banco-periodo','pautas-banco-periodo-error');cargar();
+  });await cargar();
 }

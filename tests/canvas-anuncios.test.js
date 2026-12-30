@@ -32,6 +32,11 @@ p=leerAnuncio(anuncio('La I2 se mueve al 20','Reprogramación del control'));
 assert.equal(p[0].estado,'cambio');assert.equal(p[0].fechaAnterior,'2026-11-13');assert.equal(p[0].fecha,'2026-11-20');
 assert.equal(leerAnuncio(anuncio('Las notas de la I1 están publicadas')).length,0);
 assert.equal(leerAnuncio(anuncio('Las notas de la I1 están publicadas el 20/11')).length,0);
+// Un porcentaje no es un día: «vale el 22%» proponía el 22 del mes.
+for(const t of ['La I2 vale el 22% de la nota','La I2 corresponde al 22 % del curso','La I2 vale el 22 por ciento','La I2 vale el 22,5% de la nota','La I2 tiene una ponderación del 21 puntos'])
+  assert.equal(leerAnuncio(anuncio(t)).length,0,t);
+p=leerAnuncio(anuncio('La I2 vale el 22% y será el 27/11'));
+assert.deepEqual(p.map(p=>p.fecha),['2026-11-27'],'el porcentaje no compite con la fecha');
 p=leerAnuncio(anuncio('La I1 será el 20/11 a las 10:00 y la I2 será el 25 de noviembre a las 17:30'));
 assert.equal(p.length,2);assert.deepEqual(p.map(p=>[p.target,p.fecha,p.hora]),[['r|i1|','2026-11-20','10:00'],['r|i2|','2026-11-25','17:30']]);
 assert.equal(leerAnuncio(anuncio('Será el 20/11','I2'))[0].target,'r|i2|','nombre en título');

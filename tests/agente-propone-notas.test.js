@@ -28,6 +28,18 @@ chk('una nota bajo 1,0 tampoco', /fuera de la escala/.test(val({ fuente: 'correo
 chk('sin decir de dónde salió, no pasa', /de dónde salió/.test(val({ notas: [{ evaluacion: 'I1', valor: 5 }] }) || ''));
 chk('dos notas para la misma casilla, no pasan', /dos notas para/.test(val({ fuente: 'x', notas: [{ evaluacion: 'I1', valor: 5 }, { evaluacion: 'i1', valor: 6 }] }) || ''));
 chk('una nota válida sí pasa', val({ fuente: 'correo del profe', notas: [{ evaluacion: 'I1', valor: 5.5 }] }) === null);
+// La fuente es un texto de hasta 500, como en proponer_pauta: un objeto ya no pasa como «[object Object]».
+[{}, ['correo'], 'x'.repeat(501), 7, '   '].forEach(f => chk('notas: fuente ' + JSON.stringify(f).slice(0, 20) + ' no pasa', /de dónde salió.*500/.test(val({ fuente: f, notas: [{ evaluacion: 'I1', valor: 5 }] }) || '')));
+chk('notas: fuente de 500 sí pasa', val({ fuente: 'x'.repeat(500), notas: [{ evaluacion: 'I1', valor: 5 }] }) === null);
+chk('notas: una evaluación que no es texto no pasa', /nombre de su evaluación/.test(val({ fuente: 'correo', notas: [{ evaluacion: 1, valor: 5 }] }) || ''));
+chk('proponer_notas declara la fuente con tope de 500', hctx.__H.find(h => h.nombre === 'proponer_notas').args.fuente.maxLength === 500);
+// El valor se valida crudo: Number() convertía basura en una nota (true → 1, "6.5" → 6,5, null → 0).
+const USM = { min: 0, max: 100, paso: 1 };
+const valEsc = (v, esc) => hctx.__v({ fuente: 'correo', notas: [{ evaluacion: 'I1', valor: v }] }, esc) || '';
+[true, '6.5', [6]].forEach(v => chk('escala común: ' + JSON.stringify(v) + ' no es una nota', /fuera de la escala/.test(valEsc(v))));
+[null, '', false].forEach(v => chk('escala USM: ' + JSON.stringify(v) + ' no es una nota', /fuera de la escala/.test(valEsc(v, USM))));
+chk('escala común: 5.5 sigue pasando', valEsc(5.5) === '');
+chk('escala USM: 85 sigue pasando', valEsc(85, USM) === '');
 // La escala chilena es 1,0-7,0. Un 0 no es "muy malo": es un dato mal leído.
 chk('proponer_notas es del tipo propuesta', (hctx.__H.find(h => h.nombre === 'proponer_notas') || {}).tipo === 'propuesta');
 
@@ -142,6 +154,52 @@ const nota = (ramoRun, cat, slot) => {
   await new Promise(r => setTimeout(r, 0));
   chk('la vaciada no se escribió', nota(a.run, 'c2') === undefined);
   chk('la otra sí', nota(a.run, 'c3', 0) === 6);
+
+  console.log('\n=== Un campo con algo que no es nota se avisa y no se guarda nada ===');
+  // Un campo de mentira que registra lo que la hoja le hace.
+  const campo = (value) => ({ value, attrs: {}, focus() { a.foco = this; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } });
+  const hoja = (valores) => valores.forEach((v, i) => { a.campos['prop-nota-' + i] = campo(v); a.campos['prop-nota-' + i + '-error'] = { textContent: '', hidden: true }; });
+  const invalido = i => a.campos['prop-nota-' + i].attrs['aria-invalid'] === 'true';
+  const error = i => a.campos['prop-nota-' + i + '-error'];
+  const guardar = async () => { a.ctx.guardarPropuestaNotasEditada('11111111-2222-3333-4444-555555555555'); await new Promise(r => setTimeout(r, 0)); };
+  const pendiente = () => a.resueltas.length === 0 && a.run('propuestasNotasAgente.length') === 1;
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  hoja(['7,8', '6,0']);
+  await guardar();
+  chk('no se escribió ninguna nota', nota(a.run, 'c2') === undefined && nota(a.run, 'c3', 0) === undefined);
+  chk('la propuesta sigue pendiente', pendiente());
+  chk('solo el inválido queda marcado', invalido(0) && !invalido(1) && error(1).hidden);
+  chk('su error dice el rango de la cuenta', !error(0).hidden && error(0).textContent.includes(a.run('rangoNotasTexto()')));
+  chk('y el foco queda en él', a.foco === a.campos['prop-nota-0']);
+  a.campos['prop-nota-0'].value = '5,8';
+  a.ctx.limpiarErrorCampo('prop-nota-0', 'prop-nota-0-error');
+  chk('al corregir se borra el error', !invalido(0) && error(0).hidden);
+  await guardar();
+  chk('y al guardar entran las dos', nota(a.run, 'c2') === 5.8 && nota(a.run, 'c3', 0) === 6);
+
+  a = app(fila([{ evaluacion: 'Interrogación 1', valor: 5 }, { evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  hoja([' ', 'abc', '0']);
+  await guardar();
+  chk('con varios inválidos se marcan todos, y el vacío no', !invalido(0) && invalido(1) && invalido(2) && pendiente());
+  chk('el foco va al primero inválido', a.foco === a.campos['prop-nota-1']);
+
+  // La hoja de verdad: cada campo trae su error enlazado y lo borra al escribir.
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }]));
+  const contenido = a.campos['modal-content'] = { innerHTML: '' };
+  a.ctx.abrirEditarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('la hoja enlaza cada campo con su error', /id="prop-nota-0"[^>]*aria-describedby="prop-nota-0-error"/.test(contenido.innerHTML) && /<p id="prop-nota-0-error" role="alert" hidden/.test(contenido.innerHTML));
+  chk('y lo borra al escribir', /data-al-escribir="limpiarErrorCampo" data-args-al-escribir="\[&quot;prop-nota-0&quot;,&quot;prop-nota-0-error&quot;\]"/.test(contenido.innerHTML));
+
+  console.log('\n=== En la USM (0 a 100) vale su escala ===');
+  a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }, { evaluacion: 'Controles', valor: 6, casilla: 1 }]));
+  a.run(`S.tenant='usm'`);
+  hoja(['85', '101']);
+  await guardar();
+  chk('85 vale y 101 no', !invalido(0) && invalido(1) && pendiente());
+  chk('el error dice entre 0 y 100', /entre 0 y 100/.test(error(1).textContent));
+  a.campos['prop-nota-1'].value = '100';
+  await guardar();
+  chk('corregido, se guardan 85 y 100', nota(a.run, 'c2') === 85 && nota(a.run, 'c3', 0) === 100);
 
   console.log('\n=== Rechazar no cambia ninguna nota ===');
   a = app(fila([{ evaluacion: 'Interrogación 1', valor: 2.0 }]));

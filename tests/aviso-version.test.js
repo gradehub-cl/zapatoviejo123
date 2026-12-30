@@ -9,7 +9,7 @@ const worker=fs.readFileSync(raiz+'sw.js','utf8');
 
 function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=null}={}){
   const swEventos={},eventos={},documentoEventos={},ventanaEventos={},elementos=new Map(),plazos=new Map();
-  let reloj=reloj0,temporizador=0,recargas=0,revisiones=0;const estado={formulario:false};
+  let reloj=reloj0,temporizador=0,recargas=0,revisiones=0;const estado={formulario:false,ficha:false};
   const mediciones=[],peticiones=[];
   function nodo(){return{id:'',children:[],className:'',classList:{add(){}},setAttribute(){},appendChild(hijo){this.children.push(hijo);},remove(){elementos.delete(this.id);}};}
   const cuerpo={appendChild(n){elementos.set(n.id,n);}};
@@ -32,7 +32,7 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=n
       this.port2={close(){},postMessage(data){if(!receptor.closed)receptor.onmessage?.({data});}};
     }
   }
-  const documento={currentScript:{src:'https://ejemplo.invalid/app.js?v='+version},querySelector:sel=>meta!==null&&sel==='meta[name="gh-version"]'?{content:meta}:null,getElementById:id=>elementos.get(id)||null,createElement:nodo,body:cuerpo,addEventListener:(tipo,fn)=>{documentoEventos[tipo]=fn;},visibilityState:'visible',activeElement:null};
+  const documento={currentScript:{src:'https://ejemplo.invalid/app.js?v='+version},querySelector:sel=>meta!==null&&sel==='meta[name="gh-version"]'?{content:meta}:null,getElementById:id=>id==='screen-ramo'?{classList:{contains:()=>estado.ficha}}:elementos.get(id)||null,createElement:nodo,body:cuerpo,addEventListener:(tipo,fn)=>{documentoEventos[tipo]=fn;},visibilityState:'visible',activeElement:null};
   vm.runInNewContext(cliente,{
     navigator:{serviceWorker:sw},document:documento,window:{addEventListener:(tipo,fn)=>{ventanaEventos[tipo]=fn;}},
     URL,Date:{now:()=>reloj},MessageChannel:sinCanal?undefined:Canal,console,
@@ -44,7 +44,6 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=n
     desconectar(){sw.controller=null;eventos.controllerchange();},
     peticiones,plazos,swEventos,documento,estado,ventanaEventos,
     reloj(t){reloj=t;},
-    tocar(){ventanaEventos.pointerdown();},
     salir(){documento.visibilityState='hidden';documentoEventos.visibilitychange();},
     entrar(){documento.visibilityState='visible';documentoEventos.visibilitychange();},
     cargar:async()=>{ventanaEventos.load();await Promise.resolve();},
@@ -57,56 +56,57 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=n
   // Caché por contenido: los ?v= llevan un resumen de cada archivo y el commit
   // va en <meta name="gh-version">. Se compara ese commit con el del SW.
   let m=entorno({version:'0123456789',meta:'aaaaaaa'});
-  m.cambiar('aaaaaaa');assert.equal(m.recargas,0,'con la meta: mismo commit, no recarga aunque ?v= sea un resumen');
-  m=entorno({version:'0123456789',meta:'aaaaaaa'});m.cambiar('bbbbbbb');assert.equal(m.recargas,1,'con la meta: otro commit, recarga');
-  m=entorno({version:'0123456789',meta:'__ASSET_VERSION__'});m.cambiar('bbbbbbb');assert.equal(m.recargas,0,'en local no hay versión con qué comparar');
+  m.cambiar('aaaaaaa');m.salir();assert.equal(m.recargas,0,'con la meta: mismo commit, no recarga aunque ?v= sea un resumen');
+  m=entorno({version:'0123456789',meta:'aaaaaaa'});m.cambiar('bbbbbbb');m.salir();assert.equal(m.recargas,1,'con la meta: otro commit, recarga al salir');
+  m=entorno({version:'0123456789',meta:'__ASSET_VERSION__'});m.cambiar('bbbbbbb');m.salir();assert.equal(m.recargas,0,'en local no hay versión con qué comparar');
 
-  // Recién abierta y sin tocar nada: se actualiza al tiro.
+  // La app abre con la copia guardada, así que el relevo llega casi siempre a
+  // los segundos de abrir (2026-12-22): nunca recarga a la vista de la persona.
   let e=entorno();
-  e.cambiar('aaaaaaa');assert.equal(e.recargas,0,'JS y worker nuevos: no recarga lo que ya está actualizado');
-  e=entorno({primera:true});e.cambiar('aaaaaaa');
+  e.cambiar('aaaaaaa');e.salir();assert.equal(e.recargas,0,'JS y worker nuevos: no recarga lo que ya está actualizado');
+  e=entorno({primera:true});e.cambiar('aaaaaaa');e.salir();
   assert.equal(e.recargas,0,'la instalación inicial no se trata como actualización');
-  e.cambiar('bbbbbbb');assert.equal(e.recargas,1,'si esa primera página queda abierta, sí reconoce el siguiente deploy');
-  e=entorno();e.cambiar('bbbbbbb');assert.equal(e.recargas,1);assert.deepEqual(e.mediciones,['sw_update_auto:al_abrir']);
+  e.entrar();e.cambiar('bbbbbbb');e.salir();assert.equal(e.recargas,1,'si esa primera página queda abierta, sí reconoce el siguiente deploy');
+  e=entorno();e.cambiar('bbbbbbb');assert.equal(e.recargas,0,'recién abierta: no recarga a la vista');
   assert.equal(e.documento.getElementById('toast-update'),null,'ya no hay botón de actualizar');
+  e.salir();assert.equal(e.recargas,1,'al salir desde Inicio se actualiza');assert.deepEqual(e.mediciones,['sw_update_auto:al_salir']);
+  e=entorno();e.salir();e.cambiar('bbbbbbb');assert.equal(e.recargas,1,'si el relevo llega con la app en segundo plano, ahí mismo');
 
-  // Usándola: espera a que salga o vuelva, y nunca a mitad de algo.
-  e=entorno();e.tocar();e.cambiar('bbbbbbb');
-  assert.equal(e.recargas,0,'mientras la usa no recarga');
-  e.salir();assert.equal(e.recargas,1,'al salir de la app se actualiza');assert.deepEqual(e.mediciones,['sw_update_auto:al_salir']);
-  e=entorno({reloj0:0});e.reloj(20000);e.cambiar('bbbbbbb');
-  assert.equal(e.recargas,0,'pasados 15 s desde que abrió, ya no recarga sin aviso aunque no haya tocado');
-  e.entrar();assert.equal(e.recargas,1,'al volver a la app se actualiza');
-  e=entorno();e.tocar();e.cambiar('bbbbbbb');e.documento.activeElement={tagName:'INPUT'};
+  // En la ficha de un ramo: salir un momento a mirar la nota no le borra el lugar.
+  e=entorno();e.cambiar('bbbbbbb');e.estado.ficha=true;e.reloj(1000);e.salir();e.reloj(60000);e.entrar();
+  assert.equal(e.recargas,0,'salió un minuto desde una ficha: vuelve a donde estaba');
+  e.salir();e.reloj(60000+600001);e.entrar();
+  assert.equal(e.recargas,1,'pasados 10 minutos sí se actualiza al volver');assert.deepEqual(e.mediciones,['sw_update_auto:al_volver']);
+  e=entorno();e.cambiar('bbbbbbb');e.documento.activeElement={tagName:'INPUT'};
   e.salir();assert.equal(e.recargas,0,'con el cursor en un campo no recarga');
   for(const fn of [...e.plazos.values()])fn();assert.equal(e.recargas,0);
   e.documento.activeElement=null;e.entrar();assert.equal(e.recargas,1,'recarga en la siguiente ocasión segura');
-  e=entorno();e.tocar();e.cambiar('bbbbbbb');e.estado.formulario=true;
+  e=entorno();e.cambiar('bbbbbbb');e.estado.formulario=true;
   e.salir();e.entrar();assert.equal(e.recargas,0,'con un formulario a medias no recarga');
   e.estado.formulario=false;e.salir();assert.equal(e.recargas,1);
-  e=entorno();e.tocar();e.cambiar('bbbbbbb');e.cambiar('aaaaaaa');e.salir();
+  e=entorno();e.cambiar('bbbbbbb');e.cambiar('aaaaaaa');e.salir();
   assert.equal(e.recargas,0,'si la versión activa vuelve a coincidir, ya no hay nada que recargar');
 
-  e=entorno();e.tocar();e.cambiar('bbbbbbb',{demorar:true});const anterior=e.peticiones[0];
+  e=entorno();e.cambiar('bbbbbbb',{demorar:true});const anterior=e.peticiones[0];
   e.cambiar('aaaaaaa');anterior.responder();e.salir();
   assert.equal(e.recargas,0,'una respuesta tardía no deja una recarga obsoleta');
-  e=entorno();e.cambiar('bbbbbbb',{demorar:true});e.desconectar();e.peticiones[0].responder();
+  e=entorno();e.cambiar('bbbbbbb',{demorar:true});e.desconectar();e.peticiones[0].responder();e.salir();
   assert.equal(e.recargas,0,'una respuesta de un controlador desconectado se descarta');
 
   for(const version of ['dev','__ASSET_VERSION__','', 'no-version']){
-    e=entorno({version});e.cambiar('bbbbbbb');assert.equal(e.recargas,0);assert.equal(e.peticiones.length,0);
+    e=entorno({version});e.cambiar('bbbbbbb');e.salir();assert.equal(e.recargas,0);assert.equal(e.peticiones.length,0);
   }
   for(const sha of ['dev','', 'no-version']){
-    e=entorno();e.cambiar(sha);assert.equal(e.recargas,0,'una versión desconocida no demuestra que falte actualizar');
+    e=entorno();e.cambiar(sha);e.salir();assert.equal(e.recargas,0,'una versión desconocida no demuestra que falte actualizar');
   }
-  e=entorno({sinCanal:true});e.cambiar('bbbbbbb');assert.equal(e.recargas,0);
-  e=entorno();e.cambiar('bbbbbbb',{fallar:true});assert.equal(e.recargas,0);assert.equal(e.plazos.size,0);
+  e=entorno({sinCanal:true});e.cambiar('bbbbbbb');e.salir();assert.equal(e.recargas,0);
+  e=entorno();e.cambiar('bbbbbbb',{fallar:true});e.salir();assert.equal(e.recargas,0);assert.equal(e.plazos.size,0);
   e=entorno();e.cambiar('bbbbbbb',{demorar:true});
   for(const fn of [...e.plazos.values()])fn();
-  e.peticiones[0].responder();assert.equal(e.recargas,0);assert.equal(e.plazos.size,0,'cierra los puertos al agotar el plazo');
+  e.peticiones[0].responder();e.salir();assert.equal(e.recargas,0);assert.equal(e.plazos.size,0,'cierra los puertos al agotar el plazo');
   e=entorno();e.cambiar('bbbbbbb',{sinRespuesta:true});
   for(const fn of [...e.plazos.values()])fn();
-  assert.equal(e.recargas,0,'un worker antiguo sin este protocolo no recarga sin comprobar');
+  e.salir();assert.equal(e.recargas,0,'un worker antiguo sin este protocolo no recarga sin comprobar');
 
   e=entorno();await e.cargar();e.volver(59999);assert.equal(e.revisiones,0);
   e.volver(60000);assert.equal(e.revisiones,1,'conserva la búsqueda de actualizaciones al volver al primer plano');
@@ -118,5 +118,5 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=n
   e.swEventos.message({data:{tipo:'OTRO'},ports:[{postMessage(){throw new Error('no debe responder');}}]});
   e.swEventos.message({data:{tipo:'GH_VERSION'},ports:[]});
   assert.ok(worker.includes("const CACHE_NAME = 'gradehub-dev';"),'conserva el marcador del deploy');
-  console.log('OK actualización automática: al abrir, al salir y al volver; nunca con un campo activo o un formulario a medias; respuestas tardías, fallo/plazo y revisión al volver');
+  console.log('OK actualización automática: al salir y al volver, sin recargar a la vista ni perder el lugar; nunca con un campo activo o un formulario a medias; respuestas tardías, fallo/plazo y revisión al volver');
 })().catch(error=>{console.error(error);process.exitCode=1;});

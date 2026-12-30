@@ -116,7 +116,11 @@ const VIDA=reduce?260:720;
 let W=0,H=0,DPR=1,rastro=[],dentro=null,girando=false,visto=false;
 function dibujar(){
   if(!ctx||!bctx)return;
-  const r=esc.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=esc.getBoundingClientRect();
+  /* Portada oculta (ya entró): la escena mide 0×0 y un lienzo de tamaño cero
+     hace lanzar a drawImage. No se toca nada; se redibuja cuando vuelva a medir. */
+  if(!r.width||!r.height)return;
+  DPR=Math.min(2,window.devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=buf.width=Math.round(W*DPR);cv.height=buf.height=Math.round(H*DPR);
   const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
   const fh=28,c0=30,cw=(W-c0)/5;c.textBaseline='middle';
@@ -137,6 +141,9 @@ function dibujar(){
   pintar();
 }
 function pintar(){
+  /* Un lienzo de 0 px (escena de menos de medio píxel al girar o esconder la
+     portada) hace lanzar a drawImage «The object is in an invalid state». */
+  if(!ctx||!buf.width||!buf.height||!cv.width||!cv.height)return;
   const ahora=performance.now();
   rastro=rastro.filter(p=>ahora-p.t<VIDA);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
@@ -164,7 +171,7 @@ if(ctx&&bctx&&esc){
   pista.querySelector('span').textContent=tactil?'Mantén el dedo y arrástralo':'Pasa el cursor por tu Excel';
   dibujar();
   let ancho=W;
-  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(!r.width||!r.height)return;if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const radio=e=>e.pointerType==='mouse'?58:52;
   const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
@@ -240,6 +247,10 @@ function mostrar(c){
     +(c.e.length>7?'<p class="lp-nota">Y '+(c.e.length-7)+' evaluaciones más.</p>':'')
     +(c.r.length?'<div class="lp-rreglas">'+c.r.map(r=>'<span>'+escH(r)+'</span>').join('')+'</div>':'')
     +'<p class="lp-rpie">'+(c.seccion?'Ramo no coordinado: en la app eliges tu sección y te llega el programa de tu profe. ':'')+'Al agregarlo en la app, queda listo para anotar tus notas.</p>';
+  /* En el celular la ficha queda bajo las sugerencias: se acerca sola, o parece
+     que el toque no hizo nada. */
+  const r=rf.getBoundingClientRect();
+  if(r.top>lp.clientHeight*.6)rf.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 }
 function marcar(i){
   const bs=[...sug.querySelectorAll('button')];if(!bs.length)return;
@@ -259,22 +270,31 @@ if(q){
 
 /* Reseñas reales del App Store (texto tal cual). */
 (()=>{
-/* Reseñas reales del App Store de Chile, leídas de App Store Connect el
-   13-12-2026 (sin la de Lucas, que es del equipo). Al llegar más, agregarlas
-   aquí con su texto tal cual. Google Play todavía no tiene reseñas. */
-const R={"nota": 5.0, "n": 11, "lista": [{"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"}, {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"}, {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
+/* Reseñas reales del App Store de Chile, leídas de su página pública
+   (apps.apple.com/cl/app/id6834207639) el 23-12-2026, sin la de Lucas, que es
+   del equipo. Al llegar más, agregarlas aquí con su texto tal cual y poner al
+   día nota y total. Google Play todavía no muestra reseñas. */
+const R={"nota": 4.8, "n": 19, "lista": [
+  {"r": 5, "t": "Muy buena", "b": "Muy buena aplicación. Muy fácil de usar y ayuda mucho a organizarse. 100% recomendada", "n": "mlarenasl", "f": "2026-12-15T03:42:10Z"},
+  {"r": 5, "t": "10/10", "b": "tremenda app, me ayudó a organizar mi semestre y tener claras mis notas y ponderaciones", "n": "mariano_donoso", "f": "2026-12-14T00:48:50Z"},
+  {"r": 5, "t": "Súper útil", "b": "Realmente la mejor opción a la hora de poner tus notas para la universidad. Ninguna se asemeja a esta.\n100% recomendada", "n": "Cual apodo no esta en uso??", "f": "2026-12-14T00:25:39Z"},
+  {"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"},
+  {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"},
+  {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
 const ESTR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const est=n=>'<span class="lp-estrellas" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
-document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
+const est=n=>'<span class="lp-estrellas" role="img" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
+document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('role','img');e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
 const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 const tarjeta=(r,cls)=>'<article class="lp-res '+(cls||'')+'">'+est(r.r)+'<b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p><small>'+esc(r.n)+' · '+fecha(r.f)+'</small></article>';
 const coma=x=>x.toFixed(1).replace('.',',');
+/* La nota promedio llena las estrellas en proporción: con 4,8 la última no va completa. */
+const estNota=n=>'<span class="lp-estrellas lp-estrellas-nota" role="img" aria-label="'+coma(n)+' de 5 estrellas">'+[0,1,2,3,4].map(i=>'<i style="--lleno:'+Math.round(Math.max(0,Math.min(1,n-i))*100)+'%">'+ESTR+ESTR+'</i>').join('')+'</span>';
 /* A · cinta: se repite la lista hasta llenar dos vueltas */
 const ci=document.getElementById('lp-cintas');
 if(ci){const fila=(l)=>{let x=l.slice();while(x.length<8)x=x.concat(l);return x.concat(x).map(r=>tarjeta(r,'lp-glass')).join('');};
   const a=R.lista,b=R.lista.slice().reverse();ci.innerHTML='<div class="lp-cinta-r">'+fila(a)+'</div><div class="lp-cinta-r">'+fila(b)+'</div>';}
-document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
+document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=estNota(R.nota)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
 })();
 
 /* Logos de «Funciona con» apilados: con el cursor (o un toque) se separan
@@ -301,7 +321,7 @@ const conv=document.getElementById('lp-ag-conv');if(!conv)return;
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const C=[
  {k:['notas','fechas','ramos','programa'],m:[['yo','Revisa GradeHub y dime en qué me conviene invertir mi esfuerzo hoy.'],['ia','Tienes dos ramos en riesgo y esta semana hay prueba en ambos: el <b>examen de Cálculo I</b> el miércoles, que pesa 30% y necesitas un 4,6, y la <b>I3 de Microeconomía</b> el jueves, que pesa 20%. Cálculo pesa mucho más, así que hoy y mañana van para Cálculo. El jueves temprano salvamos lo que se pueda de Micro: con un 3,6 en la I3 todavía llegas al examen.','estado del semestre · qué necesito para aprobar · evaluaciones próximas']]},
- {k:['notas','fechas','programa','canvas'],m:[['yo','Revisa en GradeHub cómo voy en Micro y qué nota necesito en la próxima prueba. Con eso, ármame un plan de estudio.'],['ia','Vas con <b>3,9</b> y tu próxima prueba es la <b>I3 del jueves</b> (20%): necesitas un <b>3,6</b>. Según el programa entran los capítulos 7 a 9, y en Canvas tu profe avisó que viene monopolio. Plan: <b>hoy</b> competencia perfecta, <b>mañana</b> monopolio con la guía 6 y <b>miércoles</b> la prueba del año pasado. Te dejé un aviso en Inicio para el miércoles.','ver ramo · qué necesito para aprobar · evaluaciones próximas · Canvas · dejar aviso']]},
+ {k:['notas','fechas','programa','canvas'],m:[['yo','Revisa en GradeHub cómo voy en Micro y qué nota necesito en la próxima prueba. Con eso, ármame un plan de estudio.'],['ia','Vas con <b>3,9</b> y tu próxima prueba es la <b>I3 del jueves</b> (20%): necesitas un <b>3,6</b> para llegar al examen. Según el programa entran los capítulos 7 a 9, y en Canvas tu profe avisó que viene monopolio. Plan: <b>hoy</b> competencia perfecta, <b>mañana</b> monopolio con la guía 6 y <b>miércoles</b> la prueba del año pasado. Te dejé un aviso en Inicio para el miércoles.','ver ramo · qué necesito para aprobar · evaluaciones próximas · Canvas · dejar aviso']]},
  {k:['notas','programa','ramos'],m:[['yo','Mira en GradeHub cuánto necesito en el examen de Cálculo I para pasar.'],['ia','Con tus notas de hoy necesitas <b>4,6</b> en el examen, que pesa 30%, calculado con las reglas de tu U. Si sacas 4,0 quedas con 3,8 final.','qué necesito para aprobar · simular']]},
  {k:['notas','canvas'],m:[['yo','Me saqué un 5,8 en el control 4 de Cálculo. Anótalo en GradeHub y dime cómo quedo.'],['ia','Listo, quedó como <b>propuesta</b>: confírmala en GradeHub y tu promedio se actualiza. Con ese 5,8, lo que necesitas en el examen baja de 4,6 a <b>4,3</b>. También vi en Canvas la nota del control 3 de Micro: ¿te la propongo?','proponer notas · qué necesito para aprobar · Canvas']]}];
 const ctx=[...document.querySelectorAll('#lp-ag-ctx li')];let turno=0,corre=0;
@@ -452,14 +472,16 @@ const US={
   uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
   uch:{t:'la U. de Chile',m:'UCH',a:['#1f7ae0','#56e2e8'],h:['Todas las carreras de la FEN, con malla','Tu correo @ug.uchile.cl para entrar','Programas y ponderaciones de tu sección']},
   uai:{t:'la UAI',m:'UAI',a:['#8b93a3','#2dd4bf'],h:['Las 26 carreras, con su malla','Programas oficiales de tus ramos','Las reglas de nota de la UAI']},
-  uandes:{t:'la U. de los Andes',m:'UA',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
+  uandes:{t:'la U. de los Andes',m:'UANDES',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
   udd:{t:'la UDD',m:'UDD',a:['#1a7fd6','#2dd4bf'],h:['Más de 40 carreras con malla','Los bachilleratos de un año','Las siglas de los ramos de tu carrera']}};
 const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
+/* Una sigla larga (UANDES, USACH) se achica para caber en el cuadro. */
+function ponerMono(m){mono.textContent=m;mono.style.fontSize=m.length>3?'calc(clamp(28px,4vw,40px)*'+(3.2/m.length).toFixed(2)+')':'';}
 lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   const u=US[b.dataset.lpU];if(!u)return;
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+u.t;
-  mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
+  ponerMono(u.m);mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   hechos.innerHTML=u.h.map(x=>'<li>'+x+'</li>').join('');
   lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
@@ -480,7 +502,7 @@ function unis(){if(listaU)return listaU;
 function elegirOtra(u,b){
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+(u.art||u.n);
-  mono.textContent=u.m;mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
+  ponerMono(u.m);mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
     :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];
@@ -566,38 +588,6 @@ function pasar(dir){
   cajaCromos.addEventListener('pointerdown',e=>{x0=e.clientX;arrastre=false;});
   cajaCromos.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){arrastre=true;pasar(dx<0?-1:1);setTimeout(()=>{arrastre=false;},0);}});
 }
-/* Cuentas: como el gráfico de promedio de la app (y el estilo de Racional):
-   gastos e ingresos, acumulados mes a mes. Al pasar el dedo, el balance
-   de arriba muestra ese mes. MONTOS PROVISORIOS: los exactos los da Lucas. */
-{const g=document.getElementById('lp-rgraf');if(g){
-  /* Montos reales acumulados (Lucas, 11-12-2026): gastos de su registro desde
-     agosto e ingresos de $5.000 el 1 de noviembre. Diciembre va hasta hoy. */
-  const MESES=[['Ago','agosto',30000,0],['Sep','septiembre',50000,0],['Oct','octubre',70000,0],['Nov','noviembre',369028,5000],['Dic','diciembre',394778,5000]];
-  const peso=n=>'$'+Math.round(n).toLocaleString('es-CL');
-  const x0=48,y0=150,y1=10,MAX=400000;let W=320,x1=312,act=MESES.length-1;
-  const X=i=>x0+(x1-x0)*i/(MESES.length-1),Y=v=>y0-(y0-y1)*v/MAX;
-  const bal=document.getElementById('lp-rbal'),cu=document.getElementById('lp-rcuando'),rp=document.getElementById('lp-rpuesto'),re=document.getElementById('lp-rentrado'),cur=document.getElementById('lp-rcur'),dg=document.getElementById('lp-rpg'),di=document.getElementById('lp-rpi');
-  function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
-    rp.textContent='−'+peso(m[2])+' en gastos';re.textContent='+'+peso(m[3])+' en ingresos';
-    cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
-  function dibujarR(){const cw=g.clientWidth||320;W=Math.max(200,Math.round(cw*170/(cw<520?200:250)));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
-    document.getElementById('lp-rejes').innerHTML=[0,100000,200000,300000,400000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
-      +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
-    const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-    document.getElementById('lp-rlg').setAttribute('points',f(pg));document.getElementById('lp-rli').setAttribute('points',f(pi));
-    document.getElementById('lp-rarea').setAttribute('d','M'+pg.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'L'+x1+' '+y0+'L'+x0+' '+y0+'Z');
-    mostrar(act,act===MESES.length-1);}
-  dibujarR();let anchoR=g.clientWidth;addEventListener('resize',()=>{if(Math.abs(g.clientWidth-anchoR)>8){anchoR=g.clientWidth;dibujarR();}});
-  g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;
-    const i=Math.max(0,Math.min(MESES.length-1,Math.round((vx-x0)/(x1-x0)*(MESES.length-1))));g.classList.add('lp-scrub');mostrar(i,i===MESES.length-1);});
-  g.addEventListener('pointerleave',()=>{g.classList.remove('lp-scrub');mostrar(MESES.length-1,true);});
-  /* Al aparecer, el cursor recorre los meses junto con la línea y la cifra
-     va cambiando mes a mes hasta hoy. */
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();let i=0;mostrar(0,false);
-      const paso=()=>{if(g.classList.contains('lp-scrub'))return;i++;mostrar(i,i===MESES.length-1);if(i<MESES.length-1)setTimeout(paso,340);};setTimeout(paso,640);},{threshold:.5});
-    io.observe(g);}
-}}
 /* Sobres: cada vez sale una edición distinta */
 const EDICIONES=[['','Edición Plata'],['lp-sb-oro','Edición Oro'],['lp-sb-noche','Edición Noche'],['lp-sb-holo','Edición Holo'],['lp-sb-turq','Edición Turquesa'],['lp-sb-neon','Edición Neón']];
 let edicion=-1;
@@ -742,7 +732,7 @@ if(album){
 
 /* Estadísticas: el gráfico de «Tu promedio en el tiempo» cambia entre
    semana, mes y semestre, como en la app (escala fija de 4,0 a 7,0). */
-const SERIES={semestre:{d:'Marzo',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.68,5.38,5.35,5.4]},
+const SERIES={semestre:{d:'Agosto',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.68,5.38,5.35,5.4]},
   mes:{d:'Noviembre',v:[5.6,5.68,5.5,5.38,5.35,5.4]},semana:{d:'Lunes',v:[5.35,5.36,5.35,5.4]}};
 const graf=document.getElementById('lp-sgraf');
 function graficoProm(per){
@@ -804,5 +794,22 @@ if('IntersectionObserver' in window){
   }
 }else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-libro,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
 try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
+/* Prueba A/B «landing-titulo» (Lucas, 19-12-2026). Solo corre si el script de
+   <head> la encendió (pruebaTitulo) y puso html.lp-decidiendo: el título queda
+   oculto hasta que llega su variante, a lo más 1,2 s desde que se abrió la
+   página. Si no alcanza, queda el de siempre y esa visita no cuenta. */
+if(raiz.classList.contains('lp-decidiendo')){
+  const titulo=document.getElementById('lp-titulo');
+  const mostrar=()=>raiz.classList.remove('lp-decidiendo');
+  const decidir=()=>{
+    const queda=1150-((window.performance&&performance.now())||0);
+    if(queda<=0||typeof esperarVarianteExperimento!=='function'){mostrar();return;}
+    esperarVarianteExperimento('landing-titulo',queda).then(v=>{
+      if(v==='decima'&&titulo&&titulo.dataset.lpB&&raiz.classList.contains('lp-decidiendo'))titulo.textContent=titulo.dataset.lpB;
+      mostrar();
+    });
+  };
+  if(typeof esperarVarianteExperimento==='function')decidir();else window.addEventListener('DOMContentLoaded',decidir,{once:true});
+}
 }
 })();

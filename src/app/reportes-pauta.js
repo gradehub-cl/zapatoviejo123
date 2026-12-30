@@ -49,20 +49,20 @@ function pintarEstadoReporte(){
   const suma=document.getElementById('m-rep-suma');
   const balance=document.getElementById('m-rep-balance');
   if(total)total.className=`rep-total ${estado.lista?'ok':'warn'}`;
-  if(suma)suma.textContent=`${r2(estado.total)}%`;
+  if(suma)suma.textContent=`${pesoTexto(estado.total)}%`;
   if(balance){balance.textContent=textoEstadoReporte(estado);balance.className=`rep-balance ${estado.lista?'ok':'warn'}`;}
 }
 function actualizarReportePeso(i,input){
   if(!input)return;
   let limpio=String(input.value||'').replace(',','.').replace(/[^0-9.]/g,'');
   const punto=limpio.indexOf('.');
-  if(punto>=0)limpio=limpio.slice(0,punto+1)+limpio.slice(punto+1).replace(/\./g,'').slice(0,1);
+  if(punto>=0)limpio=limpio.slice(0,punto+1)+limpio.slice(punto+1).replace(/\./g,'').slice(0,2);
   if(Number(limpio)>100)limpio='100';
-  input.value=limpio;
+  input.value=limpio.replace('.',',');
   aplicarPesoReporte(reporteDraft,i,limpio);pintarEstadoReporte();
 }
 function normalizarReportePeso(i,input){
-  if(input&&reporteDraft[i])input.value=r2(reporteDraft[i].peso);
+  if(input&&reporteDraft[i])input.value=pesoTexto(reporteDraft[i].peso);
 }
 function actualizarReporteNombre(i,input){
   if(!input)return;
@@ -75,6 +75,8 @@ function agregarReporteFila(){
 }
 function quitarReporteFila(i){
   quitarFilaReporte(reporteDraft,i);openReportModal(reporteRamoId,true);
+  // La hoja se rehace y el botón tocado desaparece: el foco pasa a la fila que ocupa su lugar.
+  setTimeout(()=>{const j=Math.min(Number(i),reporteDraft.length-1);const campo=j>=0?document.getElementById(`m-rep-nombre-${j}`):document.getElementById('modal-content').querySelector('[data-accion="agregarReporteFila"]');if(campo)campo.focus();},0);
 }
 
 // La sección acompaña al reporte para distinguir ramos no coordinados, donde
@@ -96,7 +98,7 @@ function periodoReporte(r){
   if(r&&/^\d{4}-[12v]$/.test(r.periodo||''))return r.periodo;
   // Un ramo de 2026-2 que se completa en marzo sigue votando en 2026-2: no
   // puede sumarse al consenso del semestre nuevo (historial-periodos.js).
-  return (!r||(S.ramos||[]).includes(r))&&periodoDeRamosActuales()||periodoActual();
+  return (r?(S.ramos||[]).includes(r)&&periodoDeRamo(r):periodoDeRamosActuales())||periodoActual();
 }
 async function rpcReporteCatalogo(r,args,{origen='explicito'}={}){
   const seccion=seccionReporte(r);
@@ -188,9 +190,9 @@ function openReportModal(ramoId,conservarBorrador=false){
   const estado=estadoReporte(est);
   const filas=est.map((e,i)=>`
     <div class="rep-row">
-      <div class="rep-name"><input type="text" id="m-rep-nombre-${i}" value="${esc(e.nombre)}" placeholder="Ej: Prueba ${i+1}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-label="Nombre de la evaluaci\u00f3n ${i+1}" data-al-escribir="actualizarReporteNombre" data-args="${argsAccion(i,'$this')}" style="width:100%;min-height:44px;padding:9px 10px;border:1.5px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;font-weight:600;"/>${e.slots?` <span class="rep-tag">${e.slots} notas</span>`:''}${e.min?` <span class="rep-tag">m\u00edn ${nf(e.min)}</span>`:''}</div>
-      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-rep-peso-${i}" name="ponderacion-${i}" value="${r2(e.peso)}" maxlength="5" autocomplete="off" aria-describedby="m-rep-balance" data-al-escribir="actualizarReportePeso" data-args-al-escribir="${argsAccion(i,'$this')}" data-al-salir="normalizarReportePeso" data-args-al-salir="${argsAccion(i,'$this')}"/><span class="rep-peso-suffix" aria-hidden="true">%</span></span>
-      <button type="button" data-accion="quitarReporteFila" data-args="${argsAccion(i)}" aria-label="Quitar ${esc(e.nombre||'evaluaci\u00f3n')} del reporte" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
+      <div class="rep-name"><input type="text" id="m-rep-nombre-${i}" value="${esc(e.nombre)}" placeholder="Ej: Prueba ${i+1}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-label="Nombre de la evaluaci\u00f3n ${i+1}" data-al-escribir="actualizarReporteNombre" data-args="${argsAccion(i,'$this')}" style="width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;font-weight:600;"/>${e.slots?` <span class="rep-tag">${e.slots} notas</span>`:''}${e.min?` <span class="rep-tag">m\u00edn ${nf(e.min)}</span>`:''}</div>
+      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-rep-peso-${i}" name="ponderacion-${i}" value="${pesoTexto(e.peso)}" maxlength="5" autocomplete="off" aria-label="Porcentaje de la evaluación ${i+1}" aria-describedby="m-rep-balance" data-al-escribir="actualizarReportePeso" data-args-al-escribir="${argsAccion(i,'$this')}" data-al-salir="normalizarReportePeso" data-args-al-salir="${argsAccion(i,'$this')}"/><span class="rep-peso-suffix" aria-hidden="true">%</span></span>
+      <button type="button" data-accion="quitarReporteFila" data-args="${argsAccion(i)}" aria-label="Quitar ${esc(e.nombre||'evaluaci\u00f3n')} del reporte" style="min-height:44px;padding:9px 8px;border:0;border-radius:8px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
     </div>`).join('');
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Reportar ponderaciones</div>
@@ -200,9 +202,9 @@ function openReportModal(ramoId,conservarBorrador=false){
     </p>
     <div class="rep-box">
       ${filas}
-      <button type="button" data-accion="agregarReporteFila" style="width:100%;margin:8px 0 4px;padding:10px;border:1px dashed var(--border2);border-radius:10px;background:none;color:var(--primary);font:600 0.8125rem var(--font-ui);cursor:pointer;">+ Agregar evaluaci\u00f3n</button>
+      <button type="button" data-accion="agregarReporteFila" style="width:100%;min-height:44px;margin:8px 0 4px;padding:10px;border:1px dashed var(--border2);border-radius:8px;background:none;color:var(--primary);font:600 0.8125rem var(--font-ui);cursor:pointer;">+ Agregar evaluaci\u00f3n</button>
       <div class="rep-total ${estado.lista?'ok':'warn'}" id="m-rep-total" role="status" aria-live="polite" tabindex="-1">
-        <span>Suma</span><span id="m-rep-suma">${r2(estado.total)}%</span>
+        <span>Suma</span><span id="m-rep-suma">${pesoTexto(estado.total)}%</span>
       </div>
     </div>
     <p class="rep-balance ${estado.lista?'ok':'warn'}" id="m-rep-balance">${textoEstadoReporte(estado)}</p>
@@ -212,10 +214,26 @@ function openReportModal(ramoId,conservarBorrador=false){
       Se env\u00eda solo la estructura del ramo y tu universidad. Nunca tus notas.
     </p>
     <div class="modal-btns">
-      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-cancel" data-accion="cancelarReporte">Cancelar</button>
       <button class="btn-confirm" id="m-rep-btn" data-accion="enviarReporte" data-args="${argsAccion(String(r.id))}">Enviar reporte</button>
     </div>`;
   openModal();
+  // La firma se toma ya pintado y solo al abrir: agregar o quitar una fila
+  // repinta con `conservarBorrador` y eso sí cuenta como cambio.
+  if(!conservarBorrador)reporteDraftInicial=firmaReporteDraft();
+}
+// Cancelar, Escape y el clic en el fondo cerraban el reporte y botaban lo
+// corregido sin preguntar (#1376), igual que pasaba en el editor de
+// ponderaciones. Si el borrador cambió desde que se abrió, se pregunta.
+let reporteDraftInicial='';
+function firmaReporteDraft(){return JSON.stringify([reporteDraft,reporteComentarioDraft]);}
+// Sin firma no se abrió ningún reporte: no hay borrador contra el cual comparar.
+function reporteAbierto(){
+  return !!reporteDraftInicial&&document.getElementById('modal').classList.contains('open')&&!!document.getElementById('m-rep-btn');
+}
+function cancelarReporte(){
+  if(firmaReporteDraft()===reporteDraftInicial){closeModal();return;}
+  showConfirm('¿Descartar los cambios?','Lo que corregiste en este reporte no se ha enviado.',closeModal,{label:'Descartar',focusCancel:true});
 }
 
 // Lo que se corrige en "Reportar pauta" también queda en el ramo de quien lo

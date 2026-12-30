@@ -52,7 +52,9 @@ const MALLA={
     6:['Microeconomía II','Macroeconomía II','Métodos Cuantitativos II','Taller de Política Pública','Marketing I','Taller de Negocios','Negocios I','Finanzas I','Contabilidad Empresarial II'],
     7:['Microeconomía III','Macroeconomía III','Taller Práctico Profesional/Social I','Taller Práctico Profesional/Social II','Negocios II'],
     8:['Microeconomía IV','Macroeconomía IV','Gestión de Personas II','Marketing II','Negocios III','Finanzas II'],
-    9:['Práctica Profesional'],10:['Taller de Práctica Profesional'],
+    // 9º solo trae electivos en las dos menciones; la práctica y su taller van
+    // juntos en 10º (malla_ic_la2026b.pdf y malla_ic_le2026b.pdf, 2026-12-22).
+    10:['Práctica Profesional','Taller de Práctica Profesional'],
   },
   'CA':{
     1:['Gestión y Empresas','Programación para Analítica de Datos','Contabilidad','Métodos Matemáticos I','Comunicación'],
@@ -67,7 +69,7 @@ const MALLA={
   },
   'IICG':{..._COMUN,
     5:['Métodos Cuantitativos','Contabilidad Financiera','Estrategia y Presupuestos','Sistemas de Administración de Bases de Datos','Inglés IV'],
-    6:['Investigación Operativa','Análisis Contable','Planificación y Diseño Organizacional','Sistemas de Aplicaciones','Derecho y Empresa'],
+    6:['Investigación Operativa','Análisis Contable','Planificación y Diseño Organizacional','Sistemas de Aplicaciones','Inglés V','Derecho y Empresa'],
     7:['Machine Learning','Análisis Financiero e Inversiones','Control de Gestión I','Transformación Digital'],
     8:['Toma de Decisiones Bajo Incertidumbre','Juegos y Estrategias','Gestión Financiera Corporativa','Control de Gestión II','Gestión de Procesos de Negocios'],
     9:['Taller de Integración Profesional'],10:['Práctica Profesional'],11:['AFE (Trabajo de Cierre)'],

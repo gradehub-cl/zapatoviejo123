@@ -26,20 +26,24 @@ async function renderLogoProfesor(caja){
   const avisarLogo=url=>{try{document.dispatchEvent(new CustomEvent('gradehub:logo-profesor',{detail:url||''}));}catch(e){}};
   if(ruta)urlFlyerClase(ruta).then(url=>{const img=caja.querySelector('.profesor-logo-img');if(url&&img&&img.isConnected)img.innerHTML=imgLogoClase(url);avisarLogo(url);});
   else avisarLogo('');
+  const quitar=caja.querySelector('.profesor-logo-quitar');
+  let subiendo=false;
   caja.querySelector('input[type=file]').addEventListener('change',async e=>{
-    const file=e.target.files&&e.target.files[0];if(!file)return;
+    const file=e.target.files&&e.target.files[0];if(!file||subiendo||(quitar&&quitar.disabled))return;
+    subiendo=true;if(quitar)quitar.disabled=true;
     aviso.textContent='Subiendo logo…';
     const r=await subirLogoProfesor(file);
     if(!caja.isConnected)return;
-    if(!r.ok){aviso.textContent=r.error;e.target.value='';return;}
+    if(!r.ok){subiendo=false;if(quitar)quitar.disabled=false;aviso.textContent=r.error;e.target.value='';return;}
     renderLogoProfesor(caja);
   });
-  const quitar=caja.querySelector('.profesor-logo-quitar');
   if(quitar)quitar.addEventListener('click',async()=>{
+    if(quitar.disabled||subiendo)return;
+    quitar.disabled=true;quitar.setAttribute('aria-busy','true');
     aviso.textContent='Quitando logo…';
     const r=await quitarLogoProfesor();
     if(!caja.isConnected)return;
-    if(!r.ok){aviso.textContent=r.error;return;}
+    if(!r.ok){quitar.disabled=false;quitar.removeAttribute('aria-busy');aviso.textContent=r.error;return;}
     renderLogoProfesor(caja);
   });
 }
@@ -89,6 +93,7 @@ async function guardarCampanaClase(anuncioId,datos){
 
 const CANALES_PERFIL=[['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Correo'],['','Ninguno']];
 const COLORES_TARJETA_PERFIL=['#0d7a6b','#1f5fbf','#6b4fbb','#b3362e','#a8660b','#2b2b30'];
+const NOMBRES_COLOR_TARJETA_PERFIL={'#0d7a6b':'Verde azulado','#1f5fbf':'Azul','#6b4fbb':'Violeta','#b3362e':'Rojo','#a8660b':'Ocre','#2b2b30':'Grafito'};
 function contactoPerfilHTML(p){
   const tipo=['whatsapp','instagram','email'].includes(p.contacto_tipo)?p.contacto_tipo:'';
   return `<fieldset class="profesor-linea pfe-contacto"><legend class="modal-label">Contacto directo</legend><div class="pfe-canales">
@@ -101,7 +106,7 @@ function tarjetaPerfilCamposHTML(p){
   const color=colorTarjetaDirectorio(p.color_tarjeta);
   return `<label class="modal-label" for="pf-etiqueta">Etiqueta</label><input id="pf-etiqueta" type="text" maxlength="28" value="${esc(p.etiqueta||'')}" placeholder="Clases particulares" aria-describedby="pf-etiqueta-error"><p id="pf-etiqueta-error" class="directorio-error" data-error-directorio="etiqueta" role="alert"></p>
     <p class="modal-label" id="pf-color-titulo">Color</p><div class="pfe-colores" role="group" aria-labelledby="pf-color-titulo">
-      ${COLORES_TARJETA_PERFIL.map(c=>`<button type="button" class="pfe-color" data-pf-color="${c}" style="--pfe-color:${c}" aria-label="Color ${c}" aria-pressed="${c===color}"></button>`).join('')}
+      ${COLORES_TARJETA_PERFIL.map(c=>`<button type="button" class="pfe-color" data-pf-color="${c}" style="--pfe-color:${c}" aria-label="${NOMBRES_COLOR_TARJETA_PERFIL[c]||'Color '+c}" aria-pressed="${c===color}"></button>`).join('')}
       <label class="pfe-color pfe-color-propio" title="Otro color"><span class="adm-oculto">Otro color</span><input id="pf-color" type="color" value="${color}"></label>
     </div><p class="directorio-error" data-error-directorio="color" role="alert"></p>`;
 }
@@ -225,12 +230,41 @@ function activarBuscadorRamosPerfil(form,{sufijo='',universidades=null,cambio=nu
   if(typeof cargarCursosUC==='function'&&(!universidades||universidades.includes('uc')))cargarCursosUC().then(ok=>{if(ok&&form.isConnected)reindexar();}).catch(()=>{});
   return ()=>indice;
 }
+// Cada campo de validarPerfilProfesor y validarPerfilDirectorio marca su propio
+// control; uno que no calza no se marca, para no culpar a otro (#1376).
+const CAMPOS_ERROR_PERFIL={nombre:'#pf-nombre',presentacion:'#pf-descripcion',instagram:'#pf-instagram',web:'#pf-web',
+  etiqueta:'#pf-etiqueta',color:'#pf-color',contacto:'#pf-contacto',universidades:'[name="pf-uni"]',categorias:'[name="pf-categoria"]'};
+const erroresPerfilVisibles=new WeakMap();
+function campoErrorPerfil(form,campo){
+  if(campo==='ramos')return form.querySelector('[data-pf-asignar]')||form.querySelector('[data-pf-ramos-editor] input[type=search]');
+  return CAMPOS_ERROR_PERFIL[campo]?form.querySelector(CAMPOS_ERROR_PERFIL[campo]):null;
+}
+function tocaCampoErrorPerfil(campo,el){
+  if(!el)return false;
+  if(campo==='ramos')return !!el.closest?.('[data-pf-ramos-editor]');
+  if(campo==='universidades'||campo==='categorias')return el.name===(campo==='universidades'?'pf-uni':'pf-categoria');
+  return '#'+el.id===CAMPOS_ERROR_PERFIL[campo];
+}
+// Al corregir el campo marcado se borran su aviso y su aria-invalid; lo demás queda.
+function limpiarErrorPerfilAlCorregir(e){
+  const form=e.currentTarget,valido=erroresPerfilVisibles.get(form);
+  if(!valido||!tocaCampoErrorPerfil(valido.campo,e.target))return;
+  erroresPerfilVisibles.delete(form);
+  form.querySelectorAll('[data-error-directorio]').forEach(el=>{if(el.dataset.errorDirectorio===valido.campo)el.textContent='';});
+  form.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
+  const estado=form.querySelector('.profesor-estado');
+  if(estado&&estado.textContent===valido.error)estado.textContent='';
+}
 function mostrarErrorPerfilDirectorio(form,valido){
   form.querySelectorAll('[data-error-directorio]').forEach(el=>{el.textContent=valido&&el.dataset.errorDirectorio===valido.campo?valido.error:'';});
   form.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
-  if(!valido)return;
-  const id={etiqueta:'etiqueta',color:'color',contacto:'contacto',universidades:'ramos-buscar'}[valido.campo];
-  const campo=valido.campo==='ramos'?(form.querySelector('[data-pf-asignar]')||form.querySelector('[data-pf-ramos-editor] input[type=search]')):id?form.querySelector('#pf-'+id):form.querySelector('[name="pf-categoria"]');
+  if(!form.dataset.errorPerfilEnlazado){
+    form.dataset.errorPerfilEnlazado='1';
+    form.addEventListener('input',limpiarErrorPerfilAlCorregir);form.addEventListener('change',limpiarErrorPerfilAlCorregir);
+  }
+  if(!valido){erroresPerfilVisibles.delete(form);return;}
+  erroresPerfilVisibles.set(form,valido);
+  const campo=campoErrorPerfil(form,valido.campo);
   if(campo){campo.setAttribute('aria-invalid','true');campo.focus();}
 }
 let quitarLogoPreviaDirectorio=null;

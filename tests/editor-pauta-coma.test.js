@@ -19,22 +19,23 @@ const run=c=>vm.runInContext(c,ctx);
 const fila=(id,peso)=>`{id:'${id}',nombre:'${id}',peso:${peso},tieneNotas:false}`;
 
 run(`pautaDraft=[${fila('Control 1',33.333)},${fila('Control 2',33.333)}]`);
-let r=run('pautaResumen()');
-assert.match(r,/66,67 \/ 100%/,r);
-// estadoPauta redondea la diferencia a una décima (no se toca aquí).
-assert.match(r,/faltan 33,3%/,r);
+const total={dataset:{},hijos:{},querySelector(q){return this.hijos[q]??={style:{},textContent:'',setAttribute(k,v){this[k]=v;}};}};
+ids['m-pauta-total']=total;
+const resumen=()=>{run('pintarTotalPonderaciones()');return total.querySelector('[data-pond-total]').textContent+' · '+total.querySelector('[data-pond-faltante]').textContent;};
+let r=resumen();
+assert.match(r,/66,67% · Falta 33,33%/,r);
 assert.doesNotMatch(r,/\d\.\d/,r);
 assert.equal(run('pautaDraft[0].peso'),33.333,'el borrador sigue con el número');
 
 run(`pautaDraft=[${fila('Solemne',60)},${fila('Examen',52.5)}]`);
-r=run('pautaResumen()');
-assert.match(r,/112,5 \/ 100%/,r);
-assert.match(r,/te pasas por 12,5%/,r);
+r=resumen();
+assert.match(r,/112,5%/,r);
+assert.match(r,/Te pasas por 12,5%/,r);
 assert.doesNotMatch(r,/\d\.\d/,r);
 
 run(`pautaDraft=[${fila('Solemne',62.5)},${fila('Examen',37.5)}]`);
-r=run('pautaResumen()');
-assert.match(r,/✓ 100 \/ 100%/,r);
+r=resumen();
+assert.match(r,/100% · Suma completa/,r);
 
 // Ningún porcentaje visible del editor vuelve a interpolar r2() directo.
 const fuente=fs.readFileSync(raiz+'src/app/editor-pauta.js','utf8');

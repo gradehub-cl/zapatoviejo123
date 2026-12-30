@@ -210,6 +210,7 @@ public class GradeHubWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         let json = """
         {"version":1,"actualizado":"\(ISO8601DateFormatter().string(from: Date()))","promedio":{"oficial":5.3,"nivel":"good"},
         "zonaHoraria":"America/Santiago","fechaHoy":"\(dia.string(from: ahora))","clasesProximas":[\(clases)],
+        "hoy":{"hasta":"\(iso.string(from: ahora.addingTimeInterval(864_000)))","frases":[{"desde":"\(iso.string(from: ahora.addingTimeInterval(-60)))","tipo":"necesita","titulo":"Con un 4,3 en lo que queda apruebas Física","detalle":"Vas 3,8, con 55% evaluado.","enlace":"cl.gradehub.app://ramo/b"}]},
         "ramos":[{"id":"demo","nombre":"Cálculo II","color":"#7F77DD","promedio":4.6,"nivel":"good"},{"id":"b","nombre":"Física","color":"#1D9E75","promedio":3.8,"nivel":"bad"},
         {"id":"c","nombre":"Programación","color":"#D85A30","promedio":5.9,"nivel":"good"},{"id":"d","nombre":"Economía","color":"#378ADD","promedio":4.2,"nivel":"warn"},
         {"id":"e","nombre":"Química","color":"#BA7517","promedio":6.1,"nivel":"good"},{"id":"f","nombre":"Teología","color":"#D4537E","promedio":5.5,"nivel":"good"}],

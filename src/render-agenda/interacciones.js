@@ -66,6 +66,13 @@ function activarAccionesAgenda(body){
       const c=r&&(r.categorias||[]).find(x=>x.id===boton.dataset.catId);
       abrirFechaAgenda(r&&c?{ramo:r,cat:c}:agendaSinFecha()[0]);
     }
+    else if(accion==='poner-fechas')abrirFechasPendientes();
+    else if(accion==='cambiar-fecha'){
+      const r=S.ramos.find(x=>x.id===boton.dataset.ramoId),c=r&&(r.categorias||[]).find(x=>x.id===boton.dataset.catId);
+      // Una nota suelta con fecha propia, fuera de casillas, solo la tiene su editor.
+      if(c&&boton.dataset.notaId&&!(c.slots>1))corregirFechaDesdeAgenda(r.id,c.id,boton.dataset.notaId);
+      else if(c)abrirFechaAgenda({ramo:r,cat:c},(c.notas||[]).find(n=>n.id===boton.dataset.notaId)?.slot);
+    }
     else if(accion==='ver-pendiente')corregirFechaDesdeAgenda(boton.dataset.ramoId,boton.dataset.catId,boton.dataset.notaId||null);
     else if(accion==='completar-nota')completarNotaDesdeAgenda(boton.dataset.ramoId,boton.dataset.catId,boton.dataset.notaId||null);
     else if(accion==='corregir-fecha')corregirFechaDesdeAgenda(boton.dataset.ramoId,boton.dataset.catId,boton.dataset.notaId||null);
@@ -73,6 +80,9 @@ function activarAccionesAgenda(body){
     else if(accion==='toggle-rendidas')toggleRendidasAgenda();
     else if(accion==='toggle-restantes')toggleRestantesAgenda();
     else if(accion==='toggle-pendientes')togglePendientesAgenda();
+    else if(accion==='ver-plan')abrirPlanEstudio();
+    else if(accion==='activar-avisos')activarAvisosDesdeAgenda();
+    else if(accion==='descartar-avisos')descartarOfertaAvisos();
     else if(accion==='agregar-evaluacion'){
       openRamo(boton.dataset.ramoId);
       setTimeout(openAddCatModal,320);

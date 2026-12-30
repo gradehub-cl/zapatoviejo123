@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Calcular promedio ponderado: por porcentaje o créditos — GradeHub</title>
+<meta name="description" content="Calcula el promedio de un ramo con sus porcentajes, o el de tu semestre y tu PPA con los créditos. En escala de 1,0 a 7,0, gratis y sin crear cuenta."/>
+<meta name="robots" content="index,follow"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de promedio ponderado","url":"https://gradehub.cl/promedio","description":"Calcula el promedio ponderado de un ramo por porcentajes, o el del semestre por créditos, en escala de 1,0 a 7,0.","applicationCategory":"EducationalApplication","operatingSystem":"Cualquiera","inLanguage":"es-CL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CLP"},"publisher":{"@type":"Organization","name":"GradeHub","url":"https://gradehub.cl/"}}
+</script>
+<link rel="canonical" href="https://gradehub.cl/promedio"/>
+<meta property="og:title" content="Calculadora de promedio ponderado — GradeHub"/>
+<meta property="og:description" content="El promedio de un ramo con sus porcentajes, o el de tu semestre y tu PPA con los créditos. Gratis y sin crear cuenta."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="GradeHub"/>
+<meta property="og:locale" content="es_CL"/>
+<meta property="og:url" content="https://gradehub.cl/promedio"/>
+<meta property="og:image" content="https://gradehub.cl/og-promedio.png"/>
+<meta property="og:image:secure_url" content="https://gradehub.cl/og-promedio.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="GradeHub: promedio ponderado."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://gradehub.cl/og-promedio.png"/>
+<meta name="theme-color" content="#080809" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
+<!-- Misma medición sin cookies que la calculadora de puntaje. Nunca se envían notas. -->
+<script async src="/ga/gtag.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-TS791S6PDM', { server_container_url: location.origin + '/ga' });
+</script>
+<link rel="stylesheet" href="/calculadoras.css?v=__ASSET_VERSION__">
+<link rel="stylesheet" href="/pie.css?v=__ASSET_VERSION__">
+</head>
+<body>
+<div class="wrap">
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg?v=capas-1" alt="" width="32" height="32"/>GradeHub</a>
+  <nav aria-label="Calculadoras"><a href="/nota-examen">Nota del examen</a><a href="/promedio" aria-current="page">Promedio</a><a href="/calculadora">Puntaje a nota</a></nav>
+</header>
+
+<main>
+<h1>Calcula tu promedio ponderado</h1>
+<p class="bajada">El de un ramo, con sus porcentajes, o el de todo tu semestre, con los créditos. Gratis y sin crear cuenta.</p>
+
+<div class="calculo">
+<form class="calc" id="calc" novalidate>
+  <div class="modos" role="group" aria-label="Qué quieres calcular">
+    <button type="button" data-modo="ramo" aria-pressed="true">Un ramo</button>
+    <button type="button" data-modo="semestre" aria-pressed="false">Semestre o PPA</button>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+  <div id="parte-ramo">
+    <div class="filas-cab" aria-hidden="true"><span>Evaluación</span><span>Nota</span><span>Peso %</span><span></span></div>
+    <ul class="filas" id="filas-ramo"></ul>
+    <button type="button" class="secundario" data-agregar="ramo">Agregar evaluación</button>
+  </div>
+  <div id="parte-semestre" hidden>
+    <div class="filas-cab" aria-hidden="true"><span>Ramo</span><span>Nota</span><span>Créditos</span><span></span></div>
+    <ul class="filas" id="filas-semestre"></ul>
+    <button type="button" class="secundario" data-agregar="semestre">Agregar ramo</button>
+  </div>
+</form>
+
+<div class="pegado">
+<section class="res ejemplo" id="res" aria-label="Resultado">
+  <div aria-live="polite" aria-atomic="true">
+    <p class="etiqueta" id="etiqueta">Ejemplo: tu promedio hasta ahora</p>
+    <p class="grande" id="grande">–</p>
+    <p class="detalle" id="detalle"></p>
+  </div>
+  <div class="prueba" id="bloque-mapa">
+    <p class="etiqueta">Cuánto pesa cada nota</p>
+    <div class="mapa" id="mapa" aria-hidden="true"></div>
+    <p class="mapa-nota" id="mapa-nota"></p>
+  </div>
+</section>
+</div>
+</div>
+
+<section class="parte leer">
+  <h2>Cómo se saca un promedio ponderado</h2>
+  <p>Multiplica cada nota por lo que pesa, suma todo y divide por la suma de los pesos. En un ramo el peso es el porcentaje; en el semestre son los créditos.</p>
+  <p class="formula">Promedio = (nota × peso + nota × peso + …) ÷ suma de los pesos</p>
+  <p>Un semestre de tres ramos, por ejemplo:</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th scope="col" class="izq">Ramo</th><th scope="col">Nota</th><th scope="col">Créditos</th><th scope="col">Nota × créditos</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" class="izq">Cálculo</th><td>4,2</td><td>10</td><td>42</td></tr>
+      <tr><th scope="row" class="izq">Economía</th><td>5,5</td><td>10</td><td>55</td></tr>
+      <tr><th scope="row" class="izq">Electivo</th><td>6,5</td><td>5</td><td>32,5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="formula">(42 + 55 + 32,5) ÷ 25 = 5,18, o sea 5,2</p>
+  <p>El promedio simple de esas tres notas da 5,4. Sale más alto porque trata al electivo como si pesara lo mismo que Cálculo.</p>
+</section>
+
+<section class="parte" id="ppa">
+  <h2>El PPA en tu universidad</h2>
+  <p class="leer">El promedio ponderado acumulado junta todos tus semestres por créditos. Lo que cambia entre universidades es qué ramos cuentan.</p>
+  <div class="reglas">
+    <article class="regla">
+      <h3>Universidad Católica</h3>
+      <div>
+        <p><strong>Cuentan aprobados y reprobados.</strong> Se divide por los créditos inscritos. En los ramos sin nota numérica, D vale 7,0, A vale 5,0 y R vale 3,0.</p>
+        <p class="fuente"><a href="https://registrosacademicos.uc.cl/informacion-para-estudiantes/inscripcion-y-retiro-de-cursos/evaluacion-y-calificacion-de-un-curso/" target="_blank" rel="noopener">Registros Académicos UC</a></p>
+      </div>
+    </article>
+    <article class="regla">
+      <h3>Universidad Adolfo Ibáñez</h3>
+      <div>
+        <p><strong>Un ramo reprobado sale del PPA cuando después lo apruebas.</strong> Tampoco cuentan Educación Física, los extraprogramáticos ni los convalidados. Va con un decimal.</p>
+        <p class="fuente"><a href="https://uai.cdn7pm.net/documentos/reglamento-programas-de-pregrado-2026.pdf" target="_blank" rel="noopener">Reglamento de pregrado 2026, art. 28</a></p>
+      </div>
+    </article>
+    <article class="regla">
+      <h3>Universidad de los Andes</h3>
+      <div>
+        <p><strong>Cuentan aprobados y reprobados mientras estudias.</strong> Al egresar solo cuenta lo aprobado.</p>
+        <p class="fuente"><a href="https://www.uandes.cl/wp-content/uploads/2026/03/reglamento_alumno_pregrado.pdf" target="_blank" rel="noopener">Reglamento del alumno, art. 31</a></p>
+      </div>
+    </article>
+    <article class="regla">
+      <h3>Universidad del Desarrollo</h3>
+      <div>
+        <p><strong>Se divide por los créditos cursados.</strong> Puede calcularse con todas las notas o solo con las aprobadas, según para qué se use.</p>
+        <p class="fuente"><a href="https://www.udd.cl/dircom/reglamentos/Reglamento-alumno-regular-de-pregrado.pdf" target="_blank" rel="noopener">Reglamento de pregrado, art. 48</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="parte dudas">
+  <h2>Dudas típicas</h2>
+  <h3>¿Y si los porcentajes todavía no suman 100?</h3>
+  <p>El promedio que ves es el de lo que ya te evaluaron. Con el resto te decimos qué nota necesitas para pasar. Si lo que falta es el examen, pruébalo en <a href="/nota-examen">qué nota necesito en el examen</a>.</p>
+  <h3>¿Cómo calculo mi PPA si ya tengo uno?</h3>
+  <p>En <em>Semestre o PPA</em>, pon una fila con tu PPA anterior y todos los créditos que llevabas. Agrega tus ramos nuevos debajo. El resultado puede moverse unas centésimas, porque tu PPA ya viene aproximado.</p>
+  <h3>¿Un ramo reprobado baja mi promedio?</h3>
+  <p>En el semestre, normalmente sí. En el PPA depende de tu universidad: mira arriba las que ya revisamos.</p>
+  <h3>¿Tengo un puntaje y no una nota?</h3>
+  <p>Pásalo primero en la <a href="/calculadora">calculadora de puntaje a nota</a>.</p>
+</section>
+
+<section class="invita">
+  <div><h2>Tu promedio, siempre al día</h2><p>En GradeHub anotas cada nota una vez. Tu promedio del ramo, del semestre y tu PPA se calculan solos.</p></div>
+  <a class="cta" id="abrir-gradehub" href="/?desde=calculadora">Abrir GradeHub</a>
+</section>
+</main>
+</div>
+<footer class="gh-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/centros">Centros de alumnos</a><a href="/convenios">Convenios</a><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav><div class="lp-redes"><a href="mailto:gradehub.app@gmail.com" aria-label="Escríbenos a gradehub.app@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/gradehub.cl/" target="_blank" rel="noopener" aria-label="GradeHub en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@gradehub.cl" target="_blank" rel="noopener" aria-label="GradeHub en TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div>GradeHub SpA<span class="lp-pie-mas"> · Hecha en Chile por estudiantes</span></div></footer>
+<script src="/engine.js?v=__ASSET_VERSION__"></script>
+<script src="/calculadoras.js?v=__ASSET_VERSION__"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id),{coma,nivel}=GHCalc;
+  const medir=GHCalc.medirUnaVez('promedio_calculo');
+  const EJEMPLOS={
+    ramo:[['Solemne 1','4,2','25'],['Solemne 2','5,1','25'],['Controles','5,8','20']],
+    semestre:[['Cálculo','4,2','10'],['Economía','5,5','10'],['Electivo','6,5','5']]
+  };
+  const listas={};let modo='ramo';
+  const aFilas=e=>e.map(([nombre,n,p])=>({nombre,nota:GHCalc.nota(n),peso:GHCalc.numero(p)}));
+
+  function pintar(filas){
+    const vacio=filas.every(f=>f.nota===null&&f.peso===null),mala=filas.some(f=>f.mala);
+    const usadas=vacio?aFilas(EJEMPLOS[modo]):filas.filter(f=>!f.mala&&f.nota&&f.peso>0);
+    const suma=usadas.reduce((s,f)=>s+f.peso,0),porRamo=modo==='ramo',pasado=porRamo&&suma>100.001;
+    $('error').textContent=mala?'Revisa lo marcado: las notas van de 1,0 a 7,0 y el peso es un número.':pasado?'Los pesos suman '+coma(suma)+'%. No pueden pasar de 100%.':'';
+    const v=mala||pasado?null:GHCalc.promedio(usadas);
+    $('res').classList.toggle('ejemplo',vacio||v===null);
+    $('bloque-mapa').hidden=v===null;
+    if(v===null){
+      $('etiqueta').textContent='Tu promedio';$('grande').textContent='–';
+      $('detalle').textContent=mala||pasado?'Corrige lo marcado para verlo.':'Completa la nota y '+(porRamo?'el porcentaje':'los créditos')+' de una fila.';
+      return;
+    }
+    const resto=porRamo?Math.round((100-suma)*100)/100:0,of=GHCalc.oficial(v),ej=vacio?'Ejemplo: ':'';
+    const mayus=t=>ej?ej+t:t[0].toUpperCase()+t.slice(1);
+    $('grande').textContent=coma(of,1);
+    if(porRamo&&resto>0){
+      $('etiqueta').textContent=mayus('tu promedio hasta ahora');
+      const r=resto<100?GHCalc.examen({presentacion:v,peso:resto}):null;
+      $('detalle').textContent='Llevas '+coma(suma)+'% del ramo. '+(r.necesaria<=1?'Ya lo pasas aunque te saques un 1,0 en lo que falta.'
+        :r.alcanza?'Para pasar con 4,0 necesitas un '+coma(r.necesaria,1)+' en el '+coma(resto)+'% que falta.'
+        :'Ni con un 7,0 en el '+coma(resto)+'% que falta llegas al 4,0.');
+    }else if(porRamo){
+      $('etiqueta').textContent=mayus('tu nota final');
+      $('detalle').textContent=(of>=4?'Pasas el ramo.':'No alcanza para pasar el ramo.')+' Sin aproximar es '+coma(v)+'.';
+    }else{
+      $('etiqueta').textContent=mayus('tu promedio');
+      $('detalle').textContent=coma(v)+' con dos decimales, entre '+usadas.length+(usadas.length===1?' ramo':' ramos')+' y '+coma(suma)+' créditos.';
+    }
+    const mapa=$('mapa');mapa.textContent='';
+    const total=porRamo?100:suma;
+    usadas.forEach(f=>{
+      const s=document.createElement('span');s.className=nivel(f.nota);s.style.flex=f.peso+' 1 0';
+      if(f.peso/total>.11)s.textContent=coma(f.nota,1);
+      mapa.appendChild(s);
+    });
+    if(resto>0){const s=document.createElement('span');s.className='falta';s.style.flex=resto+' 1 0';if(resto>=18)s.textContent='Falta';mapa.appendChild(s);}
+    const top=usadas.reduce((a,b)=>b.peso>a.peso?b:a);
+    $('mapa-nota').textContent=usadas.length>1?'Un punto más o menos en '+(top.nombre||'el '+coma(top.nota,1))+' mueve tu promedio en '+coma(top.peso/suma)+'.':'';
+    if(!vacio)medir();
+  }
+
+  Object.keys(EJEMPLOS).forEach(m=>{
+    listas[m]=GHCalc.filas($('filas-'+m),{peso:m==='ramo'?'Peso en porcentaje':'Créditos',ejemplos:EJEMPLOS[m],alCambiar:pintar});
+    for(let i=0;i<4;i++)listas[m].agregar();
+  });
+  document.querySelectorAll('[data-agregar]').forEach(b=>b.addEventListener('click',()=>listas[b.dataset.agregar].agregar(true)));
+  function cambiar(m){
+    modo=m;
+    document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===m)));
+    $('parte-ramo').hidden=m!=='ramo';$('parte-semestre').hidden=m!=='semestre';
+    pintar(listas[m].leer());
+  }
+  document.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>cambiar(b.dataset.modo)));
+  $('calc').addEventListener('submit',e=>e.preventDefault());
+  GHCalc.medirSalida($('abrir-gradehub'),'promedio_abrir_gradehub');
+  cambiar('ramo');
+})();
+</script>
+</body>
+</html>

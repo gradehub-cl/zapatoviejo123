@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { faltantes } = require('../bin/divergencia');
+const { faltantes, nativoDistinto } = require('../bin/divergencia');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-divergencia-'));
 try {
@@ -60,12 +60,35 @@ try {
   const aMain = faltantes('ios', 'main', { raiz: tmp }).map(c => c.pr);
   assert.deepEqual(aMain, ['#2011'], 'en la otra dirección también: ' + JSON.stringify(aMain));
 
+  // Una PR que entra con merge commit cuenta igual que una con squash. El título
+  // va en el cuerpo del merge, y los commits de adentro no se listan aparte.
+  git('checkout', '-q', '-b', 'rama');
+  escribir('src/app/f.js', 'function arregloPorMerge(){ return 6; }\n');
+  commit('Arreglo que entró con merge');
+  git('checkout', '-q', 'main');
+  git('merge', '-q', '--no-ff', '-m', 'Merge pull request #2020 from equipo/rama', '-m', 'Arreglo que entró con merge', 'rama');
+  const conMerge = faltantes('main', 'ios', { raiz: tmp });
+  assert.deepEqual(conMerge.map(c => c.pr), ['#2001', '#2020'], 'el merge aparece una vez: ' + JSON.stringify(conMerge));
+  assert.match(conMerge[1].titulo, /^Arreglo que entró con merge/);
+
   const cli = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--resumen', '--main', 'main', '--ios', 'ios'], { cwd: tmp, encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr);
-  assert.match(cli.stdout, /1 commits de main sin llevar a ios, 1 de ios/);
+  assert.match(cli.stdout, /2 commits de main sin llevar a ios, 1 de ios/);
   const estricto = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--estricto', '--main', 'main', '--ios', 'ios'], { cwd: tmp, encoding: 'utf8' });
   assert.equal(estricto.status, 1, '--estricto avisa con código 1');
   assert.match(estricto.stdout, /#2001/);
+  // El código nativo tiene que ser el mismo en las dos ramas.
+  assert.deepEqual(nativoDistinto('main', 'ios', { raiz: tmp }), [], 'sin código nativo no hay nada que igualar');
+  git('checkout', '-q', 'ios');
+  escribir('ios/App/App/Nuevo.swift', 'class Nuevo {}\n');
+  commit('Plugin nuevo (#2030)');
+  git('checkout', '-q', 'main');
+  assert.deepEqual(nativoDistinto('main', 'ios', { raiz: tmp }), ['ios/App/App/Nuevo.swift']);
+  const conNativo = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--main', 'main', '--ios', 'ios'], { cwd: tmp, encoding: 'utf8' });
+  assert.match(conNativo.stdout, /NATIVO DISTINTO \(1\)[\s\S]*Nuevo\.swift/);
+  git('checkout', '-q', 'ios', '--', 'ios');
+  commit('Copia de lo nativo');
+  assert.deepEqual(nativoDistinto('main', 'ios', { raiz: tmp }), [], 'copiado, vuelve a calzar');
   const sinRama = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--main', 'main', '--ios', 'no-existe'], { cwd: tmp, encoding: 'utf8' });
   assert.equal(sinRama.status, 0, 'sin la otra rama no falla');
   assert.match(sinRama.stdout, /sin no-existe/);

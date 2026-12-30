@@ -90,9 +90,6 @@ function obAgregarCatalogo(nombre,sigla){
     creditos:fila&&typeof fila[2]==='number'?fila[2]:null});
   renderObCoursePicker();obRender();
 }
-function obAgregarCatalogoCodificado(nombre,sigla){
-  obAgregarCatalogo(decodeURIComponent(nombre),sigla?decodeURIComponent(sigla):null);
-}
 function obToggleManual(){obManualOpen=!obManualOpen;obManualError='';renderObCoursePicker();}
 function obAgregarManual(){
   const input=document.getElementById('ob-manual-name');
@@ -158,13 +155,13 @@ function obCatalogMeta(r){
   // (Lucas, 2026-12-16). La ficha igual dice de dónde vienen al agregarlo.
   return detalles.filter(Boolean).join(' · ');
 }
-// Foto del horario como primera opción para cargar ramos (#1054). Solo en la
-// app (lo nuevo va solo a la app hasta su lanzamiento) y solo donde ya sabemos
-// leer el horario. Elegir la foto termina el onboarding sin los ramos
+// El horario como primera opción para cargar ramos (#1054), en la app y en la
+// web (2026-12-23): sin malla cargada, casi la mitad terminaba sin ningún ramo.
+// Elegirlo termina el onboarding sin los ramos
 // sugeridos de la malla y abre la misma importación de Inicio: ahí se revisa
 // todo antes de agregar, y un ramo que ya existe solo recibe su sección.
 function obOfreceFotoHorario(){
-  return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
+  return obTipo!=='profesor'&&!!selectedTenant&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
 // En la UC, con la app que trae Mi UC, la primera opción es entrar a la UC y
 // traer la carga académica (portal-uc.js): sin pantallazos ni clave en GradeHub.
@@ -176,18 +173,45 @@ function obFotoHorarioHTML(){
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
   if(obOfreceMiUC())return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario" data-args="[true]">
       <strong>Trae tus ramos desde Mi UC</strong>
-      <span>Entras tú, en la página de la UC, y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</span>
+      <span>Entras con tu cuenta UC y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave va solo a la UC, desde tu teléfono: no llega a GradeHub ni se guarda.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
-  return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario">
+  return `<div class="ob-ficha-oferta ob-horario-oferta">
       <strong>Sube tu horario</strong>
-      <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu teléfono.</span>
-    </button>
+      <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu dispositivo.</span>
+      <button type="button" class="btn-contorno" data-accion="obSubirFotoHorario">Subir mi horario</button>
+    </div>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
 function obSubirFotoHorario(miUC=false){
   if(!obOfreceFotoHorario())return;
-  completeOnboarding({conFoto:true,miUC:miUC&&obOfreceMiUC()});
+  if(miUC&&obOfreceMiUC()){completeOnboarding({conFoto:true,miUC:true});return;}
+  // La cuenta se crea recién al agregar lo leído (terminarOnboardingConHorario).
+  // Antes se creaba al abrir la hoja, y «Cancelar» dejaba a la persona en Inicio
+  // sin ramos en vez de devolverla a este paso (Lucas, 2026-12-25).
+  // El lector mira la universidad en S: se presta la elegida, sin guardar.
+  if(!obHorario)obHorario={tenant:S.tenant,carrera:S.carrera};
+  S.tenant=selectedTenant;S.carrera=selectedCarrera;
+  abrirFotoHorarioOnboarding();
+  alCancelarAgregarRamo=soltarHorarioOnboarding;
+}
+let obHorario=null;
+function soltarHorarioOnboarding(){
+  if(!obHorario)return;
+  S.tenant=obHorario.tenant;S.carrera=obHorario.carrera;obHorario=null;
+}
+// aplicarHorarioBuscacursos la llama con algo ya marcado para agregar.
+function terminarOnboardingConHorario(){
+  if(!obHorario)return true;
+  soltarHorarioOnboarding();
+  completeOnboarding({conFoto:true,yaLeido:true});
+  return !!S.onboardingDone;
+}
+// «Escribir mis ramos a mano», desde la hoja: el campo de este mismo paso.
+function obHorarioAMano(){
+  closeModal();
+  obManualOpen=true;obManualError='';renderObCoursePicker();
+  const campo=document.getElementById('ob-manual-name');if(campo)campo.focus();
 }
 function renderObCoursePicker(){
   const box=document.getElementById('ob-course-picker');if(!box)return;
@@ -273,7 +297,7 @@ function renderObCourseResults(q){
   }
   box.innerHTML=res.map(r=>{
     const tengo=obTieneRamo(r.nombre,r.sigla),otro=r.semestre>0&&r.semestre!==selectedSem;
-    return `<button class="course-picker-result" type="button" ${tengo?'disabled':`onclick="obAgregarCatalogoCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')"`}>
+    return `<button class="course-picker-result" type="button" ${tengo?'disabled':`data-accion="obAgregarCatalogo" data-args="${argsAccion(r.nombre,r.sigla||null)}"`}>
       <span class="course-picker-result-info"><span class="course-picker-result-name">${esc(r.nombre)}</span><span class="course-picker-result-meta">${obCatalogMeta(r)}</span></span>
       <span class="chevron-r">${tengo?'✓':'+'}</span>
     </button>${otro?'<p class="course-picker-reassurance">Que sea de otro semestre está bien.</p>':''}`;

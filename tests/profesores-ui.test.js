@@ -47,6 +47,10 @@ ctx.ramoProgress=()=>avance;ctx.ramoCompletamenteEvaluado=()=>completo;
   assert.match(raiz.innerHTML,/aria-label="Profesor Pamela Mena\. Promedio 4,0 de 5\./);
   ctx.supabaseClient.rpc=async()=>({error:{message:'red caída'}});
   await ctx.renderDocenteRamo(r);assert.equal(boton.hidden,false);assert.equal(boton.textContent,'Reintentar');assert(toasts.length);
+  // Sin señal no se interrumpe por el profe: queda la línea que ya se sabía y ningún aviso.
+  const avisosAntes=toasts.length;ctx.navigator={onLine:false};
+  await ctx.renderDocenteRamo(r);assert.equal(toasts.length,avisosAntes);assert.equal(boton.hidden,true);assert.match(raiz.innerHTML,/Pamela Mena/);
+  ctx.navigator={onLine:true};
   ctx.supabaseClient.rpc=async n=>({data:[n==='profesor_docente_estado'?{nombre_publico:'<img src=x onerror=alert(1)>',mi_nombre:null}:{total:0,puede_calificar:true}]});
   await ctx.renderDocenteRamo(r);assert.doesNotMatch(raiz.innerHTML,/<img/);assert(!boton.attrs['aria-label'],'el reintento no deja un nombre accesible obsoleto');
   const resolvers=[];ctx.supabaseClient.rpc=()=>new Promise(resolve=>resolvers.push(resolve));

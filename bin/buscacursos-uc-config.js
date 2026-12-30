@@ -5,7 +5,10 @@
 //   primer bloque de cada día y al terminar cada bloque.
 // Al agregar una toma, el test exige que algún cron del workflow arranque en
 // los 10 minutos siguientes a cada lectura de toma.
+// - pausa: con un motivo escrito, ninguna lectura programada consulta a la UC
+//   (ni la diaria ni las de toma). Para reanudar, dejarla en null.
 module.exports={
+ pausa:'La UC responde 403 desde el 2026-12-21. Pausado el 2026-12-23 hasta tener su permiso.',
  diaria:'03:17',antesMin:30,despuesMin:2,
  tomas:[
   {

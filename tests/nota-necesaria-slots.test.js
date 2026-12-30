@@ -2,7 +2,7 @@
 // nota. Este archivo fija el caso real del Laboratorio de Dinámica.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
-const src=['data.js','engine.js','app.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','herramientas.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
 const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false;}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(){return stub;},clientWidth:400,dataset:{},click(){}};
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null;}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
 vm.createContext(ctx);vm.runInContext(src,ctx);
@@ -34,7 +34,7 @@ eq('para meta 5, la calculadora cuenta los cinco Informes que faltan',notaNecesa
 const calculoConUno=calcular(ramoToStructure(conInforme0),gradesOf(conInforme0));
 chk('las dieciséis casillas que faltan llegan al motor',calculoConUno.emptyLeaves.length===16);
 chk('las casillas pendientes se derivan sin agregarse al ramo guardado',conInforme0.categorias.find(c=>c.nombre==='Informes').notas.length===1);
-const appSrc=fs.readFileSync(path.join(raiz,'app.js'),'utf8');
+const appSrc=(fs.readFileSync(path.join(raiz,'app.js'),'utf8')+fs.readFileSync(path.join(raiz,'herramientas.js'),'utf8'));
 chk('el simulador (con la meta que era «Nota mínima») reutiliza la meta por casillas, no una cuenta por categoría',
   /const necesaria=notaNecesaria\(proyectado,meta,/.test(appSrc));
 

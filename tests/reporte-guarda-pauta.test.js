@@ -75,5 +75,80 @@ const envio=app.slice(app.indexOf('async function enviarReporte'),app.indexOf('a
 chk('la pauta se guarda antes de llamar al servidor',envio.indexOf('aplicarReporteAlRamo')>-1&&envio.indexOf('aplicarReporteAlRamo')<envio.indexOf('rpcReporteCatalogo('));
 chk('si el envío falla, lo dice sin decir que se perdió',/Tus ponderaciones quedaron guardadas, pero el reporte no se pudo enviar/.test(envio));
 
-console.log('\nPASS: '+ok+'   FAIL: '+fail);
-process.exit(fail?1:0);
+console.log('\n=== El campo del porcentaje se escribe con coma y hasta dos decimales ===');
+run('pintarEstadoReporte=()=>{}');
+const escribir=(...v)=>{ctx.__c=v.map(value=>({value}));run(`reporteDraft=__c.map((_,i)=>({nombre:'Prueba '+i,peso:0}));__c.forEach((c,i)=>actualizarReportePeso(i,c))`);return ctx.__c.map(c=>c.value);};
+chk('la coma se queda al escribir',escribir('12,5')[0]==='12,5');
+chk('un punto se muestra como coma',escribir('12.5')[0]==='12,5');
+chk('tres tercios de 33,33 se pueden enviar',escribir('33,33','33,33','33,33').join('|')==='33,33|33,33|33,33'&&run('estadoReporte(reporteDraft).lista'));
+run('normalizarReportePeso(0,__c[0])');
+chk('al salir del campo sigue con coma',ctx.__c[0].value==='33,33');
+chk('más de 100 queda en 100',escribir('250')[0]==='100');
+
+console.log('\n=== Cancelar, Escape y el fondo preguntan antes de botar lo corregido (#1376) ===');
+{
+  // Otro contexto con la hoja y la confirmación de verdad: se sabe si están
+  // abiertas y qué dice la pregunta. Pauta sintética, sin presetRamo().
+  const overlay=()=>{const o=Object.create(stub);o.abierto=false;o.classList={add(){o.abierto=true;},remove(){o.abierto=false;},contains(c){return c==='open'&&o.abierto;}};return o;};
+  const modal=overlay(),conf=overlay(),titulo=Object.create(stub),desc=Object.create(stub);
+  const botones=Object.create(stub);botones.style={};botones.querySelector=()=>stub;
+  const accion=Object.create(stub);accion.parentElement=botones;
+  const caja=Object.create(stub);caja.innerHTML='';
+  const ids={modal,'confirm-overlay':conf,'modal-content':caja,'confirm-action':accion,'confirm-title':titulo,'confirm-desc':desc};
+  const c2={...ctx,document:{...ctx.document,getElementById:id=>ids[id]||(id==='m-rep-btn'?(/id="m-rep-btn"/.test(caja.innerHTML)?stub:null):stub)}};
+  delete c2.__r;delete c2.__b;
+  vm.createContext(c2);vm.runInContext(src,c2);
+  const r2=x=>vm.runInContext(x,c2);
+  r2(`globalThis.__k={cierres:0,envios:0};const _cerrar=closeModal;closeModal=function(){__k.cierres++;return _cerrar.apply(this,arguments);};
+    save=()=>{};renderRamo=()=>{};showToast=()=>{};track=()=>{};currentUser={id:'u1'};supabaseClient={};
+    programaDelRamo=()=>null;repiteVotoSugerido=()=>false;rpcReporteCatalogo=async()=>{__k.envios++;return {error:null};};`);
+  const abrir=()=>{r2('closeConfirm()');modal.abierto=false;caja.innerHTML='';
+    r2(`S.ramos=[{id:'rs',nombre:'Química sintética',origen:null,gates:[],categorias:[
+      {id:'a',nombre:'Tareas sintéticas',peso:30,directNota:true,notas:[]},{id:'b',nombre:'Prueba sintética',peso:70,directNota:true,notas:[]}]}];
+      __k.cierres=0;__k.envios=0;openReportModal('rs')`);};
+  const k=x=>r2('__k.'+x);
+  const pregunta=()=>conf.abierto&&titulo.textContent==='¿Descartar los cambios?'&&/corregiste en este reporte no se ha enviado/.test(desc.textContent)&&accion.textContent==='Descartar';
+  const peso=(nombre,v)=>r2(`actualizarReportePeso(reporteDraft.findIndex(e=>e.nombre===${JSON.stringify(nombre)}),{value:${JSON.stringify(v)}})`);
+
+  abrir();
+  chk('el reporte abre la hoja y se reconoce',modal.abierto&&r2('reporteAbierto()'));
+  chk('su «Cancelar» llama a cancelarReporte',/class="btn-cancel" data-accion="cancelarReporte"/.test(caja.innerHTML));
+  r2('pedirCerrarModal()');
+  chk('abrir y cerrar sin tocar nada no pregunta',!modal.abierto&&!conf.abierto&&k('cierres')===1);
+  abrir();r2('cancelarReporte()');
+  chk('«Cancelar» sin cambios cierra directo',!modal.abierto&&!conf.abierto&&k('cierres')===1);
+
+  abrir();peso('Tareas sintéticas','40');r2('pedirCerrarModal()');
+  chk('cambiar un peso y Escape pregunta y la hoja sigue abierta',pregunta()&&modal.abierto&&k('cierres')===0);
+  r2('closeConfirm()');
+  chk('«Cancelar» de la pregunta deja lo corregido',modal.abierto&&r2(`reporteDraft.find(e=>e.nombre==='Tareas sintéticas').peso`)==40);
+  r2('pedirCerrarModal()');accion.onclick();
+  chk('«Descartar» cierra una sola vez',!modal.abierto&&!conf.abierto&&k('cierres')===1);
+
+  abrir();r2(`actualizarReporteComentario({value:'el examen sintético cambió'})`);r2('cancelarReporte()');
+  chk('escribir un comentario y «Cancelar» pregunta',pregunta()&&modal.abierto);
+  accion.onclick();
+  chk('y aceptar cierra',!modal.abierto&&k('cierres')===1);
+
+  abrir();r2('agregarReporteFila()');
+  chk('agregar una fila repinta sin perder la firma de cuando se abrió',modal.abierto&&r2('reporteDraft.length')===3);
+  r2('pedirCerrarModal()');
+  chk('y Escape pregunta',pregunta()&&modal.abierto);
+  abrir();r2(`quitarReporteFila(reporteDraft.findIndex(e=>e.nombre==='Tareas sintéticas'))`);r2('pedirCerrarModal()');
+  chk('quitar una fila y Escape pregunta',pregunta()&&modal.abierto);
+  abrir();peso('Tareas sintéticas','40');peso('Tareas sintéticas','30');r2('pedirCerrarModal()');
+  chk('cambiar un peso y dejarlo como estaba no pregunta',!modal.abierto&&!conf.abierto);
+
+  abrir();peso('Tareas sintéticas','40');peso('Prueba sintética','60');
+  (async()=>{
+    await r2(`enviarReporte('rs')`);
+    chk('enviar con éxito cierra sin preguntar',k('envios')===1&&!modal.abierto&&!conf.abierto&&k('cierres')===1);
+    r2('pedirCerrarModal()');
+    chk('Escape después de enviar no pregunta',!conf.abierto);
+    caja.innerHTML='<h2 class="modal-title">Otra hoja</h2>';modal.abierto=true;r2('pedirCerrarModal()');
+    chk('otra hoja sigue cerrando directo',!modal.abierto&&!conf.abierto);
+    console.log('\nPASS: '+ok+'   FAIL: '+fail);
+    process.exit(fail?1:0);
+  })();
+}
+

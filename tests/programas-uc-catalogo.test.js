@@ -27,6 +27,9 @@ for(const nombre of ['data.js','engine.js','app.js','mallas-uc.js','cursos-uc.js
 }
 let fallas=0;
 const chk=(nombre,fn)=>{try{fn();console.log('  OK  ',nombre);}catch(e){fallas++;console.log('  FAIL',nombre,'\n      ',e.message);}};
+// Los teológicos no son coordinados (Lucas, 2026-11-09): lo que publica el
+// catálogo va en `evalsReferencia`, que se ofrece y no se carga solo.
+const evalsDe=def=>def.evals||def.evalsReferencia;
 const cat=vm.runInContext('PRESETS_UC_CATALOGO',ctx),uc=vm.runInContext('PRESETS_UC',ctx);
 const registro=JSON.parse(fs.readFileSync(path.join(raiz,'docs/programas-uc-catalogo-2026.json'),'utf8'));
 const cerca=(a,b)=>Math.abs(a-b)<1e-9;
@@ -36,7 +39,7 @@ chk('el registro y los datos dicen lo mismo',()=>{
   assert.deepEqual(Object.keys(cat).sort(),registro.cargados.map(c=>c.nombre).sort());
   for(const c of registro.cargados){
     assert.equal(cat[c.nombre].sigla,c.sigla,c.nombre);
-    assert.deepEqual(JSON.parse(JSON.stringify(cat[c.nombre].evals)),c.evals,c.nombre);
+    assert.deepEqual(JSON.parse(JSON.stringify(evalsDe(cat[c.nombre]))),c.evals,c.nombre);
     assert.match(c.url,new RegExp('^https://catalogo\\.uc\\.cl/.*sigla='+c.sigla+'$'));
     assert.match(c.evaluationHash,/^[0-9a-f]{64}$/);
     // Cada porcentaje del programa está en el texto fuente.
@@ -46,18 +49,21 @@ chk('el registro y los datos dicen lo mismo',()=>{
 chk('pesos que suman 100, nombres únicos y legibles, sin fechas ni período',()=>{
   for(const [nombre,def] of Object.entries(cat)){
     assert.match(def.sigla,/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/,nombre);
-    assert.ok(cerca(def.evals.reduce((t,e)=>t+e[1],0),100),nombre);
-    assert.ok(def.evals.length>=2,nombre);
-    const ns=def.evals.map(e=>e[0]);
+    assert.ok(cerca(evalsDe(def).reduce((t,e)=>t+e[1],0),100),nombre);
+    assert.ok(evalsDe(def).length>=2,nombre);
+    const ns=evalsDe(def).map(e=>e[0]);
     assert.equal(new Set(ns.map(ctx.normName)).size,ns.length,nombre);
     for(const n of ns){assert.ok(n.length<=70&&!/[?¿]/.test(n)&&/^[A-ZÁÉÍÓÚÑ]/.test(n),`${nombre}: «${n}»`);}
-    for(const e of def.evals)assert.ok(!e[2]||Object.keys(e[2]).every(k=>k==='slots'),nombre);
+    for(const e of evalsDe(def))assert.ok(!e[2]||Object.keys(e[2]).every(k=>k==='slots'),nombre);
     assert.equal(def.periodo,undefined,nombre);
   }
 });
+chk('ningún teológico se carga solo, y los demás sí',()=>{
+  for(const [nombre,def] of Object.entries(cat))assert.equal(def.coordinado===false&&!def.evals,/^TTF/.test(def.sigla),nombre);
+});
 chk('ninguna categoría agrupa notas sin decir cuántas (criterio de Lucas)',()=>{
   const plural=n=>{const w=n.split(/[ :(,/]/)[0].toLowerCase();return /s$/.test(w)&&!/^(análisis|síntesis|tesis|hipótesis)$/.test(w);};
-  for(const [nombre,def] of Object.entries(cat))for(const e of def.evals)assert.ok(!plural(e[0])||(e[2]&&e[2].slots>1),`${nombre}: «${e[0]}»`);
+  for(const [nombre,def] of Object.entries(cat))for(const e of evalsDe(def))assert.ok(!plural(e[0])||(e[2]&&e[2].slots>1),`${nombre}: «${e[0]}»`);
 });
 
 console.log('\n=== No pisa nada ===');
@@ -100,7 +106,24 @@ chk('las casillas que el programa cuenta: tres pruebas escritas de 20%',()=>{
   assert.equal(pruebas.peso,60);assert.equal(pruebas.slots,3);
 });
 
+chk('un teológico se agrega sin ponderaciones y con sus datos',()=>{
+  vm.runInContext(`S.tenant='uc';S.carrera='ING-PC';S.ramos=[];`,ctx);
+  const r=ctx.crearRamoDesdeCatalogo('Arte y Revelación','TTF100');
+  assert.equal(r.sigla,'TTF100');assert.equal(r.categorias.length,0);
+  assert.equal(ctx.coordinacionRamo(r).coordinado,false);
+});
+
 console.log('\n=== Cuentas existentes ===');
+chk('quien ya tenía las ponderaciones de un teológico las conserva con sus notas',()=>{
+  const viejo={id:'t',nombre:'Arte y Revelación',sigla:'TTF100',origen:{tenant:'uc',carrera:'ING-PC'},gates:[],
+    pautaHuella:'Pruebas:60|Ensayo:40',categorias:[
+      {id:'p',nombre:'Pruebas',peso:60,slots:2,directNota:true,notas:[{id:'n1',valor:5,peso:1,slot:0},{id:'n2',valor:6,peso:1,slot:1}]},
+      {id:'e',nombre:'Ensayo',peso:40,directNota:true,notas:[{id:'n3',valor:4,peso:1}]}]};
+  const g=ctx.normalize({tenant:'uc',carrera:'ING-PC',ramos:[viejo]}).ramos[0];
+  assert.deepEqual([...g.categorias].map(c=>c.nombre+c.peso),['Pruebas60','Ensayo40']);
+  assert.ok(cerca(ctx.ramoAvg(g),4.9),String(ctx.ramoAvg(g)));
+  assert.equal(ctx.cambioDePauta(g),null,'no se le ofrece ningún cambio');
+});
 chk('una pauta personalizada conserva sus casillas y su nota',()=>{
   const carrera='UC-TRABAJO-SOCIAL';
   vm.runInContext(`S.tenant='uc';S.carrera=${JSON.stringify(carrera)};`,ctx);

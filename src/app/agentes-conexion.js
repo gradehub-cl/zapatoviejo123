@@ -17,7 +17,7 @@ let propuestasAjustesAgente=[];
 function fechaAgente(valor,vacio){
   const fecha=valor?new Date(valor):null;
   if(!fecha||isNaN(fecha.getTime()))return vacio;
-  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(fecha);
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(fecha);
 }
 const MCP_URL_BASE='https://gradehub.cl/mcp/';
 // ─── CONECTAR, EN TRES PASOS (Lucas, 2026-12-15) ────────────────────────────
@@ -288,7 +288,6 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 // La sección completa. Lo que cambia (lista, enlace, pasos) se pinta después.
 function htmlSeccionAgentes(){
   if(!currentUser)return `<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así puedes conectar tu agente y desconectarlo cuando quieras.</p></div>`;
-  const app=enAppNativa();
   const opcion=(clave,nombre)=>`<button type="button" class="agent-opcion" role="radio" aria-checked="false" data-ag-elegir="${clave}">${iconoAgente(clave)}<span>${nombre}</span></button>`;
   return `<div class="agentes" id="s-agentes" data-estado="cargando">
     <section class="agentes-tuyos" aria-labelledby="s-agentes-tuyos-t">
@@ -304,9 +303,7 @@ function htmlSeccionAgentes(){
         <h3 class="agentes-hero-t">Conecta tu IA a tus notas</h3>
         <p class="agentes-hero-p">Pregúntale «¿qué necesito en el examen?» y te contesta con tus notas reales.</p>
         <ul class="agent-explainer" aria-label="Qué puede hacer">
-          ${app
-            ?'<li><span>Puede leer tus ramos, notas y fechas, simular escenarios y preparar propuestas de ramos, ponderaciones, notas y fechas.</span></li><li class="agent-explainer-no"><span>Tú revisas y eliges qué propuestas aplicar en GradeHub.</span></li>'
-            :'<li><span>Ve tus ramos, notas y fechas, simula escenarios, puede agregar un ramo y proponerte ponderaciones que tú confirmas.</span></li><li class="agent-explainer-no"><span>No puede escribir tus notas ni borrar nada.</span></li>'}
+          <li><span>Puede leer tus ramos, notas y fechas, simular escenarios y preparar propuestas de ramos, ponderaciones, notas y fechas.</span></li><li class="agent-explainer-no"><span>Tú revisas y eliges qué propuestas aplicar en GradeHub. Por su cuenta no puede escribir tus notas ni borrar nada de tu semestre.</span></li>
         </ul>
       </div>
       <ol class="agentes-pasos">
@@ -345,7 +342,7 @@ function htmlSeccionAgentes(){
         <b>Ideas para pedirle</b>
         <span>Elige un mensaje y pégalo en el chat.</span>
         <select class="feedback-select" id="s-agent-prompt-pick" aria-label="Qué pedirle a tu agente">
-          ${Object.entries(PROMPTS_AGENTE).filter(([,p])=>!p.soloApp||app).map(([clave,p])=>`<option value="${esc(clave)}">${esc(p.titulo)}</option>`).join('')}
+          ${Object.entries(PROMPTS_AGENTE).map(([clave,p])=>`<option value="${esc(clave)}">${esc(p.titulo)}</option>`).join('')}
         </select>
         <span id="s-agent-prompt-bajada">${esc(PROMPTS_AGENTE.repaso.bajada)}</span>
         <details class="agent-prompt-ver"><summary>Ver el mensaje</summary><span id="s-agent-prompt-texto">${esc(PROMPTS_AGENTE.repaso.texto)}</span></details>
@@ -404,12 +401,11 @@ Cierra con un plan semana por semana hasta que termine el semestre, ordenado por
 No inventes nada: si falta una nota, una fecha o una ponderación, dime cuál y pídemela.`,
   },
   importar: {
-    soloApp: true,
     titulo: 'Preparar notas y fechas para revisar',
     bajada: 'A partir de un calendario o de las notas que tú le des, deja propuestas para revisar en la ficha del ramo.',
     texto: `Te voy a compartir un calendario de evaluaciones o una lista de notas. Consulta primero mis ramos y evaluaciones en GradeHub. Empareja por sigla, evaluación y casilla. Si hay más de una coincidencia, pregúntame cuál corresponde.
 
-Usa solo los datos que te entregue. Si faltan la escala, la fecha o la hora, consúltame cuando sea necesario. No conviertas puntajes a notas sin la escala del curso. Si ya tengo un dato distinto en GradeHub, avísame y consulta antes de proponer un cambio.
+Usa solo los datos que te entregue. Si faltan la escala, la fecha o la hora, consúltame cuando sea necesario. No conviertas puntajes a notas sin saber la exigencia del curso. Si ya tengo un dato distinto en GradeHub, avísame y consulta antes de proponer un cambio.
 
 Envía a GradeHub las coincidencias claras como propuestas de notas o fechas, con su fuente. Dime qué quedó listo para revisar en la ficha de cada ramo y qué quedó pendiente por aclarar.`,
   },
@@ -420,7 +416,7 @@ Envía a GradeHub las coincidencias claras como propuestas de notas o fechas, co
 function promptAgenteElegido(){
   const sel=document.getElementById('s-agent-prompt-pick');
   const prompt=sel&&PROMPTS_AGENTE[sel.value];
-  const clave=prompt&&(!prompt.soloApp||enAppNativa())?sel.value:'repaso';
+  const clave=prompt?sel.value:'repaso';
   return {clave,...PROMPTS_AGENTE[clave]};
 }
 function pintarPromptAgente(){
@@ -519,7 +515,10 @@ async function pedirCanvasAgente(metodo,cuerpo){
   const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
   const jwt=sesion&&sesion.session&&sesion.session.access_token;
   if(!jwt)throw Object.assign(new Error('Inicia sesión de nuevo para seguir.'),{status:401});
-  const r=await fetch(urlConexionCanvasAgente(),{method:metodo,headers:{Authorization:'Bearer '+jwt,...(cuerpo?{'Content-Type':'application/json'}:{})},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})});
+  let r;
+  try{r=await fetchConPlazo(urlConexionCanvasAgente(),{method:metodo,headers:{Authorization:'Bearer '+jwt,...(cuerpo?{'Content-Type':'application/json'}:{})},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})},30000);}
+  // El navegador lo dice en inglés («Load failed»).
+  catch(e){throw Object.assign(new Error('No pudimos conectar. Revisa tu conexión e intenta de nuevo.'),{status:0});}
   let datos={};try{datos=await r.json();}catch(e){}
   if(!r.ok)throw Object.assign(new Error(datos.error||'No pudimos hablar con Canvas. Intenta de nuevo.'),{status:r.status});
   return datos;
@@ -598,7 +597,8 @@ async function conectarCanvasAgente(){
 // ¿Esta app ya tiene el token de Canvas y sabe mandarlo? (UC, build nuevo)
 async function canvasAgenteDesdeApp(){
   if(S.tenant!=='uc'||typeof canvasDisponible!=='function'||!canvasDisponible()||!canvasEnviaAlAgente())return false;
-  try{return (await pluginCanvas().estado())?.conectado===true;}catch(e){return false;}
+  // La sesión de la cuenta UC no sale del teléfono: el agente necesita un token.
+  try{const e=await pluginCanvas().estado();return e?.conectado===true&&e.sesion!==true;}catch(e){return false;}
 }
 async function conectarCanvasAgenteDesdeApp(){
   const cuenta=currentUser.id,plugin=pluginCanvas();

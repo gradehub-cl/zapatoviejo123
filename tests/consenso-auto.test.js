@@ -218,6 +218,19 @@ console.log('\n=== Un ramo UC escrito a mano calza con su sigla ===');
   chk('fuera de la UC no consulta catalogo_uc', consultas.length === 0);
 }
 
+console.log('\n=== Solo consulta por los ramos que puede llenar ===');
+{
+  const pedidas = [];
+  val(`S = ${JSON.stringify({ ...val('S'), tenant: 'fen', carrera: 'IC', ramos: [
+    { ...delCatalogo(), id: 'v', seccion: 1 },
+    { ...delCatalogo(), id: 'p', seccion: 2, categorias: [{ id: 'c', nombre: 'Prueba', peso: 100, notas: [] }] },
+    { ...delCatalogo(), id: 'g', seccion: 3, gates: [{ id: 'g1', tipo: 'min_cat', catId: 'c', min: 4 }] },
+  ] })}`);
+  ctx.cargarConsenso = async (_t, _p, seccion) => { pedidas.push(seccion || null); return []; };
+  await ctx.aplicarConsensoAuto();
+  chk('la general y la del ramo vacío, nada más', JSON.stringify(pedidas) === '[null,1]');
+}
+
 console.log('\n=== La ficha no la presenta como oficial ===');
 {
   const app = fs.readFileSync(raiz + 'app.js', 'utf8');

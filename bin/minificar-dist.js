@@ -117,23 +117,28 @@ function archivosAMinificar(raiz = RAIZ) {
 }
 
 function minificarDist(dist) {
-  const br = t => zlib.brotliCompressSync(Buffer.from(t)).length;
+  // Solo para el registro: calidad 9, como tests/presupuesto-peso.test.js, y una
+  // vez por texto. La máxima (11) tomaba casi todo este paso del deploy.
+  const br = t => zlib.brotliCompressSync(Buffer.from(t), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }).length;
   let antesTotal = 0, despuesTotal = 0;
+  const anotar = (nombre, original, salida) => {
+    const antes = br(original), despues = br(salida);
+    antesTotal += antes; despuesTotal += despues;
+    console.log(nombre.padEnd(18) + ' ' + Math.round(antes / 1024) + ' KB → ' + Math.round(despues / 1024) + ' KB (brotli)');
+  };
   for (const nombre of archivosAMinificar()) {
     const ruta = path.join(dist, nombre);
     if (!fs.existsSync(ruta)) throw new Error('Falta en ' + dist + ': ' + nombre);
     const original = fs.readFileSync(ruta, 'utf8');
     const salida = nombre.endsWith('.css') ? minificarCss(original, nombre) : minificarJs(original, nombre);
     fs.writeFileSync(ruta, salida);
-    antesTotal += br(original); despuesTotal += br(salida);
-    console.log(nombre.padEnd(18) + ' ' + Math.round(br(original) / 1024) + ' KB → ' + Math.round(br(salida) / 1024) + ' KB (brotli)');
+    anotar(nombre, original, salida);
   }
   const rutaHtml = path.join(dist, 'index.html');
   if (!fs.existsSync(rutaHtml)) throw new Error('Falta en ' + dist + ': index.html');
   const html = fs.readFileSync(rutaHtml, 'utf8'), htmlSalida = quitarComentariosHtml(html);
   fs.writeFileSync(rutaHtml, htmlSalida);
-  antesTotal += br(html); despuesTotal += br(htmlSalida);
-  console.log('index.html'.padEnd(18) + ' ' + Math.round(br(html) / 1024) + ' KB → ' + Math.round(br(htmlSalida) / 1024) + ' KB (brotli)');
+  anotar('index.html', html, htmlSalida);
   console.log('Total: ' + Math.round(antesTotal / 1024) + ' KB → ' + Math.round(despuesTotal / 1024) + ' KB (brotli)');
 }
 

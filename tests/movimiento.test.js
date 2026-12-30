@@ -233,18 +233,27 @@ chk('la llegada al cierre tiene una versión reducida que conserva opacidad sin 
   /\.ramo-row\.just-completed \.ramo-progress-fill\{animation-name:\s*ramo-row-close-reduce/.test(cssCodigo) &&
   /@keyframes\s+ramo-row-close-reduce\{[^}]*opacity:[^}]*\}[^}]*\}/.test(cssCodigo) &&
   !/@keyframes\s+ramo-row-close-reduce\{[^}]*transform/.test(cssCodigo));
-// El contorno del avance es informativo: usa el acento y nunca el semáforo.
-const contorno=(cssCodigo.match(/\.stats-avance-relleno\{([^}]*)\}/)||[])[1]||'';
-chk('el avance de Estadísticas va en el contorno, sin el semáforo',
-  /stroke:var\(--primary\)/.test(contorno)&&!/var\(--(?:green|yellow|red)/.test(contorno));
-chk('el contorno se llena con el avance real sin animar con movimiento reducido',
-  /pathLength="100" stroke-dasharray="\$\{valor\} 100"/.test(app)&&
-  // Desde el 2026-11-03 se llena al entrar y la punta late (Lucas), pero con
-  // movimiento reducido queda quieta en el avance real.
-  /@media\(prefers-reduced-motion:reduce\)\{\.stats-avance-relleno,\.stats-avance-punta,\.stats-avance-halo\{animation:none;\}\}/.test(cssCodigo)&&
-  !/\.stats-avance[^}]*\{[^}]*transition:/.test(cssCodigo));
+// El avance es informativo: barra delgada y neutra, la misma de la ficha
+// (Lucas, 2026-12-24; antes era un contorno animado en el acento).
+const barraAvance=(cssCodigo.match(/\.ficha-avance-barra>i\{([^}]*)\}/)||[])[1]||'';
+chk('el avance de Estadísticas es la barra neutra de la ficha, sin el semáforo ni animación',
+  /background:var\(--fg3\)/.test(barraAvance)&&!/animation|transition/.test(barraAvance)&&/avanceSemestreHTML\(avance\)/.test(app)&&!/stats-avance-/.test(cssCodigo));
+chk('volver a una pestaña cuenta como visita nueva',/if\(currentTabIdx!==de\)_visitaPestana\+\+;/.test(app));
+// El primer toque sobre una evaluación que parte abierta no hacía nada: la app
+// la daba por cerrada y la volvía a abrir.
+chk('plegar mira lo que se ve y las listas se deslizan a su lugar',
+  /abierto=antes\?antes\.getAttribute\('aria-expanded'\)==='true':!!guardado/.test(app)&&
+  /plegarEnLista\(cabecera,openCats\[id\],/.test(app)&&/plegarEnLista\(cabecera,openHist\[id\],/.test(app)&&
+  /deslizarCambio\(ancla,cambio\)\{[\s\S]{0,220}movimientoReducido\(\)\)return cambio\(\);/.test(app));
+chk('el menú se apaga al cerrarse y mientras tanto no recibe toques',
+  /\.user-menu\{[^}]*pointer-events:none;[^}]*allow-discrete;\}/.test(cssCodigo));
+chk('el tema cambia de una vez, sin un fundido por cada botón',
+  /\.cambia-tema \*,\.cambia-tema \*::before,\.cambia-tema \*::after\{transition:none!important;\}/.test(cssCodigo)&&
+  /classList\.add\('cambia-tema'\)/.test(app)&&/classList\.remove\('cambia-tema'\)/.test(app));
+chk('lo que late sin parar descansa en las pestañas que no se ven',
+  /#screen-home\[inert\] \.home-clases-card::before,\s*\.screen\[inert\][^{]*\{animation-play-state:paused;\}/.test(cssCodigo));
 chk('el 100% del semestre no se pinta de aprobado',
-  /tarjetaEvolucionStatsHTML\(g,avance\.pct\)/.test(app)&&!/\.stats-evolucion-avance[^}]*\{[^}]*(?:var\(--green|var\(--yellow|var\(--red)/.test(cssCodigo));
+  /tarjetaEvolucionStatsHTML\(g,avance\.pct\)/.test(app)&&!/var\(--(?:green|yellow|red|primary)/.test(barraAvance));
 // Antes `.open` solo hacía display:flex — el sheet aparecía y desaparecía de
 // golpe, y por acá pasa todo flujo de la app.
 chk('el sheet parte fuera de pantalla', /\.modal-sheet\{transform:translateY\(100%\)/.test(css));
@@ -267,6 +276,8 @@ console.log('\n=== El sheet ya no se arrastra para cerrarlo ===');
 // adentro y el gesto de recorrerla es el mismo que el de cerrar: se afinó dos
 // veces y seguía cerrándose a media edición. Un modal que se cierra solo
 // mientras alguien escribe notas le borra el trabajo.
+// Desde el 2026-12-24 (decisión de Lucas) vuelve solo en iPhone y solo desde la
+// barra de arriba, y nunca con algo escrito: tests/arrastrar-hoja.test.js.
 chk('no quedó física de arrastre en el sheet',
   !/sheetResorte|sheetGoma|sheetVelocidad/.test(app));
 chk('ni manejadores de puntero en el sheet',

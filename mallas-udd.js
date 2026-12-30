@@ -63,7 +63,7 @@ MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES']=
 };
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-DISENO']={
   1:['Fundamentos del Diseño','Representación','Dibujo Técnico','Tecnologías para Prototipar','Historia del Diseño','Comunicación Oral','Taller de Aprendizaje Estratégico','Taller de Comunicación No Verbal'],
-  2:['Taller de Ideación y Creatividad','Observación y Pensamiento Sistémico','Representación Digital','Taller de Debate y Argumentación','Comunicación Escrita','Lectura Crítica','Responsabilidad Pública'],
+  2:['Taller de Ideación y Creatividad','Observación y Pensamiento Sistémico','Representación Digital','Taller de Debate y Argumentación','Comunicación Escrita','Lectura Crítica','Responsabilidad Pública','Chile y el Mundo, Raíces y Futuro'],
 };
 // Viene en el mismo PDF que Enfermería Santiago (enfermeria_scl.pdf).
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-ENFERMERIA']={
@@ -71,7 +71,7 @@ MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-ENFERMERIA']={
   2:['Ciencias Integradas','Química Aplicada','Anatomía II','Bases Teóricas de Enfermería y Bioética','Bases Estadísticas','Cuidado Enfermería II','Programa Desarrollo y Profesional II'],
 };
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL']={
-  1:['Fundamentos de la Economía','Pensamiento Matemático','Principios Contables','Introducción al Management','Emprendimiento y Liderazgo','Taller de Aprendizaje Estratégico','Mi Primer Año','Comunicación Oral','Comunicación Escrita'],
+  1:['Fundamentos de la Economía','Pensamiento Matemático','Principios Contables','Introducción al Management','Emprendimiento y Liderazgo','Taller de Aprendizaje Estratégico','Mi Primer Año','Comunicación Oral','Comunicación Escrita','Chile y el Mundo, Raíces y Futuro'],
   2:['Introducción a la Economía','Álgebra','Contabilidad I','Pensamiento y Actualidad Económica','Business Tech','Análisis de Actualidad','Lectura Crítica','Pensamiento Crítico'],
 };
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-MEDICINA']={
@@ -79,7 +79,7 @@ MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-MEDICINA']={
   2:['Fundamentos Biomédicos II','Habilidades Clínicas II','Determinantes Sociales de la Salud','Inteligencia Artificial y Salud Digital','Pensamiento Crítico','Lectura Crítica'],
 };
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-PSICOLOGIA']={
-  1:['Introducción a la Psicología','Procesos Psicológicos I','Bases Neurofisiológicas del Comportamiento','Aprendizaje y Transformación I','Comunicación Oral','Comunicación Escrita','Taller de Aprendizaje Estratégico','Taller de Comunicación No Verbal'],
+  1:['Introducción a la Psicología','Procesos Psicológicos I','Bases Neurofisiológicas del Comportamiento','Aprendizaje y Transformación I','Comunicación Oral','Comunicación Escrita','Taller de Aprendizaje Estratégico','Taller de Comunicación No Verbal','Chile y el Mundo, Raíces y Futuro'],
   2:['Antropología Filosófica','Procesos Psicológicos II','Bases Neurológicas','Aprendizaje y Transformación II','Sociedad Contemporánea','Taller de Debate y Argumentación','Taller de Computación'],
 };
 
@@ -122,6 +122,23 @@ MALLAS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION']={
   6:['Métodos de Investigación en Comunicación','Taller de Análisis y Visualización de Datos','Prepráctica 2'],
   7:['Global View'],
   8:['Proyecto de Título','Práctica Profesional'],
+};
+// Doble grado con la Licenciatura en Filosofía, Política y Economía, solo en
+// Santiago (04-periodismo-y-comunicacion-licenciatura-en-filosofia-politica-y-
+// economia.pdf, Facultad de Comunicaciones, revisado 2026-12-26). Se cursan en
+// paralelo desde 1°. Como en la base de Periodismo y en el doble de Publicidad,
+// entran Semana i, Prepráctica 1 y 2 y Práctica Profesional. Fuera: Major, Minor
+// en Comunicación Digital, Electivo en Inglés y Examen de Título. "Global View
+// (Inglés)" va como en la base.
+MALLAS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION-FILOSOFIA-POLITICA-Y-ECONOMIA']={
+  1:['Alfabetización Mediática 1','Tendencias en el Periodismo y la Comunicación','Redacción Periodística 1','Taller de Ortografía y Gramática 1','Principios de Filosofía, Política y Economía','Mundo Contemporáneo','Comunicación Oral','Comunicación Escrita'],
+  2:['Alfabetización Mediática 2','Redacción Periodística 2','Taller de Ortografía y Gramática 2','Taller de Lenguaje Audiovisual','Historia de las Ideas Políticas','Chile Contemporáneo','Lectura Crítica','Pensamiento Crítico'],
+  3:['Taller de Periodismo Informativo','Taller de Periodismo Radial','Actualidad Nacional e Instituciones','Comunicación Organizacional','Política y Democracia','Pensamiento Económico'],
+  4:['Periodismo Audiovisual','Taller de Edición Digital','Lab de Innovación en Comunicaciones','Actualidad e Instituciones Económicas','Filosofía Política Clásica','Semana i'],
+  5:['Teoría de la Comunicación','Estadística y Opinión Pública','Ética Profesional','Teorías del Mercado','Filosofía Política Moderna','Prepráctica 1'],
+  6:['Métodos de Investigación en Comunicación','Taller de Análisis y Visualización de Datos','Gobierno y Política Pública','Filosofía de la Economía','Prepráctica 2'],
+  7:['Global View','Análisis Político','Introducción a la Elección Pública'],
+  8:['Proyecto de Título','Debates Políticos Contemporáneos','Mercado y Sociedad','Práctica Profesional'],
 };
 // La malla base (publicidad.pdf). Los ramos de los tres minors (Ecosistema
 // Digital, Marketing Experiencial, Creatividad e Innovación) son a elegir.
@@ -236,15 +253,15 @@ MALLAS_UDD_EXTRA['UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS']={
 };
 // Nuevos 2027. Comercial + Derecho: Bases Constitucionales y los dos talleres
 // cortos de 2° van juntos en el documento; Práctica Operativa es casillero
-// propio en 4°. "Mi primer año / Taller Aprendizaje Estratégico" son dos ramos,
-// como las demás parejas de la línea de habilidades.
+// propio en 4°. Los dobles con Derecho y con Psicología siguen el PDF
+// republicado en diciembre de 2026.
 MALLAS_UDD_EXTRA['UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO']={
-  1:['Teoría General del Derecho','Evolución de las Instituciones Jurídicas','Instituciones Políticas','Introducción al Management','Álgebra','Comunicación Oral','Comunicación Escrita','Mi primer año','Taller Aprendizaje Estratégico'],
+  1:['Teoría General del Derecho','Evolución de las Instituciones Jurídicas','Instituciones Políticas','Taller de Aprendizaje Estratégico','Introducción al Management','Álgebra','Comunicación Oral','Comunicación Escrita'],
   2:['Teoría de la Ley y Sujetos de Derecho','Bases Constitucionales','Taller de Resolución de Casos','Taller de Herramientas Digitales e IA en Derecho','Introducción a la Economía y Regulación Constitucional','Contabilidad I','Cálculo','Lectura Crítica','Pensamiento Crítico'],
-  3:['Teoría del Acto Jurídico','Derecho Procesal Orgánico y Normas Comunes de Procedimiento','Derechos Fundamentales y Acciones Constitucionales','Comportamiento Organizacional','Contabilidad II','Herramientas para el Análisis de Datos'],
-  4:['Derechos Reales','Procedimientos Ordinarios','Órganos Constitucionales','Macroeconomía','Business Tech','Probabilidades e Inferencia','Práctica Operativa','Semana i'],
-  5:['Obligaciones','Procedimientos Ejecutivos y Especiales','Derecho Penal I','Microeconomía','Ética','Métodos Estadísticos'],
-  6:['Contratos','Recursos Procesales','Derecho Penal II','Marketing I','Finanzas','Estrategia de Visualización de Datos'],
+  3:['Teoría del Acto Jurídico','Derecho Procesal Orgánico y Normas Comunes de Procedimiento','Derechos Fundamentales','Comportamiento Organizacional','Contabilidad II','Probabilidades e Inferencia'],
+  4:['Derechos Reales','Procedimientos Ordinarios','Acciones y Órganos Constitucionales','Macroeconomía','Business Tech','Métodos Estadísticos','Práctica Operativa','Semana i'],
+  5:['Obligaciones','Procedimientos Ejecutivos','Derecho Penal I','Microeconomía','Ética','Herramientas para el Análisis de Datos'],
+  6:['Contratos','Recursos Procesales','Derecho Penal II','Marketing I','Finanzas','Visualización de Datos'],
   7:['Responsabilidad Civil','Derecho Procesal Penal','Derecho Penal Económico','Marketing II','Competencia, Mercados y Regulación','Proyecto de Análisis de Datos'],
   8:['Instituciones Patrimoniales de Familia y Sucesión','Derecho Administrativo','Derecho del Trabajo y Gestión del Talento I','Emprendimiento Innovador','Finanzas Corporativas','Business Innovation Technologies','Desarrollo Profesional'],
   9:['Derecho Comercial I','Derecho Ambiental','Derecho del Trabajo y Gestión del Talento II','Estrategia','Práctica Profesional I: Clínica Jurídica'],
@@ -269,21 +286,22 @@ MALLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO']={
   11:['Taller de Título','Diseño Estratégico'],
   12:['Inserción Laboral'],
 };
-// Nuevo 2027. Los niveles de inglés van como ramos porque el documento los
-// dibuja en su semestre; el Examen de Grado de 7° es un hito.
+// Nuevo 2027. El PDF de diciembre de 2026 ya no dibuja los niveles de inglés por
+// semestre: quedan en el Programa Complementario. El Examen de Grado de 7° es
+// un hito.
 MALLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-PSICOLOGIA']={
   1:['Psicología Social','Psicología del Desarrollo en la Infancia','Procesos Psicológicos','Fundamentos Filosóficos de la Psicología','Introducción al Management','Álgebra','Comunicación Oral','Comunicación Escrita'],
-  2:['Bases Neurológicas','Psicología del Desarrollo en la Adolescencia y Adultez','Investigación en Psicología','Taller de Proyecto Vocacional','Introducción a la Economía','Contabilidad I','Pensamiento Crítico','Lectura Crítica','Inglés A2-'],
-  3:['Neurociencias','Psicología del Desarrollo en Personas Mayores','Bienestar y Salud','Taller de Habilidades Interpersonales','Métodos de Investigación','Comportamiento Organizacional','Cálculo','Business Tech','Inglés A2+'],
+  2:['Bases Neurológicas','Psicología del Desarrollo en la Adolescencia y Adultez','Investigación en Psicología','Taller de Proyecto Vocacional','Introducción a la Economía','Contabilidad I','Pensamiento Crítico','Lectura Crítica'],
+  3:['Neurociencias','Psicología del Desarrollo en Personas Mayores','Bienestar y Salud','Taller de Habilidades Interpersonales','Métodos de Investigación','Comportamiento Organizacional','Cálculo','Business Tech'],
   4:['Teorías Cognitivo Conductuales','Personalidad','Psiquiatría Infantojuvenil','Macroeconomía','Contabilidad II','Probabilidades e Inferencia','Marketing I','Semana i'],
-  5:['Teorías Sistémicas','Psicología Clínica','Psiquiatría en la Adultez','Dilemas Éticos','Microeconomía','Herramientas para el Análisis de Datos','Modelos Estadísticos','Inglés B1-'],
-  6:['Diagnóstico Clínico','Técnicas Cualitativas','Aprendizaje y Transformación','Taller de Integración','Emprender con Impacto','Finanzas','Marketing II','Pasantía'],
-  7:['Diagnóstico Neuropsicológico','Taller de Proyecto Profesional II','Taller de Conducción Grupal','Competencias y Mercados','Derecho y Empresa','Estrategia de Visualización de Datos','Emprendimiento Innovador','Inglés B1+'],
+  5:['Teorías Sistémicas','Psicología Clínica','Psiquiatría en la Adultez','Dilemas Éticos','Microeconomía','Herramientas para el Análisis de Datos','Métodos Estadísticos'],
+  6:['Diagnóstico Clínico','Técnicas Cualitativas','Aprendizaje y Transformación','Taller de Integración','Emprendimiento I','Finanzas','Marketing II','Práctica Operativa'],
+  7:['Diagnóstico Neuropsicológico','Taller de Proyecto Profesional','Taller de Conducción Grupal','Competencia y Mercados','Derecho y Empresa','Visualización de Datos','Emprendimiento II'],
   8:['Taller de Consejería','Organizaciones Ágiles','Finanzas Corporativas','People Analytics','Estrategia','Business Innovation Technologies'],
-  9:['Taller de Intervención en Crisis','Intervención Basada en la Evidencia','Diseño Organizacional','Gestión del Talento','Bienestar y Clima Organizacional','Legislación Laboral','Inglés B2-'],
-  10:['Práctica Profesional (Clínica)','Seminario de Habilitación Profesional'],
-  11:['Evaluación y Gestión de Proyectos','Gestión del Cambio','Business Consulting','Práctica Profesional I','Inglés B2+'],
-  12:['Capstone: Proyecto Aplicado','Inserción Laboral','Práctica Profesional II'],
+  9:['Taller de Intervención en Crisis','Intervención Basada en la Evidencia','Diseño Organizacional','Gestión del Talento','Bienestar y Clima Organizacional','Legislación Laboral'],
+  10:['Práctica Profesional I (Clínica)','Seminario de Habilitación Profesional'],
+  11:['Evaluación y Gestión de Proyectos','Gestión del Cambio','Business Consulting','Práctica Profesional II'],
+  12:['Capstone: Proyecto Aplicado','Inserción Laboral','Práctica Profesional III'],
 };
 
 // ─── Educación ───────────────────────────────────────────────────────────────
@@ -503,8 +521,8 @@ MALLAS_UDD_EXTRA['UDD-OBSTETRICIA']={
 MALLAS_UDD_EXTRA['UDD-ODONTOLOGIA']={
   1:['Morfología I','Bases Científicas I','Fundamentos Biológicos I','Introducción a la Odontología','Bienestar y Acompañamiento I','Comunicación Oral','Comunicación Escrita'],
   2:['Morfología II','Bases Científicas II','Fundamentos Biológicos II','Acercamiento Temprano a la Odontología','Lectura Crítica','Pensamiento Crítico'],
-  3:['Fundamentos de Fisiopatología','Diagnóstico Integrado I','Enfoque Odontológico Integrado I','Salud Pública y Epidemiología','Bases Clínicas I','Rehabilitación I','Bienestar y Acompañamiento II'],
-  4:['Fisiopatología Oral','Diagnóstico Integrado II','Enfoque Odontológico Integrado II','Inglés Disciplinar','Bases Clínicas II','Rehabilitación II','Investigación en Odontología I','Semana i'],
+  3:['Fundamentos de Fisiopatología','Diagnóstico Integrado I','Enfoque Odontológico Integrado I','Salud Pública y Epidemiología','Bases Clínicas I','Rehabilitación I','Bienestar y Acompañamiento II','Semana i'],
+  4:['Fisiopatología Oral','Diagnóstico Integrado II','Enfoque Odontológico Integrado II','Inglés Disciplinar','Bases Clínicas II','Rehabilitación II','Investigación en Odontología I'],
   5:['Clínica Simulada Periodoncia','Clínica Simulada Endodoncia','Rehabilitación III','Formación Clínica Odontológica','Bioética','Gestión y Liderazgo','Investigación en Odontología II'],
   6:['Psicología','Clínica Integral Niños y Adolescentes I','Clínica Integral Adultos I','Cirugía Oral I','Investigación basada en la Evidencia'],
   7:['Gestión y Calidad','Clínica Integral Niños y Adolescentes II','Clínica Integral Adultos II','Cirugía Oral II','Protocolo de Investigación'],
@@ -616,6 +634,180 @@ MALLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={
   2:['Introducción al Cálculo','Cálculo Diferencial','Lectura Crítica','Pensamiento Crítico','Taller de Habilidades para la Autogestión','Desafíos de Obras Civiles, Minería y Geología','Taller de Innovación y Tecnología','Taller de Física I'],
   3:['Taller de Programación','Taller de Habilidades Socioemocionales','Taller de Física II','Cálculo Integral','Álgebra Lineal'],
   4:['Taller de Física III','Probabilidades y Estadística'],
+};
+
+// ─── Planes para ingresos desde 2027 ─────────────────────────────────────────
+// Entre noviembre y el 14 de diciembre de 2026 la UDD reemplazó casi todos sus
+// PDF por los de Admisión 2027. Donde cambió el plan, la malla nueva es una
+// opción aparte («plan 2027», desdeIngreso) y la anterior queda intacta para
+// quienes entraron antes: nadie pierde la suya ni se le reinterpreta un ramo.
+// Bloques de dos semestres, al comienzo: Taller 1+2 de Arquitectura, Clínica
+// Jurídica de Derecho (5°), Taller de Largometraje II (9°) e internados de
+// Kinesiología (9°). Fuera, por no nombrar un curso: las menciones de
+// Arquitectura, los electivos de 9° de Derecho, los internados y el proyecto de
+// título de Química y Farmacia (9°–10°) y el 10° de Tecnología Médica. En
+// Enfermería, los dos Fundamentos de 3° son solo para quien viene del
+// Bachillerato. Santiago y Concepción publican ahora la misma Enfermería.
+MALLAS_UDD_EXTRA['UDD-ARQUITECTURA-2027']={
+  1:['Taller 1+2: Espacio, Forma y Representación','Experiencia Detonante I','Composición Bidimensional','Proporción y Geometría','Comunicación Oral','Comunicación Escrita'],
+  2:['Arquitectura Antigua y Clásica','Composición Tridimensional','Principio Estructural','Cultura Digital y Ética de Datos','Lectura Crítica','Pensamiento Crítico'],
+  3:['Arquitectura Moderna','Territorio y Paisaje','Taller 3: Lugar, Habitar y Estrategia Proyectual','Construcción y Materialidad','Medios Digitales','Partidas de Obra'],
+  4:['Valor Patrimonial','Ciudad Moderna y Contemporánea','Taller 4: Caso, Programa y Representación Digital','Materiales Emergentes y Economía Circular','Estructura y Envolvente','Geometría Digital','Práctica de Obra','Semana i'],
+  5:['Arquitectura Contemporánea','Diseño y Gestión Urbana y Territorial','Taller 5: Pensamiento y Lógica Material 1:1','Experiencia Detonante II','Diseño Bioclimático','Metodología BIM'],
+  6:['Metodología de la Investigación','Taller 6: Sistema Habitacional Colectivo','Sismorresistencia y Mecánica de Suelos','Administración y Evaluación de Proyectos'],
+  7:['Crítica Arquitectónica','Regeneración Urbana y Resiliencia','Taller 7: Sistemas Urbanos y Paisaje','Coordinación BIM'],
+  8:['Seminario de Investigación','Taller 8: Proyecto Integrado','Estrategia Proyectual','Normativa y Legislación'],
+  9:['Anteproyecto de Título','Experiencia Detonante III','Especialidad Aplicada 1'],
+  10:['Informe de Título','Proyecto de Título','Especialidad Aplicada 2'],
+};
+MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES-2027']={
+  1:['Evolución de las Instituciones Jurídicas','Introducción a la Economía','Derecho Romano I','Emprendimiento y Liderazgo','Comunicación Oral','Comunicación Escrita','Taller de Aprendizaje Estratégico','Taller de Comunicación No Verbal'],
+  2:['Teoría General del Derecho','Instituciones Políticas','Derecho Romano II','Análisis de Actualidad','Debate y Argumentación','Pensamiento Crítico','Lectura Crítica','Chile y el Mundo, Raíces y Futuro'],
+};
+MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-ENFERMERIA-2027']={
+  1:['Anatomía I','Bases Teóricas de la Enfermería y Bioética','Introducción a la Química','Introducción a la Biología','Bases Matemáticas','Comunicación en Salud','Bienestar y Estilos de Vida'],
+  2:['Anatomía II','Principios del Cuidado y Primeros Auxilios','Fundamentos de la Microbiología','Ciencias Integradas','Psicología y Cuidado Integral','Pensamiento Científico y Evidencia en Salud','Alfabetización Científica'],
+};
+MALLAS_UDD_EXTRA['UDD-CINE-Y-COMUNICACION-AUDIOVISUAL-2027']={
+  1:['Taller de Ficción I','Fotografía y Cámara I','Sonido I','Edición y Montaje I','Fundamentos de la Dramaturgia','Lenguaje Audiovisual','Movimientos Culturales y Artísticos','Comunicación Escrita','Comunicación Oral'],
+  2:['Taller de Documental I','Fotografía y Cámara II','Sonido II','Edición y Montaje II','Taller de Dirección de Actores I','Guion I','Historia del Documental','Lectura Crítica','Pensamiento Crítico'],
+  3:['Taller de Ficción II','Dirección de Fotografía','Teoría del Montaje','Asistencia de Dirección','Taller de Dirección de Actores II','Taller de Dirección de Arte I','Producción I','Historia de la Ficción'],
+  4:['Taller de Nuevos Medios','Banda Sonora','Taller de Dirección de Arte II','Producción II','Guion II','Teoría de la Comunicación','Cine Chileno y Latinoamericano','Prepráctica','Semana i'],
+  5:['Taller de Ficción III','Puesta en Escena','Executive Production I','Film Distribution'],
+  6:['Taller de Documental II','Desarrollo de Proyectos','Metodología de la Investigación'],
+  7:['Taller de Ficción IV','Seminario de Grado','Contemporary Cinema','Práctica Profesional'],
+  8:['Taller de Largometraje I','Ética'],
+  9:['Taller de Largometraje II'],
+};
+MALLAS_UDD_EXTRA['UDD-DERECHO-2027']={
+  1:['Derecho Romano','Teoría General del Derecho','Evolución de las Instituciones Jurídicas','Instituciones Políticas','Taller de Aprendizaje Estratégico','Comunicación Escrita','Comunicación Oral'],
+  2:['Filosofía del Derecho','Teoría de la Ley y Sujetos de Derecho','Derecho Procesal Orgánico','Bases Constitucionales','Introducción a la Economía','Taller de Resolución de Casos','Lectura Crítica','Pensamiento Crítico'],
+  3:['Ética','Teoría del Acto Jurídico','Normas Comunes de Procedimiento','Derechos Fundamentales','Regulación Económica I','Taller de Herramientas Digitales e Inteligencia Artificial en Derecho'],
+  4:['Derechos Reales','Procedimientos Ordinarios','Acciones y Órganos Constitucionales','Regulación Económica II','Derecho del Trabajo I','Taller de Análisis de Datos e Investigación Jurídica','Semana i'],
+  5:['Obligaciones','Procedimientos Ejecutivos','Derecho Administrativo I','Derecho del Trabajo II','Derecho Penal I','Clínica Jurídica'],
+  6:['Contratos','Recursos Procesales','Derecho Administrativo II','Derecho Comercial I','Derecho Penal II'],
+  7:['Responsabilidad Civil','Derecho Procesal Penal','Derecho Comercial II','Derecho Tributario I','Derecho Penal III'],
+  8:['Derecho de Familia','Derecho Sucesorio','Derecho Ambiental','Derecho Internacional Público','Derecho Comercial III','Derecho Tributario II'],
+  10:['Seminario de Investigación','Seminario Integrado de Derecho Civil para Licenciatura','Seminario Integrado de Derecho Procesal para Licenciatura','Legal English','Destrezas de Litigación','Taller de Habilidades Profesionales'],
+};
+MALLAS_UDD_EXTRA['UDD-ENFERMERIA-2027']={
+  1:['Fundamentos de Enfermería','Bienestar y Estilos de Vida','Anatomía','Biología','Comunicación en Salud'],
+  2:['Cuidados de Enfermería','Psicología de la Salud','Microbiología','Química','Pensamiento Científico y Evidencia en Salud','Alfabetización Científica'],
+  3:['Enfermería Familiar y de la Comunidad','Profesionalismo y Ética en Salud','Seguridad y Calidad Asistencial','Fundamentos Socioantropológicos de la Salud','Fisiología','Bioquímica'],
+  4:['Cuidados y Razonamiento Clínico en Enfermería','Enfermería en Salud de la Mujer','Fisiopatología','Farmacología','Salud Pública y Determinantes Sociales','Semana i'],
+  5:['Cuidados de Enfermería del Adulto I','Enfermería Comunitaria I','Gestión y Liderazgo en Enfermería I','Transformación Digital e IA en Salud','Educación, Tecnologías e Innovación para la Salud'],
+  6:['Cuidados de Enfermería del Adulto II','Enfermería del Recién Nacido, Niño y Adolescente','Gestión y Liderazgo en Enfermería II','Bioestadística y Análisis de Datos','Technical English for Nursing'],
+  7:['Enfermería en Urgencia','Enfermería en Gerontogeriatría','Trabajo Interprofesional en Salud','Physical Exam'],
+  8:['Oncología y Cuidados Paliativos en Enfermería','Enfermería en Salud Mental y Psiquiatría','Enfermería Comunitaria II','Diseño de Proyecto de Investigación'],
+  9:['Internado Comunitario','Investigación Aplicada en Salud'],
+  10:['Internado Hospitalario','Prevención y Control de las IAAS'],
+};
+MALLAS_UDD_EXTRA['UDD-GLOBAL-BUSINESS-ADMINISTRATION-2027']={
+  1:['Economics 101','Management 101','Desafíos Globales','Álgebra','Mi Primer Año UDD','Comunicación Oral','Comunicación Escrita'],
+  2:['Macroeconomics','Business Tech','Contabilidad I','Cálculo','Lectura Crítica','Pensamiento Crítico'],
+  3:['Microeconomics','Organizational Behavior - Intercultural Teams','International Business','Contabilidad II','Probabilidades e Inferencia','Desarrollo Profesional I'],
+  4:['Doing Business in Global Markets','Derecho y Empresa','Ética de los Negocios','Marketing I','Herramientas para el Análisis de Datos','Entrepreneurship I','Métodos Estadísticos','Práctica Operativa','Semana i'],
+  5:['Competitive Strategy and Industrial Organization','Agile Organizations','Business Innovation Technologies','Visualización de Datos','Finanzas'],
+  6:['Global Business Strategy','Marketing II','Proyecto de Análisis de Datos','Entrepreneurship II','Finanzas Corporativas','Desarrollo Profesional II'],
+  7:['Práctica Profesional I'],
+  8:['Práctica Profesional II'],
+};
+MALLAS_UDD_EXTRA['UDD-INGENIERIA-COMERCIAL-2027']={
+  1:['Introducción a la Economía','Pensamiento y Actualidad Económica','Introducción al Management','Álgebra','Mi Primer Año UDD','Comunicación Oral','Comunicación Escrita'],
+  2:['Macroeconomía','Business Tech','Contabilidad I','Cálculo','Lectura Crítica','Pensamiento Crítico'],
+  3:['Microeconomía','Comportamiento Organizacional','Contabilidad II','Probabilidades e Inferencia','Desarrollo Profesional I'],
+  4:['Derecho y Empresa','Ética de los Negocios','Marketing I','Herramientas para el Análisis de Datos','Emprendimiento I','Métodos Estadísticos','Práctica Operativa','Semana i'],
+  5:['Competencia y Mercados','Organizaciones Ágiles','Business Innovation Technologies','Visualización de Datos','Finanzas'],
+  6:['Estrategia','Marketing II','Proyecto de Análisis de Datos','Emprendimiento II','Finanzas Corporativas','Desarrollo Profesional II'],
+};
+MALLAS_UDD_EXTRA['UDD-KINESIOLOGIA-2027']={
+  1:['Biofísica','Anatomía I','Biología del Movimiento','Práctica Kinesiológica Básica','Actividad Física y Deporte I','Bienestar y Estilo de Vida','Comunicación en Salud'],
+  2:['Biofísica Aplicada al Movimiento','Anatomía Funcional','Química y Metabolismo','Actividad Física y Deporte II','Pensamiento Científico y Evidencia en Salud','Alfabetización Científica'],
+  3:['Biomecánica y Fisiología Articular','Fisiología Humana','Farmacología Clínica','Semiología y Razonamiento Kinesiológico','Fundamentos del Entrenamiento Deportivo','Salud Pública y Determinantes Sociales'],
+  4:['Análisis Biomecánico del Movimiento','Control Motor y Neurociencias','Evaluación Kinesiológica','Psicología de la Salud','Profesionalismo y Ética en Salud','Global Health Communication','Seguridad y Calidad Asistencial','Semana i'],
+  5:['Neurokinesiología Clínica','Fisiología del Ejercicio','Funcionalidad y Diagnóstico Kinesiológico','Kinesiología del Deporte','Health Promotion Physical Activity and Prevention','Transformación Digital e IA en Salud'],
+  6:['Kinesiología y Envejecimiento','Fisiología Clínica del Ejercicio','Intervención Musculoesquelética','Imagenología','Kinesiología en Oncología y Cuidados Paliativos','Investigación e Innovación Aplicada I'],
+  7:['Neurorrehabilitación I','Terapia Cardiorrespiratoria I','Rehabilitación Musculoesquelética I','Terapia Manual','Investigación e Innovación Aplicada II','Gestión y Liderazgo I','Trabajo Interprofesional en Salud'],
+  8:['Neurorrehabilitación II','Terapia Cardiorrespiratoria II','Rehabilitación Musculoesquelética II','Agentes Físicos','Investigación e Innovación Aplicada III','Gestión y Liderazgo II'],
+  9:['Internado Clínico y Habilitación Profesional con Orientación Cardiorrespiratoria','Internado Clínico y Habilitación Profesional con Orientación en Neurorrehabilitación','Internado Clínico y Habilitación Profesional con Orientación Musculoesquelética','Internado Electivo'],
+};
+MALLAS_UDD_EXTRA['UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS-2027']={
+  1:['Introducción a la Programación','Fundamentos de Data Science','Introducción al Management','Matemática Avanzada','Mi Primer Año UDD','Comunicación Oral','Comunicación Escrita'],
+  2:['Herramientas Básicas de Data Analysis','Probabilidades e Inferencia','Introducción a la Economía','Business Tech','Lectura Crítica','Pensamiento Crítico'],
+  3:['Visualización de Datos','Comportamiento Organizacional','Métodos estadísticos','Creatividad e Innovación','Contabilidad I','Desarrollo Profesional I'],
+  4:['Bases de Datos','Macroeconomía','Emprendimiento I','Marketing I','Contabilidad II','Práctica Operativa','Semana i'],
+  5:['Business Intelligence','Inteligencia Artificial','Organizaciones Ágiles','Derecho y Empresa','Microeconomía','Business Innovation Technologies','Finanzas'],
+  6:['Big Data','Ética y Tecnología','Emprendimiento II','Marketing II','Finanzas Corporativas','Desarrollo Profesional II'],
+  7:['Productos de Datos','Estrategia','Competencia y Mercados','Práctica Profesional I'],
+  8:['Datos e IA como Activos Estratégicos','Práctica Profesional II'],
+  9:['Evaluación y Gestión de Proyectos','Proyecto Aplicado I'],
+  10:['Inserción Laboral','Proyecto Aplicado II'],
+};
+MALLAS_UDD_EXTRA['UDD-OBSTETRICIA-2027']={
+  1:['Morfología','Bases Biológicas','Bases Químicas y Bioquímicas para Ciencias de la Salud','Rol de la Obstetricia en un Mundo Global','Comunicación Oral','Comunicación Escrita'],
+  2:['Embriología y Genética','Microbiología e Infectología','Fisiología','Fundamentos de la Atención Clínica Integral','Atención Clínica y Seguridad en el Entorno Hospitalario','Lectura Crítica','Pensamiento Crítico'],
+  3:['Fisiopatología','Farmacología General y Clínica','Clínica Atención Integral I: Fundamentos y Entorno Hospitalario','Salud Mental, Comunicación y Acompañamiento','Salud Pública y Epidemiología'],
+  4:['Fisiología y Corporalidad en el Embarazo, Parto y Puerperio','Fisiología del Recién Nacido','Anticoncepción e Infecciones de Transmisión Sexual','Salud Familiar, Educación y Salud','Antropología e Interculturalidad','Semana i'],
+  5:['Clínica Atención Integral II: Mujer, Gestación y Recién Nacido','Fertilidad, Infertilidad y Reproducción Asistida','Salud Ginecológica Integral y Oncoginecología','Seguridad y Calidad Asistencial'],
+  6:['Patología del Embarazo, Parto y Puerperio','Patología del Recién Nacido','Salud Reproductiva y Sexología Clínica','Gestión de Proyectos y Liderazgo en Salud'],
+  7:['Atención del Recién Nacido Crítico','Matronería y Piso Pélvico','Legislación Sanitaria, Derechos y Responsabilidad Profesional','Profesionalismo y Ética en Salud','Bioestadística e Investigación Cuantitativa en Salud'],
+  8:['Clínica Atención Integral III: Familia, Comunidad y Ciclo Vital','Principios Básicos de Ultrasonografía Obstétrica y Ginecológica','Inglés Técnico','Investigación Aplicada y Evidencia en Salud'],
+  9:['Internado Integral en Salud Familiar y Comunitaria','Internado Integral en Obstetricia y Ginecología'],
+  10:['Internado Integral en Neonatología'],
+};
+MALLAS_UDD_EXTRA['UDD-QUIMICA-Y-FARMACIA-2027']={
+  1:['Química General I','Biología Celular','Química y Farmacia: Rol del Profesional','Matemáticas','Bienestar y Estilos de Vida','Comunicación en Salud'],
+  2:['Química General II','Biología Molecular','Trabajo en Equipos Interdisciplinarios en Salud','Física','Cálculo','Alfabetización Científica'],
+  3:['Química Orgánica','Fisicoquímica','Microbiología e Inmunología','Pensamiento Científico y Evidencia en Salud','Profesionalismo y Ética en Salud'],
+  4:['Química Analítica','Bioquímica','Fisiología','Seguridad y Calidad Asistencial','Bioestadística','Semana i'],
+  5:['Química Farmacéutica I','Botánica y Farmacognosia','Fisiopatología','Salud Pública y Epidemiología','Inteligencia y Gestión de Datos','Transformación Digital e IA en Salud'],
+  6:['Química Farmacéutica II','Innovación y Tecnología Farmacéutica','Farmacología General','Economía de la Salud','Investigación e Innovación Aplicada I'],
+  7:['Tecnología Farmacéutica y Cosmética','Farmacología de Sistemas','Farmacogenómica','Toxicología','Emprendimiento y Gestión de Farmacias Comunitarias','Investigación e Innovación Aplicada II'],
+  8:['Quality Control','Farmacología Clínica','Taller de Simulación Centrada en el Paciente','Farmacia Clínica y Atención Farmacéutica','Legislación Farmacéutica','Pharmaceutical Marketing and Strategic Communication','Investigación e Innovación Aplicada III'],
+};
+MALLAS_UDD_EXTRA['UDD-TECNOLOGIA-MEDICA-BIOANALISIS-2027']={
+  1:['Anatomía','Matemáticas','Identidad Profesional y Competencias Digitales','Autogestión y Desarrollo Profesional','Comunicación en Salud'],
+  2:['Pensamiento Científico y Evidencia en Salud','Fundamentos Biológicos y Químicos','Histología','Fundamentos en Investigación y Data Science','Identificación de Oportunidades en Salud','Alfabetización Científica'],
+  3:['Salud Pública y Determinantes Sociales','Fisiología','Inmunología General','Laboratorio Clínico: Procesos y Tecnología','Gestión de Procesos, Calidad y Seguridad en Salud'],
+  4:['Bienestar y Estilos de Vida','Profesionalismo y Ética en Salud','Fisiopatología','Sistemas Inteligentes en Informática Médica','Biología Molecular y Genética','Diseño de Soluciones y Modelos de Negocio en Salud','Semana i'],
+  5:['Bioquímica Aplicada','Parasitología','Laboratorio de Diagnóstico Broncopulmonar','Gestión de Personas y Equipos en Salud'],
+  6:['Investigación e Innovación Aplicada I','Inmunología y Citometría de Flujo','Bioanálisis Clínico','Microbiología General','Hematología General','Implementación y Escalamiento de Soluciones en Salud'],
+  7:['Investigación e Innovación Aplicada II','Artificial Intelligence for Scientific and Critical Analysis','Trabajo Interprofesional en Salud','Microbiología Clínica','Hematología Clínica','Gestión Comercial y de Productos en Salud'],
+  8:['Investigación e Innovación Aplicada III','Biología Molecular Diagnóstica','Inmunohematología y Medicina Transfusional','Laboratorio de Dermatología','Laboratorio de Medicina Reproductiva','Gestión Financiera y Licitaciones en Salud'],
+  9:['Internado Clínico'],
+};
+MALLAS_UDD_EXTRA['UDD-TECNOLOGIA-MEDICA-IMAGENOLOGIA-2027']={
+  1:['Anatomía','Matemáticas','Identidad Profesional y Competencias Digitales','Autogestión y Desarrollo Profesional','Comunicación en Salud'],
+  2:['Pensamiento Científico y Evidencia en Salud','Fundamentos Biológicos y Químicos','Histología','Fundamentos en Investigación y Data Science','Identificación de Oportunidades en Salud','Alfabetización Científica'],
+  3:['Salud Pública y Determinantes Sociales','Fisiología','Inmunología General','Anatomía Aplicada e Inteligencia Digital','Física Aplicada','Gestión de Procesos, Calidad y Seguridad en Salud'],
+  4:['Bienestar y Estilos de Vida','Profesionalismo y Ética en Salud','Fisiopatología','Radiología','Neuroanatomía','Protección Radiológica y Dosimetría','Diseño de Soluciones y Modelos de Negocio en Salud','Semana i'],
+  5:['Tomografía Computada','Ecografía','Anatomía y Patología Radiológica','Gestión de Personas y Equipos en Salud'],
+  6:['Investigación e Innovación Aplicada I','Resonancia Magnética','Imágenes Mamarias','Implementación y Escalamiento de Soluciones en Salud'],
+  7:['Investigación e Innovación Aplicada II','Artificial Intelligence for Scientific and Critical Analysis','Trabajo Interprofesional en Salud','Medicina Nuclear y Molecular','RIS-PACS e Interoperabilidad','Gestión Comercial y de Productos en Salud'],
+  8:['Investigación e Innovación Aplicada III','Radiología Intervencional y Hemodinamia','Radioterapia','Imagenología Avanzada y Diagnóstico Asistido por IA','Protocolos y Aplicaciones Avanzadas en TC y RM','Gestión Financiera y Licitaciones en Salud'],
+  9:['Internado Clínico'],
+};
+MALLAS_UDD_EXTRA['UDD-TECNOLOGIA-MEDICA-MORFOFISIOPATOLOGIA-2027']={
+  1:['Anatomía','Matemáticas','Identidad Profesional y Competencias Digitales','Autogestión y Desarrollo Profesional','Comunicación en Salud'],
+  2:['Pensamiento Científico y Evidencia en Salud','Fundamentos Biológicos y Químicos','Histología','Fundamentos en Investigación y Data Science','Identificación de Oportunidades en Salud','Alfabetización Científica'],
+  3:['Salud Pública y Determinantes Sociales','Fisiología','Inmunología General','Diagnóstico Histológico','Gestión de Procesos, Calidad y Seguridad en Salud'],
+  4:['Bienestar y Estilos de Vida','Profesionalismo y Ética en Salud','Fisiopatología','Biología Molecular y Genómica Clínica','Inmunología Clínica','Diseño de Soluciones y Modelos de Negocio en Salud','Semana i'],
+  5:['Histopatología','Laboratorio Broncopulmonar','Procedimientos Histológicos e Histoquímicos','Patología Digital y Computacional','Gestión de Personas y Equipos en Salud'],
+  6:['Investigación e Innovación Aplicada I','Laboratorio de Anatomía Patológica y Macroscopía','Citodiagnóstico de Misceláneas','Laboratorio de Dermatología Diagnóstica','Bioinformática en el Diagnóstico Molecular','Implementación y Escalamiento de Soluciones en Salud'],
+  7:['Investigación e Innovación Aplicada II','Artificial Intelligence for Scientific and Critical Analysis','Trabajo Interprofesional en Salud','Inmunohistoquímica Aplicada al Diagnóstico de Precisión','Citogenética Molecular','Gestión Comercial y de Productos en Salud'],
+  8:['Investigación e Innovación Aplicada III','Asesoramiento Genético','Análisis Molecular de Precisión','Citodiagnóstico Ginecológico','Gestión Financiera y Licitaciones en Salud'],
+  9:['Internado Clínico'],
+};
+MALLAS_UDD_EXTRA['UDD-TECNOLOGIA-MEDICA-OFTALMOLOGIA-2027']={
+  1:['Anatomía','Matemáticas','Identidad Profesional y Competencias Digitales','Autogestión y Desarrollo Profesional','Comunicación en Salud'],
+  2:['Pensamiento Científico y Evidencia en Salud','Fundamentos Biológicos y Químicos','Histología','Fundamentos en Investigación y Data Science','Identificación de Oportunidades en Salud','Alfabetización Científica'],
+  3:['Salud Pública y Determinantes Sociales','Fisiología','Inmunología General','Óptica Clínica','Gestión de Procesos, Calidad y Seguridad en Salud'],
+  4:['Bienestar y Estilos de Vida','Profesionalismo y Ética en Salud','Fisiopatología','Morfofisiología Ocular','Tamizaje Visual','Diseño de Soluciones y Modelos de Negocio en Salud','Semana i'],
+  5:['Fundamentos del Estrabismo','Optometría','Glaucoma','Gestión de Personas y Equipos en Salud'],
+  6:['Investigación e Innovación Aplicada I','Estrabismo y Terapia Visual','Optometría Clínica','Segmento Anterior y Superficie Ocular','Atención Primaria Oftalmológica','Implementación y Escalamiento de Soluciones en Salud'],
+  7:['Investigación e Innovación Aplicada II','Artificial Intelligence for Scientific and Critical Analysis','Trabajo Interprofesional en Salud','Evaluación Diagnóstica y Cirugía Corneal','Neuro y Electrofisiología Ocular','Gestión Comercial y de Productos en Salud'],
+  8:['Investigación e Innovación Aplicada III','Evaluación Diagnóstica y Cirugía Facorefractiva','Contactología','Estudio Clínico de la Retina y Diagnóstico Asistido por IA','Baja Visión y Rehabilitación Visual','Gestión Financiera y Licitaciones en Salud'],
+  9:['Internado Clínico'],
 };
 
 // Siglas por carrera. La UDD no publica un catálogo de cursos: las siglas salen
@@ -750,7 +942,7 @@ SIGLAS_UDD_EXTRA['UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO']={
   'Contabilidad II':'ECF215', 'Herramientas para el Análisis de Datos':'ECT224', 'Derechos Reales':'DCC226',
   'Procedimientos Ordinarios':'DPP223', 'Macroeconomía':'EME126', 'Business Tech':'ECT127',
   'Probabilidades e Inferencia':'EFM216', 'Métodos Estadísticos':'EME222', 'Finanzas':'EEF315',
-  'Estrategia de Visualización de Datos':'EME313', 'Proyecto de Análisis de Datos':'EME323',
+  'Proyecto de Análisis de Datos':'EME323',
   'Emprendimiento Innovador':'ECS325', 'Finanzas Corporativas':'EEF324',
   'Business Innovation Technologies':'ECT316', 'Estrategia':'ECG322',
 };
@@ -770,9 +962,9 @@ SIGLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-PSICOLOGIA']={
   'Bienestar y Salud':'SBS221', 'Métodos de Investigación':'SMI224', 'Comportamiento Organizacional':'ECA214',
   'Cálculo':'ECM123', 'Business Tech':'ECT127', 'Macroeconomía':'EME126', 'Contabilidad II':'ECF215',
   'Probabilidades e Inferencia':'EFM216', 'Teorías Sistémicas':'STS210',
-  'Herramientas para el Análisis de Datos':'ECT224', 'Emprender con Impacto':'ECS225', 'Finanzas':'EEF315',
-  'Diagnóstico Neuropsicológico':'SDN321', 'Estrategia de Visualización de Datos':'EME313',
-  'Emprendimiento Innovador':'ECS325', 'Organizaciones Ágiles':'ECA312', 'Finanzas Corporativas':'EEF324',
+  'Herramientas para el Análisis de Datos':'ECT224', 'Finanzas':'EEF315',
+  'Diagnóstico Neuropsicológico':'SDN321',
+  'Organizaciones Ágiles':'ECA312', 'Finanzas Corporativas':'EEF324',
   'Estrategia':'ECG322', 'Business Innovation Technologies':'ECT316',
 };
 SIGLAS_UDD_EXTRA['UDD-PEDAGOGIA-EN-EDUCACION-BASICA']={
@@ -850,3 +1042,206 @@ SIGLAS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL']={
 SIGLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={
   'Álgebra':'IPC113N', 'Álgebra Lineal':'IPC213N',
 };
+// Plan 2027 de Economía y Negocios: los ramos que conservan su nombre conservan
+// su sigla. Los renombrados (Emprendimiento I y II, Visualización de Datos) y
+// las carreras rediseñadas esperan a que se publiquen sus programas.
+for(const cod of ['UDD-INGENIERIA-COMERCIAL','UDD-GLOBAL-BUSINESS-ADMINISTRATION','UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS']){
+  const ramos=new Set(Object.values(MALLAS_UDD_EXTRA[cod+'-2027']).flat());
+  SIGLAS_UDD_EXTRA[cod+'-2027']=Object.fromEntries(Object.entries(SIGLAS_UDD_EXTRA[cod]).filter(([n])=>ramos.has(n)));
+}
+
+// Prerrequisitos, transcritos del campo «Prerrequisitos» de los programas de
+// asignatura que la UDD publica en www.udd.cl/wp-content/uploads (711 leídos el
+// 2026-12-23; reglas y límites en docs/mallas-udd.md). Los usa «Planifica tu
+// carrera». Un ramo que no está acá no tiene fuente: sigue el orden de la malla.
+//   'Finanzas':'Contabilidad II'   varios ramos se separan con «;» y se piden todos
+//   'Álgebra':''                   el programa dice «No tiene»
+//   '*Inglés nivel B1'             exigencia que no es un ramo: solo se muestra
+var REQUISITOS_UDD_EXTRA={};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-COMERCIAL']={
+  'Introducción a la Economía':'', 'Pensamiento y Actualidad Económica':'', 'Introducción al Management':'',
+  'Álgebra':'', 'Macroeconomía':'Introducción a la Economía', 'Business Tech':'', 'Contabilidad I':'',
+  'Cálculo':'Álgebra', 'Microeconomía':'Introducción a la Economía;Cálculo',
+  'Comportamiento Organizacional':'Introducción al Management', 'Contabilidad II':'Contabilidad I',
+  'Probabilidades e Inferencia':'Álgebra',
+  'Desarrollo Profesional I':'Mi Primer Año UDD;Comunicación Oral;Comunicación Escrita;Pensamiento Crítico;Lectura Crítica',
+  'Derecho y Empresa':'Introducción al Management', 'Ética de los Negocios':'Introducción al Management',
+  'Marketing I':'Introducción al Management;*Inglés nivel A2-',
+  'Herramientas para el Análisis de Datos':'Probabilidades e Inferencia',
+  'Emprender con Impacto':'Introducción al Management', 'Métodos Estadísticos':'Cálculo',
+  'Competencia y Mercados':'Microeconomía', 'Organizaciones Ágiles':'Comportamiento Organizacional',
+  'Business Innovation Technologies':'Business Tech',
+  'Estrategia de Visualización de Datos':'Herramientas para el Análisis de Datos;Métodos Estadísticos',
+  'Finanzas':'Contabilidad II', 'Estrategia':'Microeconomía;Marketing I;Finanzas;*Inglés nivel B1- y B1+',
+  'Marketing II':'Marketing I', 'Proyecto de Análisis de Datos':'Estrategia de Visualización de Datos',
+  'Emprendimiento Innovador':'Emprender con Impacto', 'Finanzas Corporativas':'Finanzas',
+};
+REQUISITOS_UDD_EXTRA['UDD-GLOBAL-BUSINESS-ADMINISTRATION']={
+  'Economics 101':'', 'Management 101':'', 'Desafíos Globales':'', 'Macroeconomics':'Economics 101', 'Business Tech':'',
+  'Microeconomics':'Economics 101;Álgebra', 'Organizational Behavior - Intercultural Teams':'Management 101',
+  'International Business':'Desafíos Globales', 'Marketing I':'Management 101', 'Innovation Changemaker':'Management 101',
+  'Agile Organizations':'Organizational Behavior - Intercultural Teams',
+};
+REQUISITOS_UDD_EXTRA['UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS']={
+  'Introducción a la Programación':'', 'Fundamentos de Data Science':'',
+  'Herramientas Básicas de Data Analysis':'Introducción a la Programación', 'Creatividad e Innovación':'',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-INDUSTRIAL']={
+  'Introducción al Cálculo':'', 'Desafíos de la Ingeniería Industrial':'', 'Taller de Exploración Tecnológica y Prototipado':'',
+  'Cálculo Diferencial':'Introducción al Cálculo;Álgebra', 'Geometría':'Introducción al Cálculo',
+  'Taller de Innovación y Diseño':'Taller de Exploración Tecnológica y Prototipado',
+  'Gestión de Empresas':'Desafíos de la Ingeniería Industrial',
+  'Taller de Habilidades para la Autogestión':'Introducción a la Vida Universitaria',
+  'Química':'Álgebra', 'Álgebra Lineal':'Álgebra', 'Gestión de Procesos':'', 'Física':'Cálculo Diferencial',
+  'Cálculo Multivariable':'Cálculo Integral', 'Probabilidades y Estadística':'Cálculo Integral',
+  'Capstone de Ciencias, Tecnología y Diseño':'Taller de Innovación y Diseño;Taller de Programación;*Inglés nivel A2',
+  'Mecánica':'Física', 'Contabilidad y Costos':'Gestión de Empresas', 'Optimización':'Álgebra Lineal;Cálculo Multivariable',
+  'Gestión de Proyectos':'Gestión de Procesos', 'Termodinámica':'Mecánica',
+  'Análisis de Datos':'Probabilidades y Estadística;Taller de Visualización de la Información',
+  'Economía':'Cálculo Multivariable', 'Tópicos de Optimización':'Optimización',
+  'Research Seminar':'Capstone de Ciencias, Tecnología y Diseño;Optimización;*Inglés nivel B1',
+  'Taller de Liderazgo':'Taller de Habilidades Socioemocionales', 'Mecánica de Fluidos':'Mecánica;Cálculo Multivariable',
+  'Business Intelligence':'Análisis de Datos;*Inglés nivel B1', 'Finanzas':'Contabilidad y Costos;Economía',
+  'Taller de Métodos de Innovación Ágiles':'Gestión de Proyectos',
+  'Simulación y Decisiones bajo Incertidumbre':'Optimización;Análisis de Datos',
+  'Ingeniería y Sostenibilidad':'Termodinámica', 'Evaluación Económica de Proyectos':'Finanzas',
+  'Taller de Evaluación Técnica de Proyectos':'Gestión de Proyectos;Termodinámica',
+  'Capstone Analytics':'Business Intelligence;Tópicos de Optimización;Simulación y Decisiones bajo Incertidumbre',
+  'Taller de Comunicación Efectiva':'Taller de Liderazgo', 'Dirección de Personas':'Taller de Métodos de Innovación Ágiles',
+  'Strategic Management':'Evaluación Económica de Proyectos;*Inglés nivel B2',
+  'Strategic Marketing':'Strategic Management;*Inglés nivel B2-', 'Ética Profesional':'Ingeniería y Sostenibilidad',
+  'Taller de Empleabilidad':'Taller de Comunicación Efectiva',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-EN-INFORMATICA-E-INNOVACION-TECNOLOGICA']={
+  'Taller de Programación':'', 'Desafíos de la Ingeniería Informática':'',
+  'Taller de Obtención y Preparación de Datos':'Taller de Programación',
+  'BootCamp Lenguajes de Programación':'Desafíos de la Ingeniería Informática',
+  'Taller de Estructuras de Datos y Algoritmos':'Taller de Programación', 'Taller de Diseño de Servicios y Prototipado':'',
+  'Taller de Habilidades Socioemocionales':'Taller de Habilidades para la Autogestión',
+  'Computación Paralela y Distribuida':'Arquitectura de Sistemas;Redes de Computadores',
+  'Artificial Intelligence Workshop':'Métodos Numéricos;Business Intelligence;*Inglés nivel B1+',
+};
+REQUISITOS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={'Álgebra':'', 'Álgebra Lineal':'Cálculo Diferencial'};
+REQUISITOS_UDD_EXTRA['UDD-DERECHO']={
+  'Derecho Romano':'', 'Teoría General del Derecho':'', 'Historia del Derecho':'', 'Fundamentos y Bases Constitucionales':'',
+  'Taller de Aprendizaje Estratégico':'', 'Teoría de la Ley y Sujetos de Derecho':'Derecho Romano',
+  'Derecho Procesal Orgánico':'Teoría General del Derecho', 'Derechos Fundamentales':'Fundamentos y Bases Constitucionales',
+  'Introducción a la Economía':'', 'Taller de Resolución de Casos':'', 'Ética I':'',
+  'Teoría del Acto Jurídico':'Teoría de la Ley y Sujetos de Derecho',
+  'Normas Comunes de Procedimiento':'Derecho Procesal Orgánico', 'Acciones y Órganos Constitucionales':'Derechos Fundamentales',
+  'Regulación Económica':'Introducción a la Economía', 'Ética II':'Ética I', 'Derechos Reales':'Teoría del Acto Jurídico',
+  'Procedimientos Ordinarios':'Normas Comunes de Procedimiento',
+  'Derecho Administrativo I':'Acciones y Órganos Constitucionales',
+  'Derecho Internacional Público':'Acciones y Órganos Constitucionales', 'Obligaciones':'Derechos Reales',
+  'Procedimientos Ejecutivos':'Procedimientos Ordinarios', 'Derecho Administrativo II':'Derecho Administrativo I',
+  'Derecho Penal Parte General I':'', 'Seminario de Investigación':'',
+};
+REQUISITOS_UDD_EXTRA['UDD-CIENCIA-POLITICA-Y-POLITICAS-PUBLICAS']={
+  'Procesos, Instituciones y Política Comparada':'', 'Microeconomía I':'Matemáticas I',
+  'Sistema Político Chileno y Derecho Constitucional':'', 'Teoría Política I':'', 'Administración Pública':'',
+  'Procesos Políticos y Sociales del Mundo Contemporáneo':'', 'Macroeconomía':'Matemáticas II',
+  'Formación de la Ley y Asesoría Parlamentaria':'', 'Taller de Herramientas Estadísticas':'Estadísticas',
+  'Estructura y Dinámica de la Sociedad Internacional':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Sistemas Electorales y Partidos Políticos':'', 'Teoría Política II':'Teoría Política I',
+  'Proyección de Asia en el Sistema Internacional':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Comportamiento Electoral':'Sistemas Electorales y Partidos Políticos', 'Teoría Política III':'Teoría Política II',
+  'Políticas Públicas I':'Economía Política y Políticas Públicas', 'Gobiernos Regionales y Locales':'',
+  'Evaluación de Programas Gubernamentales':'Métodos Cuantitativos;Taller de Herramientas Estadísticas',
+  'Global Political Economy':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Estrategias de Campaña y Marketing Político':'', 'Políticas Públicas II':'Economía Política y Políticas Públicas',
+  'Análisis de Política Exterior':'Introducción a las Relaciones Internacionales;Procesos Políticos y Sociales del Mundo Contemporáneo',
+  'Opinión Pública y Análisis de Stakeholders':'', 'Evaluación Social de Proyectos':'Taller de Herramientas Estadísticas',
+};
+REQUISITOS_UDD_EXTRA['UDD-CINE-Y-COMUNICACION-AUDIOVISUAL']={
+  'Taller de Ficción I':'', 'Lenguaje Audiovisual':'', 'Fotografía y Cámara':'', 'Sonido':'', 'Introducción a la Edición':'',
+  'Producción I':'', 'Taller de Documental I':'', 'Montaje I':'Introducción a la Edición',
+  'Movimientos Culturales y Artísticos':'', 'Cine y sus Orígenes':'', 'Producción II':'Producción I',
+  'Guion I':'Fundamentos de la Dramaturgia', 'Taller de Ficción II':'Taller de Ficción I', 'Taller Dirección de Arte I':'',
+  'Montaje II':'Montaje I', 'Historia de la Ficción':'', 'Taller de Nuevos Medios y Plataformas Digitales':'',
+  'Dirección de Fotografía':'Fotografía y Cámara', 'Banda Sonora':'Sonido', 'Historia del Documental':'', 'Guion III':'Guion I',
+  'Taller de Ficción III':'Taller de Ficción II', 'Taller Dirección de Arte II':'Taller Dirección de Arte I', 'Audiencias':'',
+  'Executive Production I':'Producción II;*Inglés nivel IV',
+};
+REQUISITOS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION']={
+  'Alfabetización Mediática 1':'', 'Tendencias en el Periodismo y la Comunicación':'', 'Redacción Periodística 1':'',
+  'Fotoperiodismo':'', 'Mundo Contemporáneo':'', 'Alfabetización Mediática 2':'Alfabetización Mediática 1',
+  'Redacción Periodística 2':'Redacción Periodística 1', 'Taller de Ortografía y Gramática 2':'Taller de Ortografía y Gramática 1',
+  'Taller de Lenguaje Audiovisual':'', 'Taller de Periodismo Informativo':'Redacción Periodística 2',
+  'Taller de Periodismo Radial':'', 'Periodismo Audiovisual':'Taller de Lenguaje Audiovisual', 'Taller de Edición Digital':'',
+  'Lab de Innovación en Comunicaciones':'', 'Actualidad e Instituciones Económicas':'', 'Ética Profesional':'',
+  'Métodos de Investigación en Comunicación':'', 'Taller de Análisis y Visualización de Datos':'', 'Global View':'*Inglés nivel 4',
+};
+REQUISITOS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING']={
+  'Lenguaje Audiovisual':'', 'Branding':'', 'Sociedad y Cultura':'', 'Taller II':'Taller I', 'Taller de Creación Escrita':'',
+  'Dinámicas de Marketing':'', 'Taller III':'Taller II', 'Chile en la Actualidad':'', 'Investigación de Mercado':'',
+  'Taller IV':'Taller III;*Inglés III', 'Taller V':'Taller IV;*Inglés nivel III', 'Storytelling':'Taller de Creación Escrita',
+  'Taller VI':'Taller V', 'Innovation and Seed Capital':'*Inglés IV',
+};
+REQUISITOS_UDD_EXTRA['UDD-ARQUITECTURA']={
+  'Componentes de la Matemática':'', 'Arquitectura Moderna Siglo XX':'', 'Teoría de la Ciudad Moderna y Contemporánea':'',
+  'Análisis Estructural':'Componentes Estructurales y Materialidad', 'Sistemas Constructivos I':'Componentes de la Física',
+  'Arquitectura Latinoamericana Contemporánea':'Arquitectura Moderna Siglo XX',
+  'Elementos de la Ciudad y el Paisaje':'Diseño y Gestión Urbana y Territorial',
+  'Diseño y Laboratorio Estructural: Sismoresistencia':'Análisis Estructural', 'Sustentabilidad':'Componentes de la Física',
+  'Taller 5: Entorno y Proyecto Integrado':'Taller 3: Habitabilidad, Prototipado y Materialidad;Teoría de la Ciudad Moderna y Contemporánea',
+  'Apreciación, Evaluación y Crítica Arquitectónica':'Arquitectura Contemporánea',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-GRAFICO']={
+  'Taller Gráfico I':'Taller de Ideación y Creatividad', 'Laboratorio de Tipografía':'Fundamentos del Diseño',
+  'Exploración Gráfica':'Representación Visual', 'Taller Gráfico II':'Taller Gráfico I',
+  'Proyectos Digitales':'Fundamentos del Diseño UX / UI', 'Taller Gráfico V':'Taller Gráfico I;Taller Gráfico II',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-ESPACIOS-Y-OBJETOS']={
+  'Procesos de Producción':'Tecnologías para Prototipar', 'Modelos Espaciales':'Representación Digital',
+  'Modelos Estructurales':'Tecnologías para Prototipar',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-INTERACCION-DIGITAL']={
+  'Taller de Interacción Digital I':'Taller de Ideación y Creatividad', 'Narrativa':'Fundamentos de Investigación',
+  'Programación Avanzada':'Pensamiento Computacional y Programación',
+};
+REQUISITOS_UDD_EXTRA['UDD-DISENO-MODA-Y-GESTION']={
+  'Taller de Moda y Gestión III':'Taller de Moda y Gestión II',
+  'Procesos de Confección III':'Procesos de Confección I;Procesos de Confección II',
+  'Textiles Inteligentes':'Tecnologías para Prototipar;Pensamiento Computacional y Programación',
+};
+REQUISITOS_UDD_EXTRA['UDD-ENFERMERIA-SANTIAGO']=REQUISITOS_UDD_EXTRA['UDD-ENFERMERIA-CONCEPCION']={
+  'Bases Matemáticas y Estadísticas':'', 'Bases Teóricas de Enfermería y Bioética':'',
+  'Bases del Cuidado de Enfermería':'Bases Teóricas de Enfermería y Bioética', 'Bioquímica':'Bases Químicas;Bases Biológicas',
+  'Enfermería Familiar y de la Comunidad':'Bases del Cuidado de Enfermería', 'Farmacología Clínica':'Bioquímica',
+  'Fisiopatología':'Fisiología Básica', 'Psicología de la Salud':'', 'Inglés Técnico':'*Inglés nivel A2',
+  'Cuidados de Enfermería Clínico':'Bases del Cuidado de Enfermería', 'Enfermería Psicosocial':'Psicología de la Salud',
+  'Enfermería de la Mujer y el Recién Nacido':'Fisiopatología', 'Educación para la Salud':'Psicología de la Salud',
+  'Cuidados de Enfermería del Adulto I':'Cuidados de Enfermería Clínico;Fisiopatología;Farmacología Clínica',
+  'Enfermería en Psiquiatría':'Enfermería Psicosocial;Farmacología Clínica',
+  'Fundamentos Socio Antropológicos de la Salud':'', 'Cuidados de Enfermería de Adulto II':'Cuidados de Enfermería del Adulto I',
+  'Physical Exam':'Inglés Técnico', 'Enfermería en Urgencia':'Cuidados de Enfermería de Adulto II',
+  'Investigación Cualitativa y Cuantitativa':'', 'Gestión en Enfermería':'',
+  'Enfermería Gerontogeriátrica':'Cuidados de Enfermería de Adulto II',
+  'Enfermería del Niño y del Adolescente':'Enfermería de la Mujer y el Recién Nacido',
+  'Investigación Aplicada en Salud':'Diseño de Proyecto de Investigación',
+};
+REQUISITOS_UDD_EXTRA['UDD-PEDAGOGIA-EN-EDUCACION-BASICA']={
+  'Enseñar con Materiales Curriculares':'', 'Aprendizajes Fundamentales para la Enseñanza de la Lengua':'',
+  'English Grammar':'English Language Learning I', 'English Language Learning II':'English Language Learning I',
+  'Evaluar para el Aprendizaje':'', 'Enseñanza de los Números y Operatoria II':'',
+  'Psicología, Neurociencia y Aprendizaje':'', 'Fundamentos Filosóficos de la Educación':'',
+  'Enseñanza de la Comunicación Oral':'',
+  'Enseñanza de los Números y Operatoria III':'Enseñanza de los Números y Operatoria I;Enseñanza de los Números y Operatoria II',
+  'Enseñanza de la Historia y Ciudadanía I':'', 'Desarrollo del Pensamiento a través del Currículum Escolar':'',
+  'Enseñanza de la Escritura':'', 'Enseñanza de las Ciencias Físicas y Químicas':'',
+  'Methods and Approaches in ELT':'English Language Learning III;English Grammar;English Phonetics',
+  'Enseñanza de la Geografía y Ciencias Sociales':'',
+  'Teaching, Reading and Writing':'English Language Learning III;English Grammar;English Phonetics',
+};
+// Un plan que comparte ramos hereda solo lo que se entiende completo: el ramo y
+// todo lo que pide están en su malla. El doble título, además, exige la misma sigla.
+{
+  const heredar=(cod,desde,mismaSigla)=>{
+    const ramos=new Set(Object.values(MALLAS_UDD_EXTRA[cod]).flat()),s=SIGLAS_UDD_EXTRA;
+    const pide=t=>t.split(';').filter(x=>x&&x[0]!=='*');
+    REQUISITOS_UDD_EXTRA[cod]=Object.assign({},REQUISITOS_UDD_EXTRA[cod],Object.fromEntries(Object.entries(REQUISITOS_UDD_EXTRA[desde])
+      .filter(([n,t])=>ramos.has(n)&&pide(t).every(x=>ramos.has(x))&&(!mismaSigla||(s[cod][n]&&s[cod][n]===s[desde][n])))));
+  };
+  for(const cod of ['UDD-INGENIERIA-COMERCIAL','UDD-GLOBAL-BUSINESS-ADMINISTRATION','UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS'])heredar(cod+'-2027',cod);
+  for(const desde of ['UDD-PUBLICIDAD-Y-MARKETING','UDD-INGENIERIA-COMERCIAL'])heredar('UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL',desde,true);
+}

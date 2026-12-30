@@ -26,7 +26,7 @@ const ctx={
   },
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},
   location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
-  setTimeout(fn){fn();return 1},clearTimeout(){},requestAnimationFrame(){return 1},cancelAnimationFrame(){},
+  setTimeout(fn,ms){if(!(ms>=10000))fn();return 1},clearTimeout(){},requestAnimationFrame(){return 1},cancelAnimationFrame(){},
 };
 vm.createContext(ctx);
 for(const file of ['data.js','engine.js'])vm.runInContext(fs.readFileSync(path.join(raiz,file),'utf8'),ctx,{filename:file});

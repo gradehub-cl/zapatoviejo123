@@ -43,7 +43,7 @@ console.log('\n=== El service worker guarda solo recursos de la app ===');
   let respuesta = new Response('Recurso público'), sinRed = false;
   const offline = new Response('Pantalla pública offline');
   vm.runInNewContext(fs.readFileSync(raiz + 'sw.js', 'utf8'), {
-    URL, Response, location:{origin:'https://gradehub.test'},
+    URL, Response, setTimeout, clearTimeout, location:{origin:'https://gradehub.test'},
     self:{addEventListener:(tipo,fn)=>{eventos[tipo]=fn;}},
     caches:{match:async clave=>{
       buscados.push(typeof clave==='string'?clave:clave.url);

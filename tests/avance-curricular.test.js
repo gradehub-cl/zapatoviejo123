@@ -96,6 +96,28 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(b('2025-1',hist),null);
 }
 
+// Hasta qué semestre se puede importar, según la fecha y los ramos actuales.
+{
+  const tope=(fecha,estado={ramos:[]})=>{ctx.__e={tenant:'uc',historial:[],...estado};return run(`semestreEnCursoAvance(__e,new Date(${JSON.stringify(fecha)}))`);};
+  const con=periodoRamos=>({ramos:[{id:'r1'}],periodoRamos});
+  assert.equal(tope('2026-11-20T12:00:00'),'2026-2');
+  assert.equal(tope('2026-12-20T12:00:00'),'TAV 2027','sin ramos, 2026-2 ya cerró');
+  assert.equal(tope('2027-01-10T12:00:00'),'TAV 2027');
+  assert.equal(tope('2027-04-10T12:00:00'),'2027-1');
+  assert.equal(tope('2027-07-20T12:00:00'),'2027-2');
+  // Con los ramos de 2026-2 sin archivar, importarlo lo dejaría repetido.
+  assert.equal(tope('2027-01-10T12:00:00',con('2026-2')),'2026-2');
+  assert.equal(tope('2027-03-10T12:00:00',con('2026-2')),'2026-2');
+  // Ya cargó los de 2027-1: 2026-2 se puede traer, 2027 todavía no.
+  assert.equal(tope('2027-01-10T12:00:00',con('2027-1')),'TAV 2027');
+  // El corte va con el día de Chile, aunque el teléfono tenga otra zona.
+  assert.equal(tope('2026-12-15T01:30:00Z'),'2026-2','22:30 del 14-12 en Chile');
+  assert.equal(tope('2026-12-15T04:00:00Z'),'TAV 2027','01:00 del 15-12 en Chile');
+  assert.equal(tope('2027-07-15T03:30:00Z'),'2027-1','23:30 del 14-07 en Chile');
+  assert.equal(tope('2027-07-15T04:30:00Z'),'2027-2','00:30 del 15-07 en Chile');
+  assert.equal(tope('2027-03-01T02:00:00Z'),'TAV 2027','23:00 del 28-02 en Chile');
+}
+
 // Lo viejo no queda arriba de lo nuevo, y lo existente sigue intacto.
 {
   ctx.__h=[{id:'a',label:'2026-1',gpa:5.1,ramos:[{id:'x'}]},{id:'raro',label:'Mi semestre raro'},{id:'b',label:'2024-1'}];
@@ -125,12 +147,81 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(h[1].id,'viejo');
 }
 
+// Las finales que la UC ya publicó de los ramos en Inicio: solo calzan por sigla
+// y semestre, no tocan nada y se ofrecen para archivar cuando están todas.
+{
+  run(`etiquetaCierreRamos=()=>'2026-2';ramosDudososCierre=()=>new Map([['r3',false]]);
+    S.ramos=[{id:'r1',nombre:'Uno',sigla:'TST1000',categorias:[]},{id:'r2',nombre:'Dos',sigla:'TST2000',categorias:[]},{id:'r3',nombre:'Del próximo',sigla:'TST3000',categorias:[]}];`);
+  const antes=run('JSON.stringify(S)');
+  const ver=f=>{ctx.__f=f;return JSON.parse(run(`(()=>{const v=notasUCDelSemestre(__f);avance.finales=v;return JSON.stringify(v&&{label:v.label,notas:[...v.notas],total:v.total,listas:notasUCListas(),texto:textoNotasUC(v)})})()`));};
+  const f=(sigla,nota,periodo='2026-2')=>({sigla,nota,periodo});
+  const todas=ver([f('TST1000',5.4),f('TST2000',3.9),f('TST3000',6)]);
+  assert.deepEqual([todas.notas,todas.total,todas.listas],[[['r1',5.4],['r2',3.9]],2,true]);
+  assert.match(todas.texto,/revisas para archivar/);
+  const una=ver([f('TST1000',5.4),f('TST2000',3.9,'2025-2')]);
+  assert.deepEqual([una.notas,una.listas],[[['r1',5.4]],false]);
+  assert.match(una.texto,/publicó 1 de 2/);
+  assert.equal(ver([f('TST9999',5)]),null);
+  assert.equal(ver([f('TST1000',9)]),null);
+  assert.equal(run('JSON.stringify(S)'),antes);
+  run(`S.tenant='fen'`);assert.equal(ver([f('TST1000',5.4)]),null);
+  run(`S.tenant='uc';avance={filas:[],bloqueadas:[],omitidos:0};S.ramos=[]`);
+}
+
 // La opción existe solo donde está declarada.
 run(`S.tenant='uc';`);assert.equal(run('avanceCurricularDisponible()'),true);
 run(`S.tenant='fen';`);assert.equal(run('avanceCurricularDisponible()'),false);
 
-// El catálogo puede terminar después de que la persona salió de la hoja o cambió de cuenta.
 (async()=>{
+  // Lo que no se reconoce queda marcado en su campo, y corregirlo borra la marca.
+  {
+    const el=(extra={})=>({value:'',textContent:'',innerHTML:'',disabled:false,hidden:false,atributos:{},enfoques:0,
+      setAttribute(k,v){this.atributos[k]=v;},removeAttribute(k){delete this.atributos[k];},
+      focus(){this.enfoques++;},...extra});
+    const original=ctx.document.getElementById;
+    const hoja=el(),campo=el(),boton=el(),aviso=el();
+    const els={'modal-content':hoja,'m-avance-texto':campo,'m-avance-leer':boton,'m-avance-texto-aviso':aviso,
+      modal:{classList:{contains:()=>true}}};
+    ctx.document.getElementById=id=>els[id]||null;
+    ctx.currentUser={id:'sintetico-1'};
+    run("S.tenant='uc';__openModal=openModal;openModal=()=>{};openAvanceCurricular();openModal=__openModal;");
+    const area=hoja.innerHTML.match(/<textarea id="m-avance-texto"[^>]*>/)[0];
+    assert.match(area,/aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso"/);
+    // Escribe como lo hace la persona: con la acción que declara el campo.
+    const accion=area.match(/data-al-escribir="([^"]+)"/)[1];
+    const args=JSON.parse(area.match(/data-args="([^"]+)"/)[1].replace(/&quot;/g,'"'));
+    const escribir=texto=>{campo.value=texto;run(`funcionDeAccion('${accion}')`)(...args.map(a=>a==='$this'?campo:a));};
+
+    let enfoques=0;
+    for(const [texto,mensaje] of [['hola, esto no es una ficha',/No reconocimos el texto/],['TST1000 Ramo sin nota',/No encontramos ramos con nota/]]){
+      escribir(texto);
+      assert.equal(boton.disabled,false);
+      await run('leerAvancePegado()');
+      assert.match(aviso.textContent,mensaje);
+      assert.equal(aviso.hidden,false);
+      assert.equal(campo.atributos['aria-invalid'],'true',texto);
+      assert.equal(campo.enfoques,++enfoques,'el foco vuelve al campo');
+      escribir(texto+' x');
+      assert.equal(campo.atributos['aria-invalid'],undefined);
+      assert.equal(aviso.textContent,'');
+      assert.equal(boton.disabled,false);
+    }
+    escribir('  ');
+    assert.equal(boton.disabled,true);
+
+    // Un texto válido llega a la revisión sin dejar marca.
+    escribir('202320 TST1000 Ramo sintético 10 5,5');
+    run('__revisiones=0;__render=renderRevisionAvance;__cargar=cargarCursosUC;cargarCursosUC=async()=>{};renderRevisionAvance=()=>{__revisiones++;};');
+    await run('leerAvancePegado()');
+    assert.equal(run('__revisiones'),1);
+    assert.equal(campo.atributos['aria-invalid'],undefined);
+    assert.equal(aviso.textContent,'');
+    assert.equal(campo.enfoques,enfoques);
+    run('renderRevisionAvance=__render;cargarCursosUC=__cargar;');
+    ctx.document.getElementById=original;
+  }
+
+  // El catálogo puede terminar después de que la persona salió de la hoja o cambió de cuenta.
   run("S.tenant='uc';");
   ctx.currentUser={id:'sintetico-1'};
   const campo={value:'202320 TST1000 Ramo sintético 10 5,5'};

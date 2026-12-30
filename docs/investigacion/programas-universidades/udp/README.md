@@ -1,5 +1,8 @@
 # UDP, Ingeniería Civil en Informática y Telecomunicaciones
 
+> Las dos mallas y sus siglas ya están cargadas, igual que las de las demás
+> carreras UDP: [mallas-udp](../../../mallas-udp.md). Pautas, ninguna.
+
 Corte: **28 de noviembre de 2026**. Continúa el [inventario](../README.md). Es una
 carrera, la de la Escuela de Informática y Telecomunicaciones (EIT). **Sirve
 completa para armar la malla**, en sus dos planes vigentes, y **a medias para

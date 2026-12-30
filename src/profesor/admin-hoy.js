@@ -1,3 +1,14 @@
+// Un error de Supabase o del navegador no se muestra crudo («TypeError: Load
+// failed», «permission denied for function …»). Pasa solo el aviso P0001 corto
+// que escribe una RPC y los Error('…') propios del handler (sin code ni otro
+// nombre); lo demás cae al texto en español de cada pantalla. Mismo criterio
+// que mensajeErrorAmigos, que vive en el bundle del estudiante.
+function mensajeErrorAdmin(error,respaldo){
+  const code=String(error&&error.code||'');
+  if(code?code!=='P0001':!(error instanceof Error&&error.name==='Error'))return respaldo;
+  const m=String(error.message||'').replace(/^.*?exception:\s*/i,'').trim();
+  return m&&m.length<=139&&!/function|relation|permission|column|syntax|constraint|violates|fetch|network|load failed/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):respaldo;
+}
 // ─── Admin rediseñado (Lucas, 2026-12-14) ───────────────────────────────────
 // Hoy: todo lo que espera una decisión, en una sola lista y con su salida al
 // lado. Personas: profesores y centros. Crecimiento: total, por universidad y
@@ -7,7 +18,15 @@
 const AREAS_ADMIN_ANTES={profesores:'personas',estadisticas:'crecimiento',usuarios:'comunicar'};
 const areaAdminVigente=a=>AREAS_ADMIN_ANTES[a]||a;
 const plAdmin=(n,uno,varios)=>`${milesViz(n)} ${n===1?uno:varios}`;
-const ICONOS_HOY_ADMIN={profe:'👩‍🏫',centro:'🏛️',anuncio:'📣',plata:'$',comentario:'💬'};
+// Los mismos trazos del resto de la app, no emojis: cada teléfono los dibuja distinto.
+const trazoHoyAdmin=d=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const ICONOS_HOY_ADMIN={
+  profe:trazoHoyAdmin('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
+  centro:trazoHoyAdmin('<path d="M3 21h18M4 10h16M12 3 4 8v2h16V8zM6 10v8M10 10v8M14 10v8M18 10v8"/>'),
+  anuncio:trazoHoyAdmin('<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19.5 9.5a4 4 0 0 1 0 5"/>'),
+  plata:'$',
+  comentario:trazoHoyAdmin('<path d="M4 5h16v11H9l-5 4z"/>'),
+};
 
 // Una fila de la bandeja: toda la fila es el botón (44 pt o más) y lleva al
 // lugar donde se resuelve. `n` cuenta para el número de la pestaña.
@@ -30,16 +49,20 @@ function pulsoAdminHTML(semanas,ahora){
 function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
   const pendientes=profesores.filter(p=>p.estado==='pendiente');
   const r=resumenAdminClases(profesores,ahora);
-  const porCobrar=filasAdminHig(profesores,ahora).filter(cobroPendienteAdmin);
+  // El monto, las campañas y los nombres salen de la misma cuenta que «Por
+  // cobrar»: antes contaba campañas sin fila de cobro y decía «1 campaña por
+  // cobrar» aunque Por cobrar dijera «Al día» (campaña sin consumo o republicada).
   const cobro=typeof porCobrarAdmin==='function'?porCobrarAdmin(profesores,ahora,inicios):null;
   const deuda=cobro&&Number.isFinite(Number(cobro.debe))?Number(cobro.debe):r.deuda;
-  const nombres=lista=>[...new Set(lista.map(x=>x||'Sin nombre'))].slice(0,2).join(', ')+(new Set(lista).size>2?'…':'');
+  const deben=cobro?cobro.profes.filter(x=>x.debe>0):[],terminadas=cobro?cobro.terminadasDebe:0;
+  const nombres=lista=>{const u=[...new Set(lista.map(x=>x||'Sin nombre'))];return u.slice(0,2).join(', ')+(u.length>2?` y ${u.length-2} más`:'');};
   const decide=pendientes.map(p=>filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.profe,titulo:p.nombre||'Sin nombre',meta:'Postula a profesor',ir:'personas:pendiente'}));
   const revisar=filasAdminHig(profesores,ahora).filter(f=>f.a.estado==='en_revision'||f.a.edicion_pendiente);
   const cobra=[
     revisar.length?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.anuncio,titulo:plAdmin(revisar.length,'anuncio por revisar','anuncios por revisar'),meta:nombres(revisar.map(f=>f.p.nombre)),ir:'anuncios:revision',n:revisar.length}):'',
-    deuda>0||porCobrar.length?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.plata,titulo:deuda>0?`${pesosClase(deuda)} por cobrar`:plAdmin(porCobrar.length,'campaña por cobrar','campañas por cobrar'),
-      meta:[porCobrar.length?plAdmin(porCobrar.length,'campaña','campañas'):'',nombres(porCobrar.map(f=>f.p.nombre))].filter(Boolean).join(' · '),ir:'anuncios:cobros',clase:'adm-hoy-deuda',accion:'Cobrar',n:Math.max(porCobrar.length,1)}):''
+    deuda>0?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.plata,titulo:`${pesosClase(deuda)} por cobrar`,
+      meta:[terminadas?plAdmin(terminadas,'campaña terminada','campañas terminadas'):'',deben.length?nombres(deben.map(x=>x.p.nombre)):''].filter(Boolean).join(' · '),
+      ir:'anuncios:cobros',clase:'adm-hoy-deuda',accion:'Cobrar',n:Math.max(terminadas,1),profesor:deben.length===1?deben[0].p.user_id:''}):''
   ].join('');
   return `<div class="adm adm-hoy">
     <h2 class="adm-oculto">Hoy</h2>
@@ -52,6 +75,11 @@ function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
     <section class="adm-hoy-grupo adm-comentarios" id="admin-comentarios" aria-labelledby="adm-hoy-comentarios" hidden><h3 id="adm-hoy-comentarios">Comentarios <span class="adm-hoy-cuenta" data-hoy-cuenta="comentarios"></span></h3><div data-comentarios-lista></div></section>
     <div class="adm-hoy-vacio" data-hoy-vacio hidden><span aria-hidden="true">✓</span><b>Nada espera por ti</b><small>Postulaciones, centros, denuncias, cobros y comentarios al día.</small></div>
   </div>`;
+}
+// Una sección que no cargó conserva su título y deja repetir solo esa carga.
+function falloConTituloAdmin(caja,titulo,que,reintentar){
+  caja.innerHTML=titulo+'<div data-fallo-admin></div>';
+  pintarFalloCarga(caja.querySelector('[data-fallo-admin]'),que,reintentar);
 }
 // Suma lo visible: filas, denuncias y comentarios pendientes. Sin nada, el
 // estado vacío; el número también va en la pestaña y en el riel.
@@ -67,7 +95,8 @@ function contarHoyAdmin(raiz){
   const cuenta=(k,n)=>{const c=hoy.querySelector(`[data-hoy-cuenta="${k}"]`);if(c)c.textContent=n?String(n):'';};
   cuenta('decide',decide);cuenta('comentarios',comentarios);
   const grupoDecide=hoy.querySelector('[data-hoy-decide]'),seccion=grupoDecide&&padre(grupoDecide);if(seccion)seccion.hidden=!decide;
-  const vacio=hoy.querySelector('[data-hoy-vacio]');if(vacio)vacio.hidden=total>0;
+  // Si algo no cargó, no se sabe si hay pendientes: «Nada espera por ti» sería falso.
+  const vacio=hoy.querySelector('[data-hoy-vacio]');if(vacio)vacio.hidden=total>0||[...hoy.querySelectorAll('[data-fallo-reintentar]')].some(visible);
   const tab=raiz.querySelector('[data-admin-area="hoy"]');
   if(tab){tab.innerHTML=`Hoy${total?` <span class="adm-hoy-n" aria-hidden="true">${total}</span>`:''}`;tab.setAttribute('aria-label',total?`Hoy, ${total} ${total===1?'pendiente':'pendientes'}`:'Hoy');}
   if(typeof marcarPendientesNavAdmin==='function')marcarPendientesNavAdmin(total);
@@ -102,8 +131,10 @@ function haceAdmin(fecha,ahora=Date.now()){
   const t=Date.parse(fecha);if(!Number.isFinite(t))return '';
   const min=Math.max(0,Math.round((ahora-t)/6e4));
   if(min<60)return min<=1?'recién':`hace ${min} min`;
-  const h=Math.round(min/60);if(h<24)return `hace ${h} h`;
-  const d=Math.round(h/24);return d===1?'ayer':d<7?`hace ${d} días`:fechaCortaAdmin(fecha);
+  if(min<1440)return `hace ${Math.floor(min/60)} h`;
+  // Desde 24 h se cuentan días del calendario de Chile, no horas redondeadas.
+  const d=diasEntreFechasClase(diaMetricasChile(t),diaMetricasChile(ahora));
+  return d<=1?'ayer':d<7?`hace ${d} días`:fechaCortaAdmin(diaMetricasChile(t));
 }
 const nombreUniversidadAdmin=t=>{
   if(!t)return '';
@@ -134,9 +165,15 @@ async function pintarComentariosAdmin(raiz,{todos=false}={}){
     const {data,error}=await supabaseClient.rpc('admin_comentarios');
     if(version!==comentariosAdminVersion||!caja.isConnected)return;
     // Sin el SQL la sección no aparece: el panel sigue igual que antes.
-    if(error){caja.hidden=sqlClasesDesactualizado(error);if(!caja.hidden)lista.innerHTML='<p class="profesor-info" role="alert">No pudimos cargar los comentarios. Actualiza para intentar de nuevo.</p>';caja.dataset.pendientes='0';contarHoyAdmin(raiz);return;}
+    if(error)throw error;
     datos=data&&typeof data==='object'?data:{};
-  }catch(e){if(caja.isConnected){caja.hidden=false;lista.innerHTML='<p class="profesor-info" role="alert">No pudimos cargar los comentarios. Revisa tu conexión.</p>';}return;}
+  }catch(e){
+    if(version!==comentariosAdminVersion||!caja.isConnected)return;
+    caja.hidden=sqlClasesDesactualizado(e);caja.dataset.pendientes='0';
+    if(caja.hidden)lista.innerHTML='';
+    else pintarFalloCarga(lista,'los comentarios',()=>pintarComentariosAdmin(raiz,{todos}));
+    contarHoyAdmin(raiz);return;
+  }
   const pendientes=Array.isArray(datos.pendientes)?datos.pendientes:[];
   const total=Number(datos.total_pendientes)||pendientes.length;
   caja.dataset.pendientes=String(total);
@@ -180,11 +217,11 @@ async function pintarComentariosAdmin(raiz,{todos=false}={}){
 }
 
 // ── Personas: Profesores | Centros ──
-function personasAdminHTML(profesores,ahora,vista='profesores'){
+function personasAdminHTML(profesores,ahora,vista='profesores',inicios=null){
   const seg=(v,t)=>`<button type="button" data-personas-ver="${v}" aria-pressed="${v===vista}">${t}</button>`;
   return `<div class="adm adm-personas"><h2 class="adm-oculto">Personas</h2>
     <nav class="adm-seg adm-personas-seg" aria-label="Personas">${seg('profesores','Profesores')}${seg('centros','Centros de alumnos')}</nav>
-    <div data-personas-vista="profesores"${vista==='profesores'?'':' hidden'}>${panelProfesoresAdminHTML(profesores,ahora)}</div>
+    <div data-personas-vista="profesores"${vista==='profesores'?'':' hidden'}>${panelProfesoresAdminHTML(profesores,ahora,inicios)}</div>
     <div data-personas-vista="centros"${vista==='centros'?'':' hidden'}><section class="adm-tarjeta admin-centros" id="admin-centros" aria-label="Centros de alumnos"><p class="admin-hig-nota" role="status">Cargando centros…</p></section></div>
   </div>`;
 }
@@ -212,17 +249,31 @@ function embudoAdminHTML(e){
   return barrasAdminHTML({titulo:'Dónde se quedan',resumen:`Estudiantes que crearon cuenta en los últimos ${n('dias')} días`,
     filas:[{nombre:'Crearon cuenta',valor:cuentas,texto:milesViz(cuentas)},paso('Eligieron universidad','con_universidad'),paso('Cargaron ramos','con_ramos'),paso('Anotaron una nota','con_nota')]});
 }
+const TARJETAS_CRECIMIENTO_ADMIN=[
+  {titulo:'Activas por universidad',que:'las cuentas activas por universidad',pedir:()=>supabaseClient.rpc('admin_crecimiento_universidades'),html:universidadesAdminHTML},
+  {titulo:'Dónde se quedan',que:'dónde se quedan las cuentas nuevas',pedir:()=>supabaseClient.rpc('admin_embudo_cuentas',{p_dias:30}),html:embudoAdminHTML}
+];
 async function pintarCrecimientoExtraAdmin(raiz){
   const caja=raiz.querySelector('#admin-crecimiento-extra');
   if(!caja||caja.dataset.cargado)return;
+  // Al volver a entrar se repite solo lo que falló; lo que ya llegó no se toca.
+  const fallidas=[...caja.querySelectorAll('[data-fallo-reintentar]')];
+  if(fallidas.length){fallidas.forEach(b=>b.click());return;}
   caja.dataset.cargado='1';
-  const [u,e]=await Promise.allSettled([supabaseClient.rpc('admin_crecimiento_universidades'),supabaseClient.rpc('admin_embudo_cuentas',{p_dias:30})]);
+  const pedir=async t=>{try{return await t.pedir();}catch(error){return {error};}};
+  const respuestas=await Promise.all(TARJETAS_CRECIMIENTO_ADMIN.map(pedir));
   if(!caja.isConnected)return;
-  const ok=r=>r.status==='fulfilled'&&r.value&&!r.value.error;
-  const sinSql=r=>r.status==='fulfilled'&&r.value&&sqlClasesDesactualizado(r.value.error);
-  if(sinSql(u)&&sinSql(e)){caja.hidden=true;return;}
-  const tarjeta=(r,html)=>`<section class="adm-tarjeta adm-embudo">${ok(r)?html(r.value.data):'<p class="profesor-info" role="alert">No pudimos cargar estas cifras. Actualiza para intentar de nuevo.</p>'}</section>`;
-  caja.innerHTML=tarjeta(u,universidadesAdminHTML)+tarjeta(e,embudoAdminHTML);
+  caja.innerHTML=TARJETAS_CRECIMIENTO_ADMIN.map(()=>'<section class="adm-tarjeta adm-embudo"></section>').join('');
+  const secciones=[...caja.querySelectorAll('section')];
+  const pintar=(i,{data,error})=>{
+    const t=TARJETAS_CRECIMIENTO_ADMIN[i],seccion=secciones[i];
+    if(!error)seccion.innerHTML=t.html(data);
+    else if(sqlClasesDesactualizado(error))seccion.remove(); // sin el SQL no hay nada que reintentar
+    else falloConTituloAdmin(seccion,`<h3>${esc(t.titulo)}</h3>`,t.que,async()=>{const r=await pedir(t);if(seccion.isConnected)pintar(i,r);});
+    caja.hidden=!caja.querySelector('section');
+    if(caja.querySelector('[data-fallo-reintentar]'))delete caja.dataset.cargado;else caja.dataset.cargado='1';
+  };
+  respuestas.forEach((r,i)=>pintar(i,r));
 }
 
 // ── Comunicar: encuestas y comunicado, tema de la app y Wrapped en temporada ──
@@ -254,6 +305,11 @@ function gruposDenunciasAdmin(filas){
   }
   return [...grupos.values()];
 }
+// Fecha de una denuncia con hora de Chile en 24 h (no la zona del teléfono).
+function fechaHoraDenunciaAdmin(iso){
+  const d=new Date(iso);if(!iso||isNaN(d))return '';
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d);
+}
 function denunciaAdminHTML(g){
   const o=g.opinion||{};
   const titulo=g.tipo==='anuncio'?(g.anuncio_titulo||'Anuncio sin título'):g.tipo==='perfil'?(g.autor_nombre||'Perfil'):(o.docente||'Docente');
@@ -268,7 +324,7 @@ function denunciaAdminHTML(g){
   ].join('');
   return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
     <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(fechaHoraDenunciaAdmin(g.creada))}</p>
     ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}
@@ -285,9 +341,15 @@ async function pintarDenunciasAdmin(raiz){
   try{
     const {data,error}=await supabaseClient.rpc('admin_denuncias');
     if(!caja.isConnected)return;
-    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'La bandeja estará disponible cuando se aplique supabase/denuncias_bloqueos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    if(error)throw error;
     filas=gruposDenunciasAdmin(data);
-  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  }catch(e){
+    if(!caja.isConnected)return;
+    if(sqlClasesDesactualizado(e))caja.innerHTML=titulo+'<p class="profesor-info" role="alert">La bandeja estará disponible cuando se aplique supabase/denuncias_bloqueos.sql.</p>';
+    else falloConTituloAdmin(caja,titulo,'las denuncias',()=>pintarDenunciasAdmin(raiz));
+    // La caja parte escondida: sin esto el aviso no se veía.
+    ordenarDenunciasHoyAdmin(raiz);return;
+  }
   caja.innerHTML=titulo+(filas.length
     ?`<p class="admin-hig-nota">${filas.length} ${filas.length===1?'contenido denunciado':'contenidos denunciados'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${filas.map(denunciaAdminHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias pendientes.</p>');
@@ -299,7 +361,7 @@ async function pintarDenunciasAdmin(raiz){
       const {data,error}=await supabaseClient.rpc(rpc,args);
       if(error||data===false||data===0)throw error||Error('sin cambios');
       showToast(ok);return true;
-    }catch(e){showToast(e&&e.message&&e.message!=='sin cambios'?e.message:'No se guardó. Actualiza e intenta de nuevo.',true);if(boton.isConnected)boton.disabled=false;return false;}
+    }catch(e){showToast(e&&e.message==='sin cambios'?'No se guardó. Actualiza e intenta de nuevo.':mensajeErrorAdmin(e,'No se guardó. Actualiza e intenta de nuevo.'),true);if(boton.isConnected)boton.disabled=false;return false;}
   };
   // La acción ya se hizo: si cerrar la denuncia falla, queda en la lista y se cierra a mano.
   const resolverSinAviso=async id=>{try{await supabaseClient.rpc('admin_resolver_denuncia',{p_id:Number(id),p_estado:'resuelta'});}catch(e){}};
@@ -341,7 +403,7 @@ function denunciaUsuarioHTML(g){
   const cambio=g.actual&&g.actual!==g.username;
   return `<article class="admin-revision denuncia-admin" aria-label="Usuario @${esc(g.actual||g.username)}">
     <h4>@${esc(g.actual||g.username)}${cambio?` <small>(denunciado como @${esc(g.username)})</small>`:''}${!g.actual?' <small>(ya sin username)</small>':''}</h4>
-    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(new Date(g.desde).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(fechaHoraDenunciaAdmin(g.desde))}</p>
     ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
     <div class="admin-revision-acciones">
       ${g.actual?`<button type="button" class="btn-confirm" data-denuncia-usuario="${esc(g.id)}" data-estado="resuelta" data-user="${esc(g.actual)}">Quitar username</button>`:''}
@@ -357,9 +419,15 @@ async function pintarDenunciasUsuariosAdmin(raiz){
   try{
     const {data,error}=await supabaseClient.rpc('admin_denuncias_usuarios');
     if(!caja.isConnected)return;
-    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'Estará disponible cuando se aplique supabase/amigos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    if(error)throw error;
     grupos=gruposDenunciasUsuarios(data);
-  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  }catch(e){
+    if(!caja.isConnected)return;
+    if(sqlClasesDesactualizado(e))caja.innerHTML=titulo+'<p class="profesor-info" role="alert">Estará disponible cuando se aplique supabase/amigos.sql.</p>';
+    else falloConTituloAdmin(caja,titulo,'las denuncias de usuarios',()=>pintarDenunciasUsuariosAdmin(raiz));
+    // La caja parte escondida: sin esto el aviso no se veía.
+    ordenarDenunciasHoyAdmin(raiz);return;
+  }
   caja.innerHTML=titulo+(grupos.length
     ?`<p class="admin-hig-nota">${grupos.length} ${grupos.length===1?'cuenta denunciada':'cuentas denunciadas'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${grupos.map(denunciaUsuarioHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias de usuarios pendientes.</p>');

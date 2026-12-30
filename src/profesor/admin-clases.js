@@ -71,10 +71,15 @@ function valorEdicionAdmin(k,v){
   if(typeof v==='object')return JSON.stringify(v);
   return String(v);
 }
+// Fecha y hora de Chile en 24 h, igual en el panel de admin; '' si no es una fecha.
+function fechaHoraClaseAdmin(f){
+  const d=new Date(f);
+  return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(d):'';
+}
 function edicionPendienteAdminHTML(id,cambios,enviada){
   const filas=Object.entries(cambios||{}).map(([k,c])=>`<div><dt>${esc(CAMPOS_EDICION_ADMIN[k]||k)}</dt><dd><del>${esc(valorEdicionAdmin(k,c&&c.antes))}</del><br><ins>${esc(valorEdicionAdmin(k,c&&c.despues))}</ins></dd></div>`).join('');
   return `<h4>El profesor envió cambios</h4>
-    <p class="profesor-info">${enviada?`Enviados el ${esc(new Date(enviada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}. `:''}El anuncio se sigue mostrando como estaba hasta que los apruebes. Aprobar no cambia su campaña ni sus números.</p>
+    <p class="profesor-info">${enviada?`Enviados el ${esc(fechaHoraClaseAdmin(enviada))}. `:''}El anuncio se sigue mostrando como estaba hasta que los apruebes. Aprobar no cambia su campaña ni sus números.</p>
     <dl class="admin-revision-datos">${filas}</dl>
     <div class="admin-revision-acciones">
       <button type="button" class="btn-confirm" data-admin-aprobar-edicion="${esc(id)}">Aprobar cambios</button>
@@ -90,11 +95,11 @@ function descuentoAdminPct(a){
 function editorDescuentoAdminHTML(a,estado='cargando',conCodigo=false){
   const pct=descuentoAdminPct(a),id=esc(a.id),campo=`admin-descuento-${id}`,codigo=pct===null?null:codigoDescuentoClase(a);
   const aviso=estado==='sin-sql'?'Aplica administradores.sql para editar el descuento desde acá'
-    :estado==='error'?'No pudimos comprobar si se puede editar el descuento. Vuelve a abrir el panel para intentarlo de nuevo.'
+    :estado==='error'?'No pudimos comprobar si se puede editar el descuento. Revisa tu conexión e intenta de nuevo.'
     :'Comprobando edición del descuento…';
   return `<h4>Descuento por venir de GradeHub</h4>
     <p class="admin-descuento-actual">Actual: <b>${pct===null?'Sin descuento':esc(pct+'% en la primera clase'+(codigo?' · código '+codigo:''))}</b></p>
-    ${estado!=='listo'?`<p class="profesor-info" role="status">${aviso}</p>`:
+    ${estado!=='listo'?`<p class="profesor-info" role="status">${aviso}</p>${estado==='error'?'<div class="admin-descuento-controles"><button type="button" class="clase-accion" data-descuento-reintentar>Reintentar</button></div>':''}`:
       `<label for="${campo}">Descuento · %</label>
       <input id="${campo}" type="number" min="1" max="50" step="1" inputmode="numeric" data-descuento-pct value="${pct===null?'':pct}" aria-describedby="${campo}-ayuda ${campo}-error">
       <p class="profesor-info" id="${campo}-ayuda">De 1 a 50%. Lo fija GradeHub, no el profesor.</p>
@@ -106,7 +111,8 @@ function editorDescuentoAdminHTML(a,estado='cargando',conCodigo=false){
       </div>
       <p class="profesor-info" id="${campo}-error" data-descuento-error role="alert"></p>`}`;
 }
-async function enlazarDescuentosAdmin(raiz,anuncios,llamar){
+// tocado: el bloque donde se apretó «Reintentar», para dejar ahí el foco.
+async function enlazarDescuentosAdmin(raiz,anuncios,llamar,tocado=null){
   const bloques=[...raiz.querySelectorAll('[data-admin-descuento]')];
   if(!bloques.length)return;
   let estado='listo';
@@ -122,10 +128,30 @@ async function enlazarDescuentosAdmin(raiz,anuncios,llamar){
     const {error}=await supabaseClient.rpc('admin_descuento_codigo_anuncio',{p_anuncio_id:null,p_pct:null,p_codigo:null});
     conCodigo=!error;
   }catch(e){}
+  // Si mientras tanto la persona se fue a otro control, no se le quita el foco.
+  const activo=document.activeElement,enfocar=tocado&&(!activo||activo===document.body||tocado.contains(activo));
+  let consultando=false;
   bloques.forEach(bloque=>{
     if(bloque.isConnected===false)return;
     const a=anuncios.get(bloque.dataset.adminDescuento);if(!a)return;
     bloque.innerHTML=editorDescuentoAdminHTML(a,estado,conCodigo);
+    const reintentar=bloque.querySelector('[data-descuento-reintentar]');
+    if(enfocar&&bloque===tocado){
+      const destino=reintentar||bloque.querySelector('h4');
+      if(destino!==reintentar)destino.setAttribute('tabindex','-1');
+      destino.focus();
+    }
+    // Una consulta sirve para todos los anuncios. Los botones no se deshabilitan:
+    // el tocado perdería el foco mientras espera.
+    if(reintentar)reintentar.addEventListener('click',()=>{
+      if(consultando)return;
+      consultando=true;
+      bloques.forEach(b=>{
+        const boton=b.querySelector('[data-descuento-reintentar]');
+        if(boton){boton.textContent='Comprobando…';boton.setAttribute('aria-disabled','true');}
+      });
+      return enlazarDescuentosAdmin(raiz,anuncios,llamar,bloque);
+    });
     if(estado!=='listo')return;
     const campo=bloque.querySelector('[data-descuento-pct]'),error=bloque.querySelector('[data-descuento-error]');
     const campoCodigo=bloque.querySelector('[data-descuento-codigo]');
@@ -204,7 +230,7 @@ function vigenciaTextoAdmin(a,vig,ahora){
   const rango=`${f(a.publicado_at)} → ${a.vence_at?f(a.vence_at):'sin fin'}`;
   if(vig==='publicado'||vig==='agotado'){const d=diasRestantesAnuncio(a,ahora);return d==null?rango:`${rango} · ${d===0?'termina hoy':d===1?'queda 1 día':`quedan ${d} días`}`;}
   if(vig==='programado')return `Parte el ${f(a.publicado_at)} · ${rango}`;
-  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=Math.floor((ahora-fin)/864e5);return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
+  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=diasEntreFechasClase(diaMetricasChile(fin),diaMetricasChile(ahora));return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
   return rango;
 }
 function cifrasSimplesAdminHTML(a,conAlcance=false){
@@ -265,7 +291,7 @@ function filaAdminAnuncio(a,ahora=Date.now(),{inicios=null}={}){
     ${publicado&&!costo?.sinCosto?`<details class="cc-sec"><summary>Cobro a mano</summary>${editorCobroAdmin(a.id,a.publicado_at,cobro,monto)}</details>`:''}
     <details class="cc-sec"><summary>Descuento GradeHub${descuentoAdminPct(a)===null?'':` <span class="admin-descuento-etiqueta">−${descuentoAdminPct(a)}%</span>`}</summary><section class="admin-descuento" data-admin-descuento="${esc(a.id)}">${editorDescuentoAdminHTML(a)}</section></details>
     ${anteriores.length?`<details class="cc-sec"><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
-      `<div><p class="clase-card-meta">Publicación del ${esc(new Date(c.publicado_at).toLocaleString('es-CL'))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
+      `<div><p class="clase-card-meta">Publicación del ${esc(fechaHoraClaseAdmin(c.publicado_at))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
   </article>`;
 }
 async function marcarCobroAdmin(args){
@@ -279,7 +305,7 @@ async function marcarCobroAdmin(args){
   if(panel.error)return panel;
   const anuncio=(panel.data||[]).flatMap(p=>p.anuncios||[]).find(a=>a.id===args.p_anuncio_id);
   if(!anuncio||!args.p_publicado_at||Date.parse(anuncio.publicado_at)!==Date.parse(args.p_publicado_at))
-    return {error:{message:'La publicación cambió o es histórica. Actualiza el panel y aplica el SQL antes de editar ese cobro.'}};
+    return {error:{code:'P0001',message:'La publicación cambió o es histórica. Actualiza el panel y aplica el SQL antes de editar ese cobro.'}};
   const {p_anuncio_id,p_estado,p_monto_clp}=args;
   return supabaseClient.rpc('admin_marcar_cobro',{p_anuncio_id,p_estado,p_monto_clp});
 }
@@ -429,17 +455,20 @@ function enlazarCentroAnuncioAdmin(raiz,profesores,ahora,inicios,repintar){
 // Aceptar, rechazar y eliminar (Lucas, 2026-10-23). Eliminar solo aparece
 // si no hay historial que perder; si lo hay, se explica por qué y se pausa.
 const FILTROS_PROFESORES_ADMIN=[['pendiente','Por revisar'],['aprobado','Activos'],['suspendido','Pausados'],['rechazado','Rechazados']];
-const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Cobros en deuda','Alumnos conectados','Alcance 30 días'];
+// «Te debe» es la misma cuenta de «Por cobrar» (consumido menos pagado), no
+// cuántos cobros se marcaron «En deuda» a mano: eso dejó de usarse el 14-12.
+const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Te debe','Alumnos conectados','Alcance 30 días'];
 function cobrosEnDeudaAdmin(a){
   const cobros=Array.isArray(a.cobros)?a.cobros:a.cobro?[a.cobro]:[];
   return cobros.filter(c=>c.estado==='deuda').length;
 }
-function cifrasProfesorAdmin(p,ahora){
-  const anuncios=p.anuncios||[],deudas=anuncios.reduce((total,a)=>total+cobrosEnDeudaAdmin(a),0);
+function cifrasProfesorAdmin(p,ahora=Date.now(),debe){
+  const anuncios=p.anuncios||[],deudas=Number.isFinite(debe)?debe:porCobrarAdmin([p],ahora).debe;
   return {publicados:anuncios.filter(a=>p.estado==='aprobado'&&vigenciaAnuncio(a,ahora)==='publicado').length,
     revision:anuncios.filter(a=>a.estado==='en_revision').length,deudas,alumnos:p.alumnos_conectados,alcance:p.ultimos_30_dias?.vieron};
 }
 function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
+  const textoCifra=(v,i)=>v==null?'—':i===2?pesosClase(Number(v)||0):Number(v).toLocaleString('es-CL');
   const id=esc(p.user_id),nombre=esc(p.nombre||'Sin nombre'),estado=p.estado;
   if(estado==='pendiente'){
     const fecha=p.solicitado_at&&Number.isFinite(Date.parse(p.solicitado_at))
@@ -458,7 +487,7 @@ function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
   }
   const etiqueta={aprobado:'Activo',suspendido:'Pausado',rechazado:'Rechazado'}[estado]||estado;
   const valores=[cifras.publicados,cifras.revision,cifras.deudas,cifras.alumnos,cifras.alcance];
-  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${v==null?'—':Number(v).toLocaleString('es-CL')}</b></span>`).join('');
+  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${esc(textoCifra(v,i))}</b></span>`).join('');
   return `<details class="adm-prof-fila" data-admin-persona="${id}"><summary>
     <span class="adm-prof-nombre">${nombre}</span><span class="adm-prof-estado">${esc(etiqueta)}</span>${celdas}<span class="adm-prof-flecha" aria-hidden="true">›</span></summary>
     ${fichaAdminProfesorHTML(p)}</details>`;
@@ -485,7 +514,7 @@ function fichaAdminProfesorHTML(p){
   const borradores=(p.anuncios||[]).filter(a=>a.estado==='borrador').length;
   const alumnos=Number(p.alumnos_conectados)||0,visible=p.panel_alumnos!==false;
   const historial=Array.isArray(p.historial)?p.historial:null;
-  const fecha=f=>Number.isFinite(new Date(f).getTime())?new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Santiago'}).format(new Date(f)):'';
+  const fecha=fechaHoraClaseAdmin;
   return `<div class="admin-hig-ficha-cuerpo">
     ${p.correo?`<p>Correo · ${esc(p.correo)}</p>`:''}
     <div data-admin-directorio="${id}"></div>

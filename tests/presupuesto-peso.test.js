@@ -23,23 +23,88 @@ const {minificarJs,minificarCss}=require('../bin/minificar-dist.js');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
 const TOPES={
-  'data.js':65*KB,
+  // +1 KB (26-12-2026): las 45 carreras de la UFRO (#2857), solo nombres; no
+  // se puede diferir hasta partir data.js por universidad (mejora 23).
+  // +1 KB (26-12-2026): las 39 carreras de la ULS (#2781), solo nombres; mismo
+  // motivo que la UFRO.
+  // Las 32 carreras de la UTEM (#2796) caben en ese mismo +1 KB (66,3 KB).
+  // +1 KB (26-12-2026): las 37 carreras de la UNAP (#2914), solo nombres; mismo
+  // motivo que la UFRO.
+  'data.js':68*KB,
   'engine.js':26*KB,
-  'app.js':346*KB,
+  // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
+  // si topan. El armador a mano los necesita antes de que baje optimizador.js.
+  // +1 KB (27-12-2026): Perfil muestra y encuentra las mismas herramientas que la
+  // llave de Inicio; las pantallas nuevas van en herramientas.js.
+  // +1 KB (27-12-2026): los avisos de Amigos dicen cuando no se pudieron prender o
+  // apagar. main estaba en 347,0.
+  // +1 KB (27-12-2026): los importadores dicen qué no pudieron leer (#3053). Con lo
+  // que entró a la vez (#3051) quedó en 348,3 y frenaba el deploy.
+  // +2 KB (28-12-2026): la barra y las tarjetas del armador en computador, las
+  // mismas con secciones o a mano y en todas las U (armador-computador.js). main
+  // estaba en 348,3; se borraron la lista de secciones y la de guardados repetidas.
+  'app.js':351*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
-  'app-session.js':33*KB,
+  // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
+  // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
+  // +1 KB (27-12-2026): distinguir «sin internet» de «GradeHub no responde» al
+  // entrar. main estaba en 33,9; el mensaje sale antes de poder bajar otra cosa.
+  'app-session.js':35*KB,
   'marketplace.js':88*KB,
   // Diferido: se baja al abrir Clases, Alumnos o Admin (cargarPanelProfesor).
   'profesor.js':112*KB,
   // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
   'wrapped.js':26*KB,
+  // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
+  // +7 KB (24-12-2026): la ruta crítica (ruta.js) y su pantalla. No se puede
+  // separar: la usa la primera vista del plan. No toca lo que baja al abrir.
+  // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
+  // +4 KB (30-12-2026): el tablero a pantalla completa, probar un major y mover un
+  // ramo de semestre (tablero.js). No toca lo que baja al abrir.
+  'plan-carrera.js':24*KB,
+  // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
+  // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
+  // que baja al abrir la app.
+  'optimizador.js':20*KB,
+  // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
+  'lector-horario.js':17*KB,
+  // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
+  // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
+  // +1 KB (27-12-2026): la imagen del horario para compartir salió de app.js.
+  'hojas.js':22*KB,
+  // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
+  // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
+  'herramientas.js':27*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
-  'render-agenda.js':19*KB,
+  // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
+  // total al abrir no cambia de tope.
+  // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
+  // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
+  'render-agenda.js':23.1*KB,
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
-const TOPE_AL_ABRIR=754*KB;
+// +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
+// simple y conteo de unidades). main estaba en 754,0 de 754; suman 0,4 y van en
+// el motor, que se necesita para mostrar cualquier promedio.
+// +2 KB (26-12-2026): el armador recuerda en el equipo los ramos, los ajustes y la
+// grilla a mano. main estaba en 754,5 y suma 1,4. No se difiere: hay que leerlo
+// antes de pintar, en todas las U; elegir cuántos ramos y los cupos del semestre
+// pasado sí van en optimizador.js.
+// +2 KB (26-12-2026): el armador de computador en tres columnas, también a mano y
+// en todas las U. main estaba en 756,8 y suma 1,3: es la pantalla y sus estilos.
+// +2 KB (26-12-2026): lo mismo de app.js y sus estilos; main estaba en 758,9.
+// +1 KB (27-12-2026): lo mismo de app.js; main estaba en 760,9 y suma 0,4.
+// +1 KB (27-12-2026): lo mismo de app.js y app-session.js; main estaba en 760,9.
+// +1 KB (27-12-2026): los importadores (Canvas, horario, programa) dicen qué no
+// pudieron leer, con «Reintentar». main estaba en 761,4 y suma 0,8.
+// +3 KB (28-12-2026): lo mismo de app.js y sus estilos; main estaba en 762,9.
+// +1,5 KB (30-12-2026): los estilos del tablero de «Planifica tu carrera»; main estaba
+// en 765,3 y styles.css no se puede bajar por partes.
+// +1 KB (30-12-2026): «Ya lo aprobé» en el armador y la lista «Aprobados sin nota»
+// del Historial. con el tablero de arriba ya publicado, suma 1,0: los dos se ven sin abrir nada.
+const TOPE_AL_ABRIR=768.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -49,5 +49,14 @@ const externa=(tenant,docente)=>q(`insert into ramo_calificaciones_externas(fuen
  await soy(1);
  const una=(await q("select ramo_resumen_publico('uc','ics101') j"))[0].j;
  assert.equal(una.total,1);assert.deepEqual(una.etiquetas,[{id:'interesante',n:1}],'etiquetas desde una opinión');
+ // Reaplicar un archivo anterior se detiene y no deja funciones viejas.
+ await db.exec('reset role');
+ const funciones=()=>q("select oid::regprocedure::text n,md5(pg_get_functiondef(oid)) h from pg_proc where pronamespace='public'::regnamespace and prokind='f' order by 1");
+ const antes=await funciones();
+ for(const f of ['ramo_calificaciones','calificaciones_etiquetas','ramo_calificaciones_externas']){
+  await assert.rejects(db.exec(read(`supabase/${f}.sql`)),/ya tiene una versión posterior/,f);
+  await db.exec('rollback');
+  assert.deepEqual(await funciones(),antes,f+' no cambió nada');
+ }
  console.log('opiniones-todas-universidades-sql: OK');
 }catch(e){console.error(e);process.exit(1);}})();

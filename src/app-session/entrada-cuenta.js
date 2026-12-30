@@ -22,7 +22,7 @@ async function afterSignup(){
   if(aislamiento.propia&&S.onboardingDone&&S.ramos.length){
     const respaldado=await syncNow();await syncProfile();
     showToast(respaldado
-      ? '✓ Cuenta creada — tus datos están en la nube'
+      ? 'Cuenta creada. Tus datos quedan guardados'
       : 'Tu cuenta se creó y tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión.',!respaldado);
     enterApp();
     if(typeof cargasDeCuenta==='function')cargasDeCuenta();
@@ -90,6 +90,8 @@ async function afterLogin(){
       .catch(e=>registrarErrorArranque(e,'reconciliar'));
     return;
   }
+  // Hasta saber de quién es la copia que queda en S, no se sube nada.
+  if(getCacheOwner()!==uid)_entrandoSinCopia=uid;
   let cloud,ok=true,errorNube=null;
   // Solo la lectura remota es recuperable: si falla, la copia local ya fue
   // normalizada al cargar y además está protegida por el dueño de la caché.
@@ -104,6 +106,7 @@ async function afterLogin(){
   // notas de la otra, y se subían a su cuenta. El typeof es porque la clave vive
   // en app.js y hay tests que cargan solo este bloque.
   if(!mismaCache&&typeof PRE_IMPORT_KEY!=='undefined'){try{localStorage.removeItem(PRE_IMPORT_KEY);}catch(e){}}
+  if(ok)_entrandoSinCopia=null;
   if(ok&&cloud!==null){
     subirTrasEntrar(aplicarNubeAlEntrar(uid,cloud,mismaCache));
   }else if(ok&&mismaCache){
@@ -117,7 +120,7 @@ async function afterLogin(){
   }else if(mismaCache&&S.onboardingDone){
     // Sin red con una copia armada de esta misma cuenta: se entra con ella y
     // la nube se reconcilia después (Sincronización sin pérdidas).
-    showToast('Sin conexión · usando tu copia local');
+    showToast(motivoSinNube(errorNube)+' · usando tu copia local');
   }else{
     // Sin red y sin una copia propia con qué entrar: caché de otra cuenta o
     // sin dueño (dispositivo nuevo, después de entrar con Google o correo), o
@@ -130,7 +133,7 @@ async function afterLogin(){
     // otra persona, y el disco no se toca: se resuelve al entrar con red.
     S=freshState();
     if(typeof registrarErrorArranque==='function')registrarErrorArranque(errorNube,'leer_nube');
-    if(typeof showAppErrorScreen==='function')showAppErrorScreen('leer_nube');
+    if(typeof showAppErrorScreen==='function')showAppErrorScreen('leer_nube',errorNube);
     return;
   }
   if(!vigente())return;
@@ -139,6 +142,8 @@ async function afterLogin(){
   cargasAlEntrar(origen);
   if(ofrecerSinDueno&&getCacheOwner()===uid)ofrecerTraerCacheSinDueno(uid);
 }
+// Con internet y el servidor caído, «Sin conexión» mandaba a revisar el wifi.
+function motivoSinNube(e){return falloDeRed(e)?'Sin conexión':'GradeHub no responde';}
 // Aplica la fila de la nube al entrar. Devuelve qué falta subir: 'local' si
 // este dispositivo tenía algo que la nube no, 'corregida' si normalize()
 // arregló la estructura de la nube, null si no hay nada.
@@ -150,13 +155,17 @@ function aplicarNubeAlEntrar(uid,cloud,mismaCache){
   // La nube YA NO pisa la copia local a ciegas: si este dispositivo tiene
   // algo que no alcanzó a subir (una nota anotada sin conexión), se conserva
   // y se sube. Ver «Sincronización sin pérdidas», más abajo.
+  if(mismaCache){cloud=pestanasAntesDeNube(uid,cloud);reconocerEnvioPropio(uid,cloud);}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
-  const {estado,subir}=mismaCache?reconciliarAlEntrar(uid,S,nube,cloud):{estado:nube,subir:false};
+  const {estado,subir,sigue}=mismaCache?reconciliarAlEntrar(uid,S,nube,cloud):{estado:nube,subir:false};
   const anterior=S;
+  if(mismaCache)seguirRamoAbiertoSync(emparejarNuevosSync(leerBaseSync(uid),S,nube).ids);
   S=estado;
-  // Una fusión con lo local sale del S anterior (pestanas.js). Cuando manda la
-  // nube tal cual, no: otra pestaña lo leería como borrados.
-  if(estado!==nube&&typeof continuarPestana==='function')continuarPestana(anterior);
+  // Una fusión con lo local sale del S anterior (pestanas.js), y una nube igual
+  // a lo local también: sin decirlo, abrir una segunda pestaña cortaba la cadena
+  // y la primera pisaba después lo que se anotara en ella. Cuando manda la nube
+  // tal cual, no: otra pestaña lo leería como borrados.
+  if((estado!==nube||sigue)&&typeof continuarPestana==='function')continuarPestana(anterior);
   try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   // Si normalize() corrigió la estructura de un ramo de la nube (una pauta
   // nuestra mal publicada, evaluaciones repetidas), esa corrección también
@@ -197,7 +206,7 @@ async function respaldarCopiaSinFila(){
   const respaldado=await syncNow();
   showToast(respaldado
     ? 'Recuperamos tu copia local y la respaldamos en la nube'
-    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e inténtalo de nuevo con internet.',!respaldado);
+    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e intenta de nuevo con internet.',!respaldado);
 }
 // La lectura de la nube cuando Inicio ya está en pantalla con la copia local.
 // Toma el candado de las subidas (_subida) mientras lee y reconcilia: una
@@ -209,20 +218,28 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
   while(_subida){try{await _subida;}catch(e){}}
   if(!vigente())return;
   let resultado=null,pedida=false;
+  // Sin señal, la lectura puede tardar medio minuto en darse por vencida. El
+  // aviso sale antes, una sola vez, y dice «lenta» mientras no se sepa más.
+  let avisado=alVolver;
+  const avisar=texto=>{if(avisado||!vigente())return;avisado=true;showToast(texto+' · usando tu copia local');};
+  if(navigator.onLine===false)avisar('Sin conexión');
+  const reloj=setTimeout(()=>avisar(navigator.onLine===false?'Sin conexión':'Conexión lenta'),6000);
   _subida=(async()=>{
     // Si la nube sigue en la versión de la base, no se baja entera
     // (nubeSinCambios): se reconcilia contra la base, que es la misma fila.
-    let cloud=await nubeSinCambios(uid,leerBaseSync(uid));
+    const base=leerBaseSync(uid);
+    let cloud=await nubeSinCambios(uid,base);
     if(!vigente())return false;
     if(!cloud)try{cloud=await loadFromCloud();}
-    catch(e){if(vigente()&&!alVolver)showToast('Sin conexión · usando tu copia local');return false;}
+    catch(e){avisar(motivoSinNube(e));return false;}
     if(!vigente())return false;
+    cloud=nubeNoAtrasada(uid,base,cloud);
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).
-    if(modalAbiertoSync()){resultado='modal';return false;}
+    if(modalAbiertoSync()||cloud&&cambiaRamoEnUsoSync(leerBaseSync(uid),cloud)){resultado='modal';return false;}
     if(cloud===null){resultado='sinFila';return false;}
     const antes=clonarSync(S);
     resultado=aplicarNubeAlEntrar(uid,cloud,true);
-    if(!igualSync(antes,S)){
+    if(!igualSync(sinRevSync(antes),sinRevSync(S))){
       repintarTrasFusion();
       // Al volver a la app, que se note por qué cambió lo que estaba en pantalla.
       if(alVolver)showToast('Actualizamos con lo que anotaste en otro dispositivo');
@@ -232,7 +249,7 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
     return true;
   })();
   try{await _subida;}
-  finally{_subida=null;if(_otraSubida){_otraSubida=false;pedida=true;}}
+  finally{clearTimeout(reloj);_subida=null;if(_otraSubida){_otraSubida=false;pedida=true;}}
   if(resultado==='modal'){
     if(pedida)syncToCloud();
     // Al volver a la app no se insiste: se trae en la próxima vuelta.
@@ -250,6 +267,8 @@ function tareasConEstadoAlEntrar(){
   // nativa se anota que esta cuenta la usa.
   if(typeof marcarAppNativaUsada==='function')marcarAppNativaUsada();
   if(typeof mostrarInvitacionAppWeb==='function')mostrarInvitacionAppWeb();
+  // Con el enlace de un ramo esperando, la invitación de arriba no sale (cursoPendiente).
+  if(typeof abrirCursoPendiente==='function')abrirCursoPendiente();
   // No bloquea la entrada: es una lectura de red y la app ya está en pantalla.
   // Si llega con algo, repinta y lo dice — una pauta no aparece en silencio.
   aplicarConsensoAuto().then(n=>{

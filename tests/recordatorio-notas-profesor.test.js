@@ -23,6 +23,9 @@ run("currentUser={id:'otra-cuenta'}");assert.equal(lista().length,0,'otra cuenta
 preparar([ramo('b',[nota('NB','2026-11-01')])]);run("currentUser={id:'alumno-b'};recordatoriosProfesorContexto={cuenta:currentUser.id,ramos:new Set(['b'])}");assert.equal(lista().length,1);
 for(const final of [{cierre:{tenant:'uc'}},{notaOficial:5},{avgOverride:5}]){Object.assign(ctx.ramos[0],final);assert.equal(lista().length,0,'ramo cerrado no recuerda al profesor');for(const k of Object.keys(final))delete ctx.ramos[0][k];}
 run("S.tipoCuenta='profesor'");assert.equal(lista().length,0);run("S.tipoCuenta='estudiante'");
+// 22:30 del 3 de nov en Chile: «hoy» es el día de Chile, no el del teléfono (ni UTC).
+preparar([ramo('c',[nota('hoy-chile','2026-11-03'),nota('ayer-chile','2026-11-02')])]);run("currentUser={id:'alumno-c'};recordatoriosProfesorContexto={cuenta:currentUser.id,ramos:new Set(['c'])}");ctx.nocheChile=new Date('2026-11-04T01:30:00Z');
+assert.deepEqual(JSON.parse(run('JSON.stringify(pendientesRecordatorioProfesor(nocheChile).map(e=>e.nota.id))')),['ayer-chile'],'la evaluación de hoy en Chile aún no se rinde');
 (async()=>{
  ctx.caja={isConnected:true,querySelectorAll(){return[]}};run("var supabaseClient={rpc:async()=>({error:{code:'PGRST202'}})}");await run('actualizarRecordatoriosProfesorHome(caja,hoy)');assert.equal(run('ramosRecordatorioProfesor().size'),0,'sin RPC no rompe Inicio');
  run("supabaseClient={rpc:()=>new Promise(r=>globalThis.resolver=r)};var pendiente=actualizarRecordatoriosProfesorHome(caja,hoy)");run("currentUser={id:'tercera-cuenta'};resolver({data:[{ramos:['a']}]})");await run('pendiente');assert.equal(run('ramosRecordatorioProfesor().size'),0,'respuesta anterior no pinta otra cuenta');

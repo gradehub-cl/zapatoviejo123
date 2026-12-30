@@ -2,7 +2,7 @@
 // GRADEHUB_APP permite ejecutar estos mismos casos contra el árbol anterior.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const root=__dirname+'/../';
-const source=['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(f==='app.js'?(process.env.GRADEHUB_APP||root+f):root+f,'utf8')).join('\n');
+const source=['data.js','engine.js','app.js','herramientas.js','app-session.js'].map(f=>fs.readFileSync(f==='app.js'?(process.env.GRADEHUB_APP||root+f):root+f,'utf8')).join('\n');
 function kit(){
   const ids={},writes=[];
   function node(){return {innerHTML:'',value:'',textContent:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},contains(){return false;}},addEventListener(k,fn){this['on'+k]=fn;},setAttribute(){},removeAttribute(){},focus(){this.focused=true;},select(){},appendChild(){},querySelector(){return null;},querySelectorAll(){return [];}};}
@@ -19,11 +19,11 @@ function kit(){
 }
 let failed=0;
 function test(name,fn){try{fn();console.log('OK '+name);}catch(e){failed++;console.error('ERROR '+name+'\n'+e.message);}}
-test('cada grupo aparece una vez, sin perder ninguna de las nueve secciones (Canvas incluida en la UC)',()=>{
+test('cada grupo aparece una vez, sin perder ninguna de las diez secciones (Canvas incluida en la UC)',()=>{
   const k=kit();vm.runInContext('openSettings()',k.ctx);
   const groups=[...k.nav().matchAll(/class="settings-nav-group">([^<]+)/g)].map(m=>m[1]);
   assert.equal(groups.length,3);assert.equal(new Set(groups).size,groups.length);
-  assert.equal(k.buttons().length,9);assert.match(k.nav(),/data-section="canvas"|canvas/);
+  assert.equal(k.buttons().length,10);assert.match(k.nav(),/data-section="canvas"|canvas/);
 });
 test('el buscador encuentra opciones internas, ignora tildes y explica cero resultados',()=>{
   const k=kit();vm.runInContext('openSettings()',k.ctx);
@@ -33,7 +33,7 @@ test('el buscador encuentra opciones internas, ignora tildes y explica cero resu
     assert.deepEqual(k.buttons().map(b=>b.dataset.settingsSection),section?[section]:[]);
     if(!section)assert.match(k.nav(),/No encontramos/);
   }
-  k.get('settings-search').value='';k.get('settings-search').oninput();assert.equal(k.buttons().length,9);
+  k.get('settings-search').value='';k.get('settings-search').oninput();assert.equal(k.buttons().length,10);
 });
 test('buscar no borra lo escrito en el panel ni guarda estado; volver mantiene la consulta',()=>{
   const k=kit();vm.runInContext("openSettings('perfil')",k.ctx);
@@ -67,11 +67,11 @@ test('solo la cuenta de origen email ve y puede abrir Cambiar contraseña',()=>{
     }
   }
 });
-test('el username se cambia desde Ajustes solo en la app y con uno ya elegido',()=>{
-  // Amigos existe solo en la app: en la web la fila no aparece y Ajustes queda igual.
+test('el username se cambia desde Ajustes, en la web y la app, con uno ya elegido',()=>{
+  // Desde el 22-12-2026 Amigos también está en la web.
   const web=kit();vm.runInContext("amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",web.ctx);
-  assert.equal(web.buttons().some(b=>b.dataset.settingsSection==='username'),false);
-  // En la app, sin username todavía, tampoco: se elige en Amigos.
+  assert.equal(web.buttons().some(b=>b.dataset.settingsSection==='username'),true);
+  // Sin username todavía, tampoco: se elige en Amigos.
   const sin=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:null};openSettings()",sin.ctx);
   assert.equal(sin.buttons().some(b=>b.dataset.settingsSection==='username'),false);
   const k=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",k.ctx);
@@ -106,7 +106,7 @@ test('sin origen, la flecha sigue llevando al índice de Ajustes',()=>{
   const k=kit();let cerrado=0;vm.runInContext('closeModal=()=>{__cerrado()}',Object.assign(k.ctx,{__cerrado:()=>cerrado++}));
   vm.runInContext("openSettings('calendario')",k.ctx);
   assert.match(k.html(),/aria-label="Volver a Ajustes"/);
-  k.get('back').onclick();assert.equal(cerrado,0);assert.equal(k.buttons().length,9,'vuelve a la lista de secciones (con Canvas: cuenta UC con sesión)');
+  k.get('back').onclick();assert.equal(cerrado,0);assert.equal(k.buttons().length,10,'vuelve a la lista de secciones (con Canvas: cuenta UC con sesión)');
 });
 test('la pestaña Perfil abre cada sección pidiendo volver a Perfil',()=>{
   const src=fs.readFileSync(root+'src/app/perfil-pestana.js','utf8');

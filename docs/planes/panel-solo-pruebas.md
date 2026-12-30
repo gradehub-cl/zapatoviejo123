@@ -1,5 +1,8 @@
 # Solo pruebas: clasificación explícita
 
+> Implementado en #1002 (2026-11-04): `src/data/panel-tipos-evaluacion.js` y
+> `src/profesor/alumnos-solo-pruebas.js`. Lo de abajo es la propuesta original.
+
 Auditoría 2026-11-04: las categorías no traen un tipo académico general. `type`
 en el motor identifica reglas, no prueba/laboratorio/tarea. El clasificador de
 Canvas usa nombres para emparejar calendarios; no se reutilizará para inferir

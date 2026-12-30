@@ -5,7 +5,7 @@
 // Ingeniería Civil sale de la página «Plan de estudios» de su escuela
 // (eic.pucv.cl, plan 2021, leído el 2026-11-27) y queda como estaba. Las demás
 // salen del PDF «Plan de Estudio» que enlaza la ficha de cada carrera en
-// pucv.cl/pucv/pregrado (leídos el 2026-12-14), con el decreto (DRA) vigente que
+// pucv.cl/pucv/pregrado (leídos el 2026-12-14 y el 2026-12-22), con el decreto (DRA) vigente que
 // trae cada PDF. Solo SUGIERE los ramos del semestre: el estudiante confirma y
 // edita.
 //
@@ -53,6 +53,20 @@ MALLAS_PUCV_EXTRA['PUCV-ARQUITECTURA']={
   11:['Titulación 2'],
 };
 
+// Diseño · https://www.pucv.cl/pucv/site/docs/20150608/20150608161054/diseno_act__1_.pdf
+MALLAS_PUCV_EXTRA['PUCV-DISENO']={
+  1:['Taller de Observación, Fundamento y Forma','Taller de Amereida 1','Cultura del Cuerpo 1','Geometría del Espacio','Antropología Cristiana'],
+  2:['Taller del Oficio 1','Taller de Amereida 2','Cultura del Cuerpo 2','Ética Cristiana'],
+  3:['Taller del Oficio 2','Taller de Amereida 3','Cultura del Cuerpo 3'],
+  4:['Taller del Oficio 3','Taller de Amereida 4','Cultura del Cuerpo 4'],
+  5:['Taller Disciplinar 1','Taller de Amereida 5','Cultura del Cuerpo 5','Espacio Geométrico','Inglés 1'],
+  6:['Taller Disciplinar 2','Taller de Amereida 6','Cultura del Cuerpo 6','Inglés 2'],
+  7:['Taller Disciplinar 3','Taller de Amereida 7','Cultura del Cuerpo 7','Inglés 3'],
+  8:['Taller Disciplinar 4','Inglés 4'],
+  9:['Taller de Titulación'],
+  10:['Proyecto de Título'],
+};
+
 // Licenciatura en Arte · https://www.pucv.cl/pucv/site/docs/20150608/20150608163933/licenciatura_en_arte_act__1_.pdf
 MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-ARTE']={
   1:['El Conocimiento del Arte 1','Historia de las Formas 1','Dibujo 1','Escultura 1','Pintura 1','Tecnologías de la Imagen 1','Lecturas de Poetas 1'],
@@ -89,7 +103,7 @@ MALLAS_PUCV_EXTRA['PUCV-PEDAGOGIA-EN-MATEMATICAS']={
 MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-MATEMATICAS']={
   1:['Cálculo 1','Álgebra','Geometría Analítica y Vectorial','Antropología Cristiana'],
   2:['Cálculo 2','Álgebra Lineal 1','Programación','TIC y Quehacer Matemático','Ética Cristiana'],
-  3:['Cálculo 3','Teoría de Números','Metodos Númericos y Ecuaciones Diferenciales','Álgebra Lineal 2'],
+  3:['Cálculo 3','Teoría de Números','Métodos Numéricos y Ecuaciones Diferenciales','Álgebra Lineal 2'],
   4:['Análisis Real','Estructuras Algebraicas 1','Cálculo 4','Probabilidades'],
   5:['Espacios Métricos','Métodos Numéricos','Estructuras Algebraicas 2','Inglés 1','Mecánica Clásica','Inferencia Estadística','Procesos Estocásticos Aplicados'],
   6:['Medida e Integración','Geometría Diferencial','Inglés 2','Física Moderna','Modelos Lineales','Series de Tiempo'],
@@ -155,7 +169,7 @@ MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-BIOLOGIA']={
   2:['Biología Celular','Diversidad de Plantas','Matemática 2: Principios de Cálculo','Física 2: Ondas y Electromagnetismo','Química Orgánica'],
   3:['Biología y Genética Molecular','Ecofisiología de Plantas','Diversidad Animal','Bioquímica','Ética Cristiana','Inglés 1'],
   4:['Microbiología','Ecología','Anatomía Comparada','Bioestadística','Inglés 2'],
-  5:['Inmunología','Genética de Poblaciones y Evolución','Fisiología Comparada','Principios de Bioinformatica','Inglés 3'],
+  5:['Inmunología','Genética de Poblaciones y Evolución','Fisiología Comparada','Principios de Bioinformática','Inglés 3'],
   6:['Aplicaciones e Innovaciones Biológicas','Elaboración de Proyectos de Investigación','Biología del Desarrollo y Reproducción Animal','Métodos de Investigación en Biología','Inglés 4'],
   7:['Unidad de Investigación 1'],
   8:['Unidad de Investigación 2','Epistemología, Bioética y Comunicación de las Ciencias'],
@@ -172,7 +186,7 @@ MALLAS_PUCV_EXTRA['PUCV-PEDAGOGIA-EN-QUIMICA-Y-CIENCIAS-NATURALES']={
   7:['Evaluación del y para el Aprendizaje','Práctica Docente Intermedia','Química Física 2','Didáctica de la Química 2','Inglés 4'],
   8:['Identidad Profesional Docente','Políticas Públicas Educativas y Gestión Escolar','Ciencias Integradas','Química Analítica','Química de los Seres Vivos','Medio Ambiente y Sostenibilidad'],
   9:['Formulación de Proyectos Científicos Escolares','Investigación de la Práctica Educativa en Ciencias','Química y Ciudadanía','Diseño de Materiales Didácticos en Ciencias','Estrategias Discursivas para Comunicar y Enseñar el Conocimiento Disciplinar'],
-  10:['Práctica Docente Final','Trabajo de Titulo'],
+  10:['Práctica Docente Final','Trabajo de Título'],
 };
 
 // Bioquímica · https://www.pucv.cl/pucv/site/docs/20150609/20150609225712/bioquimica_act.pdf
@@ -241,6 +255,19 @@ MALLAS_PUCV_EXTRA['PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA']={
   6:['Métodos de Radiodiagnóstico 2','Ecografía General','Garantía y Control de Calidad en Radiodiagnóstico','Salud Pública y Epidemiología','Inglés 3'],
   7:['Tomografía Computada','Medicina Nuclear y Radiofarmacia','Imagenología Mamaria','Imagenología Clínica 1','Metodología de la Investigación','Inglés 4'],
   8:['Resonancia Magnética','Radioterapia','Procedimientos Endovasculares Guiados por Imagen','Imagenología Clínica 2','Investigación en Salud y Bioética','Gestión y Aseguramiento de la Calidad en Salud'],
+  9:['Trabajo de Título'],
+};
+
+// Tecnología Médica mención Oftalmología · https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_oftalmologia_2025__2_.pdf
+MALLAS_PUCV_EXTRA['PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA']={
+  1:['Anatomía Humana','Biología Celular y Molecular','Bioseguridad','Fundamentos de Matemática','Introducción a la Tecnología Médica','Antropología Cristiana'],
+  2:['Fisiología Humana','Fundamentos de Histología, Embriología y Genética','Química General y Orgánica','Física 1','Humanización de la Salud','Ciencia de Datos e Inteligencia Artificial en Salud','Ética Cristiana'],
+  3:['Fisiopatología','Fundamentos de Microbiología, Parasitología e Inmunología','Bioquímica','Física 2','Habilidades Clínicas'],
+  4:['Morfofisiología y Métodos de Exploración Ocular','Farmacología','Óptica Clínica','Iniciación Científica y Medicina Basada en Evidencia','Inglés 1'],
+  5:['Semiología Ocular','Glaucoma','Optometría 1','Estrabismo 1','Bioestadística y Estadística en Salud','Inglés 2'],
+  6:['Neuroftalmología y Técnicas Campimétricas','Exámenes Refractivos y Procedimientos de Apoyo 1','Optometría 2','Estrabismo 2','Salud Pública y Epidemiología','Inglés 3'],
+  7:['Imagenología Ocular','Clínica Oftalmológica 1','Exámenes Refractivos y Procedimientos de Apoyo 2','Gestión de Unidades Oftalmológicas','Metodología de la Investigación','Inglés 4'],
+  8:['Clínica Oftalmológica 2','Contactología','Rehabilitación Visual','Investigación en Salud y Bioética','Gestión y Aseguramiento de la Calidad en Salud'],
   9:['Trabajo de Título'],
 };
 
@@ -333,7 +360,7 @@ MALLAS_PUCV_EXTRA['PUCV-OCEANOGRAFIA']={
   3:['Ecología de Comunidades Marinas','Física General Mecánica','Cálculo Diferencial e Integral','Meteorología y Cambio Climático','Inglés 2'],
   4:['Métodos Estadísticos','Química Analítica','Álgebra Lineal','Instrumental para Ciencias del Mar','Inglés 3','Ética Cristiana'],
   5:['Metodología de la Investigación','Oceanografía Biológica','Oceanografía Química','Ondas y Oscilaciones en el Océano','Sistema Tierra: Procesos Exógenos','Inglés 4'],
-  6:['Desarrollo Sostenible','Programación','Ciclos Biogeoquímicos','Dinámica de Fluídos en el Océano','Geología y Geofísica Marina','Percepción Remota y SIG'],
+  6:['Desarrollo Sostenible','Programación','Ciclos Biogeoquímicos','Dinámica de Fluidos en el Océano','Geología y Geofísica Marina','Percepción Remota y SIG'],
   7:['Contaminación Marina e Impacto Ambiental','Formulación de Proyectos de Investigación','Procesamiento y Análisis de Datos','Sistemas y Procesos en Columna de Agua'],
   8:['Manejo y Conservación de Zonas Costeras','Modelación Numérica y Estadística','Diseño y Ejecución de Campañas Oceanográficas','Hidrografía'],
   9:['Seminario de Titulación 1'],
@@ -373,7 +400,7 @@ MALLAS_PUCV_EXTRA['PUCV-INGENIERIA-COMERCIAL']={
   1:['Administración de Empresas','Entorno Legal de los Negocios 1','Introducción a la Economía','Taller de Expresión Oral y Escrita 1','Taller Técnicas de Estudio 1','Matemáticas para Dirección de Empresas 1'],
   2:['Dirección de Empresas','Microeconomía 1','Taller Habilidades Sociales','Análisis Cuantitativo 1','Matemáticas para Dirección de Empresas 2'],
   3:['Matemáticas Financieras','Macroeconomía 1','Tecnologías 1','Análisis Cuantitativo 2','Antropología Cristiana','Inglés 1'],
-  4:['Administración de Negocios','Contabilidad Financiera','Econometría','Tecnologías 2','Taller Expresión Oral y Escrita 2','Taller Pensamiento Critico y Toma de Decisiones','Inglés 2'],
+  4:['Administración de Negocios','Contabilidad Financiera','Econometría','Tecnologías 2','Taller Expresión Oral y Escrita 2','Taller Pensamiento Crítico y Toma de Decisiones','Inglés 2'],
   5:['Gestión de Creatividad e Innovación','Contabilidad Administrativa','Microeconomía 2','Introducción a la Investigación de Operaciones','Introducción a la Investigación de Mercados','Metodología de Investigación en Organizaciones'],
   6:['Dirección de Personas 1','Finanzas 1','Macroeconomía 2','Producción y Operaciones 1','Marketing 1'],
   7:['Dirección de Personas 2','Finanzas 2','Economía Internacional','Producción y Operaciones 2','Marketing 2'],
@@ -652,7 +679,7 @@ MALLAS_PUCV_EXTRA['PUCV-INTERPRETACION-MUSICAL-MENCION-INSTRUMENTO-PRINCIPAL']={
 // Pedagogía en Filosofía · https://www.pucv.cl/pucv/site/docs/20150611/20150611140207/pedagogia_en_filosofia_act__1_.pdf
 MALLAS_PUCV_EXTRA['PUCV-PEDAGOGIA-EN-FILOSOFIA']={
   1:['Historia de la Filosofía Antigua 1','Introducción a la Filosofía','Lógica 1','Análisis de Textos','Estrategias Discursivas para Acceder al Conocimiento Disciplinar','Antropología Cristiana'],
-  2:['Historia de la Filosofía Antigua 2','Filosofía de la Naturaleza','Lógica 2','Fundamentos de las Lenguas Clásicas','Didáctica de la Filosofia 1','Taller de Psicología del Aprendizaje'],
+  2:['Historia de la Filosofía Antigua 2','Filosofía de la Naturaleza','Lógica 2','Fundamentos de las Lenguas Clásicas','Didáctica de la Filosofía 1','Taller de Psicología del Aprendizaje'],
   3:['Historia de la Filosofía Medieval 1','Antropología 1','Latín 1 o Griego 1','Práctica Docente Inicial','Educar en y para la Diversidad','Taller de Aprendizaje y Desarrollo Adolescente','Ética Cristiana'],
   4:['Historia de la Filosofía Medieval 2','Antropología 2','Latín 2 o Griego 2','Fundamentos Filosóficos y Sociales de la Educación','Filosofía del Lenguaje','Psicología Social Aplicada en la Escuela y su Comunidad','Inglés 1'],
   5:['Historia de la Filosofía Moderna 1','Epistemología','Metafísica 1','Autores Griegos o Autores Latinos','Inglés 2'],
@@ -661,6 +688,18 @@ MALLAS_PUCV_EXTRA['PUCV-PEDAGOGIA-EN-FILOSOFIA']={
   8:['Historia de la Filosofía Contemporánea 2','Ética 2','Estética','Teología Natural','Didáctica de la Filosofía 3','Identidad Profesional Docente','Políticas Públicas Educativas y Gestión Escolar'],
   9:['Trabajo de Titulación','Investigación Educativa y Pedagógica','Estrategias Discursivas para Comunicar y Enseñar el Conocimiento Disciplinar','Inglés 4'],
   10:['Práctica Docente Final'],
+};
+
+// Licenciatura en Filosofía · https://www.pucv.cl/pucv/site/docs/20150611/20150611141119/licenciatura_en_filosofia_act__1_.pdf
+MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-FILOSOFIA']={
+  1:['Historia de la Filosofía Antigua 1','Introducción a la Filosofía','Lógica 1','Análisis de Textos','Estrategias Discursivas para Acceder al Conocimiento Disciplinar','Antropología Cristiana'],
+  2:['Historia de la Filosofía Antigua 2','Filosofía de la Naturaleza','Lógica 2','Fundamentos de las Lenguas Clásicas'],
+  3:['Historia de la Filosofía Medieval 1','Antropología 1','Griego 1','Ética Cristiana','Inglés 1'],
+  4:['Historia de la Filosofía Medieval 2','Antropología 2','Filosofía del Lenguaje','Griego 2','Inglés 2'],
+  5:['Historia de la Filosofía Moderna 1','Epistemología','Metafísica 1','Autores Griegos','Latín 1','Inglés 3'],
+  6:['Historia de la Filosofía Moderna 2','Filosofía Política','Metafísica 2','Latín 2','Inglés 4'],
+  7:['Historia de la Filosofía Contemporánea 1','Ética 1','Autores Latinos','Proyecto de Tesis'],
+  8:['Historia de la Filosofía Contemporánea 2','Ética 2','Estética','Teología Natural','Tesis'],
 };
 
 // Pedagogía en Historia, Geografía y Ciencias Sociales · https://www.pucv.cl/pucv/site/docs/20150611/20150611142531/pedagogia_en_historia__geografia_y_ciencias_sociales_act__1_.pdf
@@ -701,6 +740,30 @@ MALLAS_PUCV_EXTRA['PUCV-PEDAGOGIA-EN-CASTELLANO-Y-COMUNICACION']={
   8:['Análisis del Discurso','Literaturas y Estéticas Contemporáneas','Literatura Hispanoamericana Contemporánea','Investigación Educativa y Pedagógica','Políticas Públicas Educativas y Gestión Escolar'],
   9:['Temas de la Literatura Chilena','Trabajo de Titulación','Taller de Uso Estratégico de la Voz y del Espacio en Contextos Escolares','Identidad Profesional Docente'],
   10:['Práctica Docente Final'],
+};
+
+// Licenciatura en Lingüística y Literatura Hispanoamericana · https://www.pucv.cl/pucv/site/docs/20150611/20150611144523/licenciatura_en_linguistica_y_literatura_hispanoamericana_act.pdf
+MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-LINGUISTICA-Y-LITERATURA-HISPANOAMERICANA']={
+  1:['Taller de Comprensión: Oral y Escrita','Lenguaje, Cognición y Sociedad','Introducción a los Estudios Gramaticales','Introducción a los Estudios Literarios','Literatura y Mundo Antiguo','Antropología Cristiana'],
+  2:['Taller de Producción Oral y Escrita','Gramática Descriptiva 1','Introducción al Estudio del Texto','Literatura y Cultura Moderna','Ética Cristiana'],
+  3:['Teorías de la Comprensión del Discurso','Teorías de la Producción del Discurso','Gramática Descriptiva 2','Conformación de la Literatura y la Cultura Hispana','Inglés 1'],
+  4:['Literaturas de las Américas 1','Gramática del Texto','Genealogías Poéticas','Conformación de las Literaturas Hispanoamericanas','Literaturas Nacionales Hispanoamericanas','Inglés 2'],
+  5:['Literaturas de las Américas 2','Géneros Discursivos','Lexicología y Semántica','Temas de la Literatura Chilena','Literatura de las Vanguardias Hispanoamericanas','Literatura, Sociedad e Ideología','Inglés 3'],
+  6:['Metodología de la Investigación en Literatura','Análisis del Discurso','Literaturas y Estéticas Contemporáneas','Literaturas Hispanoamericanas Contemporáneas','Inglés 4'],
+  7:['Crítica, Cultura y Literatura Hispanoamericana','Seminario de Especialidad en Literatura','Comunicación Multimedial'],
+  8:['Seminario de Graduación'],
+};
+
+// Licenciatura en Lingüística Aplicada · https://www.pucv.cl/pucv/site/docs/20150611/20150611144523/licenciatura_en_linguistica_aplicada_act.pdf
+MALLAS_PUCV_EXTRA['PUCV-LICENCIATURA-EN-LINGUISTICA-APLICADA']={
+  1:['Taller de Comprensión: Oral y Escrita','Lenguaje, Cognición y Sociedad','Introducción a los Estudios Gramaticales','Introducción a los Estudios Literarios','Literatura y Mundo Antiguo','Antropología Cristiana'],
+  2:['Taller de Producción Oral y Escrita','Gramática Descriptiva 1','Introducción al Estudio del Texto','Literatura y Cultura Moderna','Ética Cristiana'],
+  3:['Teorías de la Comprensión del Discurso','Teorías de la Producción del Discurso','Gramática Descriptiva 2','Conformación de la Literatura y la Cultura Hispana','Inglés 1'],
+  4:['Introducción a la Lingüística Aplicada','Gramática del Texto','Genealogías Poéticas','Conformación de las Literaturas Hispanoamericanas','Literaturas Nacionales Hispanoamericanas','Inglés 2'],
+  5:['Estudios del Lenguaje en Uso','Géneros Discursivos','Lexicología y Semántica','Temas de la Literatura Chilena','Literatura de las Vanguardias Hispanoamericanas','Literatura, Sociedad e Ideología','Inglés 3'],
+  6:['Metodología de la Investigación en Lingüística','Análisis del Discurso','Literaturas y Estéticas Contemporáneas','Literaturas Hispanoamericanas Contemporáneas','Inglés 4'],
+  7:['Seminario de Especialidad en Lingüística Aplicada','Lingüística Computacional','Comunicación Multimedial'],
+  8:['Seminario de Graduación'],
 };
 
 // Pedagogía en Educación Física · https://www.pucv.cl/pucv/site/docs/20150611/20150611163450/pedagogia_en_educacion_fisica_act__1_.pdf
@@ -1079,4 +1142,25 @@ MALLAS_PUCV_EXTRA['PUCV-PUBLICIDAD']={
   6:['Dirección Creativa','Publicidad Digital','Marketing Digital','Ética y Derecho Digital','Metodologías de la Innovación','Inglés 2'],
   7:['Campaña Creativa','Publicidad e Inteligencia Artificial','Comunicaciones Integradas de Marketing','Producción Digital en Vivo','Innovación y Emprendimiento','Inglés 3'],
   8:['Publicidad Sostenible','Gestión y Reputación Corporativa','Gestión de Proyectos Publicitarios','Proyecto Publicitario Final de Innovación y Emprendimiento','Inglés 4'],
+};
+
+// Siglas de los programas de asignatura que publica la escuela (eic.pucv.cl),
+// una tabla por malla. Solo siglas: los créditos cambiarían el promedio general
+// y van aparte. Detalle: docs/mallas-pucv.md.
+var SIGLAS_PUCV_EXTRA={};
+SIGLAS_PUCV_EXTRA['PUCV-INGENIERIA-CIVIL']={
+  'Desafíos en Ingeniería Civil':'CIV1001', 'Introducción a la Geometría':'CIV1002', 'Introducción a la Física':'FIS1035',
+  'Fundamentos de Matemáticas para Ingeniería':'MAT1001', 'Comunicación Efectiva y Desarrollo Profesional e Integral':'FIN100296', 'Programación Aplicada':'CIV1006',
+  'Álgebra Lineal':'MAT1004', 'Física para Ingeniería':'FIS1002', 'Cálculo Diferencial e Integral':'MAT1002',
+  'Mecánica Estática':'CIV2012', 'Materiales de Ingeniería':'CIV2013', 'Física General Termodinámica y Ondas':'FIS1037',
+  'Cálculo en Varias Variables':'MAT1003', 'Herramientas de Modelado y Topografía':'CIV2010', 'Mecánica Dinámica':'CIV2017',
+  'Física General Electromagnetismo':'FIS1038', 'Ecuaciones Diferenciales':'MAT1005', 'Procesos y Técnicas de Construcción':'CIV2021',
+  'Probabilidad y Estadística':'CIV3025', 'Mecánica de Sólidos':'CIV3022', 'Mecánica de Fluidos':'CIV3023',
+  'Economía':'CIV3024', 'Geomecánica':'CIV3028', 'Análisis Estructural':'CIV3029',
+  'Hidráulica':'CIV3030', 'Métodos Numéricos':'CIV3031', 'Mecánica de Suelos':'CIV4034',
+  'Diseño en Acero':'CIV4035', 'Hidrología':'CIV4036', 'Preparación y Evaluación de Proyectos':'CIV4037',
+  'Diseño de Caminos':'CIV4042', 'Hormigón Armado':'CIV4040', 'Ingeniería Sísmica':'CIV4041',
+  'Planificación y Control de Proyectos':'CIV4043', 'Mecánica de Suelos Aplicada':'CIV5046', 'Ingeniería Sanitaria':'CIV5047',
+  'Legislación Aplicada':'CIV5050', 'Seminario de Ingeniería Civil 1':'CIV5051', 'Proyecto Integrador':'CIV5052',
+  'Seminario de Ingeniería Civil 2':'CIV6055',
 };
