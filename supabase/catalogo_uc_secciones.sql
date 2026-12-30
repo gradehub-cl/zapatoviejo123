@@ -20,6 +20,10 @@ create table if not exists public.catalogo_uc_secciones (
 -- 2027). La tabla ya existe en producción: se cambia la regla del período.
 alter table public.catalogo_uc_secciones drop constraint if exists catalogo_uc_secciones_periodo_check;
 alter table public.catalogo_uc_secciones add constraint catalogo_uc_secciones_periodo_check check(periodo ~ '^20[0-9]{2}-[123]$');
+-- 2026-12-30: 2027-1 se cargó desde un archivo sin estas tres columnas. Null es
+-- «no se sabe», nunca «no». Ya aplicado en producción junto con esa carga.
+alter table public.catalogo_uc_secciones alter column retirable drop not null,
+ alter column ingles drop not null,alter column aprobacion_especial drop not null;
 create index if not exists catalogo_uc_secciones_sigla on public.catalogo_uc_secciones(periodo,sigla);
 alter table public.catalogo_uc_secciones enable row level security;
 revoke all on public.catalogo_uc_secciones from public,anon,authenticated;
