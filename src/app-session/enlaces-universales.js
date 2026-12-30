@@ -37,7 +37,7 @@ function contextoEnlaceUniversal(destino){
     guardarEntradaCentro(new URLSearchParams(destino.query));
     if(!currentUser)pintarSubtituloAuth();
   }
-  if(destino.tipo==='stand'&&typeof guardarFeriaStand==='function')guardarFeriaStand(destino.feria);
+  if(destino.tipo==='stand'){guardarFeriaStand(destino.feria);guardarCanalEntrada('feria-'+destino.feria);}
   if(destino.tipo==='profe'&&typeof guardarProfePendiente==='function'){
     guardarProfePendiente(destino.codigo);
     mostrarContextoInvitacionProfesor();
