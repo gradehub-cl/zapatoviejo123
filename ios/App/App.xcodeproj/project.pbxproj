@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E400000000000000000001 /* AppleSignInPlugin.swift */; };
 		A6E500000000000000000002 /* CanvasPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000001 /* CanvasPlugin.swift */; };
+		A6E500000000000000000012 /* MoodlePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000011 /* MoodlePlugin.swift */; };
 		A6E500000000000000000004 /* CanvasPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000003 /* CanvasPolitica.swift */; };
 		C0A100000000000000000002 /* CompartirPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100000000000000000001 /* CompartirPlugin.swift */; };
 		C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000001 /* PortalUCPlugin.swift */; };
@@ -67,6 +68,7 @@
 /* Begin PBXFileReference section */
 		A6E400000000000000000001 /* AppleSignInPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInPlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000001 /* CanvasPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPlugin.swift; sourceTree = "<group>"; };
+		A6E500000000000000000011 /* MoodlePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodlePlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000003 /* CanvasPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPolitica.swift; sourceTree = "<group>"; };
 		C0A100000000000000000001 /* CompartirPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirPlugin.swift; sourceTree = "<group>"; };
 		C0A200000000000000000001 /* PortalUCPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPlugin.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				A6E800000000000000000006 /* AppShortcuts.strings */,
 				A6E400000000000000000001 /* AppleSignInPlugin.swift */,
 				A6E500000000000000000001 /* CanvasPlugin.swift */,
+				A6E500000000000000000011 /* MoodlePlugin.swift */,
 				A6E500000000000000000003 /* CanvasPolitica.swift */,
 				C0A100000000000000000001 /* CompartirPlugin.swift */,
 				C0A200000000000000000001 /* PortalUCPlugin.swift */,
@@ -330,6 +333,7 @@
 				A6E000000000000000000008 /* WidgetsPlugin.swift in Sources */,
 				A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */,
 				A6E500000000000000000002 /* CanvasPlugin.swift in Sources */,
+				A6E500000000000000000012 /* MoodlePlugin.swift in Sources */,
 				A6E500000000000000000004 /* CanvasPolitica.swift in Sources */,
 				C0A100000000000000000002 /* CompartirPlugin.swift in Sources */,
 				C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */,
