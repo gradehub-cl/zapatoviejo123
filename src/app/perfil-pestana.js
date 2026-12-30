@@ -81,6 +81,7 @@ const PERFIL_ACCIONES={
   ficha:()=>openAvanceCurricular(),
   miuc:()=>traerTodoDePortalUC(),
   fen:()=>traerTodoDeFEN(),
+  uai:()=>traerTodoDeUAI(),
   horario:()=>abrirImportarHorarioBuscacursos(),
   // Como en Ajustes de iOS: cerrar sesión se confirma, porque un toque por
   // error te saca de la app. Las notas quedan en la cuenta.
@@ -103,6 +104,7 @@ const PERFIL_PALABRAS={
   opiniones:'opiniones profesores calificacion dificultad recomendacion toma',
   fechasUC:'fechas pruebas interrogaciones examenes uc buscar',
   pasados:'historial ramos aprobados anteriores ppa promedio acumulado notas finales',
+  uai:'mi uai intranet webcursos importar traer todo ramos horario semestres pasados notas programas',
   miuc:'mi uc portal uc importar traer todo ramos horario semestres pasados notas ficha carga academica',
   horario:'foto horario buscacursos clases salas',
   apariencia:'tema claro oscuro modo color acento fondo',
@@ -148,7 +150,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conWidgets=false,mas=[]}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conUAI=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conWidgets=false,mas=[]}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -158,6 +160,8 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   if(conMiUC)semestre.unshift(['miuc','Traer todo desde Mi UC']);
   // Lo mismo en la FEN, desde Docencia Web (fen-docencia.js).
   if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
+  // Y en la UAI, desde la intranet y Webcursos (uai-intranet.js).
+  if(conUAI)semestre.unshift(['uai','Traer todo desde Mi UAI']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(conPortalNotas)semestre.push(['webcursos',conPortalNotas]);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
@@ -198,6 +202,7 @@ function renderPerfil(){
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
     conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
+    conUAI:typeof uaiDisponible==='function'&&uaiDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conPortalNotas:typeof moodleNotasDisponible==='function'&&moodleNotasDisponible()?portalNotasTenant().nombre:'',
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),

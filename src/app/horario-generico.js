@@ -404,7 +404,9 @@ function ramoCatalogoParaHorario(leido,catalogo,porSigla){
   const exactos=catalogo.filter(x=>claveNombreHorario(x.nombre)===k);
   // Entre los parecidos, solo los más cercanos: «Calcu1o I» es Cálculo I, no II.
   const dist=x=>distanciaTexto(claveNombreHorario(x.nombre),k);
-  const parecidos=catalogo.filter(x=>parecidosNombreHorario(x.nombre,leido.nombre));
+  // Lo que viene de la intranet no tiene errores de lectura: un nombre parecido
+  // («Inglés III» e «Inglés II») es otro ramo.
+  const parecidos=leido.exacto?[]:catalogo.filter(x=>parecidosNombreHorario(x.nombre,leido.nombre));
   const minimo=Math.min(...parecidos.map(dist));
   const candidatos=exactos.length?exactos:parecidos.filter(x=>dist(x)===minimo);
   const nombres=[...new Set(candidatos.map(x=>x.nombre))];

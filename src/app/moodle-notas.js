@@ -205,11 +205,13 @@ function programasPendientesMoodle(cursos){
   const vistos=new Set(),out=[];
   for(const c of cursos||[]){
     const ramo=(S.ramos||[]).find(r=>r.id===c.ramoId);
-    const pdf=(c.programas||[]).find(p=>p&&p.pdf&&Number(p.id)>0);
+    const pdf=c.base64?{id:0,nombre:'Programa oficial'}:(c.programas||[]).find(p=>p&&p.pdf&&Number(p.id)>0);
     if(!ramo||!pdf||vistos.has(ramo.id))continue;
+    // Con ponderaciones ya puestas, el PDF de la intranet no se ofrece.
+    if(c.base64&&(ramo.categorias||[]).length)continue;
     if(typeof ramoTieneProgramaCargado==='function'&&ramoTieneProgramaCargado(ramo))continue;
     vistos.add(ramo.id);
-    out.push({ramoId:ramo.id,nombre:ramo.nombre,recurso:Number(pdf.id),titulo:nombreProgramaMoodle(pdf.nombre)});
+    out.push({ramoId:ramo.id,nombre:ramo.nombre,recurso:Number(pdf.id),titulo:nombreProgramaMoodle(pdf.nombre),...(c.base64?{base64:c.base64}:{})});
   }
   return out;
 }
@@ -317,7 +319,7 @@ function botonSaltarMoodle(){
   fila.insertBefore(b,fila.lastElementChild);
 }
 function pasoNotasMoodle(){
-  const t=_moodleTodo,portal=portalNotasTenant()||{nombre:'Webcursos'};
+  const t=_moodleTodo,portal=t.uai?{nombre:'Mi UAI'}:portalNotasTenant()||{nombre:'Webcursos'};
   // Antes de armar las propuestas: el texto de las partes incompletas lo nombra.
   fuenteNotasRevision=portal.nombre;
   let propuestas=[],yaTienes=0;const usados=new Set();
@@ -353,12 +355,12 @@ function pasoFechasMoodle(){
   return true;
 }
 function pasoProgramasMoodle(){
-  const t=_moodleTodo,portal=portalNotasTenant()||{nombre:'Webcursos'};
+  const t=_moodleTodo,portal=t.uai?{nombre:'Mi UAI'}:portalNotasTenant()||{nombre:'Webcursos'};
   const lista=programasPendientesMoodle(t.cursos);
   if(!lista.length||typeof abrirProgramaPdf!=='function')return false;
   t.programasListos=lista;
   document.getElementById('modal-content').innerHTML=`<h2 class="modal-title" id="modal-titulo">Programas de tus ramos</h2>
-    <p class="modal-desc">Tu profe subió el programa de ${lista.length===1?'este ramo':'estos ramos'} a ${esc(portal.nombre)}. Si lo lees, te proponemos las ponderaciones y las revisas antes de guardar.</p>
+    <p class="modal-desc">${t.uai?'Encontramos el programa de '+(lista.length===1?'este ramo':'estos ramos'):'Tu profe subió el programa de '+(lista.length===1?'este ramo':'estos ramos')+' a '+esc(portal.nombre)}. Si lo lees, te proponemos las ponderaciones y las revisas antes de guardar.</p>
     <div class="agent-ramo-list">${lista.map((p,i)=>`<div class="agent-ramo-row"><span><b>${esc(p.nombre)}</b><small>${esc(p.titulo)}</small></span>
       <button type="button" class="horario-accion" onclick="leerProgramaMoodle(${i})" aria-label="Leer el programa de ${esc(p.nombre)}">Leer</button></div>`).join('')}</div>
     <p class="canvas-aviso" id="s-moodle-programa" role="status" aria-atomic="true"></p>
@@ -369,13 +371,13 @@ function pasoProgramasMoodle(){
 let _moodleBajando=false;
 async function leerProgramaMoodle(i){
   const p=(_moodleTodo?.programasListos||[])[i],portal=portalNotasTenant(),plugin=pluginMoodle();
-  if(!p||!portal||!plugin||_moodleBajando)return;
+  if(!p||!portal||_moodleBajando||!p.base64&&!plugin)return;
   const estado=document.getElementById('s-moodle-programa');
   const decir=(texto,error)=>{if(estado&&estado.isConnected){estado.textContent=texto;estado.classList.toggle('es-error',!!error);}else if(error)showToast(texto,true);};
   _moodleBajando=true;decir('Bajando el programa de '+p.nombre+'…');
   let archivo=null;
   try{
-    const r=await plugin.descargarPrograma({sitio:portal.host,recurso:p.recurso});
+    const r=p.base64?{base64:p.base64}:await plugin.descargarPrograma({sitio:portal.host,recurso:p.recurso});
     archivo=new File([blobDeBase64Pdf(r&&r.base64)],'programa-'+normName(p.nombre).replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.pdf',{type:'application/pdf'});
   }catch(e){
     decir((e&&e.code)==='NO_PDF'?'Ese programa no está en PDF. Bájalo desde '+portal.nombre+' y súbelo como foto.':'No pudimos bajar el programa. Revisa la conexión e inténtalo de nuevo.',true);
