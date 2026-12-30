@@ -826,6 +826,8 @@ function normalize(data) {
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
   // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
   if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
+  // Secciones UC sin cupos que se siguen (ramos-en-espera.js, 2026-12-30). Igual.
+  if(data.ramosEspera!==undefined)data.ramosEspera=copiarRamosEspera(data.ramosEspera);
   // Ajustes de «Planifica tu carrera» (src/plan-carrera/). Igual: solo si existe.
   if(data.planCarrera!==undefined){
     const plan=copiarPlanCarrera(data.planCarrera);
@@ -877,6 +879,19 @@ function copiarTomasRamos(v){
     if(!f||!h||+f[2]<1||+f[2]>12||+f[3]<1||+f[3]>31||+h[1]>23||+h[2]>59)continue;
     vistos.add(t.id);
     out.push({id:t.id,fecha:t.fecha,hora:t.hora});
+  }
+  return out;
+}
+// Saneo de S.ramosEspera: secciones UC que se siguen hasta que se liberen. Hasta 10.
+function copiarRamosEspera(v){
+  if(!Array.isArray(v))return [];
+  const vistos=new Set(),out=[];
+  for(const x of v){
+    if(!x||typeof x!=='object'||out.length>=10)continue;
+    const nrc=Number.isInteger(x.nrc)&&x.nrc>0&&x.nrc<=999999?x.nrc:0,id=`${x.periodo}-${nrc}`;
+    if(!nrc||vistos.has(id)||!/^\d{4}-[12]$/.test(x.periodo)||!/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/.test(x.sigla)||!Number.isInteger(x.seccion)||x.seccion<1||x.seccion>999||typeof x.desde!=='string'||Number.isNaN(Date.parse(x.desde)))continue;
+    vistos.add(id);
+    out.push({id,periodo:x.periodo,sigla:x.sigla,nombre:typeof x.nombre==='string'?x.nombre.replace(/\s+/g,' ').trim().slice(0,80):'',seccion:x.seccion,nrc,desde:new Date(x.desde).toISOString()});
   }
   return out;
 }

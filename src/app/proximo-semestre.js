@@ -1083,10 +1083,17 @@ function proximoCuposDel(sigla){
   const t=proximoCuposHora(sigla?_proximo.secciones.get(proximoPeriodo()+'|'+sigla):null);
   return proximoCuposViejos(t)?proximoCuando(t):'';
 }
-// « · 12 cupos», o « · tenía 12 cupos» cuando la lectura es vieja.
-function proximoCuposTexto(n,sigla=''){
+// Los cupos de una sección de la oferta traída, con sus reservas (armadorCupos).
+function proximoCuposDe(sigla,nrc){
+  const f=nrc?(_proximo.secciones.get(proximoPeriodo()+'|'+sigla)||[]).find(x=>Number(x.nrc)===Number(nrc)):null;
+  return f?armadorCupos(f):null;
+}
+// « · 12 cupos», o « · tenía 12 cupos» cuando la lectura es vieja. Con cupos
+// reservados por escuela: « · 63 libres · 42 reservados».
+function proximoCuposTexto(n,sigla='',nrc=null){
   if(!Number.isInteger(n))return '';
-  const antes=!!proximoCuposDel(sigla);
+  const antes=!!proximoCuposDel(sigla),c=proximoCuposDe(sigla,nrc),reservados=c&&c.alDia&&c.libres===n?c.reservas.reduce((a,x)=>a+x.disponibles,0):0;
+  if(reservados)return ` · ${n?`${antes?'tenía ':''}${n} libre${n===1?'':'s'}`:antes?'estaba sin cupos libres':'sin cupos libres'} · ${reservados} reservado${reservados===1?'':'s'}`;
   if(n===0)return antes?' · estaba sin cupos':' · sin cupos';
   return ` · ${antes?'tenía ':''}${n===1?'1 cupo':n+' cupos'}`;
 }
@@ -1099,6 +1106,14 @@ function proximoBuscaCursosURL(sigla,periodo=proximoPeriodo()){
 function proximoBuscaCursosHTML(siglas){
   const enlaces=[...new Set(siglas)].map(s=>[s,proximoBuscaCursosURL(s)]).filter(([,u])=>u);
   return enlaces.length?`<p class="px-bc"><span>Ver en BuscaCursos:</span>${enlaces.map(([s,u])=>`<a class="px-enlace px-num" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Ver ${s} en BuscaCursos">${s}</a>`).join('')}</p>`:'';
+}
+// Para quién son los reservados. Leídos otro día no se restan: se dice de cuándo son.
+function proximoReservasHTML(sigla,nrc){
+  const c=proximoCuposDe(sigla,nrc);
+  if(!c||!c.reservas.length)return '';
+  const orden=c.reservas.slice().sort((a,b)=>b.disponibles-a.disponibles),resto=orden.slice(3).reduce((a,x)=>a+x.disponibles,0);
+  const lista=proximoLista([...orden.slice(0,3).map(x=>`${x.disponibles} para ${x.detalle}`),...(resto?[`${resto} para otras escuelas`]:[])]);
+  return `<span class="px-sec-texto px-num">${esc(c.alDia?`Reservados: ${lista}`:`El total incluye reservados. ${proximoCuando(c.leidas).replace(/^./,x=>x.toUpperCase())} eran ${lista}`)}</span>`;
 }
 function proximoCuposHTML(filas){
   const t=proximoCuposHora(filas);
@@ -1252,7 +1267,7 @@ function proximoSeccionTexto(s,sigla=''){
   if(proximoEstaLlena(s.nrc))return `Secc. ${s.seccion} · la marcaste llena`;
   if(s.noEsta)return `Secc. ${s.seccion} · ya no está en ${proximoFuente()}`;
   const profes=(s.profesores||[]).filter(p=>p&&!/^sin informar$/i.test(p));
-  const cupos=proximoCuposTexto(s.cupos,sigla);
+  const cupos=proximoCuposTexto(s.cupos,sigla,s.nrc);
   return `Secc. ${s.seccion}${profes.length?' · '+profes.join(', '):''}${cupos}`;
 }
 const proximoResumen=x=>`${x.diasFijos} día${x.diasFijos!==1?'s':''} · ${x.ventanas} ventana${x.ventanas!==1?'s':''}`;
@@ -1330,7 +1345,7 @@ function proximoPlanBDe(c,datos){
   return out;
 }
 // « · sin cupos» o « · ya no está» al lado de una sección alternativa.
-function proximoEstadoCorto(o,sigla=''){return o&&proximoEstaLlena(o.nrc)?' · llena':o&&o.noEsta?' · ya no está':o&&o.cupos===0?proximoCuposTexto(0,sigla):'';}
+function proximoEstadoCorto(o,sigla=''){return o&&proximoEstaLlena(o.nrc)?' · llena':o&&o.noEsta?' · ya no está':o&&o.cupos===0?proximoCuposTexto(0,sigla,o.nrc):'';}
 // Qué inscribir si la sección elegida se llena. `boton`: cómo se copia cada NRC
 // (la pestaña del teléfono conecta los suyos).
 function proximoRespaldoHTML(sigla,otras,planB,boton=proximoNrcBoton){
@@ -1354,6 +1369,7 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
         ${titulo}${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span>${hecho?'<span class="px-sec-estado">Inscrito</span>':''}${g?'</label>':'</span>'}
         <span class="px-sec-texto">${esc(proximoSeccionTexto(s,r.sigla))}</span>
         ${proximoSeccionEnInglesUC(r.sigla,s.seccion)?'<span class="px-sec-texto">Esta sección se dicta en inglés</span>':''}
+        ${proximoReservasHTML(r.sigla,s.nrc)}
         ${proximoAmigosSeccionTexto(r.sigla,s.seccion)?`<span class="px-sec-amigos">${esc(proximoAmigosSeccionTexto(r.sigla,s.seccion))}</span>`:''}
         ${proximoNrcBoton(s.nrc,r.sigla,s.seccion)}
         ${proximoRespaldoHTML(r.sigla,otras,b)}
@@ -1591,8 +1607,7 @@ function proximoSeccionViva(periodo,sigla,nrc){
   if(!Array.isArray(filas)||!filas.length)return null;
   const f=filas.find(x=>Number(x.nrc)===Number(nrc));
   if(!f)return {cupos:null,noEsta:true};
-  const n=Number(f.vacantes_disponibles);
-  return {cupos:Number.isInteger(n)&&n>=0?n:null,noEsta:false};
+  return {cupos:armadorCupos(f).libres,noEsta:false};
 }
 function proximoComboDeGuardado(g,vivo=true){
   const ver=(sigla,nrc)=>(vivo&&!g.manual&&proximoSeccionViva(g.periodo,sigla,nrc))||{cupos:null,noEsta:false};

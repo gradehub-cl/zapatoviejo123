@@ -138,6 +138,19 @@ function armadorPreferencias(p){
     maximo:Math.max(1,Math.min(20,entero(p.maximo)||ARMADOR_MAX_RESULTADOS)),
   };
 }
+// Cupos de una sección sin contar los reservados por escuela (Lucas, 2026-12-30):
+// BuscaCursos suma ambos y quien no es de esa escuela no puede tomarlos. Las
+// reservas se leen aparte: solo se restan si son de la misma lectura (`alDia`).
+// Sin ese dato, `libres` es el número de BuscaCursos tal cual. null: no se sabe.
+function armadorCupos(fila){
+  const entero=x=>Number.isInteger(x)&&x>=0?x:null,n=entero(fila&&fila.vacantes_disponibles),total=entero(fila&&fila.vacantes_total);
+  const todas=(Array.isArray(fila&&fila.vacantes_reservadas)?fila.vacantes_reservadas:[]).filter(x=>x&&x.detalle&&entero(x.disponibles)!==null);
+  const reservas=todas.filter(x=>x.disponibles>0),leidas=Date.parse(fila&&fila.reservas_vistas),alDia=n!==null&&todas.length>0&&leidas===Date.parse(fila.vista_por_ultima_vez);
+  const suma=k=>todas.reduce((a,x)=>a+(entero(x[k])||0),0);
+  if(!alDia)return {libres:n,total,reservas,alDia,leidas};
+  const libres=Math.max(0,n-suma('disponibles'));
+  return {libres,total:total===null?null:Math.max(libres,total-suma('total')),reservas,alDia,leidas};
+}
 // Secciones con exactamente el mismo horario dan la misma combinación: se
 // juntan en un grupo y el estudiante elige el profe dentro de él.
 function armadorGrupos(sigla,filas,pref){
@@ -149,7 +162,7 @@ function armadorGrupos(sigla,filas,pref){
     const firma=bloques.map(b=>`${b.dia}${b.modulo}${b.fijo?'F':'f'}`).join(',')+(falta?'??':incompleto?'?':'');
     if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,secciones:[]});
     const preferido=!!pref.profes[sigla]&&(fila.profesores||[]).some(x=>armadorProfeCoincide(pref.profes[sigla],x));
-    const libres=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
+    const {libres}=armadorCupos(fila);
     porFirma.get(firma).secciones.push({nrc:fila.nrc,seccion:fila.seccion,profesores:(fila.profesores||[]).slice(),preferido,cupos:libres});
   }
   const grupos=[...porFirma.values()].map(g=>{
