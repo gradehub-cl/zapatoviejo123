@@ -309,8 +309,9 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   run("S={...S,tenant:'uc',ramos:[],historial:[]};delete S.horariosGuardados");
   run("abrirProximoSemestre();proximoAgregar('TST5001','Ramo Cinco');proximoAgregar('TST5002','Ramo Seis');proximoVerHorarios()");
   await pausa();await pausa();await pausa();
-  chk('la opción ofrece guardar',/Guardar horario/.test(elementos['px-horarios'].innerHTML));
+  chk('la fila fija del pie ofrece guardar, una sola vez',/Guardar horario/.test(elementos['px-pie'].innerHTML)&&!/Guardar horario/.test(elementos['px-horarios'].innerHTML));
   run('proximoGuardarHorario(0)');
+  chk('ya guardada, el pie termina',/Listo/.test(elementos['px-pie'].innerHTML)&&!/Guardar horario/.test(elementos['px-pie'].innerHTML));
   const g=plano(run('S.horariosGuardados'));
   chk('guarda una foto con sección, NRC y bloques',g.length===1&&g[0].nombre==='Plan A'&&g[0].periodo===periodo
     &&g[0].ramos.map(r=>r.sigla+':'+r.nrc).join()==='TST5001:7001,TST5002:7003'&&g[0].bloques.length===4&&guardados===1);
