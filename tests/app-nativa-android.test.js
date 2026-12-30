@@ -151,7 +151,22 @@ console.log('\n=== Compartir y guardar archivos ===');
   chk('y manda nombre, tipo y contenido al plugin',nuevo('JSON.stringify(__env[0])')==='{"titulo":"","texto":"","nombre":"a.ics","tipo":"text/calendar","base64":"QUJD"}'&&nuevo('__clics')===0);
   await nuevo(`compartirAndroid({text:'Hola',url:'https://gradehub.cl/'})`);
   chk('un link se comparte junto a su texto',nuevo('__env[1].texto')==='Hola https://gradehub.cl/');
+  chk('una imagen sin guardarImagen (versionCode 3) sale por la hoja del sistema',nuevo(`guardarArchivo({type:'image/png'},'a.png')`)===true);
+  await new Promise(r=>setImmediate(r));
+  chk('con su nombre y sin decir que quedó guardada',nuevo('__env[2].nombre')==='a.png'&&nuevo('__toast.length')===0);
+  const galeria=armar('android',true),sinPermiso=armar('android',true);
+  galeria(`var __gal=[];window.Capacitor.Plugins.GradeHubCompartir.guardarImagen=async d=>{__gal.push(d)}`);
+  galeria(`guardarArchivo({type:'image/png'},'a.png')`);galeria(`guardarArchivo({type:'text/calendar'},'a.ics')`);
+  sinPermiso(`window.Capacitor.Plugins.GradeHubCompartir.guardarImagen=async()=>{throw new Error('Android 9')}`);
+  sinPermiso(`guardarArchivo({type:'image/png'},'a.png')`);
+  await new Promise(r=>setImmediate(r));
+  chk('una imagen queda en la galería y se avisa; un .ics sigue por la hoja',galeria('JSON.stringify(__gal)')==='[{"titulo":"","texto":"","nombre":"a.png","tipo":"image/png","base64":"QUJD"}]'
+    &&galeria('__toast.length')===1&&/galería/.test(galeria('__toast[0][0]'))&&galeria('__env.map(e=>e.nombre).join()')==='a.ics');
+  chk('si el teléfono no la deja guardar, se abre la hoja y no se promete nada',sinPermiso('__env[0].nombre')==='a.png'&&sinPermiso('__toast.length')===0);
+  anterior(`showToast=(m,e,a)=>__toast.push([m,!!e,a]);var __fuera=[];abrirFuera=u=>__fuera.push(u);var WRAPPED_TIENDA_ANDROID='https://play.google.com/x'`);
   chk('un binario sin el plugin avisa en vez de no hacer nada',anterior(`guardarArchivo({type:'image/png'},'a.png')`)===false&&anterior('__toast[0][1]')===true);
+  anterior('__toast[0][2].alTocar()');
+  chk('y ofrece actualizar en Google Play',anterior('__fuera[0]')==='https://play.google.com/x');
   chk('la web sigue descargando',navegador(`guardarArchivo({type:'image/png'},'a.png')`)===true&&navegador('__clics')===1);
   chk('MainActivity registra GradeHubCompartir',leer(puente+'MainActivity.java').includes('registerPlugin(GradeHubCompartir.class)'));
 }

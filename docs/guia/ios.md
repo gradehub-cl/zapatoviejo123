@@ -489,8 +489,9 @@ El WebView de Android no trae `navigator.share` ni guarda descargas. El plugin
 `GradeHubCompartir` abre la hoja de compartir del sistema y
 `experiencia-nativa.js` define `navigator.share` con él; un archivo armado en el
 teléfono se guarda con `guardarArchivo(blob, nombre)`, nunca con un `<a download>`
-suelto. Un binario sin el plugin (hasta el versionCode 2) avisa que hay que
-actualizar.
+suelto. Una imagen queda en la galería (`guardarImagen`, desde el versionCode 4 y
+Android 10); si no se puede, se abre la hoja. Un binario sin el plugin (hasta el
+versionCode 2) avisa y lleva a Google Play.
 
 `gradehub.cl/unirse` abre la app (App Links, `.well-known/assetlinks.json`). La
 raíz no: ahí vuelven el login web y la recuperación de contraseña, y Android
