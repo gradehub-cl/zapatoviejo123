@@ -222,14 +222,15 @@ function planEntrada(estado,fuentes={},conCursando=false){
     const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),visto=planSemestreVisto(r.sigla,fuentes.vistos);
     const duraMarcada=r.sigue?0:(guardado.dura||{})[r.clave];
     const pospuesto=guardado.desde&&guardado.desde[r.clave]?planDistancia(primero,guardado.desde[r.clave]):0;
+    const puesto=guardado.en&&guardado.en[r.clave]?planDistancia(primero,guardado.en[r.clave]):-1,quiere=puesto>=0?puesto:undefined;
     const x=typeof fuentes.dificultad==='function'?fuentes.dificultad(r):null;
     return {...r,creditosReales:r.creditos,creditos:peso(r),valor:typeof r.creditos==='number'?r.creditos:electivo,
       dura:duraMarcada||r.dura,req,externos,exige,porSerie,conRequisitos:!!leido,sabe:!!leido,respondido:pedidos.has(r.clave),pideCreditos,
       condicional:relacion==='o'&&!pideCreditos&&/Programa|Carrera|Escuela/i.test(fila.restricciones||'')&&planNecesarias(req).size>0,
-      restriccion:fila?requisitosTextoLimpio(fila.restricciones):'',ideal,pospuesto,
+      restriccion:fila?requisitosTextoLimpio(fila.restricciones):'',ideal,pospuesto,...(quiere===undefined?{}:{quiere}),
       // Sin prerrequisitos conocidos no se adelanta un ramo: no sabemos si puede.
       // Tampoco si además exige algo que no vemos, como un nivel de inglés.
-      desde:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
+      desde:quiere!==undefined?quiere:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
       dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto,
       dictaSabida:!!(marcada||anunciado||visto),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':null,
       aprueban:x&&Number.isFinite(x.aprueban)?x.aprueban:null,dificil:!!(x&&Number.isFinite(x.aprueban)&&x.aprueban<PLAN_APRUEBAN_DIFICIL)};

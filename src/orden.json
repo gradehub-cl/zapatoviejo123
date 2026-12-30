@@ -214,6 +214,7 @@
     "src/plan-carrera/motor.js",
     "src/plan-carrera/ruta.js",
     "src/plan-carrera/datos.js",
+    "src/plan-carrera/tablero.js",
     "src/plan-carrera/pantalla.js",
     "src/plan-carrera/aviso.js",
     "src/optimizador/motor.js",
