@@ -731,7 +731,7 @@ function proximoVerHorarios(){
     <div id="px-horarios" aria-live="polite"></div>
     </div>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" data-accion="abrirProximoSemestre" data-args="[true]">Atrás</button><span id="px-pie"></span>
+      <button type="button" class="btn-cancel" data-accion="abrirProximoSemestre" data-args="[true]">Atrás</button><span id="px-guardar-pie"></span>
     </div>`;
   if(typeof track==='function')track('proximo_horarios_vistos',{ramos:_proximo.ramos.length});
   const caja=document.getElementById('px-horarios');
@@ -1412,7 +1412,7 @@ function proximoAccionesHTML(c,i,periodo){
   const ya=i==='guardado'?proximoGuardadoVisto():proximoGuardadoDe(c,periodo);
   const guardar=ya
     ?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(ya.nombre)}»</p>`
-    :proximoRearmePlan()?proximoRearmeGuardarHTML(i)+`<button type="button" class="btn-cancel px-guardar" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">Guardar como otro plan</button>`:'';
+    :proximoRearmePlan()?`<button type="button" class="btn-cancel px-guardar" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">Guardar como otro plan</button>`:'';
   return `<div class="px-acciones">
         ${guardar}
         <div class="px-acciones-fila">
@@ -1424,13 +1424,15 @@ function proximoAccionesHTML(c,i,periodo){
 // En el teléfono «Guardar horario» quedaba tres pantallas más abajo: va en la fila
 // fija del pie, para la opción que se mira. Ya guardada, ahí se termina.
 function proximoPintarPie(){
-  const pie=document.getElementById('px-pie');
+  // En la app el pie pasa a la barra de arriba (armarBarraDeHoja).
+  const abajo=document.getElementById('px-guardar-pie'),pie=abajo||document.querySelector('#modal-content>.hoja-barra .hoja-barra-der');
   if(!pie)return;
   const datos=proximoResultadoActual(),combos=datos.resultado?.combinaciones||[],i=Math.min(Math.max(0,Number(_proximo.opcion)||0),combos.length-1),c=combos[i];
-  const nada=_proximo.guardado||!c||_proximo.estadoHorarios==='cargando'||proximoMensajeHorarios(datos,_proximo.estadoHorarios)||proximoRearmePlan();
+  const nada=_proximo.guardado||!c||_proximo.estadoHorarios==='cargando'||proximoMensajeHorarios(datos,_proximo.estadoHorarios);
   const foco=pie.contains?.(document.activeElement);
   pie.innerHTML=nada?'':proximoGuardadoDe(c,datos.periodo)?'<button type="button" class="btn-confirm" data-accion="closeModal">Listo</button>'
-    :`<button type="button" class="btn-confirm" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">Guardar horario</button>`;
+    :proximoRearmePlan()?proximoRearmeGuardarHTML(i):`<button type="button" class="btn-confirm" data-accion="proximoGuardarHorario" data-args="${argsAccion(i)}">Guardar horario</button>`;
+  if(!abajo)pie.querySelector('button')?.classList.add('hoja-confirmar');
   if(foco)pie.querySelector('button')?.focus({preventScroll:true});
 }
 function proximoHorariosHTML(datos,estadoRed,opcion=0){
