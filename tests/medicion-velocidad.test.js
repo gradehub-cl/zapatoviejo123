@@ -39,7 +39,19 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
   assert.equal(props.html_ms,3,'espera del HTML');
   assert.equal(opts.transport,'sendBeacon');
   const claves=Object.keys(props).sort().join(',');
-  assert.equal(claves,'cls,html_ms,inp_en,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','números, la plataforma y el botón');
+  assert.equal(claves,'cls,html_ms,inp_en,inp_espera,inp_ms,inp_trabajo,interacciones,lcp_ms,memoria_gb,plataforma','números, la plataforma y el botón');
+}
+{
+  // El toque redibujó la pantalla: el navegador ya no sabe qué botón era.
+  const m=montar(),nodo=(accion,clase)=>{const n={getAttribute:()=>accion,classList:[clase],textContent:'Nombre de un ramo',id:'ramo-secreto'};return {closest:s=>s==='[data-accion]'?accion&&n:n};};
+  const tocar=(t,n)=>m.oyentes.pointerdown.forEach(f=>f({timeStamp:t,target:n}));
+  tocar(100,nodo('openRamo'));tocar(900,nodo(null,'eval-row'));tocar(2000,nodo('goHome'));
+  m.entradas('event',[{interactionId:1,startTime:980,processingStart:1180,processingEnd:1230,duration:400,target:null}]);
+  m.esconder();
+  const {props}=m.enviados[0];
+  assert.equal(props.inp_en,'home/.eval-row','el último toque antes de la interacción; sin data-accion, su clase');
+  assert.deepEqual([props.inp_espera,props.inp_trabajo],[200,50],'cuánto esperó y cuánto trabajó');
+  assert.ok(!JSON.stringify(props).includes('secreto')&&!JSON.stringify(props).includes('Nombre'),'ni el id ni el texto');
 }
 {
   const m=montar({permitido:false});

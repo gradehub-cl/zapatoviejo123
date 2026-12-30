@@ -39,6 +39,17 @@ function deslizarCambio(ancla,cambio){
   });
   return resultado;
 }
+// Lo que llega de la red después de dibujar la pantalla (un aviso, una sugerencia):
+// lo de abajo se corre en vez de saltar y lo nuevo aparece en el hueco.
+function llegarSinSalto(el,cambio){
+  if(!el)return cambio();
+  const antes=el.offsetHeight;
+  deslizarCambio(el,cambio);
+  if(!antes&&el.offsetHeight&&typeof el.animate==='function'&&!movimientoReducido()){
+    // Lo nuevo se ve recién cuando el hueco ya se abrió: antes quedaban dos textos encimados.
+    el.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],curvaMovimiento('--motion-screen'));
+  }
+}
 function moviendoseDeLugar(el){return typeof el.getAnimations==='function'&&el.getAnimations().some(a=>a.id==='de-lugar');}
 // Plegar y desplegar redibuja la pantalla: el botón que se tocó ya no existe,
 // así que se busca de nuevo para girar su flecha y mostrar lo que se abrió.
@@ -61,3 +72,27 @@ function soltarEnLugar(copia,fila,listo){
   const anim=copia.animate([{transform:`translate(${b.left-a.left}px,${b.top-a.top}px)`}],curvaMovimiento('--motion-fast'));
   anim.onfinish=anim.oncancel=fin;
 }
+// Una hoja cambia de alto cuando llega lo que estaba cargando o cuando pasa a
+// otro paso: su borde saltaba a la altura nueva en un cuadro. Ahora parte desde
+// donde estaba y se desliza. Se suma (`composite`) a lo que ya la esté moviendo,
+// como subir recién abierta. Mientras se escribe no se mueve: ahí el alto cambia
+// por el teclado o por los resultados, y la persona está mirando el campo.
+function acomodarAltoDeHoja(){
+  const ov=document.getElementById('modal'),hoja=ov&&ov.querySelector('.modal-sheet');
+  if(!hoja||typeof ResizeObserver!=='function'||typeof hoja.animate!=='function')return;
+  let alto=0,ventana=0;
+  new ResizeObserver(()=>{
+    const antes=alto,misma=ventana===innerHeight;
+    alto=ov.classList.contains('open')?hoja.offsetHeight:0;ventana=innerHeight;
+    const d=alto-antes;
+    if(!antes||!alto||!misma||Math.abs(d)<8||movimientoReducido())return;
+    if(hoja.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;
+    // Pegada abajo, el borde de arriba se corre lo que cambió; centrada (computador),
+    // la mitad, y el de abajo también se acompaña: tapado si creció, relleno si se achicó.
+    const centrada=innerHeight-hoja.getBoundingClientRect().bottom>8,y=centrada?d/2:d,fondo=getComputedStyle(hoja).backgroundColor;
+    const cuadro=(t,falta)=>({transform:`translateY(${t}px)`,
+      ...(d<0?{boxShadow:[1,2,3].map(n=>`0 ${falta*n/3}px 0 0 ${fondo}`).join()}:centrada?{clipPath:`inset(-60px -60px ${falta}px)`}:{})});
+    hoja.animate([cuadro(y,Math.abs(d)),cuadro(0,centrada?0:Math.abs(d))],{...curvaMovimiento('--motion-base'),composite:'add'});
+  }).observe(hoja);
+}
+try{acomodarAltoDeHoja();}catch(e){}

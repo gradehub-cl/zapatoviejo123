@@ -2,7 +2,6 @@
   "app.js": [
     "src/app/acciones.js",
     "src/app/analitica.js",
-    "src/app/medicion-velocidad.js",
     "src/app/horario-clases.js",
     "src/app/amigos-horario.js",
     "src/app/armador-horario.js",
@@ -118,6 +117,7 @@
     "src/app/fin-de-archivo.js"
   ],
   "marketplace.js": [
+    "src/app/medicion-velocidad.js",
     "src/marketplace/privacidad-y-datos.js",
     "src/marketplace/campos-formato.js",
     "src/marketplace/perfil-profesor.js",

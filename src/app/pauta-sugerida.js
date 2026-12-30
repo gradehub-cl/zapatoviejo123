@@ -284,8 +284,11 @@ function semestreAnteriorPreferido(encontrados,verano=false){
 }
 async function buscarSemestreAnterior(ctx){
   const encontrados=[],verano=esVeranoSugerencia(ctx.periodo);let fallo=false;
-  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
-    const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
+  // Se piden todos a la vez y se revisan en orden: de a uno, la sugerencia llegaba
+  // después de cuatro idas al servidor, con la persona ya leyendo la ficha.
+  const pedidos=periodosAnterioresSugerencia(ctx.periodo).map(periodo=>[periodo,leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo})]);
+  for(const [periodo,pedido] of pedidos){
+    const leidas=await pedido;
     if(!leidas){fallo=true;continue;}
     if(!leidas.filas.length)continue;
     const conPeriodo={...leidas,periodo};
@@ -592,16 +595,18 @@ async function pintarPautaSugerida(r,el){
   if(!opciones.length){
     // Sin nada que sugerir todavía, la sección igual sirve: con ella llegan
     // el programa de su sección y lo que reporten sus compañeros de curso.
-    if(pedirSeccion)mostrarPedirSeccion(el,r,'vacio',vigente);
+    if(pedirSeccion)llegarSinSalto(el,()=>mostrarPedirSeccion(el,r,'vacio',vigente));
     return;
   }
   const noCoordinado=ramoNoCoordinado(r);
-  el.className='pauta-sugerida';
-  el.innerHTML=htmlPautaSugerida(opciones,{noCoordinado,sinSeccion:!Number.isInteger(r.seccion),pedirSeccion});
-  el.style.display='block';
-  ramosConSugerenciaVista.add(r.id);
-  document.querySelector('[data-ficha-subir-pdf]')?.remove();
-  const tarjetaPdf=document.getElementById('ramo-programa-pdf');if(tarjetaPdf)tarjetaPdf.hidden=true;
+  llegarSinSalto(el,()=>{
+    el.className='pauta-sugerida';
+    el.innerHTML=htmlPautaSugerida(opciones,{noCoordinado,sinSeccion:!Number.isInteger(r.seccion),pedirSeccion});
+    el.style.display='block';
+    ramosConSugerenciaVista.add(r.id);
+    document.querySelector('[data-ficha-subir-pdf]')?.remove();
+    const tarjetaPdf=document.getElementById('ramo-programa-pdf');if(tarjetaPdf)tarjetaPdf.hidden=true;
+  });
   enlazarPedirSeccion(el,r,vigente);
   const varias=opciones.length>1;
   const aceptar=el.querySelector('.btn-confirm'),descartar=el.querySelector('.btn-cancel');
