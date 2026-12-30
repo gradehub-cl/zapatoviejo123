@@ -64,7 +64,7 @@ const TOPES={
   // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
   // +4 KB (30-12-2026): el tablero a pantalla completa, probar un major y mover un
   // ramo de semestre (tablero.js). No toca lo que baja al abrir.
-  'plan-carrera.js':24*KB,
+  'plan-carrera.js':26*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
