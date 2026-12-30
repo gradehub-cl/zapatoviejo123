@@ -1,6 +1,7 @@
 
 async function afterSignup(){
-  const origen={...(typeof consumirOrigenEntrada==='function'&&consumirOrigenEntrada()),...(typeof canalEntrada==='function'&&canalEntrada())};
+  let origen=typeof consumirOrigenEntrada==='function'?consumirOrigenEntrada():undefined;
+  if(typeof conCanalEntrada==='function')origen=conCanalEntrada(origen);
   const uid=currentUser?.id;
   if(typeof marcarPrimeraSesionEncuesta==='function')marcarPrimeraSesionEncuesta(uid);
   const aislamiento=uid&&aislarCacheEnRegistro(uid);
@@ -40,7 +41,8 @@ async function afterSignup(){
 async function afterLogin(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
   // login sale en cargasAlEntrar(), después de identificar y con S ya de esta cuenta.
-  const origen={...(typeof consumirOrigenEntrada==='function'&&consumirOrigenEntrada()),...(typeof canalEntrada==='function'&&canalEntrada())};
+  let origen=typeof consumirOrigenEntrada==='function'?consumirOrigenEntrada():undefined;
+  if(typeof conCanalEntrada==='function')origen=conCanalEntrada(origen);
   registrarVisitaDiaria();
   const uid=currentUser?currentUser.id:null;
   const visita=++_visitaSesion;

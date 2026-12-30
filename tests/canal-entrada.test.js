@@ -30,6 +30,8 @@ chk('el enlace del App Store no cambia',feria.tocar(apple).href===apple&&feria.e
 const sin=abrir('');
 chk('sin canal, el botón queda igual y no se cuenta',sin.tocar(play).href===play&&!sin.eventos.length);
 const cuenta=leer('src/app-session/entrada-cuenta.js');
-chk('signup y login llevan el canal',(cuenta.match(/const origen=\{[^\n]*canalEntrada\(\)\)\};/g)||[]).length===2);
+chk('signup y login llevan el canal',(cuenta.match(/origen=conCanalEntrada\(origen\);/g)||[]).length===2);
+chk('se suma al origen que ya había',JSON.stringify(feria.ctx.conCanalEntrada({origen:'calculadora'}))==='{"origen":"calculadora","canal":"feria-bienvenida-uc"}');
+chk('sin canal no agrega nada',sin.ctx.conCanalEntrada(undefined)===undefined);
 chk('la app con el QR también lo guarda',/destino\.tipo==='stand'\)\{?[^\n]*guardarCanalEntrada\('feria-'\+destino\.feria\)/.test(leer('src/app-session/enlaces-universales.js')));
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
