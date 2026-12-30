@@ -20,8 +20,9 @@ for(const f of entradas){
   let filas,visto=fs.statSync(f).mtime.toISOString();
   if(f.endsWith('.json')){
     const j=JSON.parse(fs.readFileSync(f,'utf8'));
-    if(j.periodo!==PERIODO)throw Error(f+': período '+j.periodo);
-    filas=j.secciones;visto=j.fecha||visto;
+    const uno=j.periodos?j.periodos.find(p=>p.periodo===PERIODO):j;
+    if(uno?.periodo!==PERIODO)throw Error(f+': no trae '+PERIODO);
+    filas=uno.secciones;visto=j.fecha||visto;
   }else{
     const r=parsearBuscacursos(fs.readFileSync(f,'utf8'));
     if(r.periodoSeleccionado!==PERIODO)throw Error(f+': período '+r.periodoSeleccionado);
@@ -45,21 +46,34 @@ for(const f of entradas){
   console.log(`${path.basename(f)}: ${filas.length}`);
 }
 if(errores.length||!porNrc.size){console.error('No se escribe nada:\n'+errores.slice(0,20).join('\n'));process.exit(1);}
-const filas=[...porNrc.values()],lit=x=>`'${JSON.stringify(x).replace(/'/g,"''")}'::jsonb`,cols=Object.keys(filas[0]);
-const cursos=[...new Map(filas.map(f=>[f.sigla,{sigla:f.sigla,nombre:f.nombre,creditos:f.creditos,busqueda:busquedaDe(f.nombre)}])).values()];
+// Compacto y en partes: la API de Supabase corta los envíos de varios MB. Cada
+// parte es una transacción propia y reaplicable; el orden no importa.
+const MAXIMO=Number(process.env.MAXIMO)||800e3,filas=[...porNrc.values()].sort((a,b)=>a.sigla<b.sigla?-1:a.sigla>b.sigla?1:a.nrc-b.nrc);
+const cols=Object.keys(filas[0]),cortas=cols.filter(c=>c!=='periodo'&&c!=='vigente'),tipos={nrc:'integer',seccion:'integer',creditos:'integer',vacantes_total:'integer',vacantes_disponibles:'integer',retirable:'boolean',ingles:'boolean',aprobacion_especial:'boolean',vista_por_ultima_vez:'timestamptz'};
+const compacta=f=>cortas.map(c=>c==='horario'?f.horario.map(h=>[h.dias,h.modulo,h.tipo,h.sala]):f[c]);
+const larga=(c,i)=>c==='profesores'?`array(select jsonb_array_elements_text(e->${i}))`
+  :c==='horario'?`coalesce((select jsonb_agg(jsonb_build_object('dias',h->0,'modulo',h->1,'tipo',h->2,'sala',h->3) order by n) from jsonb_array_elements(e->${i}) with ordinality as x(h,n)),'[]'::jsonb)`
+  :tipos[c]?`(e->>${i})::${tipos[c]}`:`e->>${i}`;
+const cursos=[...new Map(filas.map(f=>[f.sigla,[f.sigla,f.nombre,f.creditos,busquedaDe(f.nombre)]])).values()];
 const nuevo=c=>c==='formato'?`coalesce(nullif(excluded.formato,''),t.formato)`:/^(retirable|ingles|aprobacion_especial)$/.test(c)?`coalesce(excluded.${c},t.${c})`:'excluded.'+c;
-fs.writeFileSync(salida,`-- Secciones UC ${PERIODO}. Solo agrega o actualiza. Reaplicable. NO subir al repo.
+const partir=xs=>{const out=[[]];let n=0;for(const x of xs){const t=JSON.stringify(x).replace(/'/g,"''"),b=Buffer.byteLength(t)+1;if(n+b>MAXIMO){out.push([]);n=0;}out.at(-1).push(t);n+=b;}return out.map(p=>`'[${p.join(',')}]'::jsonb`);};
+const cuerpos=[...partir(filas.map(compacta)).map(p=>`insert into public.catalogo_uc_secciones as t(${['periodo',...cortas,'vigente'].join(',')})
+select '${PERIODO}',${cortas.map(larga).join(',')},true
+from jsonb_array_elements(${p}) e
+on conflict(periodo,nrc) do update set ${cols.slice(2).map(c=>`${c}=${nuevo(c)}`).join(',')}
+where t.vista_por_ultima_vez<=excluded.vista_por_ultima_vez;`),
+...partir(cursos).map(p=>`insert into public.catalogo_uc(sigla,nombre,creditos,busqueda)
+select e->>0,e->>1,(e->>2)::integer,e->>3 from jsonb_array_elements(${p}) e
+on conflict(sigla) do nothing;`)];
+cuerpos.forEach((q,i)=>{
+  const f=salida.replace(/\.sql$/,`_${i+1}.sql`);
+  fs.writeFileSync(f,`-- Secciones UC ${PERIODO}, parte ${i+1} de ${cuerpos.length}. Solo agrega o actualiza. NO subir al repo.
 begin;
 select pg_advisory_xact_lock(hashtext('catalogo_uc_secciones'),hashtext('${PERIODO}'));
 alter table public.catalogo_uc_secciones alter column retirable drop not null,alter column ingles drop not null,alter column aprobacion_especial drop not null;
-insert into public.catalogo_uc_secciones as t(${cols.join(',')})
-select ${cols.map(c=>'e.'+c).join(',')}
-from jsonb_populate_recordset(null::public.catalogo_uc_secciones,${lit(filas)}) e
-on conflict(periodo,nrc) do update set ${cols.slice(2).map(c=>`${c}=${nuevo(c)}`).join(',')}
-where t.vista_por_ultima_vez<=excluded.vista_por_ultima_vez;
-insert into public.catalogo_uc(sigla,nombre,creditos,busqueda)
-select e.sigla,e.nombre,e.creditos,e.busqueda from jsonb_populate_recordset(null::public.catalogo_uc,${lit(cursos)}) e
-on conflict(sigla) do nothing;
+${q}
 commit;
 `);
-console.log(`${filas.length} secciones, ${cursos.length} ramos, ${areas.size} siglas con área · con MAT1610: ${porNrc.size&&cursos.some(c=>c.sigla==='MAT1610')?'sí':'NO'}`);
+  console.log(path.basename(f),Math.round(fs.statSync(f).size/1000)+' KB');
+});
+console.log(`${filas.length} secciones, ${cursos.length} ramos, ${areas.size} siglas con área · con MAT1610: ${cursos.some(c=>c[0]==='MAT1610')?'sí':'NO'}`);
