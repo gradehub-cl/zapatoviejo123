@@ -39,7 +39,8 @@ function proximoLimiteTexto(corto=false){
 }
 const PROXIMO_ESPERA_MS=8000;
 const PROXIMO_MAX_RAMOS=8;
-const PROXIMO_SIGLA_RE=/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/;
+// También las poco comunes de la UC: ESM02MA, VRI00T1, VRI0T13 y UC_0001.
+const PROXIMO_SIGLA_RE=/^(?:[A-Z]{2,4}[0-9]{3,4}[A-Z]?|(?=.{7}$)[A-Z]{2,3}(?:[0-9]{1,2}[A-Z]{1,2}[0-9]{0,2}|_[0-9]{4}))$/;
 const ICONO_PROXIMO='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M12 14v4M10 16h4"/>';
 let _proximo=proximoEstadoInicial();
 
@@ -94,7 +95,7 @@ function proximoLista(xs){
   return l.length>1?l.slice(0,-1).join(', ')+(/^h?[ií](?![aeou])/i.test(fin)?' e ':' y ')+fin:(l[0]||'');
 }
 // El nombre del catálogo a veces trae la sigla para desambiguar: «Álgebra (MAT1289)».
-function proximoNombreLimpio(nombre){return String(nombre||'').replace(/ \([A-Z]{2,4}\d{3,4}[A-Z]?\)$/,'').trim();}
+function proximoNombreLimpio(nombre){return String(nombre||'').replace(/ \(([A-Z0-9_]+)\)$/,(m,s)=>PROXIMO_SIGLA_RE.test(s)?'':m).trim();}
 
 // ── Requisitos ──────────────────────────────────────────────────────────────
 // Qué decirle por cada ramo. Función pura sobre lo que devuelve
