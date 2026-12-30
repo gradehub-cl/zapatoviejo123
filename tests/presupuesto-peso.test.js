@@ -104,7 +104,9 @@ const TOPES={
 // en 765,3 y styles.css no se puede bajar por partes.
 // +1 KB (30-12-2026): «Ya lo aprobé» en el armador y la lista «Aprobados sin nota»
 // del Historial. con el tablero de arriba ya publicado, suma 1,0: los dos se ven sin abrir nada.
-const TOPE_AL_ABRIR=768.5*KB;
+// +0,5 KB (30-12-2026): programas por sección de 4 ramos de 1.er año de Derecho UC
+// (#2100), solo datos en data.js; los ramos de un preset no se pueden diferir.
+const TOPE_AL_ABRIR=769*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
