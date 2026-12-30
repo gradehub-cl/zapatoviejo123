@@ -768,7 +768,7 @@ function proximoVerHorarios(){
     <div id="px-horarios" aria-live="polite"></div>
     </div>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="abrirProximoSemestre(true)">Atrás</button>
+      <button type="button" class="btn-cancel" onclick="abrirProximoSemestre(true)">Atrás</button><span id="px-guardar-pie"></span>
     </div>`;
   if(typeof track==='function')track('proximo_horarios_vistos',{ramos:_proximo.ramos.length});
   const caja=document.getElementById('px-horarios');
@@ -1353,6 +1353,10 @@ function proximoRespaldoHTML(sigla,otras,planB,boton=proximoNrcBoton){
   return (otras.length?`<div class="px-otras"><span>Si se llena, mismo horario:</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)}${proximoEstadoCorto(o,sigla)} ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'')
     +(planB.length?`<div class="px-otras px-planb"><span>Plan B, otro horario que no topa:</span>${planB.map(o=>`<span class="px-otra"><span>Secc. ${esc(o.seccion)}${o.cuando?` · <span class="px-num">${esc(o.cuando)}</span>`:''}${proximoEstadoCorto(o,sigla)}</span> ${boton(o.nrc,sigla,o.seccion)}</span>`).join('')}</div>`:'');
 }
+function proximoNombreRamoHTML(r){
+  const n=r.nombre||_proximo.ramos.find(x=>x.sigla===r.sigla)?.nombre;
+  return n?`<span class="px-sec-nombre">${esc(n)}</span>`:'';
+}
 function proximoSeccionesHTML(c,orden,g=null,planB=null){
   const inscritos=new Set(g&&Array.isArray(g.inscritos)?g.inscritos:[]);
   const filas=c.ramos.map(r=>{
@@ -1367,7 +1371,7 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
     return `<li class="px-sec${hecho?' px-sec-hecho':''}">
       ${casilla}
       <div class="px-sec-cuerpo">
-        ${titulo}${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span>${hecho?'<span class="px-sec-estado">Inscrito</span>':''}${g?'</label>':'</span>'}
+        ${titulo}${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span>${proximoNombreRamoHTML(r)}${hecho?'<span class="px-sec-estado">Inscrito</span>':''}${g?'</label>':'</span>'}
         <span class="px-sec-texto">${esc(proximoSeccionTexto(s,r.sigla))}</span>
         ${proximoSeccionEnInglesUC(r.sigla,s.seccion)?'<span class="px-sec-texto">Esta sección se dicta en inglés</span>':''}
         ${proximoReservasHTML(r.sigla,s.nrc)}
@@ -1434,7 +1438,7 @@ function proximoAccionesHTML(c,i,periodo){
   const ya=i==='guardado'?proximoGuardadoVisto():proximoGuardadoDe(c,periodo);
   const guardar=ya
     ?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(ya.nombre)}»</p>`
-    :proximoRearmeGuardarHTML(i)+`<button type="button" class="${proximoRearmePlan()?'btn-cancel':'btn-confirm'} px-guardar" onclick="proximoGuardarHorario(${pxArgs(i)})">${proximoRearmePlan()?'Guardar como otro plan':'Guardar horario'}</button>`;
+    :_proximo.paso!=='todo'&&!proximoRearmePlan()?'':(_proximo.paso==='todo'?proximoRearmeGuardarHTML(i):'')+`<button type="button" class="${proximoRearmePlan()?'btn-cancel':'btn-confirm'} px-guardar" onclick="proximoGuardarHorario(${pxArgs(i)})">${proximoRearmePlan()?'Guardar como otro plan':'Guardar horario'}</button>`;
   return `<div class="px-acciones">
         ${guardar}
         <div class="px-acciones-fila">
@@ -1442,6 +1446,20 @@ function proximoAccionesHTML(c,i,periodo){
           <button type="button" class="${ya?'btn-confirm':'btn-cancel'} px-compartir" onclick="proximoCompartirHorario(${pxArgs(i)})">Compartir</button>
         </div>
       </div>`;
+}
+// En el teléfono «Guardar horario» quedaba tres pantallas más abajo: va en la fila
+// fija del pie, para la opción que se mira. Ya guardada, ahí se termina.
+function proximoPintarPie(){
+  // En la app el pie pasa a la barra de arriba (armarBarraDeHoja).
+  const abajo=document.getElementById('px-guardar-pie'),pie=abajo||document.querySelector('#modal-content>.hoja-barra .hoja-barra-der');
+  if(!pie)return;
+  const datos=proximoResultadoActual(),combos=datos.resultado?.combinaciones||[],i=Math.min(Math.max(0,Number(_proximo.opcion)||0),combos.length-1),c=combos[i];
+  const nada=_proximo.guardado||!c||_proximo.estadoHorarios==='cargando'||proximoMensajeHorarios(datos,_proximo.estadoHorarios);
+  const foco=pie.contains?.(document.activeElement);
+  pie.innerHTML=nada?'':proximoGuardadoDe(c,datos.periodo)?'<button type="button" class="btn-confirm" onclick="closeModal()">Listo</button>'
+    :proximoRearmePlan()?proximoRearmeGuardarHTML(i):`<button type="button" class="btn-confirm" onclick="proximoGuardarHorario(${pxArgs(i)})">Guardar horario</button>`;
+  if(!abajo)pie.querySelector('button')?.classList.add('hoja-confirmar');
+  if(foco)pie.querySelector('button')?.focus({preventScroll:true});
 }
 function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const g=proximoGuardadoVisto();
@@ -1511,6 +1529,7 @@ function proximoPintarHorarios(){
   caja.innerHTML=estado==='cargando'&&!_proximo.guardado
     ?`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`
     :proximoHorariosHTML(proximoResultadoActual(),estado,_proximo.opcion);
+  proximoPintarPie();
 }
 // Computador: opciones arriba de la grilla grande; secciones, NRC, avisos y
 // acciones a la derecha, sobre los horarios guardados.

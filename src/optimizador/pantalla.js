@@ -7,6 +7,11 @@
 const OPT_ROLES={equilibrio:'La más equilibrada',dias:'Menos días',ventanas:'Menos ventanas',profes:'Profes mejor evaluados'};
 // Una parecida a la primera se llama por lo que cambia, no «Otra opción».
 function optTitulo(c,i){
+  const t=optTituloSolo(c,i),todas=_optMemo.resultado?.combinaciones||[],n=c?.ramos?optCambios(c):[];
+  // Con un solo cambio se dice a cuál; dos que cambian lo mismo se distinguen por la sección.
+  return n.length&&(n.length===1&&t===`Cambia ${n[0].sigla}`||todas.some((x,j)=>j!==i&&optTituloSolo(x,j)===t))?`Cambia ${proximoLista(n.map(x=>`${x.sigla} a secc.\u00a0${x.a}`))}`:t;
+}
+function optTituloSolo(c,i){
   const {entran,salen}=optRamosDistintos(c);
   if(c&&c.rol==='otra'&&entran.length)return entran.length===1?`${entran[0]} por ${salen[0]}`:entran.length<3?`Con ${proximoLista(entran)}`:`Con otros ${entran.length} ramos`;
   const n=c&&c.rol==='cerca'?c.cambia:c&&c.rol==='otra'?optCambios(c).map(x=>x.sigla):null;
