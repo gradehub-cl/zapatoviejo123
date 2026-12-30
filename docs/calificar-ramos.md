@@ -41,6 +41,18 @@ recomendación va en porcentaje («60%») y no «6 de 10», que con una sola opi
 se leía como diez personas; cada tarjeta dice de cuántas notas finales y
 opiniones salen sus cifras.
 
+## Carta al que viene
+
+Quien terminó un ramo le deja hasta 400 caracteres a quien lo tome después. Se
+ofrece al terminar de opinar de un ramo archivado y queda en su nota final, en
+«Tus semestres». Llega con «Tienes una carta» en Inicio y un sobre en la ficha;
+leída, queda en una línea. Todo cuelga de `supabase/ramo_cartas.sql`, que va
+después de `ramo_dificultad.sql`, `opiniones_verano.sql` y `administradores.sql`:
+**sin ese archivo no se ve nada**. Fuentes: `src/render-main/carta-ramo.js` (qué
+llegó y dónde se anuncia), `src/hojas/carta-ramo.js` (sobre, carta y editor) y
+`src/profesor/admin-cartas.js` (aprobar en Hoy). Pruebas:
+`tests/ramo-cartas-sql.test.js` y `tests/carta-ramo.test.js`.
+
 ## SQL manual
 
 El orden es: `profesores.sql`, `ramo_calificaciones.sql`,

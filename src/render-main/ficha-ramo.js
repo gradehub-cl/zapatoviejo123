@@ -293,6 +293,7 @@ function dibujarRamo(){
   renderDocenteRamo(r,opinionRamo);
   if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
   if(typeof pintarResumenRamoFicha==='function')pintarResumenRamoFicha(r,opinionRamo);
+  if(typeof pintarCartaFicha==='function')pintarCartaFicha(r);
 
   // Notas que un agente propuso para ESTE ramo. Van acá y no en una bandeja
   // aparte porque la decisión se toma mirando el ramo: qué evaluación es, qué

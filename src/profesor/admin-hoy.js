@@ -71,6 +71,7 @@ function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
       <ul class="adm-hoy-lista" data-hoy-decide>${decide.join('')}</ul></section>
     <section class="adm-tarjeta admin-denuncias" id="admin-denuncias" aria-label="Denuncias de contenido" hidden><h3>Denuncias</h3></section>
     <section class="adm-tarjeta admin-denuncias" id="admin-denuncias-usuarios" aria-label="Denuncias de usuarios" hidden><h3>Denuncias de usuarios</h3></section>
+    <section class="adm-hoy-grupo adm-comentarios" id="admin-cartas" aria-labelledby="adm-hoy-cartas" hidden><h3 id="adm-hoy-cartas">Cartas por aprobar <span class="adm-hoy-cuenta" data-hoy-cuenta="cartas"></span></h3><div data-cartas-lista></div></section>
     ${cobra?`<section class="adm-hoy-grupo" aria-labelledby="adm-hoy-cobra"><h3 id="adm-hoy-cobra">Revisa y cobra</h3><ul class="adm-hoy-lista">${cobra}</ul></section>`:''}
     <section class="adm-hoy-grupo adm-comentarios" id="admin-comentarios" aria-labelledby="adm-hoy-comentarios" hidden><h3 id="adm-hoy-comentarios">Comentarios <span class="adm-hoy-cuenta" data-hoy-cuenta="comentarios"></span></h3><div data-comentarios-lista></div></section>
     <div class="adm-hoy-vacio" data-hoy-vacio hidden><span aria-hidden="true">✓</span><b>Nada espera por ti</b><small>Postulaciones, centros, denuncias, cobros y comentarios al día.</small></div>
@@ -91,9 +92,10 @@ function contarHoyAdmin(raiz){
   const decide=hoy.querySelectorAll('[data-hoy-decide] [data-hoy-item]').length;
   const denuncias=['#admin-denuncias','#admin-denuncias-usuarios'].map(s=>hoy.querySelector(s)).filter(c=>c&&!c.hidden).reduce((t,c)=>t+c.querySelectorAll('article').length,0);
   const comentarios=Number(hoy.querySelector('#admin-comentarios')?.dataset?.pendientes)||0;
-  const total=filas.filter(visible).reduce((t,f)=>t+(Number(f.dataset.hoyN)||1),0)+denuncias+comentarios;
+  const cartas=Number(hoy.querySelector('#admin-cartas')?.dataset?.pendientes)||0;
+  const total=filas.filter(visible).reduce((t,f)=>t+(Number(f.dataset.hoyN)||1),0)+denuncias+comentarios+cartas;
   const cuenta=(k,n)=>{const c=hoy.querySelector(`[data-hoy-cuenta="${k}"]`);if(c)c.textContent=n?String(n):'';};
-  cuenta('decide',decide);cuenta('comentarios',comentarios);
+  cuenta('decide',decide);cuenta('comentarios',comentarios);cuenta('cartas',cartas);
   const grupoDecide=hoy.querySelector('[data-hoy-decide]'),seccion=grupoDecide&&padre(grupoDecide);if(seccion)seccion.hidden=!decide;
   // Si algo no cargó, no se sabe si hay pendientes: «Nada espera por ti» sería falso.
   const vacio=hoy.querySelector('[data-hoy-vacio]');if(vacio)vacio.hidden=total>0||[...hoy.querySelectorAll('[data-fallo-reintentar]')].some(visible);

@@ -46,7 +46,9 @@ const TOPES={
   // +1 KB (30-12-2026): separar cupos libres de reservados y sincronizar los ramos en
   // espera. El plan guardado se ve antes de que baje hojas.js, donde quedó el resto
   // (1,2 KB menos acá). main estaba en 350,9.
-  'app.js':352*KB,
+  // +0,5 KB (30-12-2026): la carta al que viene se ofrece en la lista de ramos por
+  // opinar y en la nota final archivada; el resto va en hojas.js y render-main.js.
+  'app.js':352.5*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -78,7 +80,9 @@ const TOPES={
   // para no sumarle a app.js.
   // +1 KB (30-12-2026): la tarjeta y las metas de la boleta del stand (ferias de marzo).
   // No toca lo que baja al abrir.
-  'hojas.js':26*KB,
+  // +3 KB (30-12-2026): la «Carta al que viene» (sobre, carta y editor). No toca lo
+  // que baja al abrir.
+  'hojas.js':29*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
@@ -120,7 +124,9 @@ const TOPES={
 // Mide la llegada misma, así que no se puede diferir. main estaba en 770,3.
 // +1,5 KB (30-12-2026): estilos de la portada para «Arma tu próximo horario» y la
 // boleta de «Gratis. De verdad.». main estaba en 770,7 y styles.css no se parte.
-const TOPE_AL_ABRIR=772.5*KB;
+// +1,5 KB (30-12-2026): la «Carta al que viene»: sus estilos y saber si llegó una
+// para avisarlo en Inicio. main estaba en 771,5 y suma 1,9.
+const TOPE_AL_ABRIR=774*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

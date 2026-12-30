@@ -49,6 +49,7 @@ function ordenarCierreInicio(){
 }
 function renderHome(){return pintarConMemoria(dibujarHome);}
 function dibujarHome(){
+  if(typeof cargarCartasRamo==='function')cargarCartasRamo();
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();
@@ -287,6 +288,7 @@ function dibujarHome(){
       const pctLabel=completo?'100%':`${prog.pct}% evaluado`;
       metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}${porUbicar?' · '+porUbicar:''}</span>`;
     }
+    if(typeof cartaPorAbrir==='function'&&cartaPorAbrir(r))metaHtml=(nn===0&&!porUbicar?'':metaHtml)+'<span class="ramo-meta-text ramo-carta-aviso">Tienes una carta</span>';
     const sig=siglaDeRamo(r);
     const div=document.createElement('div');div.className='ramo-row';div.dataset.ramoId=r.id;div.onclick=()=>openRamo(r.id);
     div.dataset.progress=String(prog.pct);

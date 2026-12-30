@@ -90,7 +90,7 @@ function pedirSeccionArchivado(r,periodo,{alVolver,seguir}){
 // se ofrece solo si hay de qué.
 async function ofrecerCalificarRamosCerrados(ramos,periodo,{desde='cierre',avisar=false}={}){
  const abierta=()=>document.getElementById('modal').classList.contains('open'),antes=abierta();
- let pendientes,profes=[];const cuenta=currentUser?.id;
+ let pendientes,profes=[],cartas=[];const cuenta=currentUser?.id;
  try{pendientes=await ramosPorOpinar(ramos,periodo);}catch(e){if(avisar)showToast('No pudimos cargar tus ramos. Revisa tu conexión e intenta de nuevo.');return;}
  if(!pendientes.length){if(avisar){showToast('Ya opinaste de todos tus ramos de ese semestre');callarOpinarCierre(periodo);}return;}
  if(abierta()&&!(avisar&&antes))return;
@@ -100,17 +100,20 @@ async function ofrecerCalificarRamosCerrados(ramos,periodo,{desde='cierre',avisa
  // sin el ramo recién opinado. Antes se consultaba todo otra vez y, como la
  // hoja estaba abierta, no pasaba nada: «Cancelar» y «Guardar» quedaban pegados.
  const pintar=(otro=false)=>{
-  if(!pendientes.length&&!profes.length){callarOpinarCierre(periodo);closeModal();return;}
-  caja.innerHTML=`<div class="modal-title">${!pendientes.length?'¿Y tu profe?':otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${profes.map((p,i)=>`<button type="button" data-rc-profe="${i}">Tu profe de ${esc(p.ramo.nombre)}<span aria-hidden="true">›</span></button>`).join('')}${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
+  if(!pendientes.length&&!profes.length&&!cartas.length){callarOpinarCierre(periodo);closeModal();return;}
+  caja.innerHTML=`<div class="modal-title">${!pendientes.length?(profes.length?'¿Y tu profe?':'¿Le escribes al que viene?'):otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro==='carta'?'Recibimos tu carta. La revisamos antes de entregarla.':otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${profes.map((p,i)=>`<button type="button" data-rc-profe="${i}">Tu profe de ${esc(p.ramo.nombre)}<span aria-hidden="true">›</span></button>`).join('')}${cartas.map((x,i)=>`<button type="button" data-rc-carta="${i}">Carta para quien tome ${esc(x.nombre)}<span aria-hidden="true">›</span></button>`).join('')}${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
   caja.querySelector('[data-rc-no]').onclick=()=>{callarOpinarCierre(periodo);closeModal();};
   caja.querySelectorAll('[data-rc-profe]').forEach(b=>b.onclick=()=>{const p=profes[Number(b.dataset.rcProfe)];
    abrirCalificarProfesor(p.ramo,p.contexto,p.datos,{vigente:()=>currentUser?.id===cuenta,volver:guardado=>{if(guardado)profes=profes.filter(x=>x!==p);return pintar(guardado);}});});
+  caja.querySelectorAll('[data-rc-carta]').forEach(b=>b.onclick=()=>{const x=cartas[Number(b.dataset.rcCarta)];
+   abrirCartaRamo(ramoArchivadoVigente(x,periodo),{periodo,desde,alVolver:guardado=>{if(guardado)cartas=cartas.filter(y=>y!==x);return pintar(guardado&&'carta');}});});
   caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>{const este=pendientes[Number(b.dataset.rcRamo)],r=ramoArchivadoVigente(este,periodo);
    // El profe se consulta mientras responde: al guardar ya se sabe si ofrecerlo.
-   const abrir=x=>{let profe=null;profePorCalificar(x,periodo).then(p=>{profe=p;});
-    return abrirCalificarRamo(x,{periodo,desde,alVolver:guardado=>{if(guardado){pendientes=pendientes.filter(y=>y!==este);if(profe)profes.push(profe);}return pintar(!!guardado);}});};
+   const abrir=x=>{let profe=null,carta=false;profePorCalificar(x,periodo).then(p=>{profe=p;});
+    if(typeof cartaPorEscribir==='function')cartaPorEscribir(x,periodo).then(si=>{carta=si;});
+    return abrirCalificarRamo(x,{periodo,desde,alVolver:guardado=>{if(guardado){pendientes=pendientes.filter(y=>y!==este);if(profe)profes.push(profe);if(carta)cartas.push(x);}return pintar(!!guardado);}});};
    if(sePuedeOpinarDe(r,periodo)&&!Number.isInteger(r.seccion))pedirSeccionArchivado(r,periodo,{alVolver:()=>pintar(),seguir:abrir});else abrir(r);});
-  openModal();return otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
+  openModal();return !!otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
  };
  pintar();
 }

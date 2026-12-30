@@ -31,6 +31,7 @@ function openEditHistRamoModal(histId,ramoId){
     <label class="modal-label" for="m-hist-avg">Promedio final (${rangoNotasEtiqueta()})</label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-hist-avg" value="${enCampo!==null?fmtNota(enCampo):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4" aria-describedby="m-hist-err"/></div>
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
+    ${typeof cartaHistorialHTML==='function'?cartaHistorialHTML(h,r):''}
     <button type="button" class="btn-cancel" data-accion="abrirNotaOficialHistorial" data-args="${argsAccion(String(histId),String(ramoId))}">Usar nota del portal</button>
     <p id="m-hist-err" role="alert" hidden style="font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></p>
     <div class="modal-btns">
