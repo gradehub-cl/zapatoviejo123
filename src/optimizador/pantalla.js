@@ -96,7 +96,7 @@ let _optMemo={clave:'',resultado:null};
 function optClave(filas,siglas,plan=_proximo){
   const toma=typeof proximaToma==='function'?proximaToma():null;
   return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,plan.acepta,plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
-    filas.map(f=>f.nrc+':'+f.vacantes_disponibles+':'+f.vista_por_ultima_vez)]);
+    filas.map(f=>f.nrc+':'+armadorCupos(f).libres+':'+f.vista_por_ultima_vez)]);
 }
 function optimizarParaArmador(filas,siglas){
   const clave=optClave(filas,siglas);

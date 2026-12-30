@@ -186,6 +186,7 @@
     "src/hojas/pegar-buscacursos.js",
     "src/hojas/imagen-horario.js",
     "src/hojas/boleta-stand.js",
+    "src/hojas/ramos-en-espera.js",
     "src/hojas/fin-de-archivo.js"
   ],
   "herramientas.js": [

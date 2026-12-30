@@ -43,7 +43,10 @@ const TOPES={
   // +2 KB (28-12-2026): la barra y las tarjetas del armador en computador, las
   // mismas con secciones o a mano y en todas las U (armador-computador.js). main
   // estaba en 348,3; se borraron la lista de secciones y la de guardados repetidas.
-  'app.js':351*KB,
+  // +1 KB (30-12-2026): separar cupos libres de reservados y sincronizar los ramos en
+  // espera. El plan guardado se ve antes de que baje hojas.js, donde quedó el resto
+  // (1,2 KB menos acá). main estaba en 350,9.
+  'app.js':352*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -71,9 +74,11 @@ const TOPES={
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
   // +2 KB (26-12-2026): leer pegadas de BuscaCursos en cualquier forma.
   // +1 KB (27-12-2026): la imagen del horario para compartir salió de app.js.
-  // +2 KB (30-12-2026): la tarjeta y las metas de la boleta del stand (ferias de marzo).
+  // +3 KB (30-12-2026): seguir una sección sin cupos (ramos-en-espera.js). Va acá
+  // para no sumarle a app.js.
+  // +1 KB (30-12-2026): la tarjeta y las metas de la boleta del stand (ferias de marzo).
   // No toca lo que baja al abrir.
-  'hojas.js':24*KB,
+  'hojas.js':26*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
@@ -108,9 +113,10 @@ const TOPES={
 // del Historial. con el tablero de arriba ya publicado, suma 1,0: los dos se ven sin abrir nada.
 // +0,5 KB (30-12-2026): programas por sección de 4 ramos de 1.er año de Derecho UC
 // (#2100), solo datos en data.js; los ramos de un preset no se pueden diferir.
+// +1 KB (30-12-2026): lo mismo de app.js y sus estilos; main estaba en 768,1.
 // +0,5 KB (30-12-2026): la boleta del stand de las ferias: guardar el QR y la caja en
-// Inicio. La tarjeta y las metas van en hojas.js. main estaba en 768,5.
-const TOPE_AL_ABRIR=769.5*KB;
+// Inicio. La tarjeta y las metas van en hojas.js. suma 0,4.
+const TOPE_AL_ABRIR=770.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

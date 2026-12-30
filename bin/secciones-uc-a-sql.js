@@ -16,6 +16,17 @@ const horarioDe=h=>h.flatMap(x=>{
   if(!m)throw Error('horario ilegible «'+cuando+'»');
   return (m[2]?m[2].split(','):[null]).map(n=>({dias:m[1]?m[1].split('-'):[],modulo:n===null?null:Number(n),tipo,sala}));
 });
+// Reservas por escuela: null si no se leyó o si no cuadra con los cupos de la
+// sección, nunca un «sin reservas» inventado. La fila de vacantes libres no es reserva.
+const malReservas=[];
+const reservasDe=s=>{
+  const r=s.vacantes_reservadas;
+  if(!Array.isArray(r))return null;
+  const n=x=>Number.isInteger(x)&&x>=0,lista=r.filter(x=>!/^(vacantes\s+)?libres?$/i.test(String(x?.detalle||'').trim()));
+  if(lista.every(x=>x&&String(x.detalle||'').trim()&&n(x.total)&&n(x.disponibles)&&x.disponibles<=x.total)&&lista.reduce((a,x)=>a+x.disponibles,0)<=s.vacantes_disponibles)
+    return lista.map(x=>({detalle:String(x.detalle).replace(/\s+/g,' ').trim().slice(0,120),total:x.total,ocupadas:n(x.ocupadas)?x.ocupadas:x.total-x.disponibles,disponibles:x.disponibles}));
+  malReservas.push(s.sigla+'-'+s.seccion);return null;
+};
 for(const f of entradas){
   let filas,visto=fs.statSync(f).mtime.toISOString();
   if(f.endsWith('.json')){
@@ -34,13 +45,15 @@ for(const f of entradas){
     const horario=f.endsWith('.json')&&s.horario.some(h=>h.raw)?horarioDe(s.horario):s.horario,ent=k=>{if(!Number.isInteger(s[k])||s[k]<0)throw Error(k);return s[k];};
     const fila={periodo:PERIODO,nrc:ent('nrc'),sigla:s.sigla,seccion:ent('seccion'),nombre:s.nombre,profesores:[...new Set(s.profesores)].filter(p=>p&&!SIN.test(p)),campus:s.campus,
       formato:s.formato||'',creditos:ent('creditos'),vacantes_total:ent('vacantes_total'),vacantes_disponibles:ent('vacantes_disponibles'),horario,
-      retirable:s.retirable??null,ingles:s.ingles??null,aprobacion_especial:s.aprobacion_especial??null,vista_por_ultima_vez:visto,vigente:true};
+      retirable:s.retirable??null,ingles:s.ingles??null,aprobacion_especial:s.aprobacion_especial??null,vista_por_ultima_vez:visto,vigente:true,vacantes_reservadas:reservasDe(s),reservas_vistas:null};
+    if(fila.vacantes_reservadas)fila.reservas_vistas=visto;
     if(!/^[A-Z][A-Z0-9_]{2,11}$/.test(fila.sigla)||!fila.nombre||fila.nombre.length>200||!fila.campus||!fila.nrc||!fila.seccion||fila.creditos>1000||fila.vacantes_disponibles>fila.vacantes_total)throw Error('campo fuera de rango');
     if(s.area_fg)areas.set(s.sigla,s.area_fg);
     const ya=porNrc.get(fila.nrc);
     if(ya&&ya.sigla!==fila.sigla)throw Error('NRC repetido con otra sigla');
     const [nueva,vieja]=!ya||ya.vista_por_ultima_vez<=visto?[fila,ya]:[ya,fila];
     if(vieja)for(const k of ['formato','retirable','ingles','aprobacion_especial'])if(nueva[k]===null||nueva[k]==='')nueva[k]=vieja[k];
+    if(vieja&&!nueva.vacantes_reservadas)Object.assign(nueva,{vacantes_reservadas:vieja.vacantes_reservadas,reservas_vistas:vieja.reservas_vistas});
     porNrc.set(fila.nrc,nueva);
   }catch(e){errores.push(`NRC ${s.nrc}: ${e.message}`);}}
   console.log(`${path.basename(f)}: ${filas.length}`);
@@ -49,13 +62,16 @@ if(errores.length||!porNrc.size){console.error('No se escribe nada:\n'+errores.s
 // Compacto y en partes: la API de Supabase corta los envíos de varios MB. Cada
 // parte es una transacción propia y reaplicable; el orden no importa.
 const MAXIMO=Number(process.env.MAXIMO)||800e3,filas=[...porNrc.values()].sort((a,b)=>a.sigla<b.sigla?-1:a.sigla>b.sigla?1:a.nrc-b.nrc);
-const cols=Object.keys(filas[0]),cortas=cols.filter(c=>c!=='periodo'&&c!=='vigente'),tipos={nrc:'integer',seccion:'integer',creditos:'integer',vacantes_total:'integer',vacantes_disponibles:'integer',retirable:'boolean',ingles:'boolean',aprobacion_especial:'boolean',vista_por_ultima_vez:'timestamptz'};
+// Sin ninguna reserva leída no se nombran sus columnas.
+const conReservas=filas.filter(f=>f.vacantes_reservadas).length;
+const cols=Object.keys(filas[0]).filter(c=>conReservas||!/reserva/.test(c)),cortas=cols.filter(c=>c!=='periodo'&&c!=='vigente'),tipos={nrc:'integer',seccion:'integer',creditos:'integer',vacantes_total:'integer',vacantes_disponibles:'integer',retirable:'boolean',ingles:'boolean',aprobacion_especial:'boolean',vista_por_ultima_vez:'timestamptz',reservas_vistas:'timestamptz'};
 const compacta=f=>cortas.map(c=>c==='horario'?f.horario.map(h=>[h.dias,h.modulo,h.tipo,h.sala]):f[c]);
 const larga=(c,i)=>c==='profesores'?`array(select jsonb_array_elements_text(e->${i}))`
   :c==='horario'?`coalesce((select jsonb_agg(jsonb_build_object('dias',h->0,'modulo',h->1,'tipo',h->2,'sala',h->3) order by n) from jsonb_array_elements(e->${i}) with ordinality as x(h,n)),'[]'::jsonb)`
+  :c==='vacantes_reservadas'?`nullif(e->${i},'null'::jsonb)`
   :tipos[c]?`(e->>${i})::${tipos[c]}`:`e->>${i}`;
 const cursos=[...new Map(filas.map(f=>[f.sigla,[f.sigla,f.nombre,f.creditos,busquedaDe(f.nombre)]])).values()];
-const nuevo=c=>c==='formato'?`coalesce(nullif(excluded.formato,''),t.formato)`:/^(retirable|ingles|aprobacion_especial)$/.test(c)?`coalesce(excluded.${c},t.${c})`:'excluded.'+c;
+const nuevo=c=>c==='formato'?`coalesce(nullif(excluded.formato,''),t.formato)`:/^(retirable|ingles|aprobacion_especial|vacantes_reservadas|reservas_vistas)$/.test(c)?`coalesce(excluded.${c},t.${c})`:'excluded.'+c;
 const partir=xs=>{const out=[[]];let n=0;for(const x of xs){const t=JSON.stringify(x).replace(/'/g,"''"),b=Buffer.byteLength(t)+1;if(n+b>MAXIMO){out.push([]);n=0;}out.at(-1).push(t);n+=b;}return out.map(p=>`'[${p.join(',')}]'::jsonb`);};
 const cuerpos=[...partir(filas.map(compacta)).map(p=>`insert into public.catalogo_uc_secciones as t(${['periodo',...cortas,'vigente'].join(',')})
 select '${PERIODO}',${cortas.map(larga).join(',')},true
@@ -76,4 +92,6 @@ commit;
 `);
   console.log(path.basename(f),Math.round(fs.statSync(f).size/1000)+' KB');
 });
+if(malReservas.length)console.log(`Reservas que no cuadran, quedan sin dato: ${malReservas.length} (${malReservas.slice(0,8).join(', ')})`);
+console.log(`${conReservas} secciones con reservas leídas (necesitan supabase/catalogo_uc_secciones.sql del 2026-12-30)`);
 console.log(`${filas.length} secciones, ${cursos.length} ramos, ${areas.size} siglas con área · con MAT1610: ${cursos.some(c=>c[0]==='MAT1610')?'sí':'NO'}`);

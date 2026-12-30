@@ -9996,7 +9996,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-ramo.hecho .ah-ramo-nombre{color:var(--fg2);}
 :root .ah-respaldo{grid-column:2/-1;}
 :root .ah-respaldo .px-otra{flex-wrap:wrap;}
-:root .ah-respaldo .px-fijar{display:inline-flex;align-items:center;margin:0;}
+:root .ah-respaldo .px-fijar{display:inline-flex;align-items:center;margin:0 18px 0 0;}
+:root .ah-respaldo>.px-sec-texto{display:block;margin:2px 0;line-height:1.45;}
+/* En un teléfono angosto el NRC tapaba el nombre: va debajo. */
+@media(max-width:359px){:root .ah-ramo>.px-nrc-btn{grid-column:2/-1;justify-self:start;}}
 :root .ah-copiar{width:100%;min-height:44px;}
 :root .ah-vacio h2{margin:8px 0 6px;font-size:1.25rem;color:var(--fg);}
 :root .ah-vacio p{margin:0 0 16px;font-size:.875rem;color:var(--fg2);line-height:1.45;}
@@ -10045,6 +10048,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .tomas-uc-estado{margin:12px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
 :root .tomas-uc-estado:empty{display:none;}
 :root .tomas-uc-fila{display:flex;align-items:center;gap:8px;min-height:44px;}
+:root .espera-lista{list-style:none;margin:0;padding:0;}
+:root .espera-item{padding:12px 0 4px;}
+:root .espera-item:first-child{padding-top:0;}
+:root .espera-nombre{margin:0;font-size:.9375rem;font-weight:600;color:var(--fg);}
+:root .espera-texto{margin:2px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
+:root .espera-acciones .px-nrc-btn{margin:6px 0;}
+:root .espera-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;}
+:root .espera-acciones .px-enlace{display:inline-flex;align-items:center;margin:0;}
 :root .tomas-nota{margin:8px 0 0;font-size:.8125rem;color:var(--fg3);}
 :root .tomas-plan{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin-top:16px;padding:14px 0 0;background:none;border:0;border-top:1px solid var(--border);font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
 :root .tomas-plan-texto{flex:1;display:grid;gap:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
@@ -10060,7 +10071,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @media(min-width:1200px){
   :root #screen-home.con-tomas>.scroll{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,360px);column-gap:32px;align-content:start;}
   :root #screen-home.con-tomas>.scroll>*{grid-column:1;}
-  :root #screen-home.con-tomas>.scroll>.home-tomas{grid-column:2;grid-row:2;align-self:start;margin:0 20px 28px 0;position:sticky;top:16px;}
+  :root #screen-home.con-tomas>.scroll>#home-tomas{grid-column:2;grid-row:2;align-self:start;margin:0 20px 28px 0;position:sticky;top:16px;}
 }
 
 /* ─── Arma tu horario a mano (U sin oferta pública, src/app/armador-manual.js) ───
