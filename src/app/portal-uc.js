@@ -69,7 +69,7 @@ async function traerAvanceDePortalUC(){
     ({filas,omitidos,registro}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
   }
   if(!vigente())return;
-  if(!filas.length&&!copiarRegistroUC(registro)){
+  if(fichaSinRamos(filas,registro)){
     decir('En esa página no encontramos ramos con nota. Abre «Ficha Académica Acumulada» o «Seguimiento Curricular» y toca «Traer esta página».');
     return;
   }

@@ -214,7 +214,7 @@ async function leerAvancePegado(){
   if(!campo)return;
   const ficha=leerFichaPegada(campo.value);
   const {filas,omitidos,registro}=ficha||leerAvanceCurricular(campo.value);
-  if(!filas.length&&!copiarRegistroUC(registro)){
+  if(fichaSinRamos(filas,registro)){
     // Distingue "no hay notas" (copió solo los ramos en curso) de "no es el avance".
     const conSiglas=ficha||campo.value.match(SIGLA_AVANCE_RE);
     mostrarErrorCampo('m-avance-texto','m-avance-texto-aviso',conSiglas
@@ -330,7 +330,8 @@ function guardarAvanceCurricular(){
   const registro=avance.registro||null;
   const finales=notasUCListas()?avance.finales:null;
   if(!porSemestre.size&&!registro&&!finales)return;
-  if(registro)S.registroUC=registro;
+  // Una lectura que solo trajo el PPA no borra los ramos aprobados ya guardados.
+  if(registro)S.registroUC=registro.aprobadas.length||!S.registroUC?registro:{...registro,aprobadas:S.registroUC.aprobadas||[]};
   let total=0;
   for(const [label,filas] of porSemestre){
     const ramos=ramosHistorialAvance(filas);

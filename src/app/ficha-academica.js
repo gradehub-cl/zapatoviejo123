@@ -146,6 +146,13 @@ function esSeguimientoCurricular(lineas){
 }
 
 const FICHA_PDF_MAX=5*1024*1024;
+// El PPA solo no es una ficha leída: el Seguimiento Curricular también lo trae.
+// Sin ningún ramo se avisa, en vez de ofrecer guardar algo que no sirve para la
+// malla ni los requisitos (Lucas, 2026-12-30).
+function fichaSinRamos(filas,registro){
+  const r=copiarRegistroUC(registro);
+  return !filas.length&&!(r&&r.aprobadas.length);
+}
 async function subirFichaAcademica(input){
   const archivo=input&&input.files&&input.files[0];
   if(!archivo)return;
@@ -170,7 +177,7 @@ async function subirFichaAcademica(input){
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}
   if(!vigente())return;
   const {filas,omitidos,registro}=leerFichaAcademica(lineas);
-  if(!filas.length&&!copiarRegistroUC(registro)){
+  if(fichaSinRamos(filas,registro)){
     if(!lineas.length){
       decir('El PDF no tiene texto legible. Descarga la ficha en PDF desde Mi UC o pega la tabla de la ficha más abajo.');
     }else if(esSeguimientoCurricular(lineas)){
