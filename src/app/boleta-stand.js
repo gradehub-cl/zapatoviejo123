@@ -163,7 +163,7 @@ function pintarBoletaStand(caja,codigo,feria){
   const numero=codigo?`<p class="boleta-stand-numero" aria-label="Número ${codigo.split('').join(' ')}">${esc(codigo)}</p>`:
     `<p class="boleta-stand-cargando" role="status">${_boletaStand.falla?'No pudimos sacar tu número. Revisa tu conexión.':'Sacando tu número…'}</p>`;
   caja.innerHTML=`<h2 id="boleta-stand-titulo">Retira tu boleta en el stand</h2>${numero}
-    <p>Dile este número a quien atiende y te imprimimos tus ramos con la meta de cada uno.</p>
-    <button type="button" class="boleta-stand-lista">Ya la retiré</button>`;
-  caja.querySelector('.boleta-stand-lista').addEventListener('click',()=>marcarBoletaStandRetirada(feria));
+    ${codigo?`<p>Dile este número a quien atiende y te imprimimos tus ramos con la meta de cada uno.</p>
+    <button type="button" class="boleta-stand-lista">Ya la retiré</button>`:''}`;
+  caja.querySelector('.boleta-stand-lista')?.addEventListener('click',()=>marcarBoletaStandRetirada(feria));
 }
