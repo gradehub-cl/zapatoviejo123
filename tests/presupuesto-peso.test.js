@@ -102,7 +102,9 @@ const TOPES={
 // +3 KB (28-12-2026): lo mismo de app.js y sus estilos; main estaba en 762,9.
 // +1,5 KB (30-12-2026): los estilos del tablero de «Planifica tu carrera»; main estaba
 // en 765,3 y styles.css no se puede bajar por partes.
-const TOPE_AL_ABRIR=767.5*KB;
+// +1 KB (30-12-2026): «Ya lo aprobé» en el armador y la lista «Aprobados sin nota»
+// del Historial. con el tablero de arriba ya publicado, suma 1,0: los dos se ven sin abrir nada.
+const TOPE_AL_ABRIR=768.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -153,9 +153,9 @@ function armadorTarjetaHTML({r,color,meta,abierta,elegir,quitar,opiniones='',nrc
 // Con la tarjeta cerrada solo se avisa lo que puede impedir tomarlo.
 function armadorAlertaHTML(r){
   if(proximoOferta()||!_proximo.requisitos.has(r.sigla))return '';
-  const a=proximoAvisoRequisito(proximoEvaluar(r.sigla)),no=proximoTieneSecciones(_proximo,proximoPeriodo(),r.sigla)?'':avisoDictacionUC(r.sigla,proximoPeriodo());
+  const ev=proximoEvaluar(r.sigla),a=proximoAvisoRequisito(ev),no=proximoTieneSecciones(_proximo,proximoPeriodo(),r.sigla)?'':avisoDictacionUC(r.sigla,proximoPeriodo());
   const t=no||(['borde','falta'].includes(a.tono)?a.titulo:'');
-  return t?`<p class="px-req px-${no?'borde':a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(t)}</p>`:'';
+  return t?`<p class="px-req px-${no?'borde':a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(t)}</p>${no?'':proximoYaAprobadoHTML(r.sigla,ev)}`:'';
 }
 function armadorHayOpiniones(){return typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();}
 // Los ramos del armador con secciones, con la que lleva cada uno en lo que se mira.

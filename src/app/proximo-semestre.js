@@ -490,6 +490,21 @@ function proximoQuitar(sigla){
   proximoRecargarHorarios();
   document.getElementById('px-buscar')?.focus();
 }
+// «Ya lo aprobé» (Lucas, 2026-12-30): exámenes como el VRA100C no tienen nota ni
+// créditos y nadie los carga como ramo. Un botón por cada requisito que falta.
+function proximoYaAprobadoHTML(sigla,ev){
+  if(ev.estado!=='falta')return '';
+  const faltan=[...new Set(ev.faltan.map(f=>f.sigla))];
+  return `<div class="px-ya">${faltan.map(f=>`<button type="button" class="px-enlace" data-accion="proximoYaAprobado" data-args="${argsAccion(f,String(sigla))}">${faltan.length===1?`Ya lo aprobé<span class="px-oculto">: ${esc(f)}</span>`:`Ya aprobé ${esc(f)}`}</button>`).join('')}</div>`;
+}
+function proximoYaAprobado(requisito,sigla){
+  if(S.tenant!=='uc'||!PROXIMO_SIGLA_RE.test(requisito))return;
+  cambiarAprobadoSinNota(requisito,fechaHorarioChile(new Date()));
+  if(typeof track==='function')track('requisito_marcado',{desde:'armador'});
+  proximoPintarRamos();
+  document.querySelector(`.px-ramo-abrir[data-args*="${sigla}"],.am-ramo-elegir[data-args*="${sigla}"],.am-ramo-elegir[data-clave="${sigla}"]`)?.focus?.({preventScroll:true});
+  showToast(`${requisito} quedó como aprobado`,false,{etiqueta:'Deshacer',alTocar:()=>{cambiarAprobadoSinNota(requisito,null);proximoPintarRamos();}});
+}
 function proximoRequisitoHTML(r){
   let req;
   if(proximoOferta()){
@@ -507,7 +522,7 @@ function proximoRequisitoHTML(r){
     // «Carga tus semestres» va una sola vez, bajo la lista (proximoCargarPasadosHTML);
     // la letra chica del catálogo queda plegada.
     const chica=[a.detalle,a.restriccion,ev.texto&&ev.estado!=='sin_requisitos'?ev.texto:''].filter(Boolean),abierto=document.querySelector?.(`.px-catalogo[data-de="${r.sigla}"]`)?.open;
-    req=proximoAnunciosUC(r.sigla)+(ev.estado==='sin_historial'?'':`<p class="px-req px-${a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(a.titulo)}</p>`)
+    req=proximoAnunciosUC(r.sigla)+(ev.estado==='sin_historial'?'':`<p class="px-req px-${a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(a.titulo)}</p>`)+proximoYaAprobadoHTML(r.sigla,ev)
       +(chica.length?`<details class="px-catalogo" data-de="${esc(r.sigla)}"${abierto?' open':''}><summary>Requisitos en el catálogo UC</summary>${chica.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:'');
   }
   return req;
