@@ -13,7 +13,7 @@ async function planAvisoFicha(r,vigente=()=>true){
   if(!listo){if(p.listo)p.listo=null;return '';} // Sin red se intenta de nuevo al volver a la ficha.
   if(p!==_planAviso||!vigente())return '';
   // Las notas no cambian el plan, solo si hay que hablar: no van en la firma.
-  const firma=JSON.stringify([S.careerSemestre,S.planCarrera||null,S.historial,(S.ramos||[]).map(x=>[x.id,x.nombre,x.sigla,x.creditos])]);
+  const firma=JSON.stringify([S.careerSemestre,S.planCarrera||null,S.registroUC||null,S.aprobadosSinNota||null,S.historial,(S.ramos||[]).map(x=>[x.id,x.nombre,x.sigla,x.creditos])]);
   if(p.firma!==firma){p.firma=firma;p.hechos.clear();}
   if(!p.hechos.has(r.id)){
     await new Promise(f=>setTimeout(f,16)); // Primero se ve la ficha.

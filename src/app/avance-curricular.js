@@ -149,6 +149,22 @@ function textoRegistroUC(r){
   ].filter(Boolean);
   return partes.length?`También guardamos ${partes.join(' y ')}. No cambian tus notas ni tu promedio en GradeHub.`:'';
 }
+// ─── APROBADOS SIN NOTA ─────────────────────────────────────────────────────
+// S.aprobadosSinNota = {SIGLA:'AAAA-MM-DD'}: lo que la persona marcó con «Ya lo
+// aprobé» en el armador (Lucas, 2026-12-30). Va aparte de registroUC porque
+// cargar otra ficha lo reemplaza entero, y en mapa, no en lista, para que el
+// sync junte lo marcado en dos dispositivos. Solo sirve para requisitos: no
+// entra a ningún promedio.
+const SIGLA_SIN_NOTA_RE=/^[A-Z]{2,5}\d{2,4}[A-Z]{0,2}$/;
+function copiarAprobadosSinNota(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return {};
+  return Object.fromEntries(Object.entries(v).filter(([s,f])=>SIGLA_SIN_NOTA_RE.test(s)&&typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f)).slice(0,100));
+}
+function cambiarAprobadoSinNota(sigla,fecha){
+  const otros={...copiarAprobadosSinNota(S.aprobadosSinNota)};
+  if(fecha)otros[sigla]=fecha;else delete otros[sigla];
+  S.aprobadosSinNota=otros;save();
+}
 // PPA oficial junto al de GradeHub, y un aviso si no calzan.
 function comparacionPPAUC(nuestro){
   const r=S.tenant==='uc'?S.registroUC:null;

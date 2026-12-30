@@ -246,6 +246,7 @@
     "src/render-main/curso-y-evolucion.js",
     "src/render-main/estadisticas-evolucion.js",
     "src/render-main/estadisticas.js",
+    "src/render-main/aprobados-sin-nota.js",
     "src/render-main/wrapped-datos.js",
     "src/render-main/wrapped-inicio.js",
     "src/render-main/profesor-ficha.js",

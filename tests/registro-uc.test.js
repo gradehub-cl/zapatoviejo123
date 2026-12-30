@@ -14,6 +14,7 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:fa
   setTimeout,clearTimeout};
 vm.createContext(ctx);
 for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+vm.runInContext(leer('src/render-main/aprobados-sin-nota.js'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const json=s=>JSON.parse(run(`JSON.stringify(${s})`));
 run(`S.tenant='uc';`);
@@ -96,6 +97,35 @@ check('solo el PPA no pasa por ficha leída, y guardarlo no borra los aprobados'
   run('guardarAvanceCurricular()');
   assert.deepEqual(json('S.registroUC'),{aprobadas:['VRA0001'],ppa:5.36,fecha:'2026-12-21'});
   run(`avance={filas:[],bloqueadas:[],omitidos:0};S.registroUC=null`);
+});
+check('«Ya lo aprobé» cumple el requisito, se deshace y no toca notas ni la ficha',()=>{
+  run(`var __t=null;showToast=(m,e,a)=>{__t=a};proximoPintarRamos=()=>{};renderStats=()=>{};
+    S.registroUC={aprobadas:['TST1003'],ppa:5,fecha:null};S.aprobadosSinNota=undefined;S.historial=[];S.ramos=[];S.careerSemestre=4;`);
+  const antes=json('[S.registroUC,S.historial,S.ramos]');
+  const estado=()=>run(`evaluarRequisitosUC({sigla:'TST2000',prerrequisitos:'VRA0001'},requisitosDesdeEstado(S)).estado`);
+  assert.equal(estado(),'falta');
+  assert.match(run(`proximoYaAprobadoHTML('TST2000',{estado:'falta',faltan:[{sigla:'VRA0001'}]})`),/proximoYaAprobado[\s\S]*Ya lo aprobé/);
+  assert.match(run(`proximoYaAprobadoHTML('TST2000',{estado:'falta',faltan:[{sigla:'VRA0001'},{sigla:'TST1009'}]})`),/Ya aprobé VRA0001[\s\S]*Ya aprobé TST1009/);
+  assert.equal(run(`proximoYaAprobadoHTML('TST2000',{estado:'cumple',faltan:[]})`),'');
+  run(`proximoYaAprobado('VRA0001','TST2000')`);
+  assert.equal(estado(),'cumple');
+  assert.deepEqual(json('[S.registroUC,S.historial,S.ramos]'),antes);
+  assert.deepEqual(json('listaAprobadosSinNota()'),[{sigla:'TST1003',marcado:false},{sigla:'VRA0001',marcado:true}]);
+  run('__t.alTocar()');assert.equal(estado(),'falta','Deshacer');
+  run(`proximoYaAprobado('VRA0001','TST2000');quitarAprobadoSinNota('VRA0001')`);assert.equal(estado(),'falta','Quitar');
+  run('__t.alTocar()');assert.equal(estado(),'cumple');
+  run(`S.registroUC={aprobadas:['VRA0001'],ppa:null,fecha:null}`);
+  assert.deepEqual(json('listaAprobadosSinNota()'),[{sigla:'VRA0001',marcado:false}],'si después lo trae la ficha no sale dos veces');
+  run(`S.registroUC=null;delete S.aprobadosSinNota`);
+});
+check('marcar un requisito no hace creer que el historial está completo, y el dato se sanea',()=>{
+  const e=`{tenant:'uc',historial:[],ramos:[],careerSemestre:4,aprobadosSinNota:{VRA0001:'2026-12-30'}}`;
+  assert.equal(run(`requisitosDesdeEstado(${e}).conHistorial`),false);
+  assert.equal(run(`proximoHistorialIncompleto(${e})`),true);
+  assert.equal(run(`requisitosDesdeEstado({...${e},tenant:'uai'}).aprobadas.size`),0,'solo UC');
+  assert.deepEqual(json(`normalize({tenant:'uc',ramos:[],historial:[],aprobadosSinNota:{VRA0001:'2026-12-30','<b>':'2026-12-30',TST1:7}}).aprobadosSinNota`),{VRA0001:'2026-12-30'});
+  assert.deepEqual(json(`normalize({tenant:'uc',ramos:[],historial:[],aprobadosSinNota:['x']}).aprobadosSinNota`),{});
+  assert.equal(run(`'aprobadosSinNota' in normalize({tenant:'uc',ramos:[],historial:[]})`),false,'las demás cuentas no ganan un campo');
 });
 check('el PPA como columna de una tabla (Seguimiento Curricular)',()=>{
   const t=s=>run(`ppaDeFicha(${JSON.stringify(s)})`);
