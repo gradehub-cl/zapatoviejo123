@@ -859,7 +859,9 @@ function copiarPlanCarrera(v){
   // Quién pide a un ramo, según la persona: claves separadas por «;» ('' = nadie).
   const piden=mapa(v.piden,ramo,x=>typeof x==='string'&&x.length<=4000),dura=mapa(v.dura,ramo,x=>x===2);
   if(estados)out.estados=estados;if(desde)out.desde=desde;if(dicta)out.dicta=dicta;if(pausas)out.pausas=pausas;
-  if(piden)out.piden=piden;if(dura)out.dura=dura;
+  // En qué semestre puso cada ramo (tablero del plan, 30-12-2026).
+  const en=mapa(v.en,ramo,periodo);
+  if(piden)out.piden=piden;if(dura)out.dura=dura;if(en)out.en=en;
   return out;
 }
 // Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.

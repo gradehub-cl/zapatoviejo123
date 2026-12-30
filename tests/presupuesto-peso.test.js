@@ -59,7 +59,9 @@ const TOPES={
   // +7 KB (24-12-2026): la ruta crítica (ruta.js) y su pantalla. No se puede
   // separar: la usa la primera vista del plan. No toca lo que baja al abrir.
   // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
-  'plan-carrera.js':20*KB,
+  // +4 KB (30-12-2026): el tablero a pantalla completa, probar un major y mover un
+  // ramo de semestre (tablero.js). No toca lo que baja al abrir.
+  'plan-carrera.js':24*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
@@ -98,7 +100,9 @@ const TOPES={
 // +1 KB (27-12-2026): los importadores (Canvas, horario, programa) dicen qué no
 // pudieron leer, con «Reintentar». main estaba en 761,4 y suma 0,8.
 // +3 KB (28-12-2026): lo mismo de app.js y sus estilos; main estaba en 762,9.
-const TOPE_AL_ABRIR=766*KB;
+// +1,5 KB (30-12-2026): los estilos del tablero de «Planifica tu carrera»; main estaba
+// en 765,3 y styles.css no se puede bajar por partes.
+const TOPE_AL_ABRIR=767.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

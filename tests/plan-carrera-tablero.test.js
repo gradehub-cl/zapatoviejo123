@@ -1,0 +1,78 @@
+// El tablero de «Planifica tu carrera»: mover un ramo a mano respeta los
+// requisitos, y probar un major no toca la cuenta. Datos sintéticos.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
+const nodo=()=>({hidden:true,style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},closest(){return null;},classList:{add(){},remove(){},contains(){return false;},toggle(){}},value:'',innerHTML:'',textContent:'',focus(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelectorAll(){return [];},querySelector(){return null;},contains(){return false;},dataset:{}});
+const ids={},doc={body:nodo(),documentElement:nodo(),activeElement:null,getElementById:id=>ids[id]||(ids[id]=nodo()),createElement:nodo,addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
+const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:doc,localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
+vm.createContext(ctx);
+vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(leer).join('\n'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+for(const f of JSON.parse(leer('src/orden.json'))['plan-carrera.js'])run(leer(f));
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+
+// ── Motor: `quiere` ─────────────────────────────────────────────────────────
+const r=run(`(()=>{
+  const azar=planAzar(20261230);let validos=0,logrados=0,total=0;
+  for(let k=0;k<400;k++){
+    const n=5+Math.floor(azar()*9),o={tope:3+Math.floor(azar()*3),inicio:1+Math.floor(azar()*2),pausas:new Set(azar()<.2?[1]:[])};
+    const ts=Array.from({length:n},(_,i)=>{const d=i&&azar()<.55?Math.floor(azar()*i):-1;return {clave:'t'+i,nombre:'T'+i,creditos:1,desde:0,dicta:azar()<.15?1+Math.floor(azar()*2):null,req:d<0?true:{dep:d,co:false},ideal:Math.floor(azar()*4)};});
+    // Un lugar que se puede: sale de otro plan válido de los mismos ramos.
+    const otro=planVoraz(ts,o,ts.map(()=>azar()),30),i=Math.floor(azar()*n);
+    if(!otro)continue;
+    total++;
+    const con=ts.map((t,j)=>j===i?{...t,desde:otro[i],quiere:otro[i]}:t),p=planCalcular(con,o);
+    if(p.pos&&planValido(p.tareas,o,p.pos))validos++;
+    if(p.pos&&p.pos[i]===otro[i])logrados++;
+  }
+  return {total,validos,logrados};
+})()`);
+chk(`el plan con un ramo puesto a mano siempre cumple requisitos y tope (${r.validos} de ${r.total})`,r.total>300&&r.validos===r.total);
+chk(`y el ramo queda donde se puso cuando se puede (${r.logrados} de ${r.total})`,r.logrados===r.total);
+const antes=run(`(()=>{const ts=[{creditos:1,req:true,ideal:0},{creditos:1,req:{dep:0,co:false},ideal:1,quiere:0,desde:0}],p=planCalcular(ts,{tope:5,inicio:1,pausas:new Set()});return [...p.pos];})()`);
+chk('ponerlo antes de su requisito no se salta el requisito',antes[1]>antes[0]);
+
+// ── Pantalla ────────────────────────────────────────────────────────────────
+run(`
+  var avisos=[],guardados=0;
+  semester=()=>'2026-2';proximoPeriodo=()=>'2027-1';proximoSemestreObjetivo=()=>3;save=()=>{guardados++;};showToast=m=>avisos.push(m);syncProfile=async()=>{};renderHome=()=>{};
+  registrarCuentaAnalitica=()=>{};track=()=>{};
+  Object.assign(CREDITOS_UC,{'Zeta Uno':[10,'TST1001'],'Zeta Dos':[10,'TST1002'],'Zeta Tres':[10,'TST1003'],'Zeta Cuatro':[10,'TST1004'],'Omega':[10,'TST2001']});
+  globalThis.MALLAS_UC_EXTRA={'FIC':{1:['Zeta Uno'],2:['Zeta Dos'],3:['Zeta Tres','Omega'],4:['Zeta Cuatro']},'FIC-A':{1:['Zeta Uno'],2:['Zeta Dos'],3:['Omega']}};
+  CARRERAS_DECLARABLES.uc.push({n:'Ficticia',malla:'FIC'},{n:'Ficticia · Major en Pruebas',malla:'FIC-A',soloAjustes:true});
+  S.tenant='uc';S.carrera='FIC';S.careerSemestre=2;S.historial=[];delete S.planCarrera;
+  S.ramos=[{id:'c',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[]}];
+  _planCarrera=planCarreraInicial();_planCarrera.estado='listo';
+  _planCarrera.requisitos=new Map([['TST1004',{sigla:'TST1004',prerrequisitos:'TST1003'}],['TST1003',{sigla:'TST1003',prerrequisitos:'TST1002'}],['TST2001',{sigla:'TST2001',prerrequisitos:null}]]);
+  var donde=n=>{const p=_planCarrera.plan;return p.periodos[p.pos[p.tareas.findIndex(t=>t.nombre===n)]];};
+  planRehacer();
+`);
+chk('parte en el semestre de la malla',run("donde('Omega')")==='2027-1');
+run("planMover(planClave('Omega'),'2028-1')");
+chk('mover un ramo lo deja ahí y lo guarda',run("donde('Omega')")==='2028-1'&&run("S.planCarrera.en[planClave('Omega')]")==='2028-1'&&run('guardados')>0);
+chk('y avisa la nueva fecha de término',run('avisos.at(-1)')==='Ahora terminas en 2028-1');
+const previo=run('JSON.stringify(S.planCarrera)');
+run("planMover(planClave('Zeta Cuatro'),'2027-1')");
+chk('si le falta un requisito, dice cuál y no cambia nada',run('avisos.at(-1)')==='Zeta Cuatro necesita antes Zeta Tres'&&run('JSON.stringify(S.planCarrera)')===previo);
+run("planMover(planClave('Omega'),null)");
+chk('«Automático» lo devuelve',run("donde('Omega')")==='2027-1'&&!run("!!(S.planCarrera||{}).en"));
+chk('un período mal escrito no se guarda',run("copiarPlanCarrera({carrera:'FIC',en:{omega:'2028'}}).en")===undefined);
+chk('un semestre que ya pasó no cuenta',run("S.planCarrera={carrera:'FIC',en:{[planClave('Omega')]:'2025-1'}};planRehacer();donde('Omega')")==='2027-1');
+
+const html=run('planTableroHTML(_planCarrera)');
+chk('el tablero trae lo que cursa y lo que viene',/Cursando ahora/.test(html)&&/2027-1/.test(html)&&/Zeta Tres/.test(html));
+chk('ofrece el major de su carrera',/value="FIC-A"/.test(run('planMajorHTML(_planCarrera)')));
+
+const cuenta=run('JSON.stringify([S.carrera,S.planCarrera])'),veces=run('guardados');
+(async()=>{
+  run("planCarreraVigente=p=>p===_planCarrera;planTraerRequisitos=async p=>{p.estado='listo';planRehacer();}");
+  await run("planProbarMajor('FIC-A')");
+  chk('probar un major arma su plan',run("_planCarrera.plan.tareas.length")===1);
+  run("PLAN_ACCIONES.electivo('1')");
+  chk('y nada de eso toca la cuenta',run('JSON.stringify([S.carrera,S.planCarrera])')===cuenta&&run('guardados')===veces);
+  run('planUsarMajor()');
+  chk('«Es mi major» lo guarda con sus ajustes',run('S.carrera')==='FIC-A'&&run('S.planCarrera.electivos')===1&&run('S.planCarrera.carrera')==='FIC-A');
+  console.log(`\nplan-carrera-tablero: ${ok} OK, ${fail} FAIL`);
+  process.exit(fail?1:0);
+})();
