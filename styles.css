@@ -2914,6 +2914,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-catalogo summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--fg2);}
 .px-catalogo p{margin:0 0 6px;line-height:1.5;overflow-wrap:anywhere;}
 .px-nota{margin:12px 0;font-size:0.75rem;line-height:1.45;color:var(--fg3);}
+/* Mientras el armador piensa, lo anterior sigue a la vista. La espera evita el parpadeo si es corto. */
+#px-horarios[aria-busy=true]>:not(.px-esqueleto){opacity:.5;transition:opacity var(--motion-base) var(--ease-out) var(--motion-base);}
 .px-vacio{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
 .px-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .px-num{font-variant-numeric:tabular-nums;}

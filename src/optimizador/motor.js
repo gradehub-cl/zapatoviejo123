@@ -274,7 +274,11 @@ function optPerdidaMinima(g,calzan,topan){
 // Los `cuantos` horarios de menor costo con los pesos `w`. `semillas`: horarios
 // ya encontrados con otros pesos, para acotar antes. `corte`: solo interesa lo que
 // cueste menos que esto.
-function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MARGENES,semillas=[],corte=Infinity}){
+// Las búsquedas van por pasos (function*): cada `yield` es un lugar donde se puede
+// soltar la pantalla y seguir después (optPiensa). optAgota las corre de una vez.
+function optAgota(pasos){let r;do r=pasos.next();while(!r.done);return r.value;}
+function optBuscar(ramos,w,o){return optAgota(optBuscarPasos(ramos,w,o));}
+function* optBuscarPasos(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MARGENES,semillas=[],corte=Infinity}){
   const mejores=[],nada=1e-9,suelto=maxTopes||ramos.some(r=>r.grupos.some(g=>g.otros));let nodos=0,cortado=false,hojas=0,margen=0,tramo=0;
   for(const r of ramos)for(const g of r.grupos){
     g.propio=optPropio(g,w);
@@ -325,9 +329,10 @@ function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MAR
   // `faltan`: ramos sin elegir, cada uno con las secciones que aún calzan, la
   // menor probabilidad de llenarse de las que ya no (`topan`) y la de que se
   // llenen todas las que se descartaron por costo (`sobran`).
-  (function seguir(faltan,topes){
+  yield* (function* seguir(faltan,topes){
     if(cortado)return;
     if(!faltan.length){anota(elegidos);return;}
+    yield;
     if(++nodos>margenes[tramo][0]){
       if(++tramo===margenes.length){cortado=true;return;}
       margen=margenes[tramo][1];
@@ -395,7 +400,7 @@ function optBuscar(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=OPT_MAR
       }
       if(vacio)continue;
       elegidos.push(g);
-      seguir(siguen,llevo);
+      yield* seguir(siguen,llevo);
       elegidos.pop();
       if(cortado)return;
     }
@@ -419,25 +424,25 @@ function optConjuntos(ramos,{cuantos,seguros}){
 }
 // Los mejores horarios entre todos los grupos de ramos: a lo más uno por grupo,
 // para que cada opción sea otra combinación de ramos. Con un grupo, optBuscar.
-function optBuscarEntre(conjuntos,w,{semillas=[],cuantos=1,margenes,...o}){
-  if(conjuntos.length===1)return optBuscar(conjuntos[0],w,{...o,cuantos,semillas,...(margenes?{margenes}:{})});
+function* optBuscarEntre(conjuntos,w,{semillas=[],cuantos=1,margenes,...o}){
+  if(conjuntos.length===1)return yield* optBuscarPasos(conjuntos[0],w,{...o,cuantos,semillas,...(margenes?{margenes}:{})});
   const de=xs=>xs.map(x=>x.sigla).join(),salida={mejores:[],nodos:0,hojas:0,cortado:false,margen:0},{mejores}=salida;
   const suyas=c=>semillas.filter(s=>de(s)===de(c)),orden=conjuntos.slice().sort((a,b)=>suyas(b).length-suyas(a).length);
   const pasos=margenes?margenes[margenes.length-1][0]*2:OPT_PASOS_VARIOS;
-  const probar=(c,margenes)=>{
-    const r=optBuscar(c,w,{...o,semillas:suyas(c),margenes,corte:mejores.length<cuantos?Infinity:mejores[mejores.length-1].costo});
+  const probar=function*(c,margenes){
+    const r=yield* optBuscarPasos(c,w,{...o,semillas:suyas(c),margenes,corte:mejores.length<cuantos?Infinity:mejores[mejores.length-1].costo});
     salida.nodos+=r.nodos;salida.hojas+=r.hojas;salida.margen=Math.max(salida.margen,r.margen);if(r.cortado)salida.cortado=true;
     mejores.push(...r.mejores);
     mejores.sort((a,b)=>a.costo-b.costo||(a.clave<b.clave?-1:1));
     if(mejores.length>cuantos)mejores.length=cuantos;
   };
-  orden.forEach((c,i)=>{
+  for(const [i,c] of orden.entries()){
     // Lo que no gastó un grupo queda para los que siguen.
     const n=Math.max(40,2*(pasos-salida.nodos)/(orden.length-i));
-    probar(c,[[n*.3,0],[n*.5,.5],[n*.75,1],[n,2]]);
-  });
+    yield* probar(c,[[n*.3,0],[n*.5,.5],[n*.75,1],[n,2]]);
+  }
   // Cortar antes de encontrar no es que no haya: ahí sí se busca a fondo.
-  if(!mejores.length&&salida.cortado)for(const c of orden){probar(c,margenes||OPT_MARGENES);if(mejores.length)break;}
+  if(!mejores.length&&salida.cortado)for(const c of orden){yield* probar(c,margenes||OPT_MARGENES);if(mejores.length)break;}
   return salida;
 }
 // Un candidato sin secciones no bloquea si con los demás alcanza: queda en
@@ -542,31 +547,32 @@ function optCombinacion(x,datos){
 // en cada cosa que a alguien le puede importar más, no cinco copias casi iguales.
 // `rol`: en qué gana. `minimos`: lo menos posible con estos ramos, exacto si
 // `incompleto` es false.
-function optimizarHorarios(secciones,siglas,preferencias){
+function optimizarHorarios(secciones,siglas,preferencias){return optAgota(optHorariosPasos(secciones,siglas,preferencias));}
+function* optHorariosPasos(secciones,siglas,preferencias){
   const datos=optPreparar(secciones,siglas,preferencias),{ramos,pref,opciones}=datos,alcanza=optAlcanza(datos);
   const salida={combinaciones:[],sinSecciones:datos.sinSecciones,sinOpciones:datos.sinOpciones,saltados:datos.saltados,total:0,incompleto:false,minimos:null,nodos:0,margen:0};
   if(!alcanza)return salida;
   const conjuntos=optConjuntos(ramos,pref);
   if(!conjuntos.length)return salida;
-  const correr=(w,cuantos,semillas=[],entre=conjuntos)=>{
-    const r=optBuscarEntre(entre,{...OPT_PESOS,...w},{...opciones,cuantos,semillas});
+  const correr=function*(w,cuantos,semillas=[],entre=conjuntos){
+    const r=yield* optBuscarEntre(entre,{...OPT_PESOS,...w},{...opciones,cuantos,semillas});
     salida.nodos+=r.nodos;salida.margen=Math.max(salida.margen,r.margen);if(r.cortado)salida.incompleto=true;
     return r.mejores;
   };
-  const parejos=correr({},pref.maximo);
+  const parejos=yield* correr({},pref.maximo);
   if(!parejos.length)return salida;
   // Con pocas combinaciones de ramos, el resto son otras secciones de la mejor.
   if(conjuntos.length>1&&parejos.length<pref.maximo){
     const suyo=parejos[0].grupos.map(g=>ramos.find(r=>r.sigla===g.sigla));
-    for(const x of correr({},pref.maximo,[parejos[0].grupos],[suyo]))if(!parejos.some(p=>p.clave===x.clave))parejos.push(x);
+    for(const x of yield* correr({},pref.maximo,[parejos[0].grupos],[suyo]))if(!parejos.some(p=>p.clave===x.clave))parejos.push(x);
   }
   const elegidos=[{...parejos[0],rol:pref.cerca?'cerca':'equilibrio'}];
   const medir=x=>optMedidas(x.grupos,datos.reglas),m0=medir(parejos[0]);
   if(!pref.cerca){
     const semillas=()=>[...elegidos,...parejos].map(x=>x.grupos);
-    const dias=correr({dia:1000},1,semillas())[0],ventanas=correr({ventana:1000},1,[...semillas(),dias.grupos])[0];
+    const dias=(yield* correr({dia:1000},1,semillas()))[0],ventanas=(yield* correr({ventana:1000},1,[...semillas(),dias.grupos]))[0];
     const conOpiniones=ramos.some(r=>new Set(r.grupos.flatMap(g=>g.secciones.map(s=>s.profe.toFixed(3)))).size>1);
-    const profes=conOpiniones?correr({profe:1000},1,semillas())[0]:null;
+    const profes=conOpiniones?(yield* correr({profe:1000},1,semillas()))[0]:null;
     const mD=medir(dias),mV=medir(ventanas),mP=profes?medir(profes):null;
     salida.minimos={dias:mD.dias,horas:mV.horas,ventanas:mV.ventanas,profe:mP?mP.profe:null};
     const suma=(x,rol,gana)=>{if(gana&&elegidos.length<pref.maximo&&!elegidos.some(e=>e.clave===x.clave))elegidos.push({...x,rol});};
@@ -635,12 +641,13 @@ function optimizarSiSeLlena(secciones,combinacion,preferencias,inscritos=[]){
 // preferencias}]. Devuelve, de la que más ayuda a la que menos, las que tienen
 // solución, con su costo: sirve para destrabar «no hay horario» y para decir
 // cuánto cuesta un día libre.
-function optimizarSoltando(variantes){
+function optimizarSoltando(variantes){return optAgota(optSoltandoPasos(variantes));}
+function* optSoltandoPasos(variantes){
   const salida=[];
   for(const v of variantes){
     const d=optPreparar(v.secciones,v.siglas,v.preferencias);
     if(!optAlcanza(d))continue;
-    const {mejores}=optBuscarEntre(optConjuntos(d.ramos,d.pref),OPT_PESOS,{...d.opciones,cuantos:1,margenes:[[400,0],[1500,2]]});
+    const {mejores}=yield* optBuscarEntre(optConjuntos(d.ramos,d.pref),OPT_PESOS,{...d.opciones,cuantos:1,margenes:[[400,0],[1500,2]]});
     if(mejores.length)salida.push({id:v.id,costo:mejores[0].costo,medidas:optMedidas(mejores[0].grupos,d.reglas)});
   }
   return salida.sort((a,b)=>a.costo-b.costo);
