@@ -70,7 +70,8 @@ const TOPES={
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
-  'optimizador.js':20*KB,
+  // +1 KB (30-12-2026): busca por tramos, sin congelar la pantalla mientras piensa.
+  'optimizador.js':21*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.

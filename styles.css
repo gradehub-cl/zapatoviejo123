@@ -2864,6 +2864,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
    Medido con 5 ramos sintéticos entre el módulo 1 y el 7 de la UC (8:20 a
    18:40), el caso típico: 245px en el teléfono y 301px desde 700px (celdas
    de 38px). Con menos módulos la grilla real queda más baja. */
+/* Mientras el armador piensa, lo anterior sigue a la vista. La espera evita el parpadeo si es corto. */
+#px-horarios[aria-busy=true]>:not(.px-esqueleto){opacity:.5;transition:opacity var(--motion-base) var(--ease-out) var(--motion-base);}
 .px-esqueleto{margin:14px 0;padding:13px 11px;}
 .px-esqueleto .esq-barra{width:40%;height:18px;margin-bottom:10px;}
 .px-esqueleto .esq-bloque{height:245px;}
