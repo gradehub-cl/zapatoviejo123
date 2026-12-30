@@ -215,6 +215,8 @@
     "src/render-main/profesor-calificar.js",
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
+    "src/render-main/carta-ramo.js",
+    "src/render-main/carta-ramo-hojas.js",
     "src/render-main/pronostico-ramo.js",
     "src/render-main/ruta-ramo.js",
     "src/render-main/ramos-profes.js",
