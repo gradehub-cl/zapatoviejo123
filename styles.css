@@ -3125,7 +3125,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-boton{width:100%;margin-top:8px;}
 @media(min-width:700px){.opt-boton{width:auto;padding:12px 20px;}}
 .opt-porque .opt-topes{margin-top:0;}
-.opt-topes [data-opt-area]{flex:1;min-width:0;max-width:340px;}
+.opt-topes .px-aj-sel[data-opt-area]{flex:1;min-width:0;max-width:340px;}
 .opt-porque .opt-pr-dias,.opt-porque .opt-ofg-lista{margin:8px 0;padding:0;list-style:none;}
 .opt-pr-dias li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--border);}
 .opt-pr-fecha{flex:none;width:92px;color:var(--fg2);}
@@ -3217,6 +3217,10 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-sec-acciones{display:flex;flex-wrap:wrap;}
 .px-sec-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
 .px-sec-titulo{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--fg);cursor:default;}
+.px-sec-nombre{min-width:0;font-size:.875rem;line-height:1.3;color:var(--fg2);}
+#px-guardar-pie{display:contents;}
+/* En la app «Ver horarios» también queda a la vista con muchos ramos. */
+.app-nativa #modal-content>.modal-btns:has(#px-ver-horarios){--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:3;margin-bottom:calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--fondo-hoja,var(--bg2));box-shadow:0 -10px 10px -2px var(--fondo-hoja,var(--bg2));}
 label.px-sec-titulo{min-height:44px;cursor:pointer;}
 .px-sec-texto{font-size:0.8125rem;color:var(--fg2);}
 .px-sec-estado{margin-left:2px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,transparent);font-size:0.6875rem;font-weight:600;color:var(--fg2);}
@@ -9199,6 +9203,11 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-ramo.hecho .ah-ramo-nombre{color:var(--fg2);}
 :root .ah-respaldo{grid-column:2/-1;}
 :root .ah-respaldo .px-otra{flex-wrap:wrap;}
+/* En el teléfono, cada respaldo en una línea y su NRC siempre a la derecha. */
+@media(max-width:699px){
+  :root .ah-ramo>.ah-respaldo{grid-column:1/-1;}
+  :root :is(.ah-respaldo,.px-sec-cuerpo) .px-otra{display:flex;align-items:center;justify-content:space-between;flex:1 0 100%;}
+}
 :root .ah-respaldo .px-fijar{display:inline-flex;align-items:center;margin:0 18px 0 0;}
 :root .ah-respaldo>.px-sec-texto{display:block;margin:2px 0;line-height:1.45;}
 /* En un teléfono angosto el NRC tapaba el nombre: va debajo. */
