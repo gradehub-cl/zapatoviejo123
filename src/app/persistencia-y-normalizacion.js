@@ -889,12 +889,14 @@ function copiarRamosEspera(v){
   for(const x of v){
     if(!x||typeof x!=='object'||out.length>=10)continue;
     const nrc=Number.isInteger(x.nrc)&&x.nrc>0&&x.nrc<=999999?x.nrc:0,id=`${x.periodo}-${nrc}`;
-    if(!nrc||vistos.has(id)||!/^\d{4}-[12]$/.test(x.periodo)||!/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/.test(x.sigla)||!Number.isInteger(x.seccion)||x.seccion<1||x.seccion>999||typeof x.desde!=='string'||Number.isNaN(Date.parse(x.desde)))continue;
+    if(!nrc||vistos.has(id)||!/^\d{4}-[12]$/.test(x.periodo)||!siglaRamoValida(x.sigla)||!Number.isInteger(x.seccion)||x.seccion<1||x.seccion>999||typeof x.desde!=='string'||Number.isNaN(Date.parse(x.desde)))continue;
     vistos.add(id);
     out.push({id,periodo:x.periodo,sigla:x.sigla,nombre:typeof x.nombre==='string'?x.nombre.replace(/\s+/g,' ').trim().slice(0,80):'',seccion:x.seccion,nrc,desde:new Date(x.desde).toISOString()});
   }
   return out;
 }
+// La misma forma que PROXIMO_SIGLA_RE, que todavía no existe cuando normalize corre.
+function siglaRamoValida(x){return typeof x==='string'&&/^(?:[A-Z]{2,4}[0-9]{3,4}[A-Z]?|(?=.{7}$)[A-Z]{2,3}(?:[0-9]{1,2}[A-Z]{1,2}[0-9]{0,2}|_[0-9]{4}))$/.test(x);}
 // Saneo de S.horariosGuardados. Cada horario es una foto: ramos con sección y
 // NRC, bloques de la grilla y el día libre. Va con id para que la fusión del
 // sync lo empareje entre dispositivos (fusionarListaSync). Lo que no calza se
@@ -903,7 +905,7 @@ function copiarRamosEspera(v){
 function copiarHorariosGuardados(v){
   if(!Array.isArray(v))return [];
   const dias=new Set(['L','M','W','J','V','S','D']),texto=(x,n)=>typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,n):'';
-  const sigla=x=>typeof x==='string'&&/^(?:[A-Z]{2,4}[0-9]{3,4}[A-Z]?|(?=.{7}$)[A-Z]{2,3}(?:[0-9]{1,2}[A-Z]{1,2}[0-9]{0,2}|_[0-9]{4}))$/.test(x)?x:null;
+  const sigla=x=>siglaRamoValida(x)?x:null;
   const entero=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max?x:null;
   const nrcValido=x=>entero(typeof x==='string'&&/^\d{1,9}$/.test(x)?Number(x):x,0,999999999);
   const vistos=new Set(),out=[];
