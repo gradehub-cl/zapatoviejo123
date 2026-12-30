@@ -73,6 +73,37 @@ const cuenta=run('JSON.stringify([S.carrera,S.planCarrera])'),veces=run('guardad
   chk('y nada de eso toca la cuenta',run('JSON.stringify([S.carrera,S.planCarrera])')===cuenta&&run('guardados')===veces);
   run('planUsarMajor()');
   chk('«Es mi major» lo guarda con sus ajustes',run('S.carrera')==='FIC-A'&&run('S.planCarrera.electivos')===1&&run('S.planCarrera.carrera')==='FIC-A');
-  console.log(`\nplan-carrera-tablero: ${ok} OK, ${fail} FAIL`);
+  
+// ── Marcas: lo que GradeHub sabe ────────────────────────────────────────────
+const eval1=v=>`[{id:'k',nombre:'P',peso:100,directNota:true,notas:[{id:'n',nombre:'P',valor:${v},peso:1}]}]`;
+run(`
+  _planCarrera=planCarreraInicial();_planCarrera.estado='listo';delete S.planCarrera;S.registroUC=null;S.aprobadosSinNota={};
+  S.historial=[{id:'h1',label:'2026-1',ramos:[{id:'p1',nombre:'Zeta Uno',sigla:'TST1001',creditos:10,categorias:${eval1(5.5)}},{id:'p2',nombre:'Omega',sigla:'TST2001',creditos:10,categorias:${eval1(3.1)}}]}];
+  S.ramos=[{id:'c',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[]}];planRehacer();
+  var pasada=()=>planColumnasPasadas(_planCarrera).join(''),carta=(html,n)=>html.split('<li>').find(x=>x.includes('>'+n+'<'))||'';
+`);
+chk('un ramo archivado con nota se marca aprobado',run("carta(pasada(),'Zeta Uno').includes('plc-marca-si')"));
+chk('y uno bajo la nota, reprobado y por repetir',run("carta(pasada(),'Omega').includes('plc-marca-no')&&planAvanceHTML(_planCarrera).includes('1 reprobado por repetir')&&donde('Omega')!==undefined"));
+chk('el que cursa sin nota queda sin marca',run("!carta(planColumnaActual(_planCarrera),'Zeta Dos').includes('plc-marca')"));
+run(`S.ramos[0].categorias=${eval1(3.2)};planRehacer();`);
+chk('uno que ya cerró reprobado se marca y el plan lo repite',run("carta(planColumnaActual(_planCarrera),'Zeta Dos').includes('plc-marca-no')&&donde('Zeta Dos')==='2027-1'"));
+chk('pero la ficha lo sigue viendo en curso',run("planEstados(S).find(r=>r.nombre==='Zeta Dos').estado")==='cursando');
+run(`S.ramos[0].categorias=${eval1(6)};planRehacer();`);
+chk('uno que cerró aprobado se marca aprobado',run("carta(planColumnaActual(_planCarrera),'Zeta Dos').includes('plc-marca-si')"));
+run("S.historial=[];S.registroUC={aprobadas:['TST1001'],ppa:null,fecha:null};planRehacer();");
+chk('lo que la UC da por aprobado se marca aunque no tenga nota',run("carta(pasada(),'Zeta Uno').includes('plc-marca-si')"));
+run("S.registroUC=null;planRehacer();");
+chk('lo que solo suponemos no se marca',run("carta(pasada(),'Zeta Uno').includes('¿Lo aprobaste?')&&!carta(pasada(),'Zeta Uno').includes('plc-marca')"));
+run("PLAN_ACCIONES.todos()");
+chk('hasta que la persona lo confirma',run("carta(pasada(),'Zeta Uno').includes('plc-marca-si')"));
+
+// ── Oferta del semestre que viene ───────────────────────────────────────────
+const falta=(sem,leidos,siglas)=>run(`planFaltaEnOferta({sigla:'TST1',semestre:${sem}},{leidos:{'2027-1':${leidos}},siglas:${JSON.stringify(siglas)}},'2027-1')`);
+chk('si sale en la oferta, no se dice nada',falta(2,7993,{TST1:['2027-1']})===null);
+chk('con la oferta a medio leer, tampoco',falta(2,400,{})===null);
+chk('si no sale y la malla lo pone en el otro semestre, se dicta ahí',falta(4,7993,{})==='otro');
+chk('si la malla lo pone en este, se avisa por la sigla y no se mueve',falta(3,7993,{})==='sigla');
+
+console.log(`\nplan-carrera-tablero: ${ok} OK, ${fail} FAIL`);
   process.exit(fail?1:0);
 })();
