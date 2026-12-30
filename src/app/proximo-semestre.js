@@ -765,13 +765,17 @@ function proximoTraerOptimizador(){if(!proximoOptimiza())cargarBundleDiferido('o
 function proximoRepintarOptimo(){
   if(!_proximo.opcion&&(_proximo.guardado||_proximo.ramos.length)&&_proximo.estadoHorarios!=='cargando'&&document.getElementById('px-horarios'))proximoPintarHorarios();
 }
-function proximoResultadoActual(){
+function proximoEntradaMotor(){
   const periodo=proximoPeriodo(),siglas=_proximo.rearme?.toma||_proximo.ramos.map(r=>r.sigla);
   const filas=siglas.flatMap(s=>_proximo.secciones.get(periodo+'|'+s)||[]);
   const p=_proximo,conserva=p.rearme?.conserva||{};
   const pasa=f=>!p.llenas.has(Number(f.nrc))&&(!p.campus.size||p.campus.has(f.campus))&&(!p.formato.size||p.formato.has(f.formato));
   const filtradas=filas.filter(pasa);
   const usar=filtradas.filter(f=>!conserva[f.sigla]||conserva[f.sigla].includes(Number(f.nrc)));
+  return {periodo,siglas,filas,filtradas,usar};
+}
+function proximoResultadoActual(){
+  const {periodo,siglas,filas,filtradas,usar}=proximoEntradaMotor(),p=_proximo;
   if(proximoOptimiza())optTraerOpiniones(siglas,proximoRepintarOptimo);
   const resultado=proximoOptimiza()?optimizarParaArmador(usar,siglas):armarHorarios(usar,proximoPrimeros(siglas,usar),{...proximoPreferencias(),maximo:5});
   // Un ramo que el campus o la modalidad dejó sin secciones no es «sin oferta»: es un ajuste que soltar.
@@ -1509,6 +1513,7 @@ function proximoPintarHorarios(){
   if(!caja)return;
   proximoPintarAjustes();
   armadorRecordar();
+  if(proximoOptimiza()&&optPiensa())return;
   if(_proximo.paso==='todo'){proximoPintarEscritorio(caja);return;}
   const estado=_proximo.estadoHorarios;
   caja.innerHTML=estado==='cargando'&&!_proximo.guardado

@@ -8,7 +8,7 @@ const caja={};let red=async()=>({data:[],error:null}),pintadas=0;
 const ctx={JSON,Date,Promise,Array,S:{tenant:'uc'},currentUser:{id:'u1'},sesionCentro:()=>true,
   avisosCentroInicio:null,avisosCentroPedidos:false,avisosCentroAt:0,encuestasCentroInicio:[],verificacionesCentroInicio:[],
   leerClaveLocal:k=>caja[k]||null,ponerClaveLocal:(k,v)=>{if(v)caja[k]=v;else delete caja[k];},
-  supabaseClient:{rpc:n=>red(n)},renderAvisosCentroInicio:()=>pintadas++,pintarAyudantiasRamo(){}};
+  supabaseClient:{rpc:n=>red(n)},renderAvisosCentroInicio:()=>pintadas++,pintarAyudantiasRamo(){},document:{getElementById:()=>null},llegarSinSalto:(el,cambio)=>cambio()};
 vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);
 const pedir=()=>{ctx.avisosCentroPedidos=false;return vm.runInContext('pedirAvisosCentroInicio()',ctx);};
 const guardado=()=>JSON.parse(JSON.stringify(vm.runInContext('centroInicioGuardado()',ctx)));

@@ -1161,7 +1161,7 @@ async function pedirAvisosCentroInicio(){
   encuestasCentroInicio=encuestas||encuestasCentroInicio;verificacionesCentroInicio=verificaciones||verificacionesCentroInicio;
   if(avisos&&ayudantias&&encuestas)ponerClaveLocal(CLAVE_CENTRO_INICIO,avisos.length||ayudantias.length||encuestas.length
     ?JSON.stringify({cuenta,tenant,at:Date.now(),datos:[avisos,ayudantias,encuestas]}):'');
-  renderAvisosCentroInicio();pintarAyudantiasRamo();
+  llegarSinSalto(document.getElementById('home-centro'),renderAvisosCentroInicio);pintarAyudantiasRamo();
 }
 // Encuestas en Inicio: una a la vez. El celular recuerda qué votó para
 // mostrarle su elección; el servidor no lo sabe.
