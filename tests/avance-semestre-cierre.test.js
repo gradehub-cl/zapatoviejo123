@@ -8,7 +8,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console,
   requestAnimationFrame:fn=>setTimeout(()=>fn(0),0),cancelAnimationFrame:clearTimeout,performance:{now:()=>0}};
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','herramientas.js','render-agenda.js'].map(leer).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','render-agenda.js'].map(leer).join('\n'),ctx);
 let ok=0,fail=0;
 const eq=(n,got,exp)=>{if(got===exp){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n+' → '+got+' (esperado '+exp+')');}};
 const completo=nombre=>({id:nombre,nombre,categorias:[{id:'e',nombre:'Examen',peso:100,notas:[{id:'n',valor:5.5,peso:1}]}]});
