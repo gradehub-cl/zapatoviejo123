@@ -55,7 +55,7 @@ console.log('\nPor qué sirve y qué cedes');
 {
   const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1002',2,['L','W'],1)]);
   const i=d.resultado.combinaciones.findIndex(c=>c.rol==='otra');
-  chk('una casi igual se llama por lo que cambia',i>0&&ctx.optTitulo(d.resultado.combinaciones[i],i)==='Cambia TST1002'&&/Igual a la primera, salvo TST1002 \(secc\. \d en vez de \d\)/.test(porque(d,i)));
+  chk('una casi igual se llama por lo que cambia',i>0&&/^Cambia TST1002 a secc\.\u00a0\d$/.test(ctx.optTitulo(d.resultado.combinaciones[i],i))&&/Igual a la primera, salvo TST1002 \(secc\. \d en vez de \d\)/.test(porque(d,i)));
 }
 {
   const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],3),sec('TST1002',2,['M','J'],3)];
