@@ -73,7 +73,8 @@ const TOPES={
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
   // +1 KB (30-12-2026): busca por tramos, sin congelar la pantalla mientras piensa.
-  'optimizador.js':21*KB,
+  // +0,5 KB (30-12-2026): encontrar qué sigla de un nombre tiene secciones.
+  'optimizador.js':21.5*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
@@ -133,7 +134,10 @@ const TOPES={
 // avisarlo en Inicio y pedirla. suma 2,5.
 // +0,5 KB (30-12-2026): hojas y fichas que se acomodan sin saltar y qué botón estuvo
 // lento. main estaba en 772,4 y suma 0,5: se usa desde la primera pantalla.
-const TOPE_AL_ABRIR=775.5*KB;
+// +1 KB (30-12-2026): la malla de las 91 carreras UC que no la mostraban en el
+// armador y la búsqueda en el catálogo del servidor. Elegir la sigla va en
+// optimizador.js. main estaba justo en 775,5 y suma 0,6.
+const TOPE_AL_ABRIR=776.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

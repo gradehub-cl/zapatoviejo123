@@ -2814,6 +2814,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-resultados{margin-top:4px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
 .px-resultado{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:0.875rem;text-align:left;cursor:pointer;}
 .px-resultado:last-child{border-bottom:0;}
+.px-sin{margin:0;padding:12px;font-size:0.875rem;line-height:1.4;color:var(--fg2);}
 .px-resultado:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
 @media(hover:hover){.px-resultado:hover{background:color-mix(in srgb,var(--fg) 5%,var(--card));}}
 .px-sigla{font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap;}
