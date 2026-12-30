@@ -185,7 +185,7 @@
 #2644 solo-main functions/mcp
 #2730 solo-main bin/minificar-dist.js (deploy)
 #3079 solo-main armador de horario desde 1200 px; la app es solo iPhone y nunca llega a ese ancho
-#{"message":"Validation Failed","errors":[{"resource":"PullRequest","field":"head","code":"invalid"}],"documentation_url":"https://docs.github.com/rest/pulls/pulls#create-a-pull-request","status":"422"} solo-main lo mismo: planes alineados con la grilla en computador
+#3082 solo-main lo mismo: planes alineados con la grilla en computador
 
 # Mismo cambio con otra PR en ios
 #2268 ya-esta ios lo tiene como #2269 (sync; pestanas.js no existe en ios)
