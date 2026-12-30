@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
 		A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E400000000000000000001 /* AppleSignInPlugin.swift */; };
 		A6E500000000000000000002 /* CanvasPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000001 /* CanvasPlugin.swift */; };
+		A6E500000000000000000012 /* MoodlePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000011 /* MoodlePlugin.swift */; };
 		A6E500000000000000000004 /* CanvasPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000003 /* CanvasPolitica.swift */; };
 		C0A100000000000000000002 /* CompartirPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100000000000000000001 /* CompartirPlugin.swift */; };
 		C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000001 /* PortalUCPlugin.swift */; };
 		C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000003 /* PortalUCPolitica.swift */; };
 		C0A300000000000000000002 /* FENPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A300000000000000000001 /* FENPlugin.swift */; };
+		C0A700000000000000000002 /* UAIPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A700000000000000000001 /* UAIPlugin.swift */; };
 		C0A400000000000000000002 /* ResenaPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A400000000000000000001 /* ResenaPlugin.swift */; };
 		A6E300000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A6E300000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000003 /* PrivacyInfo.xcprivacy */; };
@@ -67,11 +69,13 @@
 /* Begin PBXFileReference section */
 		A6E400000000000000000001 /* AppleSignInPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInPlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000001 /* CanvasPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPlugin.swift; sourceTree = "<group>"; };
+		A6E500000000000000000011 /* MoodlePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodlePlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000003 /* CanvasPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPolitica.swift; sourceTree = "<group>"; };
 		C0A100000000000000000001 /* CompartirPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirPlugin.swift; sourceTree = "<group>"; };
 		C0A200000000000000000001 /* PortalUCPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPlugin.swift; sourceTree = "<group>"; };
 		C0A200000000000000000003 /* PortalUCPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPolitica.swift; sourceTree = "<group>"; };
 		C0A300000000000000000001 /* FENPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FENPlugin.swift; sourceTree = "<group>"; };
+		C0A700000000000000000001 /* UAIPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UAIPlugin.swift; sourceTree = "<group>"; };
 		C0A400000000000000000001 /* ResenaPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResenaPlugin.swift; sourceTree = "<group>"; };
 		A6E300000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A6E300000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -151,11 +155,13 @@
 				A6E800000000000000000006 /* AppShortcuts.strings */,
 				A6E400000000000000000001 /* AppleSignInPlugin.swift */,
 				A6E500000000000000000001 /* CanvasPlugin.swift */,
+				A6E500000000000000000011 /* MoodlePlugin.swift */,
 				A6E500000000000000000003 /* CanvasPolitica.swift */,
 				C0A100000000000000000001 /* CompartirPlugin.swift */,
 				C0A200000000000000000001 /* PortalUCPlugin.swift */,
 				C0A200000000000000000003 /* PortalUCPolitica.swift */,
 				C0A300000000000000000001 /* FENPlugin.swift */,
+				C0A700000000000000000001 /* UAIPlugin.swift */,
 				C0A400000000000000000001 /* ResenaPlugin.swift */,
 				A6E000000000000000000003 /* App.entitlements */,
 				A6E300000000000000000001 /* PrivacyInfo.xcprivacy */,
@@ -330,11 +336,13 @@
 				A6E000000000000000000008 /* WidgetsPlugin.swift in Sources */,
 				A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */,
 				A6E500000000000000000002 /* CanvasPlugin.swift in Sources */,
+				A6E500000000000000000012 /* MoodlePlugin.swift in Sources */,
 				A6E500000000000000000004 /* CanvasPolitica.swift in Sources */,
 				C0A100000000000000000002 /* CompartirPlugin.swift in Sources */,
 				C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */,
 				C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */,
 				C0A300000000000000000002 /* FENPlugin.swift in Sources */,
+				C0A700000000000000000002 /* UAIPlugin.swift in Sources */,
 				C0A400000000000000000002 /* ResenaPlugin.swift in Sources */,
 				A6E100000000000000000002 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000002 /* Resumen.swift in Sources */,
@@ -507,7 +515,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -531,7 +539,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -554,7 +562,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = GradeHubWidgets/GradeHubWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GradeHubWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -579,7 +587,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = GradeHubWidgets/GradeHubWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GradeHubWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

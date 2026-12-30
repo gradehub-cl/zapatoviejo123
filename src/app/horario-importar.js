@@ -410,7 +410,7 @@ async function reconocerHorarioGenerico(lecturasFoto){
   if(hayHomonimos)avisos.push('Hay ramos con el mismo nombre. Revisa sus horarios en la ficha.');
   if(nuevos.some(r=>!r.horario.length))avisos.push('Al que le falte el horario se lo puedes poner en su ficha.');
   if(origen==='calendario'&&nuevos.some(r=>!r.marcado))avisos.push('Marca solo los que son ramos: un calendario trae también otras cosas que se repiten.');
-  avisos.push(`¿Falta alguno? Agrégalo a mano o prueba con ${origen==='foto'?'otra foto':'otro archivo'}.`);
+  avisos.push(origen==='uai'?'¿Falta alguno? Agrégalo a mano.':`¿Falta alguno? Agrégalo a mano o prueba con ${origen==='foto'?'otra foto':'otro archivo'}.`);
   _horarioAvisosUC=avisos;
   track('horario_generico_leido',{ramos:leidos.length,a_mano:nuevos.filter(r=>r.aMano).length,de_foto:deFoto,origen});
   pintarRevisionHorarioUC();

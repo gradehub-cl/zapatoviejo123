@@ -20,10 +20,12 @@ class MainViewController: CAPBridgeViewController {
         webView?.scrollView.bounces = false
         bridge?.registerPluginInstance(AppleSignInPlugin())
         bridge?.registerPluginInstance(GradeHubCanvasPlugin())
+        bridge?.registerPluginInstance(GradeHubMoodlePlugin())
         bridge?.registerPluginInstance(GradeHubAvisosPlugin())
         bridge?.registerPluginInstance(GradeHubCompartirPlugin())
         bridge?.registerPluginInstance(GradeHubPortalUCPlugin())
         bridge?.registerPluginInstance(GradeHubFENPlugin())
+        bridge?.registerPluginInstance(GradeHubUAIPlugin())
         bridge?.registerPluginInstance(GradeHubResenaPlugin())
     }
 }
