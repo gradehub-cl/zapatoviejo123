@@ -41,7 +41,7 @@ function contextoEnlaceUniversal(destino){
     guardarEntradaCentro(new URLSearchParams(destino.query));
     if(!currentUser)pintarSubtituloAuth();
   }
-  if(destino.tipo==='stand')guardarFeriaStand(destino.feria);
+  if(destino.tipo==='stand'){guardarFeriaStand(destino.feria);guardarCanalEntrada('feria-'+destino.feria);}
   if(destino.tipo==='profe'&&typeof guardarProfePendiente==='function'){
     guardarProfePendiente(destino.codigo);
     if(typeof guardarRamoProfePendiente==='function')guardarRamoProfePendiente(destino.ramo||null);
