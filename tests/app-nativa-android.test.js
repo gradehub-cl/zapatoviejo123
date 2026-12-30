@@ -160,7 +160,7 @@ console.log('\n=== Compartir y guardar archivos ===');
   sinPermiso(`window.Capacitor.Plugins.GradeHubCompartir.guardarImagen=async()=>{throw new Error('Android 9')}`);
   sinPermiso(`guardarArchivo({type:'image/png'},'a.png')`);
   await new Promise(r=>setImmediate(r));
-  chk('una imagen queda en la galería y se avisa; un .ics sigue por la hoja',galeria('JSON.stringify(__gal)')==='[{"nombre":"a.png","tipo":"image/png","base64":"QUJD"}]'
+  chk('una imagen queda en la galería y se avisa; un .ics sigue por la hoja',galeria('JSON.stringify(__gal)')==='[{"titulo":"","texto":"","nombre":"a.png","tipo":"image/png","base64":"QUJD"}]'
     &&galeria('__toast.length')===1&&/galería/.test(galeria('__toast[0][0]'))&&galeria('__env.map(e=>e.nombre).join()')==='a.ics');
   chk('si el teléfono no la deja guardar, se abre la hoja y no se promete nada',sinPermiso('__env[0].nombre')==='a.png'&&sinPermiso('__toast.length')===0);
   anterior(`showToast=(m,e,a)=>__toast.push([m,!!e,a]);var __fuera=[];abrirFuera=u=>__fuera.push(u);var WRAPPED_TIENDA_ANDROID='https://play.google.com/x'`);
