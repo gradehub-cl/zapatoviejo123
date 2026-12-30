@@ -9,6 +9,7 @@
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
     "src/app/secciones-pegadas.js",
+    "src/app/ramos-en-espera.js",
     "src/app/pegar-buscacursos.js",
     "src/app/armador-manual.js",
     "src/app/compartir-horario.js",

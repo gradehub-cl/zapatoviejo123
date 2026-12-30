@@ -99,12 +99,12 @@ function optGrupos(sigla,filas,pref,ctx){
     const campus=String(fila.campus||'');
     const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')+(vale.includes(armadorTipoTope(b))===b.fijo?'*':'')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
     if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,campus,secciones:[]});
-    const cupos=Number.isInteger(fila.vacantes_disponibles)&&fila.vacantes_disponibles>=0?fila.vacantes_disponibles:null;
+    const {libres:cupos,total}=armadorCupos(fila);
     const suyas=(fila.profesores||[]).map(p=>opiniones.find(o=>armadorProfeCoincide(o.nombre,p)||armadorProfeCoincide(p,o.nombre))).filter(Boolean);
     const opinion=suyas.sort((a,b)=>optOpinion(b)-optOpinion(a))[0]||null;
     porFirma.get(firma).secciones.push({nrc:fila.nrc,seccion:fila.seccion,profesores:(fila.profesores||[]).slice(),
       preferido:!!pref.profes[sigla]&&(fila.profesores||[]).some(x=>armadorProfeCoincide(pref.profes[sigla],x)),
-      cupos,opinion,valor:optOpinion(opinion),riesgo:optRiesgo({cupos,total:fila.vacantes_total,...ctx.turno(fila)})});
+      cupos,opinion,valor:optOpinion(opinion),riesgo:optRiesgo({cupos,total,...ctx.turno(fila)})});
   }
   const grupos=[...porFirma.values()];
   const mejor=Math.max(...grupos.flatMap(g=>g.secciones.map(s=>s.preferido?1.5:s.valor)));
