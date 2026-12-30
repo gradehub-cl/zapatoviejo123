@@ -326,6 +326,23 @@ console.log('\n=== Widget «Hoy»: la frase de Inicio, para los días que vienen
   chk('pesa poco',JSON.stringify(hoy).length<20000);
 }
 
+console.log('\n=== «Hoy» es el día de Chile, no el del teléfono ===');
+{
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'z',nombre:'Zona Sintética',color:'#000',gates:[],categorias:[
+    {id:'i',nombre:'Interrogación',peso:100,fecha:'2026-10-08',hora:'23:00',notas:[]}]}]}).ramos;`);
+  const zonaOriginal=process.env.TZ;
+  try{
+    process.env.TZ='Europe/Madrid';
+    // 21:00 del 8 en Chile; en Madrid ya es 9.
+    chk('con el teléfono en Madrid, la evaluación de hoy sigue en la agenda',
+      c.run("resumenParaWidgets(new Date('2026-10-09T00:00:00Z'))").agenda.some(e=>e.fecha==='2026-10-08'));
+  }finally{
+    if(zonaOriginal===undefined)delete process.env.TZ;
+    else process.env.TZ=zonaOriginal;
+  }
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
