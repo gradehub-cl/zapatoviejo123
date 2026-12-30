@@ -392,7 +392,7 @@ function pintarRecomendacionClase(contenedor){
   // También al regresar a la app (focus/visibilitychange): no conservar
   // indefinidamente un catálogo vacío de antes de publicar la campaña.
   if(catalogoRecomendacionVencido(S.tenant)){
-    cargarAnunciosRecomendacion(S.tenant,()=>{if(contenedor.isConnected)pintarRecomendacionClase(contenedor);});
+    cargarAnunciosRecomendacion(S.tenant,()=>{if(contenedor.isConnected)llegarSinSalto(contenedor,()=>pintarRecomendacionClase(contenedor));});
     return;
   }
   const {selecciones,estado,esperaHasta}=recomendacionesPorRamo(anunciosRecomendacion.lista,S.ramos,S.tenant,leerEstadoMarketplace());

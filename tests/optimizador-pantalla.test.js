@@ -250,6 +250,28 @@ console.log('\nTomar N entre los candidatos');
   chk('si con esos no hay cómo, cambia uno por otro candidato y lo dice',run('proximoResultadoActual().resultado.combinaciones.length')===1&&/cambian alguno por otro de tu lista/.test(ctx.proximoLlenasHTML(true)));
 }
 
+console.log('\nPensar sin congelar la pantalla');
+{
+  // Un reloj que avanza rápido obliga a cortar en tramos; los mensajes se dan a mano.
+  const cola=[],caja=elementos['px-horarios']=elemento();let t=0;
+  const filas=[sec('TST1001',1,['L','W'],2),sec('TST1001',2,['M','J'],2),sec('TST1002',1,['L','W'],4),sec('TST1002',2,['M','J'],4),sec('TST1003',1,['V'],3)];
+  const deUna=JSON.stringify(armar(filas).resultado);
+  ctx.MessageChannel=function(){const p1={close(){this.onmessage=null;}};this.port1=p1;this.port2={postMessage(){cola.push(()=>p1.onmessage&&p1.onmessage());}};};
+  ctx.performance={now:()=>t+=5};
+  const nueva=()=>{armar(filas);run("_optMemo={clave:'',resultado:null}");caja.innerHTML='';caja.firstElementChild={};caja.inert=false;};
+  nueva();caja.innerHTML='lo de antes';run('proximoPintarHorarios()');
+  chk('devuelve el control: queda lo que había, sin poder tocarlo',cola.length===1&&caja.innerHTML==='lo de antes'&&caja.inert===true);
+  let n=0;while(cola.length&&n<5000){cola.shift()();n++;}
+  chk('termina en varios tramos y pinta',n>1&&caja.inert===false&&/px-opcion/.test(caja.innerHTML));
+  chk('y da lo mismo que de una vez',JSON.stringify(run('proximoResultadoActual().resultado'))===deUna);
+  nueva();run('proximoPintarHorarios()');run("_proximo.diasLibres.add('V')");run('proximoPintarHorarios()');
+  n=0;while(cola.length&&n<5000){cola.shift()();n++;}
+  chk('un ajuste nuevo deja botado lo anterior',caja.inert===false&&!/px-op-activa/.test(caja.innerHTML)&&run('_proximo.diasLibres.has("V")'));
+  nueva();caja.firstElementChild=null;run('proximoPintarHorarios()');
+  chk('sin nada antes, muestra que está buscando',/Buscando secciones|esq/.test(caja.innerHTML));
+  cola.length=0;delete ctx.MessageChannel;delete ctx.performance;caja.inert=false;
+}
+
 console.log('\nCómo terminaron los cupos del semestre pasado');
 {
   const x=(t,d)=>({sigla:'TST1001',vacantes_total:t,vacantes_disponibles:d,vista_por_ultima_vez:'2026-12-20T12:29:00Z'}),t=fs=>ctx.optCierreTexto(fs,'2026-2');

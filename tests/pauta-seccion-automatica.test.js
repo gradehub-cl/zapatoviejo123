@@ -18,6 +18,7 @@ const run=s=>vm.runInContext(s,ctx);
 const J=x=>JSON.parse(JSON.stringify(x));
 let ok=0;
 const NO_COORDINADO="coordinacionRamo=()=>({coordinado:false,fuente:'fuera-de-malla'})";
+run("llegarSinSalto=(el,cambio)=>cambio()"); // de render-main.js: solo mueve la pantalla
 run(NO_COORDINADO);
 run("S.tenant='fen';S.onboardingDone=true;currentUser={id:'sintetica'};currentRamoId='r';save=()=>{};renderRamo=()=>{};track=(e)=>{globalThis.__eventos=[...(globalThis.__eventos||[]),e];}");
 const S=run('S');

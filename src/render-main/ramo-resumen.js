@@ -438,6 +438,8 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
  openModal();
  buscarOpiniones(entrada.value,{alVolver,inmediato:true});
  if(!enAppNativa()||!consultaBuscarOpiniones)entrada.focus();
+ // El índice se arma cuando la hoja ya subió: si no, lo pagaba la primera letra.
+ setTimeout(()=>indiceBusquedaCatalogo(S.tenant,S.carrera),450);
 }
 function pintarOpiniones(caja,grupos,alVolver){
  const ramos=[],filas=grupos.flatMap(g=>g.filas);
