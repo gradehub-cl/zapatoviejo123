@@ -12,6 +12,8 @@
 //   dura,                          // semestres seguidos que ocupa (1 si no viene); creditos es por semestre
 //   valor,                         // créditos que suma al aprobarlo, para los requisitos de créditos
 //   fijo,                          // solo puede ir en este semestre (lo usa ruta.js)
+//   quiere,                        // la persona lo puso en este semestre: manda sobre el orden
+//                                  // y el reparto, nunca sobre requisitos, tope ni pausas
 // }
 // req también puede ser {cred:N}: N créditos aprobados antes de empezar.
 // opciones = {tope, inicio:1|2, pausas:Set<índice>,
@@ -24,6 +26,7 @@
 // tests/plan-carrera-motor.test.js lo compara con la búsqueda exhaustiva.
 const PLAN_MAX_SEMESTRES=60;
 const PLAN_REINTENTOS=120;
+const PLAN_PESO_QUIERE=50; // Más que cualquier incomodidad de reparto.
 
 function planSemestreDelAnio(t,inicio){return ((inicio-1+t)%2)+1;}
 const planDura=t=>t.dura||1;
@@ -202,9 +205,15 @@ function planPesos(tareas,grupo){
   for(const j of grupo)for(let k=0;k<planDura(tareas[j]);k++)pesos[k]=(pesos[k]||0)+tareas[j].creditos;
   return pesos;
 }
+// Lo que la persona puso a mano entra primero, y antes lo que eso necesita.
+function planMandan(tareas){
+  const out=tareas.map(t=>t.quiere===undefined?0:1),cola=out.flatMap((x,i)=>x?[i]:[]);
+  while(cola.length)for(const [d] of planNecesarias(tareas[cola.pop()].req))if(!out[d]){out[d]=1;cola.push(d);}
+  return out;
+}
 function planVoraz(tareas,o,prioridad,limite){
   const n=tareas.length,pos=new Array(n).fill(-1),puede=planPuede(tareas,o),carga=new Array(limite+8).fill(0);
-  const orden=tareas.map((_,i)=>i).sort((a,b)=>prioridad[b]-prioridad[a]||a-b);
+  const manda=planMandan(tareas),orden=tareas.map((_,i)=>i).sort((a,b)=>manda[b]-manda[a]||prioridad[b]-prioridad[a]||a-b);
   let quedan=n;
   for(let t=0;quedan&&t<limite;t++){
     let puso=true;
@@ -259,11 +268,29 @@ function planIncomodidad(tareas,o,pos){
   for(let i=0;i<tareas.length;i++){
     const t=tareas[i];
     if(t.dificil)dificiles[pos[i]]=(dificiles[pos[i]]||0)+1;
-    if(Number.isFinite(t.ideal))c+=(t.reprobado||t.atrasado?0.5:0.08)*Math.abs(pos[i]-Math.max(0,t.ideal));
+    if(t.quiere!==undefined)c+=PLAN_PESO_QUIERE*Math.abs(pos[i]-t.quiere);
+    else if(Number.isFinite(t.ideal))c+=(t.reprobado||t.atrasado?0.5:0.08)*Math.abs(pos[i]-Math.max(0,t.ideal));
   }
   for(const t in carga)c+=(carga[t]/o.tope)**2;
   for(const t in dificiles)c+=0.35*(dificiles[t]-1)**2;
   return c;
+}
+// Lo que suma la tarea i a esa incomodidad si parte en t, con el resto quieto:
+// mover una sola no obliga a recalcular el plan entero.
+function planAporte(tareas,o,pos,i){
+  const x=tareas[i],dura=planDura(x),carga=[],dificiles=[],juntos=n=>n>0?0.35*(n-1)**2:0;
+  for(let j=0;j<tareas.length;j++){
+    if(j===i)continue;
+    const t=tareas[j];
+    for(let s=pos[j],fin=s+(t.dura||1);s<fin;s++)carga[s]=(carga[s]||0)+t.creditos;
+    if(t.dificil)dificiles[pos[j]]=(dificiles[pos[j]]||0)+1;
+  }
+  return t=>{
+    let c=x.quiere!==undefined?PLAN_PESO_QUIERE*Math.abs(t-x.quiere):Number.isFinite(x.ideal)?(x.reprobado||x.atrasado?0.5:0.08)*Math.abs(t-Math.max(0,x.ideal)):0;
+    for(let s=t;s<t+dura;s++){const w=carga[s]||0;c+=((w+x.creditos)/o.tope)**2-(w/o.tope)**2;}
+    if(x.dificil){const n=dificiles[t]||0;c+=juntos(n+1)-juntos(n);}
+    return c;
+  };
 }
 function planRepartir(tareas,o,pos0){
   const largo=planLargo(pos0,tareas),pos=[...pos0];
@@ -274,12 +301,13 @@ function planRepartir(tareas,o,pos0){
   for(let vuelta=0;vuelta<8;vuelta++){
     let mejora=false;
     for(let i=0;i<tareas.length;i++){
-      const antes=pos[i];let mejor=antes;
+      const antes=pos[i],aporte=planAporte(tareas,op,pos,i);let mejor=antes,suyo=aporte(antes);
       for(let t=0;t<=largo-planDura(tareas[i]);t++){
-        if(t===antes||op.excede.has(t))continue;
+        // El aporte solo descarta (con holgura para el redondeo); decide planIncomodidad.
+        if(t===antes||op.excede.has(t)||!(aporte(t)<suyo-1e-6+1e-9))continue;
         pos[i]=t;
         const c=planIncomodidad(tareas,op,pos);
-        if(c<costo-1e-6&&planValido(tareas,op,pos)){costo=c;mejor=t;mejora=true;}
+        if(c<costo-1e-6&&planValido(tareas,op,pos)){costo=c;mejor=t;suyo=aporte(t);mejora=true;}
       }
       pos[i]=mejor;
     }
