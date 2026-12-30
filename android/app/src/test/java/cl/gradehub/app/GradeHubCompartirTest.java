@@ -22,4 +22,12 @@ public class GradeHubCompartirTest {
             assertFalse(String.valueOf(malo), GradeHubCompartir.tipoValido(malo));
         }
     }
+
+    @Test
+    public void aLaGaleriaSoloVanImagenes() {
+        assertTrue(GradeHubCompartir.imagenValida("image/png"));
+        for (String malo : new String[] { null, "text/calendar", "application/pdf", "image/*" }) {
+            assertFalse(String.valueOf(malo), GradeHubCompartir.imagenValida(malo));
+        }
+    }
 }
