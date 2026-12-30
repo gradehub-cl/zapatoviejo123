@@ -211,6 +211,9 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
   (`uc_secciones_pegadas`, RLS sin políticas, FK a `auth.users` en cascada). Se
   escribe con `uc_secciones_pegar` y se lee con `uc_secciones_de_estudiantes`, solo
   con sesión: no dice quién pegó, no publica texto libre y aplica `profesor_ocultos`.
+- `supabase/catalogo_uc_areas.sql` (30-12, sin aplicar todavía) guarda sigla y área
+  de Formación General: RLS sin lectura directa, solo `service_role` escribe y las
+  dos RPC públicas leen a los docentes por `catalogo_uc_secciones_publicas`.
 - No se suben HTML/JSON crudos como artifacts ni se imprimen nombres en los
   logs de Actions. El workflow con secreto solo corre en `main`, bajo el
   environment `supabase`; la prueba en otra rama no obtiene secretos.

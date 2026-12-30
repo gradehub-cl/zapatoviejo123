@@ -198,6 +198,8 @@
   "optimizador.js": [
     "src/optimizador/motor.js",
     "src/optimizador/pantalla.js",
+    "src/optimizador/pruebas.js",
+    "src/optimizador/ofg.js",
     "src/optimizador/fin-de-archivo.js"
   ],
   "plan-carrera.js": [

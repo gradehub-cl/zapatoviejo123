@@ -553,11 +553,12 @@ function proximoSeccionEnInglesUC(sigla,seccion,periodo=proximoPeriodo()){
     &&Object.hasOwn(UC_EN_INGLES_2027.secciones,`${sigla}-${seccion}`);
 }
 // En Ingeniería UC dos ramos sin tope de clases pueden tener pruebas el mismo
-// día (DiPre, desde 2025-2). No tenemos esas fechas: solo se recuerda mirarlas.
+// día (DiPre, desde 2025-2). Se recuerda mirarlas hasta que las trae a pedido
+// «Ver fechas de pruebas» (src/optimizador/pruebas.js).
 const PROXIMO_INGENIERIA_UC_RE=/^(I(BM|CC|CE|CH|CM|CS|CT|DI|EE|IC|IQ|MM|MT|RB)|ING)\d/;
 function proximoAvisosHorario(c){
   const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
-  if(!proximoOferta()&&(c.ramos||[]).filter(r=>PROXIMO_INGENIERIA_UC_RE.test(r.sigla)).length>1)
+  if(!proximoOferta()&&(c.ramos||[]).filter(r=>PROXIMO_INGENIERIA_UC_RE.test(r.sigla)).length>1&&!(proximoOptimiza()&&optPruebasVistas(c)))
     avisos.push('En Ingeniería, ramos sin tope de clases pueden tener pruebas el mismo día. Revisa las fechas antes de inscribir.');
   return avisos;
 }
@@ -1244,6 +1245,9 @@ function proximoMensajeHorarios({periodo,siglas,filas,resultado},estadoRed){
 }
 function proximoTituloOpcion(c,i){return proximoOptimiza()?optTitulo(c,i):`Opción ${i+1}`;}
 function proximoPorQueHTML(c,i,resultado){return proximoOptimiza()&&c&&c.rol?optPorQueHTML(c,i,resultado):'';}
+// Lo que se consulta sobre el horario que se mira: sus pruebas y, si todavía no
+// es un plan guardado, los OFG que caben en él.
+function proximoConsultasHTML(c,g=null){return proximoOptimiza()&&c&&!g?.manual?optPruebasHTML(c,g?g.periodo:proximoPeriodo())+(g?'':optOfgHTML(c)):'';}
 function proximoSelectorHTML(combinaciones,i){
   return `<div class="px-selector" role="group" aria-label="Opciones de horario">${combinaciones.map((x,j)=>
     `<button type="button" class="px-sel" aria-pressed="${j===i}" aria-controls="px-op-activa" data-accion="proximoElegirOpcion" data-args="${argsAccion(j)}"><span class="px-sel-titulo">${esc(proximoTituloOpcion(x,j))}</span><span class="px-resumen px-num">${proximoResumen(x).split(' · ').map(t=>`<span>${t}</span>`).join(' · ')}</span>${proximoOptimiza()?optSinHTML(x):''}${x.avisos.length?`<span class="px-sel-aviso">${x.avisos.length} aviso${x.avisos.length!==1?'s':''}</span>`:''}${proximoGuardadoDe(x,proximoPeriodo())?'<span class="px-sel-guardado">Guardado</span>':''}</button>`).join('')}</div>`;
@@ -1408,6 +1412,7 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
       ${proximoCuposHTML(g?proximoFilasDeGuardado(g):datos.filas)}
       ${proximoSeccionesHTML(c,orden,g,g?null:proximoPlanBDe(c,datos))}
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+      ${proximoConsultasHTML(c,g)}
       ${proximoAccionesHTML(c,g?'guardado':i,g?g.periodo:datos.periodo)}
     </section>`;
   const volver=g&&_proximo.ramos.length?`<button type="button" class="px-enlace px-ver-opciones" data-accion="proximoVerOpciones">Ver opciones con estos ramos</button>`:'';
@@ -1475,7 +1480,7 @@ function proximoPintarEscritorio(caja){
   if(g){
     const c=proximoComboDeGuardado(g);
     mira={c,g,i:'guardado'};
-    centro=`${proximoLlenasHTML(true)}${semana(c,g.nombre,p.ramos.length?'<button type="button" class="px-enlace" data-accion="proximoVerOpciones">Ver otras opciones</button>':'')}${proximoCuposHTML(proximoFilasDeGuardado(g))}`;
+    centro=`${proximoLlenasHTML(true)}${semana(c,g.nombre,p.ramos.length?'<button type="button" class="px-enlace" data-accion="proximoVerOpciones">Ver otras opciones</button>':'')}${proximoCuposHTML(proximoFilasDeGuardado(g))}${proximoConsultasHTML(c,g)}`;
   }else if(!p.ramos.length){
     centro=proximoSinOferta()?`<div class="px-centro-vacio">${proximoAManoHTML(true)}${proximoPegarHTML()}<p class="px-vacio">Todavía no tenemos la oferta de ${esc(proximoPeriodo())} de BuscaCursos. Cuando llegue, aquí verás horarios sin topes.</p></div>`
       :`<div class="px-centro-vacio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PROXIMO}</svg><p class="px-vacio-titulo">Tu semana aparece acá</p><p class="px-vacio">Agrega los ramos que quieres tomar y te mostramos los mejores horarios, por qué conviene cada uno y qué hacer si se llena una sección.</p></div>`;
@@ -1491,7 +1496,7 @@ function proximoPintarEscritorio(caja){
       plan=proximoGuardadoDe(c,datos.periodo)||null;
       mira={c,i,planB:proximoPlanBDe(c,datos)};
       centro=`${proximoLlenasHTML(true)}${combos.length>1?proximoSelectorHTML(combos,i):''}${semana(c,proximoTituloOpcion(c,i),'',p.bloqueos)}
-        ${datos.resultado.incompleto?'<p class="px-nota">Hay demasiadas combinaciones: estas son las mejores que encontramos. Elige un día libre para afinar.</p>':''}${proximoPorQueHTML(c,i,datos.resultado)}${proximoCuposHTML(datos.filas)}`;
+        ${datos.resultado.incompleto?'<p class="px-nota">Hay demasiadas combinaciones: estas son las mejores que encontramos. Elige un día libre para afinar.</p>':''}${proximoPorQueHTML(c,i,datos.resultado)}${proximoCuposHTML(datos.filas)}${proximoConsultasHTML(c)}`;
     }
   }
   _proximoMira=mira;
