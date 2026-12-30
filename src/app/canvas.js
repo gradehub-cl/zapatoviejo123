@@ -50,9 +50,11 @@ function cursosCanvasDelSemestre(cursos,ahora){
   // año anterior (y las del verano, que ya llevan el año nuevo). Antes se
   // buscaba «primer semestre» del año nuevo y no había ningún ramo justo
   // cuando se publican las finales.
-  const verano=ahora.getMonth()<2;
-  const anio=String(ahora.getFullYear()-(verano?1:0)),parte=verano||ahora.getMonth()>=6?'segundo':'primer';
-  const anioNuevo=String(ahora.getFullYear());
+  // Año y mes con el día de Chile, no con la zona del teléfono.
+  const [anioCl,mesCl]=fechaHorarioChile(ahora).split('-').map(Number);
+  const verano=mesCl-1<2;
+  const anio=String(anioCl-(verano?1:0)),parte=verano||mesCl-1>=6?'segundo':'primer';
+  const anioNuevo=String(anioCl);
   const conCodigo=(Array.isArray(cursos)?cursos:[]).map(c=>{
     const m=CODIGO_CANVAS_RE.exec(String(c&&c.course_code||'').trim().toUpperCase());
     const id=Number(c&&c.id);
