@@ -188,6 +188,13 @@ function proximoPegarHTML(texto='¿Ya está en BuscaCursos? Copia los resultados
 }
 // La hoja se baja al abrirla (hojas.js).
 function abrirPegarBuscacursos(...a){return llamarDiferido('hojas.js',abrirPegarBuscacursos,a);}
+// Ramos en espera (src/hojas/ramos-en-espera.js): hasta que llega hojas.js no hay
+// botón ni promesa de avisar. Si hace falta uno, se baja al tiro.
+function esperaPoner(){return false;}
+function esperaQuitar(){}
+function esperaSigue(){return false;}
+function esperaBotonHTML(sigla,s){if(s.cupos===0)void cargarBundleDiferido('hojas.js');return '';}
+function pintarEsperaInicio(){if(S.ramosEspera?.length)void cargarBundleDiferido('hojas.js');return false;}
 
 // ── Se llenó una sección ────────────────────────────────────────────────────
 function proximoEstaLlena(nrc){return _proximo.llenas.has(Number(nrc));}
@@ -226,7 +233,7 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   let g=planId?proximoGuardados().find(x=>x.id===planId):proximoGuardadoVisto();
   if(!n||(planId&&!g))return;
   if(p.llenas.has(n)){
-    p.llenas.delete(n);p.rearme=null;proximoLocalGuardar(p);proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
+    p.llenas.delete(n);p.rearme=null;esperaQuitar(n);proximoLocalGuardar(p);proximoRepintarPlanes();proximoEnfocarLlena(sigla,planId);
     return;
   }
   const opcion=g?null:proximoResultadoActual().resultado.combinaciones[p.opcion];
@@ -237,6 +244,8 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   if(!sec)return;
   p.llenas.set(n,{sigla,seccion:sec.seccion});
   proximoLocalGuardar(p);
+  // La quería y se llenó: se le avisa si se libera (ramos-en-espera.js).
+  if(!g||g.periodo===proximoPeriodo())esperaPoner(sigla,n,sec.seccion,true);
   if(typeof track==='function')track('proximo_seccion_llena',{guardado:!!g});
   const periodo=proximoPeriodo();
   const otra=ramo.secciones.find(s=>Number(s.nrc)!==n&&!p.llenas.has(Number(s.nrc))&&!s.noEsta&&s.cupos!==0);
@@ -303,6 +312,7 @@ function proximoRearmeMover(){
 }
 function proximoLlenasLimpiar(){
   const p=_proximo,suyas=new Set(p.ramos.map(r=>r.sigla));
+  esperaQuitar([...p.llenas].filter(([,x])=>suyas.has(x.sigla)).map(([nrc])=>nrc));
   p.llenas.forEach((x,nrc)=>{if(suyas.has(x.sigla))p.llenas.delete(nrc);});
   Object.assign(p,{rearme:null,opcion:0});
   proximoLocalGuardar(p);proximoPintarHorarios();
@@ -311,7 +321,7 @@ function proximoLlenasLimpiar(){
 // Qué se marcó lleno y qué pasó con el resto. `hay`: quedó alguna opción.
 function proximoLlenasHTML(hay){
   const p=_proximo,r=p.rearme,suyas=new Set(p.ramos.map(x=>x.sigla));
-  const llenas=[...p.llenas.values()].filter(x=>suyas.has(x.sigla));
+  const llenas=[...p.llenas.values()].filter(x=>suyas.has(x.sigla)),espera=[...p.llenas].some(([nrc,x])=>suyas.has(x.sigla)&&esperaSigue(nrc));
   if(!llenas.length)return '';
   const lista=proximoLista(llenas.map(x=>`secc. ${x.seccion} de ${x.sigla}`));
   const cuantos=(r?.toma||p.ramos).length,otros=cuantos>1;
@@ -319,13 +329,13 @@ function proximoLlenasHTML(hay){
     :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':r.cambia?'Con los mismos ramos no hay cómo: estas opciones cambian alguno por otro de tu lista.':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
     :r.inscritos.length?'Estas opciones mueven otros ramos, pero no lo que ya inscribiste.':'Estas opciones también mueven otros ramos.';
   const puedeMover=r&&!r.movidos&&otros&&!r.soloSinCupos&&r.inscritos.length<cuantos-1;
-  return `<div class="px-viejos pb-rearme" id="pb-rearme" role="status" tabindex="-1"><p class="px-viejos-titulo px-num">Sin la ${esc(lista)}</p>${texto?`<p>${esc(texto)}</p>`:''}
+  return `<div class="px-viejos pb-rearme" id="pb-rearme" role="status" tabindex="-1"><p class="px-viejos-titulo px-num">Sin la ${esc(lista)}</p>${texto?`<p>${esc(texto)}</p>`:''}${espera?'<p>Si se libera, te avisamos en Inicio.</p>':''}
     <div class="pb-rearme-acciones">${puedeMover?'<button type="button" class="px-enlace" data-pb="mover">Ver más opciones moviendo otros ramos</button>':''}<button type="button" class="px-enlace" data-pb="limpiar">${llenas.length>1?'Quitar marcas':'Deshacer'}</button></div></div>`;
 }
 function proximoLlenaBotonHTML(sigla,s,planId=''){
   if(!s.nrc||s.noEsta)return '';
   const si=proximoEstaLlena(s.nrc);
-  return `<button type="button" class="px-enlace px-fijar" data-pb="llena" data-sigla="${esc(sigla)}" data-nrc="${Number(s.nrc)}"${planId?` data-plan="${esc(planId)}"`:''} aria-pressed="${si}" aria-label="${esc(`${si?'Quitar la marca de llena a':'Se llenó'} la sección ${s.seccion} de ${sigla}`)}">${si?'Marcada llena · deshacer':'Se llenó'}</button>`;
+  return `<button type="button" class="px-enlace px-fijar" data-pb="llena" data-sigla="${esc(sigla)}" data-nrc="${Number(s.nrc)}"${planId?` data-plan="${esc(planId)}"`:''} aria-pressed="${si}" aria-label="${esc(`${si?'Quitar la marca de llena a':'Se llenó'} la sección ${s.seccion} de ${sigla}`)}">${si?'Marcada llena · deshacer':'Se llenó'}</button>${esperaBotonHTML(sigla,s)}`;
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const b=e.target&&e.target.closest?e.target.closest('[data-pb]'):null;

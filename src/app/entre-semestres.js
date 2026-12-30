@@ -115,6 +115,7 @@ function pintarEntreSemestres(){
   // La próxima toma y el Plan A, a la derecha en computador (tomas-ramos.js).
   // También con ramos en curso o en TAV durante la toma: tomasDisponible decide.
   if(typeof pintarTomasInicio==='function')pintarTomasInicio();
+  if(typeof pintarEsperaInicio==='function')pintarEsperaInicio();
   if(!ver){const a=typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;if(a&&a.style)a.style.display='';caja.hidden=true;caja.innerHTML='';return false;}
   // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
   // Llevan display en línea (los pinta inicio.js): se esconden igual acá.

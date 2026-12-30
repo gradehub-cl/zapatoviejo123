@@ -114,6 +114,19 @@ que la subida llama después de consolidar; si falta el SQL, avisa y sigue. La a
 lee con `catalogo_uc_areas_publicas` y `catalogo_uc_secciones_area`, que pasa por la
 misma RPC de abajo y su filtro de docentes. Sin datos, «OFG que calzan» no aparece.
 
+## Cupos reservados e historial
+
+`catalogo_uc_secciones.vacantes_reservadas` guarda los cupos apartados para una
+escuela o programa, `[{detalle,total,ocupadas,disponibles}]`, y `reservas_vistas`
+cuándo se leyeron. `null` es «no se consultó» y la app muestra los cupos como
+siempre; `[]` es «no tiene». Los cupos libres son `vacantes_disponibles` menos los
+reservados, y solo si ambos son de la misma lectura (`armadorCupos`). El lector
+diario no los trae: entran con `bin/secciones-uc-a-sql.js`.
+
+Cada carga deja una foto por sección en `catalogo_uc_cupos_historial` (gatillo
+`catalogo_uc_cupos_foto`), privada y sin docentes. Sirve para saber cuándo se acabó
+cada ramo; su detalle depende de cuántas cargas haya durante la toma.
+
 ## Lectura pública y oposición de docentes
 
 Ambas tablas tienen RLS. `anon` y `authenticated` no leen la base ni los lotes;

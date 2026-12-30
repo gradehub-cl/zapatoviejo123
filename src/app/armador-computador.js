@@ -163,7 +163,7 @@ function armadorTarjetasHTML(){
   const {c,g,i,planB={}}=_proximoMira,orden=(g?g.ramos:_proximo.ramos).map(r=>r.sigla);
   return _proximo.ramos.map(r=>{
     const x=c?.ramos.find(y=>y.sigla===r.sigla),s=x?.secciones[0],abierta=_proximo.activo===r.sigla,args=argsAccion(String(r.sigla));
-    const que=!s?(c?'Fuera de este horario':''):proximoEstaLlena(s.nrc)||s.noEsta?proximoSeccionTexto(s,r.sigla):`Secc. ${s.seccion}${proximoCuposTexto(s.cupos,r.sigla)}`;
+    const que=!s?(c?'Fuera de este horario':''):proximoEstaLlena(s.nrc)||s.noEsta?proximoSeccionTexto(s,r.sigla):`Secc. ${s.seccion}${proximoCuposTexto(s.cupos,r.sigla,s.nrc)}`;
     const meta=[[r.nombre?r.sigla:'',que].filter(Boolean).join(' · '),(s?.profesores||[]).filter(p=>p&&!/^sin informar$/i.test(p)).join(', ')];
     return armadorTarjetaHTML({r,color:proximoClaseColor(r.sigla,orden),meta,abierta,elegir:`data-accion="proximoElegirRamo" data-args="${args}"`,quitar:`data-accion="proximoQuitar" data-args="${args}"`,
       opiniones:armadorHayOpiniones()?`data-accion="proximoVerOpiniones" data-args="${args}"`:'',
