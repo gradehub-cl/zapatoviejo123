@@ -52,7 +52,9 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // el relleno liso que lo recortaba: quedan 39.
 // 2026-12-24: «84% del semestre evaluado» es una barra de datos en la portada: 40.
 // 2026-12-27: el rayado de las horas que no quieres en la grilla del armador (dato): 41.
-chk(`hay 41 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 41);
+// 2026-12-30: en la portada, las líneas de la semana de «Arma tu próximo horario» (dos)
+// y el borde cortado de la boleta de «Gratis. De verdad.»; ninguno es de adorno: 43.
+chk(`hay 43 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 43);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
