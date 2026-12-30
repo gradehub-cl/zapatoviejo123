@@ -467,6 +467,57 @@ lp.querySelectorAll('[data-lp-amigo]').forEach(b=>b.addEventListener('click',()=
 }));
 semana();listaAhora();
 
+/* Armar el horario: ramos y secciones de ejemplo, pero la búsqueda es de verdad.
+   Prueba todas las combinaciones, bota las que topan y se queda con la mejor
+   según lo que se pide; día-bloque, con los mismos bloques de MOD. */
+const ARMA=[
+  {n:'Cálculo II',s:'Cálculo',c:'#0d7a6b',sec:[['0-2','1-2','3-2'],['0-0','2-0','4-5'],['0-3','2-3','3-3']]},
+  {n:'Física',s:'Física',c:'#6d4fd6',sec:[['1-3','3-3','4-1'],['0-2','1-2','3-2'],['0-4','1-4','3-4']]},
+  {n:'Microeconomía',s:'Micro',c:'#b93c0a',sec:[['1-0','3-0'],['0-1','3-1'],['0-0','3-0']]},
+  {n:'Programación',s:'Progra',c:'#1d5fc4',sec:[['0-1','2-1'],['0-4','3-4'],['0-0','3-0']]}];
+const armaSem=document.getElementById('lp-arma-sem'),armaRes=document.getElementById('lp-arma-res'),armaRamos=document.getElementById('lp-arma-ramos');
+const armaPide=new Set(['viernes']),armaLlena=ARMA.map(()=>-1);
+function armarDemo(pide,llena){
+  let mejor=null,calzan=0;
+  const prueba=(i,sec,usados)=>{
+    if(i<ARMA.length){ARMA[i].sec.forEach((b,j)=>{if(llena[i]!==j&&!b.some(k=>usados.includes(k)))prueba(i+1,sec.concat(j),usados.concat(b));});return;}
+    calzan++;
+    const dias=DIAS.map((_,d)=>usados.filter(k=>+k[0]===d).map(k=>+k[2]).sort((x,y)=>x-y)),con=dias.filter(m=>m.length);
+    const r={sec,dias:con.length,ventanas:con.reduce((t,m)=>t+m[m.length-1]-m[0]+1-m.length,0),viernes:!dias[4].length,entra:Math.min(...con.map(m=>m[0]))};
+    r.nota=r.dias*3+r.ventanas*(pide.has('ventanas')?9:1)+(pide.has('viernes')&&!r.viernes?100:0)+(pide.has('tarde')&&!r.entra?100:0);
+    if(!mejor||r.nota<mejor.nota)mejor=r;
+  };
+  prueba(0,[],[]);
+  return mejor&&Object.assign(mejor,{calzan});
+}
+function pintarArma(){
+  const r=armarDemo(armaPide,armaLlena);if(!r)return;
+  /* Los bloques son siempre los mismos y solo cambian de lugar: así se ven moverse. */
+  armaSem.querySelectorAll('[data-b]').forEach(b=>{const [i,j]=b.dataset.b.split('-'),k=ARMA[i].sec[r.sec[i]][j];b.style.setProperty('--d',k[0]);b.style.setProperty('--m',k[2]);});
+  ARMA.forEach((a,i)=>{const li=armaRamos.children[i],llena=armaLlena[i]>=0;
+    li.querySelector('span').textContent='Sección '+(r.sec[i]+1)+(llena?' · se llenó la '+(armaLlena[i]+1):'');
+    const b=li.querySelector('button');b.textContent=llena?'Deshacer':'Se llenó';b.setAttribute('aria-label',(llena?'Deshacer: ':'Se llenó la sección de ')+a.n);});
+  const no=[];if(armaPide.has('viernes')&&!r.viernes)no.push('dejar libre el viernes');if(armaPide.has('tarde')&&!r.entra)no.push('evitar las 8:20');
+  armaRes.innerHTML='<ul><li><b>'+r.dias+'</b> días con clases</li><li><b>'+r.ventanas+'</b> '+(r.ventanas===1?'ventana':'ventanas')+'</li><li><b>'+MOD[r.entra]+'</b> tu clase más temprana</li></ul><p>'+
+    (no.length?'Con estas secciones no se puede '+no.join(' ni ')+'. Esto es lo más cerca.':'El mejor de '+r.calzan+' horarios que calzan.')+'</p>';
+}
+if(armaSem&&armaRes&&armaRamos){
+  armaSem.innerHTML='<div class="lp-arma-dias">'+DIAS.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="lp-arma-horas">'+MOD.map(m=>'<span>'+m+'</span>').join('')+'</div><div class="lp-arma-campo">'+
+    ARMA.map((a,i)=>a.sec[0].map((_,j)=>'<div data-b="'+i+'-'+j+'" style="--c:'+a.c+';--i:'+i+'"><b>'+a.s+'</b></div>').join('')).join('')+'</div>';
+  armaRamos.innerHTML=ARMA.map((a,i)=>'<li style="--c:'+a.c+'"><i></i><div><b>'+a.n+'</b><span></span></div><button type="button" data-lp-llena="'+i+'"></button></li>').join('');
+  const mover=()=>{pintarArma();try{if(typeof track==='function')track('landing_horario');}catch(e){}};
+  lp.querySelectorAll('[data-lp-pide]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.lpPide,si=!armaPide.has(k);armaPide[si?'add':'delete'](k);b.setAttribute('aria-pressed',String(si));mover();}));
+  armaRamos.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.lpLlena;
+    armaLlena[i]=armaLlena[i]>=0?-1:armarDemo(armaPide,armaLlena).sec[i];mover();}));
+  pintarArma();
+}
+
+/* La letra chica de la boleta: crece hasta leerse. */
+const recAbre=document.getElementById('lp-rec-abre');
+if(recAbre)recAbre.addEventListener('click',()=>{const si=recAbre.getAttribute('aria-expanded')!=='true';
+  recAbre.setAttribute('aria-expanded',String(si));recAbre.textContent=si?'Guardar la letra chica':'Leer la letra chica';
+  document.getElementById('lp-rec-chica').classList.toggle('lp-lee',si);});
+
 /* Tu U: al elegirla, la página toma su color */
 const US={
   uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
@@ -779,7 +830,7 @@ if('IntersectionObserver' in window){
   const ioSube=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lp-vis');ioSube.unobserve(e.target);}}),{threshold:.12});
   lp.querySelectorAll('.lp-sube').forEach(s=>ioSube.observe(s));
   /* Piezas: entran de a una al verse, con sus cifras subiendo desde cero */
-  const PIEZAS='.lp-scel,.lp-libro,.lp-tarj,.lp-semana,.lp-uficha,.lp-barras,.lp-muro,.lp-buscador,.lp-envivo .lp-glass';
+  const PIEZAS='.lp-scel,.lp-caja,.lp-arma,.lp-tarj,.lp-semana,.lp-uficha,.lp-barras,.lp-muro,.lp-buscador,.lp-envivo .lp-glass';
   const cuenta=el=>{const t=el.textContent.trim(),m=t.match(/^([+\-−]?\$?)(\d+)(?:,(\d+))?(.*)$/);if(!m)return;
     const dec=(m[3]||'').length,fin=parseFloat(m[2]+'.'+(m[3]||'0')),t0=performance.now(),dur=1100;
     const paso=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=m[1]+(fin*e).toFixed(dec).replace('.',',')+m[4];if(k<1)requestAnimationFrame(paso);else el.textContent=t;};requestAnimationFrame(paso);};
@@ -792,7 +843,7 @@ if('IntersectionObserver' in window){
     const ioCentro=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('lp-on',e.isIntersecting)),{rootMargin:'-42% 0px -42% 0px'});
     lp.querySelectorAll('.lp-tarj').forEach(t=>ioCentro.observe(t));
   }
-}else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-libro,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
+}else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-caja,.lp-arma,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
 try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
 /* Prueba A/B «landing-titulo» (Lucas, 19-12-2026). Solo corre si el script de
    <head> la encendió (pruebaTitulo) y puso html.lp-decidiendo: el título queda

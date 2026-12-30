@@ -236,6 +236,7 @@ html.landing .carga-inicial-estado{visibility:hidden;}
     <div class="lp-sublista lp-glass" id="lp-sub-fun">
      <button type="button" data-lp-ir="lp-s-excel"><b>Cuánto necesitas para aprobar</b><span>Cada ramo con su programa, nota por nota</span></button>
      <button type="button" data-lp-ir="lp-s-stats"><b>Estadísticas de tu semestre</b><span>Promedio, prioridades y cómo vas en tu curso</span></button>
+     <button type="button" data-lp-ir="lp-s-horario"><b>Arma tu próximo horario</b><span>Día libre, menos ventanas y plan B</span></button>
      <button type="button" data-lp-ir="lp-s-amigos"><b>Horarios con tus amigos</b><span>Ventanas libres y con quién hacer turno</span></button>
      <button type="button" data-lp-ir="lp-s-todo"><b>Canvas, agenda y malla</b><span>Notas que llegan solas, pruebas y tu carrera</span></button>
      <button type="button" data-lp-ir="lp-s-busca"><b>El programa de tu ramo</b><span>Búscalo y mira cómo se evalúa</span></button>
@@ -362,6 +363,22 @@ html.landing .carga-inicial-estado{visibility:hidden;}
    <p class="lp-nota lp-snota">Un semestre de ejemplo.</p>
   </section>
 
+  <section class="lp-band lp-sube" id="lp-s-horario">
+   <h2>Arma tu próximo horario</h2>
+   <p class="lp-lead">Elige qué te importa y prueba qué pasa si una sección se llena.</p>
+   <div class="lp-arma lp-glass" id="lp-arma">
+    <div class="lp-arma-pide lp-chips" role="group" aria-label="Qué te importa">
+     <button class="lp-chip" type="button" aria-pressed="true" data-lp-pide="viernes">Viernes libre</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-pide="tarde">Nada a las 8:20</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-pide="ventanas">Menos ventanas</button>
+    </div>
+    <div class="lp-arma-sem" id="lp-arma-sem" aria-hidden="true"></div>
+    <div class="lp-arma-res" id="lp-arma-res" role="status"></div>
+    <ul class="lp-arma-ramos" id="lp-arma-ramos"></ul>
+   </div>
+   <div class="lp-arma-pie"><p>Los ramos son de ejemplo. En la UC partes de las secciones con su horario. En las demás universidades lo armas con tus bloques.</p><button class="lp-btn" type="button" data-lp-entrar>Armar el mío</button></div>
+  </section>
+
   <section class="lp-band lp-sube lp-amigos" id="lp-s-amigos">
    <div>
     <h2>Encuentra tu ventana con tus amigos</h2>
@@ -389,7 +406,7 @@ html.landing .carga-inicial-estado{visibility:hidden;}
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p><button class="lp-tarj-abre" type="button" data-lp-pdf aria-haspopup="dialog">Ver cómo<span aria-hidden="true"> →</span></button></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
-    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Malla y horario</h3><p>Tu carrera y tu próximo semestre.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Malla y plan de carrera</h3><p>Lo que te queda hasta titularte.</p></article>
     <article class="lp-tarj lp-glass lp-total"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg><h3>En la web, el iPhone y Android</h3><p>Se sincroniza solo. En el iPhone, tu promedio también vive en un widget, y al cerrar el semestre te espera tu Wrapped.</p></article>
    </div>
   </section>
@@ -500,17 +517,32 @@ html.landing .carga-inicial-estado{visibility:hidden;}
    </div>
   </section>
 
-  <section class="lp-band lp-centro lp-sube lp-cuentas" id="lp-s-cuentas">
-   <h2>Gratis. De verdad.</h2>
-   <p class="lp-lead">GradeHub lo hacemos estudiantes, y lo que cuesta lo ponemos nosotros.</p>
-   <div class="lp-libro lp-glass">
-    <dl class="lp-boleta">
-     <div><dt>Servidores y dominio</dt><dd>Nosotros</dd></div>
-     <div><dt>App Store y Google Play</dt><dd>Nosotros</dd></div>
-     <div><dt>Horas de trabajo</dt><dd>Nosotros</dd></div>
-     <div class="lp-btotal"><dt>Lo que pagas tú</dt><dd>$0</dd></div>
-    </dl>
-    <p>Trabajamos para que GradeHub se pague sin tocar el bolsillo de los estudiantes.</p>
+  <section class="lp-band lp-sube lp-cuentas" id="lp-s-cuentas">
+   <div>
+    <h2>Gratis. De verdad.</h2>
+    <p class="lp-lead">Sin plan pagado, sin prueba que se vence y sin pedirte una tarjeta.</p>
+    <h3>¿Y quién paga?</h3>
+    <p class="lp-quien">Los profes particulares que anuncian sus clases. Lo que falta lo ponemos nosotros, que también somos estudiantes.</p>
+   </div>
+   <div class="lp-caja">
+    <div class="lp-ranura" aria-hidden="true"></div>
+    <div class="lp-sale"><div class="lp-recibo">
+     <p class="lp-rec-cab"><b>GradeHub</b><span>Tu semestre completo</span></p>
+     <dl>
+      <div><dt>La nota que necesitas</dt><dd>$0</dd></div>
+      <div><dt>El programa de tus ramos</dt><dd>$0</dd></div>
+      <div><dt>Tu próximo horario</dt><dd>$0</dd></div>
+      <div><dt>Agenda, malla y Canvas</dt><dd>$0</dd></div>
+      <div><dt>Amigos y Wrapped</dt><dd>$0</dd></div>
+      <div class="lp-rec-total"><dt>Total</dt><dd>$0</dd></div>
+     </dl>
+     <button type="button" class="lp-rec-abre" id="lp-rec-abre" aria-expanded="false" aria-controls="lp-rec-chica">Leer la letra chica</button>
+     <div class="lp-rec-chica" id="lp-rec-chica"><ul>
+      <li>No vendemos tus datos.</li>
+      <li>Puedes ver clases particulares, siempre marcadas como publicidad.</li>
+      <li>Si no quieres que se elijan con tus notas, lo apagas en Ajustes.</li>
+     </ul><p>Eso es todo.</p></div>
+    </div></div>
    </div>
   </section>
 

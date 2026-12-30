@@ -112,5 +112,22 @@ chk('la app queda oculta para teclado y lectores mientras está la portada', /ht
   chk('«Qué mueve tu promedio» suma cero', mueve.length === 5 && Math.abs(mueve.reduce((a, b) => a + b, 0)) < 0.005);
 }
 
+// «Arma tu próximo horario»: el ejemplo busca de verdad. Nunca muestra dos clases
+// a la misma hora, cumple lo que se pide y siempre queda salida si algo se llena.
+{
+  const js = leer('landing.js'), a = js.indexOf('const ARMA=['), b = js.indexOf('function pintarArma');
+  const { ARMA, armarDemo } = vm.runInNewContext('(()=>{' + js.slice(a, b) + 'return{ARMA,armarDemo}})()', { DIAS: [1, 2, 3, 4, 5], document: { getElementById() {} } });
+  const nada = [-1, -1, -1, -1], pide = (...p) => armarDemo(new Set(p), nada);
+  chk('horario de ejemplo: cada preferencia se cumple', pide('viernes').viernes && pide('tarde').entra > 0 && pide('viernes', 'tarde').viernes && pide('viernes', 'tarde').entra > 0 && pide('viernes', 'ventanas').ventanas < pide('viernes').ventanas);
+  chk('horario de ejemplo: pedir viernes libre cambia algo', !pide().viernes);
+  let malos = 0;
+  for (let p = 0; p < 8; p++) for (let x = 0; x < 256; x++) {
+    const llena = nada.map((_, i) => (x >> 2 * i & 3) - 1), r = armarDemo(new Set(['viernes', 'tarde', 'ventanas'].filter((_, i) => p >> i & 1)), llena);
+    const usados = r ? [].concat(...r.sec.map((j, i) => ARMA[i].sec[j])) : [];
+    if (!r || new Set(usados).size !== usados.length || r.sec.some((j, i) => j === llena[i])) malos++;
+  }
+  chk('horario de ejemplo: sin topes ni secciones llenas en los 2.048 casos', malos === 0);
+}
+
 console.log(`\n${ok} ok, ${fail} fail`);
 if (fail) process.exit(1);
