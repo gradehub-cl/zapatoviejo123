@@ -38,10 +38,8 @@ console.log('\nSiglas poco comunes de la UC');
   chk('el armador las deja agregar',raras.every(s=>run(`PROXIMO_SIGLA_RE.test('${s}')`)));
   chk('una sigla a medio escribir o cualquier texto no entra',['ESM02M','UC_001','UC0','VRI0T','CALCULO','TALLER1','ESM02MAT','MAT16101'].every(s=>!run(`PROXIMO_SIGLA_RE.test('${s}')`)));
   chk('un horario guardado las conserva',raras.every(s=>run(`copiarHorariosGuardados([{id:'r',periodo:'2027-1',ramos:[{sigla:'${s}',nombre:'Inventado',seccion:1,nrc:1234}],bloques:[{sigla:'${s}',dia:'L',modulo:1}]}])[0]?.ramos[0].sigla`)===s));
+  chk('la misma regla al elegir y al guardar',[...raras,'TST1001','QQQ101A','TALLER1','ESM02M','MAT16101',''].every(s=>run(`siglaRamoValida('${s}')===PROXIMO_SIGLA_RE.test('${s}')`)));
   chk('el nombre va sin la sigla entre paréntesis',run("proximoNombreLimpio('Inventado (ESM02MA)')")==='Inventado'&&run("proximoNombreLimpio('Inventado (TST1001)')")==='Inventado'&&run("proximoNombreLimpio('Inventado (TALLER)')")==='Inventado (TALLER)');
-  run("_proximo.ramos=[];proximoAgregar('UC_0001','Inventado')");
-  chk('al tocarla queda en los ramos',run("_proximo.ramos.map(r=>r.sigla).join()")==='UC_0001');
-  run('_proximo.ramos=[]');
 }
 
 console.log('\nQué semestre arma según la fecha (bug de marzo, 20-12)');
@@ -135,6 +133,9 @@ console.log('\nPantalla con Supabase de mentira');
   chk('en la web se abre con el período siguiente',/Arma tu próximo semestre/.test(elementos['modal-content'].innerHTML)&&elementos['modal-content'].innerHTML.includes(periodo));
   chk('sin ramos no se puede pedir horarios',elementos['px-ver-horarios'].disabled===true);
 
+  run("proximoAgregar('UC_0001','Inventado')");
+  chk('una sigla poco común queda en los ramos al tocarla',run("_proximo.ramos.map(r=>r.sigla).join()")==='UC_0001');
+  run("proximoQuitar('UC_0001')");
   run("proximoAgregar('TST2001','Ramo Uno')");
   chk('mientras carga lo dice',/Revisando prerrequisitos/.test(elementos['px-ramos'].innerHTML));
   await pausa();await pausa();await pausa();
