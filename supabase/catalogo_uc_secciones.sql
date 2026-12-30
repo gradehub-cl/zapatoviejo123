@@ -24,6 +24,15 @@ alter table public.catalogo_uc_secciones add constraint catalogo_uc_secciones_pe
 -- «no se sabe», nunca «no». Ya aplicado en producción junto con esa carga.
 alter table public.catalogo_uc_secciones alter column retirable drop not null,
  alter column ingles drop not null,alter column aprobacion_especial drop not null;
+-- 2026-12-30: cupos reservados por escuela. [{detalle,total,ocupadas,disponibles}];
+-- null = no se consultó, [] = consultado y sin reservas. Se leen aparte de los
+-- cupos, así que llevan su propia hora. OJO: agregar una columna acá rompe
+-- catalogo_uc_secciones_publicas hasta recrearla, por eso va todo en esta transacción.
+alter table public.catalogo_uc_secciones add column if not exists vacantes_reservadas jsonb,
+ add column if not exists reservas_vistas timestamptz;
+alter table public.catalogo_uc_secciones drop constraint if exists catalogo_uc_secciones_reservas_check;
+alter table public.catalogo_uc_secciones add constraint catalogo_uc_secciones_reservas_check
+ check((vacantes_reservadas is null)=(reservas_vistas is null) and coalesce(jsonb_typeof(vacantes_reservadas),'array')='array');
 create index if not exists catalogo_uc_secciones_sigla on public.catalogo_uc_secciones(periodo,sigla);
 alter table public.catalogo_uc_secciones enable row level security;
 revoke all on public.catalogo_uc_secciones from public,anon,authenticated;
@@ -57,8 +66,8 @@ begin
  select count(*) into anteriores from public.catalogo_uc_secciones where periodo=p_periodo and vigente;
  if p_total<anteriores*0.7 then raise exception 'guarda del 70%%: % de % secciones, no se publica nada',p_total,anteriores;end if;
  select count(*) filter(where s.nrc is null),count(*) filter(where s.nrc is not null and
-  ((to_jsonb(s)-'vista_por_ultima_vez'-'vigente') is distinct from
-   (to_jsonb(e)-'vista_por_ultima_vez'-'vigente') or not s.vigente)) into nuevas,cambiadas
+  ((to_jsonb(s)-'vista_por_ultima_vez'-'vigente'-'vacantes_reservadas'-'reservas_vistas') is distinct from
+   (to_jsonb(e)-'vista_por_ultima_vez'-'vigente'-'vacantes_reservadas'-'reservas_vistas') or not s.vigente)) into nuevas,cambiadas
  from jsonb_populate_recordset(null::public.catalogo_uc_secciones,filas) e
  left join public.catalogo_uc_secciones s on s.periodo=e.periodo and s.nrc=e.nrc;
  -- Las claves de los lotes y el período del JSON deben coincidir incluso si
@@ -110,11 +119,46 @@ returns setof public.catalogo_uc_secciones language sql stable security definer 
     array_to_string(w.palabras[i+1:cardinality(w.palabras)]||w.palabras[1:i],' '))) then 'Sin informar' else prof end
    from unnest(s.profesores) with ordinality as p(prof,orden) order by orden),
   s.campus,s.formato,s.creditos,s.vacantes_total,s.vacantes_disponibles,s.horario,
-  s.retirable,s.ingles,s.aprobacion_especial,s.vista_por_ultima_vez,s.vigente
+  s.retirable,s.ingles,s.aprobacion_especial,s.vista_por_ultima_vez,s.vigente,s.vacantes_reservadas,s.reservas_vistas
  from public.catalogo_uc_secciones s where s.periodo=p_periodo and s.vigente
   and (p_sigla is null or s.sigla=p_sigla) order by s.sigla,s.seccion,s.nrc
  limit 1000 offset greatest(0,least(coalesce(p_desde,0),100000));
 $$;
 revoke all on function public.catalogo_uc_secciones_publicas(text,text,integer) from public,anon,authenticated;
 grant execute on function public.catalogo_uc_secciones_publicas(text,text,integer) to anon,authenticated;
+
+-- Historial de la toma (Lucas, 2026-12-30): una foto de los cupos por sección en
+-- cada carga, para decir en julio en qué grupo se acabó cada ramo. La saca un
+-- trigger, así sirve con cualquier forma de cargar. La hora es la de la lectura
+-- de BuscaCursos, no la de la carga. Privada: la app todavía no la muestra.
+create table if not exists public.catalogo_uc_cupos_historial (
+ periodo text not null,nrc integer not null,leida_en timestamptz not null,
+ sigla text not null,seccion integer not null,
+ vacantes_total integer not null,vacantes_disponibles integer not null,vacantes_reservadas jsonb,
+ primary key(periodo,nrc,leida_en)
+);
+alter table public.catalogo_uc_cupos_historial enable row level security;
+revoke all on public.catalogo_uc_cupos_historial from public,anon,authenticated;
+grant select on public.catalogo_uc_cupos_historial to service_role;
+drop policy if exists catalogo_uc_cupos_historial_servicio on public.catalogo_uc_cupos_historial;
+create policy catalogo_uc_cupos_historial_servicio on public.catalogo_uc_cupos_historial for select to service_role using(true);
+create or replace function public.catalogo_uc_cupos_foto()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ -- Las reservas solo van en la foto si son de esa misma lectura.
+ insert into public.catalogo_uc_cupos_historial as h(periodo,nrc,leida_en,sigla,seccion,vacantes_total,vacantes_disponibles,vacantes_reservadas)
+ values(new.periodo,new.nrc,new.vista_por_ultima_vez,new.sigla,new.seccion,new.vacantes_total,new.vacantes_disponibles,
+  case when new.reservas_vistas=new.vista_por_ultima_vez then new.vacantes_reservadas end)
+ on conflict(periodo,nrc,leida_en) do update set vacantes_total=excluded.vacantes_total,vacantes_disponibles=excluded.vacantes_disponibles,
+  vacantes_reservadas=coalesce(excluded.vacantes_reservadas,h.vacantes_reservadas);
+ return null;
+end;$$;
+revoke all on function public.catalogo_uc_cupos_foto() from public,anon,authenticated;
+drop trigger if exists catalogo_uc_cupos_foto on public.catalogo_uc_secciones;
+create trigger catalogo_uc_cupos_foto after insert or update of vista_por_ultima_vez,vacantes_total,vacantes_disponibles,vacantes_reservadas
+ on public.catalogo_uc_secciones for each row execute function public.catalogo_uc_cupos_foto();
+-- La primera foto es lo que ya estaba cargado.
+insert into public.catalogo_uc_cupos_historial(periodo,nrc,leida_en,sigla,seccion,vacantes_total,vacantes_disponibles)
+select periodo,nrc,vista_por_ultima_vez,sigla,seccion,vacantes_total,vacantes_disponibles from public.catalogo_uc_secciones
+on conflict do nothing;
 commit;

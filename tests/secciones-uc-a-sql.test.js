@@ -22,5 +22,16 @@ try{
     r=correr([s(),s({nrc:2,...mala})]);
     assert.ok(r.status===1&&!r.partes.length,'ante una fila mala no escribe nada');
   }
+  assert.ok(!/reserva/.test(sql),'sin reservas leídas no nombra sus columnas');
+  const R=(detalle,total,disponibles)=>({detalle,total,ocupadas:total-disponibles,disponibles});
+  r=correr([s({vacantes_total:9,vacantes_disponibles:8,vacantes_reservadas:[R('Vacantes libres',4,4),R('Escuela Inventada',5,4)]}),
+    s({nrc:2,vacantes_reservadas:[]}),s({nrc:3,vacantes_reservadas:null}),s({nrc:4,vacantes_reservadas:[R('Escuela Inventada',9,3)]})]);
+  assert.equal(r.status,0,r.stderr);
+  const filas=JSON.parse(/jsonb_array_elements\('(\[\[.*?\]\])'::jsonb\) e\n/.exec(r.partes.join('\n'))[1].replace(/''/g,"'")).map(f=>f.slice(-2));
+  assert.deepEqual(filas[0][0],[R('Escuela Inventada',5,4)],'las vacantes libres no son una reserva');
+  assert.ok(filas[0][1],'la reserva lleva su hora');
+  assert.deepEqual(filas[1][0],[],'consultada y sin reservas');
+  assert.deepEqual([filas[2],filas[3]],[[null,null],[null,null]],'no consultada, o que no cuadra con los cupos: sin dato');
+  assert.ok(/no cuadran.*ZZZ100-1/.test(r.stdout));
   console.log('ok secciones-uc-a-sql');
 }finally{fs.rmSync(dir,{recursive:true,force:true});}

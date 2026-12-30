@@ -185,6 +185,7 @@
     "src/hojas/calificar-profesor.js",
     "src/hojas/pegar-buscacursos.js",
     "src/hojas/imagen-horario.js",
+    "src/hojas/ramos-en-espera.js",
     "src/hojas/fin-de-archivo.js"
   ],
   "herramientas.js": [
