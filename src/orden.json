@@ -189,6 +189,7 @@
     "src/hojas/imagen-horario.js",
     "src/hojas/boleta-stand.js",
     "src/hojas/ramos-en-espera.js",
+    "src/hojas/carta-avion.js",
     "src/hojas/carta-ramo.js",
     "src/hojas/fin-de-archivo.js"
   ],
