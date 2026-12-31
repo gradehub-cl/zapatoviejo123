@@ -29,7 +29,7 @@ function obIniciar(){
   // con la cuenta que entra. No toca S ni nada guardado.
   ['ob-name','ob-apellido','ob-tenant-buscar'].forEach(id=>{const c=document.getElementById(id);if(c)c.value='';});
   resetCarreraOnboarding();
-  obRamos=[];obRamosKey='';obManualOpen=false;obManualError='';obVarianteElegida={};
+  obRamos=[];obRamosKey='';obManualOpen=false;obManualError='';obVarianteElegida={};obMallaPedida='';obRamosPropios=false;
   if(typeof initCarreraGrid==='function')initCarreraGrid();
   elegirTipoCuenta(typeof consumirEntradaProfesor==='function'&&consumirEntradaProfesor()?'profesor':'estudiante');
   montarRuletasOnboarding();renderTenantPick();obRender();checkOb();
@@ -95,8 +95,8 @@ function obRender(){
   if(nota)nota.hidden=obTipo==='profesor';
   const next=document.getElementById('ob-next');
   if(next){
-    next.textContent=obStep===OB_PASO_PROFESOR?'Enviar postulación':obStep===OB_TOTAL?(obRamos.length?`Continuar con ${obRamos.length} ramo${obRamos.length!==1?'s':''}`:'Continuar sin ramos'):'Continuar';
-    next.disabled=obEnviandoProfesor||!obStepValid(obStep);
+    next.textContent=obStep===OB_PASO_PROFESOR?'Enviar postulación':obStep===OB_TOTAL?(obEsperaMalla()?'Buscando ramos…':obRamos.length?`Continuar con ${obRamos.length} ramo${obRamos.length!==1?'s':''}`:'Continuar sin ramos'):'Continuar';
+    next.disabled=obEnviandoProfesor||!obStepValid(obStep)||obEsperaMalla();
   }
   // Solo al cambiar de paso: marcar ramos también llama obRender y debe
   // conservar el foco y la posición. El título orienta sin abrir el teclado.
@@ -109,6 +109,8 @@ function obRender(){
     const title=screen.querySelector('.ob-step[data-step="'+obStep+'"] .ob-title');
     if(title)title.focus({preventScroll:true});
   }
+  // Con la universidad ya elegida, su malla viaja mientras busca la carrera.
+  if(obStep===3&&selectedTenant&&typeof cargarMallasUC==='function')cargarMallasUC(selectedTenant);
 }
 
 // Avanza y retrocede por los pasos del camino elegido, no de a uno: el
@@ -121,6 +123,8 @@ function obEnterIncompleto(){
   else if(campo&&campo.tagName==='INPUT')campo.blur();
 }
 function obNext(){
+  if(obEsperaMalla())return;
+  obMallaPedida='';
   if(!obStepValid(obStep)){obEnterIncompleto();return;}
   const pasos=obPasos(),i=pasos.indexOf(obStep);
   if(i>=0&&i<pasos.length-1){obStep=pasos[i+1];obRender();}
@@ -136,7 +140,7 @@ function obBack(){
 // checkOb se llama desde los grids y el input: solo refresca el estado del botón
 function checkOb(){
   const next=document.getElementById('ob-next');
-  if(next)next.disabled=obEnviandoProfesor||!obStepValid(obStep);
+  if(next)next.disabled=obEnviandoProfesor||!obStepValid(obStep)||obEsperaMalla();
 }
 
 // Devuelve el PRIMER paso obligatorio que quedó sin responder, o 0 si están
@@ -208,6 +212,7 @@ function completeOnboarding({conFoto=false,miUC=false,yaLeido=false}={}){
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
   });
   S.onboardingDone=true;save();
+  olvidarBorradorOnboarding();
   syncProfile();
   // La declaración de edad (los 14 años del aviso de la entrada) queda anotada
   // con su fecha. Va acá y no en el formulario de correo porque por el

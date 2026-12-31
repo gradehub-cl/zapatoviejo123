@@ -30,6 +30,7 @@
     "src/app/onboarding-ruletas.js",
     "src/app/onboarding-ramos.js",
     "src/app/onboarding-flujo.js",
+    "src/app/onboarding-borrador.js",
     "src/app/instalacion-nativa.js",
     "src/app/tamano-texto.js",
     "src/app/experiencia-nativa.js",

@@ -578,7 +578,13 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* ONBOARDING POR PASOS */
 .ob-wrap-steps{justify-content:flex-start;}
 /* Prueba A/B del orden del onboarding: a lo más 1,2 s sin mostrar el paso, para no cambiarlo ante los ojos. */
-#screen-onboard.ob-decidiendo .ob-wrap{visibility:hidden;}
+/* El logo y el avance ya se ven: con todo escondido quedaba la pantalla en blanco. Al decidir, el paso entra con su animación. */
+#screen-onboard.ob-decidiendo :is(.ob-step,.ob-nav,.ob-note){visibility:hidden;animation:none;}
+.ob-ramos-espera{padding-top:26px;}
+.ob-ramos-espera i{display:flex;align-items:center;height:44px;border-bottom:1px solid var(--border);animation:statsCargando 1.4s ease-in-out infinite;}
+.ob-ramos-espera i::before{content:"";width:62%;height:14px;background:var(--muted);}
+.ob-ramos-espera i:nth-child(even)::before{width:46%;}
+@media(prefers-reduced-motion:reduce){.ob-ramos-espera i{animation:none;}}
 .ob-wrap-steps>.ob-icon{width:48px;height:48px;flex-shrink:0;margin-bottom:0;}
 .ob-progress{flex-shrink:0;width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
 /* Ancho completo y se encoge con scaleX: animar `width` recalcula el layout en
@@ -6000,7 +6006,8 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-linea-mas{min-width:44px;min-height:44px;padding:8px 16px;margin:8px 0 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;}
 /* Con el tema cambiando no hay fundidos: cada botón traía el suyo y la pantalla
    cambiaba a pedazos. Gana a todos a propósito; dura dos cuadros. */
-.cambia-tema *,.cambia-tema *::before,.cambia-tema *::after{transition:none!important;}
+/* La hoja que se abre en ese mismo momento sí sube: al terminar el onboarding aparecía puesta. */
+.cambia-tema :not(.modal-overlay.open,.modal-overlay.open>.modal-sheet),.cambia-tema *::before,.cambia-tema *::after{transition:none!important;}
 /* Lo que late sin parar descansa en las pestañas que no se ven (o que quedaron
    detrás de una hoja): seguía gastando batería y robándole cuadros al resto. */
 #screen-home[inert] .home-clases-card::before,
@@ -11541,6 +11548,7 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
    Una vez, en la app nativa, encima del login. Colores del tema: claro y oscuro. */
 .app-nativa #bienvenida{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;box-sizing:border-box;max-width:430px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 24px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-variant-numeric:tabular-nums;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
 .app-nativa #bienvenida::before{content:"";position:absolute;left:-80px;right:-80px;top:12%;height:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--primary),transparent 84%),transparent);pointer-events:none;}
+.app-nativa #bienvenida.bv-sale{opacity:0;pointer-events:none;transition:opacity var(--motion-base) var(--ease-out);}
 .app-nativa #bienvenida>*{position:relative;}
 .app-nativa #bienvenida button{font:inherit;margin:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-standard);}
 .app-nativa #bienvenida button:active{transform:scale(.97);}

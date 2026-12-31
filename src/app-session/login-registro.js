@@ -27,7 +27,7 @@ async function submitAuth(){
   if(!supabaseClient){authError('Falta configurar Supabase (URL y clave) en el código.');return;}
 
   let orig=btn.textContent;
-  btn.disabled=true;btn.textContent='Cargando...';
+  btn.disabled=true;btn.textContent=authMode==='signup'?'Creando tu cuenta…':'Entrando…';
   try{
     if(authMode==='signup'){
       const registro=await supabaseClient.auth.signUp({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
