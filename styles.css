@@ -9841,6 +9841,15 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
 .plc-cabezas{display:none;}
 .plc-libre>header,.plc-libre>ul{opacity:.75;}
 .plc-col .plc-pausa{align-self:flex-start;margin:2px 0 0 2px;color:var(--fg2);}
+.plc-sumar{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:8px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;font-weight:600;text-align:left;cursor:pointer;}
+.plc-sumar .ic,.plc-mas{flex:none;width:16px;height:16px;}
+.plc-sumar[aria-current]{background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);}
+.plc-sumar:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+.plc-moviendo .plc-sumar{visibility:hidden;}
+.plc-mas{color:var(--primary);}
+.plc-hallado:disabled{cursor:default;}
+.plc-hallado:disabled .plc-nombre{color:var(--fg2);}
+.plc-hallados{margin-top:8px;}
 .plc-extra{display:none;}
 /* Llevar un ramo a otro semestre, con el mouse o con el dedo. */
 .plc-llevada{opacity:.4;}
@@ -9946,7 +9955,7 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .plc-controles{gap:4px 18px;}
   .plc-controles .plc-paso{gap:8px;}
 }
-@media(hover:hover){button.plc-carta:hover,.plc-enfoca button.plc-carta:hover{background:color-mix(in srgb,var(--fg) 4%,var(--card));}}
+@media(hover:hover){.plc-sumar:not([aria-current]):hover{background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);}button.plc-carta:hover,.plc-enfoca button.plc-carta:hover{background:color-mix(in srgb,var(--fg) 4%,var(--card));}}
 /* Repetido bajo cada semestre era ruido: con mouse aparece en el que se mira. */
 @media(hover:hover) and (min-width:1000px){
   .plc-col:not(.plc-libre) .plc-pausa{opacity:0;transition:opacity var(--motion-fast) var(--ease-out);}

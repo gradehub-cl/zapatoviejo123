@@ -164,7 +164,8 @@ function planEstados(estado,equivalencias=new Map()){
   // Con todos los semestres cargados, lo que no aparece de verdad falta.
   const semestres=new Set((estado.historial||[]).filter(x=>x&&(x.ramos||[]).length&&/^\d{4}-[12]$/.test(codigoPeriodo(x.label)||'')).map(x=>x.label)).size;
   const completo=semestres>0&&semestres>=objetivo-1-((estado.ramos||[]).length?1:0);
-  return planRamosDeMalla(estado).map(r=>{
+  const malla=planRamosDeMalla(estado);
+  return [...malla,...planAgregados(estado,malla)].map(r=>{
     const marca=marcas[r.clave],consta=directo(h.aprobados,r);
     let e,supuesto=false,tuya=null;
     if(!esta(cerro,r)&&esta(cursando,r)){e='cursando';if(marca&&r.dura>1)tuya=marca;}
@@ -273,7 +274,7 @@ function planEntrada(estado,fuentes={},conCursando=false){
   const electivo=PLAN_CREDITOS_ELECTIVO[estado.tenant]||6;
   const peso=r=>conCreditos?(typeof r.creditos==='number'?r.creditos:electivo):1;
   const porSemestre={};
-  todos.forEach(r=>{if(r.estado!=='no')for(let s=r.semestre;s<r.semestre+r.dura;s++)porSemestre[s]=(porSemestre[s]||0)+peso(r);});
+  todos.forEach(r=>{if(r.estado!=='no'&&!r.agregado)for(let s=r.semestre;s<r.semestre+r.dura;s++)porSemestre[s]=(porSemestre[s]||0)+peso(r);});
   const base=conCreditos?(PLAN_CARGA_BASE[estado.tenant]||30):PLAN_RAMOS_BASE;
   const topeNormal=Math.max(base,...Object.values(porSemestre)),tope=guardado.carga&&!!guardado.porCreditos===conCreditos?guardado.carga:topeNormal;
   const pedidos=new Map(Object.entries(guardado.piden||{}).map(([c,texto])=>[c,new Set(texto.split(';').filter(Boolean))]));
@@ -296,8 +297,8 @@ function planEntrada(estado,fuentes={},conCursando=false){
       if(dep!==undefined&&dep!==i){req={dep,co:false};porSerie=true;}
     }
     req=rutaY(req,propios.filter(j=>!planMencionadas(req).includes(j)));
-    const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),visto=planSemestreVisto(r.sigla,fuentes.vistos);
-    const falta=planFaltaEnOferta(r,fuentes.vistos,primero),otro=!anunciado&&!visto&&falta==='otro'&&!r.sigue?3-Number(primero.slice(-1)):null;
+    const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),unSemestre=planSemestreVisto(r.sigla,fuentes.vistos),visto=r.agregado?null:unSemestre; // Uno agregado no tiene un semestre de malla que lo confirme: se avisa y no se frena.
+    const falta=planFaltaEnOferta(r,fuentes.vistos,primero),otro=!anunciado&&!visto&&falta==='otro'&&!r.sigue&&!r.agregado?3-Number(primero.slice(-1)):null;
     const duraMarcada=r.sigue?0:(guardado.dura||{})[r.clave];
     const pospuesto=guardado.desde&&guardado.desde[r.clave]?planDistancia(primero,guardado.desde[r.clave]):0;
     const puesto=guardado.en&&guardado.en[r.clave]?planDistancia(primero,guardado.en[r.clave]):-1,quiere=puesto>=0?puesto:undefined;
@@ -310,7 +311,7 @@ function planEntrada(estado,fuentes={},conCursando=false){
       // Tampoco si además exige algo que no vemos, como un nivel de inglés.
       desde:quiere!==undefined?quiere:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
       dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto||otro,
-      dictaSabida:!!(marcada||anunciado||visto||otro),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':otro?'oferta':null,sinSeccion:falta==='sigla',
+      dictaSabida:!!(marcada||anunciado||visto||otro),dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':otro?'oferta':null,sinSeccion:falta==='sigla'||(!!r.agregado&&!!falta),vistoSolo:r.agregado?unSemestre:null,
       aprueban:x&&Number.isFinite(x.aprueban)?x.aprueban:null,dificil:!!(x&&Number.isFinite(x.aprueban)&&x.aprueban<PLAN_APRUEBAN_DIFICIL)};
   });
   const nElectivos=Number.isInteger(guardado.electivos)?guardado.electivos:0;
@@ -318,7 +319,7 @@ function planEntrada(estado,fuentes={},conCursando=false){
   const pausas=new Set(Object.keys(guardado.pausas||{}).map(p=>planDistancia(primero,p)).filter(n=>n>=0));
   return {tareas,todos,objetivo,primero,conCreditos,topeNormal,
     opciones:{tope,inicio:Number(primero.slice(-1)),pausas,aprobados:planCreditosDeBase(estado,todos,objetivo,Number.isInteger(guardado.electivos))},
-    finMalla:Math.max(0,...pendientes.map(r=>r.semestre-objetivo+r.dura))};
+    finMalla:Math.max(0,...pendientes.filter(r=>!r.agregado).map(r=>r.semestre-objetivo+r.dura))};
 }
 // Créditos que tendrá en cada semestre del plan sin contar los ramos por tomar.
 // La malla no nombra los electivos: se supone que los lleva al día, y cada
@@ -327,13 +328,14 @@ function planEntrada(estado,fuentes={},conCursando=false){
 function planCreditosDeBase(estado,todos,objetivo,conElectivos){
   const carga=PLAN_CARGA_BASE[estado.tenant];
   if(estado.tenant!=='uc')return null;
-  const en={};let base=0;
+  const en={},mas={};let base=0;
   for(const r of todos){
     const c=typeof r.creditos==='number'?r.creditos:PLAN_CREDITOS_ELECTIVO.uc;
+    if(r.agregado){if(r.estado==='falta')mas[r.semestre]=(mas[r.semestre]||0)+c;continue;}
     en[r.semestre]=(en[r.semestre]||0)+c;
     if(r.estado==='aprobado')base+=c;
   }
-  const hueco=s=>en[s]===undefined?0:Math.max(0,carga-en[s]),ultimo=Math.max(...Object.keys(en).map(Number)),out=[];
+  const hueco=s=>en[s]===undefined?0:Math.max(0,carga-en[s]-(mas[s]||0)),ultimo=Math.max(...Object.keys(en).map(Number)),out=[];
   for(let s=1;s<objetivo;s++)base+=hueco(s);
   for(let s=objetivo;s<=Math.max(ultimo,objetivo)+1;s++){out.push(base);if(!conElectivos)base+=hueco(s);}
   return out;
@@ -355,7 +357,7 @@ function planArmar(estado,fuentes,suponer=new Set(),repartir=true,completa=planE
   const x=rutaSin(entrada.tareas,entrada.opciones,new Set(cursando.filter(i=>!entrada.tareas[i].sigue)));
   const normal=planCalcular(x.tareas,x.o,{repartir});
   const listo=(r,o,mas)=>({...entrada,...r,opciones:o,periodos:r.semestres?planPeriodos(entrada.primero,r.semestres):[],
-    finMalla:Math.max(0,...r.tareas.filter(t=>!t.electivo).map(t=>t.semestre-entrada.objetivo+planDura(t))),...mas});
+    finMalla:Math.max(0,...r.tareas.filter(t=>!t.electivo&&!t.agregado).map(t=>t.semestre-entrada.objetivo+planDura(t))),...mas});
   if(!falla.size||!normal.pos)return listo(normal,x.o,{});
   const con=rutaPlanSiFallan(entrada.tareas,entrada.opciones,cursando,falla),donde=new Map(x.de.map((i,k)=>[i,normal.pos[k]]));
   if(!con.pos)return listo(con,con.o,{});
