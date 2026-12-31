@@ -14,6 +14,7 @@ const ctx={S:{ramos:[{id:'r',nombre:'Ramo <de> prueba',categorias:[
   asignarSalaEvaluacion:(c,s)=>{if(c.fecha)c.sala=s;},
   guardarFechasCasillas:(r,c)=>{llamadas.push('casillas');c.notas[0].fecha='2026-11-20';}};
 for(const f of ['openRamo','openModal','closeModal','save','track','renderAgenda','renderHome','showToast'])ctx[f]=()=>llamadas.push(f);
+ctx.window={};ctx.repintarAgenda=()=>ctx.renderAgenda(); // repintar desliza las filas y pinta lo mismo
 vm.createContext(ctx);vm.runInContext(src.slice(desde,hasta),ctx);
 const [control,tareas]=ctx.S.ramos[0].categorias,abrir=cat=>{llamadas.length=0;ctx.abrirFechaAgenda({ramo:ctx.S.ramos[0],cat});};
 const enviar=()=>{llamadas.length=0;oyentes['formsubmit']({preventDefault(){}});};

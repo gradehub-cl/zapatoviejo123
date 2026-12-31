@@ -3,7 +3,7 @@
 // clase, el reparto es el mejor posible, y la nota necesaria que muestra es la
 // de siempre (nunca una menor).
 const fs=require('fs'),vm=require('vm');
-const src=['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','render-main.js','render-agenda.js','hojas.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false},toggle(){}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelectorAll(){return[]},querySelector(){return stub},clientWidth:400,dataset:{},click(){}};
 const disco={};
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null},classList:stub.classList},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem:k=>k in disco?disco[k]:null,setItem(k,v){disco[k]=String(v);},removeItem(k){delete disco[k];}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console,requestAnimationFrame:f=>setTimeout(()=>f(0),0),cancelAnimationFrame:clearTimeout,performance:{now:()=>0}};
