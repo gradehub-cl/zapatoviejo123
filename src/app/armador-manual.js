@@ -575,6 +575,7 @@ function armadorManualGuardar(){
   _manual.guardado=limpio.id;_manual.firma=armadorManualFirma();
   if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length,manual:true,cambio:!!base});
   showToast(base?`«${limpio.nombre}» quedó al día`:`Guardado como «${limpio.nombre}»`);
+  if(!base&&window.horarioGuardado)horarioGuardado(limpio.id);
   armadorManualPintar();
   armadorManualRefrescarPestana();
 }
