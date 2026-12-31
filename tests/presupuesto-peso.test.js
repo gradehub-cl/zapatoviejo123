@@ -90,7 +90,9 @@ const TOPES={
   // el planificador. suma 1,1.
   // +1 KB (31-12-2026): los prerrequisitos de Comercial e IICG de la FEN, que
   // solo usa el planificador; no cargan mallas-uchile.js.
-  'plan-carrera.js':38*KB,
+  // +1 KB (31-12-2026): colores por área y probar cada semestre antes de soltar un
+  // ramo. Baja solo al abrir el planificador. main estaba en 37,2.
+  'plan-carrera.js':39*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
@@ -134,7 +136,8 @@ const TOPES={
   // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
   // +0,4 KB (31-12-2026): colores propios del horario en modo oscuro y la tarjeta de
   // un ramo con opciones. main estaba en 132,7.
-  'styles.css':133.2*KB,
+  // +0,3 KB (31-12-2026): el color del área en el planificador. main estaba en 133,1.
+  'styles.css':133.5*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
@@ -182,7 +185,8 @@ const TOPES={
 // +0,9 KB (31-12-2026): lo mismo de app.js y styles.css: ramos con opciones y los
 // colores del horario en oscuro.
 // +0,3 KB (31-12-2026): lo mismo de app.js; main quedó en 780,4.
-const TOPE_AL_ABRIR=780.9*KB;
+// +0,2 KB (31-12-2026): lo mismo de styles.css.
+const TOPE_AL_ABRIR=781.1*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
