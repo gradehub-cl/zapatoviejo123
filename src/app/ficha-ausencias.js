@@ -9,6 +9,7 @@
 // (iOS 17 o anterior) cambia de golpe, como antes; con movimiento reducido, un
 // fundido. En pantallas anchas tampoco se usa: ahí la ficha no empuja a nadie,
 // y mover el ancho de un computador es demasiado para lo que se toca seguido.
+// El cambio de tema ('tema', en ajustes.js) sí va en todas: se toca rara vez.
 const PANTALLA_ANGOSTA='(max-width:600px)';
 let _navEnCurso=null;
 let _navTransicion=0;
@@ -16,7 +17,7 @@ function transicionNativa(sentido,cambio){
   const raiz=typeof document!=='undefined'&&document.documentElement;
   // Con la app en segundo plano WebKit salta la transición igual y rechaza:
   // se cambia de golpe, que nadie lo está viendo.
-  if(!raiz||!raiz.classList||!raiz.classList.contains('app-nativa')&&!matchMedia(PANTALLA_ANGOSTA).matches||typeof document.startViewTransition!=='function'||document.visibilityState==='hidden'){cambio();return;}
+  if(!raiz||!raiz.classList||!raiz.classList.contains('app-nativa')&&!matchMedia(PANTALLA_ANGOSTA).matches&&sentido!=='tema'||typeof document.startViewTransition!=='function'||document.visibilityState==='hidden'){cambio();return;}
   const n=++_navTransicion;
   raiz.dataset.nav=matchMedia('(prefers-reduced-motion: reduce)').matches?'fundido':sentido;
   // Si el tamaño de la pantalla cambia a mitad (girar, teclado), WebKit aborta
