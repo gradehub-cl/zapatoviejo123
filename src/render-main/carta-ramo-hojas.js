@@ -30,6 +30,7 @@ function pintarCartaEnFicha(caja,r,mias,leidas){
   const varias=mias.length>1;
   caja.innerHTML=leidas?cartaFilaHTML(varias?'Cartas de quienes ya lo tomaron':'Carta de alguien que ya lo tomó',varias?`Leíste ${leidas} de ${mias.length}`:'Ya la leíste'):cartaSobreHTML(r,mias[0]);
   caja.querySelector('button').onclick=()=>{const actual=S.ramos.find(x=>x.id===r.id);if(actual)abrirCartasRamo(actual);};
+  if(!leidas)cartaAterriza(caja.querySelector('.carta-sobre'),mias[0].id);
 }
 function cartaNota(n){return Number(n).toFixed(1).replace('.',',');}
 function cartaFirma(nota){
