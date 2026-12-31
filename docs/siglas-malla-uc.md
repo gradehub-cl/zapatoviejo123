@@ -37,5 +37,6 @@ un curso ajeno y cuya sigla propia no consta.
   se conserva su sigla.
 - La tabla no cambia la sigla de ningún ramo guardado. Lo aprobado con la sigla de
   antes sigue contando.
-- `catalogo_uc_requisitos` se leyó en noviembre con la oferta 2026-2: a los ramos
-  que solo se dictan en primer semestre les faltan los requisitos.
+- La lectura de requisitos de noviembre usó la oferta 2026-2 y dejaba fuera lo que
+  solo se dicta en primer semestre. `supabase/catalogo_uc_requisitos_2027_1.sql`
+  agrega 512 siglas leídas el 31-12-2026. Quedan 19 que el catálogo no respondió.
