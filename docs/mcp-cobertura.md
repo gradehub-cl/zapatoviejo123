@@ -47,7 +47,26 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Ver historial (semestres cerrados y notas finales) | `ver_historial` | ✅ sin acumulado: cada U tiene su regla y vive en la app |
 | Agregar semestres anteriores | `proponer_semestres_anteriores` | ✅ propuesta; misma revisión que «Cargar tus semestres anteriores», nunca pisa un semestre que ya está |
 | Malla y avance curricular | `ver_malla` | ✅ lectura; avance por ramos con nombre, no por créditos ni oficial |
-| Armar el próximo semestre (armador, UC) | — | 🚫 por ahora: depende de cupos en vivo y la decide la persona en pantalla |
+
+## Toma de ramos
+
+Leen la misma oferta y usan el mismo motor de la app (`functions/mcp/toma.js`; el motor
+llega como módulo con `bin/armador-mcp.js`, que lo genera en el deploy). Nada inscribe
+ni guarda: el horario se lleva a la app con el link de `gradehub.cl/horario`.
+
+| Acción en la app | Herramienta | Estado |
+|---|---|---|
+| Buscar un ramo y su sigla | `buscar_ramos` | ✅ UC: todo el catálogo. Otras U: por nombre, en sus mallas |
+| Secciones, profes, horario y cupos | `ver_secciones` | ✅ UC (también TAV) y Comercial/International Business UAndes |
+| Prerrequisitos según lo que aprobó | `revisar_requisitos` | ✅ UC; orienta, no bloquea |
+| OFG por área y cuáles calzan | `buscar_ofg` | ✅ UC |
+| Armar el próximo semestre | `armar_horarios` | ✅ UC y Comercial UAndes. Búsqueda más corta que la de la app: si se corta, lo dice |
+| Horarios guardados, sus cupos y próxima toma | `ver_planes` | ✅ lectura |
+| Guardar un plan en el armador | — | 🟡 con el link: la persona elige y guarda en la app |
+| Inscribir ramos | — | 🚫 es en el portal de la universidad |
+| Armar a mano (U sin oferta publicada) | — | ⏳ solo en la app |
+| Opiniones y dificultad de un ramo o profe | — | ⏳ esas funciones de la base piden sesión: falta una para el token del agente |
+| Planifica tu carrera (varios semestres) | `ver_malla`, `revisar_requisitos` | 🟡 la proyección completa vive en la app |
 
 ## Social, perfil y cuenta
 
