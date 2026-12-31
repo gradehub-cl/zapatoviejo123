@@ -7,7 +7,7 @@
 let cartasRamo={clave:'',lista:[],pedir:[],listo:false};
 function claveCartasRamo(){
   return typeof currentUser==='undefined'||!currentUser||typeof esCuentaProfesor==='function'&&esCuentaProfesor()||!(S.ramos||[]).length&&!(S.historial||[]).length?''
-    :currentUser.id+'|'+(S.periodoRamos||'')+'|'+(S.ramos||[]).map(r=>r.id+':'+(r.sigla||r.nombre)).join('|');
+    :currentUser.id+'|'+(S.periodoRamos||'')+'|'+(S.ramos||[]).map(r=>r.id+':'+(r.sigla||r.nombre)+':'+(r.seccion||'')).join('|');
 }
 function cartasDeRamo(r){return cartasRamo.lista.filter(c=>c.ramo_id===r?.id);}
 // El anuncio es de la primera: abierta una, el resto queda en la ficha.
