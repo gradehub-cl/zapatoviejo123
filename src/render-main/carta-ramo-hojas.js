@@ -157,13 +157,17 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
   let ocupado=false;
   const llamar=async(rpc,extra,hecho)=>{
     if(ocupado)return;ocupado=true;enviar.disabled=true;error.textContent='';
+    // Solo al mandar una carta nueva; corregirla o borrarla no es un envío.
+    const nueva=rpc==='ramo_carta_guardar'&&!mia,decia=enviar.textContent,avion=nueva?cartaAvion(form):null;
+    if(nueva)enviar.textContent='Enviando…';
     try{
       const {error:e}=await cliente.rpc(rpc,{...args,...extra});if(e)throw e;
+      if(avion)await avion.lista;
       if(currentUser?.id!==cuenta||!form.isConnected)return;
-      cartaEscrita(r);const dicho=cerrar(true)===true;if(!dicho)showToast(hecho);
+      avion?.salir();cartaEscrita(r);const dicho=cerrar(true)===true;if(!dicho)showToast(hecho);
     }catch(e){
       if(!form.isConnected)return;
-      error.textContent=errorCarta(e);if(/carta: (largo|contacto|lenguaje)/.test(String(e?.message))){texto.setAttribute('aria-invalid','true');texto.focus();}
+      avion?.volver();enviar.textContent=decia;error.textContent=errorCarta(e);if(/carta: (largo|contacto|lenguaje)/.test(String(e?.message))){texto.setAttribute('aria-invalid','true');texto.focus();}
       if(profe&&/carta: profesor/.test(String(e?.message))){profe.setAttribute('aria-invalid','true');profe.focus();}
       enviar.disabled=false;
     }finally{ocupado=false;}
