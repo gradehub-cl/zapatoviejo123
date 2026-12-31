@@ -101,29 +101,79 @@ function planGuardado(estado=S){
   return p&&p.carrera===estado.carrera?p:{carrera:estado.carrera};
 }
 
+// La sigla del ramo y la que le dábamos antes, si cambió.
+const planSiglasDe=r=>[r.sigla,r.siglaAntes].filter(Boolean);
+// Siglas que marcó con «Ya lo aprobé», acá o en el armador (solo UC).
+function planSinNota(estado){return estado.tenant==='uc'?Object.keys(copiarAprobadosSinNota(estado.aprobadosSinNota)):[];}
+
+// Cómo anotar «lo aprobé», «me falta», «no lo voy a tomar» o nada (null) en cada
+// ramo: {estados:{clave:valor|null}, sinNota:{SIGLA:fecha|null}}. En la UC lo
+// aprobado va por sigla a S.aprobadosSinNota, que también leen el armador y el
+// Historial; así una marca vale igual en los tres. Un ramo de varios semestres o
+// sin sigla se queda en el plan.
+function planAnotacion(estado,ramos,valor,equivalencias=new Map(),hoy=fechaHorarioChile(new Date())){
+  const estados={},sinNota={},tuyas=planSinNota(estado);let caben=100-tuyas.length;
+  for(const r of ramos){
+    const porSigla=valor==='aprobado'&&estado.tenant==='uc'&&!r.sigue&&r.dura===1&&SIGLA_SIN_NOTA_RE.test(r.sigla||'')&&caben>0;
+    if(valor!=='aprobado'&&r.sigla)tuyas.filter(s=>s===r.siglaAntes||requisitosTiene(r.sigla,new Set([s]),equivalencias)).forEach(s=>{sinNota[s]=null;});
+    if(porSigla){sinNota[r.sigla]=hoy;caben--;}
+    estados[r.clave]=porSigla?null:valor;
+  }
+  return {estados,sinNota};
+}
+// El estado con una anotación puesta, sin tocar el original.
+function planConAnotacion(estado,{estados,sinNota}){
+  const g=planGuardado(estado),poner=(mapa,cambios)=>Object.fromEntries(Object.entries({...mapa,...cambios}).filter(([,v])=>v));
+  return {...estado,planCarrera:{...g,estados:poner(g.estados,estados)},aprobadosSinNota:poner(estado.aprobadosSinNota,sinNota)};
+}
+
+// De dónde sale lo que se dice de un ramo que no está por tomar.
+//   'supuesto' | 'tu' | 'historial' | 'uc' | 'equivale' | 'cerro' | 'sin-nota'
+function planOrigen(estado,r,equivalencias=new Map()){
+  if(r.supuesto)return {tipo:'supuesto'};
+  if(r.marca)return {tipo:'tu'};
+  if(planRamoEnCurso(estado,r))return {tipo:'cerro'};
+  const es=x=>x&&(planClave(x.nombre)===r.clave||planSiglasDe(r).includes(x.sigla)),veces=(estado.historial||[]).flatMap(h=>((h&&h.ramos)||[]).filter(es).map(ramo=>({ramo,h})));
+  const nota=x=>planNotaPasada(x.ramo,x.h.ramos),buena=veces.find(x=>nota(x)?.aprobado);
+  if(r.estado==='cursando')return {tipo:'sin-nota',...(veces.find(x=>!nota(x))||{})};
+  if(buena)return {tipo:'historial',...buena,nota:nota(buena).texto};
+  const deUC=((estado.registroUC||{}).aprobadas)||[];
+  if(planSiglasDe(r).some(s=>deUC.includes(s)))return {tipo:'uc'};
+  const eq=r.sigla?[...requisitosDesdeEstado(estado).aprobadas].find(s=>requisitosTiene(r.sigla,new Set([s]),equivalencias)):null;
+  return {tipo:'equivale',sigla:eq||null};
+}
+
 // Cada ramo de la malla con su estado:
 //   'aprobado' | 'cursando' | 'falta' | 'no' (no lo va a tomar)
 // `supuesto`: no consta en el historial, se dedujo por el semestre en que va.
+// `marca`: lo que la persona dijo y hoy vale ('aprobado' | 'falta' | 'no').
+// Una nota o una ficha posterior le gana a la marca: marcó «me falta», lo tomó y
+// lo aprobó. Una equivalencia no: esa la deducimos y puede no servirle.
 function planEstados(estado,equivalencias=new Map()){
   const guardado=planGuardado(estado),marcas=guardado.estados||{},objetivo=proximoSemestreObjetivo(estado)||1;
-  const h=planHistorial(estado),uc=estado.tenant==='uc'?requisitosDesdeEstado(estado):null;
+  const h=planHistorial(estado),uc=estado.tenant==='uc'?requisitosDesdeEstado({...estado,aprobadosSinNota:undefined}):null;
+  const tuyos=new Set(planSinNota(estado));
   const cursando=new Set((estado.ramos||[]).flatMap(r=>r?[planClave(r.nombre),r.sigla].filter(Boolean):[]));
   if(uc){uc.aprobadas.forEach(s=>h.aprobados.add(s));}
   // Un ramo de este semestre que ya cerró reprobado queda por repetir, sin
   // esperar a que lo archive. Solo en la pantalla del plan (planE): la ficha
   // necesita verlo en curso para decir cuánto atrasa.
   const cerro=estado.planCierra?new Set((estado.ramos||[]).filter(r=>r&&planComoVa(r)?.reprobado).flatMap(r=>[planClave(r.nombre),r.sigla].filter(Boolean))):new Set();
-  const esta=(set,r)=>set.has(r.clave)||(!!r.siglaAntes&&set.has(r.siglaAntes))||(!!r.sigla&&(set.has(r.sigla)||requisitosTiene(r.sigla,set,equivalencias)));
+  const directo=(set,r)=>set.has(r.clave)||planSiglasDe(r).some(s=>set.has(s));
+  const esta=(set,r)=>directo(set,r)||(!!r.sigla&&requisitosTiene(r.sigla,set,equivalencias));
   // Con todos los semestres cargados, lo que no aparece de verdad falta.
   const semestres=new Set((estado.historial||[]).filter(x=>x&&(x.ramos||[]).length&&/^\d{4}-[12]$/.test(codigoPeriodo(x.label)||'')).map(x=>x.label)).size;
   const completo=semestres>0&&semestres>=objetivo-1-((estado.ramos||[]).length?1:0);
   return planRamosDeMalla(estado).map(r=>{
-    const marca=marcas[r.clave];
-    let e,supuesto=false;
-    if(esta(cerro,r))e=esta(h.aprobados,r)?'aprobado':'falta';
-    else if(esta(cursando,r))e='cursando';
-    else if(marca)e=marca;
+    const marca=marcas[r.clave],consta=directo(h.aprobados,r);
+    let e,supuesto=false,tuya=null;
+    if(!esta(cerro,r)&&esta(cursando,r)){e='cursando';if(marca&&r.dura>1)tuya=marca;}
+    else if(consta)e='aprobado';
+    else if(directo(tuyos,r))e=tuya='aprobado';
+    else if(marca)e=tuya=marca;
     else if(esta(h.aprobados,r))e='aprobado';
+    else if(esta(tuyos,r))e=tuya='aprobado';
+    else if(esta(cerro,r))e='falta';
     else if(esta(h.pendientes,r))e='cursando';
     else if(esta(h.reprobados,r))e='falta';
     else if(r.semestre>=objetivo||completo)e='falta';
@@ -132,8 +182,8 @@ function planEstados(estado,equivalencias=new Map()){
     // A mitad de un ramo de varios semestres: falta lo que sigue.
     const resta=r.semestre+r.dura-objetivo;
     if(!marca&&(e==='cursando'||e==='aprobado')&&r.dura>1&&objetivo>r.semestre&&resta>0)
-      return {...r,estado:'falta',supuesto:false,reprobado:false,atrasado:false,sigue:true,enCurso:e==='cursando',semestre:objetivo,dura:resta,duraTotal:r.dura};
-    return {...r,estado:e,supuesto,reprobado:e==='falta'&&(esta(h.reprobados,r)||esta(cerro,r)),atrasado:e==='falta'&&r.semestre<objetivo};
+      return {...r,estado:'falta',supuesto:false,reprobado:false,atrasado:false,sigue:true,marca:null,enCurso:e==='cursando',semestre:objetivo,dura:resta,duraTotal:r.dura};
+    return {...r,estado:e,supuesto,marca:tuya,reprobado:e==='falta'&&(esta(h.reprobados,r)||esta(cerro,r)),atrasado:e==='falta'&&r.semestre<objetivo};
   });
 }
 
@@ -345,7 +395,7 @@ function planComoVa(r){
   if(n<=avg)return {nivel:'bien',texto:vas};
   return {nivel:n>avg+0.5&&n>=e.aprueba+0.5?'mal':'justo',texto:`${vas} y necesitas ${nfNecesaria(n)} en lo que queda`};
 }
-function planRamoEnCurso(estado,t){return (estado.ramos||[]).find(r=>r&&(planClave(r.nombre)===t.clave||(!!t.sigla&&r.sigla===t.sigla)));}
+function planRamoEnCurso(estado,t){return (estado.ramos||[]).find(r=>r&&(planClave(r.nombre)===t.clave||planSiglasDe(t).includes(r.sigla)));}
 
 // Los programas a los que el catálogo no les exige el ramo, si lo dice.
 function planEximidos(completa,clave){

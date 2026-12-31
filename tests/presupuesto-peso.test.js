@@ -75,7 +75,9 @@ const TOPES={
   // ramo de semestre (tablero.js). No toca lo que baja al abrir.
   // +7 KB (31-12-2026): la sigla de cada ramo en 65 mallas UC (siglas-uc.js). Son
   // datos y bajan solo al abrir «Planifica tu carrera». main estaba en 25,2 y suma 6,5.
-  'plan-carrera.js':33*KB,
+  // +2 KB (31-12-2026): sacar lo marcado, el detalle de un ramo ya cursado y
+  // «Deshacer» en cada acción.
+  'plan-carrera.js':35*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
