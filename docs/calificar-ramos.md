@@ -50,7 +50,9 @@ leída, queda en una línea. A quien ya tomó ramos se le pide con una tarjeta e
 Inicio (`ramo_cartas_pedir`): solo ramos con gente suficiente, y «Ahora no» la calla
 por el semestre. Todo cuelga de `supabase/ramo_cartas.sql`, que va
 después de `ramo_dificultad.sql`, `opiniones_verano.sql` y `administradores.sql`:
-**sin ese archivo no se ve nada**. Fuentes: `src/render-main/carta-ramo.js` (qué
+**sin ese archivo no se ve nada**. En un ramo no coordinado la carta guarda el
+profe y solo le llega a quien lo toma con la misma persona (lo que informó, el
+nombre público de su sección o el catálogo UC); el nombre no se muestra. Fuentes: `src/render-main/carta-ramo.js` (qué
 llegó y dónde se anuncia), `src/hojas/carta-ramo.js` (sobre, carta y editor) y
 `src/profesor/admin-cartas.js` (aprobar en Hoy). Pruebas:
 `tests/ramo-cartas-sql.test.js` y `tests/carta-ramo.test.js`.

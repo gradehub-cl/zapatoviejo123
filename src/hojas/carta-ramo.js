@@ -17,8 +17,8 @@ function cartaTimbreHTML(r){
 }
 function cartaSobreHTML(r,c){
   const p=esc(cartaPeriodo(c.periodo));
-  return `<button type="button" class="carta-sobre" ${cartaTinta(r)} aria-label="Abrir la carta de alguien que tomó ${esc(r.nombre)} en ${p}">
-    <span class="carta-remite">De alguien que lo tomó <span>en ${p}</span></span>
+  return `<button type="button" class="carta-sobre" ${cartaTinta(r)} aria-label="Abrir la carta de alguien que tomó ${esc(r.nombre)} ${c.mismo_profe?'con tu profe ':''}en ${p}">
+    <span class="carta-remite">De alguien que lo tomó ${c.mismo_profe?'con tu profe ':''}<span>en ${p}</span></span>
     <svg class="carta-matasellos" viewBox="0 0 86 46" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="15"/><path d="M46 11q6-5 12 0t12 0 14 0M47 19q6-5 12 0t12 0 14 0M47 27q6-5 12 0t12 0 14 0M46 35q6-5 12 0t12 0 14 0"/><text x="23" y="25.8" text-anchor="middle" font-size="${p.length>6?5.6:7.8}" font-weight="700" fill="currentColor" stroke="none">${p}</text></svg>
     ${cartaTimbreHTML(r)}<span class="carta-para">Para ti, que tomas<b>${esc(r.nombre)}</b></span><span class="carta-abrir" aria-hidden="true">Abrir</span></button>`;
 }
@@ -36,7 +36,7 @@ function cartaFirma(nota){
   return nota==null?'Alguien que ya lo tomó':`Alguien que lo ${Number(nota)>=4?'pasó':'terminó'} con un ${cartaNota(nota)}`;
 }
 function cartaLeerHTML(r,c,i,total){
-  return `<div class="modal-title carta-oculto">Carta de alguien que ya tomó ${esc(r.nombre)}</div><div class="carta-hoja carta-abriendo" ${cartaTinta(r)}><div class="carta-escena"><article class="carta-papel"><p class="fecha">${esc(r.nombre)}, ${esc(cartaPeriodo(c.periodo))}</p><p class="texto">${esc(c.texto)}</p><p class="firma">${esc(cartaFirma(c.nota))}<small>Es su experiencia. Tu profesor o las reglas pueden haber cambiado.</small></p></article>
+  return `<div class="modal-title carta-oculto">Carta de alguien que ya tomó ${esc(r.nombre)}</div><div class="carta-hoja carta-abriendo" ${cartaTinta(r)}><div class="carta-escena"><article class="carta-papel"><p class="fecha">${esc(r.nombre)}, ${esc(cartaPeriodo(c.periodo))}</p><p class="texto">${esc(c.texto)}</p><p class="firma">${esc(cartaFirma(c.nota))}<small>Es su experiencia. ${c.mismo_profe?'Lo tomó con tu mismo profe, pero las reglas':'Tu profesor o las reglas'} pueden haber cambiado.</small></p></article>
     <div class="carta-bolsillo" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="p1" d="M0 0 50 62 100 0V100H0z"/><path class="p2" d="M0 100 50 48 100 100z"/></svg></div></div>
     <div class="carta-acciones"><button type="button" class="principal" data-carta="sirvio" aria-pressed="${!!c.util}">Me sirvió</button><div class="par"><button type="button" class="carta-link suave" data-carta="reportar">Reportar</button>${total>1?`<button type="button" class="carta-link" data-carta="otra">Leer otra (${i+1} de ${total})</button>`:''}</div></div></div><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
 }
@@ -72,6 +72,7 @@ const CARTA_ERRORES={
   largo:`Escribe entre ${CARTA_MIN} y ${CARTA_MAX} caracteres.`,
   contacto:'Quita enlaces, correos, teléfonos y redes sociales.',
   lenguaje:'Hay una palabra que no podemos publicar. Cámbiala e intenta de nuevo.',
+  profesor:'Escribe el nombre y el apellido de tu profe.',
   demasiadas:'Tienes muchas cartas en revisión. Espera a que revisemos alguna.',
 };
 function errorCarta(e){
@@ -88,42 +89,65 @@ function cartaEstadoTexto(mia){
   const n=Number(mia.utiles)||0;
   return n?`Tu carta le sirvió a ${n} ${n===1?'persona':'personas'}.`:'Tu carta está lista para quien tome el ramo.';
 }
-function cartaEscribirHTML(r,{nota=null,mia=null}={}){
+// Con `porProfe` la carta depende de con quién se tomó: ahí va el nombre.
+function cartaEscribirHTML(r,{nota=null,mia=null,profesor=null,porProfe=false}={}){
   const texto=mia?.texto||'';
-  return `<form class="carta-hoja" novalidate ${cartaTinta(r)}><div class="modal-title">${mia?'Tu carta al que viene':'Déjale una carta al que viene'}</div><p class="carta-bajada">${mia?`<span role="status">${esc(cartaEstadoTexto(mia))}</span>`:`Le llega a quien tome ${esc(r.nombre)} después de ti. ¿Qué te habría servido saber el primer día?`}</p>
+  return `<form class="carta-hoja" novalidate ${cartaTinta(r)}><div class="modal-title">${mia?'Tu carta al que viene':'Déjale una carta al que viene'}</div><p class="carta-bajada">${mia?`<span role="status">${esc(cartaEstadoTexto(mia))}</span>`:`Le llega a quien tome ${esc(r.nombre)} ${porProfe?'con tu mismo profe':'después de ti'}. ¿Qué te habría servido saber el primer día?`}</p>
     <div class="carta-editor"><label for="carta-texto">Tu carta</label><textarea id="carta-texto" maxlength="${CARTA_MAX}" autocapitalize="sentences" aria-describedby="carta-cuenta carta-error">${esc(texto)}</textarea><span class="carta-cuenta" id="carta-cuenta"></span></div>
     <p id="carta-error" class="rc-error" role="alert"></p>
     ${texto?'':`<div class="carta-ideas">${CARTA_IDEAS.map((t,i)=>`<button type="button" data-carta-idea="${i}">${esc(t.trim())}…</button>`).join('')}</div>`}
+    ${porProfe?`<div class="carta-profe"><label for="carta-profe">¿Con qué profe lo tomaste?</label><input type="text" id="carta-profe" maxlength="100" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido" aria-describedby="carta-profe-ayuda carta-error" value="${esc(profesor||'')}"><small id="carta-profe-ayuda">Este ramo cambia según el profe. Usamos el nombre solo para saber a quién entregarla.</small></div>`:''}
     ${nota==null?'':`<label class="carta-opcion"><span>Mostrar mi nota final (${esc(cartaNota(nota))})<small data-carta-firma></small></span><input type="checkbox" role="switch" id="carta-nota"${mia?.mostrar_nota?' checked':''}></label>`}
     <p class="carta-nota">Tu nombre y tu sección nunca aparecen. La revisamos antes de entregarla${mia?', también si la cambias,':''} y puedes borrarla cuando quieras. No nombres a otras personas.</p>
     ${mia?'<button type="button" class="carta-link carta-borrar" data-carta-borrar>Borrar mi carta</button>':''}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-carta-cancelar>Cancelar</button><button type="submit" class="btn-confirm">${mia?'Guardar':'Enviar'}</button></div></form>`;
+}
+// En un ramo no coordinado cada profe arma lo suyo: la carta es de quien lo toma
+// con la misma persona. Sin poder saberlo (o si demora), es para todo el ramo.
+function ramoCartaPorProfe(r){
+  return Promise.race([coordinacionResumenRamo(r,r.origen?.tenant||S.tenant).then(c=>c===false,()=>false),new Promise(f=>setTimeout(()=>f(false),4000))]);
 }
 async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
   const args=contextoCarta(r,periodo),caja=document.getElementById('modal-content'),cliente=supabaseClient,cuenta=currentUser?.id;
   if(!args||!caja||!cliente)return false;
   let form=null;
   const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
+  // La hoja responde al toque: antes esperaba al servidor sin mostrar nada, y con
+  // mala señal parecía que el ramo no se podía apretar (Lucas, 2026-12-31).
+  caja.innerHTML=`<div class="carta-hoja" data-carta-espera><div class="modal-title">Déjale una carta al que viene</div><p class="carta-bajada">${esc(r.nombre)}</p><div data-carta-carga>${esqueletoHTML('Abriendo tu carta','<span class="esq carta-esq"></span><span class="esq esq-barra"></span>')}</div>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-carta-cancelar>Cancelar</button></div></div>`;
+  const espera=caja.querySelector('[data-carta-espera]');
+  espera.querySelector('[data-carta-cancelar]').onclick=()=>cerrar();openModal();
+  const sigue=()=>espera.isConnected&&currentUser?.id===cuenta&&document.getElementById('modal').classList.contains('open');
+  const pedir=()=>cliente.rpc('ramo_carta_mia',args);
   let estado;
   try{
-    if(typeof respaldoAlDia==='function'&&!(await respaldoAlDia()))throw Error('sin respaldar');
-    const {data,error}=await cliente.rpc('ramo_carta_mia',args);if(error||!data?.puede_escribir)throw error||Error('no disponible');
-    estado=data;
-  }catch(e){showToast('No pudimos abrir tu carta. Revisa tu conexión e intenta de nuevo.');return false;}
-  if(currentUser?.id!==cuenta)return false;
+    const noCoordinado=ramoCartaPorProfe(r);
+    let {data,error}=await pedir();
+    // Recién archivado y todavía sin subir: se respalda y se pide otra vez.
+    if(error&&/sin archivar/.test(String(error.message))&&typeof respaldoAlDia==='function'&&await respaldoAlDia())({data,error}=await pedir());
+    if(error||!data?.puede_escribir)throw error||Error('no disponible');
+    // `profesor` viene (aunque sea null) desde el SQL que sabe ligar la carta.
+    estado={...data,porProfe:'profesor' in data&&await noCoordinado};
+  }catch(e){
+    if(sigue())pintarFalloCarga(espera.querySelector('[data-carta-carga]'),'tu carta',()=>abrirCartaRamo(r,{periodo,alVolver,desde}));
+    return false;
+  }
+  if(!sigue())return false;
   caja.innerHTML=cartaEscribirHTML(r,estado);openModal();
   form=caja.querySelector('form');
-  const texto=form.querySelector('textarea'),cuentaEl=form.querySelector('#carta-cuenta'),error=form.querySelector('#carta-error'),enviar=form.querySelector('[type=submit]'),nota=form.querySelector('#carta-nota'),mia=estado.mia;
+  const texto=form.querySelector('textarea'),cuentaEl=form.querySelector('#carta-cuenta'),error=form.querySelector('#carta-error'),enviar=form.querySelector('[type=submit]'),nota=form.querySelector('#carta-nota'),profe=form.querySelector('#carta-profe'),mia=estado.mia;
   const largo=()=>[...texto.value.trim()].length;
   const revisar=()=>{
     cuentaEl.textContent=`${[...texto.value].length}/${CARTA_MAX}`;
-    const igual=mia&&texto.value.trim()===mia.texto&&(!nota||nota.checked===!!mia.mostrar_nota);
-    enviar.disabled=largo()<CARTA_MIN||!!igual;
+    const igual=mia&&texto.value.trim()===mia.texto&&(!nota||nota.checked===!!mia.mostrar_nota)&&(!profe||profe.value.trim()===(mia.profesor||''));
+    enviar.disabled=largo()<CARTA_MIN||!!igual||!!profe&&!/\S{2,}\s+\S{2,}/.test(profe.value.trim());
     const firma=form.querySelector('[data-carta-firma]');if(firma)firma.textContent=`Firmas «${cartaFirma(nota.checked?estado.nota:null)}»`;
   };
   revisar();
   texto.addEventListener('input',()=>{error.textContent='';texto.removeAttribute('aria-invalid');revisar();});
   if(nota)nota.addEventListener('change',revisar);
+  if(profe)profe.addEventListener('input',()=>{error.textContent='';profe.removeAttribute('aria-invalid');revisar();});
   form.querySelectorAll('[data-carta-idea]').forEach(b=>b.onclick=()=>{
     const idea=CARTA_IDEAS[Number(b.dataset.cartaIdea)],antes=texto.value.trimEnd();
     if([...antes].length+idea.length+2>CARTA_MAX)return;
@@ -140,13 +164,14 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
     }catch(e){
       if(!form.isConnected)return;
       error.textContent=errorCarta(e);if(/carta: (largo|contacto|lenguaje)/.test(String(e?.message))){texto.setAttribute('aria-invalid','true');texto.focus();}
+      if(profe&&/carta: profesor/.test(String(e?.message))){profe.setAttribute('aria-invalid','true');profe.focus();}
       enviar.disabled=false;
     }finally{ocupado=false;}
   };
   form.onsubmit=e=>{
     e.preventDefault();if(enviar.disabled)return;
     if(!mia&&typeof track==='function')track('carta_escrita',{desde,con_nota:!!nota?.checked});
-    llamar('ramo_carta_guardar',{p_texto:texto.value,p_mostrar_nota:!!nota?.checked},'Recibimos tu carta. La revisamos antes de entregarla.');
+    llamar('ramo_carta_guardar',{p_texto:texto.value,p_mostrar_nota:!!nota?.checked,...('profesor' in estado?{p_profesor:profe?profe.value.trim():''}:{})},'Recibimos tu carta. La revisamos antes de entregarla.');
   };
   const borrar=form.querySelector('[data-carta-borrar]');
   if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu carta?','Nadie más la va a recibir. No se puede deshacer.',()=>llamar('ramo_carta_borrar',{},'Borramos tu carta'),{label:'Borrar',focusCancel:true});

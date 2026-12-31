@@ -50,7 +50,7 @@ const TOPES={
   // «inicio-accesos». Lo demás va en render-main.js. main estaba en 351,9 y suma 0,2.
   // +0,3 KB (30-12-2026): la carta al que viene se ofrece en la lista de ramos por
   // opinar y en la nota final archivada; el resto va en hojas.js y render-main.js.
-  // +0,6 KB (31-12-2026): el onboarding se retoma donde quedó y espera la malla en
+  // +0,3 KB (31-12-2026): el onboarding se retoma donde quedó y espera la malla en
   // camino en vez de ofrecer «Continuar sin ramos». Es lo primero que ve un novato:
   // no puede bajar después. main estaba en 352,4.
   'app.js':353.2*KB,
@@ -89,7 +89,8 @@ const TOPES={
   // No toca lo que baja al abrir.
   // +3,5 KB (30-12-2026): la «Carta al que viene» (sobre, carta, editor y a quién pedirla). No toca lo
   // que baja al abrir.
-  'hojas.js':29.5*KB,
+  // +0,3 KB (31-12-2026): la carta se liga al profe en ramos no coordinados y la hoja abre al tocar.
+  'hojas.js':29.8*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,

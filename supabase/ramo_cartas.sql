@@ -12,6 +12,12 @@
 --   · El panel ve el texto y el ramo, nunca quién escribió.
 --   · Un reporte la esconde de todos y la devuelve al panel. Si el equipo la
 --     vuelve a aprobar, los reportes siguientes solo la esconden a quien reporta.
+--   · En un ramo no coordinado la carta lleva el profe con quien se tomó y solo
+--     le llega a quien lo toma con la misma persona (Lucas, 2026-12-31). Si es
+--     coordinado lo decide la app, con la regla de siempre. Quien la recibe ve
+--     que fue con su mismo profe, nunca el nombre: ese solo lo ve el panel.
+--     Suprimir a un docente, además de la receta de profesores.sql:
+--       delete from public.ramo_cartas where tenant='uc' and public.ramo_carta_mismo_profe(profesor,'Nombre Apellido');
 --
 -- Va DESPUÉS de ramo_dificultad.sql, opiniones_verano.sql y administradores.sql.
 -- Reaplicable. Sin este archivo la app no muestra nada de las cartas.
@@ -44,6 +50,9 @@ create table if not exists public.ramo_cartas (
   revisada_por uuid references auth.users(id) on delete set null,
   unique (user_id, tenant, ramo_clave, periodo)
 );
+alter table public.ramo_cartas add column if not exists profesor text;
+alter table public.ramo_cartas drop constraint if exists ramo_cartas_profesor_check;
+alter table public.ramo_cartas add constraint ramo_cartas_profesor_check check (char_length(profesor) between 5 and 100);
 create index if not exists ramo_cartas_ramo_idx on public.ramo_cartas (tenant, ramo_clave) where estado = 'aprobada';
 create index if not exists ramo_cartas_cola_idx on public.ramo_cartas (actualizada) where estado in ('pendiente','reportada');
 create index if not exists ramo_cartas_revisor_idx on public.ramo_cartas (revisada_por) where revisada_por is not null;
@@ -62,6 +71,12 @@ create index if not exists ramo_carta_lecturas_user_idx on public.ramo_carta_lec
 alter table public.ramo_cartas enable row level security;
 alter table public.ramo_carta_lecturas enable row level security;
 revoke all on public.ramo_cartas, public.ramo_carta_lecturas from public, anon, authenticated;
+
+-- Cambiaron de columnas o de parámetros: se vuelven a crear más abajo.
+drop function if exists public.ramo_cartas_archivados();
+drop function if exists public.ramo_carta_contexto(text,text);
+drop function if exists public.ramo_cartas_para_mi();
+drop function if exists public.ramo_carta_guardar(text,text,text,boolean);
 
 -- Nombre → sigla, igual que ramo_finales_refrescar: «Cálculo I» y «MAT1610»
 -- son el mismo ramo para quien escribe y para quien recibe.
@@ -98,10 +113,11 @@ $$;
 -- diferencia de las opiniones no pide la sección: la carta nunca la usa y en los
 -- semestres antiguos casi nadie la anotó.
 create or replace function public.ramo_cartas_archivados()
-returns table(ramo_id text, tenant text, ramo_clave text, periodo text, nota numeric)
+returns table(ramo_id text, tenant text, ramo_clave text, periodo text, nota numeric, seccion integer)
 language sql stable security definer set search_path = '' as $$
   select x.id, x.tenant, x.clave, x.periodo,
-    case when public.ramo_finales_escala_valida(x.tenant) then public.ramo_finales_nota(x.r, true) end
+    case when public.ramo_finales_escala_valida(x.tenant) then public.ramo_finales_nota(x.r, true) end,
+    case when x.r->>'seccion' ~ '^[1-9][0-9]{0,2}$' then (x.r->>'seccion')::integer end
   from (
     select r, r->>'id' as id, t.tenant, public.ramo_finales_periodo(h->>'label') as periodo,
       public.ramo_carta_clave(t.tenant, public.ramo_finales_clave(r)) as clave
@@ -118,13 +134,54 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create or replace function public.ramo_carta_contexto(p_ramo_id text, p_periodo text)
-returns table(tenant text, ramo_clave text, nota numeric)
+returns table(tenant text, ramo_clave text, nota numeric, seccion integer)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sin sesión'; end if;
-  return query select a.tenant, a.ramo_clave, a.nota from public.ramo_cartas_archivados() a
+  return query select a.tenant, a.ramo_clave, a.nota, a.seccion from public.ramo_cartas_archivados() a
     where a.ramo_id = p_ramo_id and a.periodo = p_periodo limit 1;
   if not found then raise exception 'carta: ramo sin archivar'; end if;
+end;
+$$;
+
+-- ¿Es la misma persona? El registro dice «Pérez Soto Juan Andrés» y un estudiante
+-- escribe «Juan Pérez»: calzan si las palabras del más corto (al menos dos) están
+-- todas en el otro, en cualquier orden. Un apellido solo no alcanza.
+create or replace function public.ramo_carta_mismo_profe(a text, b text)
+returns boolean language sql immutable set search_path = '' as $$
+  with p as (
+    select array(select distinct w from unnest(string_to_array(public.profesor_normalizar(a),' ')) w
+        where char_length(w) >= 2 and w <> all(array['de','del','la','las','los','el'])) as x,
+      array(select distinct w from unnest(string_to_array(public.profesor_normalizar(b),' ')) w
+        where char_length(w) >= 2 and w <> all(array['de','del','la','las','los','el'])) as y
+  )
+  select least(cardinality(x), cardinality(y)) >= 2
+    and (x <@ y or y <@ x or public.profesor_coinciden(a, b)) from p;
+$$;
+
+-- Con quién tiene ese ramo una cuenta: lo que ella informó; si no, el nombre que
+-- ya es público para esa sección y, en la UC, el del catálogo de secciones.
+create or replace function public.ramo_carta_profes(p_user uuid, p_tenant text, p_clave text, p_seccion integer, p_periodo text)
+returns text[] language plpgsql stable security definer set search_path = '' as $$
+declare v text[]; v_catalogo text[];
+begin
+  if p_seccion is null then return '{}'; end if;
+  select array[a.nombre] into v from public.profesor_aportes a
+   where a.user_id = p_user and a.tenant = p_tenant and a.ramo_clave = p_clave and a.seccion = p_seccion and a.periodo = p_periodo;
+  if v is null then
+    v := array_remove(array[public.profesor_docente_publico(p_tenant, p_clave, p_seccion, p_periodo)], null);
+    if p_tenant = 'uc' and to_regclass('public.catalogo_uc_secciones') is not null then
+      -- «2026-3» en el catálogo es el verano de enero de 2027 («2027-v» en la app).
+      execute 'select array_agg(distinct x) from public.catalogo_uc_secciones s, unnest(s.profesores) x
+        where s.periodo = $1 and s.sigla = upper($2) and s.seccion = $3
+          and public.profesor_normalizar(x) !~ ''^(por fijar|sin informar)$'''
+        into v_catalogo using case when p_periodo like '%-v' then (left(p_periodo,4)::integer - 1)::text || '-3' else p_periodo end, p_clave, p_seccion;
+      v := v || coalesce(v_catalogo, '{}');
+    end if;
+  end if;
+  -- Quien pidió no aparecer tampoco se usa acá.
+  return array(select x from unnest(v) x where not exists (select 1 from public.profesor_ocultos o
+    where o.tenant = p_tenant and public.ramo_carta_mismo_profe(o.nombre, x)));
 end;
 $$;
 
@@ -160,8 +217,11 @@ begin
   select * into k from public.ramo_cartas x
    where x.user_id = auth.uid() and x.tenant = c.tenant and x.ramo_clave = c.ramo_clave and x.periodo = p_periodo;
   return jsonb_build_object('puede_escribir', true, 'nota', c.nota,
+    -- El profe que se propone en el editor. La clave, aunque venga vacía, le dice
+    -- a la app que este servidor sabe ligar la carta a un profe.
+    'profesor', coalesce(k.profesor, (public.ramo_carta_profes(auth.uid(), c.tenant, c.ramo_clave, c.seccion, p_periodo))[1]),
     'mia', case when k.id is null then null else jsonb_build_object(
-      'texto', k.texto, 'mostrar_nota', k.nota is not null,
+      'texto', k.texto, 'mostrar_nota', k.nota is not null, 'profesor', k.profesor,
       -- Quien escribió no necesita saber que alguien la reportó: está en revisión.
       'estado', case k.estado when 'reportada' then 'pendiente' else k.estado end,
       'utiles', (select count(*) from public.ramo_carta_lecturas l where l.carta_id = k.id and l.util)) end);
@@ -169,27 +229,38 @@ end;
 $$;
 
 create or replace function public.ramo_carta_guardar(p_ramo_id text, p_periodo text,
-  p_texto text, p_mostrar_nota boolean default false)
+  p_texto text, p_mostrar_nota boolean default false, p_profesor text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare c record; v_texto text; v_motivo text; v_nota numeric;
+declare c record; v_texto text; v_motivo text; v_nota numeric; v_profesor text;
 begin
   select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_periodo);
   v_texto := btrim(regexp_replace(regexp_replace(replace(coalesce(p_texto,''), E'\r', ''), '[ \t]+', ' ', 'g'), ' ?\n ?(\n ?)+', E'\n\n', 'g'), E' \n');
   v_motivo := public.ramo_carta_motivo(v_texto);
   if v_motivo is not null then raise exception 'carta: %', v_motivo; end if;
   v_nota := case when p_mostrar_nota is true then c.nota end;
+  -- '' es «ya no depende del profe»; null (la app anterior) deja el que había.
+  if p_profesor is null then
+    select k.profesor into v_profesor from public.ramo_cartas k
+     where k.user_id = auth.uid() and k.tenant = c.tenant and k.ramo_clave = c.ramo_clave and k.periodo = p_periodo;
+  else
+    v_profesor := nullif(btrim(regexp_replace(p_profesor, '[[:space:]]+', ' ', 'g')), '');
+    if v_profesor is not null and (v_profesor !~ '^[[:alpha:]][[:alpha:] .''’-]{4,99}$' or not public.ramo_carta_mismo_profe(v_profesor, v_profesor)) then
+      raise exception 'carta: profesor';
+    end if;
+  end if;
   -- Una cuenta no puede llenar la cola del panel.
   perform pg_advisory_xact_lock(hashtextextended('ramo_cartas:' || auth.uid()::text, 0));
   if (select count(*) from public.ramo_cartas x where x.user_id = auth.uid() and x.estado = 'pendiente'
         and not (x.tenant = c.tenant and x.ramo_clave = c.ramo_clave and x.periodo = p_periodo)) >= 20 then
     raise exception 'carta: demasiadas';
   end if;
-  insert into public.ramo_cartas as k (user_id, tenant, ramo_clave, periodo, texto, nota)
-  values (auth.uid(), c.tenant, c.ramo_clave, p_periodo, v_texto, v_nota)
+  insert into public.ramo_cartas as k (user_id, tenant, ramo_clave, periodo, texto, nota, profesor)
+  values (auth.uid(), c.tenant, c.ramo_clave, p_periodo, v_texto, v_nota, v_profesor)
   on conflict (user_id, tenant, ramo_clave, periodo) do update
-    set texto = excluded.texto, nota = excluded.nota, estado = 'pendiente', confirmada = false,
+    set texto = excluded.texto, nota = excluded.nota, profesor = excluded.profesor, estado = 'pendiente', confirmada = false,
         version = k.version + 1, actualizada = now(), revisada_at = null, revisada_por = null
-    where k.texto is distinct from excluded.texto or k.nota is distinct from excluded.nota;
+    where k.texto is distinct from excluded.texto or k.nota is distinct from excluded.nota
+       or k.profesor is distinct from excluded.profesor;
   return public.ramo_carta_mia(p_ramo_id, p_periodo);
 end;
 $$;
@@ -209,7 +280,7 @@ $$;
 -- períodos anteriores al suyo. Las ya abiertas van primero y el resto en un
 -- orden fijo por persona, para que la carta no cambie entre una visita y otra.
 create or replace function public.ramo_cartas_para_mi()
-returns table(ramo_id text, carta_id uuid, periodo text, texto text, nota numeric, leida boolean, util boolean, orden bigint)
+returns table(ramo_id text, carta_id uuid, periodo text, texto text, nota numeric, leida boolean, util boolean, mismo_profe boolean, orden bigint)
 language sql stable security definer set search_path = '' as $$
   with doc as (
     select u.data from public.user_ramos u
@@ -220,14 +291,21 @@ language sql stable security definer set search_path = '' as $$
       public.ramo_carta_clave(t.tenant, public.ramo_finales_clave(r)) as clave,
       case when r->>'periodo' ~ '^20[0-9]{2}-[12v]$' then r->>'periodo'
            when d.data->>'periodoRamos' ~ '^20[0-9]{2}-[12v]$' then d.data->>'periodoRamos'
-           else public.profesor_periodo_actual() end as periodo
+           else public.profesor_periodo_actual() end as periodo,
+      case when r->>'seccion' ~ '^[1-9][0-9]{0,2}$' then (r->>'seccion')::integer end as seccion
     from doc d,
       jsonb_array_elements(case when jsonb_typeof(d.data->'ramos')='array' then d.data->'ramos' else '[]'::jsonb end) r,
       lateral (select coalesce(nullif(r->'origen'->>'tenant',''), d.data->>'tenant') as tenant) t
     where r->>'id' is not null
   ),
+  -- Los profes se buscan una vez por ramo, y solo si alguna carta los necesita.
+  con_profe as materialized (
+    select m.ramo_id, public.ramo_carta_profes(auth.uid(), m.tenant, m.clave, m.seccion, m.periodo) as profes
+    from mios m where exists (select 1 from public.ramo_cartas k
+      where k.tenant = m.tenant and k.ramo_clave = m.clave and k.estado = 'aprobada' and k.profesor is not null)
+  ),
   posibles as (
-    select m.ramo_id, k.id, k.periodo, k.texto, k.nota, l.carta_id is not null as leida, coalesce(l.util, false) as util,
+    select m.ramo_id, k.id, k.periodo, k.texto, k.nota, l.carta_id is not null as leida, coalesce(l.util, false) as util, k.profesor is not null as mismo_profe,
       row_number() over (partition by m.ramo_id order by (l.carta_id is null),
         public.ramo_finales_orden(k.periodo) desc, md5(k.id::text || auth.uid()::text)) as orden
     from mios m
@@ -235,9 +313,11 @@ language sql stable security definer set search_path = '' as $$
     left join public.ramo_carta_lecturas l on l.carta_id = k.id and l.user_id = auth.uid()
     where k.user_id <> auth.uid() and l.reportada is not true
       and public.ramo_finales_orden(k.periodo) < public.ramo_finales_orden(m.periodo)
+      and (k.profesor is null or exists (select 1 from con_profe c, unnest(c.profes) x
+        where c.ramo_id = m.ramo_id and public.ramo_carta_mismo_profe(k.profesor, x)))
       and public.ramo_carta_hay_gente(k.tenant, k.ramo_clave, k.periodo)
   )
-  select ramo_id, id, periodo, texto, nota, leida, util, orden from posibles where orden <= 3;
+  select ramo_id, id, periodo, texto, nota, leida, util, mismo_profe, orden from posibles where orden <= 3;
 $$;
 
 create or replace function public.ramo_cartas_recibidas()
@@ -245,7 +325,7 @@ returns jsonb language plpgsql stable security definer set search_path = '' as $
 begin
   if auth.uid() is null then raise exception 'sin sesión'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('ramo_id', x.ramo_id, 'id', x.carta_id, 'periodo', x.periodo,
-    'texto', x.texto, 'nota', x.nota, 'leida', x.leida, 'util', x.util) order by x.ramo_id, x.orden)
+    'texto', x.texto, 'nota', x.nota, 'leida', x.leida, 'util', x.util, 'mismo_profe', x.mismo_profe) order by x.ramo_id, x.orden)
     from public.ramo_cartas_para_mi() x), '[]'::jsonb);
 end;
 $$;
@@ -279,7 +359,7 @@ begin
     'total', (select count(*) from public.ramo_cartas where estado in ('pendiente','reportada')),
     -- Reportadas primero. Sin user_id: el equipo juzga el texto, no a la persona.
     'cartas', coalesce((select jsonb_agg(to_jsonb(x) - 'primero' order by x.primero, x.actualizada) from (
-      select k.id, k.tenant, k.ramo_clave, k.periodo, k.texto, k.nota, k.estado, k.version, k.actualizada,
+      select k.id, k.tenant, k.ramo_clave, k.periodo, k.profesor, k.texto, k.nota, k.estado, k.version, k.actualizada,
         (select count(*) from public.ramo_carta_lecturas l where l.carta_id = k.id and l.reportada) as reportes,
         (k.estado <> 'reportada') as primero
       from public.ramo_cartas k where k.estado in ('pendiente','reportada')
@@ -309,6 +389,8 @@ $$;
 
 revoke all on function public.ramo_carta_clave(text,text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_motivo(text) from public, anon, authenticated;
+revoke all on function public.ramo_carta_mismo_profe(text,text) from public, anon, authenticated;
+revoke all on function public.ramo_carta_profes(uuid,text,text,integer,text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_contexto(text,text) from public, anon, authenticated;
 revoke all on function public.ramo_cartas_archivados() from public, anon, authenticated;
 revoke all on function public.ramo_carta_hay_gente(text,text,text) from public, anon, authenticated;
@@ -316,14 +398,14 @@ revoke all on function public.ramo_cartas_pedir() from public, anon;
 grant execute on function public.ramo_cartas_pedir() to authenticated;
 revoke all on function public.ramo_cartas_para_mi() from public, anon, authenticated;
 revoke all on function public.ramo_carta_mia(text,text) from public, anon;
-revoke all on function public.ramo_carta_guardar(text,text,text,boolean) from public, anon;
+revoke all on function public.ramo_carta_guardar(text,text,text,boolean,text) from public, anon;
 revoke all on function public.ramo_carta_borrar(text,text) from public, anon;
 revoke all on function public.ramo_cartas_recibidas() from public, anon;
 revoke all on function public.ramo_carta_marcar(uuid,text) from public, anon;
 revoke all on function public.admin_cartas() from public, anon;
 revoke all on function public.admin_revisar_carta(uuid,integer,boolean) from public, anon;
 grant execute on function public.ramo_carta_mia(text,text) to authenticated;
-grant execute on function public.ramo_carta_guardar(text,text,text,boolean) to authenticated;
+grant execute on function public.ramo_carta_guardar(text,text,text,boolean,text) to authenticated;
 grant execute on function public.ramo_carta_borrar(text,text) to authenticated;
 grant execute on function public.ramo_cartas_recibidas() to authenticated;
 grant execute on function public.ramo_carta_marcar(uuid,text) to authenticated;

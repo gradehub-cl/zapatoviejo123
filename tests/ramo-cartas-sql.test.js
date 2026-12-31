@@ -38,7 +38,7 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await hoy('2026-12-20T12:00:00-03:00');
  await cuenta(99,{});for(let i=1;i<=5;i++)await cerrado(i);
  // Quién puede escribir.
- await soy(1);assert.deepEqual(await mia('r1'),{puede_escribir:true,nota:5.2,mia:null});
+ await soy(1);assert.deepEqual(await mia('r1'),{puede_escribir:true,nota:5.2,profesor:null,mia:null});
  await assert.rejects(guardar('r2',T),/sin archivar/,'el ramo de otra cuenta');
  await assert.rejects(guardar('r1',T,false,'2026-1'),/sin archivar/);
  for(const [malo,motivo] of [['corta',/largo/],['x'.repeat(401),/largo/],['Te paso el resumen en www.ejemplo.cl/guias',/contacto/],['Escríbeme a persona@ejemplo.cl y te ayudo',/contacto/],
@@ -47,7 +47,7 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  // Palabras del ramo que contienen un insulto adentro, años y notas no se confunden.
  for(const bueno of ['En cálculo la disputa es contra el tiempo, no contra la computación.','Las pruebas de 2024-2025 y 2025-2026 se parecen mucho.','Haz los controles.Me sirvió partir por el 3,5 y subir.'])assert.equal((await guardar('r1',bueno)).mia.estado,'pendiente',bueno);
  let e=await guardar('r1','  '+T+'  \r\n\n\n\nSuerte ',true);
- assert.deepEqual(e.mia,{texto:T+'\n\nSuerte',mostrar_nota:true,estado:'pendiente',utiles:0});
+ assert.deepEqual(e.mia,{texto:T+'\n\nSuerte',mostrar_nota:true,profesor:null,estado:'pendiente',utiles:0});
  await admin();assert.equal((await q('select count(*)::int n from ramo_cartas'))[0].n,1,'una por ramo y período');
  // Un ramo en curso todavía no se cuenta: hay que archivarlo.
  await cuenta(6,{ramos:[ramo('r6')],periodoRamos:'2026-2'});await soy(6);await assert.rejects(guardar('r6',T),/sin archivar/);
@@ -72,7 +72,7 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await soy(20);assert.deepEqual(await recibidas(),[]);
  c=(await cola()).cartas[0];assert.equal(await revisar(c,true),true);assert.equal(await revisar(c,true),false,'una sola vez');
  await soy(20);let r=await recibidas();assert.equal(r.length,1);
- assert.deepEqual(Object.keys(r[0]).sort(),['id','leida','nota','periodo','ramo_id','texto','util'],'sin autor ni sección');
+ assert.deepEqual(Object.keys(r[0]).sort(),['id','leida','mismo_profe','nota','periodo','ramo_id','texto','util'],'sin autor ni sección');assert.equal(r[0].mismo_profe,false);
  assert.deepEqual([r[0].ramo_id,r[0].texto,r[0].nota,r[0].leida],['n20',T,5.2,false]);
  // El nombre del ramo sin sigla calza por el alias; otro ramo u otra universidad, no.
  await cuenta(22,{ramos:[{id:'x',nombre:'Ramo Sintético',categorias:[]}]});await soy(22);assert.equal((await recibidas()).length,1);
@@ -118,8 +118,30 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await admin();await q('delete from auth.users where id=$1',[u(2)]);await q('delete from auth.users where id=$1',[u(23)]);
  assert.equal((await q('select count(*)::int n from ramo_cartas'))[0].n,3);assert.equal((await q('select count(*)::int n from ramo_carta_lecturas where user_id=$1',[u(23)]))[0].n,0);
 
+ // Ramo no coordinado: la carta lleva el profe y le llega a quien lo toma con la misma persona.
+ const conProfe=async(id,profe,texto=T)=>(await q('select ramo_carta_guardar($1,$2,$3,false,$4) j',[id,'2026-2',texto,profe]))[0].j;
+ await admin();await q('delete from ramo_cartas');await db.exec(read('supabase/catalogo_uc_secciones.sql').match(/create table if not exists public\.catalogo_uc_secciones \([\s\S]*?\n\);/)[0]);
+ for(const [p,n,sec,prof] of [['2026-2',1,1,'Prueba Soto Ana María'],['2027-1',2,2,'Prueba Soto Ana María'],['2027-1',3,3,'Ejemplo Díaz Luis'],['2027-1',4,4,'Por Fijar']])
+  await q("insert into catalogo_uc_secciones(periodo,nrc,sigla,seccion,nombre,profesores,campus,formato,creditos,vacantes_total,vacantes_disponibles,horario,retirable,ingles,aprobacion_especial) values($1,$2,'TST100',$3,'Ramo',array[$4],'x','x',10,9,9,'[]',true,false,false)",[p,n,sec,prof]);
+ await q('select ramo_finales_refrescar()');for(let i=1;i<=9;i++)await cerrado(i);await admin();await q('select ramo_finales_refrescar()');
+ await soy(3);assert.equal((await mia('r3')).profesor,'Prueba Soto Ana María','se propone el de su sección');
+ for(const malo of ['Ana','Prueba','www.sitio.cl/x','Ana <b>Prueba</b>','x'.repeat(101)])await assert.rejects(conProfe('r3',malo),/carta: profesor/,malo);
+ await conProfe('r3','  Ana   Prueba ');assert.equal((await mia('r3')).mia.profesor,'Ana Prueba');
+ assert.equal((await guardar('r3',T)).profesor,'Ana Prueba','la app anterior no manda el profe: no se pierde');
+ c=(await cola()).cartas[0];assert.equal(c.profesor,'Ana Prueba','el panel sí lo ve');await revisar(c,true);
+ const toma=(i,seccion)=>cuenta(i,{ramos:[ramo('n'+i,{seccion})],periodoRamos:'2027-1'});
+ for(const [i,sec,llega] of [[30,2,1],[31,3,0],[32,4,0],[33,null,0]]){await toma(i,sec);await soy(i);r=await recibidas();assert.equal(r.length,llega,'sección '+sec);if(llega){assert.equal(r[0].mismo_profe,true);assert.ok(!/Prueba/.test(JSON.stringify(r)),'el nombre no viaja');}}
+ // Lo que la persona informó manda sobre el catálogo; un apellido solo no calza.
+ await admin();for(const [nombre,llega] of [['Ana Prueba',1],['Prueba',0]]){await admin();await q("insert into profesor_aportes(user_id,tenant,ramo_clave,seccion,periodo,nombre) values($1,'uc','tst100',3,'2027-1',$2) on conflict(user_id,tenant,ramo_clave,seccion,periodo) do update set nombre=excluded.nombre",[u(31),nombre]);await soy(31);assert.equal((await recibidas()).length,llega,nombre);}
+ // Cambiar solo el profe vuelve a revisión; '' la abre a todo el ramo.
+ await soy(3);assert.equal((await conProfe('r3','Luis Ejemplo')).mia.estado,'pendiente');await conProfe('r3','');c=(await cola()).cartas[0];assert.equal(c.profesor,null);await revisar(c,true);
+ await soy(33);assert.equal((await recibidas()).length,1);
+ // Quien pidió no aparecer no se propone ni conecta cartas.
+ await soy(3);await conProfe('r3','Ana Prueba');await revisar((await cola()).cartas[0],true);await soy(30);assert.equal((await recibidas()).length,1);
+ await admin();await q("insert into profesor_ocultos(tenant,nombre) values('uc','Ana Prueba')");await soy(30);assert.equal((await recibidas()).length,0);await soy(4);assert.equal((await mia('r4')).profesor,null);
+
  // Nada directo: ni tablas, ni ayudas internas, ni sin sesión.
- await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()','select * from ramo_cartas_archivados()',"select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select * from ramo_carta_contexto('r3','2026-2')"])await assert.rejects(q(s),/permission denied/,s);
+ await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()','select * from ramo_cartas_archivados()',"select ramo_carta_mismo_profe('a','b')","select ramo_carta_profes(null,'uc','x',1,'2026-2')","select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select * from ramo_carta_contexto('r3','2026-2')"])await assert.rejects(q(s),/permission denied/,s);
  await admin();await db.exec('set role anon');for(const s of ['ramo_cartas_recibidas()','ramo_cartas_pedir()',"ramo_carta_mia('r3','2026-2')",'admin_cartas()'])await assert.rejects(q('select '+s),/permission denied/,s);
  // Reaplicable sin tocar lo guardado.
  await admin();const antes=await q('select * from ramo_cartas order by id');await db.exec(delta);assert.deepEqual(await q('select * from ramo_cartas order by id'),antes);

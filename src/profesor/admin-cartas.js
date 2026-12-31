@@ -5,7 +5,7 @@
 let cartasAdminVersion=0;
 function cartaAdminHTML(c,ahora){
   const id=esc(c.id),reportes=Number(c.reportes)||0;
-  const meta=[String(c.ramo_clave||'').toUpperCase(),nombreUniversidadAdmin(c.tenant),c.periodo,c.nota==null?'Sin nota':`Muestra su ${Number(c.nota).toFixed(1).replace('.',',')}`,haceAdmin(c.actualizada,ahora)].filter(Boolean).join(' · ');
+  const meta=[String(c.ramo_clave||'').toUpperCase(),nombreUniversidadAdmin(c.tenant),c.periodo,c.profesor?`Con ${c.profesor}`:'',c.nota==null?'Sin nota':`Muestra su ${Number(c.nota).toFixed(1).replace('.',',')}`,haceAdmin(c.actualizada,ahora)].filter(Boolean).join(' · ');
   return `<article class="adm-comentario" data-carta-admin="${id}" data-version="${esc(c.version)}">
     <p class="adm-comentario-meta">${c.estado==='reportada'?`<b>${reportes===1?'La reportaron':`${reportes} reportes`}</b> · `:''}${esc(meta)}</p>
     <p class="adm-comentario-texto">${esc(c.texto)}</p>

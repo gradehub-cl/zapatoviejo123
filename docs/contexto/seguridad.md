@@ -226,7 +226,7 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
 
 ### Carta al que viene · auditoría preparada, 2026-12-30
 
-`supabase/ramo_cartas.sql`, sin aplicar al escribir esto. Pruebas con PGlite y
+`supabase/ramo_cartas.sql`, aplicado el 2026-12-31. Pruebas con PGlite y
 varias cuentas en `tests/ramo-cartas-sql.test.js`.
 
 - **Acceso:** `ramo_cartas` y `ramo_carta_lecturas` tienen RLS sin políticas y sin
@@ -234,7 +234,8 @@ varias cuentas en `tests/ramo-cartas-sql.test.js`.
   `search_path=''`; las dos del panel exigen administrador con MFA.
 - **Quién ve qué:** el autor, su texto, su estado y cuántas personas marcaron «Me
   sirvió». Quien recibe, texto, período y la nota si el autor la mostró. El panel,
-  texto y ramo. Ninguna respuesta trae `user_id` ni sección.
+  texto, ramo y, si no es coordinado, el profe con quien se tomó; quien recibe solo
+  sabe que fue con el suyo. Ninguna respuesta trae `user_id` ni sección.
 - **Publicación:** solo llega la versión exacta que alguien aprobó; editarla la
   devuelve a revisión. Un reporte la esconde de todos hasta decidir de nuevo.
 - **Anonimato:** mínimo cinco cuentas con nota final en ese ramo y período.
