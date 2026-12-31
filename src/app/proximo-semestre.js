@@ -1749,6 +1749,7 @@ function proximoGuardarHorario(i,enPlan=null){
     if(p===_proximo&&p.guardado===viejo.id&&rearme)Object.assign(p,{guardado:null,rearme,opcion:i});
     save();proximoRepintarPlanes();
   }});
+  if(!viejo&&window.horarioGuardado)horarioGuardado(limpio.id);
   proximoPintarHorarios();
   proximoPintarGuardados();
 }

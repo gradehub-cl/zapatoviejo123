@@ -190,6 +190,7 @@
     "src/hojas/boleta-stand.js",
     "src/hojas/ramos-en-espera.js",
     "src/hojas/amistad-nueva.js",
+    "src/hojas/horario-guardado.js",
     "src/hojas/carta-avion.js",
     "src/hojas/carta-ramo.js",
     "src/hojas/fin-de-archivo.js"
