@@ -568,11 +568,11 @@ document.addEventListener('keydown',e=>{
 function seguirEntrada(){
   const raiz=document.documentElement;
   if(!raiz||!raiz.dataset)return;
-  const toque=()=>{if(raiz.dataset.entrada!=='toque')raiz.dataset.entrada='toque';};
+  const toque=()=>{raiz.dataset.entrada='toque';};
   document.addEventListener('pointerdown',toque,{capture:true,passive:true});
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||/^(Shift|Control|Alt|Meta|CapsLock|Unidentified)$/.test(e.key))return;
-    const el=e.target,escribe=!!(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))&&!/^(checkbox|radio|range|file|button|submit)$/.test(el.type));
+    const el=e.target,escribe=el.isContentEditable||/^(TEXTAREA|SELECT)$/.test(el.tagName)||el.tagName==='INPUT'&&!/^(checkbox|radio|range|file|button|submit)$/.test(el.type);
     if(e.key==='Tab'||!escribe)delete raiz.dataset.entrada;
   },true);
   // Un teléfono parte en «toque»: ahí la app enfoca títulos antes del primer toque.
