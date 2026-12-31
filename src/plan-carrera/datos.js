@@ -25,11 +25,24 @@ const PLAN_PERIODO_COMPLETO=1000;
 
 function planClave(nombre){return normRamo(sinonimoDe(nombre,S.tenant)||nombre);}
 
+// [sigla, créditos] que esta malla usa cuando el nombre lleva a otro curso;
+// [null,null] si ese otro curso es ajeno y no consta el propio.
+function planSiglaPropia(nombre,tenant,carrera){
+  const tabla=tenant==='uc'&&Object.hasOwn(PLAN_SIGLAS_UC,carrera)?PLAN_SIGLAS_UC[carrera]:null;
+  if(!tabla||!Object.hasOwn(tabla,nombre))return null;
+  const [sigla,creditos]=(tabla[nombre]||'').split(' ');
+  return sigla?[sigla,Number(creditos)]:[null,null];
+}
+
 // La sigla solo si es segura: tabla de la malla o nombre único en el catálogo.
 // Un homónimo («Estadística» existe en tres escuelas) queda sin sigla: con la
 // de otro curso, los prerrequisitos serían los de otro curso.
 function planSigla(nombre,tenant,carrera){
   if(tenant!=='uc')return siglaDeRamo({nombre,origen:{tenant,carrera}},tenant);
+  const propio=planSiglaPropia(nombre,tenant,carrera);
+  return propio?propio[0]:planSiglaPorNombre(nombre);
+}
+function planSiglaPorNombre(nombre){
   const clave=claveCatalogo(nombre,Object.keys(CREDITOS_UC),'uc'),fila=clave&&CREDITOS_UC[clave];
   if(fila&&typeof fila[1]==='string')return fila[1];
   const n=normName(nombre),propia=Object.keys(NOMBRES_MALLA_UC).find(k=>normName(k)===n);
@@ -51,9 +64,11 @@ function planRamosDeMalla(estado){
     for(const nombre of malla[sem]||[]){
       const clave=planClave(nombre),ya=vistos.get(clave);
       if(ya){if(sem===ya.semestre+ya.dura)ya.dura++;continue;}
-      const sigla=planSigla(nombre,estado.tenant,estado.carrera);
+      const sigla=planSigla(nombre,estado.tenant,estado.carrera),propio=planSiglaPropia(nombre,estado.tenant,estado.carrera);
       vistos.set(clave,{clave,nombre:proximoNombreLimpio(nombre),sigla,semestre:sem,dura:1,
-        creditos:creditosDe(nombre,estado.tenant,null,sigla,estado.carrera)});
+        // Quien ya lo cursó pudo guardarlo con la sigla de antes: sigue contando.
+        ...(propio?{siglaAntes:planSiglaPorNombre(nombre)}:{}),
+        creditos:propio?propio[1]:creditosDe(nombre,estado.tenant,null,sigla,estado.carrera)});
     }
   const ramos=[...vistos.values()];
   _planMalla={malla,extra,tenant:estado.tenant,carrera:estado.carrera,ramos};
@@ -98,7 +113,7 @@ function planEstados(estado,equivalencias=new Map()){
   // esperar a que lo archive. Solo en la pantalla del plan (planE): la ficha
   // necesita verlo en curso para decir cuánto atrasa.
   const cerro=estado.planCierra?new Set((estado.ramos||[]).filter(r=>r&&planComoVa(r)?.reprobado).flatMap(r=>[planClave(r.nombre),r.sigla].filter(Boolean))):new Set();
-  const esta=(set,r)=>set.has(r.clave)||(!!r.sigla&&(set.has(r.sigla)||requisitosTiene(r.sigla,set,equivalencias)));
+  const esta=(set,r)=>set.has(r.clave)||(!!r.siglaAntes&&set.has(r.siglaAntes))||(!!r.sigla&&(set.has(r.sigla)||requisitosTiene(r.sigla,set,equivalencias)));
   // Con todos los semestres cargados, lo que no aparece de verdad falta.
   const semestres=new Set((estado.historial||[]).filter(x=>x&&(x.ramos||[]).length&&/^\d{4}-[12]$/.test(codigoPeriodo(x.label)||'')).map(x=>x.label)).size;
   const completo=semestres>0&&semestres>=objetivo-1-((estado.ramos||[]).length?1:0);

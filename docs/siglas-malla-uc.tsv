@@ -1,0 +1,569 @@
+malla	semestre	ramo	sigla_por_nombre	sigla_propia	creditos	se_dicta_en	evidencia
+UC-ACTUACION	1	Teatro Chileno	ACO298E	ACT114	10	1	escuela
+UC-ACTUACION	3	Actuación III: La Escena Moderna en el Siglo XX	ACT130	ACT131	10	1	la piden ACT141,ACT147; escuela
+UC-ACTUACION	4	Introducción a la Dirección	ACO226E	ACT147	10	2	escuela; pide ACT131
+UC-ACTUACION	5	Transformaciones del Cuerpo y la Palabra en Escena		ACT154	10	1	revisión manual
+UC-ACTUACION	5	Pedagogía Teatral	ACO214E	ACT139	10	1 y 2	escuela; equivale a ACO214E
+UC-ACTUACION	7	Gestión y Producción Teatral	ACT1225	ACT148	10	1	escuela
+UC-ACTUACION	8	Realización Artística	ACT1281	ACT181	20	2	escuela; equivale a ACT1281
+UC-ACTUACION	8	Taller de Investigación Teórica	ACT1282	ACT185	10	1 y 2	escuela; equivale a ACT1282
+UC-DERECHO	1	Derecho Romano I	DEF331	DER001F	5	1 y 2	la piden DER002F; escuela
+UC-DERECHO	1	Fund. Filosóficos del Derecho	DEF313	DER003F	10	1 y 2	revisión manual
+UC-DERECHO	1	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-DERECHO	2	Derecho Romano II	DEF332	DER002F	10	1 y 2	escuela; pide DER001F
+UC-DERECHO	2	Derecho Natural	DEF283	DER004F	10	1 y 2	escuela; pide DEF313,DER003F
+UC-DERECHO	2	Historia de las Instituciones Jurídicas, Políticas y Sociales		DER006F	10	1 y 2	revisión manual
+UC-DERECHO	3	Teoría del Acto Jurídico y Teoría de la Ley	DEC242	DER001C	10	1 y 2	la piden DER002C; escuela; equivale a DEC242
+UC-DERECHO	3	Derecho Internacional Público	DEI155	DER002L	10	1 y 2	la piden DER003L; escuela
+UC-DERECHO	5	Obligaciones	DEC244	DER003C	10	1 y 2	la piden DER004C,DER006C,DER007C; escuela; equivale a DEC244; pide DEC243,DER002C
+UC-DERECHO	5	Derecho Administrativo I	DEL268	DER004L	10	1 y 2	la piden DER005L; escuela; equivale a DEL268; pide DEL266,DER001L
+UC-DERECHO	6	Fuentes de las Obligaciones I	DEC266	DER004C	10	1 y 2	la piden DER005C; escuela; equivale a DEC266; pide DEC244,DER003C
+UC-DERECHO	6	Derecho Administrativo II	DEL269	DER005L	10	1 y 2	escuela; pide DEL268,DER004L
+UC-DERECHO	7	Fuentes de las Obligaciones II	DEC269	DER005C	5	1 y 2	la piden DER012C; escuela; equivale a DEC269; pide DEC266,DER004C
+UC-DERECHO	7	Derecho Penal Parte Especial	DEP276	DER003P	10	1 y 2	escuela; pide DEP297,DER002P
+UC-DERECHO	8	Derecho de Familia	DEC247	DER006C	10	1 y 2	escuela; equivale a DEC247; pide DEC244,DER003C
+UC-DERECHO	8	Derecho Canónico	DEC250	DER002N	10	1 y 2	escuela
+UC-DERECHO	9	Derecho Sucesorio	DEC248	DER007C	10	1 y 2	escuela; equivale a DEC248; pide DEC244,DER003C
+UC-DERECHO	9	Derecho Tributario I	DEE213	DER007L	10	1 y 2	la piden DER008L; escuela; equivale a DEE213; pide DEM270,DER009C
+UC-DERECHO	10	Derecho Internacional Privado	DEC268	DER012C	5	1 y 2	escuela; equivale a DEC268; pide DER005C,DEC269
+UC-DERECHO	10	Derecho Tributario II	DEE214	DER008L	5	1 y 2	escuela; equivale a DEE214; pide DEE213,DER007L
+UC-DERECHO	10	Seminario de Investigación	BIO258				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PSICOLOGIA	3	Psicología Social	PSB141A	PSI1205	10	1 y 2	escuela
+UC-PSICOLOGIA	3	Neurociencias	MED408A	PSI2302	10	1	escuela
+UC-DIRECCION-AUDIOVISUAL	2	Metodología de la Investigación Social	SOL126C	SOL126S	10	1	revisión manual
+UC-DIRECCION-AUDIOVISUAL	8	Derecho de la Comunicación	DEL307	DEL318	10	1 y 2	equivale a DEL307
+UC-DIRECCION-AUDIOVISUAL	8	Práctica Profesional I	AGE2000	COM790	0	1 y 2	la piden COM709; escuela; pide COM706,COM718,COM719
+UC-DIRECCION-AUDIOVISUAL	9	Industria Audiovisual	COM609	COM3504	10	1 y 2	escuela; equivale a COM609; pide COM709
+UC-ADMINISTRACION-PUBLICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden EYP1010; pide MAT1004,MAT1012,MAT1289
+UC-ADMINISTRACION-PUBLICA	2	Comportamiento Organizacional	EAA1110	ADP001S	10	2	escuela
+UC-ADMINISTRACION-PUBLICA	3	Probabilidad y Estadística	EAA1510	EYP1010	10	1 y 2	pide MAT1020,MAT1100,MAT1419
+UC-ADMINISTRACION-PUBLICA	3	Introducción a las Políticas Públicas	AQF3204	GOB1001	10	1	revisión manual
+UC-ADMINISTRACION-PUBLICA	9	Ética y Políticas Públicas		ADP301G	5	1	escuela
+UC-ADMINISTRACION-PUBLICA	10	Práctica Profesional	ACT191B	ADP306G	35	1 y 2	escuela
+UC-AGRONOMIA	1	Química	ESM01QU	QIM201G	15	1 y 2	la piden QIM202; restricción
+UC-AGRONOMIA	1	Botánica	AAC101	AGL101	10	1 y 2	la piden BIO211G; escuela
+UC-AGRONOMIA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden AGL201; pide MAT1004,MAT1012,MAT1289
+UC-AGRONOMIA	3	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-AGRONOMIA	3	Cálculo II	MAT1620	MAT1220	10	1 y 2	revisión manual
+UC-AGRONOMIA	3	Fisiología Vegetal	BIN310	BIO211G	10	1 y 2	pide AGL101,QIM202
+UC-AGRONOMIA	4	Estadística	AAC201	AGL201	10	1 y 2	la piden AGL060; escuela; equivale a AAC201; pide MAT1100,MAT1020,MAT1199
+UC-AGRONOMIA	4	Genética y Biotecnología	AAC203	AGL203	10	1 y 2	escuela; equivale a AAC203; pide BIO108A
+UC-ANTROPOLOGIA	3	Metodología de la Investigación Social	SOL126C	SOL126S	10	1	revisión manual
+UC-ANTROPOLOGIA	5	Análisis de Datos Cualitativos		ANT2533	10	1	escuela
+UC-ANTROPOLOGIA	9	Formulación y Evaluación de Proyectos	AAC290	ANT300	10	1	escuela
+UC-ARQUEOLOGIA	3	Metodología de la Investigación Social	SOL126C	SOL126S	10	1	revisión manual
+UC-ARQUEOLOGIA	10	Taller de Titulación	ANT330	ANT330Q	50	2	escuela; pide ANT318Q,ANT319Q,ANT320Q
+UC-ARQUITECTURA	1	Física General	FIS1031	FIS1503	10	1 y 2	la piden AQC0100; equivale a FIS1031
+UC-ARQUITECTURA	3	Geometría	MAT1007	MAT1307	10	1 y 2	la piden AQT0400,AQR1000; equivale a MAT1007; pide AQT0000,AQT0200
+UC-ARQUITECTURA	4	Taller de Formación IV	AQA0504	AQT0400	20	1 y 2	la piden AQT0500,AQR2000; escuela; equivale a AQA0504; pide AQT0300,MAT1307
+UC-ARQUITECTURA	5	Taller de Formación V	AQA0605	AQT0500	20	1 y 2	la piden AQH0400; escuela; equivale a AQA0605; pide AQA0504,AQD0503,AQR1000
+UC-ARQUITECTURA	6	Práctica de Obras II	AQC0102	AQC0202	0	1 y 2	la piden AQO0100,AQS0100; escuela; de otra carrera; pide AQC0200,AQC0210,AQE0102
+UC-ARQUITECTURA	7	Taller Optativo de Proyecto I	AQT007A	AQT007U	15	1 y 2	la piden AQT008A; escuela; pide AQC0210,AQH0300,AQU0300
+UC-ARQUITECTURA	9	Práctica de Servicio	AQP0003	AQS0100	0	1 y 2	pide AQC0202,AQP0702
+UC-ARTE	7	Textos de Arte	ART0387	ART0606	10	1	escuela
+UC-ASTRONOMIA	1	Astronomía	AST0111	AST111	10	1	escuela
+UC-ASTRONOMIA	2	Mecánica Clásica I	FIZ0121	FIZ121	10	1 y 2	revisión manual
+UC-ASTRONOMIA	3	Introducción al Análisis de Datos	AST0212	AST211	10	1	la piden AST221; escuela
+UC-ASTRONOMIA	3	Termodinámica y Teoría Cinética	FIZ0122	FIZ210	10	1 y 2	revisión manual
+UC-ASTRONOMIA	4	Taller de Astronomía	AST0222	AST221	10	2	la piden AST0421; escuela; equivale a AST0222; pide AST211
+UC-ASTRONOMIA	4	Electricidad y Magnetismo	FIS1533	FIZ0221	10	1 y 2	revisión manual
+UC-ASTRONOMIA	5	Física Moderna	FIS1542	FIZ311	10	1	revisión manual
+UC-ASTRONOMIA	6	Teoría Electromagnética	IEE2113	FIZ0321	10	2	escuela; pide FIZ0313,FIZ0311,FIZ0312
+UC-ASTRONOMIA	7	Mecánica Estadística	FIZ0411	FIZ2411	10	1	escuela
+UC-ASTRONOMIA	9	Práctica de Licenciatura	AGL150	AST511	40	1	revisión manual
+UC-BACHILLERATO-EN-CIENCIAS-NATURALES-Y-MATEMATICA	1	Introducción a la Lectura y la Escritura Académica I		LET010	10	1	revisión manual
+UC-BACHILLERATO-INICIA-EN-CIENCIAS-NATURALES-Y-MATEMATICA-CAMPUS-VILLARRICA	1	Introducción a la Lectura y la Escritura Académica I		LET010	10	1	revisión manual
+UC-BACHILLERATO-INICIA-EN-CIENCIAS-SOCIALES	1	Introducción a la Lectura y la Escritura Académica I		LET010	10	1	la piden LET020; escuela
+UC-BACHILLERATO-INICIA-EN-CIENCIAS-SOCIALES	2	La Experiencia de las Artes	MUC871	MUC960	10	1 y 2	revisión manual
+UC-BACHILLERATO-INICIA-EN-CIENCIAS-SOCIALES-CAMPUS-VILLARRICA	2	La Experiencia de las Artes	MUC871	MUC960	10	1 y 2	revisión manual
+UC-BIOLOGIA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden BIO310C; pide MAT1004,MAT1012,MAT1289
+UC-BIOLOGIA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM200; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-BIOLOGIA	3	Biología Computacional	BIO210B	BIO210C	5	1	la piden BIO310C; escuela
+UC-BIOLOGIA	4	Bioquímica	QIM117B	BIO247C	10	2	escuela; pide BIO141C,BIO114B,QIM200
+UC-BIOLOGIA	5	Ecología	AGR1130	BIO330C	10	1	revisión manual
+UC-BIOLOGIA	5	Biología del Desarrollo	BIO334D	BIO356C	10	1	escuela
+UC-BIOLOGIA	5	Fisiología Celular	BIO268A	BIO324C	10	1	escuela
+UC-BIOLOGIA-MARINA	1	Biología Marina	BIO116M	BIO130M	10	1	escuela
+UC-BIOLOGIA-MARINA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden BIO237M,BIO310C; pide MAT1004,MAT1012,MAT1289
+UC-BIOLOGIA-MARINA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM200; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-BIOLOGIA-MARINA	3	Biología Computacional	BIO210B	BIO210C	5	1	la piden BIO310C; escuela
+UC-BIOLOGIA-MARINA	4	Botánica Marina	BIO120M	BIO260M	10	2	escuela; equivale a BIO120M; pide BIO118C
+UC-BIOLOGIA-MARINA	4	Bioquímica	QIM117B	BIO247C	10	2	escuela; pide BIO141C,BIO114B,QIM200
+UC-BIOLOGIA-MARINA	5	Ecología (Major)		BIO330C	10	1	revisión manual
+UC-BIOLOGIA-MARINA	5	Fisiología Celular (Major)		BIO324C	10	1	escuela
+UC-BIOQUIMICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	revisión manual
+UC-BIOQUIMICA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM102B,QIM109B; escuela; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-BIOQUIMICA	3	Bioestadística	BIO230C	BIO242C	10	1 y 2	la piden QIM109B; escuela; pide MAT1000,MAT1600
+UC-BIOQUIMICA	3	Química Orgánica I	QIM102	QIM102B	10	1 y 2	la piden QIM103A; escuela; pide QIM100,QIM100A,QIM109
+UC-BIOQUIMICA	3	Química Analítica I	QIM109A	QIM109B	10	1 y 2	escuela; equivale a QIM109A; pide EYP2310,QIM100A,BIO242C
+UC-BIOQUIMICA	4	Química Orgánica II	QIM103	QIM103A	10	1 y 2	la piden QIM104A; escuela; equivale a QIM103; pide QIM102A,QIM102B
+UC-BIOQUIMICA	5	Bioquímica	QIM117B	BIO257C	10	1	revisión manual
+UC-BIOQUIMICA	5	Laboratorio Química Orgánica	QIM104	QIM104A	10	1 y 2	escuela; equivale a QIM104; pide QIM103,QIM103A
+UC-BIOQUIMICA	6	Genética Molecular	BIO288	BIO288C	10	2	la piden BIO266E; escuela; equivale a BIO288; pide BIO257C
+UC-BIOQUIMICA	6	Fisiología	BIO135C	BIO299E	10	1 y 2	la piden BIO299L; escuela; pide BIO152C,BIO257C
+UC-BIOQUIMICA	6	Química-Física I		QIM114B	10	1 y 2	la piden QIM115; escuela; pide FIZ1111,MAT1506
+UC-BIOQUIMICA	8	Práctica Extramural	BIO258A				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-CIENCIA-POLITICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden EYP1010; pide MAT1004,MAT1012,MAT1289
+UC-CIENCIA-POLITICA	2	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-CIENCIA-POLITICA	3	Probabilidad y Estadística	EAA1510	EYP1010	10	1 y 2	la piden ICP0502; pide MAT1020,MAT1100,MAT1419
+UC-CIENCIA-POLITICA	4	Teoría Democrática	COM205	ICP0127	10	2	escuela
+UC-CIENCIA-POLITICA	7	Seminario de Grado I	ART0602	ICP700A	10	1 y 2	la piden ICP700B; escuela; pide ICP0502
+UC-CIENCIA-POLITICA	8	Seminario de Grado II	ART0603	ICP700B	10	1 y 2	la piden ICP1002; escuela; pide ICP3400,ICP700A
+UC-COLLEGE-ARTES-Y-HUMANIDADES	1	Introducción a los Estudios Literarios	LET1001	LET0101	10	1	escuela
+UC-COLLEGE-CIENCIAS-SOCIALES	2	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-CONSTRUCCION-CIVIL	1	Ciencia de los Materiales	ICM2403	CCL2412	10	1 y 2	la piden CCL2422; escuela; de otra carrera
+UC-CONSTRUCCION-CIVIL	1	Geometría I	MAT1305	MAT1389	10	1 y 2	la piden CCL2441
+UC-CONSTRUCCION-CIVIL	2	Anatomía de la Construcción	CCL2322	CCL2421	10	1 y 2	la piden CCL2431,CCL2435,CCL2441; escuela; equivale a CCL2322; pide CCL2411,CCL2312
+UC-CONSTRUCCION-CIVIL	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden CCL2433; pide MAT1004,MAT1012,MAT1289
+UC-CONSTRUCCION-CIVIL	2	Álgebra Lineal	MAT1203	MAT1299	10	1 y 2	la piden CCL2434; pide MAT1289,MAT1004,MAT110E
+UC-CONSTRUCCION-CIVIL	3	Tecnología del Hormigón	CCL2343	CCL2432	10	1 y 2	la piden CCL2452; escuela; equivale a CCL2343; pide CCL2422,CCL2321
+UC-CONSTRUCCION-CIVIL	3	Física I	ESM02FS	FIS1510	10	1 y 2	la piden CCL2442,CCL2443,FIS1525; pide MAT1409,MAT1199
+UC-CONSTRUCCION-CIVIL	3	Investigación de Operaciones	CCL1262	CCL2434	5	1 y 2	la piden CCL2463; escuela; pide MAT1299,MAT1209
+UC-CONSTRUCCION-CIVIL	4	Topografía	CCL1214	CCL2441	10	1 y 2	la piden CCL2462; escuela; pide CCL2421,MAT1389,CCL2322
+UC-CONSTRUCCION-CIVIL	4	Hidráulica General	CCL1280	CCL2443	5	1 y 2	la piden CCL2451,CCL2475; escuela; pide FIS1510,FIS1511,FIZ010C
+UC-CONSTRUCCION-CIVIL	4	Física II	ESM03FS	FIS1525	10	1 y 2	la piden CCL2464,CCL2475; pide FIS1510,FIS1511,FIZ010C
+UC-CONSTRUCCION-CIVIL	5	Fundamentos de Geotecnia	ICE2604	CCL2451	10	1 y 2	la piden CCL2461; escuela; pide CCL2442,CCL2443,CCL2342
+UC-CONSTRUCCION-CIVIL	5	Comportamiento Estructural	CCL2352	CCL2452	10	1 y 2	la piden CCL2482; escuela; equivale a CCL2352; pide CCL2432,CCL2433,CCL2442
+UC-CONSTRUCCION-CIVIL	5	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	la piden CCL2463
+UC-CONSTRUCCION-CIVIL	7	Gestión de Proyectos	AQC1110	CCL2471	10	1 y 2	la piden CCL2481,CCL2491,CCL2492; escuela
+UC-CONSTRUCCION-CIVIL	7	Ética Aplicada a la Construcción	CCL2474	ETI2474	5	1 y 2	la piden CCL2491; equivale a CCL2474
+UC-CONSTRUCCION-CIVIL	8	Administración de Obras	CCL2374	CCL2481	10	1 y 2	la piden CCL2401; escuela; equivale a CCL2374; pide CCL2471,CCL2473
+UC-CONSTRUCCION-CIVIL	9	Evaluación de Proyectos	CCL2302	CCL2492	10	1 y 2	la piden CCL2401; escuela; equivale a CCL2302; pide CCL2471,CCL2473
+UC-CONSTRUCCION-CIVIL	10	Práctica Profesional	ACT191B	CCL2401	30	1 y 2	escuela; pide CCL2463,CCL2472,CCL2481
+UC-DISENO	9	Seminario de Título	AAC300	DNO1091	20	1 y 2	escuela; pide DNO1081
+UC-DISENO	10	Proyecto de Título	ACT1900	DNO1101	20	1 y 2	escuela
+UC-ENFERMERIA	1	Anatomía General y del Desarrollo	MEB103E	MED841	10	1	revisión manual
+UC-ENFERMERIA	1	Química	ESM01QU	QIM100F	10	1	la piden BIO136E
+UC-ENFERMERIA	1	Metodología de la Investigación	ART1562	ENF1133	5	1 y 2	la piden ENF2408; escuela
+UC-ENFERMERIA	2	Bioquímica Celular	BIO136C	BIO136E	10	2	pide QIM100F,QIM100
+UC-ENFERMERIA	2	Bioestadística	BIO230C				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-ENFERMERIA	3	Fisiología	BIO135C	BIO126E	10	1	la piden MED839,MED840,ENF2208; equivale a BIO135C
+UC-ENFERMERIA	4	Farmacología Clínica	BIO140A	MED839	10	2	la piden MED840,ENF2315,ENF2325,ENF2410; pide BIO126E,BIO146E,MED840
+UC-ENFERMERIA	4	Fisiopatología General y de Sistemas	MEB203C	MED840	10	2	la piden MED839,ENF2315,ENF2325,ENF2410; pide BIO126E,BIO146E,MED839
+UC-ENFERMERIA	6	Cuidados de Enfermería en la Infancia y Adolescencia	ENF2310	ENF2325	20	1 y 2	la piden ENF2305,ENF2322; escuela; pide MED839,ENF2112,ENF2205
+UC-ESTADISTICA	1	Introducción al Cálculo	MAT1104	MAT1107	10	1 y 2	la piden MAT1610,EYP1016; escuela; equivale a MAT1104
+UC-ESTADISTICA	1	Introducción al Manejo y Exploración de Datos	EYP1705	EYP1707	15	1	escuela
+UC-ESTADISTICA	2	Introducción a la Estadística	EYP1015	EYP1016	15	1 y 2	escuela; equivale a EYP1015; pide MAT1106,MAT1116,MAT1107
+UC-ESTADISTICA	4	Modelos Probabilísticos	ELM1111	EYP1027	15	1 y 2	revisión manual
+UC-ESTADISTICA	4	Métodos Matemáticos para Estadística	MAT2016	MAT2107	10	1 y 2	la piden MAT2605; escuela; pide MAT1620,MAT1512,MAT1203
+UC-ESTADISTICA	5	Inferencia Estadística	EYP2114	EYP2127	15	1 y 2	revisión manual
+UC-ESTADISTICA	6	Análisis de Regresión	AGE2213	EYP2307	15	1 y 2	revisión manual
+UC-ESTADISTICA	6	Simulación Estocástica	ELM2110	EYP2117	15	2	revisión manual
+UC-ESTADISTICA	7	Métodos Bayesianos	EYP280I	EYP2807	15	1	revisión manual
+UC-ESTADISTICA	8	Introducción a la Computación Estadística	ELM2700	EYP2707	15	1 y 2	la piden EYP3407; escuela; pide EYP2307,EYP2807,EYP230I
+UC-ESTADISTICA	8	Muestreo	ELM2410	EYP2417	10	2	escuela; pide EYP2307,EYP2305,EYP230I
+UC-ESTADISTICA	10	Tópicos Aplicados en Estadística	EYP2196	EYP3407	10	2	escuela; pide EYP2707,EYP2706
+UC-ESTADISTICA	10	Práctica Profesional	ACT191B	EYP3097	20	1 y 2	escuela; pide EYP2007,EYP3007
+UC-ESTETICA	1	Estética Clásica	ESE4310	EST211A	10	1	escuela
+UC-ESTETICA	3	Estética Contemporánea	ESE4332	EST213A	10	1	la piden EST214A; escuela
+UC-FILOSOFIA	4	Ética	COM118				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-FILOSOFIA	7	Seminario de Grado I	ART0602	FIL175	10	1	la piden FIL176; escuela
+UC-FILOSOFIA	8	Seminario de Grado II	ART0603	FIL176	10	2	escuela; pide FIL175
+UC-FISICA	2	Mecánica Clásica I	FIZ0121	FIZ2123	10	1 y 2	revisión manual
+UC-FISICA	2	Física Experimental I	FIZ0611	FIZ2611	10	2	la piden FIZ2612; escuela; equivale a FIZ0611; pide FIZ0112
+UC-FISICA	3	Termodinámica y Teoría Cinética	FIZ0122	FIZ2212	10	1	revisión manual
+UC-FISICA	4	Física Experimental II	FIZ0612	FIZ2612	10	2	escuela; equivale a FIZ0612; pide FIZ2611,FIZ0611,FIZ0224
+UC-FISICA	4	Electricidad y Magnetismo	FIS1533	FIZ0224	10	1 y 2	revisión manual
+UC-FISICA	5	Ondas y Óptica	FIZ0312	FIZ0315	10	1 y 2	revisión manual
+UC-FISICA	5	Física Moderna	FIS1542	FIZ2314	10	1	revisión manual
+UC-FISICA	6	Teoría Electromagnética	IEE2113	FIZ0321	10	2	escuela; pide FIZ0313,FIZ0311,FIZ0312
+UC-FISICA	6	Física Experimental III	FIZ0613	FIZ2613	10	2	revisión manual
+UC-FISICA	7	Mecánica Estadística	FIZ0411	FIZ2411	10	1	escuela
+UC-FISICA	8	Física Experimental Avanzada	FIZ0421	FIZ0614	10	1 y 2	escuela; pide FIZ0322,FIZ2410,FIZ0613
+UC-FISICA	9	Práctica de Licenciatura	AGL150	FIZ2511	40	1	revisión manual
+UC-FONOAUDIOLOGIA	1	Anatomía General y del Desarrollo	MEB103E	MEF102A	10	1	la piden MEF105A
+UC-FONOAUDIOLOGIA	1	Introducción a la Fonoaudiología	FON101	FON101A	5	1	escuela
+UC-FONOAUDIOLOGIA	2	Fisiología	BIO135C	BIO135F	10	2	revisión manual
+UC-FONOAUDIOLOGIA	2	Anatomía de Cabeza y Cuello y Neuroanatomía	FON102	MEF105A	10	2	la piden FON204A,FON207A,FON310A; restricción; equivale a FON102; pide MEF102A
+UC-FONOAUDIOLOGIA	2	Morfosintaxis del Español	LET002F	LET012F	10	2	la piden FON203A; restricción; equivale a LET002F; pide LET011F
+UC-FONOAUDIOLOGIA	3	Bioestadística	BIO230C				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-FONOAUDIOLOGIA	3	Fisiopatología	BIO404C	MEF201B	10	1	la piden FON207A,FON313A
+UC-FONOAUDIOLOGIA	3	Semántica y Pragmática	LET005F	LET015F	5	1	la piden FON203A
+UC-FONOAUDIOLOGIA	4	Psicolingüística Evolutiva	EDU0012	FON203A	5	2	escuela; restricción; equivale a EDU0012; pide FON206A,LET012F,LET002F
+UC-FONOAUDIOLOGIA	5	Eufonía	FON303	FON303A	5	1	la piden FON313A; escuela
+UC-FONOAUDIOLOGIA	5	Fonoaudiología en Educación	EDU0013	FON312A	10	1	la piden FON304A; escuela
+UC-FONOAUDIOLOGIA	5	Motricidad Orofacial	FON202	FON315A	10	1	la piden FON304A,FON402A; escuela
+UC-FONOAUDIOLOGIA	6	Bioética	BIO131E	FON311A	5	2	revisión manual
+UC-GEOGRAFIA	1	Geografía Económica	GEO2012	GEO3112	10	1	la piden GEO3323; escuela
+UC-GEOGRAFIA	1	Fundamentos de Geomática	GEO1011	GEO3114	10	1	la piden GEO3214,GEO3221; escuela
+UC-GEOGRAFIA	2	Estadística	AAC201				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-GEOGRAFIA	2	Climatología	AAC112	GEO3122	10	2	escuela; pide GEO3113,MAT1000,GEO104
+UC-GEOGRAFIA	3	Sistemas de Información Geográfica	AGL011	GEO3214	10	1 y 2	la piden GEO3224,GEO3321; escuela; pide GEO3114
+UC-GEOGRAFIA	4	Terreno I	GEO2019	GEO3221	10	2	la piden GEO3321; escuela; pide GEO3113,GEO3114,GEO3213
+UC-GEOGRAFIA	4	Métodos Cuantitativos en Geografía	GEO204	GEO3222	10	2	escuela
+UC-GEOGRAFIA	4	Geografía Rural	GEO2011	GEO3223	10	2	la piden GEO3422; escuela
+UC-GEOGRAFIA	5	Métodos Cualitativos en Geografía	GEO205	GEO3311	10	1	escuela
+UC-GEOGRAFIA	5	Geografía Urbana	GEO2005	GEO3312	10	1	la piden GEO3422; escuela
+UC-GEOGRAFIA	5	Biogeografía	BIO323A	GEO3313	10	1	escuela
+UC-GEOGRAFIA	6	Terreno II	GEO2020	GEO3321	10	2	escuela; pide GEO3214,GEO3221
+UC-GEOGRAFIA	8	Planificación Territorial	AGR316	GEO3422	10	2	escuela; pide GEO3223,GEO3312,GEO3314
+UC-GEOGRAFIA	9	Evaluación de Impacto Ambiental	AGL212	GEO3511	10	1	escuela
+UC-GEOGRAFIA	9	Evaluación de Proyectos Territoriales	GEO3006	GEO3512	10	1	escuela
+UC-GEOGRAFIA	9	Liderazgo y Trabajo en Equipo	AAP013				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-GEOGRAFIA	10	Terreno III	GEO2021	GEO407	5	2	escuela; equivale a GEO2021
+UC-HISTORIA	6	Monografía de Licenciatura	IHI0311	IHI0312	10	2	escuela; equivale a IHI0311; pide IHI0102,IHI0301,IHI0300
+UC-INGENIERIA-EN-RECURSOS-NATURALES	1	Química	ESM01QU	QIM201G	15	1 y 2	revisión manual
+UC-INGENIERIA-EN-RECURSOS-NATURALES	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden MAT1220,REN201; pide MAT1004,MAT1012,MAT1289
+UC-INGENIERIA-EN-RECURSOS-NATURALES	2	Botánica	AAC101				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-INGENIERIA-EN-RECURSOS-NATURALES	3	Cálculo II	MAT1620	MAT1220	10	1 y 2	revisión manual
+UC-INGENIERIA-EN-RECURSOS-NATURALES	3	Estadística I	ESM07MA				curso de otro programa: la del nombre es de otra escuela y no consta la propia
+UC-INGENIERIA-EN-RECURSOS-NATURALES	3	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	la piden REN202,AGE206
+UC-INGENIERIA-EN-RECURSOS-NATURALES	6	Derecho Ambiental	DEL306	DER201E	10	2	la piden ETI1002,REN305; pide REN202
+UC-INGENIERIA-EN-RECURSOS-NATURALES	6	Evaluación de Impacto Ambiental	AGL212	AGR307	10	2	equivale a AGL212; pide AGE207,AGE206,GEO625
+UC-INGENIERIA-FORESTAL	1	Química	ESM01QU	QIM201G	15	1 y 2	revisión manual
+UC-INGENIERIA-FORESTAL	1	Botánica	AAC101	AGL101	10	1 y 2	la piden BIO211G; escuela
+UC-INGENIERIA-FORESTAL	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden AGL201; pide MAT1004,MAT1012,MAT1289
+UC-INGENIERIA-FORESTAL	3	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-INGENIERIA-FORESTAL	3	Cálculo II	MAT1620	MAT1220	10	1 y 2	revisión manual
+UC-INGENIERIA-FORESTAL	3	Fisiología Vegetal	BIN310	BIO211G	10	1 y 2	pide AGL101,QIM202
+UC-INGENIERIA-FORESTAL	4	Estadística	AAC201	AGL201	10	1 y 2	la piden AGL060; escuela; equivale a AAC201; pide MAT1100,MAT1020,MAT1199
+UC-INGENIERIA-FORESTAL	4	Genética y Biotecnología	AAC203	AGL203	10	1 y 2	escuela; equivale a AAC203; pide BIO108A
+UC-INTERPRETACION-MUSICAL	1	Lectura y Auditivo 1	MUC709	MUC709A	10	1	la piden MUC710A; escuela
+UC-INTERPRETACION-MUSICAL	2	Lectura y Auditivo 2	MUC710	MUC710A	10	2	escuela; equivale a MUC710; pide MUC709A
+UC-INTERPRETACION-MUSICAL	3	Lectura y Auditivo 3	MUC711	MUC711A	10	1	la piden MUC712A; escuela
+UC-INTERPRETACION-MUSICAL	4	Lectura y Auditivo 4	MUC712	MUC712A	10	2	escuela; equivale a MUC712; pide MUC711A
+UC-INTERPRETACION-MUSICAL	5	Armonía 3	MUC721	MUC721A	10	1	la piden MUC722A; escuela
+UC-INTERPRETACION-MUSICAL	5	Análisis 1	MUC507	MUC723	8	1	la piden MUC724; escuela
+UC-INTERPRETACION-MUSICAL	6	Armonía 4	MUC722	MUC722A	10	2	escuela; equivale a MUC722; pide MUC721A
+UC-INTERPRETACION-MUSICAL	6	Análisis 2	MUC508	MUC724	8	2	escuela; equivale a MUC508; pide MUC723
+UC-INTERPRETACION-MUSICAL	7	Análisis 3	MUC509	MUC725	8	1	la piden MUC726; escuela
+UC-INTERPRETACION-MUSICAL	8	Análisis 4	MUC510	MUC726	8	2	escuela; equivale a MUC510; pide MUC725
+UC-INTERPRETACION-MUSICAL	8	Música en Chile y América	MUC504	MUC708	10	2	escuela; equivale a MUC504
+UC-KINESIOLOGIA	1	Morfología General	MEK101A	MEK101B	10	1	la piden KIN102B
+UC-KINESIOLOGIA	1	Cálculo	ESM03MA				curso de otro programa: la del nombre es de otra escuela y no consta la propia
+UC-KINESIOLOGIA	1	Química	ESM01QU	QIM210K	10	1 y 2	revisión manual
+UC-KINESIOLOGIA	1	Introducción a la Kinesiología	KIN101	KIN101A	5	1	escuela
+UC-KINESIOLOGIA	2	Morfología de Sistemas	KIN102	KIN102B	10	2	escuela; equivale a KIN102; pide MEK101B
+UC-KINESIOLOGIA	2	Física	ESM01FS	FIS109K	10	1 y 2	revisión manual
+UC-KINESIOLOGIA	2	Fisiología	BIO135C	BIO135K	10	2	revisión manual
+UC-KINESIOLOGIA	2	Bioquímica General	QIM202	QIM202K	10	2	revisión manual
+UC-KINESIOLOGIA	3	Ciclo Vital	KIN202	KIN202A	10	1	la piden KIN305B; escuela
+UC-KINESIOLOGIA	3	Fisiología del Ejercicio	BIO321F	KIN201A	10	1	la piden KIN203A; escuela
+UC-KINESIOLOGIA	3	Fisiopatología General y de Sistemas	MEB203C	MEK202B	10	1	la piden KIN210
+UC-KINESIOLOGIA	3	Bioestadística	BIO230C	MEK201B	5	1	revisión manual
+UC-KINESIOLOGIA	4	Análisis del Movimiento	KIN204	KIN204A	10	2	la piden KIN306B,KIN305B; escuela; restricción; equivale a KIN204; pide FIS109K,FIS109A
+UC-KINESIOLOGIA	4	Fisiología Clínica del Ejercicio	KIN203	KIN203A	5	2	la piden KIN304B; escuela; equivale a KIN203; pide KIN201A
+UC-KINESIOLOGIA	4	Bioética	BIO131E	KIN310	5	2	revisión manual
+UC-KINESIOLOGIA	5	Gestión en Organizaciones de Salud	MEF401A	MEK401B	5	1	revisión manual
+UC-KINESIOLOGIA	5	Salud Pública	ENF1212	KIN309	5	1	la piden KIN312; escuela
+UC-KINESIOLOGIA	6	Evaluación en Kinesiología Cardiorrespiratoria	KIN304A	KIN304B	10	2	la piden KIN404A; escuela; restricción; equivale a KIN304A; pide KIN203A,KIN313,KIN203
+UC-KINESIOLOGIA	10	Internado: Electivo	FON507	KIN507A	15	1 y 2	escuela; restricción; pide KIN411,KIN404A,KIN404
+UC-LETRAS-HISPANICAS	1	Introducción a los Estudios Literarios	LET1001	LET0101	10	1	escuela
+UC-LETRAS-HISPANICAS	1	Literatura Antigua y Medieval		LET0111	10	1	escuela
+UC-LETRAS-HISPANICAS	1	Grandes Preguntas sobre el Lenguaje		LET0121	10	1	escuela
+UC-LETRAS-HISPANICAS	1	Gramática Española I	ILH1111	LET0131	10	1	la piden LET0132; escuela
+UC-LETRAS-HISPANICAS	2	Teoría Literaria I	ILH1212	LET0102	10	2	escuela
+UC-LETRAS-HISPANICAS	2	Literatura Moderna y Contemporánea		LET0112	10	2	escuela
+UC-LETRAS-HISPANICAS	2	Modelos Lingüísticos Contemporáneos		LET0122	10	2	escuela
+UC-LETRAS-HISPANICAS	2	Gramática Española II	ILB1211	LET0132	10	2	escuela; pide LET0131
+UC-LETRAS-HISPANICAS	3	Letras Coloniales	LET1004	LET0103	10	1	escuela
+UC-LETRAS-HISPANICAS	3	Literatura Española General		LET0113	10	1	escuela
+UC-LETRAS-HISPANICAS	3	Fonética y Fonología Españolas	LET1034	LET0123	10	1	escuela
+UC-LETRAS-HISPANICAS	3	Lingüística del Texto	ILH1120	LET0125	10	1	la piden LET0126; escuela
+UC-LETRAS-HISPANICAS	4	Narrativa Chilena e Hispanoamericana I		LET0104	10	2	escuela
+UC-LETRAS-HISPANICAS	4	Poesía Chilena e Hispanoamericana I		LET0114	10	2	escuela
+UC-LETRAS-HISPANICAS	4	Semántica Española	ILD2004	LET0124	10	2	escuela
+UC-LETRAS-HISPANICAS	4	Lengua Latina I	LET1035	LET0133	10	2	escuela; equivale a LET1035
+UC-LETRAS-HISPANICAS	5	Narrativa Chilena e Hispanoamericana II	ILL2262	LET0105	10	1	escuela
+UC-LETRAS-HISPANICAS	5	Poesía Chilena e Hispanoamericana II		LET0115	10	1	escuela
+UC-LETRAS-HISPANICAS	5	Historia de la Lengua		LET0135	10	1	escuela
+UC-LETRAS-HISPANICAS	6	Estudios del Discurso		LET0126	10	2	escuela; pide LET0125
+UC-LETRAS-INGLESAS	1	English Language I	ILI1711	LET0301	12	1 y 2	la piden LET0302; escuela
+UC-LETRAS-INGLESAS	1	Applied Grammar I	ILI1721	LET0331	10	1	revisión manual
+UC-LETRAS-INGLESAS	1	Living Topics in Linguistics		LET0321	10	1	escuela
+UC-LETRAS-INGLESAS	1	Survey of Literary Studies		LET0311	8	1	escuela
+UC-LETRAS-INGLESAS	2	English Language II	ILI1712	LET0302	12	1 y 2	la piden LET1313; escuela; pide LET0301,LET1311
+UC-LETRAS-INGLESAS	2	Applied Grammar II	ILI1722	LET0332	10	2	revisión manual
+UC-LETRAS-INGLESAS	2	Readings In Contemporary Linguistics		LET0322	8	2	escuela
+UC-LETRAS-INGLESAS	2	Theory & Practice of Translation		LET0312	10	2	escuela
+UC-LETRAS-INGLESAS	3	English Language III	ILI1713	LET0303	10	1	revisión manual
+UC-LETRAS-INGLESAS	3	Grammar & Text	LET1334	LET0333	10	1	escuela
+UC-LETRAS-INGLESAS	3	Research and Writing in Academic Contexts		LET0323	10	1	escuela
+UC-LETRAS-INGLESAS	3	Literary Theory I	LET1343	LET0313	10	1	la piden LET0314; escuela
+UC-LETRAS-INGLESAS	4	English Language IV	ILI1714	LET0304	10	2	revisión manual
+UC-LETRAS-INGLESAS	4	Literary Linguistics	LET074I	LET0334	10	2	escuela
+UC-LETRAS-INGLESAS	4	Short Story	ILI1747	LET0324	10	2	escuela
+UC-LETRAS-INGLESAS	4	Literary Theory II	LET1344	LET0314	10	2	escuela; equivale a LET1344; pide LET0313
+UC-LETRAS-INGLESAS	5	Phonetics & Phonology		LET0335	10	1	escuela
+UC-LETRAS-INGLESAS	5	Pragmatics		LET0345	10	1	escuela
+UC-LETRAS-INGLESAS	5	Narrative: From Romanticism to Modernism		LET0315	10	1	escuela
+UC-LETRAS-INGLESAS	5	Shakespeare	ILI1749	LET0325	10	1	escuela
+UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-DATOS	4	Modelos Probabilísticos	ELM1111	EYP1025	10	1 y 2	revisión manual
+UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-DATOS	6	Minería de Datos	IIC2432	IIC2433	10	1 y 2	escuela; equivale a IIC2432; pide IIC1102,EYP1025,IIC1103
+UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-DATOS	6	Análisis de Regresión	AGE2213	EYP230I	10	1 y 2	revisión manual
+UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-DATOS	6	Procesos Estocásticos Aplicados	ELM2100	EYP210I	10	1 y 2	la piden EYP211I; pide EYP1025
+UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-DATOS	7	Simulación Estocástica	ELM2110	EYP211I	10	1 y 2	revisión manual
+UC-MATEMATICA	2	Cálculo I	MAT1610	MAT1114	15	1 y 2	revisión manual
+UC-MATEMATICA	2	Introducción al Álgebra Lineal	MAT1279	MAT1214	15	1 y 2	revisión manual
+UC-MATEMATICA	3	Cálculo II	MAT1620	MAT1124	15	1 y 2	revisión manual
+UC-MATEMATICA	3	Álgebra Lineal	MAT1203	MAT1224	15	1 y 2	revisión manual
+UC-MATEMATICA	4	Cálculo III	MAT1630	MAT1134	15	1 y 2	revisión manual
+UC-MATEMATICA	4	Álgebra Abstracta I	MAT2205	MAT2234	15	1 y 2	revisión manual
+UC-MATEMATICA	5	Análisis Real	MAT251I	MAT2514	15	1 y 2	la piden MAT2534,MAT2544,MAT2504; escuela; pide MAT1134,MAT1136,MAT2107
+UC-MATEMATICA	5	Álgebra Abstracta II	MAT2206	MAT2244	15	1	la piden MAT3094; escuela
+UC-MATEMATICA	6	Teoría de Integración	MAT253I	MAT2534	15	1 y 2	la piden MAT3094; escuela; pide MAT2514,MAT2515
+UC-MATEMATICA	6	Ecuaciones Diferenciales Ordinarias	MAT2500	MAT2504	10	2	escuela; equivale a MAT2500; pide MAT2514,MAT2515
+UC-MEDICINA-VETERINARIA	1	Química	ESM01QU	QIM201M	10	1 y 2	la piden BIO239M; restricción
+UC-MEDICINA-VETERINARIA	1	Física para Ciencias Biomédicas	FIS109M	FIS119V	10	1 y 2	revisión manual
+UC-MEDICINA-VETERINARIA	1	Cálculo	ESM03MA	MAT1023	10	1 y 2	la piden VET0130
+UC-MEDICINA-VETERINARIA	1	Biología y Diversidad Animal	BIO227E	VET0140	10	1	la piden VET0110; escuela
+UC-MEDICINA-VETERINARIA	2	Biología Molecular de la Célula	BIO238C	BIO239M	15	2	la piden VET1110,VET1120; pide QIM201,QIM201M
+UC-MEDICINA-VETERINARIA	2	Bioestadística	BIO230C	VET0130	5	2	la piden VET1120,VET1180,VET1000; escuela; pide MAT1023,MAT1013,MAT1033
+UC-MEDICINA-VETERINARIA	3	Fisiología Animal	AGZ2250	VET1100	10	1	la piden VET1130; escuela
+UC-MEDICINA-VETERINARIA	4	Microbiología e Inmunología	BIO145	VET1110	10	2	la piden VET1160; escuela; pide BIO239M,BIO238M
+UC-MEDICINA-VETERINARIA	4	Genética y Evolución	BIO226E	VET1120	5	2	la piden VET1310; escuela; pide BIO239M,BIO238M,VET0130
+UC-MEDICINA-VETERINARIA	5	Nutrición y Metabolismo Animal	AAZ202	AGZ341	10	1	la piden VET1310
+UC-MEDICINA-VETERINARIA	5	Alimentos y Alimentación Animal	AGZ167	AGZ331	10	1	la piden VET1310
+UC-MEDICINA-VETERINARIA	6	Reproducción Animal	AGZ2258	VET1170	10	2	escuela; restricción; pide VET1150
+UC-MEDICINA-VETERINARIA	8	Producción de Rumiantes	AGZ303	VET1310	10	2	escuela; pide VET1120,VET1300,AGZ341
+UC-MUSICA	1	Lectura y Auditivo 1	MUC709	MUC709A	10	1	la piden MUC710A; escuela
+UC-MUSICA	2	Lectura y Auditivo 2	MUC710	MUC710A	10	2	escuela; equivale a MUC710; pide MUC709A
+UC-MUSICA	2	Organología	MUC440A	MUC739	5	1 y 2	escuela
+UC-MUSICA	3	Lectura y Auditivo 3	MUC711	MUC711A	10	1	la piden MUC712A; escuela
+UC-MUSICA	4	Música en Chile y América	MUC504	MUC708	10	2	escuela; equivale a MUC504
+UC-MUSICA	4	Lectura y Auditivo 4	MUC712	MUC712A	10	2	escuela; equivale a MUC712; pide MUC711A
+UC-MUSICA	5	Análisis 1	MUC507	MUC723	8	1	la piden MUC724; escuela
+UC-MUSICA	5	Armonía 3	MUC721	MUC721A	10	1	la piden MUC722A; escuela
+UC-MUSICA	6	Análisis 2	MUC508	MUC724	8	2	escuela; equivale a MUC508; pide MUC723
+UC-MUSICA	6	Armonía 4	MUC722	MUC722A	10	2	escuela; equivale a MUC722; pide MUC721A
+UC-MUSICA	7	Análisis 3	MUC509	MUC725	8	1	la piden MUC726; escuela
+UC-MUSICA	8	Análisis 4	MUC510	MUC726	8	2	escuela; equivale a MUC510; pide MUC725
+UC-NUTRICION-Y-DIETETICA	1	Química	ESM01QU	QIM201A	15	1 y 2	la piden QIM202N,NUT106A
+UC-NUTRICION-Y-DIETETICA	1	Introducción a la Nutrición	NUT101	NUT101A	5	1	escuela
+UC-NUTRICION-Y-DIETETICA	2	Fisiología	BIO135C	BIO135N	10	2	revisión manual
+UC-NUTRICION-Y-DIETETICA	2	Ciencia de los Alimentos	IIQ2603	NUT106A	10	2	la piden MEN206A; escuela; pide QIM201A,NUT105A
+UC-NUTRICION-Y-DIETETICA	3	Bioestadística	BIO230C	MEN201B	10	1	revisión manual
+UC-NUTRICION-Y-DIETETICA	3	Fisiopatología General	MED211A	MEN207A	10	1	la piden NUT204A,MEN206A
+UC-NUTRICION-Y-DIETETICA	4	Fisiopatología Nutricional	NUT204	NUT204A	10	2	escuela; equivale a NUT204; pide MEN207A
+UC-NUTRICION-Y-DIETETICA	4	Nutrición y Deporte	NUT1003	NUT211A	5	2	escuela; pide NUT107A,NUT206,NUT207A
+UC-NUTRICION-Y-DIETETICA	6	Procesamiento de Alimentos	IIQ2642	IIQ2643	10	2	equivale a IIQ2642; pide MEN302B
+UC-NUTRICION-Y-DIETETICA	6	Gestión en Organizaciones de Salud	MEF401A	MEN402B	5	2	revisión manual
+UC-NUTRICION-Y-DIETETICA	7	Administración y Gestión de Servicios de Alimentación	NUT405	NUT405A	10	1	la piden NUT412A; escuela
+UC-NUTRICION-Y-DIETETICA	8	Nutrición Comunitaria	NUT404	NUT404A	10	2	escuela; equivale a NUT404; pide NUT306A,NUT307A,MEN402B
+UC-NUTRICION-Y-DIETETICA	9	Internado Clínico Adulto	FON502A	NUT501A	20	1	escuela
+UC-NUTRICION-Y-DIETETICA	9	Internado Clínico Pediátrico		NUT502A	20	1	revisión manual
+UC-NUTRICION-Y-DIETETICA	10	Internado Electivo	FON507				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-ODONTOLOGIA	1	Anatomía Topográfica y Embriología I	MED101O	MED103O	10	1	la piden ODO105,MED104O
+UC-ODONTOLOGIA	1	Química	ESM01QU	QIM201D	10	1	revisión manual
+UC-ODONTOLOGIA	1	Bioestadística	BIO230C	ODO104	10	1	escuela
+UC-ODONTOLOGIA	2	Histología	BIO206C	ODO105	10	2	la piden ODO208; escuela; restricción; pide MED103O
+UC-ODONTOLOGIA	2	Anatomía Topográfica y Embriología II	MED102O	MED104O	10	2	la piden ODO211,ODO212,ODO209; restricción; pide MED103O
+UC-ODONTOLOGIA	2	Física para Odontología	FIS109D	FIS109O	10	2	la piden ODO212; restricción
+UC-ODONTOLOGIA	4	Patología General	MEB135B	ODO209	5	2	escuela; restricción; pide BIO254O,BIO216O,MED104O
+UC-ODONTOLOGIA	5	Farmacología	BIO272	ODO314	10	1	la piden ODO315,ODO319; escuela
+UC-ODONTOLOGIA	6	Salud Pública	ENF1212	ODO317	5	2	escuela; restricción; pide ODO207
+UC-ODONTOLOGIA	7	Clínica Integral del Niño I	ODO403A	ODO418	10	1	la piden ODO423; escuela
+UC-ODONTOLOGIA	7	Clínica Integral del Adulto I	ODO405A	ODO419	15	1	la piden ODO424; escuela
+UC-ODONTOLOGIA	7	Cirugía Bucal I	ODO414A	ODO420	10	1	la piden ODO423,ODO424,ODO425; escuela
+UC-ODONTOLOGIA	8	Clínica Integral del Niño II	ODO407A	ODO423	10	2	escuela; restricción; equivale a ODO407A; pide ODO418,ODO420,ODO421
+UC-ODONTOLOGIA	8	Clínica Integral del Adulto II	ODO409A	ODO424	15	2	escuela; restricción; equivale a ODO409A; pide ODO419,ODO420
+UC-ODONTOLOGIA	8	Cirugía Bucal II	ODO416A	ODO425	10	2	escuela; restricción; pide ODO421,ODO420
+UC-ODONTOLOGIA	9	Clínica Integral del Niño III	ODO502A	ODO518	10	1	la piden ODO505A; escuela
+UC-ODONTOLOGIA	9	Clínica Integral del Adulto III	ODO503A	ODO519	20	1	escuela
+UC-ODONTOLOGIA	9	Cirugía Bucal III	ODO509A	ODO520	10	1	escuela
+UC-ODONTOLOGIA	9	Odontología Geriátrica I	ODO514A	ODO521	5	1	la piden ODO516A; escuela
+UC-ODONTOLOGIA	11	Internado	FEB5100				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-EN-EDUCACION-ESPECIAL	8	Seminario de Investigación en Educación	EDU0158	EDU0321	10	1 y 2	escuela; restricción
+UC-PEDAGOGIA-EN-EDUCACION-ESPECIAL	10	Diseño y Evaluación de Programas Educativos	PSI2000				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-EN-EDUCACION-FISICA-Y-SALUD-PARA-EDUCACION-BASICA-Y-MEDIA	3	Fisiología del Ejercicio	BIO321F	KIN205	10	1	la piden EFS1040,EFS1050
+UC-PEDAGOGIA-EN-EDUCACION-FISICA-Y-SALUD-PARA-EDUCACION-BASICA-Y-MEDIA	5	Didáctica de la Educación Física I	EBA4450	EDU552	10	1	la piden EDU555; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	2	Geometría I	MAT1305	MAT1930	10	1 y 2	la piden EDU0332; pide MAT120B,MAT1920
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	3	Ciencias Sociales	EBA4600	EDU0323	10	1	la piden EDU0334; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	5	Didáctica de la Matemática I	EBA4150	EDU0332	10	1 y 2	la piden EDU0333,EDU0340; escuela; equivale a EBA4150; pide EYP1020,MAT1930,EDU0315
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	5	Didáctica de las Ciencias Naturales I	EBA4550	EDU0336	10	1	la piden EDU0340; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	6	Didáctica de la Matemática II	EDU0149	EDU0333	10	2	escuela; pide EBA4150,EDU0332
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	7	Seminario de Investigación en Educación	EDU0158	EDU0321	10	1 y 2	escuela; pide EDU0340
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	8	Didáctica de las Ciencias Naturales II	EDU0151	EDU0337	10	2	escuela; pide FIS119E
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	9	Práctica Profesional I	AGE2000	EDU0360	20	1	escuela
+UC-PEDAGOGIA-GENERAL-BASICA-SANTIAGO	10	Práctica Profesional II	COM791				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA	2	Práctica Profesional	ACT191B	EDU0208	20	2	escuela; pide EDU0164
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA-EN-CIENCIAS-NATURALES-Y-BIOLOGIA	2	Química General II	QIM100A	QIM100B	10	1 y 2	equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA-EN-CIENCIAS-NATURALES-Y-BIOLOGIA	4	Bioestadística	BIO230C	BIO242C	10	1 y 2	la piden BIO231C; pide MAT1000,MAT1600
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA-EN-CIENCIAS-NATURALES-Y-BIOLOGIA	6	Ecología	AGR1130	BIO231C	10	2	la piden BIO333C; pide BIO110C,BIO242C
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA-EN-CIENCIAS-NATURALES-Y-BIOLOGIA	9	Biología y Diversidad Vegetal	BIO120C	BIO219E	10	2	otra paridad; pide BIO110C
+UC-PEDAGOGIA-MEDIA-EN-FISICA	2	Mecánica Clásica I	FIZ0121	FIZ2123	10	1 y 2	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	3	Termodinámica y Teoría Cinética	FIZ0122	FIZ2212	10	1	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	4	Electricidad y Magnetismo	FIS1533	FIZ0224	10	1 y 2	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	4	Física Experimental II	FIZ0612	FIZ2612	10	2	equivale a FIZ0612; pide FIZ0212,FIZ0224
+UC-PEDAGOGIA-MEDIA-EN-FISICA	5	Ondas y Óptica	FIZ0312	FIZ0315	10	1 y 2	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	5	Física Moderna	FIS1542	FIZ2314	10	1	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	6	Didáctica de la Física I	EDU0130	EDU0255	10	2	la piden EDU0256; escuela; pide EDU0160,EDU0162,EDU0165
+UC-PEDAGOGIA-MEDIA-EN-FISICA	7	Astronomía	AST0111	AST111	10	1	revisión manual
+UC-PEDAGOGIA-MEDIA-EN-FISICA	7	Evaluación en Educación Media	EDU163R	EDU0163	10	1 y 2	escuela; equivale a EDU163R
+UC-PEDAGOGIA-MEDIA-EN-FISICA	7	Didáctica de la Física II	EDU0150	EDU0256	10	1 y 2	escuela; pide EDU0255
+UC-PEDAGOGIA-MEDIA-EN-FISICA	8	Geografía Física General	GEO1003	GEO104	10	1 y 2	equivale a GEO1003
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	1	Introducción al Cálculo	MAT1104	MAT1107	10	1 y 2	la piden MAT1610,EYP1016; escuela; equivale a MAT1104
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	2	Álgebra Lineal	MAT1203	MAT1219	15	1 y 2	la piden MAT2227; escuela; pide MAT1204,MAT1206,MAT1207
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	4	Introducción a la Estadística	EYP1015	EYP1016	15	1 y 2	la piden ECM111M; equivale a EYP1015; pide MAT1106,MAT1116,MAT1107
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	5	Álgebra I	ESM02MA	MAT2227	10	1 y 2	la piden MAT2237; escuela; pide MAT2107,MAT1219
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	6	Álgebra II	ESM06MA	MAT2237	10	1 y 2	escuela; pide MAT2227,MAT2226
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	9	Pensamiento Computacional	DNO1063				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM106B,QIM109B; escuela; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden QIM520; pide MAT1004,MAT1012,MAT1289
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	3	Química Inorgánica I	QIM106	QIM106B	10	1 y 2	escuela; equivale a QIM106; pide QIM100,QIM100A,QIM109
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	3	Estadística	AAC201				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	4	Química Analítica I	QIM109A	QIM109B	10	1 y 2	escuela; equivale a QIM109A; pide QIM100A,QIM100B,EYP230P
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	6	Didáctica de la Química I	EDU0133	EDU0265	10	2	escuela; pide EDU0165,EDU165R,EDU0160
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	7	Didáctica de la Química II	EDU0153	EDU0266	10	1	escuela
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	10	Geografía Física General	GEO1003	GEO104	10	1 y 2	equivale a GEO1003
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-SANTIAGO	8	Seminario de Investigación	BIO258				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	1	Práctica en Educación Parvularia I	EDU0700	VIL0100	10	1	villa
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	1	Aprendizaje y Desarrollo I	EDU0706	VIL0106	10	1	villa
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	1	Fundamentos y Desafíos de la Educación Parvularia	EDU0709	VIL0110	10	1	villa
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	1	Desarrollo del Lenguaje Oral y su Didáctica	EDU0710	VIL0111	10	1	villa
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	3	Práctica en Educación Parvularia II	EDU0701	VIL0101	10	1	villa
+UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-VILLARRICA	3	Aprendizaje y Desarrollo II	EDU0707	VIL0107	10	1	villa
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	1	English Language I	ILI1711	LET0301	12	1 y 2	la piden LET0302; escuela
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	1	Applied Grammar I	ILI1721	LET0331	10	1	revisión manual
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	2	English Language II	ILI1712	LET0302	12	1 y 2	la piden LET1313; escuela; pide LET0301,LET1311
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	2	Applied Grammar II	ILI1722	LET0332	10	2	revisión manual
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	3	English Language III	ILI1713	LET0303	10	1	revisión manual
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	3	Applied Phonetics I		LET2311	10	1	la piden LET2312; escuela
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	3	Applied Linguistics and Education		LET2313	10	1	escuela
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	4	English Language IV	ILI1714	LET0304	10	2	revisión manual
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	4	Applied Phonetics II		LET2312	10	2	escuela; pide LET2311
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	5	Second Language Acquisition		LET2315	10	1	escuela
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	8	Examen de Inglés Nivel C1 o Equivalente		LET2300	0	2	escuela; pide LET1314,EIN1003,LET0304
+UC-PEDAGOGIA-EN-INGLES-PARA-EDUCACION-BASICA-Y-MEDIA	10	Ética Profesional	ADP304G				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	2	Antiguo Testamento	TPR103	TPR512	10	2	escuela
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	2	Teología Fundamental	TTF010	TPR102	10	2	escuela
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	4	Eclesiología	TBD017	TPR523	10	1	otra paridad; escuela
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	5	Didáctica de la Religión I	EDU0041	EDU0174	10	1	escuela
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	6	Moral Fundamental	TAM029	TPR532	5	2	escuela; pide FIL109T,FIL026
+UC-PEDAGOGIA-EN-RELIGION-CATOLICA	8	Moral Social	TAM032	TBM037	10	2	equivale a TAM032
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	1	Números	MAT1920	VIL100	10	1	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	1	Teoría de la Educación	EDU0311	VIL102	10	1	villa; la piden VIL206; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	1	Fundamentos Lingüísticos	LET001B	VIL103	10	1	villa; la piden VIL108; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	1	Ciencias Sociales	EBA4600	VIL104	10	1	villa; la piden VIL100D; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	2	Psicología del Aprendizaje	PSI1105	VIL106	10	2	villa; escuela; pide VIL101
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	2	Geometría I	MAT1305	VIL105	10	2	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	2	Práctica I: Educación Básica	EDU0338	VIL100P	10	2	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	3	Análisis de Datos	EYP1020	VIL200	10	1	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	3	Biología General	BIO155C	VIL201	10	1	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	4	Currículum y Organización Educativa	FEU2000	VIL206	10	2	villa; la piden VIL301; escuela; pide VIL102
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	4	Literatura para Niños	EDU0322	VIL207	10	2	villa; escuela; pide VIL108
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	4	Didáctica de las Ciencias Sociales I	EBA4650	VIL100D	10	2	villa; la piden VIL102P; escuela; pide VIL104,VIL203
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	4	Química General	QIM100	VIL107	10	2	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	5	Didáctica de la Matemática I	EBA4150	VIL110D	10	1	villa; la piden VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	5	Didáctica de las Ciencias Naturales I	EBA4550	VIL120D	10	1	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	5	Práctica II: Educación Básica	EDU0339	VIL101P	10	1	villa; la piden VIL401,VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	6	Física para Ciencias	FIS109C	VIL300	10	2	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	6	Evaluación en Educación Básica	EDU0319	VIL301	10	2	villa; la piden VIL102P; escuela; pide VIL206,VIL3004
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	6	Geografía de Chile	GEO1006	VIL302	10	2	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	7	Didáctica de la Matemática II	EDU0149	VIL111D	10	1	villa; la piden VIL401,VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	7	Didáctica de las Ciencias Naturales II	EDU0151	VIL121D	10	1	villa; la piden VIL401,VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	7	Diversidad e Inclusión en Educación	EDU0317	VIL303	10	1	villa; la piden VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	7	Didáctica de la Geografía	EDU0335	VIL101D	10	1	villa; la piden VIL401,VIL102P; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	8	Práctica III: Educación Básica	EDU0340	VIL102P	10	2	villa; escuela; pide VIL301,VIL100D,VIL101D
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	9	Gestión y Liderazgo en el Aula	EDU0316	VIL500	10	1	villa; escuela
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	9	Práctica Profesional I	AGE2000				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-GENERAL-BASICA-CAMPUS-VILLARRICA	10	Práctica Profesional II	COM791				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PERIODISMO	2	Metodología de la Investigación Social	SOL126C	SOL126S	10	1	otra paridad; la piden COM3501
+UC-PERIODISMO	4	Estadística	AAC201	EYP230P	10	1 y 2	revisión manual
+UC-PERIODISMO	6	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-PERIODISMO	8	Derecho de la Comunicación	DEL307	DEL318	10	1 y 2	equivale a DEL307
+UC-PERIODISMO	9	Seminario de Investigación	BIO258	COM3501	10	1 y 2	escuela; de otra carrera; pide COM114,SOL126S
+UC-PERIODISMO	9	Análisis Comparado de Periodismo	COM212	COM3502	10	1 y 2	escuela; equivale a COM212; pide COM211,COM209,COM206
+UC-PERIODISMO	9	Taller de Periodismo Avanzado		COM3503	10	1 y 2	escuela; pide COM206,COM209,COM211
+UC-PERIODISMO	9	Práctica Profesional	ACT191B	COM290	0	1 y 2	escuela; pide COM206,COM209,COM211
+UC-PLANIFICACION-URBANA	1	Taller de Introducción a la Planificación Urbana		IEU2101	15	1	escuela
+UC-PLANIFICACION-URBANA	1	Ciudad, Urbanización y Urbanismo		IEU2102	10	1	escuela
+UC-PLANIFICACION-URBANA	1	Introducción a la Economía	ICS1513	EAE105A	10	1 y 2	revisión manual
+UC-PLANIFICACION-URBANA	2	Estadística	AAC201				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PLANIFICACION-URBANA	3	Sistemas de Información Geográfica	AGL011				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PLANIFICACION-URBANA	3	Geografía Física General	GEO1003	GEO104	10	1 y 2	equivale a GEO1003
+UC-PLANIFICACION-URBANA	4	Técnicas de Representación Espacial	IEU2035	IEU2065	10	1	otra paridad; escuela
+UC-PLANIFICACION-URBANA	5	Laboratorio de Evaluación Ambiental Urbana	IEU2037	IEU2066	10	2	otra paridad; escuela; equivale a IEU2037; pide IEU2060,IEU2031
+UC-PLANIFICACION-URBANA	7	Taller de Planificación Urbana Estratégica		IEU3212	15	1	escuela
+UC-PLANIFICACION-URBANA	8	Taller de Integración Interdisciplinar	DNO1081				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PLANIFICACION-URBANA	10	Práctica Profesional	ACT191B				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PUBLICIDAD	2	Metodología de la Investigación Social	SOL126C	SOL126S	10	1	revisión manual
+UC-PUBLICIDAD	3	Estadística	AAC201	EYP230P	10	1 y 2	la piden COM410,COM408
+UC-PUBLICIDAD	7	Derecho de la Comunicación	DEL307	DEL318	10	1 y 2	equivale a DEL307
+UC-PUBLICIDAD	8	Práctica Profesional	ACT191B	COM490	0	1 y 2	escuela; pide COM411,COM413,COM412
+UC-QUIMICA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM102B,QIM106B,QIM109B; escuela; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-QUIMICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden EYP2310,MAT1220; pide MAT1004,MAT1012,MAT1289
+UC-QUIMICA	2	Física I	ESM02FS	FIZ010C	10	2	revisión manual
+UC-QUIMICA	3	Química Orgánica I	QIM102	QIM102B	10	1 y 2	la piden QIM103A; escuela; pide QIM100,QIM100A,QIM109
+UC-QUIMICA	3	Cálculo II	MAT1620	MAT1220	10	1 y 2	revisión manual
+UC-QUIMICA	3	Física II	ESM03FS	FIZ020C	10	1	revisión manual
+UC-QUIMICA	4	Química Inorgánica I	QIM106	QIM106B	10	1 y 2	la piden QIM107B; escuela; equivale a QIM106; pide QIM100,QIM100A,QIM109
+UC-QUIMICA	4	Química Analítica I	QIM109A	QIM109B	10	1 y 2	la piden QIM110A; escuela; equivale a QIM109A; pide EYP2310,QIM100A,BIO242C
+UC-QUIMICA	4	Química Orgánica II	QIM103	QIM103A	10	1 y 2	la piden QIM104A,QIM117B; escuela; equivale a QIM103; pide QIM102A,QIM102B
+UC-QUIMICA	5	Química Inorgánica II	QIM107	QIM107B	10	1 y 2	la piden QIM108A; escuela; equivale a QIM107; pide QIM106,QIM106A,QIM106B
+UC-QUIMICA	5	Laboratorio de Química Orgánica	QIM104	QIM104A	10	1 y 2	la piden QIM105B; escuela; equivale a QIM104; pide QIM103,QIM103A
+UC-QUIMICA	5	Química-Física I		QIM114B	10	1 y 2	la piden QIM115; escuela; pide FIZ1111,FIZ020C,MAT1516
+UC-QUIMICA	6	Química Inorgánica III	QIM108	QIM108A	10	1 y 2	la piden QIM500; escuela; equivale a QIM108; pide QIM107,QIM107B,QIM107A
+UC-QUIMICA	6	Síntesis Orgánica	QIM105	QIM105B	10	1 y 2	escuela; equivale a QIM105; pide QIM104,QIM104A
+UC-QUIMICA	7	Electroquímica	QIM118	QIM118A	10	1 y 2	escuela; equivale a QIM118; pide QIM110A,QIM111
+UC-QUIMICA	8	Tesis de Grado	FIL166	QIM119A	40	1 y 2	escuela
+UC-QUIMICA	9	Química Analítica Aplicada	QIM112	QIM112A	10	1 y 2	escuela; equivale a QIM112; pide QIM111,QIM111A
+UC-QUIMICA	10	Práctica Profesional	ACT191B	QIM510B	10	1 y 2	escuela; pide QIM300,QIM300B
+UC-QUIMICA-Y-FARMACIA	1	Introducción a las Ciencias Farmacéuticas	QFF1120	QIF100B	0	1	la piden QIF115A; escuela
+UC-QUIMICA-Y-FARMACIA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM102B,QIM109B; escuela; equivale a QIM100A; pide QIM100I,QIM100,QIM109
+UC-QUIMICA-Y-FARMACIA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden EYP2310; pide MAT1004,MAT1012,MAT1289
+UC-QUIMICA-Y-FARMACIA	3	Química Orgánica I	QIM102	QIM102B	10	1 y 2	la piden QIM103A; escuela; pide QIM100,QIM100A,QIM109
+UC-QUIMICA-Y-FARMACIA	3	Botánica y Farmacognosia	QFF2011	QIF115A	10	1 y 2	escuela; pide QIF117,QIM100A,QIF100B
+UC-QUIMICA-Y-FARMACIA	4	Química Orgánica II	QIM103	QIM103A	10	1 y 2	la piden QIM104A; escuela; equivale a QIM103; pide QIM102A,QIM102B
+UC-QUIMICA-Y-FARMACIA	4	Química Analítica I	QIM109A	QIM109B	10	1 y 2	escuela; equivale a QIM109A; pide EYP2310,QIM100A,BIO242C
+UC-QUIMICA-Y-FARMACIA	5	Laboratorio de Química Orgánica	QIM104	QIM104A	10	1 y 2	la piden QIF101A; escuela; equivale a QIM104; pide QIM103,QIM103A
+UC-QUIMICA-Y-FARMACIA	5	Fisiopatología	BIO404C	MEB203B	10	1	la piden QIF150,QIF118A
+UC-QUIMICA-Y-FARMACIA	6	Microbiología e Inmunología	BIO145	BIO145C	10	2	equivale a BIO145; pide BIO135C,QIM117
+UC-QUIMICA-Y-FARMACIA	6	Fármaco-Química I	QFF3702	QIF101A	10	1 y 2	la piden QIF102A,QIF107; escuela; pide QIM104,QIM104A,QIM150
+UC-QUIMICA-Y-FARMACIA	6	Farmacocinética y Bio-farmacia	QIF104	QIF104A	10	1 y 2	la piden QIF105A; escuela; equivale a QIF104; pide QIM150,QIM150A,QQF360A
+UC-QUIMICA-Y-FARMACIA	6	Farmacología I	BIO264	QIF150	10	1 y 2	la piden QIF102A,QIF116,QIF118A,MEB231Q; escuela; pide MEB203B,QIM117,BIO257C
+UC-QUIMICA-Y-FARMACIA	7	Fármaco-Química II	QIF102	QIF102A	10	1 y 2	la piden QIF108,QIF103A,QIF113A,QIF109A; escuela; equivale a QIF102; pide QIF101,BIO264C,QIF150
+UC-QUIMICA-Y-FARMACIA	7	Tecnología Farmacéutica I	QFF3701	QIF105A	10	1 y 2	la piden QIF400,QIF106A,QIF113A,QIF114A; escuela; pide QIF104A,QIM111
+UC-QUIMICA-Y-FARMACIA	7	Farmacología II	BIO265	QIF116	10	1 y 2	la piden QIF108,QIF400,QIF110A,QIF111A; escuela; pide BIO264C,QIF150
+UC-QUIMICA-Y-FARMACIA	7	Bioquímica Clínica	QIF118	QIF118A	10	1 y 2	la piden QIF110A; escuela; de otra carrera; equivale a QIF118; pide MEB203B,QIF150,QIM117
+UC-QUIMICA-Y-FARMACIA	8	Tesis de Grado	FIL166	QIF400	40	1 y 2	escuela; pide QIF105,BIO265C,QIF116
+UC-QUIMICA-Y-FARMACIA	9	Fármaco-Química III	QIF103	QIF103A	10	1 y 2	la piden QIF111A,QIF112A; escuela; equivale a QIF103; pide QIF102,QIF102A
+UC-QUIMICA-Y-FARMACIA	9	Farmacia Clínica y Atención Farmacéutica	QIF110	QIF110A	10	1 y 2	la piden QIF112A; escuela; restricción; equivale a QIF110; pide QIF108,QIF118A,QIF116
+UC-QUIMICA-Y-FARMACIA	9	Farmacología III	QFF3903	QIF111A	10	1 y 2	la piden QIF112A; escuela; pide QIF103,BIO265C,QIF116
+UC-QUIMICA-Y-FARMACIA	9	Tecnología Farmacéutica II	QIF106	QIF106A	10	1 y 2	escuela; equivale a QIF106; pide QIF105,QIF105A
+UC-QUIMICA-Y-FARMACIA	9	Práctica Profesional I	AGE2000	QIF113A	0	1 y 2	escuela; pide QIF105,QIF102,QIF102A
+UC-QUIMICA-Y-FARMACIA	10	Salud Pública para Química y Farmacia	MEB230Q	MEB231Q	5	2	equivale a MEB230Q; pide BIO264C,EYP2310,QIF150
+UC-QUIMICA-Y-FARMACIA	10	Internado Clínico	QIF112	QIF112A	10	1 y 2	escuela; restricción; equivale a QIF112; pide QIF111A,QIF103A,QIF110A
+UC-QUIMICA-Y-FARMACIA	10	Farmacia Privada	QIF109	QIF109A	10	1 y 2	escuela; equivale a QIF109; pide QIF102,QIF102A
+UC-QUIMICA-Y-FARMACIA	10	Práctica Profesional II	COM791	QIF114A	0	1 y 2	escuela; pide QIF105,QIF102,QIF102A
+UC-SOCIOLOGIA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden SOL515; pide MAT1004,MAT1012,MAT1289
+UC-SOCIOLOGIA	7	Introducción a las Políticas Públicas	AQF3204	GOB1001	10	1	revisión manual
+UC-SOCIOLOGIA	8	Evaluación de Proyectos Sociales	SOL190	TSL497	10	2	equivale a SOL190
+UC-TEOLOGIA	1	Introducción a la Filosofía	FIL026	FIL109T	10	1	revisión manual
+UC-TEOLOGIA	1	Lógica	FIL011	FIL111T	10	1	revisión manual
+UC-TEOLOGIA	1	Historia de la Filosofía Antigua	FIL021	FIL119T	10	1	revisión manual
+UC-TEOLOGIA	1	Teoría del Conocimiento	FIL027	FIL112T	10	1	revisión manual
+UC-TEOLOGIA	1	Griego I	ILO2004	TBI011	15	1	revisión manual
+UC-TEOLOGIA	2	Metafísica	FIL014	FIL116T	10	2	revisión manual
+UC-TEOLOGIA	2	Antropología Filosófica	FIL013	FIL113T	10	2	revisión manual
+UC-TEOLOGIA	2	Historia de la Filosofía Medieval	FIL022	FIL123T	10	2	revisión manual
+UC-TEOLOGIA	2	Griego II	ILO2005	TBI012	10	2	revisión manual
+UC-TEOLOGIA	3	Filosofía Social	FIL019	FIL115T	10	1	revisión manual
+UC-TEOLOGIA	3	Historia de la Filosofía Moderna	FIL023	FIL122T	10	1	revisión manual
+UC-TEOLOGIA	4	Ética	COM118	FIL114T	10	2	revisión manual
+UC-TEOLOGIA	4	Historia de la Filosofía Contemporánea	FIL024	FIL214T	10	2	revisión manual
+UC-TEOLOGIA	5	Pastoral Fundamental	TAP041	TEP011	10	1	revisión manual
+UC-TEOLOGIA	5	Historia de la Iglesia Antigua y Medieval		TBH043	10	1	revisión manual
+UC-TEOLOGIA	6	Teología Fundamental	TTF010	TBF015	10	2	revisión manual
+UC-TEOLOGIA	7	Eclesiología	TBD017	TBD022	10	1	escuela
+UC-TEOLOGIA	8	Moral Fundamental	TAM029	TBM038	10	2	revisión manual
+UC-TEOLOGIA	9	Antropología Teológica	TAD022	TBD025	10	1	escuela
+UC-TEOLOGIA	10	Derecho Sacramental	TAJ040	TBJ046	15	2	revisión manual
+UC-TEOLOGIA	10	Moral Social	TAM032	TBM037	10	2	equivale a TAM032
+UC-TERAPIA-OCUPACIONAL	2	Física	ESM01FS				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-TERAPIA-OCUPACIONAL	2	Fisiología	BIO135C	BIO135T	10	2	revisión manual
+UC-TERAPIA-OCUPACIONAL	3	Fisiopatología General y de Sistemas	MEB203C	MET301A	10	1	escuela
+UC-TERAPIA-OCUPACIONAL	4	Farmacología	BIO272	MET401A	5	2	la piden OCU802A; escuela; restricción; pide MET101A
+UC-TERAPIA-OCUPACIONAL	4	Bioestadística	BIO230C	MET402A	10	2	la piden MET801A; escuela; restricción; pide MAT1000
+UC-TERAPIA-OCUPACIONAL	4	Alteraciones del Sistema Nervioso en Niños y Adolescentes	MEF204A	MET403A	10	2	escuela; restricción; pide CSS302A
+UC-TERAPIA-OCUPACIONAL	5	Semiología y Anamnesis para Ciencias de la Salud	MEK301A	OCU502A	5	1	la piden OCU602A; escuela
+UC-TERAPIA-OCUPACIONAL	5	Salud Pública	ENF1212	MET501A	5	1	escuela
+UC-TERAPIA-OCUPACIONAL	5	Alteraciones del Sistema Nervioso en Adultos	MEF301A	MET503A	10	1	la piden MET601A; escuela
+UC-TERAPIA-OCUPACIONAL	6	Bioética	BIO131E	CSS601A	10	2	restricción; pide FIL2001,FIL183,FIL184
+UC-TERAPIA-OCUPACIONAL	8	Gestión en Organizaciones de Salud	MEF401A	MET801A	5	2	la piden OCU901A,OCU902A,OCU903A,OCU904A; escuela; restricción; pide MET402A
+UC-TRABAJO-SOCIAL	1	Configuración de Problemas Sociales	TSL172	TSL172N	10	1	escuela
+UC-TRABAJO-SOCIAL	1	Desafíos del Trabajo Social (A+S)	TSL173	TSL173N	10	1	escuela
+UC-TRABAJO-SOCIAL	3	Estrategias de Producción y Análisis de Datos Cualitativos (A+S)	TSL271	TSL271N	10	1	escuela
+UC-TRABAJO-SOCIAL	5	Diseño y Evaluación de Intervenciones Sociales (A+S)	TSL331	TSL331N	10	1	la piden TSL334; escuela
+UC-TRABAJO-SOCIAL	7	Diseño de Proyectos Sociales (A+S)	TSL493	TSL493N	10	1	la piden TSL497; escuela
+UC-TRABAJO-SOCIAL	10	Práctica Profesional	ACT191B				revisión manual: la del nombre es de otra escuela y no consta la propia
