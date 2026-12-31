@@ -149,22 +149,32 @@ chk('y elegir el major también se deshace entero',run("S.carrera")==='FIC'&&run
 
 // ── Llevar un ramo con el dedo ──────────────────────────────────────────────
 run('limpio()');
-const cartas=ancho=>run(`(()=>{const a=globalThis.innerWidth;globalThis.innerWidth=${ancho};const h=planColumnasFuturas(_planCarrera).join('');globalThis.innerWidth=a;return h;})()`);
-chk('en el teléfono se lleva con el dedo y en computador con el arrastre del sistema',cartas(390).includes('data-mueve')&&!cartas(390).includes('draggable')&&cartas(1440).includes('draggable="true"')&&!cartas(1440).includes('data-mueve'));
+chk('todo ramo por tomar se puede llevar',run("planColumnasFuturas(_planCarrera).join('').includes('data-mueve')"));
 const dedo=run(`(()=>{
-  const oye={},pasa=[];let suena=null,previno=0;
+  const oye={};let suena=null,previno=0;
   const reloj=[globalThis.setTimeout,globalThis.clearTimeout];
   globalThis.setTimeout=f=>{suena=f;return 1;};globalThis.clearTimeout=()=>{suena=null;};
   const carta={dataset:{clave:'x'},addEventListener(){},removeEventListener(){}};
-  planConectarDedo({addEventListener:(n,f)=>{oye[n]=f;}},{tomar:()=>pasa.push('tomar'),soltar(){},dejar(){},limpiar(){}});
+  const lleva=planConectarArrastre({addEventListener:(n,f)=>{oye[n]=f;}});
   const toca=(n,x,y,dedos=1)=>oye[n]({target:{closest:()=>carta},touches:Array(dedos).fill({clientX:x,clientY:y}),cancelable:true,preventDefault(){previno++;},stopPropagation(){}});
   toca('touchstart',10,10);const espera=!!suena;toca('touchmove',12,13);const tiembla=!!suena;toca('touchmove',30,10);const desliza=!!suena;
   toca('touchstart',10,10,2);const dos=!!suena;
   [globalThis.setTimeout,globalThis.clearTimeout]=reloj;
-  return {espera,tiembla,desliza,dos,previno,pasa:pasa.length};
+  return {espera,tiembla,desliza,dos,previno,lleva:lleva()};
 })()`);
-chk('apretar espera, un temblor no lo corta y deslizar sigue recorriendo el tablero',dedo.espera&&dedo.tiembla&&!dedo.desliza&&dedo.previno===0&&dedo.pasa===0);
+chk('apretar espera, un temblor no lo corta y deslizar sigue recorriendo el tablero',dedo.espera&&dedo.tiembla&&!dedo.desliza&&dedo.previno===0&&!dedo.lleva);
 chk('con dos dedos no se levanta nada',!dedo.dos);
+
+const prueba=(n,s)=>run(`(()=>{const antes=JSON.stringify(S.planCarrera),x=planProbarMover(_planCarrera,planClave('${n}'),${s});return {...x,igual:antes===JSON.stringify(S.planCarrera)};})()`);
+chk('antes de soltar dice qué falta y no toca el plan',!prueba('Zeta Cuatro',0).cabe&&/^Necesita antes /.test(prueba('Zeta Cuatro',0).texto)&&prueba('Zeta Cuatro',0).igual);
+chk('y avisa si terminaría después',(x=>x.cabe&&/^Terminarías en /.test(x.texto))(prueba('Zeta Cuatro',run('_planCarrera.plan.semestres+1'))));
+
+// ── Áreas y orden ───────────────────────────────────────────────────────────
+const colores=run(`(()=>{const xs=[['Cálculo I','MAT1'],['Álgebra Lineal','MAT2'],['Programación','IIC1'],['Inteligencia Artificial','IIC2'],['Química para Ingeniería','QIM1'],['Desafíos','ING1']].map(([nombre,sigla])=>({nombre,sigla})),f=planColores(xs);return xs.map(x=>f(x.nombre,x.sigla));})()`);
+chk('el mismo departamento lleva el mismo color, aunque el nombre no diga el área',colores[0]===colores[1]&&colores[2]===colores[3]&&colores[0]!==colores[2]);
+chk('«Química para Ingeniería» es química y a nadie le toca el verde por descarte',colores[4]===run("colorDeFamilia('Química')")&&colores[5]&&colores[5]!=='#22c55e');
+chk('si casi toda la carrera es de una sola área, no se pinta',run("(()=>{const xs=Array.from({length:9},(_,i)=>({nombre:'Derecho Civil '+i,sigla:'DER'+i}));return planColores(xs)(xs[0].nombre,'DER0');})()")==='');
+chk('los OFG y electivos van al final, y lo de formación general justo antes',run("[['Apreciación Musical',false],['Filosofía: ¿para qué?',true],['Cálculo I',true],['Electivo',true],['Taller de Electivos Sociales',true]].map(x=>planAlFinal(...x)).join()")==='2,1,0,2,0');
 
 // ── Oferta del semestre que viene ───────────────────────────────────────────
 const falta=(sem,leidos,siglas)=>run(`planFaltaEnOferta({sigla:'TST1',semestre:${sem}},{leidos:{'2027-1':${leidos}},siglas:${JSON.stringify(siglas)}},'2027-1')`);
