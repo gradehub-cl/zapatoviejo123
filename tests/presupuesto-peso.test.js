@@ -97,7 +97,9 @@ const TOPES={
   // +2,7 KB (31-12-2026): la carta se dobla y sale como avión de papel (carta-avion.js).
   // No toca lo que baja al abrir.
   // +0,7 KB (31-12-2026): la carta que llega aterriza volando en su sobre. Igual, diferido.
-  'hojas.js':33.2*KB,
+  // +0,8 KB (31-12-2026): aceptar a un amigo junta las dos iniciales y dice qué ramos comparten
+  // (amistad-nueva.js). Igual, diferido.
+  'hojas.js':34*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,

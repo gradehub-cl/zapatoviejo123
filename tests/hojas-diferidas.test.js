@@ -22,7 +22,8 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // puede no haber llegado todavía.
 // La boleta del stand no es un toque: Inicio la pinta recién cuando hojas.js llegó.
 // Tampoco el sobre de la ficha: pintarCartaFicha espera a que el bundle esté.
-const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha'];
+// Ni el gesto al aceptar un amigo: si no llegó, queda el aviso de siempre.
+const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
@@ -33,6 +34,8 @@ for(const [bundle,fuentes] of Object.entries(orden)){
   }
 }
 chk('Inicio espera a hojas.js para pintar la boleta del stand',/cargarBundleDiferido\('hojas\.js'\)\.then\(ok=>\{if\(ok\)renderBoletaStandInicio\(\);\}\)/.test(leer('src/render-main/inicio.js')));
+chk('aceptar un amigo usa el gesto solo si hojas.js ya está',(leer('src/app/amigos-pantalla.js').match(/amistadNueva/g)||[]).length===2
+  &&leer('src/app/amigos-pantalla.js').includes('if(window.amistadNueva)return amistadNueva(id,nombre);showToast('));
 chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''),nombres.size>20&&!fuera.length);
 
 (async()=>{

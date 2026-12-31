@@ -2224,7 +2224,7 @@ async function accionGrupo(accion,{id,user,confirmado}={}){
 async function accionAmigos(accion,{id,user,confirmado}={}){
   const a=id&&(amigosListaCache||[]).find(x=>x.id===id),nombre=a?nombreAmigo(a):'@'+user;
   try{
-    if(accion==='aceptar'){await rpcAmigos('responder_amistad',{p_id:id,p_aceptar:true});if(typeof vibrar==='function')vibrar('exito');showToast(`Ahora son amigos con ${nombre}`);}
+    if(accion==='aceptar'){await rpcAmigos('responder_amistad',{p_id:id,p_aceptar:true});if(typeof vibrar==='function')vibrar('exito');if(window.amistadNueva)return amistadNueva(id,nombre);showToast('Ahora son amigos');}
     else if(accion==='rechazar')await rpcAmigos('responder_amistad',{p_id:id,p_aceptar:false});
     else if(accion==='cancelar')await rpcAmigos('eliminar_amistad',{p_id:id});
     else if(accion==='pedir'){
