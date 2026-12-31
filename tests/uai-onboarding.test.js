@@ -36,7 +36,7 @@ chk('el paso 5 pide el archivo del tenant que corresponda', /cargarMallasUC\(sel
 // selector, el botón se queda con el texto de cero ramos: "Continuar sin ramos"
 // encima de ocho ramos marcados (UAI Comercial 2°, 2026-09-24).
 chk('al llegar la malla se repinta también el botón',
-  /cargarMallasUC\(selectedTenant\)\.then\(ok=>\{if\(ok\)\{obRamosKey=null;if\(obStep===5\)obRender\(\);\}\}\)/.test(app));
+  /cargarMallasUC\(selectedTenant\)\.then\([^\n]*obMallaRespondio/.test(app)&&/function obMallaRespondio[\s\S]*?renderObCoursePicker\(\);[\s\S]*?obRender\(\);\n\}/.test(app));
 // El paso 5 decidía si mostrar el buscador mirando solo `mallaFor`, que para
 // la UAI está vacío: sus mallas viven en mallas-uai.js. Quedaba sin buscador y
 // diciendo "Aún no tenemos una malla verificada" (2026-09-24).

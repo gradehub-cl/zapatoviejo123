@@ -20,7 +20,7 @@ assert.match(app,/matchMedia\('\(pointer:coarse\)'\)\.matches\)HTMLSelectElement
 console.log('=== Enter en el onboarding ===');
 const campo=(id,tagName='INPUT')=>({id,tagName,bajo:0,blur(){this.bajo++;},focus(){ob.document.activeElement=this;}});
 const nombre=campo('ob-name'),apellido=campo('ob-apellido');let listo=false,avanzo=0;
-const ob={document:{activeElement:nombre,getElementById:id=>id==='ob-apellido'?apellido:null},obStep:1,obStepValid:()=>listo,obPasos:()=>[1,2],obRender:()=>{avanzo++;},completeOnboarding(){}};
+const ob={document:{activeElement:nombre,getElementById:id=>id==='ob-apellido'?apellido:null},obStep:1,obStepValid:()=>listo,obEsperaMalla:()=>false,obPasos:()=>[1,2],obRender:()=>{avanzo++;},completeOnboarding(){}};
 vm.createContext(ob);vm.runInContext(fuente('obEnterIncompleto')+fuente('obNext'),ob);
 vm.runInContext('obNext()',ob);
 assert.equal(ob.document.activeElement,apellido,'del nombre pasa al apellido');assert.equal(nombre.bajo,0,'sin bajar el teclado');
