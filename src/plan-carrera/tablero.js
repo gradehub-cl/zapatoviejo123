@@ -41,7 +41,7 @@ async function planProbarMajor(malla){
   if(malla===S.carrera)p.prueba=null;
   // Lo que ya ajustó (electivos, ramos marcados) vale igual en otro major.
   else p.prueba={carrera:malla,plan:copiarPlanCarrera({...planGuardado(planE()),carrera:malla}),aprobadosSinNota:planE().aprobadosSinNota};
-  p.ramo=p.si=null;p.suponer=new Set();p.ademas.clear();p.tableroX=null;p.estado='cargando';planPintar();
+  p.ramo=p.si=p.buscar=null;p.suponer=new Set();p.ademas.clear();p.tableroX=null;p.estado='cargando';planPintar();
   // Los majors vienen en el archivo de mallas, que con el plan común no se baja.
   const listo=mallaDeCarrera(S.tenant,malla)?true:await cargarMallasUC(S.tenant);
   if(!planCarreraVigente(p)||planE().carrera!==malla)return;
@@ -118,6 +118,7 @@ function planAlFinal(nombre,enMalla=true){
   const n=normName(nombre);
   return !enMalla||/^(electivo|optativo)\b|formacion general|\bofg\b/.test(n)?2:/^filosofia:? ?.?para que|teologic|^deportes?\b/.test(n)?1:0;
 }
+const planEsDeMalla=m=>!!m&&!m.agregado;
 const planCr=c=>typeof c==='number'?`${c} cr`:'';
 function planColumnasPasadas(p){
   const carpetas=(S.historial||[]).filter(h=>h&&(h.ramos||[]).length).map(h=>({h,cod:codigoPeriodo(h.label)||''}))
@@ -129,17 +130,17 @@ function planColumnasPasadas(p){
   // Todo ramo de la malla se abre: dice de dónde sale su marca y deja cambiarla.
   const abre=(r,id)=>r&&r.estado!=='no'?{accion:'ramo',arg:r.clave,id,sel:p.ramo===r.clave}:{};
   const out=[];
-  if(sueltos.length)out.push(planColumnaHTML({titulo:'Antes',detalle:planCuantos(sueltos.length,'aprobado','aprobados'),clase:'plc-pasada',cartas:sueltos.sort((a,b)=>planAlFinal(a.nombre)-planAlFinal(b.nombre)).map(r=>
+  if(sueltos.length)out.push(planColumnaHTML({titulo:'Antes',detalle:planCuantos(sueltos.length,'aprobado','aprobados'),clase:'plc-pasada',cartas:sueltos.sort((a,b)=>planAlFinal(a.nombre,!a.agregado)-planAlFinal(b.nombre,!b.agregado)).map(r=>
     planCartaHTML({area:p.color(r.nombre,r.sigla),clave:r.clave,nombre:r.nombre,sub:r.sigla||'',tipo:'hecha',estado:r.supuesto?'':'aprobado',marca:r.supuesto?'¿Lo aprobaste?':'',...abre(r,'d-'+r.clave)}))}));
   for(const {h,cod} of carpetas)out.push(planColumnaHTML({titulo:/-v$/.test(cod)||!cod?h.label:cod,detalle:planCuantos(h.ramos.length,'ramo','ramos'),clase:'plc-pasada',
-    cartas:h.ramos.filter(Boolean).map(r=>({r,m:deMalla(r)})).sort((a,b)=>planAlFinal(a.r.nombre,!!a.m)-planAlFinal(b.r.nombre,!!b.m)).map(({r,m})=>{const n=planNotaPasada(r,h.ramos);return planCartaHTML({area:m?p.color(m.nombre,m.sigla):'',clave:m?m.clave:planClave(r.nombre),nombre:r.nombre,sub:(m&&m.sigla)||r.sigla||'',...abre(m,`h-${h.id}-${m&&m.clave}`),estado:n?(n.aprobado?'aprobado':'reprobado'):(r.sigla&&deUC.has(r.sigla))||(m&&m.marca==='aprobado')?'aprobado':'',nota:n?n.texto:'',mal:!!n&&!n.aprobado,tipo:n&&!n.aprobado?'fallo':'hecha'});})}));
+    cartas:h.ramos.filter(Boolean).map(r=>({r,m:deMalla(r)})).sort((a,b)=>planAlFinal(a.r.nombre,planEsDeMalla(a.m))-planAlFinal(b.r.nombre,planEsDeMalla(b.m))).map(({r,m})=>{const n=planNotaPasada(r,h.ramos);return planCartaHTML({area:m?p.color(m.nombre,m.sigla):'',clave:m?m.clave:planClave(r.nombre),nombre:r.nombre,sub:(m&&m.sigla)||r.sigla||'',...abre(m,`h-${h.id}-${m&&m.clave}`),estado:n?(n.aprobado?'aprobado':'reprobado'):(r.sigla&&deUC.has(r.sigla))||(m&&m.marca==='aprobado')?'aprobado':'',nota:n?n.texto:'',mal:!!n&&!n.aprobado,tipo:n&&!n.aprobado?'fallo':'hecha'});})}));
   return out;
 }
 function planColumnaActual(p){
   const ramos=S.ramos||[];
   if(!ramos.length)return '';
   const deMalla=r=>p.plan.todos.find(t=>planRamoEnCurso(S,t)===r);
-  const cartas=ramos.map(r=>({r,m:deMalla(r)})).sort((a,b)=>planAlFinal(a.r.nombre,!!a.m)-planAlFinal(b.r.nombre,!!b.m)).map(({r,m})=>{
+  const cartas=ramos.map(r=>({r,m:deMalla(r)})).sort((a,b)=>planAlFinal(a.r.nombre,planEsDeMalla(a.m))-planAlFinal(b.r.nombre,planEsDeMalla(b.m))).map(({r,m})=>{
     const x=(p.impacto||[]).find(i=>planRamoEnCurso(S,i)===r),avg=ramoAvg(r),va=planComoVa(r);
     const toca=x&&!(va&&(va.aprobado||va.reprobado)),nota=avg===null?'':fmtNotaRamo(r,avg);
     return planCartaHTML({area:m?p.color(m.nombre,m.sigla):'',clave:x?x.clave:planClave(r.nombre),nombre:r.nombre,sub:r.sigla||'',nota,mal:!!va&&va.nivel==='mal',tipo:'ahora',estado:va&&va.aprobado?'aprobado':va&&va.reprobado?'reprobado':'',
@@ -150,29 +151,32 @@ function planColumnaActual(p){
 }
 function planColumnasFuturas(p){
   const plan=p.plan;
-  if(!plan.pos||!plan.tareas.length)return [];
+  if(!plan.pos)return [];
   const pausas=plan.opciones.pausas,tope=plan.opciones.tope,arrastra=!p.suponer.size;
+  // Mientras supone que reprueba algo, el plan es de mentira: no se le suma nada.
+  const mas=periodo=>arrastra?`<button type="button" class="plc-sumar" data-pc="agregar" data-pc-arg="${esc(periodo)}" data-pc-id="mas-${esc(periodo)}" aria-label="Agregar un ramo a ${esc(periodo)}" ${p.buscar&&p.buscar.periodo===periodo?'aria-current="true"':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_MAS}</svg>Agregar ramo</button>`:'';
+  if(!plan.tareas.length)return planFaltaMajor()?[]:[planColumnaHTML({titulo:plan.primero,detalle:'Sin ramos por tomar',cartas:[],pie:mas(plan.primero)})];
   const out=plan.periodos.map((periodo,s)=>{
     const van=plan.tareas.map((_,i)=>i).filter(i=>plan.pos[i]<=s&&s<plan.pos[i]+planDura(plan.tareas[i]))
-      .sort((a,b)=>planAlFinal(plan.tareas[a].nombre)-planAlFinal(plan.tareas[b].nombre)||(plan.tareas[a].semestre||99)-(plan.tareas[b].semestre||99)||a-b);
+      .sort((a,b)=>planAlFinal(plan.tareas[a].nombre,!plan.tareas[a].agregado)-planAlFinal(plan.tareas[b].nombre,!plan.tareas[b].agregado)||(plan.tareas[a].semestre||99)-(plan.tareas[b].semestre||99)||a-b);
     const carga=van.reduce((n,i)=>n+plan.tareas[i].creditos,0),pausa=pausas.has(s);
     const cartas=van.map(i=>{
       const t=plan.tareas[i],antes=plan.antes&&plan.antes[i];
       if(t.electivo)return planCartaHTML({nombre:'Electivo',sub:planCr(plan.conCreditos?t.creditos:null),tipo:'electivo',accion:'electivos',id:t.clave});
       const marca=t.reprobado?'Lo repites':Number.isInteger(antes)&&antes!==plan.pos[i]?`Antes ${plan.periodos[antes]}`:p.ruta&&p.ruta.claves.has(i)?'Clave':'';
-      return planCartaHTML({area:p.color(t.nombre,t.sigla),clave:t.clave,nombre:t.nombre,sub:[t.sigla,planCr(t.creditosReales)].filter(Boolean).join(' · '),tipo:'plan'+(t.quiere!==undefined?' plc-carta-puesta':''),marca,
+      return planCartaHTML({area:p.color(t.nombre,t.sigla),clave:t.clave,nombre:t.nombre,sub:[t.sigla,planCr(t.creditosReales)].filter(Boolean).join(' · ')||(t.agregado?'Lo agregaste tú':''),tipo:'plan'+(t.quiere!==undefined?' plc-carta-puesta':''),marca,
         accion:'ramo',arg:t.clave,id:'r-'+t.clave,sel:p.ramo===t.clave,arrastra:arrastra&&plan.pos[i]===s});
     });
     return planColumnaHTML({titulo:periodo,s,clase:pausa?'plc-libre':'',barra:pausa?null:carga/tope,cartas,
       detalle:pausa?'Libre':plan.conCreditos?`${carga} de ${tope} créditos`:`${carga} de ${planCuantos(tope,'ramo','ramos')}`,
-      pie:`<button type="button" class="plc-enlace plc-pausa" data-pc="pausa" data-pc-arg="${esc(periodo)}" data-pc-id="p-${esc(periodo)}" aria-label="${pausa?`Volver a usar ${esc(periodo)}`:`Dejar libre ${esc(periodo)} por intercambio o pausa`}">${pausa?'Volver a usar':'Dejar libre'}</button>`});
+      pie:`${pausa?'':mas(periodo)}<button type="button" class="plc-enlace plc-pausa" data-pc="pausa" data-pc-arg="${esc(periodo)}" data-pc-id="p-${esc(periodo)}" aria-label="${pausa?`Volver a usar ${esc(periodo)}`:`Dejar libre ${esc(periodo)} por intercambio o pausa`}">${pausa?'Volver a usar':'Dejar libre'}</button>`});
   });
   // Donde soltar un ramo para alargar la carrera; se ve solo al arrastrar.
   if(arrastra){const s=plan.semestres;out.push(planColumnaHTML({titulo:planPeriodos(plan.primero,s+1)[s],detalle:'Un semestre más',s,clase:'plc-extra',cartas:[]}));}
   return out;
 }
 function planTableroHTML(p){
-  p.color=planColores(p.plan.todos);
+  p.color=planColores(p.plan.todos.filter(r=>!r.agregado));
   return `<div class="plc-mesa"><div class="plc-cabezas" aria-hidden="true"><div><div></div></div></div><div class="plc-tablero" role="group" aria-label="Tu carrera, semestre a semestre" tabindex="0"><div class="plc-cols"><svg class="plc-lineas" aria-hidden="true"></svg>${[...planColumnasPasadas(p),planColumnaActual(p),...planColumnasFuturas(p)].join('')}</div></div></div>`;
 }
 
@@ -259,7 +263,7 @@ function planFoto(p,caja){
 // Entrar a un ramo viene de la derecha y volver, de la izquierda. En computador
 // cambia solo el panel. Con movimiento reducido queda el fundido.
 function planAnimarCambio(p,caja,antes){
-  p.pintado=p.estado;p.vista=p.si!==null?'si '+p.si:p.ramo!==null?'ramo '+p.ramo:'';
+  p.pintado=p.estado;p.vista=p.buscar?'buscar '+p.buscar.periodo:p.si!==null?'si '+p.si:p.ramo!==null?'ramo '+p.ramo:'';
   if(typeof caja.animate!=='function'||!antes.estado)return;
   const quieto=movimientoReducido(),curva=curvaMovimiento('--motion-base');
   if(antes.estado!==p.estado){caja.animate([{opacity:.35},{opacity:1}],curva);return;}
@@ -466,7 +470,7 @@ function planVerCabezas(){
 function planBarraApp(p){
   const b=document.querySelector('#modal-content>.hoja-barra .hoja-barra-izq button');
   if(!b)return;
-  const atras=!p.ancho&&(p.si!==null||p.ramo!==null);
+  const atras=!p.ancho&&(!!p.buscar||p.si!==null||p.ramo!==null);
   b.onclick=()=>PLAN_ACCIONES[atras?'volver':'cerrar']();
   b.classList.toggle('hoja-volver',atras);b.classList.toggle('hoja-cerrar',!atras);
   b.setAttribute('aria-label',atras?'Volver':'Cerrar');
