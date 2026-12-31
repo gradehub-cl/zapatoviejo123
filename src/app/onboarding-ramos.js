@@ -1,13 +1,41 @@
 function obRamosActuales(){if(typeof obVerano!=='undefined'&&obVerano)return [];return ((mallaDeCarrera(selectedTenant,selectedCarrera)||{})[selectedSem]||[]);}
+function claveObRamos(){return [selectedTenant,selectedCarrera,selectedSem].join(':');}
+// La malla de esta carrera vive en un archivo aparte que todavía no llega.
+function obMallaPorTraer(){return !!selectedCarrera&&!!ARCHIVO_MALLAS[selectedTenant]&&!(mallaFor(selectedTenant)||{})[selectedCarrera]&&!mallasExtraDe(selectedTenant);}
+const OB_ESPERA_MALLA_MS=6000;
+let obMallaPedida='',obMallaEstado='';
+// Lo elegido viene de antes (borrador): al llegar la malla no se vuelve a sugerir.
+let obRamosPropios=false;
+function obEsperaMalla(){return obStep===5&&!obVerano&&!obRamosPropios&&obMallaEstado==='espera'&&obMallaPedida===claveObRamos()&&obMallaPorTraer();}
+function obMallaRespondio(key,estado){
+  if(obMallaPedida!==key)return;
+  obMallaEstado=estado;
+  if(claveObRamos()!==key)return;
+  // Los sugeridos se suman a lo que alcanzó a agregar mientras esperaba.
+  if(estado==='lista'&&obRamosKey===key&&!obRamosPropios){
+    const mios=obRamos;
+    obRamos=obRamosActuales().map(nombre=>({nombre,manual:false}));
+    mios.forEach(r=>{if(!obTieneRamo(r.nombre,r.sigla))obRamos.push(r);});
+  }
+  if(obStep!==5)return;
+  const antes=document.activeElement,id=antes&&antes.id,texto=antes&&antes.value;
+  renderObCoursePicker();
+  // Quien ya estaba buscando sigue escribiendo donde iba.
+  const campo=/^ob-(course-search|manual-name)$/.test(id||'')&&document.getElementById(id);
+  if(campo){campo.value=texto;campo.focus({preventScroll:true});campo.dispatchEvent(new Event('input'));}
+  obRender();
+}
 function prepararObRamos(){
-  const key=[selectedTenant,selectedCarrera,selectedSem].join(':');
+  const key=claveObRamos();
   // Traer la malla antes de decidir qué sugerir. Si no llega, el paso 5 muestra
   // el buscador sin sugerencias, que es como funcionan hoy estas carreras.
-  // Al llegar se repinta el paso entero y no solo el selector: el botón ya se
-  // había escrito con cero ramos, y decía "Continuar sin ramos" con la malla
-  // completa marcada encima.
-  if(selectedCarrera&&ARCHIVO_MALLAS[selectedTenant]&&!(mallaFor(selectedTenant)||{})[selectedCarrera]&&!mallasExtraDe(selectedTenant)){
-    cargarMallasUC(selectedTenant).then(ok=>{if(ok){obRamosKey=null;if(obStep===5)obRender();}});
+  // Mientras viaja, el paso lo dice y el botón espera (obEsperaMalla): ofrecía
+  // "Continuar sin ramos" con la malla en camino, y quien iba rápido terminaba
+  // sin ninguno.
+  if(obMallaPorTraer()&&obMallaPedida!==key){
+    obMallaPedida=key;obMallaEstado='espera';
+    const reloj=setTimeout(()=>{if(obMallaPedida===key&&obMallaEstado==='espera')obMallaRespondio(key,'lenta');},OB_ESPERA_MALLA_MS);
+    cargarMallasUC(selectedTenant).then(ok=>{clearTimeout(reloj);obMallaRespondio(key,ok?'lista':'fallo');});
   }
   // Lo mismo con las pautas del consenso: el buscador las ofrece en cuanto llegan.
   if(!consensoCargado(selectedTenant)){
@@ -15,7 +43,7 @@ function prepararObRamos(){
     cargarConsenso(t).then(filas=>{if(filas&&filas.length&&obStep===5&&selectedTenant===t)obRender();});
   }
   if(key===obRamosKey)return;
-  obRamosKey=key;obManualOpen=false;
+  obRamosKey=key;obManualOpen=false;obRamosPropios=false;
   obRamos=obRamosActuales().map(nombre=>({nombre,manual:false}));
   renderObCoursePicker();
 }
@@ -128,6 +156,8 @@ function obSinCatalogo(){
   return Object.keys(mallaFor(selectedTenant)||{}).length===0&&!mallaDeCarrera(selectedTenant,selectedCarrera)&&!ARCHIVO_MALLAS[selectedTenant];
 }
 function obCoursePickerIntro(sugeridos){
+  if(obEsperaMalla())return 'Buscando los ramos de tu carrera…';
+  if(!sugeridos.length&&!obVerano&&obMallaPorTraer()&&/lenta|fallo/.test(obMallaEstado))return 'No alcanzamos a traer los ramos de tu carrera. Busca los de tu horario o agrégalos a mano.';
   if(selectedTenant==='uc'&&selectedCarrera==='ING-PC'&&selectedSem>=5){
     return 'Desde 5° Ingeniería UC se separa por major. Busca cada ramo por nombre o sigla de tu horario.';
   }
@@ -255,8 +285,8 @@ function renderObCoursePicker(){
   box.innerHTML=`
     <div class="course-picker">
       ${obFotoHorarioHTML()}
-      <p class="course-picker-intro">${obCoursePickerIntro(sugeridos)}</p>
-      ${!visibles.length?'':`
+      <p class="course-picker-intro" role="status">${obCoursePickerIntro(sugeridos)}</p>
+      ${!visibles.length?(obEsperaMalla()?'<div class="ob-ramos-espera" aria-hidden="true">'+'<i></i>'.repeat(5)+'</div>':''):`
       <div class="course-picker-section">
         <label class="modal-label">${sugeridos.length?`Sugeridos para ${selectedSem}°`:'Tu semestre'}</label>
         ${rows}

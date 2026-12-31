@@ -131,7 +131,7 @@ console.log('\n=== Onboarding: universidad primero ===');
   chk('cada onboarding parte en control',/function obIniciar\(\)\{\s*obOrdenUniversidadPrimero=false;/.test(flujo));
   chk('solo cambia si sigue en el primer paso',/v!=='universidad-primero'\|\|obTipo==='profesor'\|\|obStep!==1/.test(flujo));
   chk('espera a lo más 1,2 s',/OB_ESPERA_PRUEBA_MS=1200/.test(flujo));
-  chk('mientras decide, el paso no se ve',/#screen-onboard\.ob-decidiendo \.ob-wrap\{visibility:hidden;\}/.test(leer('styles.css')));
+  chk('mientras decide, el paso no se ve (el logo y el avance sí)',/#screen-onboard\.ob-decidiendo :is\(\.ob-step,\.ob-nav,\.ob-note\)\{visibility:hidden;/.test(leer('styles.css')));
 }
 
 console.log('\n=== Invitación a la app ===');
