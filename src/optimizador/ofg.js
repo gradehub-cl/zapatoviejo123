@@ -15,7 +15,7 @@ function optAreasTraer(periodo){
     if(error||!Array.isArray(data)||pedido!==_optAreas)return;
     const antes=pedido.lista.length;
     pedido.lista=data.map(x=>x&&x.area).filter(x=>typeof x==='string'&&x);
-    if(!antes&&pedido.lista.length&&document.getElementById('px-horarios'))proximoPintarHorarios();
+    if(!antes&&pedido.lista.length)optOfgPintar();
   }).catch(()=>{});
 }
 // Un curso por fila, con su mejor sección para este horario. Pura.
@@ -37,7 +37,10 @@ function optOfgFuera(){
   const {aprobadas,cursando}=requisitosDesdeEstado(S);
   return new Set([...aprobadas,...cursando,..._proximo.ramos.map(r=>r.sigla)]);
 }
-function optOfgHTML(c,periodo=proximoPeriodo()){
+// `opcion`: dentro de un ramo con opciones que se está llenando (opciones.js). Ahí van
+// todos los del área, calcen o no con el horario de ahora: el motor elige después.
+function optOfgHTML(c,periodo=proximoPeriodo(),opcion=false){
+  if(_proximo.armando&&!opcion)return '';
   if(!c||!PROXIMO_UNIVERSIDADES.has(S.tenant)||proximoOferta())return '';
   optAreasTraer(periodo);
   const areas=_optAreas.periodo===periodo?_optAreas.lista:[],o=_optOfg.periodo===periodo?_optOfg:{};
@@ -47,15 +50,15 @@ function optOfgHTML(c,periodo=proximoPeriodo()){
   if(o.estado==='cargando')cuerpo='<p role="status">Buscando cursos de esa área…</p>';
   else if(o.estado==='error')cuerpo='<p role="alert">No pudimos traer los cursos de esa área.</p><button type="button" class="btn-cancel opt-boton" data-opt-ofg="reintentar">Intentar de nuevo</button>';
   else if(o.area){
-    const lista=optOfgQueCalzan(optOfgFilas(),c,proximoPreferencias(),optOfgFuera()),ver=o.todos?lista:lista.slice(0,OPT_OFG_PRIMEROS),lleno=_proximo.ramos.length>=PROXIMO_MAX_RAMOS;
+    const lista=optOfgQueCalzan(optOfgFilas(),c,proximoPreferencias(),optOfgFuera()),ver=o.todos?lista:lista.slice(0,OPT_OFG_PRIMEROS),lleno=_proximo.ramos.length>=PROXIMO_MAX_OPCIONES||!opcion&&proximoUnidades().length>=PROXIMO_MAX_RAMOS;
     const total=new Set(o.filas.map(f=>f.sigla)).size;
-    cuerpo=lista.length?`<p role="status">${lista.length===1?'Calza 1':`Calzan ${lista.length}`} de ${optPlural(total,'curso','cursos')}${proximoHayAjustes()?' con tus ajustes':''}.</p>
-      <ul class="opt-ofg-lista">${ver.map(x=>`<li><span class="opt-ofg-texto"><b>${esc(x.nombre)}</b><span>${esc(x.sigla)} · secc. ${esc(x.seccion)}${Number(x.creditos)>0?` · ${esc(x.creditos)} créditos`:''}</span><span>${esc(proximoCuandoTexto(x.bloques))}${optOfgCupos(x)}</span>${x.suma?`<span>Te suma ${optPlural(x.suma,'día','días')}</span>`:''}</span>
+    cuerpo=lista.length?`<p role="status">${opcion?optPlural(lista.length,'curso','cursos'):`${lista.length===1?'Calza 1':`Calzan ${lista.length}`} de ${optPlural(total,'curso','cursos')}`}${proximoHayAjustes()?' con tus ajustes':''}.</p>
+      <ul class="opt-ofg-lista">${ver.map(x=>`<li><span class="opt-ofg-texto"><b>${esc(x.nombre)}</b><span>${esc(x.sigla)} · secc. ${esc(x.seccion)}${Number(x.creditos)>0?` · ${esc(x.creditos)} créditos`:''}</span><span>${esc(proximoCuandoTexto(x.bloques))}${optOfgCupos(x)}</span>${x.suma&&!opcion?`<span>Te suma ${optPlural(x.suma,'día','días')}</span>`:''}</span>
         <button type="button" class="btn-cancel" data-opt-ofg="${esc(x.sigla)}|${x.nrc}"${lleno?' aria-disabled="true"':''} aria-label="Agregar ${esc(x.nombre)}, sección ${esc(x.seccion)}">Agregar</button></li>`).join('')}</ul>
       ${ver.length<lista.length?`<button type="button" class="btn-cancel opt-boton" data-opt-ofg="todos">Ver los ${lista.length}</button>`:''}`
       :`<p role="status">${total?`Ningún curso de esta área calza con este horario${proximoHayAjustes()?' y tus ajustes':''}. Prueba con otra opción o con otra área.`:'No hay cursos de esta área en este período.'}</p>`;
   }
-  return `<section class="opt-porque opt-ofg px-num" aria-labelledby="opt-ofg-t"><h4 id="opt-ofg-t">OFG que calzan con este horario</h4>${elegir}${cuerpo}</section>`;
+  return `<section class="opt-porque opt-ofg px-num" aria-labelledby="opt-ofg-t"><h4 id="opt-ofg-t">${opcion?'O elige OFG por área':'OFG que calzan con este horario'}</h4>${elegir}${cuerpo}</section>`;
 }
 // Los cupos con su fecha si la lectura es vieja, igual que en los ramos elegidos.
 function optOfgCupos(x){
@@ -65,7 +68,8 @@ function optOfgCupos(x){
   return ` · ${viejo?'tenía ':''}${optPlural(x.cupos,'cupo','cupos')}`;
 }
 function optOfgPintar(foco){
-  if(document.getElementById('px-horarios'))proximoPintarHorarios();
+  if(_proximo.armando)proximoPintarRamos();
+  else if(document.getElementById('px-horarios'))proximoPintarHorarios();
   if(foco)document.querySelector(foco)?.focus({preventScroll:true});
 }
 async function optOfgArea(area){
@@ -87,19 +91,21 @@ async function optOfgArea(area){
 function optOfgAgregar(sigla,nrc){
   const p=_proximo,periodo=proximoPeriodo(),filas=_optOfg.filas.filter(f=>f.sigla===sigla),f=filas.find(x=>Number(x.nrc)===nrc);
   if(!f||p.ramos.some(r=>r.sigla===sigla))return;
-  if(p.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
-  const cuantos=proximoCuantos(p);
-  p.ramos.push({sigla,nombre:proximoNombreLimpio(f.nombre)});
+  if(!proximoCabe(p))return;
+  const cuantos=proximoCuantos(p),o=p.armando;
+  p.ramos.push({sigla,nombre:proximoNombreLimpio(f.nombre),...(o?{o}:{})});
   p.secciones.set(periodo+'|'+sigla,filas);
   p.seccionesHora=p.seccionesHora||new Map();p.seccionesHora.set(periodo+'|'+sigla,Date.now());
-  p.fijas={...p.fijas,[sigla]:{nrc}};
+  // Como opción no se fija la sección: se busca la que mejor calce.
+  if(!o)p.fijas={...p.fijas,[sigla]:{nrc}};
   // Si toma solo algunos, este es uno más y va sí o sí.
-  if(cuantos){p.cuantos=cuantos+1;p.seguros.add(sigla);}
+  if(cuantos&&!o){p.cuantos=cuantos+1;p.seguros.add(sigla);}
   Object.assign(p,{guardado:null,opcion:0,rearme:null});
   if(typeof track==='function')track('proximo_ofg_agregado',{});
   proximoPintarRamos();
+  if(o)proximoRecargarHorarios();
   optOfgPintar('[data-opt-area]');
-  showToast(`${proximoNombreLimpio(f.nombre)} quedó en tus ramos`);
+  showToast(`${proximoNombreLimpio(f.nombre)} quedó ${o?'como opción':'en tus ramos'}`);
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   document.addEventListener('change',e=>{if(e.target?.dataset&&'optArea' in e.target.dataset)optOfgArea(e.target.value);});

@@ -151,7 +151,7 @@ function aplicarBuscacursosPegado(leido){
   if(!siglas.length)return {error:leido.vacio?'BuscaCursos no encontró secciones en esa búsqueda.':leido.ilegibles?'No alcanzamos a leer las secciones. Copia la página completa y pégala de nuevo.':'Acá no hay secciones de BuscaCursos. Copia la página de resultados completa y pégala de nuevo.'};
   if(leido.periodo&&leido.periodo!==periodo)return {error:`Lo que pegaste es de ${pegarPeriodoTexto(leido.periodo)} y estás armando ${periodo}. Cambia el semestre en BuscaCursos y copia de nuevo.`};
   const elegidos=new Set(p.ramos.map(r=>r.sigla)),nuevos=siglas.filter(s=>!elegidos.has(s));
-  const agregar=nuevos.length<=3?nuevos.slice(0,Math.max(0,PROXIMO_MAX_RAMOS-p.ramos.length)):[];
+  const agregar=nuevos.length<=3?nuevos.slice(0,Math.max(0,Math.min(PROXIMO_MAX_RAMOS-proximoUnidades(p).length,PROXIMO_MAX_OPCIONES-p.ramos.length))):[];
   const usar=siglas.filter(s=>elegidos.has(s)||agregar.includes(s));
   if(!usar.length)return {error:nuevos.length>3?'Vienen muchos ramos y ninguno es de los tuyos. Agrégalos a tu lista o busca por sigla.':`Ya tienes ${PROXIMO_MAX_RAMOS} ramos. Quita uno para agregar otro.`};
   for(const s of agregar)p.ramos.push({sigla:s,nombre:leido.porSigla.get(s)[0].nombre});
