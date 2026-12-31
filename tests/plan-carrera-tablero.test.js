@@ -97,6 +97,46 @@ chk('lo que solo suponemos no se marca',run("carta(pasada(),'Zeta Uno').includes
 run("PLAN_ACCIONES.todos()");
 chk('hasta que la persona lo confirma',run("carta(pasada(),'Zeta Uno').includes('plc-marca-si')"));
 
+// ── Marcar y sacar ──────────────────────────────────────────────────────────
+// Lucas, 31-12-2026: marcó un ramo como aprobado y no lo podía sacar.
+run(`
+  var deshacer=null;showToast=(m,_,a)=>{avisos.push(m);deshacer=a&&a.alTocar;};
+  var estado=n=>_planCarrera.plan.todos.find(r=>r.nombre===n).estado,ver=n=>{_planCarrera.ramo=planClave(n);return planRamoHTML(_planCarrera);};
+  var limpio=()=>{S.historial=[];S.registroUC=null;S.aprobadosSinNota={};delete S.planCarrera;S.ramos=[{id:'c',nombre:'Zeta Dos',sigla:'TST1002',color:'#000',creditos:10,categorias:[]}];_planCarrera=planCarreraInicial();_planCarrera.estado='listo';_planCarrera.requisitos=new Map([['TST1004',{sigla:'TST1004',prerrequisitos:'TST1003'}],['TST2001',{sigla:'TST2001',prerrequisitos:null}]]);planRehacer();};
+  S.carrera='FIC';limpio();var om=planClave('Omega');PLAN_ACCIONES.aprobado(om);
+`);
+chk('«Ya lo aprobé» lo saca del plan y lo saben el armador y el Historial',run("estado('Omega')")==='aprobado'&&run("'TST2001' in S.aprobadosSinNota&&requisitosDesdeEstado(S).aprobadas.has('TST2001')"));
+chk('su carta se puede tocar y ofrece sacarlo',run("carta(pasada(),'Omega').includes('data-pc=\"ramo\"')&&ver('Omega').includes('data-pc=\"falta\"')"));
+run('PLAN_ACCIONES.falta(om)');
+chk('sacarlo lo devuelve al plan sin dejar rastro',run("estado('Omega')")==='falta'&&run("!('TST2001' in S.aprobadosSinNota)&&!(S.planCarrera||{}).estados"));
+run('deshacer()');
+chk('«Deshacer» repone la marca',run("estado('Omega')")==='aprobado');
+run("PLAN_ACCIONES.deshacer(om);PLAN_ACCIONES.no(om)");
+chk('«No lo voy a tomar» se puede deshacer desde el aviso y desde la lista',run("estado('Omega')")==='no'&&run("planOtrosHTML(_planCarrera).includes('data-pc=\"deshacer\"')")&&run("deshacer();estado('Omega')")==='falta');
+chk('un ramo supuesto se confirma o se corrige en su carta',run("ver('Zeta Uno').includes('data-pc=\"aprobado\"')&&ver('Zeta Uno').includes('data-pc=\"falta\"')"));
+run("PLAN_ACCIONES.falta(planClave('Zeta Uno'));S.historial=[{id:'h1',label:'2026-1',ramos:[{id:'p1',nombre:'Zeta Uno',sigla:'TST1001',creditos:10,categorias:"+eval1(5.5)+"}]}];planRehacer()");
+chk('si después lo aprueba con nota, la nota le gana a la marca vieja',run("estado('Zeta Uno')")==='aprobado'&&run("ver('Zeta Uno').includes('Lo aprobaste en 2026-1 con 5,5')"));
+run(`limpio();S.ramos[0].categorias=${eval1(3.2)};planRehacer();PLAN_ACCIONES.aprobado(planClave('Zeta Dos'))`);
+chk('uno que cerró reprobado también se puede marcar aprobado',run("estado('Zeta Dos')")==='aprobado');
+run("PLAN_ACCIONES.falta(planClave('Zeta Dos'))");
+chk('y volver atrás',run("estado('Zeta Dos')")==='falta');
+run("limpio();S.historial=[{id:'h1',label:'2026-1',ramos:[{id:'p1',nombre:'Zeta Uno',sigla:'TST1001',creditos:10,categorias:[]}]}];planRehacer()");
+chk('uno archivado sin nota final se puede resolver',run("ver('Zeta Uno').includes('sin nota final')")&&run("PLAN_ACCIONES.falta(planClave('Zeta Uno'));estado('Zeta Uno')")==='falta');
+run("limpio();planMover(om,'2028-1');planMover(om,'2027-2');deshacer()");
+chk('deshacer un movimiento lo deja donde la persona lo tenía',run("donde('Omega')")==='2028-1');
+run("limpio();PLAN_ACCIONES.no(planClave('Zeta Tres'))");
+chk('un requisito que sacó se nombra, no «no aparece en tu malla»',run("ver('Zeta Cuatro').includes('Pide Zeta Tres, que marcaste')&&!ver('Zeta Cuatro').includes('no aparece en tu malla')"));
+run("limpio();PLAN_ACCIONES.carga('1');PLAN_ACCIONES.carga('-1')");
+chk('volver a la carga normal no la deja fija',run("(S.planCarrera||{}).carga")===undefined);
+run('limpio()');
+await run("planProbarMajor('FIC-A')");
+run('PLAN_ACCIONES.aprobado(om)');
+chk('marcar mientras prueba un major no toca la cuenta',run("estado('Omega')")==='aprobado'&&run("Object.keys(S.aprobadosSinNota).length")===0);
+run('planUsarMajor()');
+chk('al elegirlo, la marca queda en la cuenta',run("S.carrera")==='FIC-A'&&run("'TST2001' in S.aprobadosSinNota"));
+run('deshacer()');
+chk('y elegir el major también se deshace entero',run("S.carrera")==='FIC'&&run("Object.keys(S.aprobadosSinNota).length")===0);
+
 // ── Oferta del semestre que viene ───────────────────────────────────────────
 const falta=(sem,leidos,siglas)=>run(`planFaltaEnOferta({sigla:'TST1',semestre:${sem}},{leidos:{'2027-1':${leidos}},siglas:${JSON.stringify(siglas)}},'2027-1')`);
 chk('si sale en la oferta, no se dice nada',falta(2,7993,{TST1:['2027-1']})===null);
