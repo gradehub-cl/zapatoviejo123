@@ -29,6 +29,11 @@ const notaObjetivo = {
   description: 'Nota objetivo en la escala de la universidad: de 1,0 a 7,0 (4,0 si la omites); en la USM, de 0 a 100 (55 si la omites).',
 };
 
+const periodoToma = 'opcional: «2027-1», «2027-2» o «verano» (TAV). Si lo omites, el semestre que viene.';
+const siglas = (description, maxItems) => ({ type: 'array', maxItems, items: { type: 'string' }, description });
+const diasSemana = { type: 'array', items: { type: 'string', enum: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] } };
+const deUnRamo = { ramo: { type: 'string', description: 'Sigla' }, seccion: { type: 'integer', description: 'Número de sección' }, nrc: { type: 'integer', description: 'NRC, en vez de la sección' } };
+
 export const HERRAMIENTAS = [
   // Canvas (#1063): lecturas con el token que la persona conectó en Ajustes >
   // Canvas > «Tu agente puede leer Canvas». Sin conexión, cada una lo dice.
@@ -168,6 +173,62 @@ export const HERRAMIENTAS = [
     tipo: 'lectura',
     resumen: 'La malla de la carrera de la persona, semestre a semestre, con cada ramo marcado como aprobado, cursando, reprobado o pendiente según su historial y su semestre actual, y cuántos lleva. El avance cuenta solo ramos con nombre en la malla (no electivos ni optativos) y no reemplaza al avance oficial de la universidad. Úsala para saber qué le falta o qué viene.',
     args: {},
+  },
+  // La toma de ramos (toma.js, Lucas 2026-12-31): mismo motor del armador de la
+  // app. Solo leen; el horario se lleva a la app con su link.
+  {
+    nombre: 'buscar_ramos', titulo: 'Buscar ramos', tipo: 'lectura', toma: true,
+    resumen: 'Busca ramos de su universidad por nombre o sigla: sigla, créditos, en qué semestre de su malla va y si ya lo aprobó o lo está cursando. En la UC mira todo el catálogo; en las demás, las mallas. Úsala para conseguir la sigla antes de las otras herramientas de la toma.',
+    requeridos: ['texto'],
+    args: { texto: 'nombre o sigla, por ejemplo «cálculo 2» o «MAT1620»' },
+  },
+  {
+    nombre: 'ver_secciones', titulo: 'Ver secciones y cupos', tipo: 'lectura', toma: true,
+    resumen: 'Las secciones de un ramo en la próxima toma: NRC, profes, horario, campus, modalidad y cupos, con la fecha en que se leyeron. Los cupos reservados para otras escuelas van aparte. UC, y Comercial de la UAndes.',
+    requeridos: ['ramo'],
+    args: { ramo: 'sigla', periodo: periodoToma, profe: 'opcional: solo las secciones de ese profe', soloConCupos: { type: 'boolean', description: 'Sin las secciones llenas' } },
+  },
+  {
+    nombre: 'revisar_requisitos', titulo: 'Revisar requisitos', tipo: 'lectura', toma: true,
+    resumen: 'Si la persona cumple los prerrequisitos de cada ramo según lo que aprobó y está cursando: cumple, si_apruebas, falta, sin_requisitos, no_se_ve (faltan semestres por cargar), sin_historial, sin_datos o ilegible. Avisa además si el ramo no se dicta ese semestre. Solo UC. Orienta: decide la universidad.',
+    requeridos: ['ramos'],
+    args: { ramos: siglas('Siglas por revisar. Se miran como si los tomara juntos (importa para los que pueden ir en paralelo).', 12), periodo: periodoToma },
+  },
+  {
+    nombre: 'buscar_ofg', titulo: 'Buscar cursos de Formación General', tipo: 'lectura', toma: true,
+    resumen: 'Cursos de Formación General de la UC (OFG) por área, y cuáles calzan sin topes con las secciones que ya eligió. Sin «area» devuelve las áreas que existen.',
+    args: {
+      area: 'el área; omítela para ver cuáles hay', periodo: periodoToma, plan: 'opcional: nombre de un plan guardado (ver_planes) con el que tiene que calzar',
+      conSecciones: { type: 'array', maxItems: 8, description: 'Secciones con las que tiene que calzar', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
+      diasLibres: { ...diasSemana, description: 'Días sin clases' }, desde: 'opcional: no antes de esta hora, HH:MM', hasta: 'opcional: no después de esta hora, HH:MM',
+      soloConCupos: { type: 'boolean', description: 'Sin los que están llenos' },
+    },
+  },
+  {
+    nombre: 'armar_horarios', titulo: 'Armar horarios sin topes', tipo: 'lectura', toma: true,
+    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe ni guarda. UC, y Comercial de la UAndes.',
+    args: {
+      ramos: siglas('Siglas que quiere tomar', 8), periodo: periodoToma,
+      opciones: { type: 'array', maxItems: 8, description: 'Grupos de siglas de los que se toma UNO solo, el que mejor calce. Por ejemplo tres OFG: [["FIL188","MUC100","ACT1307"]]', items: { type: 'array', items: { type: 'string' } } },
+      cuantos: { type: 'integer', minimum: 1, maximum: 8, description: 'Si quiere tomar menos ramos que los que puso, cuántos' },
+      seguros: siglas('Con «cuantos», los que van sí o sí', 8),
+      diasLibres: { ...diasSemana, description: 'Días sin clases (las ayudantías pueden caer ahí, con aviso)' },
+      desde: 'opcional: entrar no antes de esta hora, HH:MM', hasta: 'opcional: salir no después de esta hora, HH:MM',
+      bloqueos: { type: 'array', maxItems: 30, description: 'Horas ocupadas, por ejemplo por trabajo', items: { type: 'object', properties: { dia: { type: 'string' }, desde: { type: 'string', description: 'HH:MM' }, hasta: { type: 'string', description: 'HH:MM' } }, required: ['dia', 'desde', 'hasta'] } },
+      secciones: { type: 'array', maxItems: 12, description: 'Secciones que ya decidió', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
+      profes: { type: 'array', maxItems: 12, description: 'Profes por ramo: solo (únicamente con esa persona), preferir (de partida) o evitar', items: { type: 'object', properties: { ramo: { type: 'string' }, profe: { type: 'string' }, modo: { type: 'string', enum: ['solo', 'preferir', 'evitar'] } }, required: ['ramo', 'profe'] } },
+      prioridad: { type: 'string', enum: ['dias', 'ventanas', 'profes'], description: 'Qué opción va primero' },
+      topesDeClase: { type: 'integer', minimum: 0, maximum: 2, description: 'Módulos de clase que acepta encima de otro. 0 si lo omites.' },
+      puedeFaltarA: siglas('Ramos a los que puede faltar si topan', 8),
+      ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías. De partida pueden topar, con aviso.' },
+      campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus, por ejemplo San Joaquín' },
+      soloConCupos: { type: 'boolean', description: 'Sin las secciones llenas' },
+    },
+  },
+  {
+    nombre: 'ver_planes', titulo: 'Ver horarios guardados', tipo: 'lectura', toma: true,
+    resumen: 'Los horarios que guardó en el armador (Plan A, Plan B…) y su próxima toma de ramos. Con «plan» trae el horario completo, los cupos de cada sección, cuáles siguen en la oferta y en qué orden inscribir lo que falta. Úsala el día de la toma.',
+    args: { plan: 'opcional: nombre del plan' },
   },
   {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los

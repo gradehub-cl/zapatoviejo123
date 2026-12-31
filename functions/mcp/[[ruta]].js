@@ -20,6 +20,7 @@ import motorCompartido from '../../engine.js';
 import { consultarCanvas } from './canvas-lecturas.js';
 import { CuerpoDemasiadoGrande, leerJson } from '../canvas-conexion.js';
 import MALLAS from './mallas-datos.js';
+import { consultarToma } from './toma.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
@@ -39,6 +40,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
+  'Para la toma de ramos: buscar_ramos da las siglas, ver_secciones los horarios, profes y cupos, revisar_requisitos si puede tomarlos, buscar_ofg los cursos de Formación General que calzan, armar_horarios el horario sin topes y ver_planes lo que ya guardó. Di siempre de cuándo son los cupos. Nada de eso inscribe ni guarda: entrega el «link» para que lo lleve a la app.',
   'Para proponer ramos, horario, cambios de una clase un día, semestres anteriores, sección, créditos o nota final, ausencias justificadas, recorrecciones, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
   'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
@@ -58,6 +60,14 @@ function rpc(nombre, cuerpo) {
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
     body: JSON.stringify(cuerpo),
+  });
+}
+
+// Lectura de una tabla pública (el catálogo UC), con la misma llave de la app.
+function tabla(consulta) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${consulta}`, {
+    redirect: 'manual', signal: AbortSignal.timeout(12000),
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
   });
 }
 
@@ -1164,6 +1174,15 @@ function notaRamoParaPromedio(r, ramos, calculo, tenant) {
   return cerrado ? calculo.notaFinalOficial(valor, r) : valor;
 }
 
+// La nota de un ramo archivado para saber si está aprobado: la oficial o la del
+// motor. Archivado sin todas sus notas (cierreIncompleto), todavía no hay final.
+function notaDeArchivado(r, ramos, tenant) {
+  const calculo = calculoPara(ramos, tenant);
+  const oficial = r && r.notaOficial;
+  if (!Number.isFinite(oficial) && r && r.cierreIncompleto && !calculo.ramoCompletamenteEvaluado(r)) return null;
+  return calculo.ramoAvg(r, undefined, ramos);
+}
+
 function promedioGeneral(ramos, calculo, tenant) {
   const aportados = new Set(ramos.filter(r => r && r.aporta && r.aporta.ramo).map(r => norm(r.aporta.ramo)));
   const excluido = r => {
@@ -2015,7 +2034,9 @@ export async function onRequestPost({ request, params, env = {} }) {
       return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
     }
 
-    const datos = despachar(nombre, estado, argumentos);
+    const datos = HERRAMIENTAS.some(h => h.nombre === nombre && h.toma)
+      ? await consultarToma(nombre, argumentos, estado, { rpc, tabla, notaDe: notaDeArchivado, siglaDeRamo, normBusqueda, mallas: MALLAS, hoy: hoyChile(), ahora: Date.now() })
+      : despachar(nombre, estado, argumentos);
     if (datos === undefined) return error(id, -32601, `Herramienta aún no disponible: ${nombre}`);
 
     // Un ramo que no existe o una meta fuera de escala salían dentro de un

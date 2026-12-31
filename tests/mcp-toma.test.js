@@ -1,0 +1,154 @@
+// Herramientas de la toma del MCP (functions/mcp/toma.js) con el armador real como
+// módulo (bin/armador-mcp.js), empaquetadas como en Pages. Oferta y cuenta inventadas.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
+const esbuild = require('esbuild');
+const raiz = path.join(__dirname, '..'), leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
+const enlace = 'b'.repeat(64), vista = '2026-12-30T20:26:38.694+00:00';
+const json = d => Response.json(d);
+const bloque = (tipo, dias, ...modulos) => modulos.map(modulo => ({ tipo, dias: dias.split(''), modulo, sala: '' }));
+const seccion = (sigla, n, nrc, horario, extra = {}) => ({ periodo: '2027-1', nrc, sigla, seccion: n, nombre: 'Ramo ' + sigla, profesores: [`Soto Profe${nrc}`], campus: 'San Joaquín', formato: 'Presencial',
+  creditos: 10, vacantes_total: 50, vacantes_disponibles: 30, horario, retirable: true, ingles: false, aprobacion_especial: false, vista_por_ultima_vez: vista, vigente: true, vacantes_reservadas: null, reservas_vistas: null, ...extra });
+const OFERTA = [
+  seccion('MAT1620', 1, 101, [...bloque('CLAS', 'LWV', 2), ...bloque('AYU', 'J', 4)]),
+  seccion('MAT1620', 2, 102, bloque('CLAS', 'LWJ', 3), { vacantes_disponibles: 0 }),
+  seccion('FIS1514', 1, 201, bloque('CLAS', 'LW', 2)),
+  seccion('FIS1514', 2, 202, bloque('CLAS', 'MJ', 5, 6), { profesores: ['Rojas Ana'] }),
+  seccion('ICS1513', 1, 301, bloque('CLAS', 'LW', 2)),
+  seccion('MUC701', 1, 401, bloque('TAL', 'V', 5, 6)),
+  seccion('FIL188', 1, 501, bloque('CLAS', 'M', 5, 6)),
+];
+const ESTADO = {
+  uc: {
+    tenant: 'uc', carrera: 'ING-PC', careerSemestre: 2,
+    ramos: [{ nombre: 'Cálculo I', categorias: [] }],
+    historial: [{ label: '2026-1', ramos: [{ nombre: 'Introducción a la Programación', sigla: 'IIC1103', notaOficial: 5.5, categorias: [] }, { nombre: 'Álgebra Lineal', sigla: 'MAT1203', notaOficial: 3.4, categorias: [] }] }],
+    horariosGuardados: [{ id: 'a', nombre: 'Plan A', periodo: '2027-1', inscritos: [], ramos: [{ sigla: 'FIS1514', nombre: 'Dinámica', seccion: 1, nrc: 201, profesores: [] }, { sigla: 'ICS1513', nombre: 'Economía', seccion: 9, nrc: 999, profesores: [] }],
+      bloques: [{ sigla: 'FIS1514', dia: 'L', modulo: 2, tipo: 'CLAS', fijo: true }, { sigla: 'ICS1513', dia: 'M', modulo: 2, tipo: 'CLAS', fijo: true }] }],
+  },
+  uandes: { tenant: 'uandes', carrera: 'COM-UA', careerSemestre: 1, ramos: [], historial: [] },
+  fen: { tenant: 'fen', carrera: 'IC', careerSemestre: 1, ramos: [], historial: [] },
+};
+const REQUISITOS = [
+  { sigla: 'MAT1620', prerrequisitos: 'MAT1610', relacion: 'No tiene', restricciones: 'No tiene', equivalencias: 'No tiene' },
+  { sigla: 'FIS1514', prerrequisitos: 'MAT1610 y MAT1203', relacion: 'No tiene', restricciones: 'No tiene', equivalencias: 'No tiene' },
+];
+
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-mcp-toma-')), fetchOriginal = global.fetch;
+  try {
+    const { armar } = require('../bin/armador-mcp.js');
+    await esbuild.build({ absWorkingDir: raiz, entryPoints: ['functions/mcp/[[ruta]].js'], outfile: path.join(dir, 'ruta.mjs'), bundle: true, platform: 'browser', format: 'esm', logLevel: 'silent',
+      plugins: [{ name: 'generados', setup(b) {
+        b.onResolve({ filter: /(mallas|armador)-datos\.js$/ }, a => ({ path: a.path.includes('mallas') ? 'mallas' : 'armador', namespace: 'generado' }));
+        b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
+      } }] });
+    const { onRequestPost } = await import(pathToFileURL(path.join(dir, 'ruta.mjs')).href);
+    let quien = 'uc', pedidos = [], caida = false;
+    global.fetch = async (url, op = {}) => {
+      const u = new URL(url), ruta = u.pathname.split('/').pop();
+      assert.equal(u.origin, 'https://lsulsnswzesyekpsvlql.supabase.co');
+      if (ruta === 'agente_datos') return json(ESTADO[quien]);
+      pedidos.push([ruta, op.method || 'GET']);
+      if (caida) return new Response('no', { status: 500 });
+      const args = op.body ? JSON.parse(op.body) : {};
+      assert(!JSON.stringify([url, args]).includes(enlace), 'el token de la persona no viaja en las lecturas públicas');
+      if (ruta === 'catalogo_uc_secciones_publicas') return json(OFERTA.filter(f => f.periodo === args.p_periodo && f.sigla === args.p_sigla));
+      if (ruta === 'catalogo_uc_areas_publicas') return json([{ area: 'Artes' }, { area: 'Humanidades' }]);
+      if (ruta === 'catalogo_uc_secciones_area') return json(args.p_area === 'Artes' ? OFERTA.filter(f => ['MUC701', 'FIL188'].includes(f.sigla)) : []);
+      if (ruta === 'catalogo_uc_requisitos') return json(REQUISITOS);
+      if (ruta === 'catalogo_uc') { pedidos.at(-1).push(u.search); return json([{ sigla: 'MAT1220', nombre: 'Cálculo II', creditos: 10 }, { sigla: 'MAT1620', nombre: 'Cálculo II', creditos: 10 }]); }
+      throw new Error('pedido inesperado: ' + ruta);
+    };
+    const pedir = async (name, args = {}, cuenta = 'uc') => {
+      quien = cuenta; pedidos = [];
+      const r = await onRequestPost({ request: new Request('https://gradehub.cl/mcp/x', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) }), params: { ruta: [enlace] } });
+      const { result } = await r.json(), datos = JSON.parse(result.content[0].text);
+      assert.equal(!!result.isError, !!datos.error);
+      return datos;
+    };
+
+    // buscar_ramos: la sigla de su carrera va primero y es la única «de tu malla»
+    let r = await pedir('buscar_ramos', { texto: 'cálculo 2' });
+    assert.deepEqual(r.resultados.map(x => [x.sigla, x.semestreEnTuMalla]), [['MAT1620', 2], ['MAT1220', undefined]]);
+    await pedir('buscar_ramos', { texto: 'a*,sigla=eq.x)' });
+    assert(!/[*)]{2}|eq\.x/.test(decodeURIComponent(pedidos[0][2]).replace(/\.\*\w+\*/g, '')), 'lo escrito no mete sintaxis en el filtro');
+    r = await pedir('buscar_ramos', { texto: 'matematicas' }, 'fen');
+    assert.equal(r.resultados[0].semestreEnTuMalla, 1); assert.equal(pedidos.length, 0);
+
+    // ver_secciones
+    r = await pedir('ver_secciones', { ramo: 'mat 1620' });
+    assert.equal(r.sigla, 'MAT1620'); assert.match(r.periodo, /^20\d\d-[12]$/, 'sin período, el semestre que viene');
+    r = await pedir('ver_secciones', { ramo: 'MAT1620', periodo: '2027-1' });
+    assert.deepEqual(r.secciones[0].horario, ['cátedra: lunes, miércoles y viernes 09:40–10:50 (módulo 2)', 'ayudantía: jueves 12:20–13:30 (módulo 4)']);
+    assert.equal(r.secciones[1].cupos, 0); assert.match(r.cuposLeidos, /30 de diciembre/);
+    r = await pedir('ver_secciones', { ramo: 'MAT1620', periodo: '2027-1', soloConCupos: true }); assert.equal(r.secciones.length, 1);
+    r = await pedir('ver_secciones', { ramo: 'MAT9999', periodo: '2027-1' }); assert.match(r.nota, /no digas que no existe/);
+    assert.match((await pedir('ver_secciones', { ramo: 'Cálculo' })).error, /buscar_ramos/);
+    assert.match((await pedir('ver_secciones', { ramo: 'MAT1620' }, 'fen')).error, /UAndes/);
+
+    // revisar_requisitos: cursa Cálculo I y reprobó Álgebra
+    r = await pedir('revisar_requisitos', { ramos: ['MAT1620', 'FIS1514'], periodo: '2027-1' });
+    assert.equal(r.ramos[0].estado, 'si_apruebas'); assert.deepEqual(r.ramos[0].siAprueba, ['MAT1610']);
+    assert.equal(r.ramos[1].estado, 'falta'); assert.deepEqual(r.ramos[1].faltan, ['MAT1203']);
+    ESTADO.uc.careerSemestre = 6;
+    r = await pedir('revisar_requisitos', { ramos: ['FIS1514'], periodo: '2027-1' });
+    assert.equal(r.ramos[0].estado, 'no_se_ve', 'con semestres sin cargar no se dice que le falta');
+    ESTADO.uc.careerSemestre = 2;
+
+    // armar_horarios: sin topes, con el link que lee la app
+    const toma = (args, cuenta) => pedir('armar_horarios', { periodo: '2027-1', ...args }, cuenta);
+    const secciones = o => Object.fromEntries(o.ramos.map(x => [x.sigla, x.seccion]));
+    r = await toma({ ramos: ['MAT1620', 'FIS1514'] });
+    assert.deepEqual(secciones(r.opciones[0]), { FIS1514: 2, MAT1620: 1 }, 'evita el tope y la sección llena');
+    const compartir = leer('src/app/compartir-horario.js'), i = compartir.indexOf('function leerHorarioCompartido');
+    const leerLink = vm.runInNewContext('(' + compartir.slice(i, compartir.indexOf('\n}', i) + 2) + ')');
+    const plan = leerLink(r.opciones[0].link.split('#')[1]);
+    assert.equal(r.opciones[0].link.split('#')[0], 'https://gradehub.cl/horario');
+    assert.deepEqual([...plan.ramos].map(x => x.nrc).sort(), [101, 202]); assert.equal(plan.bloques.length, 8);
+    assert(r.requisitos.some(x => x.sigla === 'FIS1514' && x.estado === 'falta'), 'avisa el requisito que falta');
+    assert(pedidos.every(([ruta, m]) => m === 'POST' ? /^catalogo_uc_/.test(ruta) : ruta === 'catalogo_uc_requisitos'), 'armar solo lee la oferta');
+
+    r = await toma({ ramos: ['MAT1620'], opciones: [['MUC701', 'ICS1513']] });
+    assert.equal(r.opciones[0].ramos.length, 2, 'de las opciones toma una sola'); assert(!('ICS1513' in secciones(r.opciones[0])) || secciones(r.opciones[0]).MAT1620 === 2);
+    r = await toma({ ramos: ['MAT1620', 'FIS1514', 'MUC701'], cuantos: 2, seguros: ['MUC701'] });
+    assert(r.opciones.every(o => o.ramos.length === 2 && 'MUC701' in secciones(o)));
+    r = await toma({ ramos: ['FIS1514'], profes: [{ ramo: 'FIS1514', profe: 'ana rojas', modo: 'evitar' }] }); assert.equal(secciones(r.opciones[0]).FIS1514, 1);
+    r = await toma({ ramos: ['FIS1514'], secciones: [{ ramo: 'FIS1514', seccion: 1 }] }); assert.equal(secciones(r.opciones[0]).FIS1514, 1);
+    r = await toma({ ramos: ['FIS1514'], bloqueos: [{ dia: 'martes', desde: '15:00', hasta: '15:30' }] }); assert.equal(secciones(r.opciones[0]).FIS1514, 1);
+    r = await toma({ ramos: ['FIS1514'], desde: '11:00' }); assert.equal(secciones(r.opciones[0]).FIS1514, 2);
+
+    // sin solución: por qué y qué cambio probado lo destraba
+    r = await toma({ ramos: ['ICS1513', 'FIS1514'], secciones: [{ ramo: 'FIS1514', seccion: 1 }] });
+    assert.deepEqual(r.opciones, []); assert.match(r.motivo[0], /topan en todas/); assert(r.siCambiaUnaCosa.some(x => /No fijar.*FIS1514/.test(x.cambio)));
+    r = await toma({ ramos: ['MAT1620'], diasLibres: ['lunes'] }); assert.match(r.motivo[0], /día que pidió libre/); assert.match(r.siCambiaUnaCosa[0].cambio, /lunes/);
+    r = await toma({ ramos: ['MAT1620', 'ZZZ1000'] }); assert.match(r.motivo.join(), /ZZZ1000: no tenemos secciones/);
+
+    // pedidos mal hechos: un error que se puede corregir, sin romper el servidor
+    for (const [args, texto] of [[{}, /ramos/], [{ ramos: 'MAT1620' }, /lista/], [{ ramos: ['MAT1620'], diasLibres: ['feriado'] }, /no es un día/], [{ ramos: ['MAT1620'], desde: 'temprano' }, /no es una hora/],
+      [{ ramos: ['MAT1620'], cuantos: 9 }, /cuantos/], [{ ramos: ['MAT1620'], secciones: [{ ramo: 'MAT1620', seccion: 77 }] }, /sección 77/], [{ ramos: ['MAT1620'], profes: [{ ramo: 'MAT1620', profe: 'Nadie' }] }, /Ningún profe/],
+      [{ ramos: ['MAT1620'], profes: [{ ramo: 'MAT1620', profe: 'soto', modo: 'solo' }] }, /más de un profe/], [{ ramos: ['MAT1620'], periodo: 'marzo' }, /período/], [{ ramos: ['MAT1620'], bloqueos: [null] }, /día/], [{ ramos: ['MAT1620'], secciones: [null] }, /sigla/],
+      [{ ramos: Array.from({ length: 9 }, (_, n) => 'MAT100' + n) }, /Hasta 8/]]) assert.match((await toma(args)).error, texto);
+    caida = true; assert.match((await toma({ ramos: ['MAT1620'] })).error, /Intenta de nuevo/); caida = false;
+
+    // UAndes: la programación de la facultad, sin red
+    r = await pedir('buscar_ramos', { texto: 'algebra lineal' }, 'uandes'); const sigla = r.resultados[0].sigla; assert(sigla);
+    r = await toma({ ramos: [sigla] }, 'uandes'); assert(r.opciones[0].link.includes('#1.uandes.2027-1.')); assert.equal(pedidos.length, 0);
+
+    // buscar_ofg
+    r = await pedir('buscar_ofg', { periodo: '2027-1' }); assert.deepEqual(r.areas, ['Artes', 'Humanidades']);
+    r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes', conSecciones: [{ ramo: 'FIS1514', seccion: 2 }] }); assert.deepEqual(r.cursos.map(x => x.sigla), ['MUC701']);
+    r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes' }); assert.equal(r.calzan, 2);
+    assert.match((await pedir('buscar_ofg', { periodo: '2027-1', area: 'x' })).error, /Artes, Humanidades/);
+
+    // ver_planes
+    r = await pedir('ver_planes'); assert.equal(r.planes[0].nombre, 'Plan A'); assert.equal(pedidos.length, 0);
+    r = await pedir('ver_planes', { plan: 'plan a' }); assert.equal(r.ramos[0].cupos, 30); assert.equal(r.ramos[1].yaNoEstaEnLaOferta, true); assert.match(r.link, /#1\.uc\.2027-1/);
+    assert.match((await pedir('ver_planes', { plan: 'B' })).error, /Plan A/);
+
+    const deploy = leer('.github/workflows/deploy.yml');
+    assert(/node bin\/armador-mcp\.js/.test(deploy) && deploy.includes('functions/mcp/armador-datos.js') && deploy.includes('functions/mcp/toma.js'));
+    console.log('PASS mcp-toma');
+  } finally { global.fetch = fetchOriginal; fs.rmSync(dir, { recursive: true, force: true }); }
+})().catch(e => { console.error(e); process.exit(1); });
