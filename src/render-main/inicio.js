@@ -47,6 +47,14 @@ function ordenarCierreInicio(){
   if(!ancla||typeof ancla.before!=='function')return;
   ['home-wrapped','home-cierre'].forEach(id=>{const caja=document.getElementById(id);if(caja&&ancla.previousElementSibling!==caja)ancla.before(caja);});
 }
+// La hoja va en hojas.js (src/hojas/anotar-escribiendo.js); acá, su puerta.
+function abrirAnotarEscribiendo(...a){return llamarDiferido('hojas.js',abrirAnotarEscribiendo,a);}
+// Solo mientras quede algo por rendir: con todo evaluado no hay nada que anotar.
+function pintarAnotarInicio(){
+  const b=document.getElementById('home-anotar');if(!b)return;
+  b.hidden=!S.ramos.some(r=>(r.categorias||[]).length&&!ramoCompletamenteEvaluado(r));
+  b.onclick=()=>abrirAnotarEscribiendo();
+}
 function renderHome(){return pintarConMemoria(dibujarHome);}
 function dibujarHome(){
   if(typeof cargarCartasRamo==='function'){cargarCartasRamo();pintarPedirCartas();}
@@ -56,6 +64,7 @@ function dibujarHome(){
   renderPropuestasPautaHome();
   if(typeof renderAgenteInicio==='function')renderAgenteInicio();
   if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
+  pintarAnotarInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
   renderHorarioInicio();
