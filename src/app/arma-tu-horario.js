@@ -50,9 +50,11 @@ function armaHorarioCaja(){
 }
 function armaHorarioNuevo(){
   if(typeof track==='function')track('arma_horario_nuevo',{});
+  const volver=proximoVueltaBorrador();
   _proximo=proximoEstadoInicial(proximoDueno(),true);
   if(typeof armadorManualDisponible==='function'&&armadorManualDisponible())_manual=armadorManualEstado(proximoDueno());
   abrirProximoSemestre();
+  volver?.();
 }
 function armaHorarioCambiar(id){
   abrirProximoSemestre();
@@ -76,7 +78,7 @@ function armaHorarioInscripcionHTML(g,c=proximoComboDeGuardado(g)){
       ${g.manual?'':proximoCuposHTML(proximoFilasDeGuardado(g))}
       <ul class="ah-ramos">${g.ramos.map((r,i)=>`<li class="ah-ramo${inscritos.has(r.sigla)?' hecho':''}">
         <input type="checkbox" class="px-inscrito" id="ah-ins-${i}" data-ah-ins="${esc(r.sigla)}" data-ah-i="${i}" ${inscritos.has(r.sigla)?'checked':''}/>
-        <label for="ah-ins-${i}"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span><span class="ah-ramo-nombre">${esc(r.nombre||r.sigla)}</span>${g.manual?(r.sigla!==armadorManualClave('',r.nombre)?`<span class="ah-ramo-meta px-num">${esc(r.sigla)}${Number.isInteger(r.seccion)?` · Secc. ${r.seccion}`:''}</span>`:''):`<span class="ah-ramo-meta px-num">${esc(r.sigla)} · Secc. ${esc(r.seccion)}${esc(armaHorarioCuposTexto(c.ramos[i]))}</span>`}</label>
+        <label for="ah-ins-${i}"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span><span class="ah-ramo-nombre">${esc(r.nombre||r.sigla)}</span>${g.manual?(r.sigla!==armadorManualClave('',r.nombre)?`<span class="ah-ramo-meta px-num">${esc(r.sigla)}${Number.isInteger(r.seccion)?` · Secc. ${r.seccion}`:''}</span>`:''):`<span class="ah-ramo-meta px-num">${esc(r.sigla)} · Secc. ${esc(r.seccion)}</span><span class="ah-ramo-meta px-num">${esc(armaHorarioCuposTexto(c.ramos[i]).slice(3))}</span>`}</label>
         ${!r.nrc?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`}${g.manual||inscritos.has(r.sigla)?'':armaHorarioRespaldoHTML(g,c.ramos[i])}</li>`).join('')}</ul>
       ${c.avisos.length?`<ul class="px-avisos">${c.avisos.map(a=>`<li>${esc(proximoAvisoHorario(a))}</li>`).join('')}</ul>`:''}
       ${!g.ramos.some(r=>r.nrc)?'':'<button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>'}`;
