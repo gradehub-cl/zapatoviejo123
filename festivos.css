@@ -74,6 +74,7 @@ html.ano-nuevo #screen-home .topbar .fuegos-boton{margin-left:auto;}
 html.ano-nuevo #screen-home .topbar .fuegos-boton+.herramientas-inicio{margin-left:0;}
 .fuegos{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;}
 html.landing .fuegos{z-index:2001;}
+.fuegos-sale{opacity:0;transition:opacity var(--motion-fast) var(--ease-out);}
 @media (forced-colors:active){html.ano-nuevo #screen-home .topbar::after,html.ano-nuevo #landing .lp-nav>.lp-glass::after,html.ano-nuevo #screen-home .brand-word::before,html.ano-nuevo #landing .lp-marca::before{display:none;}}
 /* Interruptor del panel de administración (Usuarios). */
 .admin-tema-festivo{border:0;border-top:1px solid var(--border);margin:0 0 8px;padding:16px 0 0;display:grid;}
