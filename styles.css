@@ -9811,6 +9811,15 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
 .plc-libre>header,.plc-libre>ul{opacity:.75;}
 .plc-col .plc-pausa{align-self:flex-start;margin:2px 0 0 2px;color:var(--fg2);}
 .plc-extra{display:none;}
+/* Llevar un ramo a otro semestre, con el mouse o con el dedo. */
+.plc-llevada{opacity:.4;}
+.plc-moviendo .plc-extra{display:flex;}
+.plc-moviendo .plc-col[data-s]{border-radius:8px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 14%,transparent);}
+.plc-moviendo .plc-col.plc-nocabe{box-shadow:none;opacity:.45;}
+.plc-moviendo .plc-col.plc-encima{background:color-mix(in srgb,var(--primary) 10%,transparent);box-shadow:0 0 0 2px var(--primary);}
+.plc-carta[data-mueve]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.plc-copia{position:fixed;z-index:5;margin:0;pointer-events:none;box-shadow:0 0 0 2px var(--primary),0 12px 28px rgba(0,0,0,.28);}
+.plc-destino{position:absolute;left:50%;bottom:calc(100% + 8px);padding:5px 10px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:.8125rem;font-weight:600;white-space:nowrap;transform:translateX(-50%);}
 .plc-pista{margin:8px 0 14px;}
 .plc-pista:has(+.plc-mesa){margin:14px 0 -4px;}
 .plc .plc-final-major .plc-final-rotulo{grid-column:1/-1;margin-bottom:4px;font-size:1.375rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg);}
@@ -9822,7 +9831,9 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
 .plc-major select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .plc-prueba{font-size:.8125rem;color:var(--fg2);}
 @media(max-width:999.98px){
-  .plc-tablero{scroll-snap-type:x proximity;scroll-padding-left:20px;}
+  .plc-tablero{margin-top:12px;padding-top:2px;scroll-snap-type:x proximity;scroll-padding-left:20px;}
+  .plc-moviendo .plc-tablero{scroll-snap-type:none;}
+  .plc-cabezas header.plc-extra{flex-direction:column;}
   .plc-col{scroll-snap-align:start;}
   .modal-sheet .plc .plc-final:has(>.plc-enlace:last-child){padding-bottom:4px;}
   /* Los semestres siguen a la vista al bajar (planCabezas). */
@@ -9885,8 +9896,6 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .modal-sheet:has(.plc-cab) .hoja-barra{display:none;}
   .plc-mesa{display:flex;flex-direction:column;flex:1;min-height:0;}
   .plc-col.plc-ahora>header{background:var(--carril);}
-  .plc-llevada{opacity:.4;}
-  .plc-moviendo .plc-col.plc-nocabe{box-shadow:none;opacity:.45;}
   /* El fondo tapa las cartas que pasan por debajo; las líneas quedan bajo él. */
   .plc-col>header{position:sticky;top:0;z-index:2;background:var(--fondo-hoja);}
   .plc-lado{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;border-left:1px solid var(--border);}
@@ -9898,9 +9907,6 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .plc-lado .modal-btns{position:sticky;bottom:-28px;margin:18px -20px -28px;padding:12px 20px;background:var(--fondo-hoja);border-top:1px solid var(--border);}
   .plc-carta[draggable="true"]{cursor:grab;}
   .plc-lado .plc-bloque{margin-top:18px;}
-  .plc-moviendo .plc-extra{display:flex;}
-  .plc-moviendo .plc-col[data-s]{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 14%,transparent);}
-  .plc-col.plc-encima{background:color-mix(in srgb,var(--primary) 10%,transparent);box-shadow:0 0 0 2px var(--primary);}
   .plc-encima>header{background:none;}
 }
 @media(min-width:1000px) and (max-width:1199.98px){
