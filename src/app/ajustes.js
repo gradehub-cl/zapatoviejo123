@@ -414,7 +414,7 @@ function openSettings(){
         b.className='modo-opt'+(modoColor()===val?' sel':'');
         b.setAttribute('role','radio');b.setAttribute('aria-checked',modoColor()===val?'true':'false');
         b.innerHTML=`<span class="modo-opt-name">${esc(nom)}</span>${sub?`<span class="modo-opt-sub">${esc(sub)}</span>`:''}`;
-        b.onclick=()=>setModo(val);
+        b.onclick=()=>cambiarModoConBarrido(val,b);
         g.appendChild(b);
       });
   }
@@ -631,4 +631,19 @@ async function alternarAvisoSemana(){
     :`Para recibirlo, permite las notificaciones de GradeHub en ${enAppIOS()?'la app Ajustes del iPhone':'los ajustes del teléfono'}.`;
   if(listo||!prender)track(listo?'aviso_semana_activado':'aviso_semana_desactivado');
   return listo;
+}
+
+// Pasar de claro a oscuro cambiaba toda la pantalla de un golpe. El color nuevo
+// crece desde el botón que se tocó, así se ve qué lo causó (HIG Motion). Si la
+// pantalla ya tiene ese color («Sistema» de noche → «Oscuro»), no se mueve nada.
+function cambiarModoConBarrido(modo,boton){
+  const cambio=()=>setModo(modo);
+  const quedaOscuro=modo==='oscuro'||modo!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches;
+  if(quedaOscuro===prefersDark()){cambio();return;}
+  const c=boton.getBoundingClientRect(),x=c.left+c.width/2,y=c.top+c.height/2,r=document.documentElement.style;
+  r.setProperty('--barrido-x',x+'px');
+  r.setProperty('--barrido-y',y+'px');
+  // Hasta la esquina más lejana: el círculo termina justo cuando tapa todo.
+  r.setProperty('--barrido-radio',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+'px');
+  transicionNativa('tema',cambio);
 }

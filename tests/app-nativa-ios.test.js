@@ -57,6 +57,16 @@ chk('en la app con View Transitions, el push anima', probar({ nativa: true, vt: 
 chk('con movimiento reducido es un fundido', probar({ nativa: true, vt: true, reducido: true }) === 'vt:fundido,cambio');
 chk('en la web cambia de golpe, como siempre', probar({ nativa: false, vt: true, reducido: false }) === 'cambio');
 chk('sin View Transitions (iOS 17 o antes) también cambia', probar({ nativa: true, vt: false, reducido: false }) === 'cambio');
+// Claro ↔ oscuro: el color nuevo crece desde el botón que se tocó.
+const probarTema = ({ modo, oscuro, sistema = false }) => {
+  const h = [], ctx = { Math, h, innerWidth: 390, innerHeight: 844, setModo: m => h.push('modo:' + m), prefersDark: () => oscuro, matchMedia: () => ({ matches: sistema }),
+    transicionNativa: (s, cambio) => { h.push(s); cambio(); }, document: { documentElement: { style: { setProperty: (k, v) => h.push(k + '=' + v) } } } };
+  vm.createContext(ctx);
+  vm.runInContext(app.match(/function cambiarModoConBarrido\([\s\S]*?\n\}/)[0] + `;cambiarModoConBarrido('${modo}',{getBoundingClientRect:()=>({left:80,top:34,width:20,height:20})})`, ctx);
+  return h.join(' ');
+};
+chk('de claro a oscuro barre desde el botón hasta la esquina más lejana', probarTema({ modo: 'oscuro', oscuro: false }) === '--barrido-x=90px --barrido-y=44px --barrido-radio=855px tema modo:oscuro');
+chk('si la pantalla queda igual, no hay barrido', probarTema({ modo: 'oscuro', oscuro: true }) === 'modo:oscuro' && probarTema({ modo: 'sistema', oscuro: true, sistema: true }) === 'modo:sistema');
 chk('abrir un ramo es push y volver es pop', /transicionNativa\('push',\(\)=>\{[\s\S]{0,300}screen-ramo'\)\.classList\.add\('active'\)/.test(app)
   && /transicionNativa\('pop',\(\)=>showTab\(destino\)\)/.test(app));
 chk('Volver regresa a la pestaña desde donde se abrió el ramo', /const destino=NAV_TABS\.includes\(currentTab\)\?currentTab:'home';/.test(app));
