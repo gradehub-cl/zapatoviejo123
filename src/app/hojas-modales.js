@@ -556,3 +556,24 @@ document.addEventListener('keydown',e=>{
     pedirCerrarModal();
   }
 });
+
+// Con qué se está usando la app: data-entrada="toque" en <html> desde que se
+// toca (dedo o mouse) hasta que se navega con el teclado. styles.css lo usa para
+// no pintar el anillo de foco cuando es la app, y no la persona, quien mueve el
+// foco. Escribir en un campo no cuenta como navegar: el teclado del teléfono
+// también manda keydown.
+function seguirEntrada(){
+  const raiz=document.documentElement;
+  if(!raiz||!raiz.dataset)return;
+  const toque=()=>{raiz.dataset.entrada='toque';};
+  document.addEventListener('pointerdown',toque,{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||/^(Shift|Control|Alt|Meta|CapsLock|Unidentified)$/.test(e.key))return;
+    const el=e.target,escribe=el.isContentEditable||/^(TEXTAREA|SELECT)$/.test(el.tagName)||el.tagName==='INPUT'&&!/^(checkbox|radio|range|file|button|submit)$/.test(el.type);
+    if(e.key==='Tab'||!escribe)delete raiz.dataset.entrada;
+  },true);
+  // Un teléfono parte en «toque»: ahí la app enfoca títulos antes del primer toque.
+  if(typeof matchMedia==='function'&&matchMedia('(hover:none) and (pointer:coarse)').matches)toque();
+}
+
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')seguirEntrada();
