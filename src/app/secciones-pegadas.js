@@ -57,7 +57,7 @@ function armadorEscribir(clave,de,datos){
   }catch(e){}
 }
 function proximoBorrador(p=_proximo){
-  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos})=>({sigla,nombre,nota,requisitos})),cuantos:p.cuantos,seguros:[...p.seguros],
+  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos,o})=>({sigla,nombre,nota,requisitos,o})),cuantos:p.cuantos,seguros:[...p.seguros],
     dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes,acepta:p.acepta,prioridad:p.prioridad};
 }
 function armadorRecordar(){
@@ -74,10 +74,11 @@ function armadorRetomar(plan){
   const d=armadorLeido(ARMADOR_KEY,plan.dueno);
   if(!d)return plan;
   const lista=x=>Array.isArray(x)?x.filter(t=>typeof t==='string').map(t=>t.slice(0,90)).slice(0,60):[],mods=armadorModulosValidos();
-  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_RAMOS)){
+  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_OPCIONES)){
     const sigla=r&&String(r.sigla||'');
     if(!PROXIMO_SIGLA_RE.test(sigla||'')||plan.ramos.some(x=>x.sigla===sigla))continue;
-    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{})});
+    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{}),...(r.o>0&&r.o<99?{o:Number(r.o)}:{})});
+    if(proximoUnidades(plan).length>PROXIMO_MAX_RAMOS)plan.ramos.pop();
   }
   const esta=s=>plan.ramos.some(r=>r.sigla===s),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
   for(const [s,f] of Object.entries(d.fijas&&typeof d.fijas==='object'?d.fijas:{})){
@@ -345,7 +346,7 @@ function proximoDeshacerBoton(nrcs,que,texto='Deshacer',planId=''){
 function proximoLlenasHTML(hay){
   const p=_proximo,r=p.rearme,llenas=proximoLlenasDe(p.ramos.map(x=>x.sigla)),espera=llenas.some(([nrc])=>esperaSigue(nrc));
   if(!llenas.length)return '';
-  const cuantos=(r?.toma||p.ramos).length,otros=cuantos>1;
+  const cuantos=(r?.toma||proximoUnidades(p)).length,otros=cuantos>1;
   const texto=!r?'':!hay?(r.inscritos.length?`No queda otra forma de tomar ${r.sigla} sin topar con lo que ya inscribiste.`:'No queda otra forma de juntar estos ramos.')
     :r.soloSinCupos&&!r.movidos?'Lo único que calza ahora no tiene cupos.':!otros?'':r.cambia?'Con los mismos ramos no hay cómo: estas opciones cambian alguno por otro de tu lista.':!r.movidos?'Tus otros ramos quedan en el mismo horario.'
     :r.inscritos.length?'Estas opciones mueven otros ramos, pero no lo que ya inscribiste.':'Estas opciones también mueven otros ramos.';

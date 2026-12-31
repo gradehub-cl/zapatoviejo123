@@ -174,5 +174,18 @@ console.log('\nCerrar sesión');
   const a=abrirApp();a.run('proximoLocalOlvidar()');
   chk('no queda nada en el equipo',![...guardado.keys()].some(k=>k.startsWith('gradehub_armador')));
 }
+console.log('\nUn ramo con opciones');
+{
+  guardado.clear();
+  let a=abrirApp();
+  a.run("abrirProximoSemestre();proximoAgregar('TST1001','Uno');_proximo.armando=1;for(const s of ['TST1002','TST1003','TST1004'])proximoAgregar(s,'Ramo '+s);_proximo.armando=0;proximoPintarRamos()");
+  chk('las opciones ocupan un solo lugar',a.run('JSON.stringify(proximoUnidades())')==='[["TST1001"],["TST1002","TST1003","TST1004"]]');
+  chk('y comparten color',a.run("proximoClaseColor('TST1002')===proximoClaseColor('TST1004')&&proximoClaseColor('TST1001')!==proximoClaseColor('TST1002')"));
+  a=abrirApp();a.run('abrirProximoSemestre()');
+  chk('al volver siguen siendo opciones',a.run('JSON.stringify(proximoGrupos())')==='[["TST1002","TST1003","TST1004"]]'&&a.run('_proximo.armando')===0);
+  a.run("proximoQuitar('TST1002');proximoQuitar('TST1003')");
+  chk('si queda una sola, es un ramo como cualquiera',a.run('JSON.stringify([proximoGrupos(),proximoUnidades()])')==='[[],[["TST1001"],["TST1004"]]]');
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

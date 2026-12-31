@@ -369,5 +369,35 @@ console.log('\nTomar N entre los candidatos: 150 ofertas contra fuerza bruta');
   chk(`8 candidatos con 30 secciones: siempre responde y con tope de pasos (${pasos} pasos, ${peor} ms)`,vacias===0&&pasos<30000);
 }
 
+console.log('\nUn ramo con opciones: de cada grupo se toma uno');
+{
+  // La fuerza bruta arma a mano cada lista posible de ramos y se queda con la mejor.
+  const mal=[];let sin=0,malos=0;
+  for(let i=0;i<60;i++){
+    const o=oferta(5,4),x=o.siglas,dos=i%2===1,opciones=dos?[{siglas:[x[0],x[1]]},{siglas:[x[2],x[3]]}]:[{siglas:[x[2],x[3],x[4]]}];
+    const listas=dos?[x[0],x[1]].flatMap(a=>[x[2],x[3]].map(c=>[a,c,x[4]])):[x[2],x[3],x[4]].map(c=>[x[0],x[1],c]);
+    const pref={opiniones:o.opiniones,opciones};
+    const r=ctx.optimizarHorarios(o.secciones,o.siglas,{...pref});
+    const todas=listas.flatMap(g=>ingenuo({...o,siglas:g},pref).todas).sort((a,b)=>a.costo-b.costo);
+    if(!todas.length){sin++;if(r.combinaciones.length)mal.push(i);continue;}
+    if(!r.combinaciones.length||!cerca(r.combinaciones[0].costo,todas[0].costo)){mal.push(i+':'+r.combinaciones[0]?.costo+'≠'+todas[0].costo);continue;}
+    for(const c of r.combinaciones){const suyas=c.ramos.map(y=>y.sigla);if(suyas.length!==3||!opciones.every(g=>g.siglas.filter(s=>suyas.includes(s)).length===1))malos++;}
+  }
+  chk(`la primera es la mejor entre todas las opciones (${sin} sin solución)`,mal.length===0||console.log(mal.slice(0,5)));
+  chk('cada horario lleva exactamente una opción de cada grupo',malos===0);
+}
+{
+  const base=[sec('TST3001',1,[b(['L','W'],2)]),sec('TST3002',1,[b(['L','W'],2)]),sec('TST3003',1,[b(['M','J'],3)]),sec('TST3004',1,[b(['L','W'],3)])];
+  const con=(siglas,opciones,mas={})=>ctx.optimizarHorarios(base,siglas,{opciones,...mas}),ramos=r=>r.combinaciones.map(c=>c.ramos.map(x=>x.sigla).sort().join());
+  const r=con(['TST3001','TST3002','TST3003'],[{siglas:['TST3002','TST3003']}]);
+  chk('la opción que topa se descarta sola',ramos(r).join('|')==='TST3001,TST3003');
+  const s=con(['TST3001','TST3003','TST3999'],[{siglas:['TST3003','TST3999']}]);
+  chk('una opción sin secciones no bloquea si hay otra',ramos(s)[0]==='TST3001,TST3003'&&s.sinSecciones.length===0&&s.saltados.join()==='TST3999');
+  const f=con(['TST3001','TST3998','TST3999'],[{siglas:['TST3998','TST3999']}]);
+  chk('si ninguna tiene secciones, se dice cuáles',!f.combinaciones.length&&f.sinSecciones.join()==='TST3998,TST3999');
+  const c=con(['TST3001','TST3002','TST3003','TST3004'],[{siglas:['TST3002','TST3003'],seguro:true}],{cuantos:2});
+  chk('con candado, el grupo siempre va aunque se tomen menos',ramos(c).length>0&&ramos(c).every(x=>/TST300[23]/.test(x)&&x.split(',').length===2));
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
