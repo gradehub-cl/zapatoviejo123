@@ -100,7 +100,9 @@ const TOPES={
   // +0,5 KB (30-12-2026): encontrar qué sigla de un nombre tiene secciones.
   // +1,5 KB (31-12-2026): un ramo con varias opciones: se prueba con cada una y se toma
   // la que mejor calza (opciones.js). No toca lo que baja al abrir.
-  'optimizador.js':23*KB,
+  // +0,5 KB (31-12-2026): un ramo sin secciones, o que no llegó, ya no esconde el
+  // horario de los demás, y su aviso. Diferido.
+  'optimizador.js':23.5*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
@@ -145,7 +147,9 @@ const TOPES={
   // +0,4 KB (31-12-2026): colores propios del horario en modo oscuro y la tarjeta de
   // un ramo con opciones. main estaba en 132,7.
   // +0,3 KB (31-12-2026): el color del área en el planificador. main estaba en 133,1.
-  'styles.css':133.5*KB,
+  // +0,2 KB (31-12-2026): el armador antes de la toma: siglas y NRC que se cortaban y
+  // el aviso de demora. main estaba en 132,9.
+  'styles.css':133.7*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
@@ -197,7 +201,8 @@ const TOPES={
 // +0,3 KB (31-12-2026): el botón «Anota una nota o una fecha» de Inicio y los atajos de «Poner
 // fechas». Lo pesado (9 KB) va en hojas.js.
 // −0,9 KB (31-12-2026): la hoja del plan de estudio pasó a hojas.js.
-const TOPE_AL_ABRIR=780.5*KB;
+// +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
+const TOPE_AL_ABRIR=780.7*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
