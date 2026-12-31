@@ -143,7 +143,7 @@ function planColumnasFuturas(p){
   return out;
 }
 function planTableroHTML(p){
-  return `<div class="plc-tablero" role="group" aria-label="Tu carrera, semestre a semestre" tabindex="0"><div class="plc-cols"><svg class="plc-lineas" aria-hidden="true"></svg>${[...planColumnasPasadas(p),planColumnaActual(p),...planColumnasFuturas(p)].join('')}</div></div>`;
+  return `<div class="plc-mesa"><div class="plc-cabezas" aria-hidden="true"><div><div></div></div></div><div class="plc-tablero" role="group" aria-label="Tu carrera, semestre a semestre" tabindex="0"><div class="plc-cols"><svg class="plc-lineas" aria-hidden="true"></svg>${[...planColumnasPasadas(p),planColumnaActual(p),...planColumnasFuturas(p)].join('')}</div></div></div>`;
 }
 
 // ── Qué necesita y qué abre ─────────────────────────────────────────────────
@@ -152,53 +152,104 @@ function planVecinos(p,clave){
   if(i<0)return {antes:[],despues:[]};
   return {antes:[...planNecesarias(ts[i].req).keys()].map(d=>ts[d].clave),despues:ts.filter((t,j)=>j!==i&&planNecesarias(t.req).has(i)).map(t=>t.clave)};
 }
-function planUnir(clave){
+// Codos redondos: con una línea recta por tramo, tres requisitos parecían una reja.
+function planTrazo(puntos){
+  let d=`M${puntos[0]}`;
+  for(let i=1;i<puntos.length-1;i++){
+    const [a,b,c]=[puntos[i-1],puntos[i],puntos[i+1]],largo=(m,n)=>Math.hypot(m[0]-n[0],m[1]-n[1]);
+    const r=Math.min(6,largo(a,b)/2,largo(b,c)/2),hacia=(m,n)=>{const l=largo(m,n)||1;return [m[0]+(n[0]-m[0])*r/l,m[1]+(n[1]-m[1])*r/l];};
+    d+=`L${hacia(b,a)}Q${b} ${hacia(b,c)}`;
+  }
+  return `<path d="${d}L${puntos.at(-1)}"/>`;
+}
+// fijo: es el ramo elegido, no uno por el que pasa el mouse. Lo que no tiene que
+// ver baja de fondo para que se lea la cadena; el texto conserva su contraste.
+function planUnir(clave,fijo=false){
   const cols=document.querySelector('#pc-raiz .plc-cols'),svg=cols&&cols.querySelector('.plc-lineas');
   if(!svg)return;
   const cartas=[...cols.querySelectorAll('.plc-carta[data-clave]')],de=c=>cartas.filter(x=>x.dataset.clave===c).pop(); // La última: antes puede estar la vez que lo reprobó.
-  cartas.forEach(x=>x.classList.remove('plc-antes','plc-despues'));
-  svg.innerHTML='';
+  cartas.forEach(x=>x.classList.remove('plc-antes','plc-despues','plc-yo'));
+  svg.innerHTML='';cols.classList.toggle('plc-enfoca',fijo&&!!clave);
   const yo=clave?de(clave):null;
-  if(!yo)return;
+  if(!yo){cols.classList.remove('plc-enfoca');return;}
+  yo.classList.add('plc-yo');
   const caja=cols.getBoundingClientRect(),{antes,despues}=planVecinos(_planCarrera,clave);
   svg.setAttribute('width',cols.scrollWidth);svg.setAttribute('height',cols.scrollHeight);
   const linea=(a,b)=>{
     const m=a.getBoundingClientRect(),n=b.getBoundingClientRect(),x1=m.right-caja.left,y1=m.top+m.height/2-caja.top,x2=n.left-caja.left,y2=n.top+n.height/2-caja.top;
     // Correquisitos: van en la misma columna y se unen por el costado.
-    if(x2<=x1)return `<path d="M${x1} ${y1}h5V${y2}h-5"/>`;
+    if(x2<=x1)return planTrazo([[x1,y1],[x1+5,y1],[x1+5,y2],[x1,y2]]);
+    const punta=`<path class="plc-punta" d="M${x2-5} ${y2-4}L${x2} ${y2}L${x2-5} ${y2+4}Z"/>`;
     // Por el pasillo entre columnas, para no tachar las cartas del medio.
     const g=5,x=x1+g,z=x2-g;
-    if(z-x<3)return `<path d="M${x1} ${y1}H${x}V${y2}H${x2}"/>`;
-    const alto=Math.max(...[...cols.querySelectorAll('.plc-col>header')].map(h=>h.getBoundingClientRect().bottom))-caja.top+4;
-    return `<path d="M${x1} ${y1}H${x}V${alto}H${z}V${y2}H${x2}"/>`;
+    if(z-x<3)return (Math.abs(y1-y2)<1?planTrazo([[x1,y1],[x2-3,y2]]):planTrazo([[x1,y1],[x,y1],[x,y2],[x2-3,y2]]))+punta;
+    const alto=Math.max(...[...cols.querySelectorAll('.plc-col>header')].map(h=>h.getBoundingClientRect().bottom))-caja.top-4;
+    return planTrazo([[x1,y1],[x,y1],[x,alto],[z,alto],[z,y2],[x2-3,y2]])+punta;
   };
   let d='';
   for(const c of antes){const x=de(c);if(x){x.classList.add('plc-antes');d+=linea(x,yo);}}
   for(const c of despues){const x=de(c);if(x){x.classList.add('plc-despues');d+=linea(yo,x);}}
   svg.innerHTML=d;
 }
-const planUnirElegido=()=>planUnir(_planCarrera&&(_planCarrera.si??_planCarrera.ramo));
+const planUnirElegido=()=>planUnir(_planCarrera&&(_planCarrera.si??_planCarrera.ramo),true);
 
 // ── Movimiento ──────────────────────────────────────────────────────────────
 // Al rehacer el plan, cada carta se desliza de donde estaba a donde quedó: se ve
 // qué cambió. Solo las que se ven y solo si no pidió menos movimiento.
-const planCualCarta=c=>c.dataset.clave+(c.closest('.plc-pasada')?' antes':'');
+// Los electivos no tienen clave: se reconocen por su orden.
+function planCartasPorClave(raiz){
+  let n=0;
+  return new Map([...raiz.querySelectorAll('.plc-carta[data-clave]')].map(c=>[c.dataset.clave?c.dataset.clave+(c.closest('.plc-pasada')?' antes':''):`electivo ${n++}`,c]));
+}
 function planLugares(tablero){
   if(!tablero||!tablero.getBoundingClientRect||movimientoReducido())return null;
   const caja=tablero.getBoundingClientRect(),en=new Map();
-  tablero.querySelectorAll('.plc-carta[data-clave]').forEach(c=>{const r=c.getBoundingClientRect();if(r.right>caja.left&&r.left<caja.right&&r.bottom>caja.top&&r.top<innerHeight)en.set(planCualCarta(c),r);});
+  planCartasPorClave(tablero).forEach((c,k)=>{const r=c.getBoundingClientRect();en.set(k,{left:r.left,top:r.top,ve:r.right>caja.left&&r.left<caja.right&&r.bottom>caja.top&&r.top<innerHeight});});
   return en;
 }
 function planDeslizar(estaban){
   if(!estaban||!estaban.size)return;
-  const mueve=[];
-  document.querySelectorAll('#pc-raiz .plc-carta[data-clave]').forEach(c=>{
-    const a=estaban.get(planCualCarta(c));if(!a)return;
+  const mueve=[],raiz=document.getElementById('pc-raiz'),solto=_planCarrera.solto;
+  planCartasPorClave(raiz).forEach((c,k)=>{
+    const a=estaban.get(k);
+    if(!a){mueve.push([c,[{opacity:0},{opacity:1}]]);return;}
+    // La que se soltó ya está bajo el mouse: no vuelve a hacer el viaje.
+    if(solto&&c.dataset.clave===solto){mueve.push([c,[{transform:'scale(1.03)'},{transform:'none'}]]);return;}
+    if(!a.ve)return;
     const b=c.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;
-    if(Math.abs(x)+Math.abs(y)>1)mueve.push([c,x,y]);
+    if(Math.abs(x)+Math.abs(y)>1)mueve.push([c,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}]]);
   });
-  mueve.forEach(([c,x,y])=>c.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],curvaMovimiento('--motion-base')));
+  const curva=curvaMovimiento('--motion-base');
+  mueve.forEach(([c,cuadros])=>c.animate(cuadros,curva));
 }
+// Lo que se está viendo, para saber qué cambió entre un dibujo y el siguiente.
+function planFoto(p,caja){
+  return {estado:p.pintado,vista:p.vista,fecha:caja.querySelector('.plc-final-fecha')?.textContent};
+}
+// Entrar a un ramo viene de la derecha y volver, de la izquierda. En computador
+// cambia solo el panel. Con movimiento reducido queda el fundido.
+function planAnimarCambio(p,caja,antes){
+  p.pintado=p.estado;p.vista=p.si!==null?'si '+p.si:p.ramo!==null?'ramo '+p.ramo:'';
+  if(typeof caja.animate!=='function'||!antes.estado)return;
+  const quieto=movimientoReducido(),curva=curvaMovimiento('--motion-base');
+  if(antes.estado!==p.estado){caja.animate([{opacity:.35},{opacity:1}],curva);return;}
+  if(antes.vista!==p.vista){
+    const que=p.ancho?caja.querySelector('.plc-lado'):caja,x=p.vista?20:-20;
+    que?.animate(quieto||p.ancho?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${x}px)`},{opacity:1,transform:'none'}],p.ancho?curvaMovimiento('--motion-fast'):curva);
+    return;
+  }
+  const fecha=caja.querySelector('.plc-final-fecha');
+  if(fecha&&antes.fecha&&fecha.textContent!==antes.fecha)fecha.animate(quieto?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],curva);
+}
+// Si se llegó a un ramo desde el panel, el tablero lo busca.
+function planAsomar(){
+  const t=document.querySelector('#pc-raiz .plc-tablero'),yo=t&&t.querySelector('.plc-yo');
+  if(!yo)return;
+  const a=t.getBoundingClientRect(),b=yo.getBoundingClientRect(),techo=a.top+70;
+  const left=b.left<a.left+20||b.right>a.right-20?b.left+b.width/2-a.left-a.width/2:0,top=b.top<techo||b.bottom>a.bottom-10?b.top+b.height/2-techo-(a.bottom-techo)/2:0;
+  if(left||top)t.scrollBy({left,top,behavior:movimientoReducido()?'auto':'smooth'});
+}
+
 
 // ── Mover un ramo ───────────────────────────────────────────────────────────
 // Por qué no quedó donde lo puso, mirando el plan que salió.
@@ -234,13 +285,19 @@ function planMover(clave,periodo){
 function planConectarTablero(raiz){
   let lleva=null;
   const col=e=>e.target.closest?.('.plc-col[data-s]'),limpiar=()=>raiz.querySelectorAll('.plc-encima').forEach(x=>x.classList.remove('plc-encima'));
-  const soltar=()=>{lleva=null;limpiar();raiz.querySelector('.plc-tablero')?.classList.remove('plc-moviendo');};
+  const soltar=()=>{lleva=null;limpiar();raiz.querySelector('.plc-tablero')?.classList.remove('plc-moviendo');raiz.querySelectorAll('.plc-llevada,.plc-nocabe').forEach(x=>x.classList.remove('plc-llevada','plc-nocabe'));};
   raiz.addEventListener('dragstart',e=>{
     const c=e.target.closest?.('.plc-carta[draggable]');
     if(!c)return;
     lleva=c.dataset.clave;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.querySelector('.plc-carta-nombre').textContent);
     // Un instante después: cambiar la página dentro de dragstart cancela el arrastre en Chrome.
-    setTimeout(()=>{if(lleva){planUnir(lleva);raiz.querySelector('.plc-tablero')?.classList.add('plc-moviendo');}},0);
+    setTimeout(()=>{
+      if(!lleva)return;
+      planUnir(lleva,true);c.classList.add('plc-llevada');raiz.querySelector('.plc-tablero')?.classList.add('plc-moviendo');
+      // Donde seguro no puede quedar: un semestre libre o en el que no se dicta.
+      const {plan}=_planCarrera,t=plan.tareas.find(x=>x.clave===lleva);
+      raiz.querySelectorAll('.plc-col[data-s]').forEach(x=>{const s=Number(x.dataset.s);x.classList.toggle('plc-nocabe',plan.opciones.pausas.has(s)||!!(t&&t.dicta)&&t.dicta!==planSemestreDelAnio(s,plan.opciones.inicio));});
+    },0);
   });
   raiz.addEventListener('dragover',e=>{const c=lleva&&col(e);if(!c)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(!c.classList.contains('plc-encima')){limpiar();c.classList.add('plc-encima');}});
   raiz.addEventListener('drop',e=>{
@@ -248,12 +305,14 @@ function planConectarTablero(raiz){
     if(!c)return;
     e.preventDefault();soltar();
     const plan=_planCarrera.plan,s=Number(c.dataset.s),i=plan.tareas.findIndex(t=>t.clave===clave);
-    if(i>=0&&plan.pos[i]!==s)planMover(clave,planPeriodos(plan.primero,s+1)[s]);
+    if(i<0||plan.pos[i]===s)return;
+    _planCarrera.solto=clave;planMover(clave,planPeriodos(plan.primero,s+1)[s]);_planCarrera.solto=null;
   });
   raiz.addEventListener('dragend',()=>{soltar();planUnirElegido();});
   // Con el mouse basta pasar por encima; al salir vuelve lo elegido.
   raiz.addEventListener('pointerover',e=>{
-    if(e.pointerType!=='mouse'||lleva)return;
+    // Con un ramo elegido, pasar el mouse no le roba las líneas.
+    if(e.pointerType!=='mouse'||lleva||_planCarrera.si!==null||_planCarrera.ramo!==null)return;
     const c=e.target.closest?.('.plc-carta[data-clave]');
     if(c&&c.dataset.clave)planUnir(c.dataset.clave);else planUnirElegido();
   });
@@ -262,6 +321,32 @@ function planConectarTablero(raiz){
     if(_planCarrera.ancho!==planAncho())planPintar();else planUnirElegido();
   };
   if(typeof addEventListener==='function')addEventListener('resize',cambio);
+}
+// En el teléfono la página baja y los semestres se perdían de vista: una copia de
+// los títulos queda arriba y sigue al tablero. En computador ya son fijos.
+function planCabezas(){
+  const mesa=document.querySelector('#pc-raiz .plc-mesa');
+  if(!mesa||planAncho())return;
+  const fila=mesa.querySelector('.plc-cabezas>div>div'),tablero=mesa.querySelector('.plc-tablero');
+  fila.replaceChildren(...[...tablero.querySelectorAll('.plc-col>header')].map(h=>h.cloneNode(true)));
+  const seguir=()=>{fila.style.transform=`translateX(${-tablero.scrollLeft}px)`;};
+  tablero.addEventListener('scroll',seguir,{passive:true});seguir();planVerCabezas();
+}
+function planVerCabezas(){
+  const mesa=document.querySelector('#pc-raiz .plc-mesa'),caja=mesa&&mesa.querySelector('.plc-cabezas'),titulo=mesa&&mesa.querySelector('.plc-col h4');
+  if(!titulo)return;
+  const arriba=caja.getBoundingClientRect().top;
+  caja.classList.toggle('plc-fija',titulo.getBoundingClientRect().top<arriba+4&&mesa.getBoundingClientRect().bottom>arriba+130);
+}
+// En la app la X de la barra está fuera de la hoja del plan: sin esto no hacía
+// nada. Dentro de un ramo es «‹» y vuelve al tablero, igual que el gesto de volver.
+function planBarraApp(p){
+  const b=document.querySelector('#modal-content>.hoja-barra .hoja-barra-izq button');
+  if(!b)return;
+  const atras=!p.ancho&&(p.si!==null||p.ramo!==null);
+  b.onclick=()=>PLAN_ACCIONES[atras?'volver':'cerrar']();
+  b.classList.toggle('hoja-volver',atras);b.classList.toggle('hoja-cerrar',!atras);
+  b.setAttribute('aria-label',atras?'Volver':'Cerrar');
 }
 // El tablero parte mostrando el último semestre cursado y el de ahora.
 function planUbicarTablero(p){

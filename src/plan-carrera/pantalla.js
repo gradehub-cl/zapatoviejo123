@@ -31,7 +31,10 @@ async function abrirPlanCarrera(ramo){
   const p=_planCarrera=planCarreraInicial();
   document.getElementById('modal-content').innerHTML='<div class="plc" id="pc-raiz"></div>';
   planPintar();openModal();
-  const raiz=document.getElementById('pc-raiz');
+  if(document.documentElement.classList.contains('app-nativa')){armarBarraDeHoja(document.getElementById('modal-content'));planBarraApp(p);}
+  const raiz=document.getElementById('pc-raiz'),hoja=raiz.closest('.modal-sheet');
+  const alBajar=()=>{if(raiz.isConnected)planVerCabezas();else hoja.removeEventListener('scroll',alBajar);};
+  hoja?.addEventListener('scroll',alBajar,{passive:true});
   raiz.addEventListener('click',planAlTocar);
   raiz.addEventListener('change',planAlCambiar);
   planConectarTablero(raiz);
@@ -107,15 +110,16 @@ function planPintar(){
   const activo=document.activeElement,adentro=!!activo&&caja.contains(activo),foco=adentro?activo.dataset.pcId:null;
   const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0,tablero=caja.querySelector('.plc-tablero'),lado=caja.querySelector('.plc-lado'),ladoY=lado?lado.scrollTop:0;
   if(tablero&&p.tableroX!==null){p.tableroX=tablero.scrollLeft;p.tableroY=tablero.scrollTop;}
-  const estaban=planLugares(tablero);
-  p.ancho=planAncho();
-  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML():p.ancho?planComputadorHTML(p):p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
+  const estaban=planLugares(tablero),foto=planFoto(p,caja);
+  p.ancho=planAncho();caja.dataset.vista=p.estado==='sin-malla'?'mensaje':'plan';
+  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML(p):p.ancho?planComputadorHTML(p):p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):planPrincipalHTML(p);
   if(hoja)hoja.scrollTop=antes;
   if(caja.querySelector('.plc-tablero')){
     planUbicarTablero(p);p.tableroX=caja.querySelector('.plc-tablero').scrollLeft;planUnirElegido();
     const nuevo=caja.querySelector('.plc-lado');if(nuevo)nuevo.scrollTop=ladoY;
-    planDeslizar(estaban);
+    planDeslizar(estaban);planCabezas();
   }
+  planBarraApp(p);planAnimarCambio(p,caja,foto);
   // openModal() nombra la hoja una sola vez, con el título de carga: el nuevo hereda el id.
   const titulo=caja.querySelector('.modal-title');
   if(titulo)titulo.id='modal-titulo';
@@ -135,9 +139,13 @@ function planSinMallaHTML(){
     <p class="modal-desc">${S.carrera?(fallo?'No pudimos bajar':'Todavía no tenemos')+' la malla de tu carrera.':'Elige tu carrera para armar tu plan.'}</p>
     ${planPieHTML(fallo||!S.carrera?`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`:'<button type="button" class="btn-confirm" data-pc="pedir">Pedir mi malla</button>')}`;
 }
-function planCargandoHTML(){
-  return `<div class="modal-title">Planifica tu carrera</div><p class="modal-desc" role="status">Armando tu plan…</p>
-    <div class="esq-barra plc-esq"></div><div class="esq-bloque plc-esq-bloque"></div>${planPieHTML()}`;
+// La forma del tablero mientras llega: al estar listo nada cambia de lugar.
+function planCargandoHTML(p){
+  const barra=w=>`<span class="esq esq-barra" style="width:${w}%"></span>`;
+  const final=`<div class="plc-esq-final">${barra(58)}${barra(42)}${barra(74)}</div>`;
+  const tablero=`<div class="plc-esq-cols">${[4,5,5,4,3,2,1].map(n=>`<div class="plc-col"><div class="plc-esq-cab">${barra(46)}${barra(70)}</div>${'<span class="esq plc-esq-carta"></span>'.repeat(n)}</div>`).join('')}</div>`;
+  const formas=esqueletoHTML('Armando tu plan',final+tablero,'plc-esqueleto');
+  return p.ancho?planCabHTML(p)+formas:`<div class="modal-title">Planifica tu carrera</div>${planMajorHTML(p)}${formas}${planPieHTML()}`;
 }
 // Lo que GradeHub sabe de su malla. También explica las marcas de las cartas.
 function planAvanceHTML(p){
@@ -240,16 +248,17 @@ const planAvisosHTML=p=>planAvisosDatos(p).map(a=>`<p class="plc-nota">${esc(a)}
 function planPrincipalHTML(p){
   return `<div class="modal-title">Planifica tu carrera</div>
     ${planMajorHTML(p)}${planFinalHTML(p)}${planAvisosHTML(p)}
-    ${planTableroHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Desliza hacia el lado. Toca un ramo para ver qué necesita o cambiarlo de semestre.</p>':''}
+    ${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para moverlo o ver qué necesita.</p>':''}${planTableroHTML(p)}
     ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
     ${planPieHTML(planArmarBoton(p))}`;
 }
+const planCabHTML=(p,boton='')=>`<header class="plc-cab"><div class="modal-title">Planifica tu carrera</div>${planMajorHTML(p)}<span class="plc-aire"></span>${boton}
+      <button type="button" class="px-cerrar" data-pc="cerrar" data-pc-id="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>`;
 // Computador: arriba el final y los ajustes, al centro la carrera y al lado el
 // ramo elegido o, sin ninguno, lo que mueve el final.
 function planComputadorHTML(p){
   const detalle=p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):'';
-  return `<header class="plc-cab"><div class="modal-title">Planifica tu carrera</div>${planMajorHTML(p)}<span class="plc-aire"></span>${planArmarBoton(p)}
-      <button type="button" class="px-cerrar" data-pc="cerrar" data-pc-id="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+  return `${planCabHTML(p,planArmarBoton(p))}
     <div class="plc-cuerpo"><main class="plc-centro"><div class="plc-resumen">${planFinalHTML(p)}<div class="plc-controles" role="group" aria-label="Ajustar el plan">${planControlesHTML(p)}</div></div>${planTableroHTML(p)}</main>
     <aside class="plc-lado" aria-label="${detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
 }
@@ -360,8 +369,8 @@ function planRamoHTML(p){
   const op=(v,texto,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(texto)}</option>`;
   return `${planTituloHTML(p,t.nombre)}
     <p class="plc-ramo-cuando"><span class="plc-periodo">${esc(cuando)}</span>${t.sigla?` · ${esc(t.sigla)}`:''}${typeof t.creditosReales==='number'?` · ${planCuantos(t.creditosReales,'crédito','créditos')}`:''}</p>
-    <label class="plc-campo"><span>Semestre</span><select data-pc="en" data-pc-id="en">${op('','Automático',t.quiere===undefined&&!t.pospuesto)}${t.quiere===undefined&&t.pospuesto?op('desde',`Desde ${(g.desde||{})[t.clave]}`,true):''}${periodos.map(x=>op(x,x,(g.en||{})[t.clave]===x)).join('')}</select></label>
-    ${textos(lugar)}
+    <label class="plc-campo"><span>Cuándo</span><select data-pc="en" data-pc-id="en">${op('',t.quiere===undefined&&!t.pospuesto?`Automático: ${cuando}`:'Automático',t.quiere===undefined&&!t.pospuesto)}${t.quiere===undefined&&t.pospuesto?op('desde',`Desde ${(g.desde||{})[t.clave]}`,true):''}${periodos.map(x=>op(x,x,(g.en||{})[t.clave]===x)).join('')}</select></label>
+    ${textos(lugar,'plc-porque')}
     ${planVinculosHTML(p,'Necesita',antes,ya)}${planVinculosHTML(p,'Abre',despues)}
     ${riesgo.length?`<section class="plc-bloque"><h3 class="plc-titulo">${p.suponer.size?'Cómo les va':'Si lo repruebas o lo botas'}</h3>${textos(riesgo)}</section>`:''}
     ${ojo.length?`<section class="plc-bloque"><h3 class="plc-titulo">Ten en cuenta</h3>${textos(ojo)}</section>`:''}
@@ -462,7 +471,7 @@ function planLimitesCarga(plan){
 function planMostrar(clave,donde='ramo'){
   const p=_planCarrera;
   if(p.si===null&&p.ramo===null)p.hojaY=document.querySelector('.modal-sheet')?.scrollTop||0;
-  p.si=p.ramo=null;p[donde]=clave;planPintar();
+  p.si=p.ramo=null;p[donde]=clave;planPintar();if(p.ancho)planAsomar();
   if(clave===null)return;
   const caja=document.querySelector(p.ancho?'#pc-raiz .plc-lado':'.modal-sheet');if(caja)caja.scrollTop=0;
   const t=document.querySelector(p.ancho?'#pc-raiz .plc-lado-titulo':'#pc-raiz .modal-title');if(t){t.tabIndex=-1;t.focus({preventScroll:true});}
@@ -471,7 +480,10 @@ function planVolver(){
   const p=_planCarrera,clave=p.ramo,id=p.si!==null?'si-'+p.si:'r-'+clave;p.ramo=p.si=null;p.ademas.clear();planPintar();
   // Uno ya cursado tiene su carta en otra columna.
   const botones=[...document.querySelectorAll('#pc-raiz [data-pc-id]')],boton=botones.find(x=>x.dataset.pcId===id)||botones.find(x=>clave!==null&&x.dataset.pc==='ramo'&&x.dataset.pcArg===clave);
-  boton?.focus({preventScroll:true});if(!p.ancho)boton?.scrollIntoView?.({block:'center',inline:'nearest'});
+  boton?.focus({preventScroll:true});
+  // En el teléfono se vuelve al mismo punto del tablero, no a uno parecido.
+  const hoja=!p.ancho&&document.querySelector('.modal-sheet');
+  if(hoja){hoja.scrollTop=p.hojaY||0;boton?.scrollIntoView?.({block:'nearest',inline:'nearest'});}
 }
 const planEnVista=()=>_planCarrera.si??_planCarrera.ramo;
 function planSuponer(claves){

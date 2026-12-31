@@ -80,7 +80,9 @@ const TOPES={
   // datos y bajan solo al abrir «Planifica tu carrera». main estaba en 25,2 y suma 6,5.
   // +2 KB (31-12-2026): sacar lo marcado, el detalle de un ramo ya cursado y
   // «Deshacer» en cada acción.
-  'plan-carrera.js':35*KB,
+  // +1 KB (31-12-2026): semestres a la vista al bajar, la forma del tablero mientras
+  // carga y el movimiento al entrar y volver de un ramo. No toca lo que baja al abrir.
+  'plan-carrera.js':36*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
@@ -116,7 +118,7 @@ const TOPES={
   // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
   'render-agenda.js':23.1*KB,
   // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
-  'styles.css':132.2*KB,
+  'styles.css':132.8*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
@@ -159,7 +161,9 @@ const TOPES={
 // +0,3 KB (31-12-2026): lo mismo de app.js y su regla en styles.css; suma 0,3.
 // +1,5 KB (31-12-2026): deshacer en el armador (arriba, en app.js) y sus reglas en
 // styles.css. main estaba en 777,5.
-const TOPE_AL_ABRIR=779.1*KB;
+// +0,6 KB (31-12-2026): los estilos de ese pulido del planificador; main estaba en
+// 131,9 de 132 en styles.css, que no se puede bajar por partes. suma 0,5.
+const TOPE_AL_ABRIR=779.7*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

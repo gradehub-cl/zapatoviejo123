@@ -64,6 +64,16 @@ const html=run('planTableroHTML(_planCarrera)');
 chk('el tablero trae lo que cursa y lo que viene',/Cursando ahora/.test(html)&&/2027-1/.test(html)&&/Zeta Tres/.test(html));
 chk('ofrece el major de su carrera',/value="FIC-A"/.test(run('planMajorHTML(_planCarrera)')));
 
+chk('un requisito se une con codos, sin puntos perdidos',run("planTrazo([[0,0],[5,0],[5,40],[12,40]])")==='<path d="M0,0L2.5,0Q5,0 5,2.5L5,36.5Q5,40 8.5,40L12,40"/>');
+// En la app la X de la barra queda fuera de #pc-raiz: no hacía nada (31-12-2026).
+const equis=nodo(),pide=doc.querySelector;let marca={};equis.classList.toggle=(c,si)=>{marca[c]=si;};
+doc.querySelector=s=>/hoja-barra-izq/.test(s)?equis:null;
+run("var toques=[];PLAN_ACCIONES.cerrar=()=>toques.push('cerrar');var _volver=PLAN_ACCIONES.volver;PLAN_ACCIONES.volver=()=>toques.push('volver');planBarraApp(_planCarrera)");
+equis.onclick();const enTablero=marca['hoja-cerrar'];
+run("_planCarrera.ramo='omega';planBarraApp(_planCarrera)");equis.onclick();
+chk('la barra de la app cierra el plan y dentro de un ramo vuelve',run("toques.join()")==='cerrar,volver'&&enTablero&&marca['hoja-volver']);
+run("_planCarrera.ramo=null;PLAN_ACCIONES.volver=_volver");doc.querySelector=pide;
+
 const cuenta=run('JSON.stringify([S.carrera,S.planCarrera])'),veces=run('guardados');
 (async()=>{
   run("planCarreraVigente=p=>p===_planCarrera;planTraerRequisitos=async p=>{p.estado='listo';planRehacer();}");
