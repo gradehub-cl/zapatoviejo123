@@ -218,6 +218,8 @@
     "src/render-main/ramo-resumen.js",
     "src/render-main/carta-ramo.js",
     "src/render-main/amistad-nueva.js",
+    "src/render-main/fecha-a-su-lugar.js",
+    "src/render-main/acercar-evolucion.js",
     "src/render-main/horario-guardado.js",
     "src/render-main/carta-avion.js",
     "src/render-main/anotar-escribiendo.js",
