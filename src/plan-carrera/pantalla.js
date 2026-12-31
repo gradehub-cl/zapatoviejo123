@@ -198,10 +198,10 @@ function planRutaHTML(p){
   const plan=p.plan,r=p.ruta;
   if(!plan.pos||!r||!r.claves.size)return '';
   const otros=[...r.claves].filter(i=>!r.cadena.includes(i)).length;
-  if(!r.cadena.length)return `<section class="plc-bloque"><h3 class="plc-titulo">Tu ruta crítica</h3><p class="plc-nota">${otros===1?'1 ramo no tiene':`${otros} ramos no tienen`} holgura: si lo${otros===1?'':'s'} repruebas, terminas después. Abajo ${otros===1?'dice':'dicen'} «Clave».</p></section>`;
+  if(!r.cadena.length)return `<section class="plc-bloque"><h3 class="plc-titulo">Tu ruta crítica</h3><p class="plc-nota">${otros===1?'1 ramo no tiene':`${otros} ramos no tienen`} holgura: si lo${otros===1?'':'s'} repruebas, terminas después. En el tablero ${otros===1?'dice':'dicen'} «Clave».</p></section>`;
   return `<section class="plc-bloque"><h3 class="plc-titulo">Tu ruta crítica</h3><p class="plc-nota">Cada uno pide el anterior. Si uno se atrasa, terminas después.</p>
     <ol class="plc-ruta">${r.cadena.map(i=>{const t=plan.tareas[i];return `<li><button type="button" class="plc-fila" data-pc="ramo" data-pc-arg="${esc(t.clave)}" data-pc-id="c-${esc(t.clave)}"><span class="plc-fila-texto"><span class="plc-detalle">${esc(plan.periodos[plan.pos[i]])}</span><span class="plc-nombre">${esc(t.nombre)}</span></span><svg class="ic plc-ver" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PC_VER}</svg></button></li>`;}).join('')}</ol>
-    ${otros?`<p class="plc-nota">${otros===1?'Otro ramo tampoco tiene holgura: abajo dice':`Otros ${otros} ramos tampoco tienen holgura: abajo dicen`} «Clave».</p>`:''}</section>`;
+    ${otros?`<p class="plc-nota">${otros===1?'Otro ramo tampoco tiene holgura: en el tablero dice':`Otros ${otros} ramos tampoco tienen holgura: en el tablero dicen`} «Clave».</p>`:''}</section>`;
 }
 function planPasoHTML(clave,titulo,ayuda,texto,menos,mas){
   return `<div class="plc-paso"><div class="plc-paso-texto" id="pc-paso-${clave}"><span>${titulo}</span><small>${ayuda}</small></div>
@@ -248,7 +248,7 @@ const planAvisosHTML=p=>planAvisosDatos(p).map(a=>`<p class="plc-nota">${esc(a)}
 function planPrincipalHTML(p){
   return `<div class="modal-title">Planifica tu carrera</div>
     ${planMajorHTML(p)}${planFinalHTML(p)}${planAvisosHTML(p)}
-    ${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para moverlo o ver qué necesita.</p>':''}${planTableroHTML(p)}
+    ${p.plan.tareas.length?`<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita${p.suponer.size?'':', o mantenlo apretado para llevarlo a otro semestre'}.${p.ruta&&p.ruta.claves.size?' Los que dicen «Clave» no se pueden atrasar sin que termines después.':''}</p>`:''}${planTableroHTML(p)}
     ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
     ${planPieHTML(planArmarBoton(p))}`;
 }
