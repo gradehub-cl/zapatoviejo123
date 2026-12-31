@@ -41,9 +41,11 @@ function montarRuleta(contenedor,{valores,etiqueta,inicial=null,vacio=null,texto
   // fila que pasa por el centro hace tic, como el selector de iOS.
   let espera=null,filaAlCentro=idx;
   lista.addEventListener('scroll',()=>{
+    // Al esconderse el paso (o en plena vuelta) la lista vuelve a 0: no es una elección.
+    if(!lista.clientHeight)return;
     const f=Math.round(lista.scrollTop/RULETA_FILA);
     if(f!==filaAlCentro&&f>=0&&f<opciones.length){filaAlCentro=f;vibrar('seleccion');}
-    clearTimeout(espera);espera=setTimeout(()=>elegir(f,{mover:false}),90);
+    clearTimeout(espera);espera=setTimeout(()=>{if(lista.clientHeight)elegir(f,{mover:false});},90);
   },{passive:true});
   // Con el mouse se agarra y se arrastra, como con el dedo. Mientras se
   // arrastra se apaga el encaje, que si no tironea la lista a cada movimiento.

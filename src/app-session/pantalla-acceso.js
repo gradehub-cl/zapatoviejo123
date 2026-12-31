@@ -36,7 +36,8 @@ function authError(msg,kind){
   el.style.display=msg?'block':'none';
   el.style.color=kind==='info'?'var(--fg2)':'var(--red)';
 }
-function toggleAuthMode(){ponerModoAuth(authMode==='login'?'signup':'login');}
+// Con la cuenta creándose, cambiar de modo dejaba el botón con el texto del otro.
+function toggleAuthMode(){if(document.getElementById('auth-btn')?.disabled)return;ponerModoAuth(authMode==='login'?'signup':'login');}
 // Un dispositivo que nunca entró casi siempre es alguien nuevo: parte en Crear
 // cuenta. Si ya se entró desde acá, en Iniciar sesión. Lo recordado es solo el
 // método (ver ultimoMetodoLogin), nunca el correo.

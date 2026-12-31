@@ -5,6 +5,7 @@ function enterOnboarding(){
   if(typeof mostrarContextoInvitacionProfesor==='function')mostrarContextoInvitacionProfesor();
   // Primero se limpia el borrador de cualquier cuenta anterior y recién
   // después se prellena con lo de esta: al revés, obIniciar borraba el nombre.
+  const borrador=typeof leerBorradorOnboarding==='function'?leerBorradorOnboarding():null;
   obIniciar();
   // Si entró con Google o Apple, ya sabemos su nombre: no se lo preguntamos en blanco
   const nameInput=document.getElementById('ob-name');
@@ -27,6 +28,7 @@ function enterOnboarding(){
   // una cuenta que ya existe nunca cambia de universidad por su correo.
   const porCorreo=tenantPorCorreo(currentUser&&currentUser.email);
   if(porCorreo){selectedTenant=porCorreo;applyTheme();renderTenantPick();checkOb();}
+  if(borrador)recuperarBorradorOnboarding(borrador);
 }
 // La universidad que corresponde al dominio del correo, o null. Compara el
 // dominio completo, no un sufijo: "x@noesmiuandes.cl" no es de la UAndes.

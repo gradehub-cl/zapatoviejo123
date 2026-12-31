@@ -93,7 +93,10 @@ function mostrarBienvenida(){
     try{localStorage.setItem(CLAVE_BIENVENIDA,'1');}catch(e){}
     try{if(typeof track==='function')track('bienvenida_fin',{como,paso:paso+1});}catch(e){}
     fondo.forEach(h=>{h.inert=false;});
-    capa.remove();
+    // Se desvanece sobre el login en vez de cortarse de golpe.
+    capa.classList.add('bv-sale');
+    if(typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>capa.remove(),240);
+    else capa.remove();
     if(typeof ponerModoAuth==='function')ponerModoAuth(como==='entrar'?'login':'signup');
   };
   capa.addEventListener('click',e=>{

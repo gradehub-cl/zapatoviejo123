@@ -247,8 +247,9 @@ chk('plegar mira lo que se ve y las listas se deslizan a su lugar',
   /deslizarCambio\(ancla,cambio\)\{[\s\S]{0,220}movimientoReducido\(\)\)return cambio\(\);/.test(app));
 chk('el menú se apaga al cerrarse y mientras tanto no recibe toques',
   /\.user-menu\{[^}]*pointer-events:none;[^}]*allow-discrete;\}/.test(cssCodigo));
+// La única excepción es la hoja que se está abriendo: al terminar el onboarding aparecía puesta.
 chk('el tema cambia de una vez, sin un fundido por cada botón',
-  /\.cambia-tema \*,\.cambia-tema \*::before,\.cambia-tema \*::after\{transition:none!important;\}/.test(cssCodigo)&&
+  /\.cambia-tema :not\(\.modal-overlay\.open,\.modal-overlay\.open>\.modal-sheet\),\.cambia-tema \*::before,\.cambia-tema \*::after\{transition:none!important;\}/.test(cssCodigo)&&
   /classList\.add\('cambia-tema'\)/.test(app)&&/classList\.remove\('cambia-tema'\)/.test(app));
 chk('lo que late sin parar descansa en las pestañas que no se ven',
   /#screen-home\[inert\] \.home-clases-card::before,\s*\.screen\[inert\][^{]*\{animation-play-state:paused;\}/.test(cssCodigo));
