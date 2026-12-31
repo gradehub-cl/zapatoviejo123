@@ -211,6 +211,7 @@
   "plan-carrera.js": [
     "src/plan-carrera/motor.js",
     "src/plan-carrera/ruta.js",
+    "src/plan-carrera/siglas-uc.js",
     "src/plan-carrera/datos.js",
     "src/plan-carrera/tablero.js",
     "src/plan-carrera/pantalla.js",
