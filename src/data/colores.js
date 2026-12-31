@@ -66,7 +66,7 @@ const FAMILIAS_COLOR=[
   [/control de gestion|estrategia|gestion y empresas|gestion de procesos/, '#3b82f6'], // azul — gestión
   [/marketing|negocios|comercial|competencia y mercado|mercados/, '#d946ef'], // fucsia — negocios
   [/programacion|machine learning|datos|sistemas|tecnologia|informatica|transformacion digital|ingenieria/, '#6366f1'], // índigo — tecnología
-  [/derecho|legal|legisla|etica|filosof|pensamiento|historia/, '#ea580c'], // naranjo — humanidades y derecho
+  [/derecho|legal|legisla|\betica|filosof|pensamiento|historia/, '#ea580c'], // naranjo — humanidades y derecho
   [/^internado\b/, '#d946ef'], // fucsia — práctica profesional
   [/^clinicas?\b|^integrado quirurgico|^medicina adulto|^pediatria|^obstetricia/, '#3b82f6'], // azul — clínica
   [/^salud publica|^psicologia medica/, '#6366f1'], // índigo — salud y comunidad
@@ -74,6 +74,6 @@ const FAMILIAS_COLOR=[
   // La física de Ingeniería UC no se llama "física": los ramos son Dinámica,
   // Termodinámica y Electricidad y Magnetismo, y sus laboratorios heredan el
   // matiz porque el nombre los contiene ("Laboratorio de Dinámica").
-  [/quimica|fisica|biolog|dinamica|electricidad|magnetismo|estatica|mecanica|ondas|optica/, '#0ea5e9'], // cian — ciencias
+  [/quimica|fisica|biolog|genetica|dinamica|electricidad|magnetismo|estatica|mecanica|ondas|optica/, '#0ea5e9'], // cian — ciencias
   [/practica|taller|integracion|afe/,            '#d946ef'], // fucsia — práctica
 ];
