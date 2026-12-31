@@ -283,6 +283,25 @@ console.log('\nCómo terminaron los cupos del semestre pasado');
   chk('el semestre anterior',ctx.proximoPeriodoAnterior('2027-1')==='2026-2'&&ctx.proximoPeriodoAnterior('2027-2')==='2027-1'&&ctx.proximoPeriodoAnterior('x')===null);
 }
 
+console.log('\nUn ramo sin secciones no esconde a los demás (31-12-2026)');
+{
+  const dos=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)],combos=d=>d.resultado.combinaciones.length;
+  const con=(extra,secciones,ajustes='')=>{armar(dos);ctx.__x=extra;run(`_proximo.ramos.push(...__x.map(([sigla,o])=>({sigla,nombre:sigla,...(o?{o}:{})})));${secciones};${ajustes}`);return run('proximoResultadoActual()');};
+  const vacia=s=>`_proximo.secciones.set(proximoPeriodo()+'|${s}',[])`,falta=()=>texto(run('optFaltaHTML()'));
+  let d=con([['TST1003']],vacia('TST1003'));
+  chk('sin secciones: arma el resto y dice cuál falta',combos(d)>0&&mensaje(d)===''&&/No tenemos secciones de TST1003 en .* Armamos el resto igual/.test(falta()));
+  d=con([['TST1004']],'');
+  chk('si uno no llegó: arma el resto, aunque la red haya fallado',combos(d)>0&&ctx.proximoMensajeHorarios(d,'error')===''&&/No alcanzamos a traer TST1004/.test(falta())&&/Reintentar/.test(falta()));
+  d=con([['TST1005','a'],['TST1006','a']],vacia('TST1005')+';'+vacia('TST1006'));
+  chk('un grupo de opciones entero sin secciones tampoco bloquea',combos(d)>0&&/TST1005 y TST1006/.test(falta()));
+  d=con([['TST1003']],vacia('TST1003'),"_proximo.rearme={toma:['TST1001','TST1002','TST1003'],conserva:{},inscritos:[]}");
+  chk('rearmando un plan guardado no se suelta un ramo en silencio',combos(d)===0&&mensaje(d)!=='');
+  armar([]);run("_proximo.ramos=[{sigla:'TST1001',nombre:''}]");
+  chk('si no llegó ninguno, el error completo con Reintentar',/No pudimos traer la oferta.*Reintentar/.test(texto(ctx.proximoMensajeHorarios(run('proximoResultadoActual()'),'error'))));
+  chk('todos con secciones: no hay aviso',(armar(dos),falta())==='');
+  chk('dos bloques el mismo día no repiten el día',run("proximoCuandoTexto([{dia:'W',modulo:3,fijo:true},{dia:'W',modulo:4,fijo:true}])").replace(/<[^>]+>/g,'')==='Mi 11:00 y 12:20');
+}
+
 (async()=>{
 console.log('\nUn ramo que se conoce solo por el nombre');
 {

@@ -102,9 +102,16 @@ function optOfgAgregar(sigla,nrc){
   if(cuantos&&!o){p.cuantos=cuantos+1;p.seguros.add(sigla);}
   Object.assign(p,{guardado:null,opcion:0,rearme:null});
   if(typeof track==='function')track('proximo_ofg_agregado',{});
+  // El curso agregado entra arriba de la lista: ni el scroll ni el foco se mueven de
+  // donde la persona está mirando. (El foco en el selector lo subía a la vista.)
+  const botones=()=>[...document.querySelectorAll('.opt-ofg-lista button')],lista=()=>document.querySelector('.opt-ofg-lista'),alto=()=>lista()?.getBoundingClientRect?.().top;
+  const i=botones().findIndex(b=>b.dataset.optOfg===`${sigla}|${nrc}`),y=alto();
   proximoPintarRamos();
   if(o)proximoRecargarHorarios();
-  optOfgPintar('[data-opt-area]');
+  optOfgPintar();
+  const d=alto()-y,caja=o&&d&&lista().closest('.px-col,.modal-sheet');
+  if(caja)caja.scrollTop+=d;
+  (botones()[i]||botones().at(-1)||document.querySelector('[data-opt-area]'))?.focus({preventScroll:true});
   showToast(`${proximoNombreLimpio(f.nombre)} quedó ${o?'como opción':'en tus ramos'}`);
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
