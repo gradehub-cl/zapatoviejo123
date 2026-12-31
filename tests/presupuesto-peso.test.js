@@ -53,7 +53,9 @@ const TOPES={
   // +0,6 KB (31-12-2026): el onboarding se retoma donde quedó y espera la malla en
   // camino en vez de ofrecer «Continuar sin ramos». Es lo primero que ve un novato:
   // no puede bajar después. main estaba en 352,4.
-  'app.js':353.2*KB,
+  // +0,3 KB (31-12-2026): saber si se está tocando o con teclado, para no pintar el
+  // anillo de foco solo. main estaba en 353,0 y suma 0,2: se usa desde la primera pantalla.
+  'app.js':353.5*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -142,7 +144,8 @@ const TOPES={
 // optimizador.js. main estaba justo en 775,5 y suma 0,6.
 // +0,8 KB (31-12-2026): el onboarding que se retoma y no se salta los ramos (arriba).
 // main estaba en 776,4 y suma 0,7.
-const TOPE_AL_ABRIR=777.3*KB;
+// +0,3 KB (31-12-2026): lo mismo de app.js y su regla en styles.css; suma 0,3.
+const TOPE_AL_ABRIR=777.6*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
