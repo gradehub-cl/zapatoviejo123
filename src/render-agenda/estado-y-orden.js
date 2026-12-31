@@ -29,7 +29,7 @@ function abrirFechaAgenda(item,casilla=0){
   const {ramo:r,cat}=item,caja=document.getElementById('modal-content');
   // Un grupo entero con una sola fecha se cambia como una sola.
   const casillas=cat.slots>1&&!cat.fecha;
-  caja.innerHTML=`<form class="fecha-agenda" novalidate><h2 class="modal-title" id="modal-titulo">${esc(cat.nombre)}</h2>
+  caja.innerHTML=`<form class="fecha-agenda" data-ramo-id="${esc(r.id)}" novalidate><h2 class="modal-title" id="modal-titulo">${esc(cat.nombre)}</h2>
     <p class="modal-desc">${esc(r.nombre)}</p>
     ${casillas?fechasCasillasHTML(r,cat,cat.slots):campoFechaHoraHTML('m-cat',cat.fecha,cat.hora,true,cat.sala||'')+sugerenciaFechaHTML('m-cat',fechaCompartida(r,cat,null,cat))}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-fecha-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
@@ -72,11 +72,25 @@ function filasSinFechaAgenda(){
 function abrirFechasPendientes(){
   const filas=filasSinFechaAgenda().map(({ramo,cat,...f},i)=>({...f,ramoId:ramo.id,catId:cat.id,ramo,id:'fp-'+i}));
   if(!filas.length)return;
+  const deCurso=filas.filter(f=>f.compartida);
   const ramos=[...new Set(filas.map(f=>f.ramo))],caja=document.getElementById('modal-content');
   caja.innerHTML=`<form class="fecha-agenda fechas-agenda" novalidate><h2 class="modal-title" id="modal-titulo">Poner fechas</h2>
     <p class="modal-desc">Llena las que sepas. Las demás quedan en Pendientes.</p>
+    <div class="fechas-atajos">${deCurso.length>1?`<button type="button" class="btn-cancel" data-fechas-curso>Usar las ${deCurso.length} que ya tienen tus compañeros</button>`:''}<button type="button" class="btn-cancel" data-fechas-pegar>Pegar un mensaje con las fechas</button></div>
     ${ramos.map(r=>`<fieldset><legend><span class="ag-ramo-dot" style="background:${esc(r.color||'var(--primary)')}" aria-hidden="true"></span>${esc(r.nombre)}</legend>${filas.filter(f=>f.ramo===r).map(f=>`<div class="fechas-fila"><label for="${f.id}-fecha">${esc(f.nombre)}</label><input type="date" id="${f.id}-fecha" autocomplete="off"/><input type="time" id="${f.id}-hora" hidden disabled/></div>${sugerenciaFechaHTML(f.id,f.compartida)}`).join('')}</fieldset>`).join('')}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-fecha-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
+  // Llena los campos, no guarda. Las que respaldan una o dos personas dejan a la
+  // vista cuántas son; lo que ya se escribió no se toca.
+  caja.querySelector('[data-fechas-curso]')?.addEventListener('click',e=>{
+    e.currentTarget.remove();
+    deCurso.forEach(({id,compartida:c})=>{
+      if(document.getElementById(id+'-fecha').value)return;
+      usarFechaCompartida(id,c.fecha,c.hora||'');
+      if(c.respaldos<3){const l=document.getElementById(id+'-compartida');l.hidden=false;l.style.cssText+=';display:block;margin-top:4px';l.querySelector('button').remove();}
+    });
+    caja.querySelector('[type=submit]').focus({preventScroll:true});
+  });
+  caja.querySelector('[data-fechas-pegar]').addEventListener('click',()=>abrirAnotarEscribiendo({desde:'agenda'}));
   // La hora solo llega con «Usar»: si después se cambia el día, ya no corresponde.
   filas.forEach(f=>document.getElementById(f.id+'-fecha').addEventListener('input',e=>{
     if(e.target.value!==e.target.dataset.compartida)document.getElementById(f.id+'-hora').value='';

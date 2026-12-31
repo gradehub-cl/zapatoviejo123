@@ -1,5 +1,11 @@
 
 let addNotaError='';
+// «Tarea 4» si ya están la 1, la 2 y la 3: el nombre que sigue en el grupo.
+function nombreNotaSiguiente(r,cat){
+  const notas=cat.notas||[],usados=new Set(notas.map(n=>normName(n.nombre)));
+  let i=notas.length;while(usados.has(normName(etiquetaCasilla(r,cat,i))))i++;
+  return etiquetaCasilla(r,cat,i);
+}
 function openAddNotaModal(catId){
   addNotaError='';
   const r=S.ramos.find(x=>x.id===currentRamoId);const cat=r.categorias.find(c=>c.id===catId);
@@ -8,7 +14,7 @@ function openAddNotaModal(catId){
     <div class="modal-title">Nueva nota de ${esc(cat.nombre)}</div>
     ${pauta.lista?'':`<div class="weight-setup-nudge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 8h18"/><path d="M4 8l2 10h12l2-10"/></svg><div><b>Tus ponderaciones suman ${pesoTexto(pauta.total)}%.</b><br>Esta nota se guarda igual. Completa el resto cuando tengas el programa.<br><button type="button" onclick="abrirPautaDesdeNota()">Editar evaluaciones</button></div></div>`}
     <label class="modal-label">Nombre</label>
-    <div class="modal-input"><input type="text" id="m-nota-name" placeholder="Ej: Prueba 1" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-nota-error"/></div>
+    <div class="modal-input"><input type="text" id="m-nota-name" value="${esc(nombreNotaSiguiente(r,cat))}" placeholder="Ej: Prueba 1" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-nota-error"/></div>
     <p id="m-nota-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
     <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(vacía si todavía no la rindes)</span></label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-nota-val" aria-describedby="m-nota-val-error" placeholder="${ejemploNotaEntrada()}"/></div>
@@ -27,7 +33,7 @@ function openAddNotaModal(catId){
       <button class="btn-confirm" id="m-add-nota-btn" onclick="confirmAddNota('${catId}')">Agregar nota</button>
     </div>`;
   openModal();
-  enfocarEnHoja(document.getElementById('m-nota-name'));
+  enfocarEnHoja(document.getElementById('m-nota-val'));
   function checkValid(){
     const vacia=!document.getElementById('m-nota-val').value.trim();
     const btn=document.getElementById('m-add-nota-btn');

@@ -248,7 +248,7 @@ const planAvisosHTML=p=>planAvisosDatos(p).map(a=>`<p class="plc-nota">${esc(a)}
 function planPrincipalHTML(p){
   return `<div class="modal-title">Planifica tu carrera</div>
     ${planMajorHTML(p)}${planFinalHTML(p)}${planAvisosHTML(p)}
-    ${p.plan.tareas.length?`<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita${p.suponer.size?'':', o mantenlo apretado para llevarlo a otro semestre'}.${p.ruta&&p.ruta.claves.size?' Los que dicen «Clave» no se pueden atrasar sin que termines después.':''}</p>`:''}${planTableroHTML(p)}
+    ${p.plan.tareas.length?`<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita${p.suponer.size?'':' o mantenlo apretado para moverlo'}.${p.ruta&&p.ruta.claves.size?' «Clave»: si se atrasa, terminas después.':''} Mismo color, misma área.</p>`:''}${planTableroHTML(p)}
     ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
     ${planPieHTML(planArmarBoton(p))}`;
 }
@@ -260,7 +260,7 @@ function planComputadorHTML(p){
   const detalle=p.si!==null?planSiHTML(p):p.ramo!==null?planRamoHTML(p):'';
   return `${planCabHTML(p,planArmarBoton(p))}
     <div class="plc-cuerpo"><main class="plc-centro"><div class="plc-resumen">${planFinalHTML(p)}<div class="plc-controles" role="group" aria-label="Ajustar el plan">${planControlesHTML(p)}</div></div>${planTableroHTML(p)}</main>
-    <aside class="plc-lado" aria-label="${detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
+    <aside class="plc-lado" aria-label="${detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre. Los del mismo color son de la misma área.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
 }
 // El detalle de un ramo es la hoja entera en el teléfono y un panel en computador.
 const planTituloHTML=(p,texto)=>p.ancho?`<h3 class="plc-lado-titulo" tabindex="-1">${esc(texto)}</h3>`:`<div class="modal-title">${esc(texto)}</div>`;

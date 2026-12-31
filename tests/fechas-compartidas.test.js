@@ -123,7 +123,7 @@ const ramo=(key,cat,fecha,hora,origen='usuario',seccion)=>({id:'r',nombre:'Curso
   console.log('\n=== App ===');
   const src=['data.js','engine.js','app.js','render-agenda.js'].map(f=>read(f)).join('\n');
   const els={};
-  const el=id=>els[id]||(els[id]={id,value:'',dataset:{},hidden:false,disabled:false,replaceWith(){}});
+  const el=id=>els[id]||(els[id]={id,value:'',dataset:{},hidden:false,style:{},disabled:false,replaceWith(){}});
   const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false;}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return stub;},querySelectorAll(){return [];},clientWidth:400,dataset:{},click(){}};
   const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:id=>/^m-/.test(id)?el(id):stub,createElement:()=>stub,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null;}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console};
   vm.createContext(ctx);vm.runInContext(src,ctx);
