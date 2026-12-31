@@ -234,9 +234,9 @@ function usarFechaCompartida(idBase,fecha,hora,soloHora){
   const f=document.getElementById(idBase+'-fecha'),h=document.getElementById(idBase+'-hora');
   if(!f)return;
   if(!soloHora){f.value=fecha;f.dataset.compartida=fecha;}
-  sincronizarHora(idBase);
   if(h&&hora){h.value=hora;h.dataset.compartida=hora;h.dataset.compartidaFecha=fecha;}
-  const linea=document.getElementById(idBase+'-compartida');if(linea)linea.hidden=true;
+  sincronizarHora(idBase);
+  const linea=document.getElementById(idBase+'-compartida');if(linea){linea.hidden=true;linea.style.display='none';}
 }
 // Después de marcarFechaUsuario: si lo guardado es lo que vino de compañeros
 // (sin cambios), queda como 'consenso' y no cuenta como un voto más. La hora
