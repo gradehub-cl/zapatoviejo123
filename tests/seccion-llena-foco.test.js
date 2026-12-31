@@ -1,5 +1,5 @@
 require('./fijar-fecha')('2026-12-23');
-// «Se llenó», deshacer, «Ver más opciones» y «Quitar marcas» repintan los
+// «Marcar llena», deshacer, «Ver más opciones» y «Quitar marcas» repintan los
 // horarios: el foco no puede caer a <body>. Siglas y secciones INVENTADAS; los
 // toques pasan por el escucha real de la app.
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -27,7 +27,7 @@ function caja(id){
   return ids[id]=c;
 }
 // En el documento la pestaña va antes que la ventana del armador.
-// En computador «Se llenó» va dentro de la tarjeta del ramo, en #px-ramos.
+// En computador «Marcar llena» va dentro de la tarjeta del ramo, en #px-ramos.
 const cajas=['arma-horario','px-horarios','px-ramos'].map(caja);
 const hijos=()=>cajas.flatMap(c=>c.hijos);
 ids['screen-agenda']=elemento({classList:{add(){},remove(){},toggle(){},contains:c=>c==='arma-horario'}});
@@ -61,8 +61,8 @@ function armar(paso='horarios'){
     proximoRepintarPlanes()`);
 }
 const espera=()=>new Promise(r=>setTimeout(r,5));
-async function tocar(que,{sigla,plan}={}){
-  const b=hijos().find(e=>e.dataset.pb===que&&(!sigla||e.dataset.sigla===sigla)&&e.dataset.plan===plan);
+async function tocar(que,{sigla,plan,nrc}={}){
+  const b=hijos().find(e=>e.dataset.pb===que&&(!sigla||e.dataset.sigla===sigla)&&(!nrc||e.dataset.nrc===nrc)&&e.dataset.plan===plan);
   if(!b)throw Error('no está el botón '+que+' '+(sigla||''));
   foco=b;opciones=null;
   oyentes.click.forEach(f=>f({type:'click',target:b,preventDefault(){},stopPropagation(){}}));
@@ -77,13 +77,14 @@ const guardarPlan=()=>{run('proximoGuardarHorario(_proximo.opcion);_proximo.guar
     console.log('\n'+nombre);
     armar(paso);if(paso==='todo'){run("_proximo.activo='TST5001'");run('proximoRepintarPlanes()');}
     await tocar('llena',{sigla:'TST5001'});
-    chk('otra sección con el mismo horario: sigue en «Se llenó» del ramo, con el NRC nuevo',/Usa la sección 2/.test(avisos[0])&&enLlena('TST5001')&&foco.dataset.nrc==='1002');
+    chk('otra sección con el mismo horario: sigue en «Marcar llena» del ramo, con el NRC nuevo',/Usa la sección 2/.test(avisos[0])&&enLlena('TST5001')&&foco.dataset.nrc==='1002');
     await tocar('llena',{sigla:'TST5001'});
     chk('rearmar sigue enfocando el aviso',enRearme());
     await tocar('mover');
     chk('«Ver más opciones» deja el foco en el aviso, sin mover la página',enRearme()&&opciones?.preventScroll===true);
-    await tocar('limpiar');
-    chk('«Quitar marcas» lo deja en el primer «Se llenó»',run('_proximo.llenas.size')===0&&enLlena(paso==='todo'?'TST5001':'QQQ5002'));
+    const todas=hijos().find(e=>e.dataset.pb==='deshacer'&&e.dataset.nrc.includes(','));
+    await tocar('deshacer',{nrc:todas.dataset.nrc});
+    chk('«Deshacer todas» lo deja en «Marcar llena» del ramo que vuelve',run('_proximo.llenas.size')===0&&enLlena('TST5001'));
 
     armar(paso);if(paso==='todo')run("_proximo.activo='TST5001'");guardarPlan();
     run("_proximo.llenas.set(1001,{sigla:'TST5001',seccion:1});proximoRepintarPlanes()");
@@ -118,7 +119,7 @@ const guardarPlan=()=>{run('proximoGuardarHorario(_proximo.opcion);_proximo.guar
   chk('si mientras cargaba pasó a otro control, no se lo quita',foco===otro);
   armar();
   let error=null;
-  try{run("_proximo.ramos=[];_proximo.llenas.set(1001,{sigla:'TST5001',seccion:1});S.horariosGuardados=[];proximoLlenasLimpiar();proximoSeLleno('TST5001',1001)");}catch(e){error=e;}
+  try{run("_proximo.ramos=[];_proximo.llenas.set(1001,{sigla:'TST5001',seccion:1});S.horariosGuardados=[];proximoLlenaDeshacer([1001]);proximoSeLleno('TST5001',1001)");}catch(e){error=e;}
   chk('sin ningún botón a la vista no falla',!error&&!hijos().some(e=>e.dataset.pb==='llena'));
   console.log(`\n${ok} OK, ${fail} FAIL`);
   if(fail)process.exit(1);
