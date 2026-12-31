@@ -260,7 +260,7 @@ function tarjetaPlanEstudio(ahora=new Date(),eventos=agendaEvents()){
 function hojaPlanAbierta(){return !!document.querySelector('#modal.open #modal-content .plan-hoja');}
 function filaPlanHTML(b,{marcable=false,hecha=false}={}){
   const cuerpo=`${puntoPlan(b.e)}<span><b>${esc(nombreEventoAgenda(b.e))}</b>${datosPlanHTML(b.e,b.rangos?.length?rangosPlan(b.rangos):'')}</span><strong>${b.horas} h</strong>`;
-  return marcable?`<li><label class="plan-marca"><input type="checkbox" data-plan-hecha="${esc(b.e.clave)}" data-horas="${b.horas}"${hecha?' checked':''} aria-label="Ya estudié ${b.horas} h de ${esc(nombreEventoAgenda(b.e))}, ${esc(b.e.ramo.nombre)}">${cuerpo}</label></li>`:`<li>${cuerpo}</li>`;
+  return marcable?`<li data-plan-clave="${esc(b.e.clave)}"><label class="plan-marca"><input type="checkbox" data-plan-hecha="${esc(b.e.clave)}" data-horas="${b.horas}"${hecha?' checked':''} aria-label="Ya estudié ${b.horas} h de ${esc(nombreEventoAgenda(b.e))}, ${esc(b.e.ramo.nombre)}">${cuerpo}</label></li>`:`<li data-plan-clave="${esc(b.e.clave)}">${cuerpo}</li>`;
 }
 function hojaPlanHTML(plan,prefs){
   const dias=plan?plan.dias.map((d,i)=>{
@@ -284,9 +284,29 @@ function hojaPlanHTML(plan,prefs){
       :'<p class="plan-nota">No tienes evaluaciones con fecha en las próximas cuatro semanas. Cuando le pongas fecha a una en la Agenda, acá sale cuándo estudiarla.</p>'}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-plan-cerrar>Cerrar</button></div></div>`;
 }
+// «Marca lo que ya estudiaste y el resto se reacomoda»: cada bloque se desliza a su día nuevo,
+// así se ve qué se corrió. Uno que cambió de día se reconoce por su evaluación.
+function acomodarPlan(caja){
+  const leer=()=>[...caja.querySelectorAll('.plan-dia,.plan-dia li,.plan-nota,.plan-hoja .modal-btns')].map(el=>({el,eval:el.dataset.planClave,dia:el.parentElement.closest('.plan-dia'),
+    clave:[el.tagName+el.className,el.closest('.plan-dia')?.querySelector('h3').textContent,el.matches('li')&&(el.dataset.planClave||el.querySelector('b').textContent),!!el.dataset.planClave&&!!el.querySelector(':checked')].join('|'),arriba:el.getBoundingClientRect().top}));
+  const antes=movimientoReducido()?[]:leer();
+  return ()=>{
+    if(!antes.length||typeof antes[0].el.animate!=='function')return;
+    const curva=curvaMovimiento('--motion-screen'),libres=new Set(antes),corrido=new Map(),toma=f=>{const a=[...libres].find(f);if(a)libres.delete(a);return a;};
+    leer().map(n=>[n,toma(a=>a.clave===n.clave)]).forEach(([n,igual])=>{
+      const a=igual||n.eval&&toma(a=>a.eval===n.eval);
+      if(!a)return n.el.animate([{opacity:0},{opacity:1}],curva);
+      // El día ya se desliza entero: su bloque solo se mueve la diferencia.
+      const total=a.arriba-n.arriba,dy=total-(corrido.get(n.dia)||0),fondo=n.dia?{backgroundColor:getComputedStyle(n.el.parentElement).backgroundColor,borderRadius:'inherit'}:{};
+      corrido.set(n.el,total);
+      if(Math.abs(dy)>=1)n.el.animate([{transform:`translateY(${dy}px)`,...fondo},{transform:'none',...fondo}],curva);
+    });
+  };
+}
 function pintarHojaPlan(foco=null){
   const caja=document.getElementById('modal-content'),prefs=planEstudioPrefs(),plan=planDeEstudio(new Date(),prefs);
   const hoja=document.querySelector('.modal-sheet'),alto=hoja?hoja.scrollTop:0;
+  const acomodar=acomodarPlan(caja);
   caja.innerHTML=hojaPlanHTML(plan,prefs);
   const cambiar=(hacer,selector)=>{
     const p=planEstudioPrefs();hacer(p);
@@ -307,6 +327,7 @@ function pintarHojaPlan(foco=null){
     Object.keys(p.hechas).forEach(x=>{if(!vivas.has(x)||!Object.keys(p.hechas[x]).length)delete p.hechas[x];});
   },`[data-plan-hecha="${c.dataset.planHecha}"]`)));
   if(hoja)hoja.scrollTop=alto;
+  acomodar();
   if(foco){let el=caja.querySelector(foco);if(el?.disabled&&el.dataset.planPaso)el=caja.querySelector('[data-plan-paso]:not([disabled])');el?.focus({preventScroll:true});}
 }
 function abrirPlanEstudio(){pintarHojaPlan();openModal();track('plan_estudio_abierto',{});}

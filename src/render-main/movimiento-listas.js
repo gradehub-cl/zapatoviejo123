@@ -4,10 +4,11 @@
 // qué se había movido. Acá cada elemento parte desde donde estaba y se desliza
 // a donde quedó (solo `transform`: el diseño ya está en su estado final, así que
 // un toque a mitad de camino funciona). Con movimiento reducido no se desliza.
-const LISTAS_QUE_SE_MUEVEN=':scope>*,:scope>*>*,#home-ramos>*,#cat-list>*,.ficha-serie-lista>*,.hist-card';
+const LISTAS_QUE_SE_MUEVEN=':scope>*,:scope>*>*,#home-ramos>*,#cat-list>*,.ficha-serie-lista>*,.hist-card,[data-agenda-key]';
 function claveEnLista(el){
   if(el.dataset.ramoId)return 'r'+el.dataset.ramoId;
   if(el.dataset.fichaCategoria)return 'c'+el.dataset.fichaCategoria;
+  if(el.dataset.agendaKey)return 'a'+el.dataset.agendaKey;
   // Lo que se vuelve a dibujar entero se reconoce por su lugar en la lista.
   const caja=el.closest('#cat-list,#stats-body');
   return caja&&caja!==el?el.className+[...el.parentElement.children].indexOf(el):el;
@@ -35,7 +36,9 @@ function deslizarCambio(ancla,cambio){
     const p=corrido.get(padre)||[0,0];corrido.set(el,[dx,dy]);dx-=p[0];dy-=p[1];
     if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
     if(Math.min(a.top,b.top)>innerHeight||Math.max(a.bottom,b.bottom)<0)return;
-    el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{...curva,id:'de-lugar'});
+    // Las filas de la Agenda no tienen fondo propio: al cruzarse se leían dos textos encimados.
+    const fondo=el.dataset.agendaKey?{background:'var(--card)',borderRadius:'inherit'}:{};
+    el.animate([{transform:`translate(${dx}px,${dy}px)`,...fondo},{transform:'none',...fondo}],{...curva,id:'de-lugar'});
   });
   return resultado;
 }
