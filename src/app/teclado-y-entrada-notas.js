@@ -141,9 +141,7 @@ function agregarNotaLista(catId){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const cat=r&&r.categorias.find(c=>c.id===catId);if(!cat)return;
   cat.notas=Array.isArray(cat.notas)?cat.notas:[];
-  const usados=new Set(cat.notas.map(n=>normName(n.nombre)));
-  let i=cat.notas.length;while(usados.has(normName(etiquetaCasilla(r,cat,i))))i++;
-  const nueva=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1},'',null);
+  const nueva=asignarCalificacionNota({id:uid(),nombre:nombreNotaSiguiente(r,cat),peso:1},'',null);
   cat.notas.push(nueva);openCats[catId]=true;
   save();track('add_nota',{ponderada:false,pendiente:true});renderRamo();
   const boton=document.querySelector(`#cat-list .nota-en-fila[data-nota-id="${nueva.id}"]`);

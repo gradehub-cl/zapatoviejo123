@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='hojas.js';
-const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario',
+const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario','abrirAnotarEscribiendo',
   'esperaPoner','esperaQuitar','esperaSigue','esperaBotonHTML','pintarEsperaInicio'];
 
 chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/hojas/fin-de-archivo.js'
@@ -23,7 +23,8 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // La boleta del stand no es un toque: Inicio la pinta recién cuando hojas.js llegó.
 // Tampoco el sobre de la ficha: pintarCartaFicha espera a que el bundle esté.
 // Ni el gesto al aceptar un amigo: si no llegó, queda el aviso de siempre.
-const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado'];
+// Ni la hora propuesta al poner una fecha: si no llegó, no se propone.
+const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
@@ -38,6 +39,8 @@ chk('aceptar un amigo usa el gesto solo si hojas.js ya está',(leer('src/app/ami
   &&leer('src/app/amigos-pantalla.js').includes('if(window.amistadNueva)return amistadNueva(id,nombre);showToast('));
 chk('guardar un horario mueve la semana solo si hojas.js ya está',['src/app/proximo-semestre.js','src/app/armador-manual.js']
   .every(f=>(leer(f).match(/horarioGuardado\b/g)||[]).length===2&&/&&window\.horarioGuardado\)horarioGuardado\(limpio\.id\);/.test(leer(f))));
+chk('la hora se propone solo si hojas.js ya está',(leer('src/app/editor-pesos-y-categorias.js').match(/sugerirHora/g)||[]).length===1
+  &&leer('src/app/editor-pesos-y-categorias.js').includes('globalThis.sugerirHora?.(idBase)'));
 chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''),nombres.size>20&&!fuera.length);
 
 (async()=>{
