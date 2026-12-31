@@ -160,8 +160,8 @@ function armadorAlertaHTML(r){
 function armadorHayOpiniones(){return typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();}
 // Los ramos del armador con secciones, con la que lleva cada uno en lo que se mira.
 function armadorTarjetasHTML(){
-  const {c,g,i,planB={}}=_proximoMira,orden=(g?g.ramos:_proximo.ramos).map(r=>r.sigla);
-  return _proximo.ramos.map(r=>{
+  const {c,g,i,planB={}}=_proximoMira,orden=g?g.ramos.map(r=>r.sigla):proximoUnidades();
+  return proximoListaHTML(r=>{
     const x=c?.ramos.find(y=>y.sigla===r.sigla),s=x?.secciones[0],abierta=_proximo.activo===r.sigla,args=argsAccion(String(r.sigla));
     const que=!s?(c?'Fuera de este horario':''):proximoEstaLlena(s.nrc)||s.noEsta?proximoSeccionTexto(s,r.sigla):`Secc.\u00a0${s.seccion}${proximoCuposTexto(s.cupos,r.sigla,s.nrc).replace(/(\d) (?=cupo|libre|reserv)/g,'$1\u00a0')}`;
     const meta=[[r.nombre?r.sigla:'',que].filter(Boolean).join(' · '),(s?.profesores||[]).filter(p=>p&&!/^sin informar$/i.test(p)).join(', ')];
@@ -169,7 +169,7 @@ function armadorTarjetasHTML(){
       opiniones:armadorHayOpiniones()?`data-accion="proximoVerOpiniones" data-args="${args}"`:'',
       nrc:s?proximoNrcBoton(s.nrc,r.sigla,s.seccion):'',extra:!g&&proximoOptimiza()?optSeguroHTML(r.sigla):'',
       cuerpo:abierta?proximoRamoDatosHTML(r)+(x?proximoSeccionDatosHTML(c,x,g,(g?x.planB:planB[r.sigla])||[]):''):''});
-  }).join('');
+  });
 }
 function proximoElegirRamo(sigla){
   _proximo.activo=_proximo.activo===sigla?null:sigla;

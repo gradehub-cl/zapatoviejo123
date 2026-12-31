@@ -2917,7 +2917,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 /* Teléfono: cada ramo con su color; en un tope, uno sobre otro. */
 .px-grilla td.px-con-color{padding:0;background:none;box-shadow:none;}
 .px-grilla td.px-con-color.px-tope{padding:2px;box-shadow:inset 0 0 0 2px var(--yellow);}
-.px-m{display:flex;align-items:center;justify-content:center;height:43px;border-radius:6px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
+.px-m{display:flex;align-items:center;justify-content:center;height:43px;border-radius:6px;background:color-mix(in srgb,var(--px-c) var(--px-tinte,24%),var(--card));}
 .px-m-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 .px-tope .px-m{height:19px;}
 @media(max-width:374px){.px-m{line-height:1.05;}.px-m,.px-tope .px-m{height:auto;min-height:43px;}.px-tope .px-m{min-height:28px;}.px-grilla td.px-con-color{white-space:normal;}}
@@ -3146,7 +3146,12 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 /* Ocho tonos fríos o neutros, lejos del verde, ámbar y rojo del semáforo. */
 .px-c0{--px-c:#2563eb;}.px-c1{--px-c:#7c3aed;}.px-c2{--px-c:#db2777;}.px-c3{--px-c:#0891b2;}
 .px-c4{--px-c:#4f46e5;}.px-c5{--px-c:#c026d3;}.px-c6{--px-c:#64748b;}.px-c7{--px-c:#0369a1;}
-/* La barra se mezcla con el texto: en oscuro se aclara sola, sin otra paleta. */
+/* En oscuro, mezclados al 24 % con la hoja quedaban ocho manchas casi negras: azul,
+   violeta e índigo no se distinguían (ΔE 4 a 8). Más tinte y tonos más separados
+   (ΔE ≥ 19), con el texto siempre sobre 4,5:1. */
+:root[data-modo="oscuro"] .px-c0{--px-c:#2f74ff;}:root[data-modo="oscuro"] .px-c1{--px-c:#8a3cff;}:root[data-modo="oscuro"] .px-c2{--px-c:#e8337f;}:root[data-modo="oscuro"] .px-c3{--px-c:#0aa3b5;}:root[data-modo="oscuro"] .px-c4{--px-c:#9aa5ff;}:root[data-modo="oscuro"] .px-c5{--px-c:#f08be8;}:root[data-modo="oscuro"] .px-c6{--px-c:#8e99a8;}:root[data-modo="oscuro"] .px-c7{--px-c:#0b4f8a;}:root[data-modo="oscuro"]{--px-tinte:50%;--px-tipo:color-mix(in srgb,var(--fg) 94%,transparent);}
+@media(prefers-color-scheme:dark){:root:not([data-modo="claro"]) .px-c0{--px-c:#2f74ff;}:root:not([data-modo="claro"]) .px-c1{--px-c:#8a3cff;}:root:not([data-modo="claro"]) .px-c2{--px-c:#e8337f;}:root:not([data-modo="claro"]) .px-c3{--px-c:#0aa3b5;}:root:not([data-modo="claro"]) .px-c4{--px-c:#9aa5ff;}:root:not([data-modo="claro"]) .px-c5{--px-c:#f08be8;}:root:not([data-modo="claro"]) .px-c6{--px-c:#8e99a8;}:root:not([data-modo="claro"]) .px-c7{--px-c:#0b4f8a;}:root:not([data-modo="claro"]){--px-tinte:50%;--px-tipo:color-mix(in srgb,var(--fg) 94%,transparent);}}
+/* La barra se mezcla con el texto. */
 .px-c0,.px-c1,.px-c2,.px-c3,.px-c4,.px-c5,.px-c6,.px-c7{--px-barra:color-mix(in srgb,var(--px-c) 72%,var(--fg));}
 /* Opciones en fila sobre la grilla. */
 .px-pantalla .px-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:0 0 12px;}
@@ -3207,6 +3212,21 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 #px-cuantos .px-nota{margin:4px 0 12px;}
 .opt-seguro{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px 16px;}
 .opt-seguro .ic{width:18px;height:18px;}
+/* Un ramo con opciones: sus ramos van juntos, porque se toma uno solo. */
+.opt-varios{margin:8px 0 12px;}
+.opt-varios .btn-cancel,.opt-grupo .btn-cancel{width:100%;min-height:44px;margin:0;border:1px solid var(--border);background:var(--card);}
+.opt-grupo .opt-ofg-lista .btn-cancel{width:auto;}
+.opt-grupo{list-style:none;margin:12px 0;padding:10px 12px 12px;border:1px solid var(--border2);border-radius:12px;}
+.opt-grupo-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;}
+.opt-grupo-cab h4{margin:0;font-size:.875rem;font-weight:700;color:var(--fg);}
+.opt-grupo-cab h4:focus{outline:none;}
+.opt-grupo-cab .opt-seguro{margin:0;flex:none;white-space:nowrap;}
+.opt-grupo .px-nota{margin:2px 0 8px;}
+:root .opt-grupo ul:is(.px-ramos,.am-ramos){margin:4px 0;padding:0;border:0;background:none;}
+.px-ramos:has(>.opt-grupo){display:flow-root;}
+.opt-grupo-pie{display:flex;flex-wrap:wrap;gap:0 20px;}
+.opt-grupo-pie .px-enlace{margin:0;}
+.opt-sueltos{display:flex;flex-wrap:wrap;gap:6px;}
 .opt-destraba h3{margin:16px 0 8px;font-size:.875rem;font-weight:700;color:var(--fg);}
 .opt-destraba ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
 .opt-destraba button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
@@ -3227,7 +3247,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-grilla-grande td.px-fija,.px-grilla-grande td.px-ayu{background:transparent;box-shadow:none;}
 .px-grilla-grande td:not(:empty){display:table-cell;}
 .px-bloque{display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;min-height:58px;padding:6px 10px;border-radius:8px;text-align:left;
-  background:color-mix(in srgb,var(--px-c) 16%,var(--card));box-shadow:inset 4px 0 0 var(--px-barra);}
+  background:color-mix(in srgb,var(--px-c) var(--px-tinte,16%),var(--card));box-shadow:inset 4px 0 0 var(--px-barra);}
 .px-ayu .px-bloque{background:var(--card);box-shadow:inset 4px 0 0 var(--px-barra),inset 0 0 0 1px color-mix(in srgb,var(--px-barra) 55%,transparent);}
 /* Con tope, cada ramo en una línea: apilados estiraban la fila o se cortaba el segundo. */
 :root .px-tope .px-bloque{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;height:auto;min-height:26px;padding:2px 6px;border-radius:6px;}
@@ -3235,7 +3255,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-tope .px-b-sigla{flex:none;}
 .px-grilla-grande td.px-tope{box-shadow:inset 0 0 0 2px var(--yellow);padding:3px;}
 .px-b-sigla{font-size:0.8125rem;font-weight:700;color:var(--fg);letter-spacing:0;}
-.px-b-tipo{font-size:0.6875rem;font-weight:500;color:var(--fg2);}
+.px-b-tipo{font-size:0.6875rem;font-weight:500;color:var(--px-tipo,var(--fg2));}
 .px-almuerzo th,.px-almuerzo td{height:18px;padding:0;background:none;}
 .px-almuerzo td span{display:flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--fg3);}
 .px-almuerzo td span::before,.px-almuerzo td span::after{content:'';flex:1;border-top:1px dashed var(--border);}
@@ -10037,7 +10057,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .px-incrustado .px-grilla-grande thead th:first-child,:root .px-incrustado .px-grilla-grande tbody th{width:52px;}
 :root .px-incrustado .px-b-sigla{font-size:.6875rem;letter-spacing:-.01em;}
 :root .px-incrustado .px-b-tipo{font-size:.6875rem;}
-:root .px-incrustado .px-bloque{padding:6px 5px;box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
+:root .px-incrustado .px-bloque{padding:6px 5px;box-shadow:none;background:color-mix(in srgb,var(--px-c) var(--px-tinte,24%),var(--card));}
 :root .px-incrustado .px-ayu .px-bloque{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 :root .px-incrustado .px-b-sigla,:root .px-incrustado .px-b-tipo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 /* En un tope, el tipo que no cabe baja a una segunda línea que no se ve: antes
@@ -10047,7 +10067,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @media(min-width:1440px){:root :is(.px-incrustado,.am-incrustado,.px-incrustado .px-pantalla){--px-izq:320px;}:root :is(.px-incrustado,.am-incrustado) .px-cuerpo{grid-template-columns:var(--px-izq) minmax(0,1fr) 344px;}:root .px-incrustado .px-bloque{padding:6px 10px;}:root .px-incrustado .px-b-sigla{font-size:.8125rem;}:root .px-incrustado .px-tope .px-bloque{gap:4px;padding:2px 5px;}:root .px-incrustado .px-tope .px-b-sigla{font-size:.6875rem;}}
 :root .ah-grilla{overflow-x:visible;margin:0 0 16px;}
 /* Como en la maqueta: bloques con el color del ramo, sin franja a la izquierda (Lucas 15-12). */
-:root .ah-grilla .px-bloque{box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
+:root .ah-grilla .px-bloque{box-shadow:none;background:color-mix(in srgb,var(--px-c) var(--px-tinte,24%),var(--card));}
 :root .ah-grilla .px-ayu .px-bloque{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 @media(max-width:699px){
   :root .ah-grilla .px-grilla-grande{border-spacing:3px;}
@@ -10234,14 +10254,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-celda-fuera,.am-celda-fuera:has(.am-b){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fg) 13%,transparent) 0 1.5px,transparent 1.5px 7px) color-mix(in srgb,var(--fg) 5%,transparent);}
 .px-tope .am-celda{border:2px solid var(--yellow);}
 @media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
-.am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
+.am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) var(--px-tinte,24%),var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
 .am-b-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
 .am-b-sigla,.am-b-tipo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 /* La sigla entera («MAT1620») cabe en la celda del teléfono; en los más angostos,
    en dos líneas. Va después de la base: antes, la base le ganaba y salía «MAT1…». */
 @media(max-width:480px){.am-celda{padding:1px;}.am-b{padding:2px 0;}.am-b-sigla{font-size:.6875rem;letter-spacing:-.02em;}}
 @media(max-width:374px){.am-b-sigla{white-space:normal;text-align:center;line-height:1.05;}}
-.am-b-tipo{font-weight:500;color:var(--fg2);}
+.am-b-tipo{font-weight:500;color:var(--px-tipo,var(--fg2));}
 .am-sabado{margin:8px 0 0;}
 .am-resumen{margin:2px 0 0;font-size:.8125rem;line-height:1.4;color:var(--fg2);}
 .am-con-tope{color:var(--fg);}

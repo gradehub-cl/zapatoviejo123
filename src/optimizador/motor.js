@@ -411,7 +411,31 @@ function* optBuscarPasos(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=O
 // ── Tomar N entre los candidatos ────────────────────────────────────────────
 // Con `cuantos` menor que los ramos elegidos, qué grupos de ramos se pueden tomar:
 // todos los que llevan los `seguros`. Sin `cuantos`, uno solo: todos.
-function optConjuntos(ramos,{cuantos,seguros}){
+// Con `opciones`, de cada una se toma un ramo solo: cuenta como uno.
+function optUnidades(siglas,opciones){
+  const de=s=>opciones.find(o=>o.siglas.includes(s)),vistas=new Set(),u=[];
+  for(const s of siglas){
+    const o=de(s);
+    if(!o)u.push({siglas:[s]});
+    else if(!vistas.has(o)){vistas.add(o);u.push({siglas:o.siglas.filter(x=>siglas.includes(x)),seguro:o.seguro});}
+  }
+  return u;
+}
+function optConjuntos(ramos,{cuantos,seguros,opciones}){
+  if(opciones.length){
+    const unidades=optUnidades(ramos.map(r=>r.sigla),opciones),n=cuantos&&cuantos<unidades.length?cuantos:unidades.length,salida=[];
+    (function sigue(i,van){
+      const faltan=n-van.length;
+      if(!faltan&&unidades.slice(i).every(u=>!u.seguro)){
+        if(seguros.every(s=>van.includes(s)||!ramos.some(r=>r.sigla===s)))salida.push(ramos.filter(r=>van.includes(r.sigla)));
+        return;
+      }
+      if(!faltan||unidades.length-i<faltan)return;
+      for(const s of unidades[i].siglas)sigue(i+1,[...van,s]);
+      if(!unidades[i].seguro)sigue(i+1,van);
+    })(0,[]);
+    return salida;
+  }
   if(!cuantos||cuantos>=ramos.length)return [ramos];
   const salida=[];
   (function sigue(i,van){
@@ -452,14 +476,13 @@ function optAlcanza(datos){
   const {pref,ramos}=datos,malos=[...datos.sinSecciones,...datos.sinOpciones.map(x=>x.sigla)];
   datos.saltados=[];
   if(!malos.length)return !!ramos.length;
-  if(!pref.cuantos||pref.cuantos>=ramos.length+malos.length)return false;
-  const seguros=malos.filter(s=>pref.seguros.includes(s));
-  if(seguros.length){
-    datos.sinSecciones=datos.sinSecciones.filter(s=>seguros.includes(s));
-    datos.sinOpciones=datos.sinOpciones.filter(x=>seguros.includes(x.sigla));
-    return false;
-  }
-  if(ramos.length<pref.cuantos)return false;
+  // Un ramo con opciones falta recién cuando ninguna sirve.
+  const u=optUnidades([...ramos.map(r=>r.sigla),...malos],pref.opciones),sin=u.filter(x=>x.siglas.every(s=>malos.includes(s))),faltan=sin.flatMap(x=>x.siglas);
+  const solo=de=>{datos.sinSecciones=datos.sinSecciones.filter(s=>de.includes(s));datos.sinOpciones=datos.sinOpciones.filter(x=>de.includes(x.sigla));return false;};
+  if(sin.length&&(!pref.cuantos||pref.cuantos>=u.length))return solo(faltan);
+  const seguros=malos.filter(s=>pref.seguros.includes(s)||sin.some(x=>x.seguro&&x.siglas.includes(s)));
+  if(seguros.length)return solo(seguros);
+  if(sin.length&&u.length-sin.length<pref.cuantos)return solo(faltan);
   datos.saltados=malos;datos.sinSecciones=[];datos.sinOpciones=[];
   return true;
 }
@@ -474,10 +497,11 @@ function optAlcanza(datos){
 //   prioridad:'dias'|'ventanas'|'profes'  qué opción va primero
 //   turno:fila=>({antes,llevan})  ver optRiesgo
 //   cuantos, seguros:[SIGLA…]  tomar solo N de los ramos, con estos sí o sí
+//   opciones:[{siglas:[SIGLA…],seguro}]  de estos ramos se toma uno solo
 function optPreparar(secciones,siglas,preferencias){
   const p=preferencias||{},pref=armadorPreferencias(p);
   pref.opiniones=p.opiniones||{};pref.cerca=p.cerca||null;pref.maxTopes=Math.max(0,Math.min(2,Number(p.maxTopes)||0));
-  pref.cuantos=Number(p.cuantos)||0;pref.seguros=p.seguros||[];
+  pref.cuantos=Number(p.cuantos)||0;pref.seguros=p.seguros||[];pref.opciones=p.opciones||[];
   pref.falta=p.falta||[];pref.acepta=p.acepta||{};pref.prioridad=p.prioridad||'';
   const turno=typeof p.turno==='function'?p.turno:()=>({}),ctx={campus:[],turno};
   const pedidas=[...new Set((Array.isArray(siglas)?siglas:[]).map(s=>String(s||'').trim().toUpperCase()).filter(Boolean))];

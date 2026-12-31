@@ -58,7 +58,9 @@ const TOPES={
   // +1,2 KB (31-12-2026): deshacer en el armador («Marcar llena», sacar un ramo, quitar
   // ajustes, actualizar un plan, dejar uno sin guardar). Va con el armador, que ya vive
   // acá y tiene que andar sin red en plena toma. main estaba en 353,3.
-  'app.js':354.7*KB,
+  // +0,5 KB (31-12-2026): un ramo con varias opciones en el armador (solo contarlas y
+  // recordarlas; elegir y pintar va en optimizador.js). main estaba en 354,5.
+  'app.js':355.2*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -90,7 +92,9 @@ const TOPES={
   // que baja al abrir la app.
   // +1 KB (30-12-2026): busca por tramos, sin congelar la pantalla mientras piensa.
   // +0,5 KB (30-12-2026): encontrar qué sigla de un nombre tiene secciones.
-  'optimizador.js':21.5*KB,
+  // +1,5 KB (31-12-2026): un ramo con varias opciones: se prueba con cada una y se toma
+  // la que mejor calza (opciones.js). No toca lo que baja al abrir.
+  'optimizador.js':23*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
@@ -124,7 +128,9 @@ const TOPES={
   // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
   'render-agenda.js':23.1*KB,
   // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
-  'styles.css':132.8*KB,
+  // +0,4 KB (31-12-2026): colores propios del horario en modo oscuro y la tarjeta de
+  // un ramo con opciones. main estaba en 132,7.
+  'styles.css':133.2*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
@@ -169,7 +175,9 @@ const TOPES={
 // styles.css. main estaba en 777,5.
 // +0,6 KB (31-12-2026): los estilos de ese pulido del planificador; main estaba en
 // 131,9 de 132 en styles.css, que no se puede bajar por partes. suma 0,5.
-const TOPE_AL_ABRIR=779.7*KB;
+// +0,9 KB (31-12-2026): lo mismo de app.js y styles.css: ramos con opciones y los
+// colores del horario en oscuro.
+const TOPE_AL_ABRIR=780.6*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
