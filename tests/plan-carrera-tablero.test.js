@@ -147,6 +147,25 @@ chk('al elegirlo, la marca queda en la cuenta',run("S.carrera")==='FIC-A'&&run("
 run('deshacer()');
 chk('y elegir el major también se deshace entero',run("S.carrera")==='FIC'&&run("Object.keys(S.aprobadosSinNota).length")===0);
 
+// ── Llevar un ramo con el dedo ──────────────────────────────────────────────
+run('limpio()');
+const cartas=ancho=>run(`(()=>{const a=globalThis.innerWidth;globalThis.innerWidth=${ancho};const h=planColumnasFuturas(_planCarrera).join('');globalThis.innerWidth=a;return h;})()`);
+chk('en el teléfono se lleva con el dedo y en computador con el arrastre del sistema',cartas(390).includes('data-mueve')&&!cartas(390).includes('draggable')&&cartas(1440).includes('draggable="true"')&&!cartas(1440).includes('data-mueve'));
+const dedo=run(`(()=>{
+  const oye={},pasa=[];let suena=null,previno=0;
+  const reloj=[globalThis.setTimeout,globalThis.clearTimeout];
+  globalThis.setTimeout=f=>{suena=f;return 1;};globalThis.clearTimeout=()=>{suena=null;};
+  const carta={dataset:{clave:'x'},addEventListener(){},removeEventListener(){}};
+  planConectarDedo({addEventListener:(n,f)=>{oye[n]=f;}},{tomar:()=>pasa.push('tomar'),soltar(){},dejar(){},limpiar(){}});
+  const toca=(n,x,y,dedos=1)=>oye[n]({target:{closest:()=>carta},touches:Array(dedos).fill({clientX:x,clientY:y}),cancelable:true,preventDefault(){previno++;},stopPropagation(){}});
+  toca('touchstart',10,10);const espera=!!suena;toca('touchmove',12,13);const tiembla=!!suena;toca('touchmove',30,10);const desliza=!!suena;
+  toca('touchstart',10,10,2);const dos=!!suena;
+  [globalThis.setTimeout,globalThis.clearTimeout]=reloj;
+  return {espera,tiembla,desliza,dos,previno,pasa:pasa.length};
+})()`);
+chk('apretar espera, un temblor no lo corta y deslizar sigue recorriendo el tablero',dedo.espera&&dedo.tiembla&&!dedo.desliza&&dedo.previno===0&&dedo.pasa===0);
+chk('con dos dedos no se levanta nada',!dedo.dos);
+
 // ── Oferta del semestre que viene ───────────────────────────────────────────
 const falta=(sem,leidos,siglas)=>run(`planFaltaEnOferta({sigla:'TST1',semestre:${sem}},{leidos:{'2027-1':${leidos}},siglas:${JSON.stringify(siglas)}},'2027-1')`);
 chk('si sale en la oferta, no se dice nada',falta(2,7993,{TST1:['2027-1']})===null);
