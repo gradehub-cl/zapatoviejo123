@@ -326,7 +326,7 @@ function optPorQueHTML(c,i,resultado){
   const lista=(titulo,xs,clase)=>xs.length?`<h4>${titulo}</h4><ul class="${clase}">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   const toma=optTomaHTML(c,resultado);
   if(!gana.length&&!cede.length&&!primero&&!toma)return '';
-  return `<div class="opt-porque px-num">${toma}${lista('Por qué sirve',gana,'opt-gana')}${lista('Qué cedes',cede,'opt-cede')}
+  return `<div class="opt-porque px-num">${toma}${lista('Por qué sirve',gana,'opt-gana')}${lista('A cambio',cede,'opt-cede')}
     ${optPrimeroHTML(primero)}</div>`;
 }
 

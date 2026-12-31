@@ -49,7 +49,7 @@ console.log('\nPor qué sirve y qué cedes');
   const d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],4),sec('TST1002',2,['M','J'],2)]);
   const cs=d.resultado.combinaciones,t=porque(d);
   chk('la primera es la equilibrada y nombra los días libres',ctx.optTitulo(cs[0],0)==='La más equilibrada'&&/Martes, jueves y viernes sin clases\. No se puede con menos días\./.test(t));
-  chk('dice lo que cede y dónde no pasa',/Qué cedes 2 ventanas, 2 h 40 a la semana\. En «Menos ventanas» no hay, pero vas 4 días\./.test(t));
+  chk('dice lo que cede y dónde no pasa',/A cambio 2 ventanas, 2 h 40 a la semana\. En «Menos ventanas» no hay, pero vas 4 días\./.test(t));
   chk('la otra dice cuántos días más',/Vas 2 días más que en «La más equilibrada», que tiene 2 ventanas\./.test(porque(d,1)));
 }
 {
