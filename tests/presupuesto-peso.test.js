@@ -120,7 +120,9 @@ const TOPES={
   // (horario-guardado.js). Igual, diferido.
   // +9,5 KB (31-12-2026): anotar escribiendo (anotar-escribiendo.js): el lector de notas y
   // fechas en texto libre, su hoja y la hora propuesta. Diferido: no toca lo que baja al abrir.
-  'hojas.js':44*KB,
+  // +1,7 KB (31-12-2026): la hoja de «Tu plan de estudio», que se abre con un toque;
+  // salió de render-agenda.js, que bajó lo mismo.
+  'hojas.js':45.7*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
@@ -133,7 +135,7 @@ const TOPES={
   // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
   // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
   // +0,3 KB (31-12-2026): «Poner fechas» usa de un toque las de los compañeros o lee un mensaje.
-  'render-agenda.js':23.4*KB,
+  'render-agenda.js':22.3*KB,
   // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
   // +0,4 KB (31-12-2026): colores propios del horario en modo oscuro y la tarjeta de
   // un ramo con opciones. main estaba en 132,7.
@@ -187,7 +189,8 @@ const TOPES={
 // +0,3 KB (31-12-2026): lo mismo de app.js; main quedó en 780,4.
 // +0,3 KB (31-12-2026): el botón «Anota una nota o una fecha» de Inicio y los atajos de «Poner
 // fechas». Lo pesado (9 KB) va en hojas.js.
-const TOPE_AL_ABRIR=781.2*KB;
+// −0,9 KB (31-12-2026): la hoja del plan de estudio pasó a hojas.js.
+const TOPE_AL_ABRIR=780.3*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

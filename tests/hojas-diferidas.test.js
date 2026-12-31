@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='hojas.js';
-const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario','abrirAnotarEscribiendo',
+const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirPlanEstudio','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario','abrirAnotarEscribiendo',
   'esperaPoner','esperaQuitar','esperaSigue','esperaBotonHTML','pintarEsperaInicio'];
 
 chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/hojas/fin-de-archivo.js'
@@ -24,7 +24,8 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // Tampoco el sobre de la ficha: pintarCartaFicha espera a que el bundle esté.
 // Ni el gesto al aceptar un amigo: si no llegó, queda el aviso de siempre.
 // Ni la hora propuesta al poner una fecha: si no llegó, no se propone.
-const TRAS_CARGAR=['renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora'];
+// La hoja del plan se repinta sola solo si está abierta, o sea, con hojas.js puesto.
+const TRAS_CARGAR=['pintarHojaPlan','renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
@@ -50,7 +51,7 @@ chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''
     document:{documentElement:nodo(),body:nodo(),addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],getElementById:nodo,createElement:nodo,
       head:{appendChild(s){pedidos.push(s.src);setTimeout(()=>{if(responder==='ok'){vm.runInContext(leer(B),ctx);s.onload();}else s.onerror();},0);}}}};
   ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
-  for(const f of ['data.js','engine.js','app.js','render-main.js'])vm.runInContext(leer(f),ctx,{filename:f});
+  for(const f of ['data.js','engine.js','app.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx,{filename:f});
   ctx.avisos=avisos;vm.runInContext('S={tenant:"uc",ramos:[],historial:[]};showToast=t=>avisos.push(t);',ctx);
   chk('sin hojas.js, el arranque no trae los formularios',vm.runInContext("typeof payloadOpinarRamo+typeof mandarProgramaPdf+typeof payloadCalificacion",ctx)==='undefined'.repeat(3));
   const entradas=ENTRADAS.map(n=>ctx[n]);
