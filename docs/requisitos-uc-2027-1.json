@@ -1,0 +1,3590 @@
+{
+ "version": 1,
+ "leido": "2026-12-31T22:15:01.227Z",
+ "filas": [
+  {
+   "sigla": "ACT111",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1211)"
+  },
+  {
+   "sigla": "ACT112",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1214)"
+  },
+  {
+   "sigla": "ACT113",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1213)"
+  },
+  {
+   "sigla": "ACT114",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACO298E)"
+  },
+  {
+   "sigla": "ACT115",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1215 o FAR0361)"
+  },
+  {
+   "sigla": "ACT131",
+   "prerrequisitos": "ACT121 o ACT1231",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT130)"
+  },
+  {
+   "sigla": "ACT132",
+   "prerrequisitos": "ACT122 o ACT1224",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1234 o ACT1244)"
+  },
+  {
+   "sigla": "ACT133",
+   "prerrequisitos": "ACT1223 o ACT123",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1233)"
+  },
+  {
+   "sigla": "ACT134",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1245)"
+  },
+  {
+   "sigla": "ACT136",
+   "prerrequisitos": "ACT1236 o ACT126",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1246)"
+  },
+  {
+   "sigla": "ACT148",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1225 o FAR0362)"
+  },
+  {
+   "sigla": "ACT152",
+   "prerrequisitos": "ACT1254 o ACT142",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1264)"
+  },
+  {
+   "sigla": "ACT154",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ACT1265)"
+  },
+  {
+   "sigla": "ADP001E",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP001G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP002G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP003G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP004G",
+   "prerrequisitos": "EYP1010 o ICP0402",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP005G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP301E",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP301G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP302G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ADP303G",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "AGL030",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AGL010)"
+  },
+  {
+   "sigla": "AGR205",
+   "prerrequisitos": "MAT1100",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AGR201)"
+  },
+  {
+   "sigla": "AGZ331",
+   "prerrequisitos": "(VET1100 y VET1120) o AGL221 o AAC221 o AGZ1147",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AGZ167)"
+  },
+  {
+   "sigla": "AGZ341",
+   "prerrequisitos": "(VET1100 y VET1120) o AGZ322",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AGZ202)"
+  },
+  {
+   "sigla": "ANT107",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(SOL107)"
+  },
+  {
+   "sigla": "ANT110",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT120",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT135",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ANT130 o SOL153A)"
+  },
+  {
+   "sigla": "ANT140",
+   "prerrequisitos": "(ANT100)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT160",
+   "prerrequisitos": "(ANT100)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT180",
+   "prerrequisitos": "(ANT170)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT210",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT220",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT2533",
+   "prerrequisitos": "ANT133 o SOL133",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT300",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Creditos >= 200) y (Escuela=Antropologia))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT303Q",
+   "prerrequisitos": "ANT120 y ANT1600 y ANT1610 y ANT302Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT304Q",
+   "prerrequisitos": "ANT120 y ANT1600 y ANT1610 y ANT302Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT305Q",
+   "prerrequisitos": "ANT120 y ANT1600 y ANT1610 y ANT302Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT310",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Creditos >= 200) y (Escuela=Antropologia))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT310Q",
+   "prerrequisitos": "ANT306Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT311Q",
+   "prerrequisitos": "ANT307Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT312Q",
+   "prerrequisitos": "ANT308Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT313Q",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT318Q",
+   "prerrequisitos": "ANT315Q y ANT316Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT319Q",
+   "prerrequisitos": "ANT315Q y ANT316Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ANT320",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Creditos >= 200) y (Escuela=Antropologia))",
+   "equivalencias": "(ANT262)"
+  },
+  {
+   "sigla": "ANT320Q",
+   "prerrequisitos": "ANT315Q y ANT316Q",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ART0400",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Escuela = College) o (Escuela = Arte))",
+   "equivalencias": "(FAR0361)"
+  },
+  {
+   "sigla": "ART0402",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Escuela = College) o (Escuela = Arte))",
+   "equivalencias": "(ART0321)"
+  },
+  {
+   "sigla": "ART0403",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Escuela = College) o (Escuela = Arte))",
+   "equivalencias": "(ART0311)"
+  },
+  {
+   "sigla": "ART0404",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Escuela = College) o (Escuela = Arte))",
+   "equivalencias": "(ARO100M o ART103M o FAR0362)"
+  },
+  {
+   "sigla": "ART0500",
+   "prerrequisitos": "ART0406 o ART108T o ART0353",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ARO101T o ARO102T o ART0354 o ART109T)"
+  },
+  {
+   "sigla": "ART0501",
+   "prerrequisitos": "ART0405 o ART0372",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ART0373 o ART0375 o ART0376)"
+  },
+  {
+   "sigla": "ART0604",
+   "prerrequisitos": "ART0501 y ART0502 y ART0503 y ART0504",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ART0606",
+   "prerrequisitos": "ART0405 y ART0500 y ART0505",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ART0387)"
+  },
+  {
+   "sigla": "AST0311",
+   "prerrequisitos": "AST221 y MAT1640 y (FIZ0211 o FIZ210)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIA0311)"
+  },
+  {
+   "sigla": "AST0411",
+   "prerrequisitos": "AST0311 y FIZ0311",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIA0411)"
+  },
+  {
+   "sigla": "AST111",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AST0111)"
+  },
+  {
+   "sigla": "AST211",
+   "prerrequisitos": "(AST111 y IIC1103 y MAT1610) o (IIC1103 y IMT2200)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AST0212)"
+  },
+  {
+   "sigla": "AST511",
+   "prerrequisitos": "AST411",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(AST0511)"
+  },
+  {
+   "sigla": "BCH010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Programa = Bach Cs Sociales) o (Programa = Bach Cs Nat y Mat) o (Programa = Bach Cs Soc Vill) o (Programa = Ba Cs Nat y Mat Vill))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO105C",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO108A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": "(AGL202)"
+  },
+  {
+   "sigla": "BIO126E",
+   "prerrequisitos": "BIO136E y BIO146E(c) y MED841",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(BIO135C o BIO135F o BIO135K o BIO135N o BIO135T)"
+  },
+  {
+   "sigla": "BIO130M",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO146E",
+   "prerrequisitos": "MED841 y BIO136E y (BIO126E(c) o BIO135C(c) o BIO135F(c) o BIO135N(c) o BIO135K(c) o BIO135T(c))",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO152C",
+   "prerrequisitos": "BIO141C y FIS109C y MAT1000 y QIM100I",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": "(BIO252M)"
+  },
+  {
+   "sigla": "BIO205M",
+   "prerrequisitos": "BIO118C",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO210C",
+   "prerrequisitos": "MAT1000 y (BIO114B o BIO141C)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO214O",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO215C",
+   "prerrequisitos": "BIO114B o (BIO141C o BIO100 o BIO100B o BIO141)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO226E",
+   "prerrequisitos": "(BIO141C y BIO242C) o (BIO141C y EYP2310) o (BIO141C y EYP1510)",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO228C",
+   "prerrequisitos": "BIO151C o BIO151E o QIM200 o QIM200P",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": "(BIO228 o BIO288)"
+  },
+  {
+   "sigla": "BIO254O",
+   "prerrequisitos": "BIO216O y QIM201D y ODO105",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO257C",
+   "prerrequisitos": "(BIO151E y QIM103) o (BIO151E y QIM103A)",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO266D",
+   "prerrequisitos": "BIO151E y QIM103 y QIM111",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": "(BIO297C)"
+  },
+  {
+   "sigla": "BIO277M",
+   "prerrequisitos": "BIO297C o BIO266E",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO324C",
+   "prerrequisitos": "(BIO114B o BIO141C) y FIS109C",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO330C",
+   "prerrequisitos": "BIO230C y BIO118C",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO356C",
+   "prerrequisitos": "(BIO141C o BIO100 o BIO100B o BIO141 o BIO114B) y BIO244C",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "BIO412M",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "CLG0000",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = College)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "CLG0020",
+   "prerrequisitos": "CLG0000 y SOL500 y (PSI1101 o PSL403) y (ICP0101 o ICP2300 o PCL321) y ANT100",
+   "relacion": "y",
+   "restricciones": "((Programa = Lic Ccnn Y Matematic) o (Programa = Lic Cs Sociales) o (Programa = Lic Arte Y Humanid))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "COM101",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(COM102)"
+  },
+  {
+   "sigla": "COM103",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(COM104)"
+  },
+  {
+   "sigla": "COM105",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(COM106)"
+  },
+  {
+   "sigla": "CSS301A",
+   "prerrequisitos": "MET201A y (FIS109A o FIS109C o FIS109K o FIS109N)",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "CSS302A",
+   "prerrequisitos": "BIO135T o BIO135C o BIO126E",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ECM2002",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Carrera = Ped Edu Media Ccnn) o (Carrera = Ped Edu Media Fisica) o (Carrera = Ped Edu Media Mate) o (Carrera = Ped Edu Media Quimi))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ECM221F",
+   "prerrequisitos": "FIZ2123 o FIZ0123 o FIZ121 o FIZ0121",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ221E)"
+  },
+  {
+   "sigla": "ECM245B",
+   "prerrequisitos": "(BIO118C y BIO235C y BIO324C) o (BIO118C y BIO152C y BIO235C) o (BIO118C y BIO151E y BIO324C) o (BIO118C y BIO151E y BIO152C) o (BIO110C y BIO235C y BIO324C) o (BIO110C y BIO235C y BIO324C) o (BIO110C y BIO151E y BIO324C) o (BIO110C y BIO151E y BIO152C)",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": "(BIO245P)"
+  },
+  {
+   "sigla": "ECM275B",
+   "prerrequisitos": "(BIO118C y BIO235C y BIO324C) o (BIO118C y BIO152C y BIO235C) o (BIO118C y BIO151E y BIO324C) o (BIO118C y BIO151E y BIO152C) o (BIO110C y BIO235C y BIO324C) o (BIO110C y BIO152C y BIO235C) o (BIO110C y BIO151E y BIO324C) o (BIO110C y BIO151E y BIO152C)",
+   "relacion": "y",
+   "restricciones": "(Nivel=Pregrado)",
+   "equivalencias": "(BIO275P)"
+  },
+  {
+   "sigla": "ECM300Q",
+   "prerrequisitos": "QIM200P",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QIM300P)"
+  },
+  {
+   "sigla": "ECM301Q",
+   "prerrequisitos": "QIM106B y QIM150P y QIM200P",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QIM301P)"
+  },
+  {
+   "sigla": "ECM500B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa Educ Med Cc Nn Y Bio)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ECM500M",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Edu Media Mate)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ECM500Q",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Edu Media Quimi)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU013B",
+   "prerrequisitos": "EDU012B y EDU0261(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU013M",
+   "prerrequisitos": "EDU012M y EDU0301(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU013Q",
+   "prerrequisitos": "EDU012Q y EDU0266(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU014B",
+   "prerrequisitos": "EDU013B y EDU0282(c)",
+   "relacion": "y",
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU014F",
+   "prerrequisitos": "EDU013F y EDU0283(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU014M",
+   "prerrequisitos": "EDU013M y EDU0302(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU014Q",
+   "prerrequisitos": "EDU013Q y EDU0284(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0164",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Formacion Pedagogica)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0174",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Formacion Pedagogica)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0266",
+   "prerrequisitos": "(EDU0265)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0282",
+   "prerrequisitos": "EDU0261",
+   "relacion": "y",
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0283",
+   "prerrequisitos": "EDU0256 y EDU014F(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0284",
+   "prerrequisitos": "EDU0266",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0301",
+   "prerrequisitos": "EDU0300",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0302",
+   "prerrequisitos": "EDU0301 y EDU014M(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0310",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EFG1200)"
+  },
+  {
+   "sigla": "EDU0316",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU0161 o EFG2400)"
+  },
+  {
+   "sigla": "EDU0319",
+   "prerrequisitos": "EDU0318 o EFG2000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU319R o EFG2100)"
+  },
+  {
+   "sigla": "EDU0322",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ELB1001)"
+  },
+  {
+   "sigla": "EDU0323",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EBA4600)"
+  },
+  {
+   "sigla": "EDU0329",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EBP3300)"
+  },
+  {
+   "sigla": "EDU0330",
+   "prerrequisitos": "(EDU0318 y LET002B) o (EFG2000 y LET002B)",
+   "relacion": "o",
+   "restricciones": "(Carrera=Ped Educacion Especial)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0336",
+   "prerrequisitos": "(BIO155C y EDU0315 y EDU0318 y EDU0319 y QIM100) o (BIO155C y EDU0315 y EDU0318 y EDU0319 y QIM100P) o (BIO155E y EDU0315 y EDU0318 y EDU0319 y QIM100) o (BIO155E y EDU0315 y EDU0318 y EDU0319 y QIM100P)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EBA4550)"
+  },
+  {
+   "sigla": "EDU0360",
+   "prerrequisitos": "EDU0340 y EDU0331 y EDU0333 y EDU0335 y EDU0337",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU0365 o EDU0375 o EDU0385 o EDU0395)"
+  },
+  {
+   "sigla": "EDU0411",
+   "prerrequisitos": "EDU0353",
+   "relacion": "y",
+   "restricciones": "(Programa = Ped Ed Especial)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0423",
+   "prerrequisitos": "EDU0420",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EFG2100 o VIP022)"
+  },
+  {
+   "sigla": "EDU0504",
+   "prerrequisitos": "EDU0503 y EDU0507",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0506",
+   "prerrequisitos": "(LET1314 o LET0304) o LET1714",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0507",
+   "prerrequisitos": "EDU0506",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0511",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0700",
+   "prerrequisitos": "EDU0706(c)",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Edu Parvularia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0701",
+   "prerrequisitos": "EDU0700 y EDU0707(c)",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Edu Parvularia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0702",
+   "prerrequisitos": "EDU0701 y EDU0713(c)",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Edu Parvularia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0706",
+   "prerrequisitos": "EDU0700(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0707",
+   "prerrequisitos": "EDU0706 y EDU0701(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0708",
+   "prerrequisitos": "EDU0707",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0709",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU0421)"
+  },
+  {
+   "sigla": "EDU0710",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU0424)"
+  },
+  {
+   "sigla": "EDU0711",
+   "prerrequisitos": "EDU0710 o EDU0424",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EDU0434)"
+  },
+  {
+   "sigla": "EDU0713",
+   "prerrequisitos": "EDU0707 y EDU0702(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU0717",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU552",
+   "prerrequisitos": "EFS1040",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EDU558",
+   "prerrequisitos": "EDU557",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EES1000",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EES1001)"
+  },
+  {
+   "sigla": "EES1020",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EES1040",
+   "prerrequisitos": "EES1020",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EES1050",
+   "prerrequisitos": "EES1020",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EES1070",
+   "prerrequisitos": "EES1020",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EES2100",
+   "prerrequisitos": "EES1050 y EES1060 y EES1070 y EES1040",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1000",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1030",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1041",
+   "prerrequisitos": "EFS1040",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1060",
+   "prerrequisitos": "NUT207",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1500",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1505",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EFS1510",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "EIN1001",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EIN1002",
+   "prerrequisitos": "(LET1314 o LET0304) o LET1714",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EIN1004",
+   "prerrequisitos": "EIN1003",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EIN1007",
+   "prerrequisitos": "(EIN1005 y LET1332 y LET2312) o (EIN1005 y LET1732 y LET2312) o (EIN1005 y LET0332 y LET2312)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EIN1008",
+   "prerrequisitos": "LET1341 o LET0311 o LET1741",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EST211A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ESE4310)"
+  },
+  {
+   "sigla": "EST213A",
+   "prerrequisitos": "(EST212A)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ESE4332)"
+  },
+  {
+   "sigla": "EST220B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ESE4001)"
+  },
+  {
+   "sigla": "EST222B",
+   "prerrequisitos": "ESE4021 o EST221B",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EST230C",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ESE4351 o PCL221)"
+  },
+  {
+   "sigla": "EST232C",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EST210A o PCL221)"
+  },
+  {
+   "sigla": "EYP1707",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EYP1705)"
+  },
+  {
+   "sigla": "EYP2717",
+   "prerrequisitos": "EYP2307 o EYP2305",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EYP2807",
+   "prerrequisitos": "EYP2127 o EYP2405 o EYP2114",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EYP2805)"
+  },
+  {
+   "sigla": "EYP280I",
+   "prerrequisitos": "(EYP2114 o EYP2405 o EYP2127)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "EYP3007",
+   "prerrequisitos": "EYP2007 o IMT2270",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EPG3380)"
+  },
+  {
+   "sigla": "EYP3307",
+   "prerrequisitos": "EYP2307 o EYP2305 o EYP230I",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(EYP2355)"
+  },
+  {
+   "sigla": "EYP3707",
+   "prerrequisitos": "EYP2707 o EYP2706",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "FCS010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Programa = Bach Cs Sociales) o (Programa = Bach Cs Nat y Mat) o (Programa = Bach Cs Soc Vill))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "FCS030",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ECM010)"
+  },
+  {
+   "sigla": "FIL002",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9501)"
+  },
+  {
+   "sigla": "FIL004",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9503)"
+  },
+  {
+   "sigla": "FIL005",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9504)"
+  },
+  {
+   "sigla": "FIL007",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9810)"
+  },
+  {
+   "sigla": "FIL008",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9811)"
+  },
+  {
+   "sigla": "FIL011",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL2012 o FIL9700)"
+  },
+  {
+   "sigla": "FIL013",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL183 o FIL9701)"
+  },
+  {
+   "sigla": "FIL014",
+   "prerrequisitos": "FIL2015 o FIL011 o FIL2012 o FIL9700",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9602 o FIL9604)"
+  },
+  {
+   "sigla": "FIL018",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL9604)"
+  },
+  {
+   "sigla": "FIL019",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL115T)"
+  },
+  {
+   "sigla": "FIL021",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL119T)"
+  },
+  {
+   "sigla": "FIL023",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL122T)"
+  },
+  {
+   "sigla": "FIL026",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL109T)"
+  },
+  {
+   "sigla": "FIL027",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL112T)"
+  },
+  {
+   "sigla": "FIL109T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL026 o FIL189)"
+  },
+  {
+   "sigla": "FIL111T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL104T)"
+  },
+  {
+   "sigla": "FIL112T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL027 o FIL205T)"
+  },
+  {
+   "sigla": "FIL115T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL019 o FIL200T)"
+  },
+  {
+   "sigla": "FIL119T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL021 o FIL201T)"
+  },
+  {
+   "sigla": "FIL122T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL023 o FIL203T)"
+  },
+  {
+   "sigla": "FIL167",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIL162 o FIL163 o FIL164 o FIL165 o FIL168 o FIL169 o FIL174)"
+  },
+  {
+   "sigla": "FIL175",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "FIL185P",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ETI185 o PSI1102)"
+  },
+  {
+   "sigla": "FIL213T",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "FIL214",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSB401A)"
+  },
+  {
+   "sigla": "FIZ020C",
+   "prerrequisitos": "(FIZ010C y FIZ020L(c)) o (FIZ020L(c) y FIZ1111)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ020)"
+  },
+  {
+   "sigla": "FIZ0313",
+   "prerrequisitos": "MAT1532 o MAT1640 o MLM1500",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ2520)"
+  },
+  {
+   "sigla": "FIZ0412",
+   "prerrequisitos": "FIZ0322 o FIZ2410",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ2420)"
+  },
+  {
+   "sigla": "FIZ2212",
+   "prerrequisitos": "(FIZ0123 o FIZ2123) y (MAT1630(c) o MAT1136(c) o MAT1124(c) o MAT2107(c) o MAT1523(c) o MAT230E(c) o MLM1130(c) o MAT1135(c) o MAT1145(c))",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ0212)"
+  },
+  {
+   "sigla": "FIZ2314",
+   "prerrequisitos": "(FIZ0224 o FIZ0221 o FIS1533 o FIZ1300 o FIZ221A o FIS1532) y (MAT1640 o MAT1532 o MLM1500) y (FIZ0212 o FIZ0211 o FIZ210 o FIS1523 o FIS1522 o IIQ1002 o IIQ1003 o ICM1003 o IIQ103H o FIZ2212)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ0314)"
+  },
+  {
+   "sigla": "FIZ2411",
+   "prerrequisitos": "(FIZ0322) o (FIZ2410)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ0411)"
+  },
+  {
+   "sigla": "FIZ2511",
+   "prerrequisitos": "FIZ0614 y FIZ2411 y FIZ0412",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ0511)"
+  },
+  {
+   "sigla": "FIZ311",
+   "prerrequisitos": "(FIZ0211 o FIZ210) y FIZ0221 y FIZ311L(c) y MAT1640",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FIZ0311)"
+  },
+  {
+   "sigla": "FON101A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "FON206A",
+   "prerrequisitos": "(FON101A o FON101) y (BIO135F o BIO135C o BIO126E)",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "FON303A",
+   "prerrequisitos": "FON206A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": "(FON303)"
+  },
+  {
+   "sigla": "FON312A",
+   "prerrequisitos": "FON203A o EDU0012",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "FON314A",
+   "prerrequisitos": "FON208A y FON206A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "FON403",
+   "prerrequisitos": "(FON302) y (MEF301A)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(FON403A)"
+  },
+  {
+   "sigla": "FON404A",
+   "prerrequisitos": "FON313A o FON401",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": "(FON404)"
+  },
+  {
+   "sigla": "FON406A",
+   "prerrequisitos": "(FON304A o FON304)",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": "(FON406)"
+  },
+  {
+   "sigla": "FON413A",
+   "prerrequisitos": "(MEF205A o MEF103A) y FON311A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3111",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3112",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3114",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3211",
+   "prerrequisitos": "EYP230P o EYP1061",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3212",
+   "prerrequisitos": "GEO3111 o (GEO103 y GEO110) o (GEO1004 y GEO110)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3213",
+   "prerrequisitos": "(GEO3113 o GEO104) y (GEO3122 o GEO201) y (GEO3123 o GEO208)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3311",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3312",
+   "prerrequisitos": "GEO3112 o GEO209 o GEO3223 o GEO302 o GEO2012 o GEO2011",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3313",
+   "prerrequisitos": "(GEO3122 o GEO201) y (GEO3214 o GEO202)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3314",
+   "prerrequisitos": "(GEO3213 o GEO303) y (GEO3214 o GEO202)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3411",
+   "prerrequisitos": "(GEO3111 o GEO103) y (GEO3222 o GEO110) y (GEO3311 o GEO204) y (GEO305 o GEO407) y GEO3321",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3511",
+   "prerrequisitos": "GEO3322 o GEO111 o GEO1006",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3512",
+   "prerrequisitos": "GEO3422",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3513",
+   "prerrequisitos": "(GEO3311 o GEO205) y (GEO3314 o GEO404) y (GEO3322 o GEO111) y (GEO3422 o GEO504)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO3514",
+   "prerrequisitos": "GEO3422",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GEO625",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "GOB1001",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(GOB2019)"
+  },
+  {
+   "sigla": "IBM2011",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IBM2121",
+   "prerrequisitos": "FIS1513 o FIS1514 o ICE1513 o ICE1514",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IBM2122",
+   "prerrequisitos": "(IEE2103 y ING1024) o (ICM2403 y IEE2103) o (ICM2028 y IEE2103) o MED110A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2026",
+   "prerrequisitos": "ICE2640(c) y ICE2029",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2028",
+   "prerrequisitos": "ICE2623 o IMM2000 o IMM2003",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2533",
+   "prerrequisitos": "ICE2313 o ICE1302",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICE2532)"
+  },
+  {
+   "sigla": "ICE2633",
+   "prerrequisitos": "ICE2623 o IMM2000 o IMM2003",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2640",
+   "prerrequisitos": "ICE2623 o IMM2003 o IMM2000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2643",
+   "prerrequisitos": "(FIS1513 y FIS1533 y ICE2630 y MAT1620) o (FIS1513 y ICE2630 y IEE1533 y MAT1620) o (FIS1533 y ICE1513 y ICE2630 y MAT1620) o (ICE1513 y ICE2630 y IEE1533 y MAT1620) o (FIS1514 y FIS1533 y ICE2630 y MAT1620) o (FIS1514 y ICE2630 y IEE1533 y MAT1620) o (FIS1533 y ICE1514 y ICE2630 y MAT1620) o (ICE1514 y ICE2630 y IEE1533 y MAT1620)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICE2703",
+   "prerrequisitos": "ICE2113 o ICE2114",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICE2702)"
+  },
+  {
+   "sigla": "ICH2204",
+   "prerrequisitos": "EYP1113 y ICH1104",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICP0107",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Creditos >= 70)",
+   "equivalencias": "(ICP3204)"
+  },
+  {
+   "sigla": "ICP0142",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICP0201",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICP2100 o PCL321)"
+  },
+  {
+   "sigla": "ICP0206",
+   "prerrequisitos": "ICP0201 o ICP2100 o PCL321",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICP3107)"
+  },
+  {
+   "sigla": "ICP0601",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ciencia Politica)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ICP0903",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICP3111)"
+  },
+  {
+   "sigla": "ICS113H",
+   "prerrequisitos": "((MAT1203 y MAT1620) o (MAT1214 y MAT1620) o (IMT2220 y IMT2230)) y IIC1103",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(ICS1113)"
+  },
+  {
+   "sigla": "IEE2113",
+   "prerrequisitos": "(FIS1533 y MAT1640) o (FIS1533 y FIZ0221) o (IEE1533 y MAT1640) o (FIZ0221 y IEE1533)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IEE2112)"
+  },
+  {
+   "sigla": "IEU2065",
+   "prerrequisitos": "IEU2064 o IEU2030",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IEU2035)"
+  },
+  {
+   "sigla": "IEU2102",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IEU3212",
+   "prerrequisitos": "(IEU2054 o IEU2036) y (IEU2066 o IEU2037)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IHI0203",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IHV0052)"
+  },
+  {
+   "sigla": "IIC1001",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "IIC2440",
+   "prerrequisitos": "(IIC2412 o IIC2413) y (IIC2132 o IIC2133)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IIQ2023",
+   "prerrequisitos": "(IIQ2003 o IIQ2002) y (IIQ2043 o IIQ1012)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IIQ1220 o IIQ2022 o IIQ223Q)"
+  },
+  {
+   "sigla": "IIQ2363",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Creditos >= 250)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "IIQ2673",
+   "prerrequisitos": "IIQ2133 y (ICH1104 o IIQ2003)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IMM2033",
+   "prerrequisitos": "EYP1113 y (IMM2003(c) o ICE2623(c))",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IMM2032)"
+  },
+  {
+   "sigla": "IMM2073",
+   "prerrequisitos": "IMM2023 o IMM2022",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IMM2083",
+   "prerrequisitos": "IMM2003 o ICE2623 o IMM2000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IMT2260",
+   "prerrequisitos": "(EYP1025 y IMT2250) o (EYP1113 y ICS113H) o (EYP1027 y IMT2250)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "IRB1010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(IRB2001)"
+  },
+  {
+   "sigla": "KIN101A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Kinesiologia)",
+   "equivalencias": "(KIN101)"
+  },
+  {
+   "sigla": "KIN104",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN201A",
+   "prerrequisitos": "(BIO135K o BIO126E) y QIM202K",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(KIN201)"
+  },
+  {
+   "sigla": "KIN202A",
+   "prerrequisitos": "MEK102",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(KIN202)"
+  },
+  {
+   "sigla": "KIN205",
+   "prerrequisitos": "KIN104",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN307",
+   "prerrequisitos": "KIN206 y MEP201",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN308",
+   "prerrequisitos": "MEP201",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN309",
+   "prerrequisitos": "MEK201B",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEK203A)"
+  },
+  {
+   "sigla": "KIN311",
+   "prerrequisitos": "MEK201B",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN313",
+   "prerrequisitos": "KIN207 y (KIN210 o KIN301) y (KIN204A o KIN204)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN401A",
+   "prerrequisitos": "KIN304B o KIN304A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Kinesiologia)",
+   "equivalencias": "(KIN401)"
+  },
+  {
+   "sigla": "KIN402A",
+   "prerrequisitos": "KIN305B o KIN305A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(KIN402)"
+  },
+  {
+   "sigla": "KIN403A",
+   "prerrequisitos": "KIN306B o KIN306 o KIN306A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Kinesiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "KIN410B",
+   "prerrequisitos": "(KIN304B o KIN304A) y (KIN305B o KIN305A) y (KIN306B o KIN306A) y KIN311",
+   "relacion": "y",
+   "restricciones": "(Carrera=Kinesiologia)",
+   "equivalencias": "(KIN410A)"
+  },
+  {
+   "sigla": "KIN411",
+   "prerrequisitos": "KIN312",
+   "relacion": "y",
+   "restricciones": "(Carrera = Kinesiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET001B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Programa = Bach Cs Sociales) o (Programa = Bach Cs Nat y Mat) o (Programa = Bach Cs Soc Vill) o (Programa = Ba Cs Nat y Mat Vill))",
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET0101",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1001)"
+  },
+  {
+   "sigla": "LET0103",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1004)"
+  },
+  {
+   "sigla": "LET0105",
+   "prerrequisitos": "LET0104",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET0111",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1011)"
+  },
+  {
+   "sigla": "LET0113",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET0115",
+   "prerrequisitos": "LET0114",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET011F",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Fonoaudiologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET0121",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1021)"
+  },
+  {
+   "sigla": "LET0123",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1034)"
+  },
+  {
+   "sigla": "LET0125",
+   "prerrequisitos": "LET0132 o LET1032",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1024)"
+  },
+  {
+   "sigla": "LET0131",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1031)"
+  },
+  {
+   "sigla": "LET0135",
+   "prerrequisitos": "(LET0123 o LET1034) y (LET0133 o LET1035)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1027)"
+  },
+  {
+   "sigla": "LET013F",
+   "prerrequisitos": "LET011F",
+   "relacion": "y",
+   "restricciones": "(Programa = Fonoaudiologia)",
+   "equivalencias": "(LET003F)"
+  },
+  {
+   "sigla": "LET015F",
+   "prerrequisitos": "LET011F",
+   "relacion": "y",
+   "restricciones": "(Programa = Fonoaudiologia)",
+   "equivalencias": "(LET005F)"
+  },
+  {
+   "sigla": "LET0303",
+   "prerrequisitos": "LET0302 o LET1312",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1313)"
+  },
+  {
+   "sigla": "LET0311",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1341)"
+  },
+  {
+   "sigla": "LET0313",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1343)"
+  },
+  {
+   "sigla": "LET0315",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1356)"
+  },
+  {
+   "sigla": "LET0321",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1321)"
+  },
+  {
+   "sigla": "LET0323",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET0325",
+   "prerrequisitos": "LET1304 o (LET1314 o LET0304 o LET1714)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1345)"
+  },
+  {
+   "sigla": "LET0331",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1331)"
+  },
+  {
+   "sigla": "LET0333",
+   "prerrequisitos": "LET0332 o LET1332",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1334)"
+  },
+  {
+   "sigla": "LET0335",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1325)"
+  },
+  {
+   "sigla": "LET0345",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET1335)"
+  },
+  {
+   "sigla": "LET1341",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(LET0311 o LET1741)"
+  },
+  {
+   "sigla": "LET2311",
+   "prerrequisitos": "(LET1312 o LET0302) o LET1712",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET2313",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "LET2315",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MAT0004",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MAT0006 o MAT0007)"
+  },
+  {
+   "sigla": "MAT0007",
+   "prerrequisitos": "MAT1107 y MAT1207",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MAT0004 o MAT0006)"
+  },
+  {
+   "sigla": "MAT1314",
+   "prerrequisitos": "(IIC1102 o IIC1103) y (MAT1214 o MAT1216 o MAT1203)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MAT2006",
+   "prerrequisitos": "(MAT2236 y MAT2506) o (MAT2237 y MAT2506) o (MAT2236 y MAT2507) o (MAT2237 y MAT2507)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MAT2244",
+   "prerrequisitos": "MAT2234 o (MAT2205 o MLM2201)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MAT2218)"
+  },
+  {
+   "sigla": "MAT2507",
+   "prerrequisitos": "MAT1136 o MAT1630",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MAT2506)"
+  },
+  {
+   "sigla": "MAT2704",
+   "prerrequisitos": "(MAT1203 y MAT1630) o (MAT1136 y MAT1216) o MAT2106 o (MAT1134 y MAT1214)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MAT2705)"
+  },
+  {
+   "sigla": "MEB203B",
+   "prerrequisitos": "(BIO135F y BIO140A) o BIO135C o BIO299E",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEB203 o MEB203C o MED821 o MED840)"
+  },
+  {
+   "sigla": "MED103O",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MED107A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MED103A)"
+  },
+  {
+   "sigla": "MED109A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MED202A)"
+  },
+  {
+   "sigla": "MED208A",
+   "prerrequisitos": "BIO238M o BIO239M",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MED841",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEF102A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEF201B",
+   "prerrequisitos": "BIO135F o BIO135C o BIO126E",
+   "relacion": "y",
+   "restricciones": "(Programa = Fonoaudiologia)",
+   "equivalencias": "(MEF201A o MET301A)"
+  },
+  {
+   "sigla": "MEK101B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEK102",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEK201B",
+   "prerrequisitos": "MAT1023 o MAT1013 o MAT1033 o MAT210E o MAT1000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEK202B",
+   "prerrequisitos": "BIO135K o BIO126E",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MEK204C",
+   "prerrequisitos": "MEK202A o MEK202B",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEK204A o MEK204B)"
+  },
+  {
+   "sigla": "MEK401B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEK401A)"
+  },
+  {
+   "sigla": "MEN102A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Nutr Y Diet)",
+   "equivalencias": "(MEN101A)"
+  },
+  {
+   "sigla": "MEN201B",
+   "prerrequisitos": "(MAT1000 o MAT1004 o MAT1012 o MAT110E o MAT1289 o MAT1409 o MAT1492 o MAT1600 o MAT1023)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEN201A)"
+  },
+  {
+   "sigla": "MEN207A",
+   "prerrequisitos": "(BIO135N o BIO135C o BIO126E)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEN202A)"
+  },
+  {
+   "sigla": "MEN302B",
+   "prerrequisitos": "(NUT106A o NUT202) y (NUT105A o NUT102)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MEN302A)"
+  },
+  {
+   "sigla": "MEP501",
+   "prerrequisitos": "EFS1050 y EFS1060",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MET102A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MET201A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MET301A",
+   "prerrequisitos": "BIO135T o BIO135C o BIO126E",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": "(MEF201A o MEF201B)"
+  },
+  {
+   "sigla": "MET501A",
+   "prerrequisitos": "MET402A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MET502A",
+   "prerrequisitos": "MET202A y MET403A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MET503A",
+   "prerrequisitos": "CSS302A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MUC701A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Musica)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "MUC704A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC704)"
+  },
+  {
+   "sigla": "MUC706A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC706)"
+  },
+  {
+   "sigla": "MUC709A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Musica)",
+   "equivalencias": "(MUC709)"
+  },
+  {
+   "sigla": "MUC711A",
+   "prerrequisitos": "(MUC710A o MUC710)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC711)"
+  },
+  {
+   "sigla": "MUC713",
+   "prerrequisitos": "MUC517 o MUC712 o MUC712A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MUC715",
+   "prerrequisitos": "(MUC714)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "MUC717A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Musica)",
+   "equivalencias": "(MUC696 o MUC717)"
+  },
+  {
+   "sigla": "MUC719",
+   "prerrequisitos": "MUC709 y (MUC718 o MUC718A)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC514)"
+  },
+  {
+   "sigla": "MUC721A",
+   "prerrequisitos": "MUC720",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC721)"
+  },
+  {
+   "sigla": "MUC723",
+   "prerrequisitos": "(MUC517 y MUC515) o (MUC517 y MUC720) o (MUC712 y MUC515) o (MUC712 y MUC720) o (MUC712A y MUC515) o (MUC712A y MUC720)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC507 o MUC723A)"
+  },
+  {
+   "sigla": "MUC725",
+   "prerrequisitos": "MUC508 o MUC724 o MUC724A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC509 o MUC725A)"
+  },
+  {
+   "sigla": "MUC884",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(MUC703)"
+  },
+  {
+   "sigla": "NUT101A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT101)"
+  },
+  {
+   "sigla": "NUT105A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT102)"
+  },
+  {
+   "sigla": "NUT207",
+   "prerrequisitos": "KIN104",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Ed Fis y Sal - Bas y Med)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT207A",
+   "prerrequisitos": "QIM202N y (BIO135N o BIO135C o BIO126E)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT305A",
+   "prerrequisitos": "(NUT207A o NUT201) y (MEN302B o MEN302A)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT306A",
+   "prerrequisitos": "(NUT209A o MEN303A) y NUT212A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT402)"
+  },
+  {
+   "sigla": "NUT307A",
+   "prerrequisitos": "NUT209A o MEN303A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT403)"
+  },
+  {
+   "sigla": "NUT308A",
+   "prerrequisitos": "(MEN302B o MEN302A) y (NUT204A o NUT204) y NUT207A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT405A",
+   "prerrequisitos": "(MEN302B o MEN302A) y (MEN402B o MEN402A)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT405)"
+  },
+  {
+   "sigla": "NUT408A",
+   "prerrequisitos": "NUT305A y (NUT306A o NUT402)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT409A",
+   "prerrequisitos": "NUT208A y (NUT306A o NUT402) y NUT308A",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "NUT411A",
+   "prerrequisitos": "(MEN201B o MEN201A) y (NUT309A o MEN305B)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT407)"
+  },
+  {
+   "sigla": "NUT501A",
+   "prerrequisitos": "(NUT404A o NUT404) y NUT412A y (NUT413A o NUT406) y VRA100C y (VRA2000 o VRA2010) y VRA4000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT501)"
+  },
+  {
+   "sigla": "NUT502A",
+   "prerrequisitos": "(NUT404A o NUT404) y NUT412A y (NUT413A o NUT406) y VRA100C y (VRA2000 o VRA2010) y VRA4000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT502)"
+  },
+  {
+   "sigla": "NUT507A",
+   "prerrequisitos": "(NUT404A o NUT404) y NUT412A y (NUT413A o NUT406) y VRA100C y (VRA2000 o VRA2010) y VRA4000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT503)"
+  },
+  {
+   "sigla": "NUT508A",
+   "prerrequisitos": "(NUT404A o NUT404) y NUT412A y (NUT413A o NUT406) y VRA100C y (VRA2000 o VRA2010) y VRA4000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(NUT504)"
+  },
+  {
+   "sigla": "OCU101A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU102A",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU301A",
+   "prerrequisitos": "OCU201A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU501A",
+   "prerrequisitos": "CSS401A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU502A",
+   "prerrequisitos": "OCU401A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU702A",
+   "prerrequisitos": "OCU602A y MET502A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU703A",
+   "prerrequisitos": "OCU603A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU704A",
+   "prerrequisitos": "MET402A y CSS601A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "OCU801A",
+   "prerrequisitos": "CSS601A y OCU601A",
+   "relacion": "y",
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO103",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO104",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO205",
+   "prerrequisitos": "ODO105 y MED104O",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO206",
+   "prerrequisitos": "MED104O y ODO105 y QIM201D y FIS109O",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO309",
+   "prerrequisitos": "ODO211 y ODO210 y ODO212 y ODO209 y ODO208",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO310",
+   "prerrequisitos": "ODO211 y ODO210",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO311",
+   "prerrequisitos": "ODO208 y ODO209 y ODO211 y ODO212",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO312",
+   "prerrequisitos": "ODO209",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO313",
+   "prerrequisitos": "ODO209",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO314",
+   "prerrequisitos": "ODO209 y ODO208",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO418",
+   "prerrequisitos": "ODO315 y ODO316 y ODO317 y ODO318 y ODO319",
+   "relacion": "y",
+   "restricciones": "(Carrera = Odontologia)",
+   "equivalencias": "(ODO403A)"
+  },
+  {
+   "sigla": "ODO419",
+   "prerrequisitos": "ODO315 y ODO316 y ODO317 y ODO318 y ODO319",
+   "relacion": "y",
+   "restricciones": "(Carrera = Odontologia)",
+   "equivalencias": "(ODO405A)"
+  },
+  {
+   "sigla": "ODO420",
+   "prerrequisitos": "ODO312 y ODO313 y ODO315 y ODO318",
+   "relacion": "y",
+   "restricciones": "(Carrera = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO421",
+   "prerrequisitos": "ODO313 y ODO312",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "ODO518",
+   "prerrequisitos": "ODO423 o ODO407A",
+   "relacion": "y",
+   "restricciones": "(Carrera = Odontologia)",
+   "equivalencias": "(ODO502A)"
+  },
+  {
+   "sigla": "ODO519",
+   "prerrequisitos": "(ODO424 o ODO409A) y ODO422",
+   "relacion": "y",
+   "restricciones": "(Carrera = Odontologia)",
+   "equivalencias": "(ODO510A)"
+  },
+  {
+   "sigla": "ODO520",
+   "prerrequisitos": "ODO425 y ODO422",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": "(ODO509A)"
+  },
+  {
+   "sigla": "ODO521",
+   "prerrequisitos": "ODO422 y (ODO424 o ODO409A) y ODO425",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": "(ODO514A)"
+  },
+  {
+   "sigla": "ODO522",
+   "prerrequisitos": "ODO317",
+   "relacion": "y",
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": "(ODO601A)"
+  },
+  {
+   "sigla": "PSI1103",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSB400B)"
+  },
+  {
+   "sigla": "PSI1105",
+   "prerrequisitos": "PSI1104",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "PSI1201",
+   "prerrequisitos": "PSB407A o PSI1104",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSB411A)"
+  },
+  {
+   "sigla": "PSI2301",
+   "prerrequisitos": "(PSB406A o PSI1203 o SOL126S o SOL126C o COM114 o CLG0020)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSB410A)"
+  },
+  {
+   "sigla": "PSI2302",
+   "prerrequisitos": "BIO262A o PSI1204",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSL405)"
+  },
+  {
+   "sigla": "PSI2304",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Creditos >= 150)",
+   "equivalencias": "(PSL402A o PSL403)"
+  },
+  {
+   "sigla": "PSI2305",
+   "prerrequisitos": "(PSI2300 y PSB410A) o (PSI2300 y PSI2301)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSL413)"
+  },
+  {
+   "sigla": "PSI2306",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSL410 o PSL417)"
+  },
+  {
+   "sigla": "PSI2400",
+   "prerrequisitos": "PSI2308 o PSL408",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSL419)"
+  },
+  {
+   "sigla": "PSI2401",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSL410 o PSL417)"
+  },
+  {
+   "sigla": "PSI2403",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Creditos >= 150)",
+   "equivalencias": "(PSL418)"
+  },
+  {
+   "sigla": "PSI2404",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Creditos >= 250)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "PSI2502",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Escuela = Escuela Ciencias de la Salud)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "PSI2503",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PSI3049)"
+  },
+  {
+   "sigla": "QIF100B",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QIF100A)"
+  },
+  {
+   "sigla": "QIF117",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Carrera = Quimica y Farmacia) o (Carrera = Edu Media Quimica))",
+   "equivalencias": "(BIO151C)"
+  },
+  {
+   "sigla": "QIM100F",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QIM100)"
+  },
+  {
+   "sigla": "QIM120",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QIM101Q)"
+  },
+  {
+   "sigla": "QIM201D",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Programa = Odontologia)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "QIM400",
+   "prerrequisitos": "QIM105 o QIM105B o QQO3501",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(QMP3901)"
+  },
+  {
+   "sigla": "REN101",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "REN203",
+   "prerrequisitos": "GEO625 y QIM201G",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "REN225",
+   "prerrequisitos": "AGL201 y MAT1220 y IIC1103(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL100",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(PCL331 o SOG102P o SOG199T)"
+  },
+  {
+   "sigla": "SOL126S",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Escuela = College) o (Escuela = Comunicaciones) o (Escuela = Geografia) o (Escuela = Sociologia) o (Escuela = Antropologia))",
+   "equivalencias": "(COM114 o PSI1203 o SOL104 o SOL126 o SOL126C)"
+  },
+  {
+   "sigla": "SOL208",
+   "prerrequisitos": "(SOL114 y SOL126S) o (SOL505 y SOL512) o (CLG0020 y SOL512)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(SOL205S)"
+  },
+  {
+   "sigla": "SOL500",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL501",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL502",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL506",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL507",
+   "prerrequisitos": "SOL504 o SOL100",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL512",
+   "prerrequisitos": "(MAT1100 y SOL508) o (MAT1100 y SOL106)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL513",
+   "prerrequisitos": "SOL505 o CLG0020",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "SOL514",
+   "prerrequisitos": "SOL504 o SOL100",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBD010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBD015",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TED031)"
+  },
+  {
+   "sigla": "TBD022",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TBD017)"
+  },
+  {
+   "sigla": "TBD023",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TED067)"
+  },
+  {
+   "sigla": "TBD027",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBH041",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TEH041)"
+  },
+  {
+   "sigla": "TBH043",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TBH039)"
+  },
+  {
+   "sigla": "TBH044",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBI011",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBI022",
+   "prerrequisitos": "TBI021",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBJ043",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TBS027",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TES011A)"
+  },
+  {
+   "sigla": "TBS029",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TES041)"
+  },
+  {
+   "sigla": "TBS033",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TAS028 o TES043)"
+  },
+  {
+   "sigla": "TEP010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TBL026)"
+  },
+  {
+   "sigla": "TEP011",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TPR520",
+   "prerrequisitos": "TPR510",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TPR521",
+   "prerrequisitos": "FIL109T o FIL189 o FIL026",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TPR523",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TPR531",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TSL170",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "TSL171",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL105)"
+  },
+  {
+   "sigla": "TSL172N",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL172)"
+  },
+  {
+   "sigla": "TSL173N",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL173)"
+  },
+  {
+   "sigla": "TSL270",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "(Carrera = Trabajo Social)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "TSL271N",
+   "prerrequisitos": "TSL176 o TSL210",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL271)"
+  },
+  {
+   "sigla": "TSL330",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSM3020)"
+  },
+  {
+   "sigla": "TSL331N",
+   "prerrequisitos": "(TSL271N y TSL273N y TSL274) o (TSL271 y TSL273 y TSL274)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL331)"
+  },
+  {
+   "sigla": "TSL333",
+   "prerrequisitos": "TSL274 o TSL267",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL319)"
+  },
+  {
+   "sigla": "TSL335",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL326)"
+  },
+  {
+   "sigla": "TSL490",
+   "prerrequisitos": "TSL335 o TSL326",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL412)"
+  },
+  {
+   "sigla": "TSL491",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL416)"
+  },
+  {
+   "sigla": "TSL493N",
+   "prerrequisitos": "TSL334",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(TSL493)"
+  },
+  {
+   "sigla": "VET0010",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET0140",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET0500",
+   "prerrequisitos": "VET0140 o BIO227E",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1100",
+   "prerrequisitos": "(BIO239M o BIO238M) y VET0100 y FIS119V",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1140",
+   "prerrequisitos": "VET1110 y VET1130",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1150",
+   "prerrequisitos": "VET1100 y VET0120 y VET1130",
+   "relacion": "y",
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1190",
+   "prerrequisitos": "VET1170",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1300",
+   "prerrequisitos": "VET1120 y (AGZ341 o AGZ202) y (AGZ331 o AGZ167)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1400",
+   "prerrequisitos": "VET0140",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1600",
+   "prerrequisitos": "VET0130 o BIO242C",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1800",
+   "prerrequisitos": "VET0120 y VET0510 y VET1130",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET1810",
+   "prerrequisitos": "VET1130 y VET1160 y VET1140",
+   "relacion": "y",
+   "restricciones": "(Nivel = Pregrado)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET2000",
+   "prerrequisitos": "VET1000 y VET1310",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET2800",
+   "prerrequisitos": "VET1830 y VET1810",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VET2830",
+   "prerrequisitos": "VET1830",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL0100",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": "((Carrera = Educ Parvularia) o (Carrera = Ped Edu Parvularia))",
+   "equivalencias": "(VIP001)"
+  },
+  {
+   "sigla": "VIL0101",
+   "prerrequisitos": "(VIL0100 o VIP001) y (VIL0115(c) o VIP022(c))",
+   "relacion": "y",
+   "restricciones": "(Carrera = Ped Edu Parvularia)",
+   "equivalencias": "(VIP033)"
+  },
+  {
+   "sigla": "VIL0106",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIP020)"
+  },
+  {
+   "sigla": "VIL0107",
+   "prerrequisitos": "(VIL0106 o VIP020) y (VIL0101(c) o VIP033(c))",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIP030)"
+  },
+  {
+   "sigla": "VIL0110",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIP021)"
+  },
+  {
+   "sigla": "VIL0111",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIP005)"
+  },
+  {
+   "sigla": "VIL0115",
+   "prerrequisitos": "VIL0101(c) o VIP033(c)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIP022)"
+  },
+  {
+   "sigla": "VIL0302",
+   "prerrequisitos": "VIL0310 y VIL0307 y VIL0301",
+   "relacion": "y",
+   "restricciones": "(Programa = Ped para Profesional)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL0308",
+   "prerrequisitos": "VIL0307",
+   "relacion": "y",
+   "restricciones": "(Programa = Ped para Profesional)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL0311",
+   "prerrequisitos": "VIL0310",
+   "relacion": "y",
+   "restricciones": "(Programa = Ped para Profesional)",
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL100",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL4000)"
+  },
+  {
+   "sigla": "VIL101",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL101D",
+   "prerrequisitos": "(VIL3005 y VIL302) o (VIL3005 y VIL5001) o (VIL301 y VIL302) o (VIL301 y VIL5001)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL101P",
+   "prerrequisitos": "(VIL106 y VIL100P) o (VIL3010 y VIL100P)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL8000)"
+  },
+  {
+   "sigla": "VIL102",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL3003)"
+  },
+  {
+   "sigla": "VIL110D",
+   "prerrequisitos": "(VIL100 o VIL4000) y (VIL105 o VIL4001) y VIL200",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL4002)"
+  },
+  {
+   "sigla": "VIL111D",
+   "prerrequisitos": "(VIL100 o VIL4000) y (VIL105 o VIL4001) y (VIL110D o VIL4002) y VIL200",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL4003)"
+  },
+  {
+   "sigla": "VIL120D",
+   "prerrequisitos": "(VIL107 y VIL201) o (VIL107 y VIL7000)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL7001)"
+  },
+  {
+   "sigla": "VIL121D",
+   "prerrequisitos": "(VIL300 y VIL120D) o (VIL300 y VIL7001)",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL130D",
+   "prerrequisitos": "VIL207 o VIL300B",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL300C)"
+  },
+  {
+   "sigla": "VIL200",
+   "prerrequisitos": "VIL100 o VIL4000",
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL201",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL7000)"
+  },
+  {
+   "sigla": "VIL202",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": "(VIL300M)"
+  },
+  {
+   "sigla": "VIL203",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  },
+  {
+   "sigla": "VIL205",
+   "prerrequisitos": null,
+   "relacion": null,
+   "restricciones": null,
+   "equivalencias": null
+  }
+ ]
+}
