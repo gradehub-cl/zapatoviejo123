@@ -55,7 +55,10 @@ const TOPES={
   // no puede bajar después. main estaba en 352,4.
   // +0,3 KB (31-12-2026): saber si se está tocando o con teclado, para no pintar el
   // anillo de foco solo. main estaba en 353,0 y suma 0,2: se usa desde la primera pantalla.
-  'app.js':353.5*KB,
+  // +1,2 KB (31-12-2026): deshacer en el armador («Marcar llena», sacar un ramo, quitar
+  // ajustes, actualizar un plan, dejar uno sin guardar). Va con el armador, que ya vive
+  // acá y tiene que andar sin red en plena toma. main estaba en 353,3.
+  'app.js':354.7*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -112,7 +115,8 @@ const TOPES={
   // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
   // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
   'render-agenda.js':23.1*KB,
-  'styles.css':132*KB,
+  // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
+  'styles.css':132.2*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
 // +1 KB (26-12-2026): dos reglas que reprueban y la app no calculaba (promedio
@@ -153,7 +157,9 @@ const TOPES={
 // +0,8 KB (31-12-2026): el onboarding que se retoma y no se salta los ramos (arriba).
 // main estaba en 776,4 y suma 0,7.
 // +0,3 KB (31-12-2026): lo mismo de app.js y su regla en styles.css; suma 0,3.
-const TOPE_AL_ABRIR=777.6*KB;
+// +1,5 KB (31-12-2026): deshacer en el armador (arriba, en app.js) y sus reglas en
+// styles.css. main estaba en 777,5.
+const TOPE_AL_ABRIR=779.1*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -181,6 +181,63 @@ console.log('\nUsarlo en el armador');
   run("__pintar=proximoPintarHorarios;proximoPintarHorarios=()=>{if(++__veces<50)proximoRefrescarSiViejo();};_proximo.paso='todo';_proximo.seccionesHora=new Map();_proximo.recarga=0;proximoRecargarHorarios();proximoPintarHorarios=__pintar;_proximo.paso='ramos'");
   chk('con lo pegado en computador no se repinta sin parar',ctx.__veces===1);
 
+  console.log('\nDeshacer');
+  // Sin red en la prueba: lo diferido no se pide (esperaría 30 s).
+  const avisos=[];ctx.showToast=(m,e,a)=>avisos.push([m,a]);ctx.cargarBundleDiferido=async()=>false;
+  const limpio="proximoLocalOlvidar();S.horariosGuardados=[];_proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'TST5001',nombre:'Uno'},{sigla:'QQQ5002',nombre:'Dos'}]";
+  run(limpio);
+  pegar(CAB+[1,2,3].map(i=>fila(1000+i,'TST5001',i,'N','P',5,[['L:1','CLAS','']])).join('')+fila(1004,'TST5001',4,'N','P',5,[['J:1','CLAS','']])+fila(2001,'QQQ5002',1,'M','P',5,[['L:2','CLAS','']]));
+  const usa=()=>run("S.horariosGuardados[0].ramos.find(r=>r.sigla==='TST5001').nrc");
+  run("proximoGuardarHorario(proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1001)));__id=S.horariosGuardados[0].id");
+  await run("proximoSeLleno('TST5001',1001,__id)");await run("proximoSeLleno('TST5001',1002,__id)");
+  chk('dos marcas seguidas: el plan pasa a la tercera',usa()===1003);
+  // Lo guardado en el equipo alcanza para deshacer después de cerrar la app.
+  run("_proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'TST5001',nombre:'Uno'},{sigla:'QQQ5002',nombre:'Dos'}]");
+  chk('cada una se deshace al lado del ramo',(run("proximoLlenaBotonHTML('TST5001',{nrc:1003,seccion:3},__id)").match(/data-pb="deshacer"/g)||[]).length===2);
+  run('proximoLlenaDeshacer([1002],__id)');
+  chk('deshacer la última devuelve el plan a la segunda',usa()===1002&&run('_proximo.llenas.size')===1);
+  run('proximoLlenaDeshacer([1001],__id)');
+  chk('y la primera, a la que tenía',usa()===1001&&run('_proximo.llenas.size')===0);
+  await run("proximoSeLleno('TST5001',1001,__id)");ctx.__usa=usa();await run("proximoSeLleno('TST5001',__usa,__id)");
+  run('proximoLlenaDeshacer([1001,__usa],__id)');
+  chk('todas de una vez también',usa()===1001);
+  await run("proximoSeLleno('TST5001',1001,__id)");
+  avisos.at(-1)[1].alTocar();
+  chk('el aviso trae Deshacer',usa()===1001);
+  await run("proximoSeLleno('TST5001',1001,__id)");run("proximoMarcarInscrito(__id,'TST5001',true);proximoLlenaDeshacer([1001],__id)");
+  chk('lo que ya inscribió no se mueve al deshacer',usa()!==1001&&run('_proximo.llenas.size')===0);
+  // Mirando una opción: vuelve a la misma, con lo fijado, aunque deshaga primero la más vieja.
+  run(limpio);pegar(CAB+fila(1001,'TST5001',1,'N','P',5,[['L:1','CLAS','']])+fila(1002,'TST5001',2,'N','P',5,[['M:1','CLAS','']])+fila(1003,'TST5001',3,'N','P',5,[['W:1','CLAS','']])+fila(2001,'QQQ5002',1,'M','P',5,[['L:2','CLAS','']])+fila(2002,'QQQ5002',2,'M','P',5,[['V:3','CLAS','']]));
+  run("_proximo.opcion=2");
+  const mira=()=>run("proximoFirma(proximoResultadoActual().resultado.combinaciones[_proximo.opcion])+_proximo.opcion"),era=mira();
+  const lleva=s=>run(`proximoResultadoActual().resultado.combinaciones[_proximo.opcion].ramos.find(r=>r.sigla==='${s}').secciones[0].nrc`);
+  const a=lleva('TST5001'),b=lleva('QQQ5002');
+  run(`proximoSeLleno('TST5001',${a})`);run(`proximoSeLleno('QQQ5002',${b})`);
+  run(`proximoLlenaDeshacer([${a}])`);
+  chk('deshacer la más vieja deja la otra llena',run('_proximo.llenas.size')===1&&run('_proximo.rearme.nrc')===b&&lleva('TST5001')===a);
+  run(`proximoLlenaDeshacer([${b}])`);
+  chk('y al deshacer las dos vuelve la misma opción',mira()===era);
+  run(`proximoSeLleno('TST5001',${a});proximoRearmeMover()`);
+  chk('soltar los otros ramos se puede devolver',/Dejar mis otros ramos donde estaban/.test(run('proximoLlenasHTML(true)'))&&run('proximoRearmeMover();_proximo.rearme.movidos')===false);
+  run(limpio);pegar(CAB+A+B);
+  run("proximoCambiarAjuste('fija','TST5001|nrc:90001')");await run("proximoSeLleno('TST5001',90001)");run('proximoLlenaDeshacer([90001])');
+  chk('la sección fijada vuelve a estar fijada',run('_proximo.fijas.TST5001?.nrc')===90001);
+  // Lo demás que se hacía de un toque y no tenía vuelta.
+  const borrador=()=>run('JSON.stringify(proximoBorrador())');
+  run("_proximo.bloqueos.add('L1');_proximo.seguros.add('TST5001')");
+  let antes=borrador();
+  run("proximoQuitar('TST5001')");avisos.at(-1)[1].alTocar();
+  chk('sacar un ramo',avisos.at(-1)[0]==='Sacaste Uno'&&borrador()===antes);
+  run("proximoQuitar('TST5001')");{const u=avisos.at(-1);run("_proximo.ramos.push({sigla:'ZZZ1009',nombre:'Tres'})");u[1].alTocar();}
+  chk('sin perder el que agregó mientras tanto',run('_proximo.ramos.map(r=>r.sigla).join()')==='TST5001,QQQ5002,ZZZ1009');
+  run('_proximo.ramos.pop()');antes=borrador();
+  run("proximoCambiarAjuste('limpiar')");avisos.at(-1)[1].alTocar();
+  chk('quitar los ajustes',borrador()===antes);
+  run('proximoPlanNuevo()');avisos.at(-1)[1].alTocar();
+  chk('dejar un horario sin guardar por uno nuevo',avisos.at(-1)[1].etiqueta==='Recuperar'&&borrador()===antes);
+  run("_proximo.bloqueos.clear();proximoGuardarHorario(0)");{const n=avisos.length;run('proximoPlanNuevo()');chk('ya guardado no molesta',avisos.length===n);}
+  ctx.showToast=()=>{};
+
   run('proximoLocalOlvidar()');
   chk('al cerrar sesión no queda nada en el equipo',!guardado.has('gradehub_uc_secciones')&&run('_proximo.pegadas.size')===0);
   chk('otra U no lo ofrece',run("S.tenant='udp';proximoPegarHTML()")==='');
