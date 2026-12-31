@@ -3127,7 +3127,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .pb-rearme .px-enlace,.px-viejos .pb-actualizar{margin:0;}
 .px-centro-vacio .pb-entrada{max-width:380px;margin:0;}
 .px-planb .px-otra{flex-wrap:wrap;}
-.px-planb .px-nrc-btn{white-space:nowrap;}
+.px-planb :is(.px-nrc-btn,.px-num){white-space:nowrap;}
 .px-sec-cuerpo .px-fijar[aria-pressed="true"]{font-weight:600;color:var(--fg);}
 .px-planb .px-otra>span:first-child{color:var(--fg2);}
 .px-amigos{display:flex;align-items:center;gap:6px;color:var(--fg2);}
