@@ -2832,9 +2832,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-resultado:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
 @media(hover:hover){.px-resultado:hover{background:color-mix(in srgb,var(--fg) 5%,var(--card));}}
 .px-sigla{font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap;}
-.px-nombre{flex:1;min-width:0;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.px-nombre{flex:1;min-width:0;color:var(--fg2);line-height:1.3;}
 /* Los nombres largos se leen enteros: cortados, dos ramos se veían iguales. */
-.px-resultado .px-nombre{white-space:normal;line-height:1.3;}
 .px-de-malla .px-nombre{color:var(--fg);}
 .px-de-malla .ic{flex:none;width:18px;height:18px;color:var(--primary);}
 .px-malla-sigla{flex:none;font-size:.75rem;color:var(--fg2);}
@@ -2904,7 +2903,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-resumen{font-size:0.75rem;font-weight:500;color:var(--fg2);}
 .px-grilla{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;font-size:0.6875rem;font-variant-numeric:tabular-nums;}
 .px-grilla th{font-weight:600;color:var(--fg3);text-align:center;padding:2px 0;}
-.px-grilla thead th:first-child,.px-grilla tbody th{width:34px;}
+.px-grilla thead th:first-child,.px-grilla tbody th{width:2.125rem;}
 .px-grilla tbody th{text-align:right;padding-right:3px;font-weight:500;font-size:.6875rem;}
 .px-grilla td{height:30px;padding:0 1px;border-radius:6px;background:color-mix(in srgb,var(--fg) 4%,transparent);text-align:center;color:var(--fg);font-size:.6875rem;font-weight:600;letter-spacing:-0.01em;line-height:1.15;white-space:nowrap;overflow:hidden;}
 .px-grilla td.px-fija{background:color-mix(in srgb,var(--primary) 18%,var(--card));}
@@ -3029,13 +3028,17 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .ar-linea .px-nrc-btn{min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none;font-size:.8125rem;}
 .ar-linea .opt-seguro{margin:0 0 6px;}
 @media(hover:hover){.ar-linea .px-enlace:hover{text-decoration:underline;}}
+/* Aparece sola si la oferta tarda más de 4 s, también con movimiento reducido. */
+.px-nota.px-demora{text-align:center;opacity:0;animation:px-demora var(--motion-base) 4s forwards;}
+@keyframes px-demora{to{opacity:1;}}
+@media(max-width:1439px){.px-pantalla .px-selector:has(.px-sel:nth-child(5)){grid-template-columns:repeat(6,1fr);}.px-pantalla .px-sel:nth-child(-n+3):has(~.px-sel:nth-child(5)){grid-column:span 2;}.px-pantalla .px-sel:is(:nth-child(4):not(:last-child),:nth-child(5)){grid-column:span 3;}}
 .px-pantalla .px-viejos{margin:0 0 12px;border:0;border-radius:14px;background:var(--card);}
 .px-col-ramos .px-sec-acciones .px-enlace{margin:0 18px 0 0;}
 /* Respaldos: la sección a la izquierda y su NRC siempre en la misma columna. */
 .px-col-ramos .px-otras .px-otra{display:flex;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;}
 .px-col-ramos .px-otra .px-nrc-btn{flex:none;margin-right:-8px;padding:0 8px;border-color:transparent;background:none;}
 .px-col-ramos .am-inscripcion:has(.ah-ramo.hecho) .ah-progreso{display:none;}
-.am-ramo-datos{padding:8px 0 10px;border-top:1px solid var(--border);}
+.am-ramo-datos{min-width:0;padding:8px 0 10px;border-top:1px solid var(--border);}
 .am-ramo-datos>*{margin-left:0;}
 .am-ramo-datos .px-req-detalle{margin-left:0;}
 .px-col-grilla{padding:20px var(--px-aire) 28px;}
@@ -3127,6 +3130,8 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .px-centro-vacio .pb-entrada{max-width:380px;margin:0;}
 .px-planb .px-otra{flex-wrap:wrap;}
 .px-planb :is(.px-nrc-btn,.px-num){white-space:nowrap;}
+.px-col-ramos .px-planb .px-otra>span .px-num{white-space:normal;}
+.px-pantalla .am-ramo>.am-ramo-datos{margin-right:8px;}
 .px-sec-cuerpo .px-fijar[aria-pressed="true"]{font-weight:600;color:var(--fg);}
 .px-planb .px-otra>span:first-child{color:var(--fg2);}
 .px-amigos{display:flex;align-items:center;gap:6px;color:var(--fg2);}
@@ -3143,9 +3148,10 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 @media(hover:hover) and (pointer:fine){.px-ramo-abrir:hover .px-ramo-ver{text-decoration:underline;text-underline-offset:3px;}}
 .px-color{flex:none;width:10px;height:10px;border-radius:3px;background:var(--px-barra,var(--px-c));}
 .px-secciones .px-color{display:inline-block;margin-right:6px;transform:translateY(-1px);}
-/* Ocho tonos fríos o neutros, lejos del verde, ámbar y rojo del semáforo. */
+/* Ocho tonos fríos o neutros, lejos del verde, ámbar y rojo del semáforo. Ya mezclados
+   con la hoja se distinguen de a pares (ΔE ≥ 10; índigo y violeta estaban en 5). */
 .px-c0{--px-c:#2563eb;}.px-c1{--px-c:#7c3aed;}.px-c2{--px-c:#db2777;}.px-c3{--px-c:#0891b2;}
-.px-c4{--px-c:#4f46e5;}.px-c5{--px-c:#c026d3;}.px-c6{--px-c:#64748b;}.px-c7{--px-c:#0369a1;}
+.px-c4{--px-c:#14306e;}.px-c5{--px-c:#d61fdc;}.px-c6{--px-c:#440066;}.px-c7{--px-c:#2a00ff;}
 /* En oscuro, mezclados al 24 % con la hoja quedaban ocho manchas casi negras: azul,
    violeta e índigo no se distinguían (ΔE 4 a 8). Más tinte y tonos más separados
    (ΔE ≥ 19), con el texto siempre sobre 4,5:1. */
@@ -10080,11 +10086,11 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   :root .ah-grilla .px-grilla-grande{border-spacing:3px;}
   :root .ah-grilla .px-grilla-grande thead th{font-size:.6875rem;}
   :root .ah-grilla .px-grilla-grande thead th:not(:first-child){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0;}
-  :root .ah-grilla .px-grilla-grande thead th:first-child,:root .ah-grilla .px-grilla-grande tbody th{width:42px;min-width:42px;}
+  :root .ah-grilla .px-grilla-grande thead th:first-child,:root .ah-grilla .px-grilla-grande tbody th{width:2.625rem;min-width:2.625rem;}
   :root .ah-grilla .px-grilla-grande tbody th{padding-right:4px;font-size:.6875rem;}
   :root .ah-grilla .px-h-fin,:root .ah-grilla .px-b-tipo{display:none;}
   :root .ah-grilla .px-grilla-grande td{height:44px;}
-  :root .ah-grilla .px-bloque{min-height:44px;padding:4px 2px;align-items:center;text-align:center;}
+  :root .ah-grilla .px-bloque{min-width:0;min-height:44px;padding:4px 2px;align-items:center;overflow:hidden;text-align:center;}
   :root .ah-grilla .px-b-sigla{font-size:.6875rem;}
 }
 :root .ah-titulo{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
