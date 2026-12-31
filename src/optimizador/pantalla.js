@@ -88,8 +88,11 @@ function optPreferencias(plan=_proximo){
 }
 // Cuántos toma y cuáles sí o sí. Lo ya inscrito no se cambia por otro ramo.
 function optEleccion(plan=_proximo){
-  const cuantos=proximoCuantos(plan);
-  return cuantos?{cuantos,seguros:[...new Set([...plan.seguros,...(plan.rearme?.inscritos||[])])]}:{};
+  const cuantos=proximoCuantos(plan),grupos=plan.rearme?.toma?[]:proximoGrupos(plan);
+  if(!cuantos&&!grupos.length)return {};
+  // El candado de un ramo con opciones pide tomar una, no esa.
+  const seguros=[...plan.seguros].filter(s=>!grupos.some(g=>g.includes(s)));
+  return {...(cuantos?{cuantos}:{}),seguros:[...new Set([...seguros,...(plan.rearme?.inscritos||[])])],opciones:grupos.map(siglas=>({siglas,seguro:!cuantos||siglas.some(s=>plan.seguros.has(s))}))};
 }
 // El armador pregunta lo mismo varias veces por repintado: se guarda lo último.
 let _optMemo={clave:'',resultado:null};
@@ -249,8 +252,10 @@ function optSoltables(siglas,plan=_proximo){
     pon('fija|'+s+'|',f.evita?`Aceptar a ${f.evita} en ${s}`:`Soltar lo fijado en ${s}`,f.evita?`evitar a ${f.evita}`:`fijar ${s}`,p=>{const fijas={...p.fijas};delete fijas[s];return {...p,fijas};});
   for(const [t,,de] of OPT_TOPES)if(t!=='cat'&&siglas.some(s=>!proximoAcepta(s,t,plan))&&(t==='ayu'||optTiene(null,t)))
     pon('topa|*|'+t,`Aceptar topes de ${de}`,`no aceptar topes de ${de}`,p=>({...p,acepta:proximoAceptaCon(p,'*',t,true)}));
-  if(proximoCuantos(plan))for(const s of plan.seguros)
-    pon('seguro|'+s,`Quitar el candado de ${s}`,`tomar ${s} sí o sí`,p=>({...p,seguros:new Set([...p.seguros].filter(x=>x!==s))}));
+  if(proximoCuantos(plan))for(const s of plan.seguros){
+    const de=optNombreUnidad(s,plan);
+    pon('seguro|'+s,`Quitar el candado de ${de}`,`tomar ${de} sí o sí`,p=>({...p,seguros:new Set([...p.seguros].filter(x=>x!==s))}));
+  }
   return v;
 }
 // Las secciones que deja pasar un armador así, sin mover lo que ya se inscribió.
@@ -284,11 +289,11 @@ function optDestrabarHTML(filas,siglas){
   return memo.destraba??optAgota(optDestrabarPasos(filas,siglas,memo));
 }
 function* optDestrabarPasos(filas,siglas,memo){
-  const p=_proximo,sueltos=optSoltables(siglas),inscritos=p.rearme?.inscritos||[],n=proximoCuantos(p);
+  const p=_proximo,sueltos=optSoltables(siglas),inscritos=p.rearme?.inscritos||[],n=proximoCuantos(p),conOpciones=proximoGrupos(p).flat();
   if(!p.topes)sueltos.push({id:'topes|1',texto:'Aceptar un módulo con tope de clases',sin:x=>({...x,topes:1})});
   const vs=sueltos.map(v=>optVariante(v,siglas,filas,v.sin(p)));
   if(n){if(n>1&&p.seguros.size<n&&!inscritos.length)vs.push({...optVariante({id:'cuantos|'+(n-1),texto:`Tomar ${n-1} en vez de ${n}`},siglas,filas,{...p,cuantos:n-1}),ultimo:true});}
-  else if(siglas.length>1&&!inscritos.length)for(const s of siglas)
+  else if(siglas.length>1&&!inscritos.length)for(const s of siglas)if(!conOpciones.includes(s))
     vs.push({...optVariante({id:'quitar|'+s,texto:`Dejar ${s} para otro semestre`},siglas.filter(x=>x!==s),filas,p),ultimo:true});
   const probar=function*(lista){return (yield* optSoltandoPasos(lista)).map(x=>({...x,v:lista.find(y=>y.id===x.id)}));};
   let sirven=yield* probar(vs),cambios='un solo cambio';
@@ -301,7 +306,7 @@ function* optDestrabarPasos(filas,siglas,memo){
     sirven=yield* probar(pares.slice(0,15));cambios='dos cambios';
   }
   const lista=[...sirven.filter(x=>!x.v.ultimo),...sirven.filter(x=>x.v.ultimo)].slice(0,4);
-  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),n?siglas.filter(s=>p.seguros.has(s)):siglas,{maxTopes:p.topes||0,acepta:optAcepta(p)}).slice(0,2)
+  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),siglas.filter(s=>!conOpciones.includes(s)&&(!n||p.seguros.has(s))),{maxTopes:p.topes||0,acepta:optAcepta(p)}).slice(0,2)
     .map(([a,b])=>`<p class="px-vacio">${esc(a)} y ${esc(b)} topan en todas sus secciones: no caben juntos.</p>`).join('');
   return memo.destraba=!lista.length?porque:`${porque}<div class="opt-destraba"><h3>Con ${cambios} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.id)}"><span>${esc(x.v.texto)}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul></div>`;
 }
@@ -321,7 +326,8 @@ function optPorQueHTML(c,i,resultado){
   if(!c||!c.rol)return '';
   const {gana,cede}=optRazones(c,i,resultado),primero=optPrimero(c,optSiLlena(c),_proximo.rearme?.inscritos);
   const {entran,salen}=optRamosDistintos(c);
-  if(entran.length)gana.unshift(`Toma ${proximoLista(entran)} en vez de ${proximoLista(salen)}.`);
+  const deOpciones=proximoGrupos().flat();
+  if(entran.length){if([...entran,...salen].some(s=>!deOpciones.includes(s)))gana.unshift(`Toma ${proximoLista(entran)} en vez de ${proximoLista(salen)}.`);}
   else if(c.rol==='otra')gana.unshift(`Igual a la primera, salvo ${proximoLista(optCambios(c).map(x=>`${x.sigla} (secc. ${x.a} en vez de ${x.de})`))}.`);
   const lista=(titulo,xs,clase)=>xs.length?`<h4>${titulo}</h4><ul class="${clase}">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   const toma=optTomaHTML(c,resultado);
@@ -335,16 +341,18 @@ function optPorQueHTML(c,i,resultado){
 // candado a los que van sí o sí. El motor prueba todas las combinaciones de ramos.
 const OPT_CANDADO='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',OPT_SUELTO='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
 function optCuantosHTML(p=_proximo){
-  const total=p.ramos.length,n=proximoCuantos(p);
+  const total=proximoUnidades(p).length,n=proximoCuantos(p);
   if(total<2)return '';
   return `<label class="opt-topes"><span>¿Cuántos vas a tomar?</span><select class="px-aj-sel px-num" data-opt-cuantos><option value="">Todos (${total})</option>${Array.from({length:total-1},(_,i)=>total-1-i)
     .map(x=>`<option value="${x}"${x===n?' selected':''}${x<p.seguros.size?' disabled':''}>${x} de ${total}</option>`).join('')}</select></label>
     <p class="px-nota">${n?'Pon candado a los que tomas sí o sí. Del resto elegimos los que mejor calzan.':'Si agregas más de los que vas a tomar, elegimos los que mejor calzan.'}</p>`;
 }
-function optSeguroHTML(sigla,p=_proximo){
-  if(!proximoCuantos(p))return '';
-  const si=p.seguros.has(sigla);
-  return `<button type="button" class="px-aj-op opt-seguro" data-opt-seguro="${esc(sigla)}" aria-pressed="${si}" aria-label="Tomar ${esc(sigla)} sí o sí"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${si?OPT_CANDADO:OPT_SUELTO}</svg>Sí o sí</button>`;
+function optSeguroHTML(sigla,p=_proximo,grupo=false){
+  const u=proximoUnidades(p).find(x=>x.includes(sigla))||[sigla];
+  // El de un ramo con opciones va en su encabezado (optListaHTML).
+  if(!proximoCuantos(p)||u.length>1&&!grupo)return '';
+  const si=u.some(s=>p.seguros.has(s));
+  return `<button type="button" class="px-aj-op opt-seguro" data-opt-seguro="${esc(sigla)}" aria-pressed="${si}" aria-label="Tomar ${esc(optNombreUnidad(sigla,p))} sí o sí"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${si?OPT_CANDADO:OPT_SUELTO}</svg>Sí o sí</button>`;
 }
 // Qué ramos elegidos deja fuera una opción.
 // Qué ramos se pueden topar y qué opción va primero (Lucas, 2026-12-26).
@@ -371,13 +379,19 @@ function optTopesHTML(p){
     <table class="opt-tps" aria-labelledby="opt-tp-t"><thead><tr><td></td>${tipos.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
     <tbody>${fila('*','Todos')}${siglas.map(s=>fila(s,esc(s))).join('')}</tbody></table></div>`;
 }
-function optFuera(c){return proximoCuantos()?_proximo.ramos.map(r=>r.sigla).filter(s=>!c.ramos.some(r=>r.sigla===s)):[];}
-function optSinHTML(c){const f=optFuera(c);return f.length?`<span class="px-resumen px-num">Sin ${esc(proximoLista(f))}</span>`:'';}
+// Las opciones que no se usan no son ramos que falten: van en «Entre…».
+function optFuera(c){const va=s=>c.ramos.some(r=>r.sigla===s);return proximoCuantos()?proximoUnidades().filter(u=>!u.some(va)).map(u=>optNombreUnidad(u[0])):[];}
+function optEntre(c){return proximoGrupos().map(u=>[u,u.find(s=>c.ramos.some(r=>r.sigla===s))]).filter(x=>x[1]);}
+function optSinHTML(c){
+  const con=optEntre(c).map(x=>x[1]);
+  return (con.length?`<span class="px-resumen px-num">Con ${esc(proximoLista(con))}</span>`:'')+optSinTexto(c);
+}
+function optSinTexto(c){const f=optFuera(c);return f.length?`<span class="px-resumen px-num">Sin ${esc(proximoLista(f))}</span>`:'';}
 function optTomaHTML(c,resultado){
-  const f=optFuera(c),saltados=(resultado.saltados||[]).filter(s=>f.includes(s)),periodo=proximoPeriodo();
-  if(!f.length)return '';
+  const f=optFuera(c),entre=optEntre(c),saltados=(resultado.saltados||[]).filter(s=>f.includes(s)||entre.some(x=>x[0].includes(s))),periodo=proximoPeriodo();
+  if(!f.length&&!entre.length)return '';
   const sin=saltados.filter(s=>!proximoTieneSecciones(_proximo,periodo,s)),ajustes=saltados.filter(s=>!sin.includes(s));
-  return `<p>Tomas ${esc(proximoLista(c.ramos.map(r=>r.sigla)))}. ${f.length>1?'Quedan':'Queda'} fuera ${esc(proximoLista(f))}.${sin.length?` No tenemos secciones de ${esc(proximoLista(sin))}.`:''}${ajustes.length?` Con tus ajustes, ${esc(proximoLista(ajustes))} ${ajustes.length>1?'se quedan':'se queda'} sin secciones.`:''}</p>`;
+  return `<p>${entre.map(([u,s])=>`Entre ${esc(proximoLista(u))}, este horario usa ${esc(s)}. `).join('')}${f.length?`Tomas ${esc(proximoLista(c.ramos.map(r=>r.sigla)))}. ${f.length>1?'Quedan':'Queda'} fuera ${esc(proximoLista(f))}.`:''}${sin.length?` No tenemos secciones de ${esc(proximoLista(sin))}.`:''}${ajustes.length?` Con tus ajustes, ${esc(proximoLista(ajustes))} ${ajustes.length>1?'se quedan':'se queda'} sin secciones.`:''}</p>`;
 }
 
 // ── Cómo terminaron los cupos el semestre pasado ────────────────────────────
