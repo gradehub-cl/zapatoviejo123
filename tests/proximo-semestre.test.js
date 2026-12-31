@@ -254,6 +254,8 @@ console.log('\nPantalla con Supabase de mentira');
   run("_proximo.secciones.clear()");
   run('proximoVerHorarios()');
   await pausa();await pausa();await pausa();
+  chk('error de red: antes de decirlo, prueba otra vez',!/Reintentar/.test(elementos['px-horarios'].innerHTML));
+  await new Promise(r=>setTimeout(r,900));
   chk('error de red: ofrece reintentar',/Reintentar/.test(elementos['px-horarios'].innerHTML));
 
   // Un fallo de prerrequisitos conserva el error hasta que se pida reintentar.
@@ -574,6 +576,10 @@ console.log('\nPlan guardado el día de la toma (revisión 21-12)');
   run(`_proximo.seccionesHora.set(__periodo+'|TST6002',Date.now()-6*60e3)`);
   await run(`proximoCargarSecciones(_proximo,__periodo,['TST6002'])`);
   chk('con más de 5 minutos: se vuelven a pedir',pedidos===1&&run(`_proximo.secciones.get(__periodo+'|TST6002')[0].nrc`)===9001);
+  // Un corte de un instante no llega a la pantalla.
+  let fallas=0;
+  ctx.supabaseClient={from:()=>null,rpc:(fn,a)=>++fallas===1?Promise.reject(new Error('sin red')):Promise.resolve({data:[f(a.p_sigla,9002,4)],error:null})};
+  chk('si falla una vez y después responde, trae la oferta',await run(`proximoCargarSecciones(_proximo,__periodo,['TST6009'])`)===true&&fallas===2);
   ctx.supabaseClient={from:()=>null,rpc:()=>Promise.resolve({data:null,error:{code:'sin-red'}})};
   run(`_proximo.seccionesHora.set(__periodo+'|TST6002',Date.now()-6*60e3)`);
   chk('si falla al refrescar, queda lo que había y no es error',await run(`proximoCargarSecciones(_proximo,__periodo,['TST6002'])`)===true&&run(`_proximo.secciones.get(__periodo+'|TST6002').length`)===1);

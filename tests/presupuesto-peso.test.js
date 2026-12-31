@@ -60,7 +60,9 @@ const TOPES={
   // acá y tiene que andar sin red en plena toma. main estaba en 353,3.
   // +0,5 KB (31-12-2026): un ramo con varias opciones en el armador (solo contarlas y
   // recordarlas; elegir y pintar va en optimizador.js). main estaba en 354,5.
-  'app.js':355.2*KB,
+  // +0,2 KB (31-12-2026): el armador vuelve a pedir la oferta solo antes de decir que no
+  // pudo. main quedó en 355,0.
+  'app.js':355.4*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -179,7 +181,8 @@ const TOPES={
 // 131,9 de 132 en styles.css, que no se puede bajar por partes. suma 0,5.
 // +0,9 KB (31-12-2026): lo mismo de app.js y styles.css: ramos con opciones y los
 // colores del horario en oscuro.
-const TOPE_AL_ABRIR=780.6*KB;
+// +0,3 KB (31-12-2026): lo mismo de app.js; main quedó en 780,4.
+const TOPE_AL_ABRIR=780.9*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

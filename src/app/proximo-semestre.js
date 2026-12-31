@@ -38,6 +38,7 @@ function proximoLimiteTexto(corto=false){
   return `Secciones de ${o.fuente}${d&&d.actualizada?` al ${d.actualizada.split('-').reverse().slice(0,2).join('-')}`:''}.${corto?'':' La facultad puede cambiarlas: revisa en Banner al inscribir.'}${d&&/^https:\/\//.test(d.fuente)?` <a class="px-enlace" href="${esc(d.fuente)}" target="_blank" rel="noopener">Ver la página original</a>`:''}`;
 }
 const PROXIMO_ESPERA_MS=8000;
+const PROXIMO_OTRA_VEZ_MS=700;
 const PROXIMO_MAX_RAMOS=8,PROXIMO_MAX_OPCIONES=12;
 // También las poco comunes de la UC: ESM02MA, VRI00T1, VRI0T13 y UC_0001.
 const PROXIMO_SIGLA_RE=/^(?:[A-Z]{2,4}[0-9]{3,4}[A-Z]?|(?=.{7}$)[A-Z]{2,3}(?:[0-9]{1,2}[A-Z]{1,2}[0-9]{0,2}|_[0-9]{4}))$/;
@@ -787,7 +788,11 @@ async function proximoCargarSecciones(plan,periodo,siglas){
   if(!cliente)return siglas.every(s=>proximoTieneSecciones(plan,periodo,s));
   try{
     const resultados=await Promise.all(siglas.filter(s=>!proximoSeccionesFrescas(plan,periodo,s)).map(async s=>{
-      const {data,error}=await proximoConEspera(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:s}));
+      const pedir=()=>proximoConEspera(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo,p_sigla:s})).catch(error=>({error}));
+      let {data,error}=await pedir();
+      // Un corte de un segundo (despertar el computador, cambiar de wifi) no llega a la
+      // pantalla: se pide de nuevo una vez antes de decir que no se pudo.
+      if(error&&!proximoTieneSecciones(plan,periodo,s)&&navigator.onLine!==false){await new Promise(r=>setTimeout(r,PROXIMO_OTRA_VEZ_MS));({data,error}=await pedir());}
       // Si falla al refrescar, queda lo que ya había (con su hora a la vista).
       if(error)return proximoTieneSecciones(plan,periodo,s);
       const filas=Array.isArray(data)&&data.length?data:await proximoTraerCompartidas(cliente,periodo,s);
@@ -1579,6 +1584,11 @@ function proximoElegirOpcion(i){
 }
 function proximoVerOpciones(){_proximo.guardado=null;_proximo.rearme=null;_proximo.opcion=0;proximoPintarHorarios();}
 function proximoReintentarHorarios(){_proximo.secciones.forEach((v,k)=>{if(!v.length)_proximo.secciones.delete(k);});proximoRecargarHorarios();}
+// Volvió internet con el aviso a la vista: se pide solo, sin tocar «Reintentar».
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('online',()=>{
+  if(_proximo.estadoHorarios!=='error'||!document.getElementById('px-horarios'))return;
+  if(_proximo.paso==='todo')proximoReintentarHorarios();else if(_proximo.paso==='horarios')proximoVerHorarios();
+});
 // Deslizar sobre la opción cambia a la siguiente o la anterior. Solo un gesto
 // claramente horizontal, para no robarle el scroll vertical a la hoja.
 let _proximoToque=null;
