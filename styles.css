@@ -11092,7 +11092,9 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .carta-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
 .carta-link.suave{color:var(--fg2);font-weight:500;}
 @keyframes carta-sale{from{transform:translateY(62%);clip-path:inset(0 -30px 62% -30px);}to{transform:none;clip-path:inset(-30px -30px 0 -30px);}}
-@keyframes carta-aparece{from{opacity:0;}to{opacity:1;}}
+@keyframes carta-aparece{from{opacity:0;}}
+.carta-por-llegar>*{opacity:0;}
+.carta-llego>*{animation:carta-aparece var(--motion-base) var(--ease-out);}
 .carta-abriendo .carta-papel{animation:carta-sale 620ms var(--ease-out) both;}
 .carta-abriendo .carta-acciones{animation:carta-aparece var(--motion-base) var(--ease-out) both;}
 @media (prefers-reduced-motion:reduce){.carta-sobre{transition:none;}.carta-abriendo .carta-papel,.carta-abriendo .carta-acciones{animation:none;}}
