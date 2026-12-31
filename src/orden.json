@@ -221,6 +221,7 @@
     "src/plan-carrera/siglas-uc.js",
     "src/plan-carrera/requisitos-fen.js",
     "src/plan-carrera/datos.js",
+    "src/plan-carrera/agregar.js",
     "src/plan-carrera/tablero.js",
     "src/plan-carrera/pantalla.js",
     "src/plan-carrera/aviso.js",

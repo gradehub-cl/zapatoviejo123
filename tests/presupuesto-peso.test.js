@@ -62,7 +62,8 @@ const TOPES={
   // recordarlas; elegir y pintar va en optimizador.js). main estaba en 354,5.
   // +0,2 KB (31-12-2026): el armador vuelve a pedir la oferta solo antes de decir que no
   // pudo. main quedó en 355,0.
-  'app.js':355.4*KB,
+  // +0,2 KB (31-12-2026): el saneo de los ramos agregados al planificador. main estaba en 355,3.
+  'app.js':355.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -92,7 +93,8 @@ const TOPES={
   // solo usa el planificador; no cargan mallas-uchile.js.
   // +1 KB (31-12-2026): colores por área y probar cada semestre antes de soltar un
   // ramo. Baja solo al abrir el planificador. main estaba en 37,2.
-  'plan-carrera.js':39*KB,
+  // +2 KB (31-12-2026): agregar ramos al plan (agregar.js). Se baja solo al abrir el planificador.
+  'plan-carrera.js':41*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.

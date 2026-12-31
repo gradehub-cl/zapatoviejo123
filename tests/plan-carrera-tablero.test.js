@@ -176,6 +176,34 @@ chk('«Química para Ingeniería» es química y a nadie le toca el verde por de
 chk('si casi toda la carrera es de una sola área, no se pinta',run("(()=>{const xs=Array.from({length:9},(_,i)=>({nombre:'Derecho Civil '+i,sigla:'DER'+i}));return planColores(xs)(xs[0].nombre,'DER0');})()")==='');
 chk('los OFG y electivos van al final, y lo de formación general justo antes',run("[['Apreciación Musical',false],['Filosofía: ¿para qué?',true],['Cálculo I',true],['Electivo',true],['Taller de Electivos Sociales',true]].map(x=>planAlFinal(...x)).join()")==='2,1,0,2,0');
 
+// ── Agregar ramos ───────────────────────────────────────────────────────────
+// Datos sintéticos: malla ficticia de cuatro ramos y ramos inventados.
+run(`S.planCarrera={carrera:'FIC'};_planCarrera=planCarreraInicial();_planCarrera.estado='listo';
+  _planCarrera.requisitos=new Map([['TST1004',{sigla:'TST1004',prerrequisitos:'TST1003'}],['TST1003',{sigla:'TST1003',prerrequisitos:'TST1002'}],['TST2001',{sigla:'TST2001',prerrequisitos:null}],['OFG100',{sigla:'OFG100',prerrequisitos:null}],['OFG200',{sigla:'OFG200',prerrequisitos:'TST1004'}]]);
+  planCarreraVigente=()=>true;proximoCargarRequisitos=async()=>true;planTraerVistos=async()=>{};planRehacer();
+  var sumar=async(x,periodo)=>{const p=_planCarrera;p.buscar={periodo,q:'',filas:[{...x,r:planDelPlan(p,x)}],poniendo:false};await planAgregar(0);return p;};`);
+const OFG="{nombre:'Cerámica Inventada',sigla:'OFG100',creditos:10}",claveOFG=run("planClave('Cerámica Inventada')");
+const base=run("({fin:_planCarrera.plan.finMalla,sem:_planCarrera.plan.semestres,tope:_planCarrera.plan.topeNormal,n:planRamosDeMalla(S).length})");
+await run(`sumar(${OFG},'2027-2')`);
+chk('un ramo de afuera queda en el semestre elegido y guardado en un solo texto',run("donde('Cerámica Inventada')")==='2027-2'&&run(`S.planCarrera.agregados['${claveOFG}']`)==='OFG100|10|Cerámica Inventada'&&run("_planCarrera.buscar")===null);
+chk('no cambia lo que marca la malla: ni su final, ni la carga normal, ni sus ramos',run("_planCarrera.plan.finMalla")===base.fin&&run("_planCarrera.plan.topeNormal")===base.tope&&run('planRamosDeMalla(S).length')===base.n);
+chk('va después de los ramos de la carrera',(h=>h.indexOf('Zeta Cuatro')<h.indexOf('Cerámica Inventada'))(run('planTableroHTML(_planCarrera)').split('data-s="1"')[1]));
+chk('su detalle ofrece quitarlo y no habla de la malla',(h=>/data-pc="quitar"/.test(h)&&!/data-pc="no"/.test(h)&&/Lo agregaste tú/.test(h))(run(`(()=>{_planCarrera.ramo='${claveOFG}';const h=planRamoHTML(_planCarrera);_planCarrera.ramo=null;return h;})()`)));
+chk('el saneo lo conserva y bota lo mal escrito',run(`Object.keys(copiarPlanCarrera({carrera:'FIC',agregados:{...S.planCarrera.agregados,malo:'sin barras',otro:5}}).agregados).join()`)===claveOFG);
+chk('al aprobarlo deja de estar por tomar',run(`planEstados({...S,historial:[{id:'h',label:'2026-1',ramos:[{id:'x',nombre:'Cerámica Inventada',sigla:'OFG100',categorias:[],notaFinalOficial:6}]}]}).find(r=>r.clave==='${claveOFG}').estado`)!=='falta');
+const conOfg=run('JSON.stringify(S.planCarrera)');
+await run("sumar({nombre:'Cerámica Avanzada',sigla:'OFG200',creditos:10},'2027-1')");
+chk('si pide algo que falta, dice qué y no cambia nada',/necesita antes Zeta Cuatro/.test(run('avisos.at(-1)'))&&run('JSON.stringify(S.planCarrera)')===conOfg&&run('!!_planCarrera.buscar'));
+await run("sumar({nombre:'Omega',sigla:'TST2001',creditos:10},'2028-1')");
+chk('uno de la malla se mueve, no se repite',run("donde('Omega')")==='2028-1'&&run("Object.keys(S.planCarrera.agregados).length")===1&&run("_planCarrera.plan.tareas.filter(t=>t.nombre==='Omega').length")===1);
+run(`planQuitar('${claveOFG}')`);
+chk('quitarlo no deja rastro',!run("!!S.planCarrera.agregados")&&!run(`!!(S.planCarrera.en||{})['${claveOFG}']`)&&!run("_planCarrera.plan.todos.some(r=>r.agregado)"));
+run("planGuardar(g=>{g.electivos=2;})");await run(`sumar(${OFG},'2027-2')`);
+chk('con electivos ya contados, ocupa el lugar de uno',run('S.planCarrera.electivos')===1&&/en vez de un electivo/.test(run('avisos.at(-1)')));
+chk('si la malla ya trae ese ramo, no sale dos veces',run("planAgregados({...S,planCarrera:{carrera:'FIC',agregados:{alias:'TST2001|10|Omega con otro nombre'}}}).length")===0);
+run('_planCarrera.buscar={periodo:"2027-1",q:"",filas:[],poniendo:false}');
+chk('un nombre con código no se ejecuta',!/<img/.test(run(`(()=>{const p=_planCarrera;p.buscar.q='<img src=x>';const h=planHalladosHTML(p)+planBuscarHTML(p);p.buscar=null;return h;})()`)));
+
 // ── Oferta del semestre que viene ───────────────────────────────────────────
 const falta=(sem,leidos,siglas)=>run(`planFaltaEnOferta({sigla:'TST1',semestre:${sem}},{leidos:{'2027-1':${leidos}},siglas:${JSON.stringify(siglas)}},'2027-1')`);
 chk('si sale en la oferta, no se dice nada',falta(2,7993,{TST1:['2027-1']})===null);
