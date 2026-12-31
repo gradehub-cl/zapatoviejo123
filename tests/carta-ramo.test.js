@@ -46,6 +46,12 @@ const cargar=async()=>{await run('cargarCartasRamo()');await turno();};
   assert.match(run("cartaEstadoTexto({estado:'aprobada',utiles:1})"),/1 persona\./);assert.match(run("cartaEstadoTexto({estado:'rechazada'})"),/No publicamos/);
   assert.doesNotMatch(run('cartaEscribirHTML(__r,{nota:null})'),/role="switch"/);
   assert.doesNotMatch(run('cartaEscribirHTML(__r,{nota:5.2})'),/checked/,'la nota parte escondida');
+  // En un ramo no coordinado pide el profe; en uno coordinado, no.
+  assert.doesNotMatch(run("cartaEscribirHTML(__r,{profesor:'Ana Prueba'})"),/carta-profe/);
+  const porProfe=run("cartaEscribirHTML(__r,{porProfe:true,profesor:'<img src=x>'})");assert.match(porProfe,/con tu mismo profe/);assert.match(porProfe,/id="carta-profe"/);assert.doesNotMatch(porProfe,/<img/);
+  ctx.__c=carta('4','x',{mismo_profe:true});assert.match(run('cartaSobreHTML(__r,__c)'),/con tu profe/);assert.doesNotMatch(run('cartaSobreHTML(__r,__malo)'),/tu profe/);
+  ctx.__coord=false;run('coordinacionResumenRamo=async()=>__coord');assert.equal(await run('ramoCartaPorProfe(__r)'),true);
+  for(const v of [true,null]){ctx.__coord=v;assert.equal(await run('ramoCartaPorProfe(__r)'),false);}
   assert.match(run("errorCarta({message:'carta: contacto'})"),/enlaces/);assert.match(run("errorCarta({message:'otra cosa'})"),/conexión/);
   // Cada motivo que devuelve el servidor tiene su mensaje.
   // El SQL y su prueba viven en main.
