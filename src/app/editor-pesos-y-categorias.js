@@ -246,6 +246,7 @@ function sincronizarHora(idBase){
   if(!f.value)h.value='';
   const s=document.getElementById(idBase+'-sala');
   if(s){s.disabled=!f.value;s.placeholder=ayudaSala(f.value);if(!f.value)s.value='';}
+  globalThis.sugerirHora?.(idBase);
   if(idBase==='m-cat'||idBase==='m-nota')actualizarAvisoPlazoRecorreccion(idBase);
 }
 function limpiarFechaHora(idBase){
