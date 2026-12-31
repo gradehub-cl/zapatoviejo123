@@ -43,7 +43,7 @@ function guardarFechaAgenda(ramoId,catId){
   // Se busca de nuevo: al sincronizar, el ramo puede haber cambiado de objeto.
   const r=(S.ramos||[]).find(x=>x.id===ramoId),cat=r&&(r.categorias||[]).find(c=>c.id===catId);
   if(!cat){closeModal();return;}
-  const antes=JSON.stringify(cat);
+  const antes=JSON.stringify(cat),llegar=window.fechaASuLugar&&fechaASuLugar();
   if(cat.slots>1&&!cat.fecha)guardarFechasCasillas(r,cat);
   else{
     marcarFechaUsuarioSiCambio(cat,document.getElementById('m-cat-fecha').value||null,leerHora('m-cat'));
@@ -52,8 +52,8 @@ function guardarFechaAgenda(ramoId,catId){
   closeModal();
   if(JSON.stringify(cat)===antes)return;
   save();track('edit_categoria',{tiene_fecha:true,desde:'agenda'});
-  renderAgenda();if(typeof renderHome==='function')renderHome();
-  showToast('Fecha guardada');
+  repintarAgenda();if(typeof renderHome==='function')renderHome();
+  showToast(llegar&&llegar()||'Fecha guardada');
 }
 
 // Todas las que faltan en una sola hoja: al partir el semestre son 15 o 20, y de
@@ -100,7 +100,7 @@ function abrirFechasPendientes(){
   openModal();
 }
 function guardarFechasPendientes(filas){
-  let puestas=0;
+  let puestas=0;const llegar=window.fechaASuLugar&&fechaASuLugar();
   filas.forEach(f=>{
     const fecha=document.getElementById(f.id+'-fecha')?.value;if(!fecha)return;
     const r=(S.ramos||[]).find(x=>x.id===f.ramoId),cat=r&&(r.categorias||[]).find(c=>c.id===f.catId);if(!cat)return;
@@ -112,8 +112,8 @@ function guardarFechasPendientes(filas){
   closeModal();
   if(!puestas)return;
   save();track('edit_categoria',{tiene_fecha:true,desde:'agenda_varias'});
-  renderAgenda();if(typeof renderHome==='function')renderHome();
-  showToast(puestas===1?'Fecha guardada':`${puestas} fechas guardadas`);
+  repintarAgenda();if(typeof renderHome==='function')renderHome();
+  showToast(llegar&&llegar()||(puestas===1?'Fecha guardada':`${puestas} fechas guardadas`));
 }
 
 function resolverRecorreccionAgenda(ramoId,catId,notaId){
@@ -182,8 +182,10 @@ function agendaRendidas(){
 }
 
 // El botón tocado desaparece al pintar: el foco pasa al nuevo sin desplazar la vista.
+// Y cada evaluación se desliza a su puesto nuevo en vez de saltar.
 function repintarAgenda(valor,atributo='action'){
-  renderAgenda();
+  const cuerpo=document.getElementById('agenda-body');
+  if(window.deslizarCambio)deslizarCambio(cuerpo,()=>renderAgenda());else renderAgenda();
   document.querySelector(`[data-agenda-${atributo}="${valor}"]`)?.focus({preventScroll:true});
 }
 function toggleRendidasAgenda(){

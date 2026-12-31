@@ -164,10 +164,11 @@ function cambiarRangoEvolucionStats(rango,boton){
   const {zonas,origen}=zonasEvolucion('data-evolucion-contenido',boton);if(!zonas.length)return;
   rangoEvolucionStats=rango;limiteLineaTiempoStats=5;
   const html=contenidoEvolucionStatsHTML();
-  zonas.forEach(zona=>repintarZonaEvolucion(zona,html,z=>{
+  const pintar=()=>zonas.forEach(zona=>repintarZonaEvolucion(zona,html,z=>{
     enlazarGraficosEvolucion(z);
     if(z===origen)z.querySelector(`[data-evolucion-rango="${rango}"]`)?.focus({preventScroll:true});
   }));
+  if(window.acercarEvolucion)acercarEvolucion(origen,pintar);else pintar();
 }
 
 // ─── «Tu promedio en el tiempo» desde Inicio (Lucas, 2026-12-24) ───
