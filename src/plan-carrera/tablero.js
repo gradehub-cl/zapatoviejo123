@@ -1,8 +1,8 @@
 // ─── PLAN DE LA CARRERA: TABLERO ─────────────────────────────────────────────
 // La carrera entera en columnas (Lucas, 2026-12-30: «es una pestañita enana»):
 // lo cursado con su nota, lo que cursa y cada semestre del plan. Tocar un ramo
-// une con líneas lo que necesita y lo que abre. En computador un ramo se arrastra
-// a otro semestre; en el teléfono se elige en su detalle, que está en las dos.
+// une con líneas lo que necesita y lo que abre. Un ramo se arrastra a otro
+// semestre (en el teléfono, manteniéndolo apretado) o se elige en su detalle.
 //
 // HIG: Layout, Drag and drop, Scroll views, Pickers.
 
@@ -84,7 +84,7 @@ function planMarcaHTML(estado,conTexto=false){
 function planCartaHTML({clave='',nombre,estado='',sub='',nota='',mal=false,tipo,accion='',arg='',id='',sel=false,arrastra=false,marca=''}){
   const dentro=`<span class="plc-carta-nombre">${esc(nombre)}</span><span class="plc-carta-pie">${estado?planMarcaHTML(estado,!sub):''}<span class="plc-carta-sub">${esc(sub)}</span>${marca?`<span class="plc-carta-marca">${esc(marca)}</span>`:''}${nota?`<span class="plc-carta-nota${mal?' plc-carta-mal':''}">${esc(nota)}</span>`:''}</span>`;
   const clase=`plc-carta plc-carta-${tipo}`;
-  return `<li>${accion?`<button type="button" class="${clase}" data-clave="${esc(clave)}" data-pc="${accion}" data-pc-arg="${esc(arg)}" data-pc-id="${esc(id)}" ${sel?'aria-current="true"':''} ${arrastra?'draggable="true"':''}>${dentro}</button>`:`<div class="${clase}" data-clave="${esc(clave)}">${dentro}</div>`}</li>`;
+  return `<li>${accion?`<button type="button" class="${clase}" data-clave="${esc(clave)}" data-pc="${accion}" data-pc-arg="${esc(arg)}" data-pc-id="${esc(id)}" ${sel?'aria-current="true"':''} ${arrastra?planAncho()?'draggable="true"':'data-mueve':''}>${dentro}</button>`:`<div class="${clase}" data-clave="${esc(clave)}">${dentro}</div>`}</li>`;
 }
 function planColumnaHTML({titulo,detalle='',barra=null,clase='',cartas,pie='',s=null}){
   return `<section class="plc-col ${clase}" aria-label="${esc(titulo)}" ${s===null?'':`data-s="${s}"`}><header><h4>${esc(titulo)}</h4><p>${esc(detalle)}</p>${barra===null?'':`<span class="plc-barra-carga" aria-hidden="true"><i style="width:${Math.min(100,Math.round(barra*100))}%"></i></span>`}</header>
@@ -122,7 +122,7 @@ function planColumnaActual(p){
 function planColumnasFuturas(p){
   const plan=p.plan;
   if(!plan.pos||!plan.tareas.length)return [];
-  const pausas=plan.opciones.pausas,tope=plan.opciones.tope,arrastra=planAncho()&&!p.suponer.size;
+  const pausas=plan.opciones.pausas,tope=plan.opciones.tope,arrastra=!p.suponer.size;
   const out=plan.periodos.map((periodo,s)=>{
     const van=plan.tareas.map((_,i)=>i).filter(i=>plan.pos[i]<=s&&s<plan.pos[i]+planDura(plan.tareas[i]))
       .sort((a,b)=>(plan.tareas[a].semestre||99)-(plan.tareas[b].semestre||99)||a-b);
@@ -282,31 +282,101 @@ function planMover(clave,periodo){
   }));
   return true;
 }
+// Con el dedo: mantener apretado levanta el ramo y desde ahí la hoja deja de
+// deslizarse. Antes de eso, mover el dedo sigue siendo recorrer el tablero.
+// En pantallas anchas el arrastre es el del sistema (draggable).
+const PLAN_APRETAR=350;
+function planConectarDedo(raiz,{tomar,soltar,dejar,limpiar}){
+  let t=null;
+  const seguir=()=>{
+    // La copia no se sale por los costados: ahí es donde hay que esperar a que avance.
+    const x=Math.max(10-t.r.left,Math.min(innerWidth-10-t.r.right,t.x-t.x0));
+    t.copia.style.transform=`translate(${x}px,${t.y-t.y0}px) scale(1.04)`;
+    const caja=raiz.querySelector('.plc-tablero')?.getBoundingClientRect();
+    const c=caja&&t.y>caja.top-60&&t.y<caja.bottom+60?[...raiz.querySelectorAll('.plc-col[data-s]')].find(x=>{const r=x.getBoundingClientRect();return t.x>=r.left-6&&t.x<r.right+6;}):null;
+    if(c===t.col)return;
+    limpiar();t.col=c||null;c?.classList.add('plc-encima');
+    const titulo=c?c.querySelector('h4').textContent:'';
+    t.destino.textContent=!c?'Queda donde estaba':!c.classList.contains('plc-nocabe')?titulo:c.classList.contains('plc-libre')?`${titulo} está libre`:`No se dicta en ${titulo}`;
+    if(c)vibrar('seleccion');
+  };
+  // Cerca del borde el tablero avanza solo, más rápido mientras más al borde.
+  const avanzar=()=>{
+    if(!t||!t.copia)return;
+    const x=raiz.querySelector('.plc-tablero'),r=x?.getBoundingClientRect();
+    if(r){const der=t.x-(r.right-52),izq=r.left+52-t.x,v=der>0?der:izq>0?-izq:0;if(v){x.scrollLeft+=Math.max(-12,Math.min(12,v/4));seguir();}}
+    t.cuadro=requestAnimationFrame(avanzar);
+  };
+  const levantar=()=>{
+    const r=t.c.getBoundingClientRect(),copia=t.c.cloneNode(true),destino=document.createElement('span');
+    copia.classList.add('plc-copia');copia.setAttribute('aria-hidden','true');copia.tabIndex=-1;copia.removeAttribute('data-pc');
+    Object.assign(copia.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});
+    destino.className='plc-destino';copia.append(destino);
+    tomar(t.c);(raiz.closest('.modal-overlay')||document.body).append(copia);
+    t.r=r;t.copia=copia;t.destino=destino;vibrar('levantar');seguir();avanzar();
+  };
+  const fin=e=>{
+    const x=t;t=null;
+    if(!x)return;
+    clearTimeout(x.reloj);
+    ['touchend','touchcancel'].forEach(n=>x.c.removeEventListener(n,fin));
+    if(!x.copia)return;
+    cancelAnimationFrame(x.cuadro);
+    if(e&&e.cancelable)e.preventDefault(); // Soltar no es tocar: no abre el ramo.
+    soltar();
+    if(e&&e.type==='touchend'&&x.col)dejar(x.clave,Number(x.col.dataset.s));
+    if(raiz.isConnected)planUnirElegido();
+    // La copia llega a donde quedó el ramo: a su lugar nuevo o de vuelta.
+    const r=[...raiz.querySelectorAll('.plc-carta[data-mueve]')].find(c=>c.dataset.clave===x.clave)?.getBoundingClientRect();
+    x.destino.remove();
+    if(!r||movimientoReducido()||!x.copia.animate){x.copia.remove();return;}
+    x.copia.animate([{transform:x.copia.style.transform},{transform:`translate(${r.left-parseFloat(x.copia.style.left)}px,${r.top-parseFloat(x.copia.style.top)}px)`}],curvaMovimiento('--motion-fast')).finished.catch(()=>{}).then(()=>x.copia.remove());
+  };
+  raiz.addEventListener('touchstart',e=>{
+    fin(); // Un segundo dedo cancela.
+    const c=e.touches.length===1&&e.target.closest?.('.plc-carta[data-mueve]');
+    if(!c)return;
+    const {clientX:x,clientY:y}=e.touches[0];
+    t={c,clave:c.dataset.clave,x,y,x0:x,y0:y,col:undefined,reloj:setTimeout(levantar,PLAN_APRETAR)};
+    ['touchend','touchcancel'].forEach(n=>c.addEventListener(n,fin));
+  },{passive:true});
+  raiz.addEventListener('touchmove',e=>{
+    if(!t)return;
+    t.x=e.touches[0].clientX;t.y=e.touches[0].clientY;
+    if(!t.copia){if(Math.hypot(t.x-t.x0,t.y-t.y0)>8)fin();return;}
+    if(e.cancelable)e.preventDefault();
+    e.stopPropagation();seguir();
+  },{passive:false});
+  raiz.addEventListener('contextmenu',e=>{if(t)e.preventDefault();});
+}
 function planConectarTablero(raiz){
   let lleva=null;
   const col=e=>e.target.closest?.('.plc-col[data-s]'),limpiar=()=>raiz.querySelectorAll('.plc-encima').forEach(x=>x.classList.remove('plc-encima'));
-  const soltar=()=>{lleva=null;limpiar();raiz.querySelector('.plc-tablero')?.classList.remove('plc-moviendo');raiz.querySelectorAll('.plc-llevada,.plc-nocabe').forEach(x=>x.classList.remove('plc-llevada','plc-nocabe'));};
+  const soltar=()=>{lleva=null;limpiar();raiz.querySelector('.plc-mesa')?.classList.remove('plc-moviendo');raiz.querySelectorAll('.plc-llevada,.plc-nocabe').forEach(x=>x.classList.remove('plc-llevada','plc-nocabe'));};
+  const tomar=c=>{
+    lleva=c.dataset.clave;planUnir(lleva,true);c.classList.add('plc-llevada');raiz.querySelector('.plc-mesa')?.classList.add('plc-moviendo');
+    // Donde seguro no puede quedar: un semestre libre o en el que no se dicta.
+    const {plan}=_planCarrera,t=plan.tareas.find(x=>x.clave===lleva);
+    raiz.querySelectorAll('.plc-col[data-s]').forEach(x=>{const s=Number(x.dataset.s);x.classList.toggle('plc-nocabe',plan.opciones.pausas.has(s)||!!(t&&t.dicta)&&t.dicta!==planSemestreDelAnio(s,plan.opciones.inicio));});
+  };
+  const dejar=(clave,s)=>{
+    const plan=_planCarrera.plan,i=plan.tareas.findIndex(t=>t.clave===clave);
+    if(i<0||plan.pos[i]===s)return;
+    _planCarrera.solto=clave;planMover(clave,planPeriodos(plan.primero,s+1)[s]);_planCarrera.solto=null;
+  };
+  planConectarDedo(raiz,{tomar,soltar,dejar,limpiar});
   raiz.addEventListener('dragstart',e=>{
     const c=e.target.closest?.('.plc-carta[draggable]');
     if(!c)return;
     lleva=c.dataset.clave;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.querySelector('.plc-carta-nombre').textContent);
     // Un instante después: cambiar la página dentro de dragstart cancela el arrastre en Chrome.
-    setTimeout(()=>{
-      if(!lleva)return;
-      planUnir(lleva,true);c.classList.add('plc-llevada');raiz.querySelector('.plc-tablero')?.classList.add('plc-moviendo');
-      // Donde seguro no puede quedar: un semestre libre o en el que no se dicta.
-      const {plan}=_planCarrera,t=plan.tareas.find(x=>x.clave===lleva);
-      raiz.querySelectorAll('.plc-col[data-s]').forEach(x=>{const s=Number(x.dataset.s);x.classList.toggle('plc-nocabe',plan.opciones.pausas.has(s)||!!(t&&t.dicta)&&t.dicta!==planSemestreDelAnio(s,plan.opciones.inicio));});
-    },0);
+    setTimeout(()=>{if(lleva)tomar(c);},0);
   });
   raiz.addEventListener('dragover',e=>{const c=lleva&&col(e);if(!c)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(!c.classList.contains('plc-encima')){limpiar();c.classList.add('plc-encima');}});
   raiz.addEventListener('drop',e=>{
     const c=lleva&&col(e),clave=lleva;
     if(!c)return;
-    e.preventDefault();soltar();
-    const plan=_planCarrera.plan,s=Number(c.dataset.s),i=plan.tareas.findIndex(t=>t.clave===clave);
-    if(i<0||plan.pos[i]===s)return;
-    _planCarrera.solto=clave;planMover(clave,planPeriodos(plan.primero,s+1)[s]);_planCarrera.solto=null;
+    e.preventDefault();soltar();dejar(clave,Number(c.dataset.s));
   });
   raiz.addEventListener('dragend',()=>{soltar();planUnirElegido();});
   // Con el mouse basta pasar por encima; al salir vuelve lo elegido.
@@ -328,7 +398,7 @@ function planCabezas(){
   const mesa=document.querySelector('#pc-raiz .plc-mesa');
   if(!mesa||planAncho())return;
   const fila=mesa.querySelector('.plc-cabezas>div>div'),tablero=mesa.querySelector('.plc-tablero');
-  fila.replaceChildren(...[...tablero.querySelectorAll('.plc-col>header')].map(h=>h.cloneNode(true)));
+  fila.replaceChildren(...[...tablero.querySelectorAll('.plc-col>header')].map(h=>{const x=h.cloneNode(true);x.classList.toggle('plc-extra',!!h.closest('.plc-extra'));return x;}));
   const seguir=()=>{fila.style.transform=`translateX(${-tablero.scrollLeft}px)`;};
   tablero.addEventListener('scroll',seguir,{passive:true});seguir();planVerCabezas();
 }
