@@ -5,9 +5,9 @@
 // toca ramos, notas ni historial.
 //
 // Qué se sabe y qué no, porque la pantalla lo tiene que decir:
-// - Prerrequisitos: la UC los publica por ramo (catalogo_uc_requisitos) y la UDD
-//   en sus programas (requisitosExtraDe). Un ramo sin fuente respeta el orden de
-//   la malla y las series («Inglés II» después de «Inglés I»); nada más se deduce.
+// - Prerrequisitos: la UC los publica por ramo (catalogo_uc_requisitos), la UDD
+//   en sus programas y la U. de Chile en mallas y decretos (requisitosExtraDe).
+//   Un ramo sin fuente respeta el orden de la malla y las series («Inglés II» después de «Inglés I»); nada más se deduce.
 // - Electivos: las mallas no los nombran. Los pone la persona.
 // - Quién pide a un ramo sin fuente: si la persona lo sabe, lo marca
 //   (S.planCarrera.piden) y vale como si constara.

@@ -195,3 +195,17 @@ con Inteligencia Artificial. Precálculo baja de 2° a 1°. Pasa de 8 + 6 a 7 + 
   se agrega aquí.
 - **«(Bimestral)»** en Marketing y Periodismo: falta decidir si se agrega al
   nombre. Hoy no cambia el ramo.
+
+## Prerrequisitos: buscados y no publicados (2026-12-31)
+
+Los reglamentos que se encontraron (Ingeniería 2026, FCEE de agosto de
+2026, Derecho, Psicología, Comunicación, Medicina, Nutrición, Terapia Ocupacional,
+Kinesiología, Odontología 2018 y 2024, Administración de Servicios, Bachillerato,
+Educación, Enfermería y Obstetricia) dicen que hay prerrequisitos, pero ninguno
+trae la lista: vive en Banner y en los syllabus de Canvas. La página de
+[minors](https://www.uandes.cl/estudiantes/minors/prerrequisitos-y-creditos/) solo
+da la regla general. Nada se cargó: el planificador sigue el orden de la malla.
+
+**Qué pedirle a un estudiante:** pantallazo de Banner (catálogo o inscripción) donde
+salgan los prerrequisitos de los ramos de su carrera, o la primera página del
+syllabus de cada ramo.

@@ -169,3 +169,11 @@ e5162aad365e037e07ff8cae77bbed6fb07387cafd9ddd62771d61e9339dc260  malla-pregrado
 93f764a05a346352da67558e60f3318e492d488cd7d3e2de06dab8cbd2dae7e3  malla-pregrado-ingenieria-en-negocios-y-tecnologia.pdf
 0e7c27b40801e8747b187d331d1c2edab9ed319392d02f291f0c58239be53f19  malla-pregrado-periodismo.pdf
 ```
+
+## Prerrequisitos: buscados y no publicados (2026-12-31)
+
+Ni los reglamentos de 2024 ni las páginas públicas del sitio que se revisaron dicen
+qué pide cada ramo. Nada se cargó: el planificador sigue el orden de la malla.
+
+**Qué pedirle a un estudiante:** pantallazo de la malla o del avance curricular de la
+intranet donde se vean los requisitos de cada ramo, o los programas de los ramos.
