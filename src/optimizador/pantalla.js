@@ -379,6 +379,26 @@ function optTopesHTML(p){
     <table class="opt-tps" aria-labelledby="opt-tp-t"><thead><tr><td></td>${tipos.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
     <tbody>${fila('*','Todos')}${siglas.map(s=>fila(s,esc(s))).join('')}</tbody></table></div>`;
 }
+// Un ramo sin secciones, o que no alcanzó a llegar, no esconde el horario de los
+// demás: antes había que quitarlo para ver algo (31-12-2026). Con «¿Cuántos vas a
+// tomar?» o con opciones que sí tienen, ya lo salta el motor.
+function optConSecciones(siglas,filas,p=_proximo){
+  const hay=new Set(filas.map(f=>String(f.sigla||'').toUpperCase()));
+  // Rearmando un plan guardado van todos: si no, al actualizarlo se perdería el que no llegó.
+  if(!hay.size||p.rearme||proximoCuantos(p))return siglas;
+  const sin=new Set(proximoUnidades(p).filter(u=>!u.some(s=>hay.has(s))).flat());
+  return siglas.filter(s=>!sin.has(s));
+}
+// Qué falta y cómo seguir, antes del horario que sí se pudo armar.
+function optFaltaHTML(p=_proximo){
+  const periodo=proximoPeriodo(),de=s=>p.secciones.get(periodo+'|'+s),siglas=p.rearme?.toma||p.ramos.map(r=>r.sigla);
+  const caidas=siglas.filter(s=>!de(s)),unidades=proximoUnidades(p),sin=proximoCuantos(p)?[]:siglas.filter(s=>de(s)&&!de(s).length&&unidades.some(u=>u.includes(s)&&!u.some(x=>de(x)?.length)));
+  const pegando=proximoTienePegadas(p,periodo),caja=(titulo,texto,pie)=>`<div class="px-viejos opt-falta" role="status"><p class="px-viejos-titulo">${titulo}</p><p>${texto}</p>${pie}</div>`;
+  const lista=l=>esc(proximoLista(l)),resto='Armamos el resto igual.';
+  return (caidas.length?caja(`No alcanzamos a traer ${lista(caidas)}`,resto,`<button type="button" class="px-enlace pb-actualizar" onclick="${p.paso==='todo'?'proximoReintentarHorarios':'proximoVerHorarios'}()">Reintentar</button>`):'')
+    // La lectura puede venir incompleta: que falte acá no prueba que no se dicte.
+    +(sin.length?caja(pegando?`Falta pegar ${lista(sin)}`:proximoOferta()?`${lista(sin)} no ${sin.length>1?'tienen':'tiene'} secciones en ${esc(periodo)}`:`No tenemos secciones de ${lista(sin)} en ${esc(periodo)}`,resto,`${pegando||proximoOferta()?'':proximoBuscaCursosHTML(sin)}${proximoPuedePegar()?'<button type="button" class="px-enlace pb-actualizar" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`):'');
+}
 // Las opciones que no se usan no son ramos que falten: van en «Entre…».
 function optFuera(c){const va=s=>c.ramos.some(r=>r.sigla===s);return proximoCuantos()?proximoUnidades().filter(u=>!u.some(va)).map(u=>optNombreUnidad(u[0])):[];}
 function optEntre(c){return proximoGrupos().map(u=>[u,u.find(s=>c.ramos.some(r=>r.sigla===s))]).filter(x=>x[1]);}
