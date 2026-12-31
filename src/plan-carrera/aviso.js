@@ -25,7 +25,7 @@ async function planAvisoFicha(r,vigente=()=>true){
 }
 async function planAvisoDatos(p){
   await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]);
-  const siglas=planRamosDeMalla(S).map(x=>x.sigla).filter(Boolean);
+  const siglas=planSiglasDelPlan(S);
   if(p!==_planAviso)return false;
   if(p.tenant!=='uc')return planRamosDeMalla(S).length>0;
   const [ok]=await Promise.all([proximoCargarRequisitos(p,siglas),planTraerVistos(p,siglas)]);
