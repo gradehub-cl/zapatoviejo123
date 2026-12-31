@@ -186,7 +186,7 @@ UC-FONOAUDIOLOGIA	5	Motricidad Orofacial	FON202	FON315A	10	1	la piden FON304A,FO
 UC-FONOAUDIOLOGIA	6	Bioética	BIO131E	FON311A	5	2	revisión manual
 UC-GEOGRAFIA	1	Geografía Económica	GEO2012	GEO3112	10	1	la piden GEO3323; escuela
 UC-GEOGRAFIA	1	Fundamentos de Geomática	GEO1011	GEO3114	10	1	la piden GEO3214,GEO3221; escuela
-UC-GEOGRAFIA	2	Estadística	AAC201				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-GEOGRAFIA	2	Estadística	AAC201	EYP230P	10	1 y 2	la piden GEO3211
 UC-GEOGRAFIA	2	Climatología	AAC112	GEO3122	10	2	escuela; pide GEO3113,MAT1000,GEO104
 UC-GEOGRAFIA	3	Sistemas de Información Geográfica	AGL011	GEO3214	10	1 y 2	la piden GEO3224,GEO3321; escuela; pide GEO3114
 UC-GEOGRAFIA	4	Terreno I	GEO2019	GEO3221	10	2	la piden GEO3321; escuela; pide GEO3113,GEO3114,GEO3213
@@ -230,7 +230,7 @@ UC-INTERPRETACION-MUSICAL	7	Análisis 3	MUC509	MUC725	8	1	la piden MUC726; escue
 UC-INTERPRETACION-MUSICAL	8	Análisis 4	MUC510	MUC726	8	2	escuela; equivale a MUC510; pide MUC725
 UC-INTERPRETACION-MUSICAL	8	Música en Chile y América	MUC504	MUC708	10	2	escuela; equivale a MUC504
 UC-KINESIOLOGIA	1	Morfología General	MEK101A	MEK101B	10	1	la piden KIN102B
-UC-KINESIOLOGIA	1	Cálculo	ESM03MA				curso de otro programa: la del nombre es de otra escuela y no consta la propia
+UC-KINESIOLOGIA	1	Cálculo	ESM03MA	MAT1023	10	1 y 2	la piden MEK201B
 UC-KINESIOLOGIA	1	Química	ESM01QU	QIM210K	10	1 y 2	revisión manual
 UC-KINESIOLOGIA	1	Introducción a la Kinesiología	KIN101	KIN101A	5	1	escuela
 UC-KINESIOLOGIA	2	Morfología de Sistemas	KIN102	KIN102B	10	2	escuela; equivale a KIN102; pide MEK101B
@@ -401,7 +401,7 @@ UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	9	Pensamiento Computacional	DNO1063				revisió
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	2	Química General II	QIM100A	QIM100B	10	1 y 2	la piden QIM106B,QIM109B; escuela; equivale a QIM100A; pide QIM100I,QIM100,QIM109
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	2	Cálculo I	MAT1610	MAT1100	10	1 y 2	la piden QIM520; pide MAT1004,MAT1012,MAT1289
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	3	Química Inorgánica I	QIM106	QIM106B	10	1 y 2	escuela; equivale a QIM106; pide QIM100,QIM100A,QIM109
-UC-PEDAGOGIA-MEDIA-EN-QUIMICA	3	Estadística	AAC201				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	3	Estadística	AAC201	EYP230P	10	1 y 2	la piden QIM109B
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	4	Química Analítica I	QIM109A	QIM109B	10	1 y 2	escuela; equivale a QIM109A; pide QIM100A,QIM100B,EYP230P
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	6	Didáctica de la Química I	EDU0133	EDU0265	10	2	escuela; pide EDU0165,EDU165R,EDU0160
 UC-PEDAGOGIA-MEDIA-EN-QUIMICA	7	Didáctica de la Química II	EDU0153	EDU0266	10	1	escuela
@@ -567,3 +567,6 @@ UC-TRABAJO-SOCIAL	3	Estrategias de Producción y Análisis de Datos Cualitativos
 UC-TRABAJO-SOCIAL	5	Diseño y Evaluación de Intervenciones Sociales (A+S)	TSL331	TSL331N	10	1	la piden TSL334; escuela
 UC-TRABAJO-SOCIAL	7	Diseño de Proyectos Sociales (A+S)	TSL493	TSL493N	10	1	la piden TSL497; escuela
 UC-TRABAJO-SOCIAL	10	Práctica Profesional	ACT191B				revisión manual: la del nombre es de otra escuela y no consta la propia
+UC-PEDAGOGIA-MEDIA-EN-MATEMATICA	3	Introducción al Manejo y Exploración de Datos	EYP1705	EYP1707	15	1	equivale a EYP1705
+UC-PEDAGOGIA-MEDIA-EN-QUIMICA	5	Química-Física	QIM150	QIM150P	10	1	la piden ECM301Q; escuela
+UC-PEDAGOGIA-EN-EDUCACION-MEDIA-EN-CIENCIAS-NATURALES-Y-BIOLOGIA	1	Química General	QIM100	QIM100I	10	1 y 2	la piden QIM100B,BIO152C,QIM200P; equivale a QIM100
