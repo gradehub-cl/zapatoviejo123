@@ -485,18 +485,24 @@ async function renderProgramaInicio(){
   const version=++versionProgramaInicio;
   // Una pregunta a la vez: si Inicio ya pide una nota o el horario, el programa espera.
   const otraVisible=['home-nota-pendiente','home-horario'].some(id=>document.getElementById(id)?.hidden===false);
-  if(otraVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
+  if(otraVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){
+    ocultarProgramaInicio(caja);
+    // Se pregunta mientras espera su turno: así sale puesto al volver a Inicio
+    // con la primera nota, y no segundos después empujando los ramos.
+    if(otraVisible&&supabaseClient&&currentUser?.id)candidatosProgramaInicio().slice(0,1).forEach(sugerenciaInicio);
+    return;
+  }
   const usuario=currentUser.id,estado=S;
   const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
   const pidePdf=enAppNativa()&&typeof abrirProgramaPdf==='function';
   for(const r of candidatosProgramaInicio().slice(0,PROGRAMA_INICIO_CONSULTAS)){
     const sugerida=await sugerenciaInicio(r);
     if(!vigente())return;
-    if(sugerida){pintarSugerenciaInicio(caja,r,sugerida);return;}
+    if(sugerida){llegarSinSalto(caja,()=>pintarSugerenciaInicio(caja,r,sugerida));return;}
     if(!pidePdf)continue;
     const curso=await estadoProgramaInicio(r);
     if(!vigente())return;
-    if(curso==='disponible'){pintarProgramaInicio(caja,r);return;}
+    if(curso==='disponible'){llegarSinSalto(caja,()=>pintarProgramaInicio(caja,r));return;}
   }
   ocultarProgramaInicio(caja);
 }
