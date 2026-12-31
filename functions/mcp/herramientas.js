@@ -195,6 +195,18 @@ export const HERRAMIENTAS = [
     args: { ramos: siglas('Siglas por revisar. Se miran como si los tomara juntos (importa para los que pueden ir en paralelo).', 12), periodo: periodoToma },
   },
   {
+    nombre: 'ver_opiniones', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
+    resumen: 'Lo que dicen los estudiantes de uno o varios ramos: cuántos lo recomiendan, qué tan fácil es, asistencia, etiquetas, las estrellas de cada profe y cómo les fue (promedio y aprobación). Todo agregado: nunca dice quién opinó. Úsala para comparar ramos o profes. No sirve para calificar: eso lo hace la persona en la app.',
+    requeridos: ['ramos'],
+    args: { ramos: siglas('Siglas (UC) o nombres de los ramos (otras universidades)', 8) },
+  },
+  {
+    nombre: 'buscar_profesor', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
+    resumen: 'En qué ramos ha hecho clases un profe de su universidad, según lo que informaron los estudiantes. Después usa ver_opiniones con esos ramos.',
+    requeridos: ['profe'],
+    args: { profe: 'nombre o apellido, al menos tres letras' },
+  },
+  {
     nombre: 'buscar_ofg', titulo: 'Buscar cursos de Formación General', tipo: 'lectura', toma: true,
     resumen: 'Cursos de Formación General de la UC (OFG) por área, y cuáles calzan sin topes con las secciones que ya eligió. Sin «area» devuelve las áreas que existen.',
     args: {

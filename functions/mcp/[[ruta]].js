@@ -40,7 +40,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
-  'Para la toma de ramos: buscar_ramos da las siglas, ver_secciones los horarios, profes y cupos, revisar_requisitos si puede tomarlos, buscar_ofg los cursos de Formación General que calzan, armar_horarios el horario sin topes y ver_planes lo que ya guardó. Di siempre de cuándo son los cupos. Nada de eso inscribe ni guarda: entrega el «link» para que lo lleve a la app.',
+  'Para la toma de ramos: buscar_ramos da las siglas, ver_secciones los horarios, profes y cupos, revisar_requisitos si puede tomarlos, ver_opiniones lo que dicen de un ramo y sus profes, buscar_ofg los cursos de Formación General que calzan, armar_horarios el horario sin topes y ver_planes lo que ya guardó. Di siempre de cuándo son los cupos. Nada de eso inscribe ni guarda: entrega el «link» para que lo lleve a la app.',
   'Para proponer ramos, horario, cambios de una clase un día, semestres anteriores, sección, créditos o nota final, ausencias justificadas, recorrecciones, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
   'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
@@ -2035,7 +2035,7 @@ export async function onRequestPost({ request, params, env = {} }) {
     }
 
     const datos = HERRAMIENTAS.some(h => h.nombre === nombre && h.toma)
-      ? await consultarToma(nombre, argumentos, estado, { rpc, tabla, notaDe: notaDeArchivado, siglaDeRamo, normBusqueda, mallas: MALLAS, hoy: hoyChile(), ahora: Date.now() })
+      ? await consultarToma(nombre, argumentos, estado, { rpc, tabla, token, notaDe: notaDeArchivado, siglaDeRamo, normBusqueda, mallas: MALLAS, hoy: hoyChile(), ahora: Date.now() })
       : despachar(nombre, estado, argumentos);
     if (datos === undefined) return error(id, -32601, `Herramienta aún no disponible: ${nombre}`);
 

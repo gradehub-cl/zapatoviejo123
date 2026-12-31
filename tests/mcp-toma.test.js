@@ -35,6 +35,9 @@ const REQUISITOS = [
   { sigla: 'FIS1514', prerrequisitos: 'MAT1610 y MAT1203', relacion: 'No tiene', restricciones: 'No tiene', equivalencias: 'No tiene' },
 ];
 
+const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10: 7, asistencia: { si: 5, no: 1 }, etiquetas: [{ id: 'controles_semanales', n: 3 }], escritas: [],
+  docentes: [{ nombre: 'Rojas Ana', estrellas: { total: 4, promedio: 4.5 }, opiniones: null }, { nombre: 'Sin Datos', estrellas: null, opiniones: null }] };
+
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-mcp-toma-')), fetchOriginal = global.fetch;
   try {
@@ -45,11 +48,16 @@ const REQUISITOS = [
         b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
       } }] });
     const { onRequestPost } = await import(pathToFileURL(path.join(dir, 'ruta.mjs')).href);
-    let quien = 'uc', pedidos = [], caida = false;
+    let quien = 'uc', pedidos = [], caida = false, conSql = true;
     global.fetch = async (url, op = {}) => {
       const u = new URL(url), ruta = u.pathname.split('/').pop();
       assert.equal(u.origin, 'https://lsulsnswzesyekpsvlql.supabase.co');
       if (ruta === 'agente_datos') return json(ESTADO[quien]);
+      if (ruta === 'agente_opiniones') {
+        const a = JSON.parse(op.body); assert.equal(a.p_token, enlace);
+        return conSql ? json({ ramos: (a.p_ramos || []).map(ramo => ({ ramo, resumen: ramo === 'FIS1514' ? OPINION : { disponible: false } })), dificultad: a.p_ramos && a.p_ramos.includes('FIS1514') ? [{ clave: 'FIS1514', total: 20, promedio: 4.8, aprueban: 80, diferencia: -0.3 }] : [], profe: a.p_profe ? [{ ramo_clave: 'fis1514', docente: 'Rojas Ana', periodo: '2026-2' }] : [] })
+          : new Response('{"code":"PGRST202"}', { status: 404 });
+      }
       pedidos.push([ruta, op.method || 'GET']);
       if (caida) return new Response('no', { status: 500 });
       const args = op.body ? JSON.parse(op.body) : {};
@@ -135,6 +143,18 @@ const REQUISITOS = [
     // UAndes: la programación de la facultad, sin red
     r = await pedir('buscar_ramos', { texto: 'algebra lineal' }, 'uandes'); const sigla = r.resultados[0].sigla; assert(sigla);
     r = await toma({ ramos: [sigla] }, 'uandes'); assert(r.opciones[0].link.includes('#1.uandes.2027-1.')); assert.equal(pedidos.length, 0);
+
+    // opiniones: agregadas, con cuántas son; sin la función en la base se arma igual
+    r = await pedir('ver_opiniones', { ramos: ['FIS1514', 'MAT1620'] });
+    assert.equal(r.ramos[0].loRecomiendan, '70%'); assert.equal(r.ramos[0].opiniones, 6); assert.equal(r.ramos[0].notasFinales.aprueban, '80%');
+    assert.deepEqual(r.ramos[0].profes, [{ nombre: 'Rojas Ana', estrellasDe5: 4.5, calificaciones: 4 }]); assert.deepEqual(r.ramos[1], { ramo: 'MAT1620', sinOpiniones: true });
+    r = await pedir('buscar_profesor', { profe: 'rojas' }); assert.equal(r.resultados[0].ramo, 'FIS1514');
+    assert.match((await pedir('buscar_profesor', { profe: 'r' })).error, /tres letras/);
+    r = await toma({ ramos: ['FIS1514'], prioridad: 'profes' }); assert.match(r.opciones[0].ramos[0].opinionDelProfe, /Rojas Ana: 4,5 de 5 en 4 opiniones/);
+    conSql = false;
+    assert.match((await pedir('ver_opiniones', { ramos: ['FIS1514'] })).error, /no están disponibles/);
+    r = await toma({ ramos: ['FIS1514'] }); assert.equal(r.opciones.length > 0, true); assert.equal(r.opciones[0].ramos[0].opinionDelProfe, undefined);
+    conSql = true;
 
     // buscar_ofg
     r = await pedir('buscar_ofg', { periodo: '2027-1' }); assert.deepEqual(r.areas, ['Artes', 'Humanidades']);

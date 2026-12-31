@@ -65,7 +65,7 @@ ni guarda: el horario se lleva a la app con el link de `gradehub.cl/horario`.
 | Guardar un plan en el armador | — | 🟡 con el link: la persona elige y guarda en la app |
 | Inscribir ramos | — | 🚫 es en el portal de la universidad |
 | Armar a mano (U sin oferta publicada) | — | ⏳ solo en la app |
-| Opiniones y dificultad de un ramo o profe | — | ⏳ esas funciones de la base piden sesión: falta una para el token del agente |
+| Opiniones y dificultad de un ramo o profe | `ver_opiniones`, `buscar_profesor` | ✅ lo mismo que «Ramos y profes», agregado (`supabase/agente_opiniones.sql`) |
 | Planifica tu carrera (varios semestres) | `ver_malla`, `revisar_requisitos` | 🟡 la proyección completa vive en la app |
 
 ## Social, perfil y cuenta
