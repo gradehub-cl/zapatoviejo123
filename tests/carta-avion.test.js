@@ -27,4 +27,9 @@ assert.match(envio,/nueva=rpc==='ramo_carta_guardar'&&!mia/,'solo vuela una cart
 assert.ok(envio.indexOf('.rpc(rpc,')<envio.indexOf('avion.lista')&&envio.indexOf('avion.lista')<envio.indexOf('avion?.salir()'),'vuela recién cuando el servidor la recibió');
 assert.match(envio,/avion\?\.volver\(\);enviar\.textContent=decia/,'si falla, se desdobla y se puede reenviar');
 assert.match(css,/\.carta-avion\{[^}]*pointer-events:none/,'el avión nunca tapa un toque');
+const llegada=leer('src/render-main/carta-avion.js').split('function cartaAterriza')[1];
+assert.ok(!/avionTexto|texto:/.test(llegada),'al llegar no se muestra lo escrito antes de abrirla');
+assert.ok(llegada.indexOf('vistas.includes(id)')<llegada.indexOf("add('carta-por-llegar')"),'cada carta aterriza una sola vez, y sin poder guardarlo no se esconde');
+assert.match(envio,/if\(!leidas\)cartaAterriza/,'solo una carta sin abrir llega volando');
+assert.match(css,/\.carta-por-llegar>\*\{opacity:0;\}/,'el sobre se puede tocar mientras llega');
 console.log('carta-avion: todo OK');
