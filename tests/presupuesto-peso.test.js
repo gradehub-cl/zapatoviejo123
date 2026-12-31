@@ -62,7 +62,8 @@ const TOPES={
   // recordarlas; elegir y pintar va en optimizador.js). main estaba en 354,5.
   // +0,2 KB (31-12-2026): el armador vuelve a pedir la oferta solo antes de decir que no
   // pudo. main quedó en 355,0.
-  'app.js':355.4*KB,
+  // +0,2 KB (31-12-2026): el saneo de los ramos agregados al planificador. main estaba en 355,3.
+  'app.js':355.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
