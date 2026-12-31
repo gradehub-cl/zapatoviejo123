@@ -27,8 +27,9 @@ dicte. No se modelan las causales de eliminación ni los cursos de verano.
 
 ## Qué se hace con lo que no se sabe
 
-Solo la UC (catálogo) y la UDD (programas) publican prerrequisitos por ramo, y no
-de todos. Un cero inventado sería peor que no decir nada, así que:
+La UC (catálogo), la UDD (programas) y parte de la U. de Chile (mallas
+interactivas, decretos y programas; ver `mallas-uchile.md`) publican
+prerrequisitos por ramo, y no de todos. Un cero inventado sería peor que no decir nada, así que:
 
 - **No consta qué pide un ramo.** Se calcula con lo que consta y con los peores
   casos (`rutaPeores`): que los ramos sin fuente pidan todo lo que la malla pone

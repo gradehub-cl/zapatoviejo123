@@ -232,3 +232,61 @@ Decisiones:
 - **Eximición:** sin aproximar, con los mínimos de cada programa. OBA0102 se contradice (dice que no hay y a la vez pide 5,0): no se carga y se avisa.
 - **Física I (TMA01002):** la regla de «la final es la menor de las unidades» cuando dos quedan bajo 3,95 no se calcula; se avisa.
 - **Afuera:** Inglés I de Medicina. El programa publica cuatro niveles (Starter, Beginner, Pre-Intermediate, Intermediate) y no dice cuál le corresponde a cada carrera. También los cursos de Formación General, que no están en la malla.
+
+## Prerrequisitos (2026-12-31)
+
+1.759 ramos en 39 mallas para «Planifica tu carrera»: `REQUISITOS_UCHILE_EXTRA`
+(`mallas-uchile.js`) y `REQUISITOS_FEN` (`src/plan-carrera/requisitos-fen.js`,
+Comercial e IICG). Mismo formato que la UDD. Todo lo leído es público y sin clave.
+
+| Mallas | Fuente | Alcance |
+|---|---|---|
+| Plan Común y las 16 de Beauchef | [Mallas interactivas de la FCFM](https://ingenieria.uchile.cl/escuela/pregrado/mallas-curriculares/mallas-interactivas) (plan 2019), leídas en el navegador | Casi todos los ramos |
+| Comercial, IICG | D.U. 14012 y 14013 de 2020, enlazados en [Secretaría de Estudios FEN](https://secretariaestudios.fen.uchile.cl/informacion-relevante/reglamentos) | 50 de 54 y 28 de 46 |
+| Contador Auditor 2020 y 2013 | D.U. 14009 de 2020 y 18083 de 2013 (misma página) | Todos |
+| Contador Auditor 2026 | D.U. 14009 de 2020, pasado a la malla 2026 | 20 ramos |
+| Derecho (ingreso desde 2022) | D.U. 35735 de 2021, art. 71 | Todos menos Inglés nivel I |
+| Derecho (hasta 2021) | [D.U. 2093 de 2002](https://derecho.uchile.cl/pregrado/normativa-universitaria.html), versión 21-11-2018 | Todos |
+| Administración Pública | D.U. 27206 de 2015, art. 47 | Todos |
+| Ciencia Política | D.U. 39426 de 2018, texto con el D.U. 21134 de 2023, art. 45 | Todos |
+| Las 8 carreras de Medicina (Tec. Médica con sus 5 menciones) | Reglamentos específicos de los planes nuevos, [Consejo de Facultad del 27-11-2025](https://medicina.uchile.cl/facultad/estructura/consejo-de-facultad/resumen-de-sesiones-2025) | Todos |
+
+- **Regla.** Un requisito entra si está en esa malla en un semestre anterior. Si
+  no está, o la malla lo pone en el mismo semestre, va con «*»: se muestra y no
+  frena. Un ramo que no aparece no tiene fuente y sigue el orden de la malla.
+- **Beauchef.** Se cruzó por sigla. «FI2004/IQ2212» es uno u otro: si la malla
+  tiene uno solo, se pide ese; si no, va con «*». «CR90» son 90 créditos
+  aprobados. Las páginas de las especialidades no coinciden en dos ramos del plan
+  común: Electromagnetismo pide Mecánica en Plan Común y Química, y Métodos
+  Experimentales en siete especialidades; Módulo Interdisciplinario pide o no
+  Métodos Experimentales. Para los ramos del plan común manda la página de Plan
+  Común. Ingeniería Civil sin mención trae solo lo que coincide en las tres.
+- **FEN.** No se encontró un decreto posterior a 2020 para la malla 2026. Se usó la
+  tabla de [equivalencias oficial](https://mallas2026.fen.uchile.cl/simulador/) y se
+  dejó fuera lo que la malla nueva creó, cambió de contenido o movió antes de su
+  requisito (Tecnología y Sistemas de Información, Razonamiento Basado en Datos,
+  Machine Learning, los ramos de auditoría y tributación de 2026). En los decretos
+  «/» y «;» separan requisitos que se piden todos. Comercial junta las dos
+  menciones: donde difieren, lo propio de una va con «*».
+- **Contador 2013.** El decreto cita Cálculo I y II y Álgebra I y II, que ese mismo
+  plan no tiene (sus ramos son Matemáticas I a IV): van con «*», sin adivinar.
+- **Medicina.** Los reglamentos son la «propuesta final para ser presentada a la
+  VAA» que vio el Consejo, no el decreto firmado: cuando se publique hay que
+  compararlo. Se cargaron porque los nombres calzan ramo por ramo con las 13 mallas
+  y porque los 146 ramos de 1° y 2° que además tienen
+  [programa publicado](https://dpi.med.uchile.cl/programa) piden exactamente lo
+  mismo. Los programas desde 3° que están en esa página son del plan anterior: no
+  usarlos. La
+  licenciatura que piden las prácticas e internados es aprobar todo hasta el 8°
+  semestre (10° en Medicina; art. 6 de cada reglamento), así que se piden de verdad
+  los ramos de ese tramo que ningún otro pide; el resto queda pedido en cadena. Lo
+  mismo con «todos los ramos hasta…» de Administración Pública y Ciencia Política.
+- **Descartado por viejo:** Arquitectura (D.U. 7959 de 1998) y Diseño (D.U. 2917
+  de 1997): sus ramos no son los de la malla vigente. El de Odontología no
+  lista requisitos por ramo.
+- **No se leyó:** U-Campus y U-Cursos (su `robots.txt` bloquea a Claude) ni el
+  simulador de Registro Curricular de la FEN (pide clave).
+
+**Qué pedirle a un estudiante.** FEN: pantallazo del simulador de Registro
+Curricular con los requisitos de la malla 2026. Arquitectura, Diseño, Sociología, Psicología, Odontología y el resto: el programa de sus ramos o
+el plan de formación vigente con la columna «Requisitos».

@@ -109,9 +109,12 @@ function siglasExtraDe(tenant){
   return null;
 }
 // Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica
-// en sus programas (los de la UC vienen por sigla del catálogo). Sin fuente, null.
+// en sus programas o decretos (los de la UC vienen por sigla del catálogo). Sin
+// fuente, null. Los de Comercial e IICG vienen con el planificador; los del resto
+// de la U. de Chile, con sus mallas.
 function requisitosExtraDe(tenant){
   if(tenant==='udd'&&typeof REQUISITOS_UDD_EXTRA!=='undefined')return REQUISITOS_UDD_EXTRA;
+  if(tenant==='fen')return {...(typeof REQUISITOS_FEN!=='undefined'?REQUISITOS_FEN:{}),...(typeof REQUISITOS_UCHILE_EXTRA!=='undefined'?REQUISITOS_UCHILE_EXTRA:{})};
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,

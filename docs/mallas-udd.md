@@ -497,6 +497,9 @@ API pública de medios.
   de su plan), los bachilleratos, los dobles de Comercial con Derecho, Diseño y
   Psicología, y los planes 2027 rediseñados. Estrategia Proyectual pide «la
   totalidad de las asignaturas hasta el noveno semestre» y ya va en el décimo.
+- 2026-12-31: se revisaron los PDF subidos desde el 20-12. Los que traen
+  prerrequisito ya estaban cargados; Evaluación de Proyectos (EEE422) y
+  International Business (EEI343) son del plan anterior de Comercial.
 - Los planes 2027 de Economía y Negocios heredan solo los ramos que conservan
   nombre y requisitos. Publicidad + Comercial, solo los que comparten sigla.
 
