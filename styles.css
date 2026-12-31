@@ -5507,6 +5507,7 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 @keyframes navContenidoDer{from{transform:translateX(36px);opacity:0;}}
 @keyframes navContenidoIzq{from{transform:translateX(-36px);opacity:0;}}
 @keyframes navContenidoFundido{from{opacity:0;}}
+@keyframes temaBarrido{from{clip-path:circle(0 at var(--barrido-x) var(--barrido-y));}to{clip-path:circle(var(--barrido-radio) at var(--barrido-x) var(--barrido-y));}}
 /* Con movimiento reducido el contenido de Ajustes solo aparece (fundido); el
    push y el pop se vuelven un fundido desde app.js (data-nav="fundido"). */
 @media(prefers-reduced-motion:reduce){
@@ -10237,6 +10238,12 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 .app-nativa[data-nav="pop"]::view-transition-old(root){z-index:1;animation:navSaleDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
 .app-nativa[data-nav="pop"]::view-transition-new(root){animation:navEntraIzq var(--motion-navegar) var(--ease-navegar) both;}
 .app-nativa[data-nav="fundido"]::view-transition-group(root){animation-duration:var(--motion-base);}
+/* Claro ↔ oscuro: el color nuevo crece en círculo desde el botón tocado
+   (cambiarModoConBarrido en ajustes.js). La barra va dentro de la foto: con
+   nombre propio quedaba encima de Ajustes. */
+.app-nativa[data-nav]:has(#modal.open) .bottom-nav{view-transition-name:none;}
+.app-nativa[data-nav="tema"]::view-transition-old(root),.app-nativa[data-nav="tema"]::view-transition-new(root){mix-blend-mode:normal;animation:none;}
+.app-nativa[data-nav="tema"]::view-transition-new(root){animation:temaBarrido var(--motion-navegar) var(--ease-viaje) both;}
 /* Dentro de Ajustes la barra se queda y el contenido entra desde el lado hacia
    el que se navega (entrarDesde en app.js). */
 .app-nativa .settings-shell.nav-push{animation:navContenidoDer var(--motion-screen) var(--ease-navegar) both;}
