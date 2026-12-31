@@ -73,9 +73,11 @@ const TOPES={
   // +1 KB (24-12-2026): más peores casos y no dar por seguro un «Sin atraso».
   // +4 KB (30-12-2026): el tablero a pantalla completa, probar un major y mover un
   // ramo de semestre (tablero.js). No toca lo que baja al abrir.
+  // +7 KB (31-12-2026): la sigla de cada ramo en 65 mallas UC (siglas-uc.js). Son
+  // datos y bajan solo al abrir «Planifica tu carrera». main estaba en 25,2 y suma 6,5.
   // +2 KB (31-12-2026): sacar lo marcado, el detalle de un ramo ya cursado y
   // «Deshacer» en cada acción.
-  'plan-carrera.js':28*KB,
+  'plan-carrera.js':35*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
@@ -94,7 +96,9 @@ const TOPES={
   // +3,5 KB (30-12-2026): la «Carta al que viene» (sobre, carta, editor y a quién pedirla). No toca lo
   // que baja al abrir.
   // +0,3 KB (31-12-2026): la carta se liga al profe en ramos no coordinados y la hoja abre al tocar.
-  'hojas.js':29.8*KB,
+  // +2,7 KB (31-12-2026): la carta se dobla y sale como avión de papel (carta-avion.js).
+  // No toca lo que baja al abrir.
+  'hojas.js':32.5*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,

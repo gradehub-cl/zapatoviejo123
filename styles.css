@@ -11096,6 +11096,10 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
 .carta-abriendo .carta-papel{animation:carta-sale 620ms var(--ease-out) both;}
 .carta-abriendo .carta-acciones{animation:carta-aparece var(--motion-base) var(--ease-out) both;}
 @media (prefers-reduced-motion:reduce){.carta-sobre{transition:none;}.carta-abriendo .carta-papel,.carta-abriendo .carta-acciones{animation:none;}}
+/* Al enviarla, la hoja se dobla y vuela (src/hojas/carta-avion.js). */
+.carta-avion{position:fixed;inset:0;z-index:430;width:100%;height:100%;pointer-events:none;}
+.carta-hoja>:not(.carta-editor){transition:opacity var(--motion-fast) var(--ease-standard);}
+.carta-doblando>:not(.modal-btns,.modal-title,.hoja-barra){opacity:0;pointer-events:none;}
 /* Escribir. Los selectores con .carta-hoja le ganan a input y textarea. */
 .carta-bajada{margin:6px 0 16px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
 .carta-editor{padding:18px 18px 10px;border-radius:14px;background:var(--celda-agrupada,var(--card));}

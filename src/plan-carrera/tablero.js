@@ -97,7 +97,7 @@ function planColumnasPasadas(p){
   const vistos=new Set(carpetas.flatMap(({h})=>h.ramos.flatMap(r=>r?[planClave(r.nombre),r.sigla]:[])).filter(Boolean));
   // Aprobado sin carpeta: lo trajo la ficha académica, lo marcó la persona o lo dimos por hecho.
   const sueltos=p.plan.todos.filter(r=>r.estado==='aprobado'&&!vistos.has(r.clave)&&!(r.sigla&&vistos.has(r.sigla)));
-  const deMalla=r=>p.plan.todos.find(x=>x.clave===planClave(r.nombre)||(!!x.sigla&&x.sigla===r.sigla)),deUC=S.tenant==='uc'?requisitosDesdeEstado(planE()).aprobadas:new Set();
+  const deMalla=r=>p.plan.todos.find(x=>x.clave===planClave(r.nombre)||planSiglasDe(x).includes(r.sigla)),deUC=S.tenant==='uc'?requisitosDesdeEstado(planE()).aprobadas:new Set();
   // Todo ramo de la malla se abre: dice de dónde sale su marca y deja cambiarla.
   const abre=(r,id)=>r&&r.estado!=='no'?{accion:'ramo',arg:r.clave,id,sel:p.ramo===r.clave}:{};
   const out=[];
