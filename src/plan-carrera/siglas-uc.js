@@ -251,7 +251,7 @@ const PLAN_SIGLAS_UC={
   'UC-GEOGRAFIA':{
     'Geografía Económica':'GEO3112 10',
     'Fundamentos de Geomática':'GEO3114 10',
-    'Estadística':null,
+    'Estadística':'EYP230P 10',
     'Climatología':'GEO3122 10',
     'Sistemas de Información Geográfica':'GEO3214 10',
     'Terreno I':'GEO3221 10',
@@ -305,7 +305,7 @@ const PLAN_SIGLAS_UC={
   },
   'UC-KINESIOLOGIA':{
     'Morfología General':'MEK101B 10',
-    'Cálculo':null,
+    'Cálculo':'MAT1023 10',
     'Química':'QIM210K 10',
     'Introducción a la Kinesiología':'KIN101A 5',
     'Morfología de Sistemas':'KIN102B 10',
@@ -471,6 +471,7 @@ const PLAN_SIGLAS_UC={
     'Bioestadística':'BIO242C 10',
     'Ecología':'BIO231C 10',
     'Biología y Diversidad Vegetal':'BIO219E 10',
+    'Química General':'QIM100I 10',
   },
   'UC-PEDAGOGIA-EN-EDUCACION-PARVULARIA-SANTIAGO':{
     'Seminario de Investigación':null,
@@ -565,16 +566,18 @@ const PLAN_SIGLAS_UC={
     'Álgebra I':'MAT2227 10',
     'Álgebra II':'MAT2237 10',
     'Pensamiento Computacional':null,
+    'Introducción al Manejo y Exploración de Datos':'EYP1707 15',
   },
   'UC-PEDAGOGIA-MEDIA-EN-QUIMICA':{
     'Química General II':'QIM100B 10',
     'Cálculo I':'MAT1100 10',
     'Química Inorgánica I':'QIM106B 10',
-    'Estadística':null,
+    'Estadística':'EYP230P 10',
     'Química Analítica I':'QIM109B 10',
     'Didáctica de la Química I':'EDU0265 10',
     'Didáctica de la Química II':'EDU0266 10',
     'Geografía Física General':'GEO104 10',
+    'Química-Física':'QIM150P 10',
   },
   'UC-PERIODISMO':{
     'Metodología de la Investigación Social':'SOL126S 10',
