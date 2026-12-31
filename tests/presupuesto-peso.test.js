@@ -122,14 +122,17 @@ const TOPES={
   // fechas en texto libre, su hoja y la hora propuesta. Diferido: no toca lo que baja al abrir.
   // +1,7 KB (31-12-2026): la hoja de «Tu plan de estudio», que se abre con un toque;
   // salió de render-agenda.js, que bajó lo mismo.
-  'hojas.js':45.7*KB,
+  // +2,1 KB (31-12-2026): la fecha que vuela a su evaluación, el gráfico que se acerca y
+  // el plan que se reacomoda. Al abrir la app solo se suman las llamadas.
+  'hojas.js':47.8*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   // +1 KB (30-12-2026): saber si te llegó una carta y a quién pedírsela, para Inicio.
   // El sobre, la carta y el editor van en hojas.js.
-  'render-main.js':71*KB,
+  // +0,2 KB (31-12-2026): las filas de la Agenda y el gráfico de Estadísticas se deslizan.
+  'render-main.js':71.2*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
   // total al abrir no cambia de tope.
   // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del

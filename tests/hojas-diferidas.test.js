@@ -25,7 +25,7 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // Ni el gesto al aceptar un amigo: si no llegó, queda el aviso de siempre.
 // Ni la hora propuesta al poner una fecha: si no llegó, no se propone.
 // La hoja del plan se repinta sola solo si está abierta, o sea, con hojas.js puesto.
-const TRAS_CARGAR=['pintarHojaPlan','renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora'];
+const TRAS_CARGAR=['pintarHojaPlan','renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora','fechaASuLugar','acercarEvolucion'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){
@@ -42,6 +42,8 @@ chk('guardar un horario mueve la semana solo si hojas.js ya está',['src/app/pro
   .every(f=>(leer(f).match(/horarioGuardado\b/g)||[]).length===2&&/&&window\.horarioGuardado\)horarioGuardado\(limpio\.id\);/.test(leer(f))));
 chk('la hora se propone solo si hojas.js ya está',(leer('src/app/editor-pesos-y-categorias.js').match(/sugerirHora/g)||[]).length===1
   &&leer('src/app/editor-pesos-y-categorias.js').includes('globalThis.sugerirHora?.(idBase)'));
+chk('la fecha y el gráfico se mueven solo si hojas.js ya está',(leer('src/render-agenda/estado-y-orden.js').match(/fechaASuLugar/g)||[]).length===4&&(leer('src/render-agenda/estado-y-orden.js').match(/window\.fechaASuLugar&&fechaASuLugar\(\)/g)||[]).length===2
+  &&(leer('src/render-main/estadisticas-evolucion.js').match(/acercarEvolucion/g)||[]).length===2&&leer('src/render-main/estadisticas-evolucion.js').includes('if(window.acercarEvolucion)acercarEvolucion('));
 chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''),nombres.size>20&&!fuera.length);
 
 (async()=>{
