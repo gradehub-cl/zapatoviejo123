@@ -84,7 +84,9 @@ const TOPES={
   // carga y el movimiento al entrar y volver de un ramo. No toca lo que baja al abrir.
   // +1 KB (31-12-2026): llevar un ramo a otro semestre con el dedo. Baja solo al abrir
   // el planificador. suma 1,1.
-  'plan-carrera.js':37*KB,
+  // +1 KB (31-12-2026): los prerrequisitos de Comercial e IICG de la FEN, que
+  // solo usa el planificador; no cargan mallas-uchile.js.
+  'plan-carrera.js':38*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.

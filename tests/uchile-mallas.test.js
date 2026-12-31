@@ -103,3 +103,34 @@ assert.equal(Object.values(CU['UCH-CA-2013']).flat().reduce((t,r)=>t+r[2],0),300
 assert.equal(Object.values(CU['UCH-CA-2020']).flat().reduce((t,r)=>t+r[2],0),300-3*6-3*2,'plan 2020: 300 créditos menos 3 electivos y 3 libres');
 assert.ok(malla('UCH-CA-2020',1).includes('Inglés')&&malla('UCH-CA-2020',2).includes('Inglés I'),'plan 2020: «Inglés» en 1° e «Inglés I» en 2°, como el decreto');
 console.log('OK UChile: '+uch.length+' opciones con malla, sin casilleros que no son ramos');
+
+// Prerrequisitos (REQUISITOS_UCHILE_EXTRA y REQUISITOS_FEN): cada ramo y cada
+// requisito existe en esa malla con el mismo nombre, y el requisito va en un
+// semestre anterior. Lo que no es un ramo de la malla lleva «*».
+vm.runInContext(fs.readFileSync(raiz+'src/plan-carrera/requisitos-fen.js','utf8'),ctx);
+const RQ=run("requisitosExtraDe('fen')");let conRequisito=0;
+for(const [cod,ramos] of Object.entries(RQ)){
+  const m=run(`mallaDeCarrera('fen',${JSON.stringify(cod)})`),semestre={};
+  assert.ok(m,cod+' tiene malla');
+  for(const [s,lista] of Object.entries(m))for(const n of lista)semestre[n]=Math.min(semestre[n]||99,Number(s));
+  for(const [ramo,texto] of Object.entries(ramos)){
+    assert.ok(semestre[ramo],`${cod}: ${ramo} está en la malla`);conRequisito++;
+    for(const pide of texto.split(';').filter(x=>x&&x[0]!=='*'))assert.ok(semestre[pide]<semestre[ramo],`${cod}: ${ramo} va después de ${pide}`);
+  }
+}
+assert.ok(conRequisito>1700,'ramos con prerrequisito: '+conRequisito);
+assert.equal(RQ['UCH-PLAN-COMUN']['Electromagnetismo'],'Cálculo en varias variables;Ecuaciones diferenciales ordinarias;Mecánica');
+assert.equal(RQ['UCH-INDUSTRIAL']['Marketing'],'Modelamiento y optimización;Estadística;Evaluación de proyectos');
+assert.equal(RQ['UCH-DERECHO']['Derecho Civil VII'],'Derecho Civil V;Derecho Comercial I');
+assert.equal(RQ['UCH-DERECHO-2002']['Derecho Civil VII'],'Derecho Civil III;Derecho Comercial I','cada plan de Derecho pide lo suyo');
+assert.equal(RQ.IC['Finanzas I'],'Finanzas;Contabilidad Empresarial I');
+assert.equal(RQ.IC['Tecnología y Sistemas de Información'],undefined,'un ramo que la malla 2026 movió antes de su requisito queda sin fuente');
+assert.equal(RQ['UCH-MEDICINA']['Bioquímica'],'Química general y orgánica','reglamento nuevo de Medicina, no el plan antiguo');
+{
+  // La licenciatura son todos los ramos hasta 10°: cada uno tiene que quedar pedido, directo o en cadena.
+  const med=RQ['UCH-MEDICINA'],vistos=new Set(),sigue=n=>{(med[n]||'').split(';').filter(p=>p&&p[0]!=='*').forEach(p=>{if(!vistos.has(p)){vistos.add(p);sigue(p);}});};
+  sigue('Internado de medicina interna');
+  for(let s=1;s<=10;s++)malla('UCH-MEDICINA',s).forEach(n=>assert.ok(vistos.has(n),'el internado pide '+n));
+}
+assert.equal(RQ['UCH-TECMED-OFTALMOLOGIA']['Genética'],RQ['UCH-TECMED']['Genética'],'las menciones comparten 1° y 2°');
+console.log(`OK UChile: ${conRequisito} ramos con prerrequisito publicado, todos dentro de su malla`);
