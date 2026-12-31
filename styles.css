@@ -3028,8 +3028,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .ar-linea .px-nrc-btn{min-height:44px;margin:0 -8px;padding:0 8px;border-color:transparent;background:none;font-size:.8125rem;}
 .ar-linea .opt-seguro{margin:0 0 6px;}
 @media(hover:hover){.ar-linea .px-enlace:hover{text-decoration:underline;}}
-/* Aparece sola si la oferta tarda más de 4 s. */
-.px-demora{text-align:center;opacity:0;animation:px-demora var(--motion-base) 4s forwards;}
+/* Aparece sola si la oferta tarda más de 4 s, también con movimiento reducido. */
+.px-nota.px-demora{text-align:center;opacity:0;animation:px-demora var(--motion-base) 4s forwards;}
 @keyframes px-demora{to{opacity:1;}}
 @media(max-width:1439px){.px-pantalla .px-selector:has(.px-sel:nth-child(5)){grid-template-columns:repeat(6,1fr);}.px-pantalla .px-sel:nth-child(-n+3):has(~.px-sel:nth-child(5)){grid-column:span 2;}.px-pantalla .px-sel:is(:nth-child(4):not(:last-child),:nth-child(5)){grid-column:span 3;}}
 .px-pantalla .px-viejos{margin:0 0 12px;border:0;border-radius:14px;background:var(--card);}
