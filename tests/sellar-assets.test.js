@@ -229,6 +229,19 @@ async function check(nombre, fn) {
     assert.deepEqual(sw.pedidos, []);
   });
 
+  await check('un bundle diferido con el resumen en el nombre se guarda solo si calza, y se conserva al activar', async () => {
+    const h = resumen(Buffer.from('m')), ruta = '/v/hojas.' + h + '.js';
+    let sw = montarSW({ version: 'abc1234', red: { [ruta]: 'm' } });
+    await pedirAlWorker(sw, 'https://gradehub.cl' + ruta);
+    assert.equal(sw.cache().size, 1);
+    sw = montarSW({ version: 'abc1234', red: { [ruta]: 'otro deploy' } });
+    await pedirAlWorker(sw, 'https://gradehub.cl' + ruta);
+    assert.ok(!sw.cache() || !sw.cache().size);
+    sw = montarSW({ version: 'abc1234', diferidos: 'hojas.js:' + h, viejos: { [ruta]: respuesta('m') } });
+    let espera; sw.manejadores.activate({ waitUntil: p => { espera = p; } }); await espera;
+    assert.deepEqual([...sw.cache().keys()], [ruta]);
+  });
+
   await check('si al instalar llega un archivo de otro deploy, la instalación falla y queda el SW anterior', async () => {
     const original = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8');
     const fuente = sellar(original, { 'app.js': 'esperado' }).replace("'gradehub-dev'", "'gradehub-abc1234'");

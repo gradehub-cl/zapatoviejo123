@@ -188,6 +188,12 @@ jobs:
       - name: Sellar assets por contenido
         run: node bin/sellar-assets.js dist
 
+      # Lo que se baja al usarlo (armador, hojas, panel) queda también con su
+      # resumen en el nombre, junto a los de la última semana: una página que
+      # quedó abierta sigue con los suyos y no con los de este deploy.
+      - name: Guardar las versiones anteriores de los bundles diferidos
+        run: node bin/guardar-versiones.js dist
+
       # CSP sin 'unsafe-inline' en modo «solo informar»: resúmenes de los
       # <script> en línea de lo que se publica. No bloquea nada; los avisos
       # llegan a /csp-reporte (PostHog, evento csp_violacion).
@@ -222,3 +228,6 @@ jobs:
             [ "$ok" = 1 ] || { echo "gradehub.cl sirve $f con otro contenido ($servido, se esperaba $esperado)"; exit 1; }
             echo "$f calza ($esperado)"
           done
+          f="optimizador.$(sha256sum dist/optimizador.js | cut -c1-10).js"
+          curl -fsS --compressed --retry 5 --retry-all-errors "https://gradehub.cl/v/$f" | cmp - dist/optimizador.js || {
+            echo "gradehub.cl no sirve v/$f"; exit 1; }

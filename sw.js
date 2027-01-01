@@ -45,7 +45,7 @@ const SHELL = [
 ];
 const PAGINAS = new Set(SHELL.filter(ruta => ruta === '/' || ruta.endsWith('.html')));
 const RECURSOS = new Set(SHELL.filter(ruta => !PAGINAS.has(ruta)).map(ruta => ruta.split('?')[0]));
-const RECURSOS_ADICIONALES = /^\/(?:mallas-[a-z]+\.js|oferta-[a-z]+\.js|cursos-uc\.js|profesor\.js|wrapped\.js|plan-carrera\.js|optimizador\.js|lector-horario\.js|hojas\.js|herramientas\.js|festivos\.(?:js|css)|landing-3d\.js|landing\.js|unirse\.js|horario\.js|qr\/qrcode\.js|(?:ocr|pdf|marcas|apple|musica)\/[\w./-]+\.(?:js|mjs|gz|svg|png|m4a))$/;
+const RECURSOS_ADICIONALES = /^\/(?:mallas-[a-z]+\.js|oferta-[a-z]+\.js|cursos-uc\.js|profesor\.js|wrapped\.js|plan-carrera\.js|optimizador\.js|lector-horario\.js|hojas\.js|herramientas\.js|festivos\.(?:js|css)|v\/[a-z-]+\.[a-f0-9]{10}\.js|landing-3d\.js|landing\.js|unirse\.js|horario\.js|qr\/qrcode\.js|(?:ocr|pdf|marcas|apple|musica)\/[\w./-]+\.(?:js|mjs|gz|svg|png|m4a))$/;
 
 function puedeGuardar(response) {
   const control = response.headers.get('Cache-Control') || '';
@@ -75,7 +75,8 @@ function resumenDe(respuesta) {
 // true si la respuesta puede guardarse con esta URL.
 function guardable(url, respuesta) {
   if (!respuesta || !respuesta.ok || !puedeGuardar(respuesta)) return Promise.resolve(false);
-  const v = url.searchParams.get('v');
+  // Los bundles diferidos llevan el resumen en el nombre: /v/hojas.0123456789.js
+  const v = url.searchParams.get('v') || (/^\/v\/[a-z-]+\.([a-f0-9]{10})\.js$/.exec(url.pathname) || [])[1];
   if (!v) return Promise.resolve(true);
   if (RESUMEN.test(v)) return resumenDe(respuesta).then(h => h === v).catch(() => false);
   // Archivos que se piden desde JS con la versión del commit (una página de
@@ -147,7 +148,8 @@ self.addEventListener('install', event => {
 // Lo que ya se bajó y sigue igual pasa al cache nuevo antes de borrar el viejo:
 // si no, cada deploy hacía bajar otra vez el catálogo UC (117 KB) y las mallas.
 function conservarDiferidos() {
-  const rutas = DIFERIDOS.split(' ').filter(Boolean).map(x => '/' + x.replace(':', '?v='));
+  const rutas = DIFERIDOS.split(' ').filter(Boolean)
+    .flatMap(x => ['/' + x.replace(':', '?v='), '/v/' + x.replace(/^(.+)\.js:(.+)$/, '$1.$2.js')]);
   return caches.open(CACHE_NAME).then(cache => Promise.all(rutas.map(ruta =>
     caches.match(ruta).then(copia => copia && cache.put(ruta, copia)))))
     .catch(() => {}); // sin espacio: se bajan de nuevo al usarlos
