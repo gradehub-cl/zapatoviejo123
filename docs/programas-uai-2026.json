@@ -1,6 +1,6 @@
 {
-  "fuentes": "Seis archivos de Programas de Ramos/UAI entregados por Lucas, convertidos localmente con markitdown el 2026-10-21; cuatro más (MAT124 sec. 1, MAT125 sec. 2, Introducción a la Economía y Lectura Crítica) entregados por Martín y cotejados el 2026-11-12. Dos más (ECO212 sec. 4 y CORE201 sec. 27, 2027-1), cotejados el 2027-01-01 con el PDF de la intranet de la UAI.",
-  "alcance": "Las catorce pautas PRESETS_UAI con ponderaciones: trece cotejadas con programas disponibles (Literatura y Humanidades tiene dos nombres para el mismo programa) y una pendiente de fuente.",
+  "fuentes": "Seis archivos de Programas de Ramos/UAI entregados por Lucas, convertidos localmente con markitdown el 2026-10-21; cuatro más (MAT124 sec. 1, MAT125 sec. 2, Introducción a la Economía y Lectura Crítica) entregados por Martín y cotejados el 2026-11-12. Tres más (ECO212 sec. 4, LID100 sec. 8 y CORE201 sec. 27, 2027-1), cotejados el 2027-01-01 con el PDF de la intranet de la UAI.",
+  "alcance": "Las quince pautas PRESETS_UAI con ponderaciones: catorce cotejadas con programas disponibles (Literatura y Humanidades tiene dos nombres para el mismo programa) y una pendiente de fuente.",
   "limitaciones": "Los programas son de secciones y períodos concretos. Las citas documentan pesos y condiciones; no autorizan a inventar cantidad de evaluaciones cuando el texto se contradice. En la entrada falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación contra el programa.",
   "programas": [
     {
@@ -993,6 +993,64 @@
       "reglas_modeladas": {},
       "reglas_no_calculadas": [
         "Te eximes del examen si tu nota de presentación queda en el 10% superior del curso: la app no conoce las notas del resto"
+      ]
+    },
+    {
+      "nombre_catalogo": "Liderazgo",
+      "archivo_fuente": "Programa_LID100_sec8_2027-1_UAI.pdf",
+      "ubicacion": "VI. Evaluación de aprendizajes, pp. 2 y 3; VII. Reglamento, pp. 3 y 4",
+      "estado": "calza",
+      "confianza": "media",
+      "citas_textuales": [
+        "no rendirán examen quienes obtengan un promedio igual o superior a 6,0",
+        "NPE * 0.7 + NE*0.3 = PF"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El programa trae otra tabla de evaluación que suma 90 y no calza con la de la sección: se usa la de la sección, que suma 100.",
+        "La tabla de la sección es la nota de presentación; el examen de 30% aparece solo en el reglamento."
+      ],
+      "periodo": "2027-1",
+      "evaluaciones": [
+        [
+          "Bitácora",
+          17.5
+        ],
+        [
+          "Análisis de casos",
+          10.5
+        ],
+        [
+          "Proyecto de intervención",
+          31.5
+        ],
+        [
+          "Taller y defensa de narrativa pública",
+          10.5
+        ],
+        [
+          "Examen",
+          30
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2027-01-01",
+      "reglas_modeladas": {
+        "eximicion": {
+          "evaluacion": "Examen",
+          "segun": [
+            "Bitácora",
+            "Análisis de casos",
+            "Proyecto de intervención",
+            "Taller y defensa de narrativa pública"
+          ],
+          "min": 6,
+          "ignoraDescartes": false,
+          "comparaNotaOficial": true,
+          "requierePautaOriginal": true
+        }
+      },
+      "reglas_no_calculadas": [
+        "Si rendiste todos los controles puede eliminarse el peor, pero lo decide la coordinación al final del semestre"
       ]
     }
   ]

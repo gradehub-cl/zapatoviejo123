@@ -43,7 +43,7 @@ for(const [nombre,p] of entradas){
       `${nombre}: límites del cálculo documentados`);
   }
 }
-assert.equal(verificadas,13);
+assert.equal(verificadas,14);
 assert.equal(pendientes,1);
 const civil=ctx.U['Civilización Contemporánea II'].evals.find(e=>e[0]==='Evaluaciones de lectura');
 assert.equal(civil.length,2,'el programa contradice 10 y 11; no se inventan casillas');
@@ -77,4 +77,11 @@ const final=examen=>{app.__e=examen;return vm.runInContext(`(()=>{const d=PRESET
   return ramoAvg({id:'m',nombre:'Sintético',origen:{tenant:'uai'},categorias,gates:[],reemplazosOptativos:[{tipo:x.tipo,fuenteId:ids.get(x.fuente),destinosIds:x.destinos.map(n=>ids.get(n)),rendidasIds:x.rendidas.map(n=>ids.get(n)),minFuente:x.minFuente}]});})()`,app);};
 assert.ok(Math.abs(final(5)-4.6)<1e-6,'con 5 en el examen, la peor prueba sube de 2 a 5');
 assert.ok(Math.abs(final(4.7)-3.925)<1e-6,'con 4,7 no alcanza para reemplazar');
-console.log('OK: 13 programas UAI cotejados, 1 fuente faltante y cantidad ambigua sin casillas');
+// LID100: con presentación 6,0 se exime y la final es la presentación; con 5,9 falta el examen de 30%.
+const lider=notas=>{app.__n=notas;return vm.runInContext(`(()=>{const d=PRESETS_UAI['Liderazgo'];const r={id:'l',nombre:'Liderazgo',origen:{tenant:'uai'},gates:[],eximicion:d.eximicion,
+  categorias:d.evals.map(([nombre,peso],i)=>({id:'c'+i,nombre,peso,notas:__n[i]==null?[]:[{id:'n'+i,nombre,slot:0,peso:1,valor:__n[i]}]}))};
+  return {eximido:!!estadoEximicion(r)?.activa,final:ramoAvg(r)};})()`,app);};
+assert.equal(lider([6,6,6,6]).eximido,true);assert.ok(Math.abs(lider([6,6,6,6]).final-6)<1e-6);
+assert.equal(lider([5.9,5.9,5.9,5.9]).eximido,false);
+assert.ok(Math.abs(lider([5,5,5,5,4]).final-4.7)<1e-6,'0,7 × 5 + 0,3 × 4');
+console.log('OK: 14 programas UAI cotejados, 1 fuente faltante y cantidad ambigua sin casillas');

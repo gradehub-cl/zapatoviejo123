@@ -400,6 +400,29 @@ const PRESETS_UAI={
       'Si sacas 4,8 o más en el examen y rendiste las tres pruebas en su fecha oficial, el examen reemplaza tu peor prueba cuando es mejor',
     ],
   },
+  // Fuente: Programa LID100 2027-1, sección 8, Santiago, pp. 2, 3 y 4. La tabla
+  // suma 100 pero es la nota de presentación: PF = NPE × 0,7 + NE × 0,3, así que
+  // 25/15/45/15 × 0,7 + 30. Con presentación de 6,0 o más no se rinde examen.
+  'Liderazgo':{
+    periodo:'2027-1',creditos:2,
+    eximicion:{evaluacion:'Examen',segun:['Bitácora','Análisis de casos','Proyecto de intervención','Taller y defensa de narrativa pública'],min:6,
+      ignoraDescartes:false,comparaNotaOficial:true,requierePautaOriginal:true},
+    evals:[
+      ['Bitácora',17.5],
+      ['Análisis de casos',10.5],
+      ['Proyecto de intervención',31.5],
+      ['Taller y defensa de narrativa pública',10.5],
+      ['Examen',30],
+    ],
+    noCalcula:[
+      'Si rendiste todos los controles puede eliminarse el peor, pero lo decide la coordinación al final del semestre',
+    ],
+    reglasDelCurso:[
+      'Programa LID100 UAI 2027-1, sección 8, Santiago. Otras secciones pueden evaluar distinto: revisa la tuya',
+      'Con 6,0 o más de presentación te eximes del examen. Con menos, el examen vale 30%',
+      'El curso exige 75% de asistencia: bajo eso repruebas con 3,9. La app no registra asistencia',
+    ],
+  },
   'Literatura y Humanidades':LITERATURA_HUMANIDADES_I_UAI,
   'Literatura y Humanidades I':LITERATURA_HUMANIDADES_I_UAI,
   'Deporte I':DEPORTE_UAI,
