@@ -204,7 +204,9 @@ function cargarBundleDiferido(archivo){
   if(_diferidosPendientes[archivo])return _diferidosPendientes[archivo];
   return _diferidosPendientes[archivo]=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src=archivo+versionCargaDiferida(archivo);
+    // Publicado, el resumen va en el nombre (bin/guardar-versiones.js): una página
+    // que quedó vieja recibe su propio archivo y no el del último deploy.
+    s.src=(archivo+versionCargaDiferida(archivo)).replace(/^(.+)(\.js)\?v=(\w{10})$/,'v/$1.$3$2');
     s.onload=()=>{const ok=bundleDiferidoCargado(archivo);if(!ok)_diferidosPendientes[archivo]=null;resolve(ok);};
     s.onerror=()=>{_diferidosPendientes[archivo]=null;s.remove();resolve(false);};
     plazoCarga(s);

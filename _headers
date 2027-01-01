@@ -96,6 +96,10 @@
   Cache-Control: no-cache
 /herramientas.js
   Cache-Control: no-cache
+# Los mismos, con el resumen en el nombre (bin/guardar-versiones.js). La copia la
+# guarda el service worker; no-cache evita que un 404 pasajero quede pegado.
+/v/*
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js
