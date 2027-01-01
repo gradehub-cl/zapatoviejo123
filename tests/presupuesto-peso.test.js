@@ -30,7 +30,8 @@ const TOPES={
   // Las 32 carreras de la UTEM (#2796) caben en ese mismo +1 KB (66,3 KB).
   // +1 KB (26-12-2026): las 37 carreras de la UNAP (#2914), solo nombres; mismo
   // motivo que la UFRO.
-  'data.js':68*KB,
+  // +0,5 KB (1-1-2027): los programas UAI 2027-1 de Microeconomía y Literatura y Humanidades.
+  'data.js':68.5*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -204,7 +205,8 @@ const TOPES={
 // fechas». Lo pesado (9 KB) va en hojas.js.
 // −0,9 KB (31-12-2026): la hoja del plan de estudio pasó a hojas.js.
 // +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
-const TOPE_AL_ABRIR=780.7*KB;
+// +0,5 KB (1-1-2027): lo mismo de data.js.
+const TOPE_AL_ABRIR=781.2*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

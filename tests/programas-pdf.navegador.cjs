@@ -172,11 +172,12 @@ const semilla=`enAppNativa=()=>true;enAppIOS=()=>iphoneQA;currentUser=null;supab
  await esperar("!!document.querySelector('#ramo-programa-pdf .programa-pdf-indicador-activo')");
  assert.match(await text('.programa-pdf-estado'),/Extrayendo las ponderaciones/);
  await captura('procesando-'+ancho+'-'+modo+'.png');
- await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:[],importable:true}};");
+ await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:['Dos tablas distintas'],detalles:['No dice cuántos controles hay'],importable:false}};");
  await click('.programa-pdf-actualizar');
  await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-boton')");
  await click('[data-programa-vista] .programa-pdf-boton');assert.match(await text('#modal-content'),/pág[.] 2/);
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ver la propuesta no cambia el ramo');
+ assert.equal(await evaluar("[...document.querySelectorAll('#modal-content h4')].map(h=>h.textContent).join('|')"),'Datos por confirmar|Evaluaciones del programa|Detalles que no cambian los porcentajes');
  await click('[data-pdf-usar]');assert.equal(await evaluar("pautaDraft[0].id==='eva'&&pautaDraft[0].tieneNotas&&pautaDraft[0].peso===70"),true);
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ir al editor no guarda cambios');
  }
