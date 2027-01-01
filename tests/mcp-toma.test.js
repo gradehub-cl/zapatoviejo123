@@ -45,11 +45,15 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
     await esbuild.build({ absWorkingDir: raiz, entryPoints: ['functions/mcp/[[ruta]].js'], outfile: path.join(dir, 'ruta.mjs'), bundle: true, platform: 'browser', format: 'esm', logLevel: 'silent',
       plugins: [{ name: 'generados', setup(b) {
         b.onResolve({ filter: /(mallas|armador)-datos\.js$/ }, a => ({ path: a.path.includes('mallas') ? 'mallas' : 'armador', namespace: 'generado' }));
-        b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
+        b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export const POR_ELEGIR_UC={};export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
       } }] });
     const { onRequestPost } = await import(pathToFileURL(path.join(dir, 'ruta.mjs')).href);
     let quien = 'uc', pedidos = [], caida = false, conSql = true;
     global.fetch = async (url, op = {}) => {
+      if (String(url).startsWith('https://registration9.uc.cl/')) {
+        assert(!url.includes(enlace)); const nrc = url.match(/Number=(\d+)/)[1], dia = (t, d, h) => ({ meetingTime: { startDate: d, endDate: d, meetingTypeDescription: t, beginTime: h } });
+        return json({ fmt: nrc === '7003' ? [] : [dia('Interrogación 1', '14-Abr-2027', '1730'), dia('Examen', nrc === '7001' ? '24-Jun-2027' : '25-Jun-2027', null), dia('Clase inaugural', '08-Mar-2027', null)] });
+      }
       const u = new URL(url), ruta = u.pathname.split('/').pop();
       assert.equal(u.origin, 'https://lsulsnswzesyekpsvlql.supabase.co');
       if (ruta === 'agente_datos') return json(ESTADO[quien]);
@@ -64,7 +68,7 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
       assert(!JSON.stringify([url, args]).includes(enlace), 'el token de la persona no viaja en las lecturas públicas');
       if (ruta === 'catalogo_uc_secciones_publicas') return json(OFERTA.filter(f => f.periodo === args.p_periodo && f.sigla === args.p_sigla));
       if (ruta === 'catalogo_uc_areas_publicas') return json([{ area: 'Artes' }, { area: 'Humanidades' }]);
-      if (ruta === 'catalogo_uc_secciones_area') return json(args.p_area === 'Artes' ? OFERTA.filter(f => ['MUC701', 'FIL188'].includes(f.sigla)) : []);
+      if (ruta === 'catalogo_uc_secciones_area') return json(args.p_area === 'Artes' ? OFERTA.filter(f => ['MUC701', 'FIL188', 'ART500'].includes(f.sigla)) : []);
       if (ruta === 'catalogo_uc_requisitos') return json(REQUISITOS);
       if (ruta === 'catalogo_uc') { pedidos.at(-1).push(u.search); return json([{ sigla: 'MAT1220', nombre: 'Cálculo II', creditos: 10 }, { sigla: 'MAT1620', nombre: 'Cálculo II', creditos: 10 }]); }
       throw new Error('pedido inesperado: ' + ruta);
@@ -159,7 +163,31 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
     // buscar_ofg
     r = await pedir('buscar_ofg', { periodo: '2027-1' }); assert.deepEqual(r.areas, ['Artes', 'Humanidades']);
     r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes', conSecciones: [{ ramo: 'FIS1514', seccion: 2 }] }); assert.deepEqual(r.cursos.map(x => x.sigla), ['MUC701']);
-    r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes' }); assert.equal(r.calzan, 2);
+    r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes' }); assert.equal(r.conHorario, 2);
+    // el OFG que solo topa con una ayudantía sale, pero con el tope dicho (Lucas, 2027-01-01)
+    OFERTA.push(seccion('ART500', 1, 601, bloque('CLAS', 'J', 3, 4)));
+    r = await pedir('buscar_ofg', { periodo: '2027-1', area: 'artes', conSecciones: [{ ramo: 'MAT1620', seccion: 1 }] });
+    assert.equal(r.topanConAyudantia, 1); assert.equal(r.sinTopes, 2); assert.equal(r.cursos.at(-1).sigla, 'ART500');
+    assert.deepEqual(r.cursos.at(-1).topes, ['la cátedra topa con la ayudantía de MAT1620: jueves 12:20–13:30']); assert(!r.cursos[0].topes); assert.doesNotMatch(r.nota, /sin topes con/);
+    // un OFG por área, elegido junto con el resto: ni topa ni suma días si se puede
+    r = await toma({ ramos: ['MAT1620', 'FIS1514'], ofg: ['artes'] }); let uno = r.opciones[0];
+    assert.equal(uno.ramos.length, 3); assert.equal(uno.ramos.find(x => x.ofgDe).sigla, 'MUC701'); assert.match(uno.link, /MUC701/); assert(!r.requisitos.some(x => x.sigla === 'MUC701'));
+    assert.match((await toma({ ofg: ['x'] })).error, /Artes, Humanidades/); assert.match((await toma({ ofg: ['humanidades'] })).motivo[0], /Ningún curso de Humanidades/);
+    assert.match((await toma({ ofg: ['artes'] }, 'uandes')).error, /solo para la UC/); assert.equal((await toma({ ofg: ['artes'] })).opciones[0].ramos.length, 1);
+    OFERTA.pop();
+    // un día solo con ayudantía no es de clases, pero se dice
+    r = await toma({ ramos: ['MAT1620'], secciones: [{ ramo: 'MAT1620', seccion: 1 }] }); uno = r.opciones[0];
+    assert.equal(uno.diasConClases, 3); assert.deepEqual(uno.diasSoloConAyudantia, ['jueves']); assert.equal(uno.diasEnTotal, 4);
+
+    // fechas_pruebas: la misma lectura de la app, y el token no queda en el caché
+    const guardado = new Map(); global.caches = { default: { match: async k => (guardado.has(k) ? new Response(guardado.get(k)) : undefined), put: async (k, x) => { guardado.set(k, await x.text()); } } };
+    OFERTA.push(seccion('EYP1113', 1, 7001, bloque('CLAS', 'V', 1)), seccion('ICS2000', 1, 7002, bloque('CLAS', 'V', 2)), seccion('ICS2001', 1, 7003, bloque('CLAS', 'V', 3)));
+    const dosRamos = { periodo: '2027-1', secciones: [{ ramo: 'EYP1113', seccion: 1 }, { ramo: 'ICS2000', nrc: 7002 }, { ramo: 'ICS2001', nrc: 7003 }] };
+    r = await pedir('fechas_pruebas', dosRamos);
+    assert.equal(r.pruebas.length, 4); assert.deepEqual(r.elMismoDia, ['2027-04-14: Interrogación 1 de EYP1113 y Interrogación 1 de ICS2000, las dos a las 17:30']); assert.equal(r.enDiasSeguidos.length, 1);
+    assert.deepEqual(r.sinFechasPublicadas, ['ICS2001']); assert.match(r.nota, /no significa/); assert(![...guardado.keys()].some(k => k.includes(enlace)));
+    assert.match((await pedir('fechas_pruebas', { secciones: [] })).error, /secciones/); assert.match((await pedir('fechas_pruebas', dosRamos, 'fen')).error, /solo para la UC/);
+
     assert.match((await pedir('buscar_ofg', { periodo: '2027-1', area: 'x' })).error, /Artes, Humanidades/);
 
     // ver_planes

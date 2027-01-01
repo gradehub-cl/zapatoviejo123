@@ -54,7 +54,7 @@ function siglasUC() {
 
 const EXPONE = ['BLOQUES_HORARIO', 'DIAS_HORARIO', 'bloquesHorarioDe', 'armadorBloquesSeccion', 'armadorModulosValidos', 'armadorCupos',
   'armadorProfeCoincide', 'armadorNombreNormal', 'armadorAlternativas', 'armadorCumpleFija', 'armadorTipoTope', 'optimizarHorarios', 'optimizarApuro',
-  'optimizarSoltando', 'optimizarParesImposibles', 'optEtapaDe', 'optAvance', 'optChile', 'optOpinionesDe', 'bloqueRamoValido', 'recomiendanPctRamo', 'recomiendanRamoONull', 'facilidadRamo', 'asistenciaRamoTexto', 'estrellasProfeValidas', 'optOfgQueCalzan', 'evaluarRequisitosUC',
+  'optimizarSoltando', 'optimizarParesImposibles', 'optEtapaDe', 'optAvance', 'optChile', 'optOpinionesDe', 'bloqueRamoValido', 'recomiendanPctRamo', 'recomiendanRamoONull', 'facilidadRamo', 'asistenciaRamoTexto', 'estrellasProfeValidas', 'optOfgQueCalzan', 'optTopesCon', 'evaluarRequisitosUC',
   'requisitosSiglasDe', 'requisitosEquivalencias', 'requisitosDesdeEstado', 'requisitosVigentesUC', 'requisitosTiene', 'avisoDictacionUC',
   'UC_EQUIVALENCIAS_2027', 'codificarHorario', 'URL_HORARIO', 'periodoSiguiente', 'periodoBuscacursosUc', 'proximoNombreLimpio',
   'PROXIMO_SIGLA_RE', 'proximoCuposHora', 'proximoCuposViejos', 'ofertaSeccionesDe', 'ofertaSeccionesFilas', 'ofertaSeccionesRamos', 'ofertaSeccionesBuscar',
@@ -95,6 +95,7 @@ function armar() {
     pieza('src/optimizador/pantalla.js', 'const optPlural'),
     pieza('src/optimizador/pantalla.js', 'function optOpinionesDe'),
     pieza('src/optimizador/pantalla.js', 'function optChile'),
+    pieza('src/optimizador/ofg.js', 'function optTopesCon'),
     pieza('src/optimizador/ofg.js', 'function optOfgQueCalzan'),
     `const SIGLAS_POR_NOMBRE=${JSON.stringify(siglas.porNombre)},SIGLAS_POR_MALLA=${JSON.stringify(siglas.porMalla)};`,
   ];

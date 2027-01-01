@@ -10,6 +10,7 @@
 // (gradehub.cl/horario) y ahí la persona lo ajusta y lo guarda.
 import crearArmador from './armador-datos.js';
 import motorCompartido from '../../engine.js';
+import { leerFechasUC, terminoUC } from '../fechas-uc.js';
 
 const MAX_RAMOS = 8, MAX_OPCIONES = 12;
 const DIAS = { l: 'L', lunes: 'L', m: 'M', martes: 'M', w: 'W', miercoles: 'W', j: 'J', jueves: 'J', v: 'V', viernes: 'V', s: 'S', sabado: 'S', d: 'D', domingo: 'D' };
@@ -118,6 +119,21 @@ function horarioTexto(c, bloques, modulos) {
   const nombres = Object.fromEntries(c.a.DIAS_HORARIO.map(([k, n]) => [k, n.toLowerCase()])), orden = { CLAS: 0, LAB: 1, TAL: 1, AYU: 3 };
   return filas.sort((x, y) => (orden[x.tipo] ?? 2) - (orden[y.tipo] ?? 2)).map(f =>
     `${TIPOS[f.tipo] || String(f.tipo).toLowerCase() || 'clase'}: ${lista(f.dias.map(d => nombres[d]))} ${modulos[f.desde][0]}–${modulos[f.hasta][1]} (módulo${f.hasta > f.desde ? `s ${f.desde} ${f.hasta - f.desde > 1 ? 'a' : 'y'} ${f.hasta}` : ` ${f.desde}`})`);
+}
+// «la cátedra topa con la ayudantía de MAT1640: miércoles 12:20–13:30». El motor deja
+// pasar una ayudantía encima de otra cosa; quien inscribe tiene que saberlo.
+const NOMBRE_TOPE = { ayu: 'la ayudantía', lab: 'el laboratorio o taller', cat: 'la cátedra' };
+function topesTexto(c, topes, modulos, de = '') {
+  const dias = nombresDias(c);
+  return unicos(topes.map(t => `${NOMBRE_TOPE[t.suyo]}${de ? ` de ${de}` : ''} topa con ${NOMBRE_TOPE[t.tipo]} de ${t.sigla}: ${dias[t.dia]} ${modulos[t.modulo].join('–')}`));
+}
+const nombresDias = c => Object.fromEntries(c.a.DIAS_HORARIO.map(([k, n]) => [k, n.toLowerCase()]));
+// Un día que solo tiene ayudantía no cuenta como día de clases para el motor, pero la
+// persona igual va: se dice aparte.
+function diasDe(c, bloques) {
+  const nombres = nombresDias(c), de = f => c.a.DIAS_HORARIO.map(([k]) => k).filter(k => bloques.some(b => b.dia === k && f(b))).map(k => nombres[k]);
+  const clases = de(b => b.fijo !== false), todos = de(() => true), solo = todos.filter(d => !clases.includes(d));
+  return { diasConClases: clases.length, dias: clases, ...(solo.length ? { diasSoloConAyudantia: solo, diasEnTotal: todos.length } : {}) };
 }
 function cuposDe(c, fila) {
   const x = c.a.armadorCupos(fila);
@@ -404,22 +420,26 @@ function avisosTexto(c, avisos, modulos) {
     return `Una ayudantía de ${s} cae ${cuando(x)}, fuera de lo que pidió.`;
   }));
 }
-function verCombinacion(c, x, i, periodo, filas, pref) {
+function verCombinacion(c, x, i, periodo, filas, pref, infoOfg) {
   const modulos = modulosDe(c), seccionElegida = r => r.secciones[0];
   const opinion = (sigla, s) => { const o = (pref.opiniones[sigla] || []).find(y => s.profesores.some(p => c.a.armadorProfeCoincide(y.nombre, p) || c.a.armadorProfeCoincide(p, y.nombre))); return o ? { opinionDelProfe: `${o.nombre}: ${o.frase}` } : {}; };
   const alternativas = i ? {} : c.a.armadorAlternativas(filas, x, pref);
   const ramos = x.ramos.map(r => {
     const s = seccionElegida(r), f = filas.find(y => Number(y.nrc) === Number(s.nrc));
+    const ofg = infoOfg.get(Number(s.nrc));
     return {
-      sigla: r.sigla, nombre: c.a.proximoNombreLimpio(r.nombre), seccion: s.seccion, nrc: s.nrc, profesores: s.profesores, ...opinion(r.sigla, s),
+      sigla: r.sigla, nombre: c.a.proximoNombreLimpio(r.nombre), ...(ofg ? { ofgDe: ofg.area, ...(ofg.otros.length ? { otrosOfgALaMismaHora: ofg.otros } : {}) } : {}), seccion: s.seccion, nrc: s.nrc, profesores: s.profesores, ...opinion(r.sigla, s),
       horario: horarioTexto(c, x.bloques.filter(b => b.sigla === r.sigla), modulos), ...cuposDe(c, f),
       ...(r.secciones.length > 1 ? { mismoHorario: r.secciones.slice(1, 5).map(o => ({ seccion: o.seccion, nrc: o.nrc, profesores: o.profesores, cupos: o.cupos })) } : {}),
-      ...(alternativas[r.sigla] ? { siSeLlena: alternativas[r.sigla].map(o => ({ seccion: o.secciones[0].seccion, nrc: o.secciones[0].nrc, horario: horarioTexto(c, o.bloques, modulos), cupos: o.secciones[0].cupos })) } : {}),
+      ...(alternativas[r.sigla] ? { siSeLlena: alternativas[r.sigla].map(o => {
+        const topes = topesTexto(c, c.a.optTopesCon(o.bloques, x.bloques.filter(b => b.sigla !== r.sigla)), modulos);
+        return { seccion: o.secciones[0].seccion, nrc: o.secciones[0].nrc, horario: horarioTexto(c, o.bloques, modulos), cupos: o.secciones[0].cupos, ...(topes.length ? { topes } : {}) };
+      }) } : {}),
     };
   });
   const link = linkDe(c, periodo, x.ramos.map(r => ({ sigla: r.sigla, nombre: c.a.proximoNombreLimpio(r.nombre), seccion: seccionElegida(r).seccion, nrc: seccionElegida(r).nrc })), x.bloques);
   return {
-    opcion: i + 1, porQue: ROLES[x.rol] || ROLES.otra, diasConClases: x.diasFijos, ventanas: x.ventanas,
+    opcion: i + 1, porQue: ROLES[x.rol] || ROLES.otra, ...diasDe(c, x.bloques), ventanas: x.ventanas,
     creditos: x.ramos.reduce((t, r) => t + (Number((filas.find(f => f.sigla === r.sigla) || {}).creditos) || 0), 0),
     ramos, ...(x.avisos.length ? { avisos: avisosTexto(c, x.avisos, modulos) } : {}),
     inscribirEnEsteOrden: x.apuro.map(r => r.sigla),
@@ -441,12 +461,42 @@ function queSoltar(c, filas, siglas, pref, fijos) {
   return c.a.optimizarSoltando(v).slice(0, 5).map(x => ({ cambio: x.id, diasConClases: x.medidas.dias, ventanas: x.medidas.ventanas }));
 }
 
+// Los OFG de un área como un ramo con opciones. Un área tiene decenas de cursos, pero
+// muchos a la misma hora: para el motor son el mismo, así que entra uno por horario
+// (el con más cupos) y los demás se nombran al lado.
+const MAX_OFG = 12;
+function candidatosOfg(c, area, filas, pref, fuera, base, tope) {
+  const siglas = unicos(filas.map(f => f.sigla)).filter(s => !fuera.has(s) && c.a.PROXIMO_SIGLA_RE.test(s)), porHora = new Map();
+  const grupos = c.a.armadorAlternativas(filas, { ramos: siglas.map(sigla => ({ sigla, secciones: [] })), bloques: [] }, pref, 99);
+  for (const g of Object.values(grupos).flat()) {
+    const k = g.bloques.map(b => b.dia + b.modulo + (b.fijo ? 'F' : 'f')).sort().join();
+    if (!porHora.has(k)) porHora.set(k, { bloques: g.bloques, filas: [] });
+    porHora.get(k).filas.push(...g.secciones.map(s => filas.find(f => Number(f.nrc) === Number(s.nrc))));
+  }
+  const libres = f => c.a.armadorCupos(f).libres, peso = f => libres(f) ?? 0.5;
+  let horas = [...porHora.values()].map(h => ({ ...h, filas: h.filas.sort((a, b) => peso(b) - peso(a)) }));
+  if (horas.some(h => peso(h.filas[0]) > 0)) horas = horas.filter(h => peso(h.filas[0]) > 0);
+  // Si son más horarios que los que el motor alcanza a probar, primero los que caben
+  // con lo que ya eligió.
+  const choques = h => (base.length ? Math.min(...base.map(x => c.a.optTopesCon(h.bloques, x.bloques).length)) : 0);
+  horas = horas.map(h => ({ ...h, choques: choques(h) })).sort((a, b) => a.choques - b.choques || peso(b.filas[0]) - peso(a.filas[0]));
+  const elegidas = horas.slice(0, tope), info = new Map();
+  for (const h of elegidas) {
+    const [f, ...otros] = h.filas;
+    info.set(Number(f.nrc), { area, otros: otros.filter(o => o.sigla !== f.sigla).slice(0, 5).map(o => ({ sigla: o.sigla, nombre: c.a.proximoNombreLimpio(o.nombre), seccion: o.seccion, nrc: o.nrc, cupos: libres(o) })) });
+  }
+  return { filas: elegidas.map(h => h.filas[0]), info, cortado: horas.length > tope };
+}
+
 async function armarHorarios(args, c) {
   if (!conOferta(c)) falla(SOLO_UC);
   const periodo = periodoDe(c, args.periodo), fijos = lasDe(args.ramos, 'ramos').length ? siglasDe(c, args.ramos, 'ramos', MAX_RAMOS) : [];
   const grupos = lasDe(args.opciones, 'opciones').map((g, i) => siglasDe(c, g, `opciones ${i + 1}`, MAX_OPCIONES)).map(g => g.filter(s => !fijos.includes(s))).filter(g => g.length);
-  const siglas = unicos([...fijos, ...grupos.flat()]), lugares = fijos.length + grupos.length;
-  if (!siglas.length) falla('Indica los ramos por tomar en «ramos» (siglas).');
+  const siglas = unicos([...fijos, ...grupos.flat()]), areasPedidas = lasDe(args.ofg, 'ofg').map(x => String(x || '').trim()).filter(Boolean);
+  const lugares = fijos.length + grupos.length + areasPedidas.length;
+  if (!lugares) falla('Indica los ramos por tomar en «ramos» (siglas), o un área en «ofg».');
+  if (areasPedidas.length > 3) falla('Hasta 3 OFG por horario.');
+  if (areasPedidas.length && c.tenant !== 'uc') falla('Los OFG por área están solo para la UC.');
   if (siglas.length !== fijos.length + grupos.flat().length) falla('Un ramo está en más de un grupo de «opciones».');
   if (lugares > MAX_RAMOS) falla(`Hasta ${MAX_RAMOS} ramos por semestre.`);
   if (siglas.length > MAX_OPCIONES) falla(`Hasta ${MAX_OPCIONES} ramos, contando las opciones.`);
@@ -460,21 +510,37 @@ async function armarHorarios(args, c) {
   if (seguros.some(s => !siglas.includes(s))) falla('En «seguros» van solo ramos que estén en «ramos» u «opciones».');
   if (cuantos && seguros.length > cuantos) falla('Hay más ramos «seguros» que los que quiere tomar.');
 
-  const [todas, requisitos, dichos] = await Promise.all([ofertaDe(c, periodo, siglas), c.tenant === 'uc' ? requisitosDe(c, siglas, periodo).catch(() => []) : [], opinionesDe(c, siglas).catch(() => null)]);
+  const [todas, requisitos, dichos, areas] = await Promise.all([ofertaDe(c, periodo, siglas), c.tenant === 'uc' && siglas.length ? requisitosDe(c, siglas, periodo).catch(() => []) : [],
+    siglas.length ? opinionesDe(c, siglas).catch(() => null) : null, ofgDeAreas(c, periodo, areasPedidas)]);
   const campus = lasDe(args.campus, 'campus').map(plano);
-  const filas = todas.filter(f => (!args.soloConCupos || c.a.armadorCupos(f).libres !== 0) && (!campus.length || campus.some(x => plano(f.campus).includes(x))));
-  const base = { periodo: nombrePeriodo(periodo), ...lecturaDe(c, todas) };
+  const sirve = f => (!args.soloConCupos || c.a.armadorCupos(f).libres !== 0) && (!campus.length || campus.some(x => plano(f.campus).includes(x))), filas = todas.filter(sirve);
+  const base = { periodo: nombrePeriodo(periodo), ...lecturaDe(c, todas.length ? todas : areas.flatMap(x => x.filas)) };
   const avisosRequisitos = requisitos.filter(r => r.yaLo === 'aprobado' || r.dictacion || ['falta', 'no_se_ve', 'si_apruebas'].includes(r.estado));
   const conReq = avisosRequisitos.length ? { requisitos: avisosRequisitos, notaRequisitos: NOTA_REQUISITOS } : {};
   const pref = preferenciasDe(c, args, todas, siglas);
   // Sin opiniones se arma igual, sin mirar profes, como en la app.
   pref.opiniones = Object.fromEntries((dichos ? dichos.ramos : []).map(x => [x.ramo, c.a.optOpinionesDe(x.resumen)]));
-  Object.assign(pref, { cuantos, seguros, opciones: grupos.filter(g => g.length > 1).map(g => ({ siglas: g, seguro: !cuantos || g.some(s => seguros.includes(s)) })) });
+  const enGrupos = () => ({ cuantos, seguros, opciones: grupos.filter(g => g.length > 1).map(g => ({ siglas: g, seguro: !cuantos || g.some(s => seguros.includes(s)) })) });
+  const infoOfg = new Map(), notasOfg = [];
+  if (areas.length) {
+    const previos = siglas.length ? c.a.optimizarHorarios(filas, siglas, { ...pref, ...enGrupos(), cuantos: 0 }).combinaciones : [];
+    const v = avanceDe(c), fuera = new Set([...v.aprobadas, ...v.cursando, ...siglas]);
+    for (const x of areas) {
+      const o = candidatosOfg(c, x.area, x.filas.filter(sirve), pref, fuera, previos, MAX_OFG / areas.length), suyas = unicos(o.filas.map(f => f.sigla));
+      if (!suyas.length) return { ...base, opciones: [], motivo: [`Ningún curso de ${x.area} cumple con lo que pidió (días, horas, cupos o campus).`] };
+      suyas.forEach(s => fuera.add(s));
+      siglas.push(...suyas); filas.push(...o.filas); todas.push(...o.filas); grupos.push(suyas);
+      o.info.forEach((y, nrc) => infoOfg.set(nrc, y));
+      if (o.cortado) notasOfg.push(`${x.area} tiene cursos en más horarios que los que se alcanzan a probar: se usaron los que mejor caben. Con buscar_ofg ve todos.`);
+    }
+  }
+  Object.assign(pref, enGrupos());
 
   const r = c.a.optimizarHorarios(filas, siglas, pref);
   if (r.combinaciones.length) {
     return {
-      ...base, opciones: r.combinaciones.map((x, i) => verCombinacion(c, x, i, periodo, filas, pref)),
+      ...base, opciones: r.combinaciones.map((x, i) => verCombinacion(c, x, i, periodo, filas, pref, infoOfg)),
+      ...(areas.length ? { notaOfg: ['El área es la que publica BuscaCursos: que la persona confirme que le sirve para su currículo.', ...notasOfg].join(' ') } : {}),
       ...(r.saltados && r.saltados.length ? { sinConsiderar: r.saltados } : {}),
       ...(r.incompleto || r.margen ? { busqueda: 'Hay muchísimas combinaciones: estas son buenas, pero puede existir una un poco mejor. En la app se busca más a fondo.' } : {}),
       ...conReq,
@@ -497,17 +563,28 @@ async function armarHorarios(args, c) {
 }
 
 // ── buscar_ofg ──────────────────────────────────────────────────────────────
+function areaDe(areas, pedida) {
+  const q = plano(pedida), parecidas = areas.filter(x => plano(x).includes(q));
+  return areas.find(x => plano(x) === q) || (parecidas.length === 1 ? parecidas[0] : falla(`No existe el área «${String(pedida).slice(0, 40)}». Son: ${areas.join(', ')}.`));
+}
+const areasDe = async (c, p) => (await leer(c.io.rpc('catalogo_uc_areas_publicas', { p_periodo: p }))).map(x => x && x.area).filter(x => typeof x === 'string' && x);
+const filasDeArea = (c, p, area) => leer(c.io.rpc('catalogo_uc_secciones_area', { p_periodo: p, p_area: area }));
+async function ofgDeAreas(c, periodo, pedidas) {
+  if (!pedidas.length) return [];
+  const p = c.a.periodoBuscacursosUc(periodo), areas = await areasDe(c, p);
+  if (!areas.length) falla('Todavía no tenemos los cursos de Formación General de ese período.');
+  const suyas = pedidas.map(x => areaDe(areas, x)), filas = new Map(await Promise.all(unicos(suyas).map(async a => [a, await filasDeArea(c, p, a)])));
+  return suyas.map(area => ({ area, filas: filas.get(area) }));
+}
 async function buscarOfg(args, c) {
   if (c.tenant !== 'uc') falla('Los cursos de Formación General por área están solo para la UC.');
   const periodo = periodoDe(c, args.periodo), p = c.a.periodoBuscacursosUc(periodo);
-  const areas = (await leer(c.io.rpc('catalogo_uc_areas_publicas', { p_periodo: p }))).map(x => x && x.area).filter(x => typeof x === 'string' && x);
+  const areas = await areasDe(c, p);
   if (!areas.length) return { periodo: nombrePeriodo(periodo), areas: [], nota: 'Todavía no tenemos los cursos de Formación General de ese período.' };
   if (!args.area) return { periodo: nombrePeriodo(periodo), areas, nota: 'Pregunta qué área le falta y vuelve a llamar con «area».' };
-  const q = plano(args.area), parecidas = areas.filter(x => plano(x).includes(q));
-  const area = areas.find(x => plano(x) === q) || (parecidas.length === 1 ? parecidas[0] : null);
-  if (!area) falla(`No existe esa área. Son: ${areas.join(', ')}.`);
+  const area = areaDe(areas, args.area);
   const pedidas = lasDe(args.conSecciones, 'conSecciones').slice(0, MAX_RAMOS).map(x => ({ sigla: siglaValida(c, x && x.ramo), x }));
-  const [filas, suyas] = await Promise.all([leer(c.io.rpc('catalogo_uc_secciones_area', { p_periodo: p, p_area: area })), ofertaDe(c, periodo, unicos(pedidas.map(y => y.sigla)))]);
+  const [filas, suyas] = await Promise.all([filasDeArea(c, p, area), ofertaDe(c, periodo, unicos(pedidas.map(y => y.sigla)))]);
   let bloques = [];
   if (args.plan) bloques = (planDe(c, args.plan).bloques || []).map(b => ({ ...b, fijo: b.fijo !== false }));
   for (const { sigla, x } of pedidas) {
@@ -520,10 +597,10 @@ async function buscarOfg(args, c) {
   const calzan = c.a.optOfgQueCalzan(filas, { bloques }, pref, fuera).filter(x => !args.soloConCupos || !x.sinCupos);
   const modulos = modulosDe(c);
   return {
-    periodo: nombrePeriodo(periodo), area, cursosDelArea: new Set(filas.map(f => f.sigla)).size, calzan: calzan.length,
-    cursos: calzan.slice(0, 25).map(x => ({ sigla: x.sigla, nombre: c.a.proximoNombreLimpio(x.nombre), creditos: x.creditos ?? null, seccion: x.seccion, nrc: x.nrc, horario: horarioTexto(c, x.bloques, modulos), cupos: x.cupos, ...(bloques.length && x.suma ? { sumaDias: x.suma } : {}) })),
+    periodo: nombrePeriodo(periodo), area, cursosDelArea: new Set(filas.map(f => f.sigla)).size, ...(bloques.length ? { sinTopes: calzan.filter(x => !x.topes.length).length, topanConAyudantia: calzan.filter(x => x.topes.length).length } : { conHorario: calzan.length }),
+    cursos: calzan.slice(0, 25).map(x => ({ sigla: x.sigla, nombre: c.a.proximoNombreLimpio(x.nombre), creditos: x.creditos ?? null, seccion: x.seccion, nrc: x.nrc, horario: horarioTexto(c, x.bloques, modulos), cupos: x.cupos, ...(x.topes.length ? { topes: topesTexto(c, x.topes, modulos) } : {}), ...(bloques.length && x.suma ? { sumaDias: x.suma } : {}) })),
     ...lecturaDe(c, filas),
-    nota: `${!args.plan && !pedidas.length ? 'Son los cursos del área con horario publicado, sin compararlos con sus otros ramos: para eso usa «conSecciones» o «plan».' : 'Calzan sin topes con las secciones que indicaste.'} El área es la que publica BuscaCursos: que la persona confirme que le sirve para su currículo.`,
+    nota: `${!args.plan && !pedidas.length ? 'Son los cursos del área con horario publicado, sin compararlos con sus otros ramos: para eso usa «conSecciones» o «plan».' : 'Ninguno topa con una clase, pero los que traen «topes» sí chocan con una ayudantía: dilo siempre, con el día y la hora. Van primero los que no topan con nada.'} El área es la que publica BuscaCursos: que la persona confirme que le sirve para su currículo.`,
   };
 }
 
@@ -551,7 +628,53 @@ async function verPlanes(args, c) {
   });
   const orden = conCupos ? c.a.optimizarApuro(filas, { ramos: g.ramos.map(r => ({ sigla: r.sigla, secciones: [{ nrc: r.nrc }] })) }, { turno: turnoDe(c) }).map(x => x.sigla).filter(s => !(g.inscritos || []).includes(s)) : [];
   const link = linkDe(c, g.periodo, g.ramos, bloques);
-  return { ...salida, ...lecturaDe(conCupos ? c : { ...c, oferta: null }, filas), ...(orden.length ? { inscribirEnEsteOrden: orden } : {}), proximaToma: toma, ...(link ? { link } : {}) };
+  const topes = unicos(g.ramos.flatMap((r, i) => topesTexto(c, c.a.optTopesCon(bloques.filter(b => b.sigla === r.sigla), bloques.filter(b => g.ramos.slice(i + 1).some(o => o.sigla === b.sigla))), modulos, r.sigla)));
+  return { ...salida, ...diasDe(c, bloques), ...(topes.length ? { topes } : {}), ...lecturaDe(conCupos ? c : { ...c, oferta: null }, filas), ...(orden.length ? { inscribirEnEsteOrden: orden } : {}), proximaToma: toma, ...(link ? { link } : {}) };
 }
 
-const HACER = { buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };
+// ── fechas_pruebas ──────────────────────────────────────────────────────────
+// Lo de «Fechas de pruebas» del armador, con la misma lectura y los mismos topes
+// (functions/fechas-uc.js): solo las secciones que la persona ya está mirando.
+const ES_PRUEBA = /^(interrogacion|solemne|prueba|control|tarea|quiz|laboratorio|examen|evaluacion|(i|s|p|c|t|q|ex) *\d)/;
+async function fechasPruebas(args, c) {
+  if (c.tenant !== 'uc') falla('Las fechas de pruebas por sección están solo para la UC.');
+  let periodo = periodoDe(c, args.periodo), suyas;
+  if (args.plan) {
+    const g = planDe(c, args.plan);
+    periodo = g.periodo;
+    suyas = g.ramos.map(r => ({ sigla: r.sigla, nrc: Number(r.nrc) }));
+  } else {
+    const pedidas = lasDe(args.secciones, 'secciones').map(x => ({ sigla: siglaValida(c, x && x.ramo), x }));
+    if (!pedidas.length || pedidas.length > MAX_RAMOS) falla(`Indica entre 1 y ${MAX_RAMOS} secciones en «secciones», o un «plan».`);
+    const filas = await ofertaDe(c, periodo, unicos(pedidas.map(y => y.sigla)));
+    suyas = pedidas.map(({ sigla, x }) => {
+      const f = filas.find(y => y.sigla === sigla && (x.nrc != null ? Number(y.nrc) === Number(x.nrc) : Number(y.seccion) === Number(x.seccion)));
+      return f ? { sigla, nrc: Number(f.nrc) } : falla(`No encontré esa sección de ${sigla}. Revisa ver_secciones.`);
+    });
+  }
+  suyas = suyas.filter(x => Number.isInteger(x.nrc) && x.nrc >= 1000 && x.nrc <= 99999).slice(0, MAX_RAMOS);
+  const termino = terminoUC(c.a.periodoBuscacursosUc(periodo));
+  if (!termino || !suyas.length) falla('Ese horario no tiene secciones con NRC de la UC.');
+  // Para el tope por persona basta una huella: el token no se guarda en ningún caché.
+  const huella = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.io.token)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+  const r = await leerFechasUC({ termino, nrcs: unicos(suyas.map(x => x.nrc)), persona: 'mcp-' + huella });
+  const leidas = suyas.filter(x => Array.isArray(r.fechas[x.nrc]));
+  if (!leidas.length) falla(r.topado ? 'Ya se pidieron muchas fechas en esta hora. Prueba más tarde.' : r.bloqueado ? 'La UC no nos deja leer las fechas por ahora. Prueba mañana.' : 'La UC no respondió. Intenta más tarde.');
+  const clave = p => p.fecha + (p.hora || '99');
+  const pruebas = leidas.flatMap(x => r.fechas[x.nrc].filter(f => ES_PRUEBA.test(plano(f.nombre))).map(f => ({ fecha: f.fecha, hora: f.hora, ramo: x.sigla, prueba: f.nombre }))).sort((a, b) => (clave(a) < clave(b) ? -1 : 1));
+  const dia = f => Date.parse(f + 'T12:00:00Z') / 864e5, elMismoDia = [], enDiasSeguidos = [];
+  pruebas.forEach((a, i) => pruebas.slice(i + 1).forEach(b => {
+    if (a.ramo === b.ramo) return;
+    const texto = `${a.prueba} de ${a.ramo} y ${b.prueba} de ${b.ramo}`;
+    if (a.fecha === b.fecha) elMismoDia.push(`${a.fecha}: ${texto}${a.hora && a.hora === b.hora ? `, las dos a las ${a.hora}` : ''}`);
+    else if (dia(b.fecha) - dia(a.fecha) === 1) enDiasSeguidos.push(`${a.fecha} y ${b.fecha}: ${texto}`);
+  }));
+  const conFechas = new Set(pruebas.map(p => p.ramo)), sin = unicos(leidas.map(x => x.sigla)).filter(s => !conFechas.has(s)), faltan = unicos(suyas.filter(x => !leidas.includes(x)).map(x => x.sigla));
+  return {
+    periodo: nombrePeriodo(periodo), pruebas, elMismoDia, enDiasSeguidos,
+    ...(sin.length ? { sinFechasPublicadas: sin } : {}), ...(faltan.length ? { noSePudieronLeer: faltan } : {}),
+    nota: 'Son las fechas que publica la UC en su buscador: pueden cambiar o faltar. Que un ramo no tenga fechas publicadas no significa que no tenga pruebas.',
+  };
+}
+
+const HACER = { fechas_pruebas: fechasPruebas, buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };

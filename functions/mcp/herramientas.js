@@ -171,7 +171,7 @@ export const HERRAMIENTAS = [
     nombre: 'ver_malla',
     titulo: 'Ver malla y avance',
     tipo: 'lectura',
-    resumen: 'La malla de la carrera de la persona, semestre a semestre, con cada ramo marcado como aprobado, cursando, reprobado o pendiente según su historial y su semestre actual, y cuántos lleva. El avance cuenta solo ramos con nombre en la malla (no electivos ni optativos) y no reemplaza al avance oficial de la universidad. Úsala para saber qué le falta o qué viene.',
+    resumen: 'La malla de la carrera de la persona, semestre a semestre, con cada ramo marcado como aprobado, cursando, reprobado o pendiente según su historial y su semestre actual, y cuántos lleva. En la UC trae además cuántos créditos de cada semestre son para elegir (exploratorio, optativos, OFG). El avance cuenta solo ramos con nombre en la malla (no electivos ni optativos) y no reemplaza al avance oficial de la universidad. Úsala para saber qué le falta o qué viene.',
     args: {},
   },
   // La toma de ramos (toma.js, Lucas 2026-12-31): mismo motor del armador de la
@@ -195,20 +195,21 @@ export const HERRAMIENTAS = [
     args: { ramos: siglas('Siglas por revisar. Se miran como si los tomara juntos (importa para los que pueden ir en paralelo).', 12), periodo: periodoToma },
   },
   {
-    nombre: 'ver_opiniones', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
+    // `pendiente`: no se ofrece hasta que su SQL esté en producción.
+    nombre: 'ver_opiniones', pendiente: 'agente_opiniones.sql', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
     resumen: 'Lo que dicen los estudiantes de uno o varios ramos: cuántos lo recomiendan, qué tan fácil es, asistencia, etiquetas, las estrellas de cada profe y cómo les fue (promedio y aprobación). Todo agregado: nunca dice quién opinó. Úsala para comparar ramos o profes. No sirve para calificar: eso lo hace la persona en la app.',
     requeridos: ['ramos'],
     args: { ramos: siglas('Siglas (UC) o nombres de los ramos (otras universidades)', 8) },
   },
   {
-    nombre: 'buscar_profesor', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
+    nombre: 'buscar_profesor', pendiente: 'agente_opiniones.sql', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
     resumen: 'En qué ramos ha hecho clases un profe de su universidad, según lo que informaron los estudiantes. Después usa ver_opiniones con esos ramos.',
     requeridos: ['profe'],
     args: { profe: 'nombre o apellido, al menos tres letras' },
   },
   {
     nombre: 'buscar_ofg', titulo: 'Buscar cursos de Formación General', tipo: 'lectura', toma: true,
-    resumen: 'Cursos de Formación General de la UC (OFG) por área, y cuáles calzan sin topes con las secciones que ya eligió. Sin «area» devuelve las áreas que existen.',
+    resumen: 'Cursos de Formación General de la UC (OFG) por área, y cuáles calzan con las secciones que ya eligió. Ninguno topa con clases; si topa con una ayudantía lo dice en «topes». Sin «area» devuelve las áreas que existen.',
     args: {
       area: 'el área; omítela para ver cuáles hay', periodo: periodoToma, plan: 'opcional: nombre de un plan guardado (ver_planes) con el que tiene que calzar',
       conSecciones: { type: 'array', maxItems: 8, description: 'Secciones con las que tiene que calzar', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
@@ -222,6 +223,7 @@ export const HERRAMIENTAS = [
     args: {
       ramos: siglas('Siglas que quiere tomar', 8), periodo: periodoToma,
       opciones: { type: 'array', maxItems: 8, description: 'Grupos de siglas de los que se toma UNO solo, el que mejor calce. Por ejemplo tres OFG: [["FIL188","MUC100","ACT1307"]]', items: { type: 'array', items: { type: 'string' } } },
+      ofg: { type: 'array', maxItems: 3, items: { type: 'string' }, description: 'Un OFG por cada área que pongas, elegido junto con el resto del horario. Por ejemplo ["Sustentabilidad"]. Las áreas salen de buscar_ofg. Solo UC.' },
       cuantos: { type: 'integer', minimum: 1, maximum: 8, description: 'Si quiere tomar menos ramos que los que puso, cuántos' },
       seguros: siglas('Con «cuantos», los que van sí o sí', 8),
       diasLibres: { ...diasSemana, description: 'Días sin clases (las ayudantías pueden caer ahí, con aviso)' },
@@ -235,6 +237,14 @@ export const HERRAMIENTAS = [
       ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías. De partida pueden topar, con aviso.' },
       campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus, por ejemplo San Joaquín' },
       soloConCupos: { type: 'boolean', description: 'Sin las secciones llenas' },
+    },
+  },
+  {
+    nombre: 'fechas_pruebas', titulo: 'Ver fechas de pruebas', tipo: 'lectura', toma: true,
+    resumen: 'Interrogaciones y exámenes que la UC publica para las secciones de un horario: cuáles caen el mismo día y cuáles en días seguidos. Úsala al final, con el horario que más le gustó o para comparar dos: hay un tope de consultas por hora. Solo UC.',
+    args: {
+      plan: 'opcional: nombre de un plan guardado, en vez de «secciones»', periodo: periodoToma,
+      secciones: { type: 'array', maxItems: 8, description: 'Las secciones del horario', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
     },
   },
   {

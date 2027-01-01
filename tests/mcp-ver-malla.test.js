@@ -15,6 +15,10 @@ chk('UC Medicina trae nombres, no tuplas', Object.values(mallas.uc['UC-MEDICINA'
 chk('el deploy genera el módulo y lo publica', /node bin\/mallas-mcp\.js/.test(leer('.github/workflows/deploy.yml')) && /functions\/mcp\/mallas-datos\.js/.test(leer('.github/workflows/deploy.yml')));
 chk('no se versiona', /mallas-datos\.js/.test(leer('.gitignore')));
 
+const elegir = require('../bin/mallas-mcp.js').porElegirUC(mallas);
+chk('Ingeniería UC: el exploratorio y el biológico en 2°, y nada en 1° que está completo', /exploratorio/.test(elegir['ING-PC'][2].espacios.join()) && elegir['ING-PC'][2].creditos === 20 && !elegir['ING-PC'][1]);
+chk('nunca un semestre con créditos negativos o más que el semestre', Object.values(elegir).every(c => Object.values(c).every(x => x.creditos >= 5 && x.creditos < 50)));
+
 console.log('\n=== Herramienta ===');
 const H = {};
 vm.createContext(H);
@@ -26,6 +30,7 @@ const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], 
 vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);
 ctx.motorCompartido = ctx.module.exports;
 ctx.MALLAS = { uc: { 'SYN-CARRERA': { 1: ['Cálculo I', 'Álgebra Lineal'], 2: ['Cálculo II', 'Física'], 3: ['Ecuaciones Diferenciales'] } } };
+ctx.POR_ELEGIR_UC = { 'SYN-CARRERA': { 2: { creditos: 20, espacios: ['Optativo de prueba'] } } };
 vm.runInContext(leer('functions/mcp/[[ruta]].js').replace(/^import .*;\s*$/gm, '').replace(/^export /gm, '') + '\n;globalThis.__d={despachar};', ctx);
 const { despachar } = ctx.__d;
 const estado = {
@@ -44,6 +49,7 @@ chk('cursando y pendiente', por['Cálculo II'].estado === 'cursando' && por['Fí
 chk('resumen por ramos', r.resumen.aprobado === 1 && r.resumen.cursando === 2 && r.resumen.pendiente === 2 && r.resumen.total === 5 && r.resumen.avanceRamos === 20);
 chk('lo aprobado fuera de la malla se dice', JSON.stringify(r.aprobadosFueraDeMalla) === '["Taller Electivo"]');
 chk('aclara que no es el avance oficial', /oficial/.test(r.nota));
+chk('dice cuánto queda por elegir, con el nombre solo donde consta', r.semestres[1].porElegir.creditosAprox === 20 && r.semestres[1].porElegir.espacios[0] === 'Optativo de prueba' && !r.semestres[0].porElegir && /estima/.test(r.notaPorElegir));
 chk('semestres en orden', r.semestres.map(s => s.semestre).join() === '1,2,3');
 const sin = despachar('ver_malla', { tenant: 'uc', carrera: 'OTRA', historial: [], ramos: [] }, {});
 chk('sin malla lo dice y no inventa', sin.sinMalla === true && /No la inventes/.test(sin.nota));

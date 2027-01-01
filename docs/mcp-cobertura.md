@@ -59,13 +59,14 @@ ni guarda: el horario se lleva a la app con el link de `gradehub.cl/horario`.
 | Buscar un ramo y su sigla | `buscar_ramos` | ✅ UC: todo el catálogo. Otras U: por nombre, en sus mallas |
 | Secciones, profes, horario y cupos | `ver_secciones` | ✅ UC (también TAV) y Comercial/International Business UAndes |
 | Prerrequisitos según lo que aprobó | `revisar_requisitos` | ✅ UC; orienta, no bloquea |
-| OFG por área y cuáles calzan | `buscar_ofg` | ✅ UC |
+| OFG por área y cuáles calzan | `buscar_ofg` | ✅ UC; marca los topes con ayudantías. `armar_horarios` también elige uno por área (`ofg`) |
+| Fechas de pruebas de un horario | `fechas_pruebas` | ✅ UC, con los mismos topes de lectura que la app |
 | Armar el próximo semestre | `armar_horarios` | ✅ UC y Comercial UAndes. Búsqueda más corta que la de la app: si se corta, lo dice |
 | Horarios guardados, sus cupos y próxima toma | `ver_planes` | ✅ lectura |
 | Guardar un plan en el armador | — | 🟡 con el link: la persona elige y guarda en la app |
 | Inscribir ramos | — | 🚫 es en el portal de la universidad |
 | Armar a mano (U sin oferta publicada) | — | ⏳ solo en la app |
-| Opiniones y dificultad de un ramo o profe | `ver_opiniones`, `buscar_profesor` | ✅ lo mismo que «Ramos y profes», agregado (`supabase/agente_opiniones.sql`) |
+| Opiniones y dificultad de un ramo o profe | `ver_opiniones`, `buscar_profesor` | ⏳ escritas y ocultas (`pendiente`) hasta aplicar `supabase/agente_opiniones.sql` |
 | Planifica tu carrera (varios semestres) | `ver_malla`, `revisar_requisitos` | 🟡 la proyección completa vive en la app |
 
 ## Social, perfil y cuenta

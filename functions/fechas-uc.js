@@ -92,6 +92,15 @@ async function leer(request,{pedir,cache,pausa,ahora}){
   const termino=terminoUC(pedido&&pedido.periodo),nrcs=pedido&&Array.isArray(pedido.nrcs)?[...new Set(pedido.nrcs)]:[];
   if(!termino||!nrcs.length||nrcs.length>MAX_NRC||nrcs.some(n=>!Number.isInteger(n)||n<1000||n>99999))return error('Pedido inválido.',400);
 
+  const {fechas,faltan,topado,bloqueado}=await leerFechasUC({termino,nrcs,persona},{pedir,cache,pausa,ahora});
+  if(!Object.keys(fechas).length&&topado)return error('Ya se pidieron muchas fechas en esta hora. Prueba más tarde.',429);
+  if(!Object.keys(fechas).length)return error(bloqueado?'La UC no nos deja leer las fechas por ahora. Prueba mañana.':'La UC no respondió. Intenta más tarde.',503);
+  return respuesta({fechas,faltan},200);
+}
+// La lectura con sus topes, para la app y para el conector de agentes
+// (functions/mcp/toma.js): los dos gastan de la misma cuenta. `persona` solo
+// separa los topes por persona; nunca viaja a la UC.
+export async function leerFechasUC({termino,nrcs,persona},{pedir=fetch,cache=caches.default,pausa=ms=>new Promise(r=>setTimeout(r,ms)),ahora=Date.now}={}){
   const leerGuardado=async k=>{const g=await cache.match(LLAVE+k);return g?g.json():null;};
   const guardar=(k,v,segundos)=>cache.put(LLAVE+k,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age='+segundos}}));
   const inicio=ahora(),fechas={},faltan=[];
@@ -129,8 +138,6 @@ async function leer(request,{pedir,cache,pausa,ahora}){
     if(lista){fechas[nrc]=lista;await guardar(termino+'/'+nrc,lista,DIA);}
     else faltan.push(nrc);
   }
-  if(!Object.keys(fechas).length&&topado)return error('Ya se pidieron muchas fechas en esta hora. Prueba más tarde.',429);
-  if(!Object.keys(fechas).length)return error(bloqueado?'La UC no nos deja leer las fechas por ahora. Prueba mañana.':'La UC no respondió. Intenta más tarde.',503);
-  return respuesta({fechas,faltan},200);
+  return {fechas,faltan,topado,bloqueado};
 }
 export async function onRequest({request}){return traerFechasUC(request);}
