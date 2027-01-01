@@ -20,10 +20,12 @@ function planConAgente(guardados,x){
   return {que:viejo?'editado':'nuevo',plan,viejo,lista:viejo?guardados.map(g=>g===viejo?plan:g):[...guardados,plan]};
 }
 const planesAgenteAvisados=new Set();
-function guardarPlanesAgente(filas){
+function guardarPlanesAgente(filas,cuenta){
+  // Si cambió la sesión mientras bajaba, esos planes son de otra cuenta.
+  if(!currentUser||currentUser.id!==cuenta)return;
   const hechos=[];
   for(const f of filas){
-    if(propuestaYaAplicada(f.id))continue;
+    if(!f||f.tipo!=='plan'||propuestaYaAplicada(f.id))continue;
     const r=planConAgente(proximoGuardados(),f.evaluaciones);
     if(r.lista){S.horariosGuardados=r.lista;hechos.push(r);guardarPropuestaAplicada(f.id);continue;}
     // Sin lugar para otro, espera a que borre uno: no se pierde lo que armó.
