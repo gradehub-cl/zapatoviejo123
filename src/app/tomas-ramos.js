@@ -39,6 +39,7 @@ function tomasDisponible(estado=S,ahora=Date.now()){
     return !(typeof semestreEmpezadoSinRamos==='function'&&semestreEmpezadoSinRamos(estado,new Date(ahora)));
   const prox=proximaToma(estado,ahora);
   if(prox&&prox.inicio.getTime()-ahora<=TOMAS_ANTICIPO_DIAS*864e5)return true;
+  if(typeof yaCargoProximoSemestre==='function'&&yaCargoProximoSemestre(estado,new Date(ahora)))return false;
   const enCurso=(estado.ramos||[]).length>0||(typeof enVerano==='function'&&enVerano(new Date(ahora)));
   return enCurso&&tomasTemporada(new Date(ahora));
 }

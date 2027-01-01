@@ -3825,7 +3825,6 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:500;}
 @media(prefers-contrast:more){
   .ramo-progress-track{background:var(--border2);}
   .ramo-progress-fill{background:var(--fg);}
-  .ramo-row{outline:1px solid var(--border2);}
   .modal-sheet,.ag-row,.ag-priority-card,.eval-row,.eval-group,.stat-card{border-color:var(--fg3);}
 }
 
@@ -10083,7 +10082,7 @@ html:root .grupo-barra{background:var(--bg);border-bottom-color:transparent;}
 #screen-amigos .amigos-campo{border-color:transparent;}
 @media(prefers-contrast:more){
   :is(#screen-home,#screen-agenda,#screen-stats,#screen-amigos,#screen-perfil) :is(.stat-card,.seccion-lista,.grupo-celdas,.semestre-nuevo,.nota-inicio,.programa-inicio),
-  :is(#screen-perfil,#screen-amigos) .perfil-grupo ul,#screen-home #home-ramos{border:1px solid var(--fg3);}
+  :is(#screen-perfil,#screen-amigos) .perfil-grupo ul,#screen-home :is(#home-ramos:not(:empty),#home-insights .home-academic-row,.home-mas,.tomas-tarjeta){border:1px solid var(--fg3);}
 }
 
 /* ── Carta al que viene (src/render-main/carta-ramo.js y carta-ramo-hojas.js) ── */
