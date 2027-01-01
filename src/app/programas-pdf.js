@@ -144,9 +144,11 @@ function htmlSugerenciaProgramaPdf(p){
   const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))}% (pág. ${esc(String(e.pagina))})</li>`);
   const reglas=(p.reglas||[]).map(e=>`<li>${esc(e.texto)} (pág. ${esc(String(e.pagina))})</li>`);
   const avisos=[...(p.faltantes||[]),...(p.dudas||[])].map(t=>`<li>${esc(t)}</li>`);
-  return (evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
+  const detalles=(p.detalles||[]).map(t=>`<li>${esc(t)}</li>`);
+  return (avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'')
+    +(evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
     +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
-    +(avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'');
+    +(detalles.length?'<h4>Detalles que no cambian los porcentajes</h4><ul>'+detalles.join('')+'</ul>':'');
 }
 function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false){
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
@@ -249,10 +251,10 @@ function abrirSugerenciaProgramaPdf(r,propuesta,vigente,envio=null){
   const caja=document.getElementById('modal-content');
   // Los pesos por IA siempre son una propuesta. Las reglas citadas se revisan en el programa.
   caja.innerHTML=`<div class="modal-title">Ponderaciones del programa</div>
-    <p class="modal-desc">Revisa la sugerencia y sus páginas antes de usarla.</p>
+    <p class="modal-desc">${(propuesta.dudas?.length||propuesta.faltantes?.length)?'La lectura dejó datos por confirmar. Compáralos con tu programa antes de guardar.':'Revisa la sugerencia y sus páginas antes de usarla.'}</p>
     ${htmlSugerenciaProgramaPdf(propuesta)}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-pdf-cerrar>Cerrar</button>
-    ${propuesta.importable?'<button type="button" class="btn-confirm" data-pdf-usar>Revisar en el editor</button>':''}</div>`;
+    ${propuesta.evaluaciones?.length?'<button type="button" class="btn-confirm" data-pdf-usar>Revisar en el editor</button>':''}</div>`;
   caja.querySelector('[data-pdf-cerrar]').addEventListener('click',closeModal);
   caja.querySelector('[data-pdf-usar]')?.addEventListener('click',()=>{
     if(!vigente()||currentRamoId!==r.id)return;
