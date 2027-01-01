@@ -10848,7 +10848,6 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .plc-lado{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;border-left:1px solid var(--border);}
   .plc-lado>:first-child{margin-top:0;}
   .plc-lado .plc-fila>.plc-ver{display:none;}
-  .plc-lado .plc-atraso{white-space:nowrap;}
   .plc-lado-titulo{margin:0 0 4px;font-size:1.25rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;}
   .plc-lado .plc-final .plc-final-fecha{font-size:2rem;}
   .plc-lado .modal-btns{position:sticky;bottom:-28px;margin:18px -20px -28px;padding:12px 20px;background:var(--fondo-hoja);border-top:1px solid var(--border);}
