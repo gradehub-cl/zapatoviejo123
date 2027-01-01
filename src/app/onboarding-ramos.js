@@ -155,8 +155,9 @@ function obSinCatalogo(){
 function obCoursePickerIntro(sugeridos){
   if(obEsperaMalla())return 'Buscando los ramos de tu carrera…';
   if(!sugeridos.length&&!obVerano&&obMallaPorTraer()&&/lenta|fallo/.test(obMallaEstado))return 'No alcanzamos a traer los ramos de tu carrera. Busca los de tu horario o agrégalos a mano.';
-  if(selectedTenant==='uc'&&selectedCarrera==='ING-PC'&&selectedSem>=5){
-    return 'Desde 5° Ingeniería UC se separa por major. Busca cada ramo por nombre o sigla de tu horario.';
+  const corte={'ING-PC':[5,'Ingeniería UC','major'],'UAI-INGENIERIA-COMERCIAL-PLAN-COMUN':[4,'Comercial','licenciatura']}[selectedCarrera];
+  if(corte&&selectedSem>=corte[0]){
+    return `Desde ${corte[0]}° ${corte[1]} se separa por ${corte[2]}. Busca cada ramo por nombre o sigla de tu horario.`;
   }
   // Hay universidades con carreras declarables pero sin malla ni catálogo
   // verificados. Un buscador sin datos ofrece una salida que no existe: acá se

@@ -17,13 +17,14 @@ const M=ctx.MALLAS_UAI_EXTRA;
 const ramosDe=k=>Object.values(M[k]||{}).flat();
 
 console.log('=== Las tres carreras tienen malla y están enlazadas ===');
-[['UAI-INGENIERIA-COMERCIAL','Ingeniería Comercial (Economía)'],
+[['UAI-INGENIERIA-COMERCIAL','Ingeniería Comercial · Licenciatura en Economía'],
+ ['UAI-INGENIERIA-COMERCIAL-PLAN-COMUN','Ingeniería Comercial'],
  ['UAI-BACHILLERATO-DE-INGENIERIA-COMERCIAL','Bachillerato de Ingeniería Comercial'],
  ['UAI-INGENIERIA-CIVIL-INDUSTRIAL','Ingeniería Civil Industrial']].forEach(([k,nombre])=>{
   chk(`${nombre} tiene malla`, !!M[k] && ramosDe(k).length>10);
   // Sin el enlace en CARRERAS_DECLARABLES la malla existe pero nadie la alcanza.
   chk(`${nombre} está enlazada desde la carrera`,
-    datos.includes(`{n:'${nombre}',malla:'${k}'}`));
+    datos.includes(`{n:'${nombre}',malla:'${k}'`));
 });
 
 console.log('\n=== Ningún casillero se coló ===');

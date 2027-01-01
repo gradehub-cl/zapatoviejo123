@@ -98,7 +98,7 @@ function planAvisosDatos(p){
   const plan=p.plan,out=[],ultimo=Math.max(...plan.todos.map(r=>r.semestre)),carrera=planE().carrera,declarada=duracionDeclaradaCarrera(p.tenant,carrera);
   const nombre=(CARRERAS_DECLARABLES[p.tenant]||[]).find(c=>c.malla===carrera)?.n||carrerasFor(p.tenant)[carrera]||'';
   if(nombre&&(CARRERAS_DECLARABLES[p.tenant]||[]).some(c=>c.soloAjustes&&c.n.startsWith(nombre+' · ')))
-    {if(plan.tareas.length)out.push('Tu malla llega solo hasta el plan común. Elige tu major, o prueba varios, para ver la carrera completa.');}
+    {if(plan.tareas.length)out.push(`Tu malla llega solo hasta el plan común. Elige tu ${planEleccion()}, o prueba ${planEleccionEl('varios','más de una')}, para ver ${planEleccionEl('la carrera completa','lo que sigue')}.`);}
   else if(ultimo<(declarada||8))out.push(`Tu malla solo nombra ramos hasta el ${ultimo}.° semestre: lo que viene después no está en este plan.`);
   if((PLAN_MALLAS_JUNTAS[p.tenant]||[]).includes(carrera))out.push('Desde el 5.° semestre tu malla junta las dos menciones. Toca los ramos de la otra y marca «No lo voy a tomar».');
   return out;
@@ -158,7 +158,7 @@ function planAvanceHTML(p){
 }
 function planFinalHTML(p){
   const plan=p.plan,ramos=plan.tareas.filter(t=>!t.electivo).length,electivos=plan.tareas.length-ramos;
-  if(!plan.tareas.length&&planFaltaMajor())return '<section class="plc-final plc-final-major"><p class="plc-final-rotulo">Elige tu major para ver tu carrera completa</p><p class="plc-final-detalle">Hasta ahora solo tenemos tu plan común. Puedes probar varios y comparar en qué semestre terminas: nada cambia en tu cuenta hasta que digas cuál es el tuyo.</p>'+planAvanceHTML(p)+'</section>';
+  if(!plan.tareas.length&&planFaltaMajor())return `<section class="plc-final plc-final-major"><p class="plc-final-rotulo">Elige tu ${planEleccion()} para ver ${planEleccionEl('tu carrera completa','lo que sigue')}</p><p class="plc-final-detalle">Hasta ahora solo tenemos tu plan común. Puedes probar ${planEleccionEl('varios','más de una')} y comparar en qué semestre terminas: nada cambia en tu cuenta hasta que digas cuál es ${planEleccionEl('el tuyo','la tuya')}.</p>`+planAvanceHTML(p)+'</section>';
   if(!plan.tareas.length)return `<section class="plc-final"><p class="plc-final-rotulo">No te quedan ramos por tomar en esta malla</p>${planAvanceHTML(p)}</section>`;
   if(!plan.pos)return '<section class="plc-final"><p class="plc-final-rotulo">Con estos ajustes no alcanzan los semestres. Sube la carga o quita una pausa.</p></section>';
   const extra=plan.semestres-plan.finMalla;
