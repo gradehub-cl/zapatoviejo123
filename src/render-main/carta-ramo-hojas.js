@@ -74,7 +74,7 @@ const CARTA_ERRORES={
   contacto:'Quita enlaces, correos, teléfonos y redes sociales.',
   lenguaje:'Hay una palabra que no podemos publicar. Cámbiala e intenta de nuevo.',
   profesor:'Escribe el nombre y el apellido de tu profe.',
-  demasiadas:'Tienes muchas cartas en revisión. Espera a que revisemos alguna.',
+  demasiadas:'Llegaste al máximo de cartas por hoy. Sigue mañana.',
 };
 function errorCarta(e){
   const m=/carta: (\w+)/.exec(String(e?.message));
@@ -90,6 +90,8 @@ function cartaEstadoTexto(mia){
   const n=Number(mia.utiles)||0;
   return n?`Tu carta le sirvió a ${n} ${n===1?'persona':'personas'}.`:'Tu carta está lista para quien tome el ramo.';
 }
+// Casi todas quedan publicadas al enviarlas; alguna espera a una persona.
+function cartaEnviadaTexto(d){return d?.mia?.estado==='aprobada'?'Tu carta está lista para quien tome el ramo.':'Recibimos tu carta. La revisamos antes de entregarla.';}
 // Con `porProfe` la carta depende de con quién se tomó: ahí va el nombre.
 function cartaEscribirHTML(r,{nota=null,mia=null,profesor=null,porProfe=false}={}){
   const texto=mia?.texto||'';
@@ -99,7 +101,7 @@ function cartaEscribirHTML(r,{nota=null,mia=null,profesor=null,porProfe=false}={
     ${texto?'':`<div class="carta-ideas">${CARTA_IDEAS.map((t,i)=>`<button type="button" data-carta-idea="${i}">${esc(t.trim())}…</button>`).join('')}</div>`}
     ${porProfe?`<div class="carta-profe"><label for="carta-profe">¿Con qué profe lo tomaste?</label><input type="text" id="carta-profe" maxlength="100" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido" aria-describedby="carta-profe-ayuda carta-error" value="${esc(profesor||'')}"><small id="carta-profe-ayuda">Este ramo cambia según el profe. Usamos el nombre solo para saber a quién entregarla.</small></div>`:''}
     ${nota==null?'':`<label class="carta-opcion"><span>Mostrar mi nota final (${esc(cartaNota(nota))})<small data-carta-firma></small></span><input type="checkbox" role="switch" id="carta-nota"${mia?.mostrar_nota?' checked':''}></label>`}
-    <p class="carta-nota">Tu nombre y tu sección nunca aparecen. La revisamos antes de entregarla${mia?', también si la cambias,':''} y puedes borrarla cuando quieras. No nombres a otras personas.</p>
+    <p class="carta-nota">Tu nombre y tu sección nunca aparecen. Un filtro la revisa al enviarla y puedes borrarla cuando quieras. No nombres a otras personas.</p>
     ${mia?'<button type="button" class="carta-link carta-borrar" data-carta-borrar>Borrar mi carta</button>':''}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-carta-cancelar>Cancelar</button><button type="submit" class="btn-confirm">${mia?'Guardar':'Enviar'}</button></div></form>`;
 }
@@ -162,10 +164,10 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
     const nueva=rpc==='ramo_carta_guardar'&&!mia,decia=enviar.textContent,avion=nueva?cartaAvion(form):null;
     if(nueva)enviar.textContent='Enviando…';
     try{
-      const {error:e}=await cliente.rpc(rpc,{...args,...extra});if(e)throw e;
+      const {data,error:e}=await cliente.rpc(rpc,{...args,...extra});if(e)throw e;
       if(avion)await avion.lista;
       if(currentUser?.id!==cuenta||!form.isConnected)return;
-      avion?.salir();cartaEscrita(r);const dicho=cerrar(true)===true;if(!dicho)showToast(hecho);
+      avion?.salir();cartaEscrita(r);const dicho=cerrar(true)===true;if(!dicho)showToast(typeof hecho==='function'?hecho(data):hecho);
     }catch(e){
       if(!form.isConnected)return;
       avion?.volver();enviar.textContent=decia;error.textContent=errorCarta(e);if(/carta: (largo|contacto|lenguaje)/.test(String(e?.message))){texto.setAttribute('aria-invalid','true');texto.focus();}
@@ -176,7 +178,7 @@ async function abrirCartaRamo(r,{periodo,alVolver=null,desde='cierre'}={}){
   form.onsubmit=e=>{
     e.preventDefault();if(enviar.disabled)return;
     if(!mia&&typeof track==='function')track('carta_escrita',{desde,con_nota:!!nota?.checked});
-    llamar('ramo_carta_guardar',{p_texto:texto.value,p_mostrar_nota:!!nota?.checked,...('profesor' in estado?{p_profesor:profe?profe.value.trim():''}:{})},'Recibimos tu carta. La revisamos antes de entregarla.');
+    llamar('ramo_carta_guardar',{p_texto:texto.value,p_mostrar_nota:!!nota?.checked,...('profesor' in estado?{p_profesor:profe?profe.value.trim():''}:{})},cartaEnviadaTexto);
   };
   const borrar=form.querySelector('[data-carta-borrar]');
   if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu carta?','Nadie más la va a recibir. No se puede deshacer.',()=>llamar('ramo_carta_borrar',{},'Borramos tu carta'),{label:'Borrar',focusCancel:true});
@@ -192,7 +194,7 @@ function abrirPedirCartas(lista,recibida=false){
     abrirPedirCartas(quedan,guardado);return !!guardado;
   }});
   if(lista.length===1&&!recibida)return escribir(lista[0]);
-  caja.innerHTML=`<div class="modal-title">${recibida?'¿Otra más?':'¿De qué ramo quieres escribir?'}</div><p class="carta-bajada">${recibida?'Recibimos tu carta. La revisamos antes de entregarla.':'Cada carta le llega a quien tome ese ramo después de ti.'}</p>
+  caja.innerHTML=`<div class="modal-title">${recibida?'¿Otra más?':'¿De qué ramo quieres escribir?'}</div><p class="carta-bajada">${recibida?'Recibimos tu carta. Gracias por dejarla.':'Cada carta le llega a quien tome ese ramo después de ti.'}</p>
     <div class="rc-cerrados">${lista.map((x,i)=>`<button type="button" data-carta-ramo="${i}"><span>${esc(x.r.nombre)} <small>${esc(x.periodo)}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
   caja.querySelectorAll('[data-carta-ramo]').forEach(b=>b.onclick=()=>escribir(lista[Number(b.dataset.cartaRamo)]));
