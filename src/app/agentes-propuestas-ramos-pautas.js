@@ -105,6 +105,8 @@ async function cargarPropuestasPautaAgente(opts){
       avisarPropuestaAplicada(f.id);
       return false;
     });
+    // Un plan de horario que guardó el agente (src/hojas/planes-agente.js).
+    if(filas.some(f=>f&&f.tipo==='plan'))cargarBundleDiferido('hojas.js').then(ok=>{if(ok)guardarPlanesAgente(filas,usuarioId);});
     // Un programa con reglas se revisa en la misma tarjeta que las
     // ponderaciones: es lo mismo, más las reglas que lo acompañan.
     propuestasPautaAgente=[

@@ -66,7 +66,9 @@ const TOPES={
   // +0,2 KB (31-12-2026): el saneo de los ramos agregados al planificador. main estaba en 355,3.
   // +0,2 KB (01-01-2027): saber si ya se cargó un ramo del semestre que viene, para no
   // seguir preguntando por la toma. Decide qué muestra Inicio al abrir: no se puede diferir.
-  'app.js':355.8*KB,
+  // +0,2 KB (01-01-2027): preguntar si un agente dejó un plan de horario; guardarlo va en
+  // hojas.js. main estaba justo en 355,8.
+  'app.js':356*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -133,7 +135,8 @@ const TOPES={
   // salió de render-agenda.js, que bajó lo mismo.
   // +2,1 KB (31-12-2026): la fecha que vuela a su evaluación, el gráfico que se acerca y
   // el plan que se reacomoda. Al abrir la app solo se suman las llamadas.
-  'hojas.js':47.8*KB,
+  // +0,6 KB (01-01-2027): guardar el plan de horario que dejó un agente; solo se baja si dejó uno.
+  'hojas.js':48.4*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
@@ -208,7 +211,7 @@ const TOPES={
 // −0,9 KB (31-12-2026): la hoja del plan de estudio pasó a hojas.js.
 // +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
 // +0,5 KB (1-1-2027): lo mismo de data.js.
-const TOPE_AL_ABRIR=781.2*KB;
+const TOPE_AL_ABRIR=781.4*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

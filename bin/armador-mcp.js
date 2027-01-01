@@ -58,7 +58,7 @@ const EXPONE = ['BLOQUES_HORARIO', 'DIAS_HORARIO', 'bloquesHorarioDe', 'armadorB
   'requisitosSiglasDe', 'requisitosEquivalencias', 'requisitosDesdeEstado', 'requisitosVigentesUC', 'requisitosTiene', 'avisoDictacionUC',
   'UC_EQUIVALENCIAS_2027', 'codificarHorario', 'URL_HORARIO', 'periodoSiguiente', 'periodoBuscacursosUc', 'proximoNombreLimpio',
   'PROXIMO_SIGLA_RE', 'proximoCuposHora', 'proximoCuposViejos', 'ofertaSeccionesDe', 'ofertaSeccionesFilas', 'ofertaSeccionesRamos', 'ofertaSeccionesBuscar',
-  'SIGLAS_POR_NOMBRE', 'SIGLAS_POR_MALLA'];
+  'SIGLAS_POR_NOMBRE', 'SIGLAS_POR_MALLA', 'copiarHorariosGuardados', 'planConAgente', 'planFirma', 'proximoCuandoTexto', 'PROXIMO_MAX_GUARDADOS', 'PROXIMO_LETRAS_PLAN'];
 
 function armar() {
   const siglas = siglasUC();
@@ -76,6 +76,14 @@ function armar() {
     pieza('src/app/proximo-semestre.js', 'function proximoCuposHora'),
     pieza('src/app/proximo-semestre.js', 'const PROXIMO_CUPOS_VIEJOS_MS'),
     pieza('src/app/proximo-semestre.js', 'function proximoCuposViejos'),
+    pieza('src/app/proximo-semestre.js', 'function proximoLista('),
+    pieza('src/app/proximo-semestre.js', 'function proximoCuandoTexto'),
+    pieza('src/app/proximo-semestre.js', 'const PROXIMO_MAX_GUARDADOS'),
+    pieza('src/app/proximo-semestre.js', 'const PROXIMO_LETRAS_PLAN'),
+    pieza('src/app/persistencia-y-normalizacion.js', 'function siglaRamoValida'),
+    pieza('src/app/persistencia-y-normalizacion.js', 'function copiarHorariosGuardados'),
+    pieza('src/hojas/planes-agente.js', 'function planFirma'),
+    pieza('src/hojas/planes-agente.js', 'function planConAgente'),
     pieza('src/app/compartir-horario.js', 'const URL_HORARIO'),
     pieza('src/app/compartir-horario.js', 'function textoLinkHorario'),
     pieza('src/app/compartir-horario.js', 'function codificarHorario'),

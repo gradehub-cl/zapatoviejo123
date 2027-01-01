@@ -196,13 +196,13 @@ export const HERRAMIENTAS = [
   },
   {
     // `pendiente`: no se ofrece hasta que su SQL esté en producción.
-    nombre: 'ver_opiniones', pendiente: 'agente_opiniones.sql', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
+    nombre: 'ver_opiniones', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
     resumen: 'Lo que dicen los estudiantes de uno o varios ramos: cuántos lo recomiendan, qué tan fácil es, asistencia, etiquetas, las estrellas de cada profe y cómo les fue (promedio y aprobación). Todo agregado: nunca dice quién opinó. Úsala para comparar ramos o profes. No sirve para calificar: eso lo hace la persona en la app.',
     requeridos: ['ramos'],
     args: { ramos: siglas('Siglas (UC) o nombres de los ramos (otras universidades)', 8) },
   },
   {
-    nombre: 'buscar_profesor', pendiente: 'agente_opiniones.sql', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
+    nombre: 'buscar_profesor', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
     resumen: 'En qué ramos ha hecho clases un profe de su universidad, según lo que informaron los estudiantes. Después usa ver_opiniones con esos ramos.',
     requeridos: ['profe'],
     args: { profe: 'nombre o apellido, al menos tres letras' },
@@ -237,6 +237,21 @@ export const HERRAMIENTAS = [
       ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías. De partida pueden topar, con aviso.' },
       campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus, por ejemplo San Joaquín' },
       soloConCupos: { type: 'boolean', description: 'Sin las secciones llenas' },
+      evitarProfes: { type: 'array', maxItems: 15, items: { type: 'string' }, description: 'Profes que prefiere evitar en cualquier ramo, si hay otra sección' },
+      sinPreferencias: { type: 'boolean', description: 'true para no usar las que guardó en mis_preferencias' },
+    },
+  },
+  {
+    nombre: 'mis_preferencias', pendiente: 'agente_preferencias.sql', titulo: 'Recordar cómo le gusta su horario', tipo: 'preferencia', toma: true,
+    resumen: 'Ve y guarda lo que la persona quiere siempre en su horario: días libres, hora de entrada y salida, horas ocupadas, profes que prefiere evitar. armar_horarios las usa solas. Guarda solo lo que diga que quiere siempre, no lo de una vez. Sin datos, muestra lo guardado. Lo que mandes reemplaza esa preferencia; el resto queda igual.',
+    args: {
+      diasLibres: { ...diasSemana, description: 'Días sin clases' }, desde: 'entrar no antes de esta hora, HH:MM', hasta: 'salir no después de esta hora, HH:MM',
+      bloqueos: { type: 'array', maxItems: 30, description: 'Horas ocupadas todas las semanas', items: { type: 'object', properties: { dia: { type: 'string' }, desde: { type: 'string', description: 'HH:MM' }, hasta: { type: 'string', description: 'HH:MM' } }, required: ['dia', 'desde', 'hasta'] } },
+      evitarProfes: { type: 'array', maxItems: 15, items: { type: 'string' }, description: 'Nombre y apellido de cada profe' },
+      prioridad: { type: 'string', enum: ['dias', 'ventanas', 'profes'], description: 'Qué le importa más' },
+      campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus' },
+      ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías' },
+      olvidar: { type: 'array', maxItems: 8, items: { type: 'string' }, description: 'Preferencias que ya no quiere, por ejemplo ["desde"], o ["todo"]' },
     },
   },
   {
@@ -251,6 +266,17 @@ export const HERRAMIENTAS = [
     nombre: 'ver_planes', titulo: 'Ver horarios guardados', tipo: 'lectura', toma: true,
     resumen: 'Los horarios que guardó en el armador (Plan A, Plan B…) y su próxima toma de ramos. Con «plan» trae el horario completo, los cupos de cada sección, cuáles siguen en la oferta y en qué orden inscribir lo que falta. Úsala el día de la toma.',
     args: { plan: 'opcional: nombre del plan' },
+  },
+  {
+    nombre: 'guardar_plan', pendiente: 'agente_planes.sql', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
+    resumen: 'Guarda un horario como Plan A a D, o edita uno que ya tiene: cambiar una sección, sumar o sacar ramos, ponerle nombre. Aparece en la app al abrirla, con «Deshacer». Úsala cuando la persona diga que quiere guardarlo o cambiarlo, con las secciones que eligió. Hasta 4 planes. No inscribe. UC, y Comercial de la UAndes.',
+    args: {
+      plan: 'opcional: nombre del plan que se edita (ver_planes). Sin esto se guarda uno nuevo.',
+      nombre: 'opcional: nombre para el plan. Sin esto, la letra libre que sigue.', periodo: periodoToma,
+      secciones: { type: 'array', maxItems: 8, description: 'En un plan nuevo, todas. Al editar, solo las que cambian o se suman: el resto queda igual.', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
+      quitar: siglas('Al editar, los ramos que salen del plan', 8),
+      aceptaTopes: { type: 'boolean', description: 'true solo si la persona ya sabe que topan dos clases y lo quiere igual' },
+    },
   },
   {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los
