@@ -6,8 +6,8 @@
 // traduce lo que pide un agente (horas, días, nombres) a las preferencias de ese
 // motor, y su respuesta a texto que se pueda leer sin conocer los módulos.
 //
-// Nada de esto inscribe ni guarda: un horario se lleva a la app con su link
-// (gradehub.cl/horario) y ahí la persona lo ajusta y lo guarda.
+// Nada de esto inscribe. guardar_plan deja un plan pendiente y la app lo guarda al
+// abrirse; lo demás se lleva con su link (gradehub.cl/horario).
 import crearArmador from './armador-datos.js';
 import motorCompartido from '../../engine.js';
 import { leerFechasUC, terminoUC } from '../fechas-uc.js';
@@ -38,7 +38,9 @@ const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u03
 // notaDe(ramo,ramos,tenant), siglaDeRamo, normBusqueda, mallas, hoy, ahora }
 export async function consultarToma(nombre, args, estado, io) {
   try {
-    return await HACER[nombre](args, contexto(estado, io));
+    const c = contexto(estado, io);
+    if (args.plan || ['ver_planes', 'guardar_plan'].includes(nombre)) await sumarPendientes(c, nombre === 'guardar_plan');
+    return await HACER[nombre](args, c);
   } catch (e) {
     if (e instanceof ErrorToma) return { error: e.message };
     if (e && e.name === 'TimeoutError') return { error: 'La oferta de ramos tardó demasiado en responder. Intenta de nuevo en un momento.' };
@@ -605,7 +607,21 @@ async function buscarOfg(args, c) {
 }
 
 // ── ver_planes ──────────────────────────────────────────────────────────────
-function planesDe(c) { return (Array.isArray(c.estado.horariosGuardados) ? c.estado.horariosGuardados : []).filter(g => g && Array.isArray(g.ramos) && Array.isArray(g.bloques)); }
+// Lo que guardó un agente y la app todavía no recoge se muestra como va a quedar: si
+// no, acaba de guardar un plan y al mirarlo no está. Aplica la misma regla de la app.
+async function sumarPendientes(c, exigir) {
+  const r = await c.io.rpc('listar_propuestas_agente', { p_token: c.io.token }).catch(() => null), filas = r && r.ok ? await r.json().catch(() => null) : null;
+  if (!Array.isArray(filas) && exigir) falla('No se pudo leer lo que ya guardaste. Intenta de nuevo en un momento.');
+  c.enApp = planesDe(c);
+  c.pendientes = new Map();
+  let lista = c.enApp;
+  for (const f of (filas || []).filter(x => x && x.tipo === 'plan').reverse()) {
+    const x = c.a.planConAgente(lista, f.contenido);
+    if (x.lista) { lista = x.lista; c.pendientes.set(x.plan.id, f.contenido.base || null); }
+  }
+  c.planes = lista;
+}
+function planesDe(c) { return c.planes || c.a.copiarHorariosGuardados(c.estado.horariosGuardados); }
 function planDe(c, nombre) {
   const planes = planesDe(c), q = plano(nombre), hallados = planes.filter(g => plano(g.nombre) === q);
   if (hallados.length === 1) return hallados[0];
@@ -613,7 +629,7 @@ function planDe(c, nombre) {
 }
 async function verPlanes(args, c) {
   const planes = planesDe(c), toma = proximaToma(c);
-  const resumen = g => ({ nombre: g.nombre, periodo: g.periodo, ...(g.manual ? { armadoAMano: true } : {}), ramos: g.ramos.map(r => ({ sigla: r.sigla, nombre: r.nombre, seccion: r.seccion ?? null, nrc: r.nrc ?? null, ...((g.inscritos || []).includes(r.sigla) ? { inscrito: true } : {}) })) });
+  const resumen = g => ({ nombre: g.nombre, ...(c.pendientes.has(g.id) ? { seGuardaAlAbrirLaApp: true } : {}), periodo: g.periodo, ...(g.manual ? { armadoAMano: true } : {}), ramos: g.ramos.map(r => ({ sigla: r.sigla, nombre: r.nombre, seccion: r.seccion ?? null, nrc: r.nrc ?? null, ...((g.inscritos || []).includes(r.sigla) ? { inscrito: true } : {}) })) });
   if (!args.plan) return { planes: planes.map(resumen), proximaToma: toma, nota: planes.length ? 'Con «plan» (su nombre) ves el horario y los cupos de ahora.' : 'No tiene horarios guardados en el armador. Puedes armar uno con armar_horarios.' };
   const g = planDe(c, args.plan), tabla = c.a.bloquesHorarioDe(c.tenant, c.estado.carrera);
   const modulos = tabla ? Object.fromEntries(tabla.bloques.map(b => [b.etiqueta, [b.inicio, b.fin]])) : c.a.armadorModulosValidos(c.tenant);
@@ -630,6 +646,79 @@ async function verPlanes(args, c) {
   const link = linkDe(c, g.periodo, g.ramos, bloques);
   const topes = unicos(g.ramos.flatMap((r, i) => topesTexto(c, c.a.optTopesCon(bloques.filter(b => b.sigla === r.sigla), bloques.filter(b => g.ramos.slice(i + 1).some(o => o.sigla === b.sigla))), modulos, r.sigla)));
   return { ...salida, ...diasDe(c, bloques), ...(topes.length ? { topes } : {}), ...lecturaDe(conCupos ? c : { ...c, oferta: null }, filas), ...(orden.length ? { inscribirEnEsteOrden: orden } : {}), proximaToma: toma, ...(link ? { link } : {}) };
+}
+
+// ── guardar_plan ────────────────────────────────────────────────────────────
+// Crea o edita un plan del armador. Cada sección se busca de nuevo en la oferta y el
+// plan queda con la misma forma que si lo guardara la persona en la app.
+async function guardarPlan(args, c) {
+  if (!conOferta(c)) falla(SOLO_UC);
+  const viejo = args.plan ? planDe(c, args.plan) : null, modulos = modulosDe(c);
+  if (viejo && viejo.manual) falla(`«${viejo.nombre}» está armado a mano: se cambia en la app.`);
+  if (viejo && args.periodo && periodoDe(c, args.periodo) !== viejo.periodo) falla(`«${viejo.nombre}» es de ${viejo.periodo}: para otro período, guarda uno nuevo.`);
+  const periodo = viejo ? viejo.periodo : periodoDe(c, args.periodo), nombre = String(args.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const pedidas = lasDe(args.secciones, 'secciones').map(x => ({ sigla: siglaValida(c, x && x.ramo), x }));
+  const quitar = lasDe(args.quitar, 'quitar').map(s => siglaValida(c, s)), antes = viejo ? viejo.ramos : [], cambian = pedidas.map(y => y.sigla);
+  if (unicos(cambian).length !== cambian.length) falla('Cada ramo va una sola vez en «secciones».');
+  if (!viejo && !pedidas.length) falla('Indica las secciones del plan en «secciones», o el «plan» que quieres cambiar.');
+  if (viejo && !pedidas.length && !quitar.length && !nombre) falla('Di qué cambiar: «secciones», «quitar» o «nombre».');
+  for (const s of quitar) if (!antes.some(r => r.sigla === s) || cambian.includes(s)) falla(cambian.includes(s) ? `${s} está en «quitar» y en «secciones».` : `${s} no está en «${viejo ? viejo.nombre : 'el plan'}».`);
+  if (nombre && planesDe(c).some(g => g !== viejo && plano(g.nombre) === plano(nombre))) falla(`Ya tiene un plan llamado «${nombre}». Para cambiarlo, ponlo en «plan».`);
+  if (!viejo && planesDe(c).length >= c.a.PROXIMO_MAX_GUARDADOS) falla(`Ya tiene ${c.a.PROXIMO_MAX_GUARDADOS} planes, el máximo: ${planesDe(c).map(g => g.nombre).join(', ')}. Pregúntale cuál cambiar y ponlo en «plan», o que borre uno en la app.`);
+  const orden = [...antes.map(r => r.sigla).filter(s => !quitar.includes(s)), ...cambian.filter(s => !antes.some(r => r.sigla === s))];
+  if (!orden.length) falla('El plan quedaría sin ramos. Borrar un plan se hace en la app.');
+  if (orden.length > MAX_RAMOS) falla(`Hasta ${MAX_RAMOS} ramos por plan.`);
+
+  const filas = await ofertaDe(c, periodo, orden), avisos = [];
+  const partes = orden.map(sigla => {
+    const p = pedidas.find(y => y.sigla === sigla), ya = antes.find(r => r.sigla === sigla), q = p ? p.x : ya;
+    const f = filas.find(y => y.sigla === sigla && (q.nrc != null ? Number(y.nrc) === Number(q.nrc) : Number(y.seccion) === Number(q.seccion)));
+    if (!f && p) falla(`No encontré esa sección de ${sigla} en ${nombrePeriodo(periodo)}. Revisa ver_secciones.`);
+    // Lo que no se tocó y ya no está en la oferta se conserva como estaba.
+    if (!f) { avisos.push(`La sección ${ya.seccion} de ${sigla} ya no está en la oferta: quedó como estaba.`); return { ramo: ya, bloques: viejo.bloques.filter(b => b.sigla === sigla) }; }
+    const h = c.a.armadorBloquesSeccion(f), clave = y => JSON.stringify(c.a.armadorBloquesSeccion(y).bloques), libres = c.a.armadorCupos(f).libres;
+    if (!h.bloques.length) falla(`La sección ${f.seccion} de ${sigla} no tiene horario publicado: no se puede guardar en un plan.`);
+    if (h.falta) avisos.push(`${sigla} no tiene publicado todo su horario: puede topar.`);
+    if (libres === 0) avisos.push(`La sección ${f.seccion} de ${sigla} está sin cupos.`);
+    return {
+      ramo: { sigla, nombre: c.a.proximoNombreLimpio(f.nombre), seccion: Number(f.seccion), nrc: Number(f.nrc), profesores: (f.profesores || []).slice(0, 3),
+        otras: filas.filter(y => y.sigla === sigla && y !== f && c.a.armadorCupos(y).libres !== 0 && clave(y) === clave(f)).slice(0, 5).map(y => ({ seccion: Number(y.seccion), nrc: Number(y.nrc) })) },
+      bloques: h.bloques.map(b => ({ sigla, dia: b.dia, modulo: b.modulo, tipo: b.tipo, fijo: b.fijo })),
+    };
+  });
+  const bloques = partes.flatMap(x => x.bloques), encima = (soloClases) => unicos(partes.flatMap((x, i) => topesTexto(c, c.a.optTopesCon(x.bloques, partes.slice(i + 1).flatMap(y => y.bloques)).filter(t => soloClases === (t.suyo !== 'ayu' && t.tipo !== 'ayu')), modulos, x.ramo.sigla)));
+  const chocan = encima(true), topes = encima(false);
+  if (chocan.length && args.aceptaTopes !== true) falla(`No lo guardé porque topan clases: ${chocan.join('; ')}. Si la persona lo quiere igual, repite con «aceptaTopes» en true.`);
+  const alternativas = c.a.armadorAlternativas(filas, { ramos: partes.map(x => ({ sigla: x.ramo.sigla, secciones: [x.ramo, ...x.ramo.otras] })), bloques }, {});
+  const porDia = c.a.DIAS_HORARIO.map(([d]) => [...new Set(bloques.filter(b => b.dia === d && b.fijo).map(b => b.modulo))].sort((x, y) => x - y)).filter(m => m.length);
+  const libre = () => 'Plan ' + c.a.PROXIMO_LETRAS_PLAN.find(l => !planesDe(c).some(g => plano(g.nombre) === 'plan ' + l.toLowerCase()));
+  const cambio = {
+    plan: {
+      id: viejo ? viejo.id : 'ag' + crypto.randomUUID().replace(/-/g, ''), nombre: nombre || (viejo ? viejo.nombre : libre()), periodo, creado: new Date(c.io.ahora).toISOString(),
+      // Un día libre guardado que ahora tiene clases dejó de serlo.
+      diasLibres: (viejo ? viejo.diasLibres : []).filter(d => !bloques.some(b => b.fijo && b.dia === d)),
+      ramos: partes.map(x => ({ ...x.ramo, ...(alternativas[x.ramo.sigla] ? { planB: alternativas[x.ramo.sigla].map(o => ({ seccion: o.secciones[0].seccion, nrc: o.secciones[0].nrc, cuando: c.a.proximoCuandoTexto(o.bloques) })) } : {}) })),
+      bloques, diasFijos: porDia.length, ventanas: porDia.reduce((t, m) => t + m[m.length - 1] - m[0] + 1 - m.length, 0),
+    },
+    // La firma es la del plan que tiene la app, no la de un cambio que aún no recoge.
+    base: viejo ? (c.enApp.some(g => g.id === viejo.id) ? c.a.planFirma(c.enApp.find(g => g.id === viejo.id)) : null) : null,
+    ...(nombre ? { renombra: true } : {}),
+  };
+  const suelta = (viejo ? viejo.inscritos : []).filter(s => !cambio.plan.ramos.some(r => r.sigla === s && r.nrc === viejo.ramos.find(y => y.sigla === s).nrc));
+  if (suelta.length) avisos.push(`${lista(suelta)} estaba marcado como inscrito y cambió: ese cambio hay que hacerlo también en la universidad.`);
+  if (!c.a.copiarHorariosGuardados([cambio.plan]).length) falla('Ese plan no se puede guardar. Ármalo con armar_horarios y prueba de nuevo.');
+  const r = await c.io.rpc('guardar_plan_agente', { p_token: c.io.token, p_cambio: cambio }), cuerpo = await r.json().catch(() => null);
+  if (!r.ok || typeof cuerpo !== 'string') {
+    const texto = String((cuerpo && cuerpo.message) || '');
+    falla(/^(Propuesta inválida|La conexión)/.test(texto) ? texto : 'No se pudo guardar el plan. Intenta de nuevo en un momento.');
+  }
+  const link = linkDe(c, periodo, cambio.plan.ramos, bloques);
+  return {
+    guardado: cambio.plan.nombre, periodo: nombrePeriodo(periodo), ...(viejo ? { antes: { nombre: viejo.nombre, secciones: antes.map(y => ({ ramo: y.sigla, nrc: y.nrc })) } } : {}),
+    ramos: cambio.plan.ramos.map(y => ({ sigla: y.sigla, nombre: y.nombre, seccion: y.seccion, nrc: y.nrc, horario: horarioTexto(c, bloques.filter(b => b.sigla === y.sigla), modulos) })),
+    ...diasDe(c, bloques), ventanas: cambio.plan.ventanas, ...(chocan.length || topes.length ? { topes: [...chocan, ...topes] } : {}), ...(avisos.length ? { avisos } : {}), ...lecturaDe(c, filas), ...(link ? { link } : {}),
+    nota: 'Aparece en sus planes al abrir GradeHub con la última versión, con aviso y «Deshacer». Di los «topes» y «avisos». Para volver atrás, usa guardar_plan con lo de «antes». No inscribe: eso es en el portal de su universidad.',
+  };
 }
 
 // ── fechas_pruebas ──────────────────────────────────────────────────────────
@@ -677,4 +766,4 @@ async function fechasPruebas(args, c) {
   };
 }
 
-const HACER = { fechas_pruebas: fechasPruebas, buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };
+const HACER = { fechas_pruebas: fechasPruebas, buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, guardar_plan: guardarPlan, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };

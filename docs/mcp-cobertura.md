@@ -51,8 +51,9 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 ## Toma de ramos
 
 Leen la misma oferta y usan el mismo motor de la app (`functions/mcp/toma.js`; el motor
-llega como módulo con `bin/armador-mcp.js`, que lo genera en el deploy). Nada inscribe
-ni guarda: el horario se lleva a la app con el link de `gradehub.cl/horario`.
+llega como módulo con `bin/armador-mcp.js`, que lo genera en el deploy). Nada inscribe.
+Un plan es una simulación, no un dato del semestre: por eso es lo único que entra sin
+revisión previa (lo pidió Lucas el 2027-01-01), siempre con «Deshacer».
 
 | Acción en la app | Herramienta | Estado |
 |---|---|---|
@@ -63,7 +64,8 @@ ni guarda: el horario se lleva a la app con el link de `gradehub.cl/horario`.
 | Fechas de pruebas de un horario | `fechas_pruebas` | ✅ UC, con los mismos topes de lectura que la app |
 | Armar el próximo semestre | `armar_horarios` | ✅ UC y Comercial UAndes. Búsqueda más corta que la de la app: si se corta, lo dice |
 | Horarios guardados, sus cupos y próxima toma | `ver_planes` | ✅ lectura |
-| Guardar un plan en el armador | — | 🟡 con el link: la persona elige y guarda en la app |
+| Guardar o editar un plan del armador | `guardar_plan` | ⏳ escrita y oculta (`pendiente`) hasta aplicar `supabase/agente_planes.sql`. Entra sola al abrir la app, con aviso y «Deshacer»; si la persona cambió el plan, manda lo suyo |
+| Borrar un plan | — | 🚫 destructivo; se hace en la app |
 | Inscribir ramos | — | 🚫 es en el portal de la universidad |
 | Armar a mano (U sin oferta publicada) | — | ⏳ solo en la app |
 | Opiniones y dificultad de un ramo o profe | `ver_opiniones`, `buscar_profesor` | ⏳ escritas y ocultas (`pendiente`) hasta aplicar `supabase/agente_opiniones.sql` |

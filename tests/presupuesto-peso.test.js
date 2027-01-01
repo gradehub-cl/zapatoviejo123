@@ -133,7 +133,8 @@ const TOPES={
   // salió de render-agenda.js, que bajó lo mismo.
   // +2,1 KB (31-12-2026): la fecha que vuela a su evaluación, el gráfico que se acerca y
   // el plan que se reacomoda. Al abrir la app solo se suman las llamadas.
-  'hojas.js':47.8*KB,
+  // +0,6 KB (01-01-2027): guardar el plan de horario que dejó un agente; solo se baja si dejó uno.
+  'hojas.js':48.4*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,

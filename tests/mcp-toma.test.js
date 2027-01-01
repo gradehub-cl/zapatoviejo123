@@ -48,7 +48,7 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
         b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export const POR_ELEGIR_UC={};export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
       } }] });
     const { onRequestPost } = await import(pathToFileURL(path.join(dir, 'ruta.mjs')).href);
-    let quien = 'uc', pedidos = [], caida = false, conSql = true;
+    let quien = 'uc', pedidos = [], caida = false, conSql = true, bandeja = [];
     global.fetch = async (url, op = {}) => {
       if (String(url).startsWith('https://registration9.uc.cl/')) {
         assert(!url.includes(enlace)); const nrc = url.match(/Number=(\d+)/)[1], dia = (t, d, h) => ({ meetingTime: { startDate: d, endDate: d, meetingTypeDescription: t, beginTime: h } });
@@ -61,6 +61,12 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
         const a = JSON.parse(op.body); assert.equal(a.p_token, enlace);
         return conSql ? json({ ramos: (a.p_ramos || []).map(ramo => ({ ramo, resumen: ramo === 'FIS1514' ? OPINION : { disponible: false } })), dificultad: a.p_ramos && a.p_ramos.includes('FIS1514') ? [{ clave: 'FIS1514', total: 20, promedio: 4.8, aprueban: 80, diferencia: -0.3 }] : [], profe: a.p_profe ? [{ ramo_clave: 'fis1514', docente: 'Rojas Ana', periodo: '2026-2' }] : [] })
           : new Response('{"code":"PGRST202"}', { status: 404 });
+      }
+      if (ruta === 'listar_propuestas_agente') return json(bandeja.slice().reverse());
+      if (ruta === 'guardar_plan_agente') {
+        const a = JSON.parse(op.body); assert.equal(a.p_token, enlace);
+        bandeja = [...bandeja.filter(f => f.contenido.plan.id !== a.p_cambio.plan.id), { tipo: 'plan', contenido: a.p_cambio }];
+        return json('11111111-2222-4333-8444-555555555555');
       }
       pedidos.push([ruta, op.method || 'GET']);
       if (caida) return new Response('no', { status: 500 });
@@ -194,6 +200,24 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
     r = await pedir('ver_planes'); assert.equal(r.planes[0].nombre, 'Plan A'); assert.equal(pedidos.length, 0);
     r = await pedir('ver_planes', { plan: 'plan a' }); assert.equal(r.ramos[0].cupos, 30); assert.equal(r.ramos[1].yaNoEstaEnLaOferta, true); assert.match(r.link, /#1\.uc\.2027-1/);
     assert.match((await pedir('ver_planes', { plan: 'B' })).error, /Plan A/);
+
+    // guardar_plan: nuevo, editado dos veces antes de abrir la app, y lo que no se guarda
+    const guardar = (x, cuenta) => pedir('guardar_plan', { periodo: '2027-1', ...x }, cuenta), sec = (ramo, seccion) => ({ ramo, seccion });
+    r = await guardar({ secciones: [sec('MAT1620', 1), sec('FIS1514', 2)] });
+    assert.equal(r.guardado, 'Plan B'); assert.equal(r.antes, undefined); assert.match(r.link, /MAT1620/);
+    let cambio = bandeja[0].contenido; assert.equal(cambio.base, null); assert.deepEqual(cambio.plan.ramos.map(x => x.nrc), [101, 202]); assert.equal(cambio.plan.diasFijos, 5);
+    r = await pedir('ver_planes'); assert.deepEqual(r.planes.map(x => [x.nombre, x.seGuardaAlAbrirLaApp]), [['Plan A', undefined], ['Plan B', true]]);
+    r = await pedir('guardar_plan', { plan: 'plan b', quitar: ['FIS1514'], secciones: [sec('MUC701', 1)], nombre: 'Con música' });
+    assert.equal(bandeja.length, 1); assert.equal(bandeja[0].contenido.base, null); assert.deepEqual(r.ramos.map(x => x.sigla), ['MAT1620', 'MUC701']); assert.deepEqual(r.antes.secciones.map(x => x.nrc), [101, 202]);
+    // lo que no se tocó y salió de la oferta queda igual; la firma es la del plan de la app
+    r = await pedir('guardar_plan', { plan: 'Plan A', secciones: [sec('FIS1514', 2)] });
+    assert.match(r.avisos[0], /ya no está en la oferta/); cambio = bandeja[1].contenido; assert.equal(cambio.plan.id, 'a'); assert.match(cambio.base, /FIS1514201\|ICS1513999/); assert.equal(cambio.plan.ramos[1].nrc, 999);
+    r = await guardar({ secciones: [sec('MAT1620', 1), sec('FIS1514', 1)] }); assert.match(r.error, /topan clases.*lunes/); assert.equal(bandeja.length, 2);
+    r = await guardar({ secciones: [sec('MAT1620', 1), sec('FIS1514', 1)], aceptaTopes: true }); assert.equal(r.guardado, 'Plan B'); assert(r.topes.length);
+    await guardar({ secciones: [sec('FIL188', 1)] });
+    for (const [x, texto] of [[{ secciones: [sec('FIL188', 1)] }, /4 planes/], [{}, /secciones/], [{ plan: 'Plan Z', secciones: [sec('FIL188', 1)] }, /No encontré ese plan/], [{ plan: 'Plan A', quitar: ['FIS1514', 'ICS1513'] }, /sin ramos/],
+      [{ plan: 'Plan A', quitar: ['MUC701'] }, /no está en/], [{ plan: 'Plan A', nombre: 'con musica' }, /Ya tiene un plan/], [{ plan: 'Plan A' }, /Di qué cambiar/], [{ plan: 'Plan A', secciones: [sec('FIS1514', 77)] }, /No encontré esa sección/]]) assert.match((await guardar(x)).error, texto);
+    assert.match((await guardar({ secciones: [sec('MAT1620', 1)] }, 'fen')).error, /solo para la UC/); bandeja = [];
 
     const deploy = leer('.github/workflows/deploy.yml');
     assert(/node bin\/armador-mcp\.js/.test(deploy) && deploy.includes('functions/mcp/armador-datos.js') && deploy.includes('functions/mcp/toma.js'));

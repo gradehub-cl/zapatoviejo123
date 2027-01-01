@@ -253,6 +253,17 @@ export const HERRAMIENTAS = [
     args: { plan: 'opcional: nombre del plan' },
   },
   {
+    nombre: 'guardar_plan', pendiente: 'agente_planes.sql', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
+    resumen: 'Guarda un horario como Plan A a D, o edita uno que ya tiene: cambiar una sección, sumar o sacar ramos, ponerle nombre. Aparece en la app al abrirla, con «Deshacer». Úsala cuando la persona diga que quiere guardarlo o cambiarlo, con las secciones que eligió. Hasta 4 planes. No inscribe. UC, y Comercial de la UAndes.',
+    args: {
+      plan: 'opcional: nombre del plan que se edita (ver_planes). Sin esto se guarda uno nuevo.',
+      nombre: 'opcional: nombre para el plan. Sin esto, la letra libre que sigue.', periodo: periodoToma,
+      secciones: { type: 'array', maxItems: 8, description: 'En un plan nuevo, todas. Al editar, solo las que cambian o se suman: el resto queda igual.', items: { type: 'object', properties: deUnRamo, required: ['ramo'] } },
+      quitar: siglas('Al editar, los ramos que salen del plan', 8),
+      aceptaTopes: { type: 'boolean', description: 'true solo si la persona ya sabe que topan dos clases y lo quiere igual' },
+    },
+  },
+  {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).

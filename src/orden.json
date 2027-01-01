@@ -197,6 +197,7 @@
     "src/hojas/carta-avion.js",
     "src/hojas/carta-ramo.js",
     "src/hojas/anotar-escribiendo.js",
+    "src/hojas/planes-agente.js",
     "src/hojas/fin-de-archivo.js"
   ],
   "herramientas.js": [
