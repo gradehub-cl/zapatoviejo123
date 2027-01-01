@@ -48,7 +48,10 @@ const enAlgunaMalla=new Set(Object.values(M).flatMap(c=>Object.values(c).flat())
 // cada una dice qué falta comprobar. Si se resuelve, se saca de acá.
 // ("Civilización Contemporánea II" estuvo acá hasta el 2026-09-25: el CORE dura
 // dos semestres y la malla dibuja uno. Ya va en 2° de Comercial.)
-const FUERA_DE_MALLA={};
+const FUERA_DE_MALLA={
+  'Liderazgo':'Ramo de la Escuela de Gobierno (LID100) que aparece en la intranet de la UAI y no en la malla pública',
+  'Literatura y Humanidades I':'La malla lo nombra sin número (3er semestre) y la intranet de la UAI como «I» (CORE201): mismo programa',
+};
 const huerfanas=presets.filter(p=>!enAlgunaMalla.has(p)&&!FUERA_DE_MALLA[p]);
 chk('cada pauta UAI corresponde a un ramo de alguna malla'+(huerfanas.length?' → '+huerfanas.join(' · '):''),
   presets.length>0 && huerfanas.length===0);
