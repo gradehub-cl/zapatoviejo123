@@ -71,7 +71,7 @@ function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
       <ul class="adm-hoy-lista" data-hoy-decide>${decide.join('')}</ul></section>
     <section class="adm-tarjeta admin-denuncias" id="admin-denuncias" aria-label="Denuncias de contenido" hidden><h3>Denuncias</h3></section>
     <section class="adm-tarjeta admin-denuncias" id="admin-denuncias-usuarios" aria-label="Denuncias de usuarios" hidden><h3>Denuncias de usuarios</h3></section>
-    <section class="adm-hoy-grupo adm-comentarios" id="admin-cartas" aria-labelledby="adm-hoy-cartas" hidden><h3 id="adm-hoy-cartas">Cartas por aprobar <span class="adm-hoy-cuenta" data-hoy-cuenta="cartas"></span></h3><div data-cartas-lista></div></section>
+    <section class="adm-hoy-grupo adm-comentarios" id="admin-cartas" aria-labelledby="adm-hoy-cartas" hidden><h3 id="adm-hoy-cartas">Cartas al que viene <span class="adm-hoy-cuenta" data-hoy-cuenta="cartas"></span></h3><div data-cartas-lista></div></section>
     ${cobra?`<section class="adm-hoy-grupo" aria-labelledby="adm-hoy-cobra"><h3 id="adm-hoy-cobra">Revisa y cobra</h3><ul class="adm-hoy-lista">${cobra}</ul></section>`:''}
     <section class="adm-hoy-grupo adm-comentarios" id="admin-comentarios" aria-labelledby="adm-hoy-comentarios" hidden><h3 id="adm-hoy-comentarios">Comentarios <span class="adm-hoy-cuenta" data-hoy-cuenta="comentarios"></span></h3><div data-comentarios-lista></div></section>
     <div class="adm-hoy-vacio" data-hoy-vacio hidden><span aria-hidden="true">✓</span><b>Nada espera por ti</b><small>Postulaciones, centros, denuncias, cobros y comentarios al día.</small></div>

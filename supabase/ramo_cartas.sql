@@ -3,8 +3,11 @@
 -- sección, a quien tiene ese ramo en un período posterior.
 --
 -- Reglas que viven acá y no en la app:
---   · Nada llega sin que una persona del equipo apruebe ese texto exacto
---     (columna `version`). Editar una carta la devuelve a revisión.
+--   · La carta que pasa el filtro se aprueba sola (Lucas, 2027-01-01). El equipo
+--     la ve en el panel y la puede quitar. Espera a una persona solo si habla de
+--     algo delicado (ramo_carta_delicada) o si el equipo ya la había quitado o la
+--     habían reportado: corregirla no la vuelve a publicar sola.
+--   · Cada decisión del panel es sobre un texto exacto (columna `version`).
 --   · La nota final la lee el servidor del semestre archivado, y solo si quien
 --     escribe la quiso mostrar. La app nunca la manda.
 --   · Una carta solo llega si al menos cinco cuentas terminaron ese ramo en ese
@@ -53,6 +56,8 @@ create table if not exists public.ramo_cartas (
 alter table public.ramo_cartas add column if not exists profesor text;
 alter table public.ramo_cartas drop constraint if exists ramo_cartas_profesor_check;
 alter table public.ramo_cartas add constraint ramo_cartas_profesor_check check (char_length(profesor) between 5 and 100);
+-- Retenida: aunque pase el filtro, la decide una persona.
+alter table public.ramo_cartas add column if not exists retenida boolean not null default false;
 create index if not exists ramo_cartas_ramo_idx on public.ramo_cartas (tenant, ramo_clave) where estado = 'aprobada';
 create index if not exists ramo_cartas_cola_idx on public.ramo_cartas (actualizada) where estado in ('pendiente','reportada');
 create index if not exists ramo_cartas_revisor_idx on public.ramo_cartas (revisada_por) where revisada_por is not null;
@@ -94,9 +99,16 @@ begin
 end;
 $$;
 
--- Lo que nunca entra a la cola. Lo demás lo decide una persona en el panel.
--- Devuelve el motivo o null. Los insultos van anclados al inicio de la palabra
--- para no rechazar «cálculo», «disputa» ni «computación».
+-- El texto como lo compara el filtro: sin tildes, sin letras repetidas («puuta»)
+-- y con los números que se usan de letra («m1erda») vueltos letra.
+create or replace function public.ramo_carta_plano(p_texto text)
+returns text language sql immutable set search_path = '' as $$
+  select regexp_replace(translate(public.profesor_normalizar(p_texto), '01345', 'oieas'), '([a-z])\1+', '\1', 'g');
+$$;
+
+-- Lo que nunca se publica. Devuelve el motivo o null. Las palabras van ancladas al
+-- inicio para no rechazar «cálculo», «disputa», «computación» ni «caguama», y las
+-- que también son inocentes («pico», «raja», «tonta») quedan fuera a propósito.
 create or replace function public.ramo_carta_motivo(p_texto text)
 returns text language sql immutable set search_path = '' as $$
   select case
@@ -105,8 +117,16 @@ returns text language sql immutable set search_path = '' as $$
     when p_texto ~ '@' then 'contacto'
     when p_texto ~ '[0-9]([ .-]?[0-9]){8,}' then 'contacto'
     when p_texto ~* '\m(instagram|whatsapp|wsp|telegram|tiktok|discord)\M' then 'contacto'
-    when public.profesor_normalizar(p_texto) ~ '(^| )(wn|wna|weon|weona|hueon|huevon|aweona|ql|qlo|qla|culiao|culia|culiad|ctm|csm|ptm|conchetu|conchesu|maricon|maraco|puta|puto|imbecil|idiota|estupid|pendej|nazi|violador|pedofil|acosador|abusador|ladron|corrupt|drogadict|borrach)[a-z]*( |$)' then 'lenguaje'
-  end;
+    when public.profesor_normalizar(p_texto) ~ v.fuertes or public.ramo_carta_plano(p_texto) ~ v.fuertes then 'lenguaje'
+  end
+  from (select '(^| )((wn|wna|wea|weas|ql|qlo|qla|ctm|csm|ptm|culo|culos|chucha|chuchas|verga|cagar|cagada|cagadas|cagado|cagados|cagon|cagones|mamon|mamona|mamones|perkin|perkins|porno|fuck|fucking|shit|bitch|concha (de )?(su|tu) madre|hij[oa]s? de (puta|perra)|maric(a|as|on|ona|ones)|marak[oa]?|zorras?)|(weon|hueon|huevon|aweon|ahueon|ahuevon|awebon|weveo|hueveo|culia|conchetu|conchesu|conchadesu|conchatu|mierd|maraco|puta|puto|putit|imbecil|idiota|estupid|pendej|violador|pedofil|acosador|abusador|drogadict|borrach)[a-z]*)( |$)'::text as fuertes) v;
+$$;
+
+-- Temas que un filtro no sabe juzgar (una acusación, alguien que lo está pasando
+-- mal): no se rechazan, pero los lee una persona antes de llegar.
+create or replace function public.ramo_carta_delicada(p_texto text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.ramo_carta_plano(p_texto) ~ '(^| )(acos(o|os|a|an|ar|aba|ado|ada)|abus(o|os) (sexual|de poder)|abuso|abusos|denunci[a-z]*|funa|funar|funado|funada|funaron|suicid[a-z]*|matarme|sobornos?|ladron[a-z]*|corrupt[a-z]*|nazi[a-z]*|discrimin[a-z]*|machista|machistas|racista|racistas|vender? pruebas|pruebas filtradas)( |$)';
 $$;
 
 -- Los ramos archivados de quien llama, con la misma clave que ramo_finales. A
@@ -231,7 +251,7 @@ $$;
 create or replace function public.ramo_carta_guardar(p_ramo_id text, p_periodo text,
   p_texto text, p_mostrar_nota boolean default false, p_profesor text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare c record; v_texto text; v_motivo text; v_nota numeric; v_profesor text;
+declare c record; v_texto text; v_motivo text; v_nota numeric; v_profesor text; v_delicada boolean;
 begin
   select * into strict c from public.ramo_carta_contexto(p_ramo_id, p_periodo);
   v_texto := btrim(regexp_replace(regexp_replace(replace(coalesce(p_texto,''), E'\r', ''), '[ \t]+', ' ', 'g'), ' ?\n ?(\n ?)+', E'\n\n', 'g'), E' \n');
@@ -248,16 +268,20 @@ begin
       raise exception 'carta: profesor';
     end if;
   end if;
-  -- Una cuenta no puede llenar la cola del panel.
+  v_delicada := public.ramo_carta_delicada(v_texto);
+  -- Una cuenta no puede llenar de cartas el ramo ni el panel.
   perform pg_advisory_xact_lock(hashtextextended('ramo_cartas:' || auth.uid()::text, 0));
-  if (select count(*) from public.ramo_cartas x where x.user_id = auth.uid() and x.estado = 'pendiente'
+  if (select count(*) from public.ramo_cartas x where x.user_id = auth.uid() and x.creada > now() - interval '1 day'
         and not (x.tenant = c.tenant and x.ramo_clave = c.ramo_clave and x.periodo = p_periodo)) >= 20 then
     raise exception 'carta: demasiadas';
   end if;
-  insert into public.ramo_cartas as k (user_id, tenant, ramo_clave, periodo, texto, nota, profesor)
-  values (auth.uid(), c.tenant, c.ramo_clave, p_periodo, v_texto, v_nota, v_profesor)
+  insert into public.ramo_cartas as k (user_id, tenant, ramo_clave, periodo, texto, nota, profesor, estado, retenida)
+  values (auth.uid(), c.tenant, c.ramo_clave, p_periodo, v_texto, v_nota, v_profesor,
+    case when v_delicada then 'pendiente' else 'aprobada' end, v_delicada)
   on conflict (user_id, tenant, ramo_clave, periodo) do update
-    set texto = excluded.texto, nota = excluded.nota, profesor = excluded.profesor, estado = 'pendiente', confirmada = false,
+    set texto = excluded.texto, nota = excluded.nota, profesor = excluded.profesor, confirmada = false,
+        retenida = v_delicada or k.retenida or k.estado in ('rechazada','reportada'),
+        estado = case when v_delicada or k.retenida or k.estado in ('rechazada','reportada') then 'pendiente' else 'aprobada' end,
         version = k.version + 1, actualizada = now(), revisada_at = null, revisada_por = null
     where k.texto is distinct from excluded.texto or k.nota is distinct from excluded.nota
        or k.profesor is distinct from excluded.profesor;
@@ -363,7 +387,16 @@ begin
         (select count(*) from public.ramo_carta_lecturas l where l.carta_id = k.id and l.reportada) as reportes,
         (k.estado <> 'reportada') as primero
       from public.ramo_cartas k where k.estado in ('pendiente','reportada')
-      order by (k.estado <> 'reportada'), k.actualizada limit 100) x), '[]'::jsonb));
+      order by (k.estado <> 'reportada'), k.actualizada limit 100) x), '[]'::jsonb),
+    -- Las que ya están llegando, para mirar las que se quiera: primero las que
+    -- nadie del equipo ha visto.
+    'publicadas_total', (select count(*) from public.ramo_cartas where estado = 'aprobada'),
+    'sin_ver', (select count(*) from public.ramo_cartas where estado = 'aprobada' and revisada_at is null),
+    'publicadas', coalesce((select jsonb_agg(to_jsonb(x) order by x.vista, x.actualizada desc) from (
+      select k.id, k.tenant, k.ramo_clave, k.periodo, k.profesor, k.texto, k.nota, k.estado, k.version, k.actualizada,
+        k.revisada_at is not null as vista
+      from public.ramo_cartas k where k.estado = 'aprobada'
+      order by (k.revisada_at is not null), k.actualizada desc limit 100) x), '[]'::jsonb));
 end;
 $$;
 
@@ -373,12 +406,14 @@ declare k public.ramo_cartas;
 begin
   perform admin.exigir_administrador();
   if p_aprobar is null then raise exception 'decisión no válida'; end if;
-  -- Solo el texto que la persona tenía en pantalla: si cambió, no se aprueba.
+  -- Solo el texto que la persona tenía en pantalla: si cambió, no se decide. Una
+  -- quitada se puede volver a publicar («Deshacer»).
   select * into k from public.ramo_cartas
-   where id = p_id and version = p_version and estado in ('pendiente','reportada') for update;
+   where id = p_id and version = p_version and (estado <> 'rechazada' or p_aprobar)
+     and not (estado = 'aprobada' and p_aprobar and revisada_at is not null) for update;
   if not found then return false; end if;
   update public.ramo_cartas set estado = case when p_aprobar then 'aprobada' else 'rechazada' end,
-    confirmada = p_aprobar and k.estado = 'reportada', revisada_at = now(), revisada_por = auth.uid()
+    confirmada = p_aprobar and (k.estado = 'reportada' or k.confirmada), retenida = not p_aprobar, revisada_at = now(), revisada_por = auth.uid()
    where id = p_id;
   insert into admin.acciones(admin_id, accion, objetivo, detalle)
   values (auth.uid(), case when p_aprobar then 'aprobar_carta' else 'rechazar_carta' end, p_id,
@@ -388,6 +423,8 @@ end;
 $$;
 
 revoke all on function public.ramo_carta_clave(text,text) from public, anon, authenticated;
+revoke all on function public.ramo_carta_plano(text) from public, anon, authenticated;
+revoke all on function public.ramo_carta_delicada(text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_motivo(text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_mismo_profe(text,text) from public, anon, authenticated;
 revoke all on function public.ramo_carta_profes(uuid,text,text,integer,text) from public, anon, authenticated;
@@ -411,5 +448,12 @@ grant execute on function public.ramo_cartas_recibidas() to authenticated;
 grant execute on function public.ramo_carta_marcar(uuid,text) to authenticated;
 grant execute on function public.admin_cartas() to authenticated;
 grant execute on function public.admin_revisar_carta(uuid,integer,boolean) to authenticated;
+
+-- Las que esperaban a una persona con la regla anterior y pasan el filtro de hoy
+-- se publican; las demás quedan retenidas en el panel. Al reaplicar no cambia nada.
+update public.ramo_cartas set estado = 'aprobada'
+ where estado = 'pendiente' and not retenida
+   and public.ramo_carta_motivo(texto) is null and not public.ramo_carta_delicada(texto);
+update public.ramo_cartas set retenida = true where estado = 'pendiente' and not retenida;
 
 commit;

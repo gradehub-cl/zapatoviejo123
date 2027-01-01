@@ -54,7 +54,11 @@ después de `ramo_dificultad.sql`, `opiniones_verano.sql` y `administradores.sql
 profe y solo le llega a quien lo toma con la misma persona (lo que informó, el
 nombre público de su sección o el catálogo UC); el nombre no se muestra. Fuentes: `src/render-main/carta-ramo.js` (qué
 llegó y dónde se anuncia), `src/hojas/carta-ramo.js` (sobre, carta y editor) y
-`src/profesor/admin-cartas.js` (aprobar en Hoy). Pruebas:
+`src/profesor/admin-cartas.js` (mirar y quitar en Hoy).
+
+La carta que pasa el filtro de palabras (`ramo_carta_motivo`) se aprueba sola.
+Espera a una persona si toca un tema delicado (`ramo_carta_delicada`), si la
+reportaron o si el equipo ya la había quitado. Pruebas:
 `tests/ramo-cartas-sql.test.js` y `tests/carta-ramo.test.js`.
 
 ## SQL manual
