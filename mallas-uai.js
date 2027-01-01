@@ -40,6 +40,9 @@ var MALLAS_UAI_EXTRA={"UAI-DERECHO":{"1":["Civilización Contemporánea","Escrit
 // Escritura aparece en 2° en este PDF. Los CORE que abarcan dos semestres se
 // muestran al inicio de su bloque, sin inventar subdivisiones I/II.
 // 7°–10° solo nombran áreas de especialización, no asignaturas.
+// Lo que se cursa antes de elegir licenciatura: los tres primeros semestres son
+// los mismos en los dos PDF. Desde el 4° cada licenciatura sigue por su lado.
+MALLAS_UAI_EXTRA['UAI-INGENIERIA-COMERCIAL-PLAN-COMUN']=(m=>({1:[...m[1]],2:[...m[2]],3:[...m[3]]}))(MALLAS_UAI_EXTRA['UAI-INGENIERIA-COMERCIAL']);
 MALLAS_UAI_EXTRA['UAI-INGENIERIA-COMERCIAL-ADMINISTRACION']={
   1:['Civilización Contemporánea','Matemáticas Avanzadas I','Razonamiento Cuantitativo con Datos I','Introducción a la Microeconomía','Management','Deporte I'],
   2:['Escritura Argumentativa','Matemáticas Avanzadas II','Razonamiento Cuantitativo con Datos II','Introducción a la Macroeconomía','Taller de Emprendimiento Tecnológico y Sostenibilidad (y Práctica)','Deporte II'],

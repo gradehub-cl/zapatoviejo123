@@ -19,6 +19,12 @@ La lista pasó de 23 a 26 opciones con malla; con Ingeniería Civil (Plan Común
 que entró después, son 27. No son tres carreras nuevas de
 admisión: son tres vías o licenciaturas que faltaban.
 
+**Desde el 2027-01-01 al registrarse sale una sola «Ingeniería Comercial»**
+(`UAI-INGENIERIA-COMERCIAL-PLAN-COMUN`): la licenciatura se elige después, desde
+Ajustes o el planificador, como el major de Ingeniería UC. Su malla son los
+semestres 1° a 3°, iguales en los PDF de Economía y de Administración. Las dos
+licenciaturas conservan su ID y su malla; quien ya tenía una no cambia.
+
 ### Decisiones de transcripción
 
 - No se copian Electivos, Optativos, Major I–VII, Disciplinar Historia ni
