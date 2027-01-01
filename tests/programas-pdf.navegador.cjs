@@ -122,13 +122,13 @@ const semilla=`enAppNativa=()=>true;enAppIOS=()=>iphoneQA;currentUser=null;supab
  await evaluar("pausarEnvio=true;document.querySelector('.programa-pdf-form').requestSubmit()");
  await esperar("typeof terminarSubidaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='subiendo'");
  assert.match(await text('.programa-pdf-archivo'),/Subiendo el programa/);
- assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'0s','respeta movimiento reducido');
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-barra'),'::before').transitionDuration"),'0s','respeta movimiento reducido');
  if(ancho===375){
    await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'1.1s','la parte final del movimiento es más lenta');
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la espera reemplaza el archivo por el círculo');
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-form button[type=submit]')).display"),'none','el círculo concentra el estado de la subida');
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-orbita')).animationName"),'programa-pdf-orbita');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-barra'),'::before').transitionDuration"),'1.1s','la parte final del movimiento es más lenta');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la espera reemplaza el archivo por la hoja animada');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-form button[type=submit]')).display"),'none','la hoja animada concentra el estado de la subida');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-hoja i'),'::before').animationName"),'programa-pdf-renglon');
    await delay(1200);await captura('subiendo-'+ancho+'-'+modo+'.png');
  }
  await evaluar("terminarSubidaQA()");
@@ -161,7 +161,7 @@ const semilla=`enAppNativa=()=>true;enAppIOS=()=>iphoneQA;currentUser=null;supab
  await evaluar("duplicadoQA=true");await click('.programa-pdf-boton');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");assert.equal(await evaluar("document.querySelector('.programa-pdf-elegir').hidden"),true,'duplicado ni siquiera muestra el selector');assert.equal(await evaluar('cargas.length'),1,'duplicado no vuelve a transferirse');
  await evaluar("closeModal();programasFichaCache.clear();registros=[{estado:'pendiente'}];vistaSugerida={estado:'procesando'};pintarProgramaPdfRamo(S.ramos[0]);");
  await esperar("!!document.querySelector('#ramo-programa-pdf .programa-pdf-indicador-activo')");
- assert.match(await text('.programa-pdf-estado'),/Extrayendo las ponderaciones/);
+ assert.match(await text('.programa-pdf-estado'),/Buscando las ponderaciones/);
  await captura('procesando-'+ancho+'-'+modo+'.png');
  await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:[],importable:true}};");
  await click('.programa-pdf-actualizar');
@@ -204,7 +204,7 @@ const semilla=`enAppNativa=()=>true;enAppIOS=()=>iphoneQA;currentUser=null;supab
  assert.equal(await evaluar("document.querySelector('[name=seccion]').value"),'2','infiere la sección de la matrícula');
  await evaluar("closeModal();archivosQA=archivosQA.slice(0,2);canvasConsultas=[];pausarDescargaQA=true;abrirProgramaPdf(S.ramos[0].id)");
  await esperar("typeof terminarDescargaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='descargando'");
- assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la descarga de Canvas también muestra el círculo en lugar del selector');
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la descarga de Canvas también muestra la hoja animada en lugar del selector');
  await evaluar('terminarDescargaQA()');
  await esperar("!document.querySelector('.programa-pdf-form [type=submit]').hidden");
  assert.match(await text('[data-programa-archivo-detalle]'),/Canvas/);

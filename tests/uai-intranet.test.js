@@ -157,7 +157,7 @@ await check('recorrido: resumen, ramos en su semestre, pasados y programas',asyn
   assert.equal(run(c,'S.ramos[0].creditos'),6);
   run(c,'seguirTrasPasadosUAI()');
   assert.match(html(),/Programas de tus ramos/);
-  assert.deepEqual(json(run(c,'_moodleTodo.programasListos')).map(p=>[p.ramoId,p.base64]),[['r1','JVBERg==']]);
+  assert.deepEqual(json(run(c,'loteProgramas.filas')).map(p=>[p.ramoId,p.base64,p.sigla,p.marcado]),[['r1','JVBERg==','TST101',true]]);
 });
 
 await check('con 2026-2 abierto propone sus notas y no las repite desde Webcursos',()=>{
@@ -170,6 +170,33 @@ await check('con 2026-2 abierto propone sus notas y no las repite desde Webcurso
   assert.equal(run(c,'_moodleTodo.despues'),'2027-1');
   const p=json(run(c,'resumenNotasCanvas(_moodleTodo.cursos[0].tareas,S.ramos[0]).propuestas'));
   assert.deepEqual(p.map(x=>x.valor),[5.14,4]);assert.equal(new Set(p.map(x=>x.target).filter(Boolean)).size,2,'cada nota en su casilla');
+});
+
+await check('varios programas: un permiso, todos leyéndose, y una falla no frena al resto',async()=>{
+  const c=contexto();
+  run(c,`S.ramos=['a','b','d','e'].map(id=>({id,nombre:'Ramo '+id,categorias:[]}));enAppNativa=()=>true;esCuentaProfesor=()=>false;
+    openModal=()=>{};currentUser={id:'u1'};supabaseClient={rpc:async()=>({data:{estado:'listo',propuesta:{evaluaciones:[{nombre:'X',peso:100}]}}})};
+    validarProgramaPdf=async()=>({});var _datos=[];mandarProgramaPdf=async(a,d)=>{_datos.push(d);if(d.ramoId==='b')throw Error('No pudimos subir el PDF.');return d.ramoId==='d'?{duplicado:true}:{id:'p-'+d.ramoId};};
+    pedirLecturaProgramaPropio=async id=>id==='p-a'?{estado:'listo',propuesta:{evaluaciones:[{nombre:'X',peso:100}]}}:null;
+    var _toasts=[];showToast=x=>_toasts.push(x);
+    abrirLoteProgramas(S.ramos.map(r=>({ramoId:r.id,nombre:r.nombre,titulo:'',bajar:async()=>({})})),'uai','x')`);
+  assert.equal(run(c,'_datos.length'),0,'nada se sube sin apretar Leer');
+  await run(c,'leerLoteProgramas()');
+  assert.deepEqual(json(run(c,'loteProgramas.filas')).map(f=>f.estado),['listo','fallo','ya','listo']);
+  assert.ok(json(run(c,'_datos')).every(d=>d.autorizaIA===true));
+  assert.match(run(c,'_toasts.join()'),/ya están leídos/);
+  // Cupo del mes agotado: no sigue subiendo.
+  run(c,`_datos=[];mandarProgramaPdf=async(a,d)=>{_datos.push(d);throw Error('Puedes mandar hasta 5 programas al mes.');};loteProgramas=null;
+    abrirLoteProgramas(Array.from({length:7},(_,i)=>({ramoId:S.ramos[i%4].id,nombre:'n',titulo:'',bajar:async()=>({})})),'uai','x')`);
+  assert.equal(run(c,'loteProgramas.filas.filter(f=>f.marcado).length'),5,'parte marcado lo que cabe en el mes');
+  await run(c,'leerLoteProgramas()');
+  assert.equal(run(c,'_datos.length'),1);
+});
+
+await check('Webcursos se lee solo tras entrar y no queda esperando sin fin',()=>{
+  const s=fs.readFileSync(path.join(__dirname,'../ios/App/App/UAIPlugin.swift'),'utf8');
+  assert.match(s,/vigilarWebcursos\(\)/);assert.match(s,/haySesionWebcursos/);assert.match(s,/fallosWebcursos < 4/);
+  assert.match(s,/mostrarVelo\("Leyendo las fechas y avisos de Webcursos/,'la espera se ve');
 });
 
 await check('plugin de iPhone: script fijo, solo lee en la UAI y queda registrado',()=>{

@@ -58,6 +58,9 @@ enum UAIPolitica {
         url?.scheme?.lowercased() == "https" && url?.host?.lowercased() == hostWebcursos
     }
 
+    // Moodle marca con `notloggedin` toda página sin sesión.
+    static let haySesionWebcursos = "!!document.body && document.body.id.indexOf('page-') === 0 && !document.body.classList.contains('notloggedin') && !document.querySelector('input[type=password]')"
+
     static func lista(_ v: Any?) -> [Any] { (v as? [Any]) ?? [] }
 
     // Cuerpo async que corre en la intranet. Sin barras invertidas, para que
@@ -169,6 +172,7 @@ final class UAIViewController: UIViewController, WKNavigationDelegate {
     private var leyendo = false
     // Cada lectura tiene su número: una respuesta o un plazo viejo no cuenta.
     private var turno = 0
+    private var fallosWebcursos = 0
 
     init(alTerminar: @escaping ([String: Any]) -> Void) {
         self.alTerminar = alTerminar
@@ -311,7 +315,7 @@ final class UAIViewController: UIViewController, WKNavigationDelegate {
         actualizarLugar()
         if intranet == nil {
             if UAIPolitica.esIntranet(webView.url) { leerIntranet() }
-        } else if UAIPolitica.esWebcursos(webView.url) { leerWebcursos() }
+        } else { revisarWebcursos() }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fallo(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fallo(error) }
@@ -374,6 +378,7 @@ final class UAIViewController: UIViewController, WKNavigationDelegate {
         mostrarVelo("Ahora las fechas y avisos de Webcursos…")
         webView.load(URLRequest(url: UAIPolitica.webcursos))
         // Si Microsoft vuelve a preguntar algo, hay que ver la página.
+        vigilarWebcursos()
         plazo(12) { [weak self] in
             guard let self = self, !self.leyendo else { return }
             self.quitarVelo()
@@ -381,17 +386,44 @@ final class UAIViewController: UIViewController, WKNavigationDelegate {
         }
     }
 
+    // Tras entrar, Webcursos puede quedar en una página que nunca avisa que
+    // terminó de cargar: se mira cada dos segundos si ya hay sesión.
+    private func vigilarWebcursos() {
+        plazo(2) { [weak self] in
+            guard let self = self, !self.leyendo else { return }
+            self.revisarWebcursos()
+            self.vigilarWebcursos()
+        }
+    }
+    private func revisarWebcursos() {
+        guard !leyendo, UAIPolitica.esWebcursos(webView.url) else { return }
+        webView.evaluateJavaScript(UAIPolitica.haySesionWebcursos, in: nil, in: .defaultClient) { [weak self] r in
+            guard let self = self, self.alTerminar != nil, case .success(let v) = r, (v as? Bool) == true else { return }
+            self.leerWebcursos()
+        }
+    }
+
     private func leerWebcursos() {
         guard !leyendo else { return }
         leyendo = true
+        turno += 1
         let mio = turno
+        // Sin el velo parecía que no pasaba nada (prueba de Lucas, 1-1-2027).
+        mostrarVelo("Leyendo las fechas y avisos de Webcursos. Puede tardar medio minuto.")
+        aviso.text = "Lo de la intranet ya está. Puedes seguir sin esperar a Webcursos."
+        plazo(120) { [weak self] in self?.terminarCon(webcursos: nil) }
         webView.callAsyncJavaScript(GradeHubMoodlePlugin.lector, arguments: [:], in: nil, in: .defaultClient) { [weak self] resultado in
             guard let self = self, self.alTerminar != nil, self.turno == mio else { return }
-            guard case .success(let valor) = resultado else { self.terminarCon(webcursos: nil); return }
-            guard let texto = valor as? String, !texto.isEmpty else {
-                // Sin sesión en Webcursos todavía.
+            guard case .success(let valor) = resultado, let texto = valor as? String, !texto.isEmpty else {
+                // La página cambió a medio leer o todavía no hay sesión: se
+                // intenta de nuevo, pero nunca sin fin.
+                self.fallosWebcursos += 1
+                guard self.fallosWebcursos < 4 else { self.terminarCon(webcursos: nil); return }
+                self.turno += 1
                 self.leyendo = false
-                self.quitarVelo(); return
+                self.vigilarWebcursos()
+                self.plazo(8) { [weak self] in self?.quitarVelo() }
+                return
             }
             guard texto.utf8.count <= GradeHubMoodlePlugin.respuestaMax, let datos = texto.data(using: .utf8),
                   let leido = (try? JSONSerialization.jsonObject(with: datos)) as? [String: Any] else {

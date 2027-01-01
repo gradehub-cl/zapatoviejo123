@@ -69,7 +69,9 @@ public final class GradeHubMoodle extends Plugin {
     static final String LECTOR = """
 const enlace = document.querySelector('a[href*="/login/logout.php?sesskey="]');
 const campo = document.querySelector('input[name="sesskey"]');
-const sesskey = enlace ? new URL(enlace.href).searchParams.get('sesskey') : (campo ? campo.value : '');
+const sinSesion = !document.body || document.body.classList.contains('notloggedin');
+const config = sinSesion ? null : [...document.scripts].map(function (s) { return /"sesskey":"([A-Za-z0-9]+)"/.exec(s.textContent); }).find(Boolean);
+const sesskey = enlace ? new URL(enlace.href).searchParams.get('sesskey') : (campo ? campo.value : (config ? config[1] : ''));
 if (!sesskey) return '';
 const ajax = async function (metodo, args) {
   const r = await fetch('/lib/ajax/service.php?sesskey=' + encodeURIComponent(sesskey) + '&info=' + metodo, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify([{index: 0, methodname: metodo, args: args}])});
@@ -97,7 +99,7 @@ const avisos = [];
 const desde = Date.now() / 1000 - 120 * 86400;
 let total = 0;
 let totalAvisos = 0;
-for (const c of (datos.courses || []).slice(0, 30)) {
+const leerCurso = async function (c) {
   const t = await pagina('/grade/report/user/index.php?id=' + encodeURIComponent(c.id));
   const i = t.search(/<table[^>]*user-grade/);
   const f = i < 0 ? -1 : t.indexOf('</table>', i);
@@ -137,7 +139,11 @@ for (const c of (datos.courses || []).slice(0, 30)) {
   } catch (e) {
     foro = '';
   }
-  cursos.push({id: Number(c.id), nombre: String(c.fullname || '').slice(0, 300), corto: String(c.shortname || '').slice(0, 120), tabla: tabla, programas: programas});
+  return {id: Number(c.id), nombre: String(c.fullname || '').slice(0, 300), corto: String(c.shortname || '').slice(0, 120), tabla: tabla, programas: programas};
+};
+const inscritos = (datos.courses || []).slice(0, 30);
+for (let n = 0; n < inscritos.length; n += 4) {
+  cursos.push(...await Promise.all(inscritos.slice(n, n + 4).map(leerCurso)));
 }
 const eventos = [];
 const vistos = {};
