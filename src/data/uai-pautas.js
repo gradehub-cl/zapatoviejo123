@@ -5,6 +5,26 @@ const DEPORTE_UAI={
     'No lleva nota y no entra a tu promedio (Reglamento Académico, art. 28)',
   ],
 };
+// Fuente: Programa CORE201 2027-1, sección 27, Santiago, pp. 1, 3, 4 y 5. La
+// malla lo nombra sin número y la intranet como «I»: es el mismo curso. Son ocho
+// análisis, pero el programa no dice cuánto pesa cada uno: nota consolidada.
+const LITERATURA_HUMANIDADES_I_UAI={
+  periodo:'2027-1',creditos:5,
+  evals:[
+    ['Análisis de texto',30],
+    ['Trabajo escrito en clases',15],
+    ['Participación en clases',30],
+    ['Examen',25],
+  ],
+  noCalcula:[
+    'Te eximes del examen si tu nota de presentación queda en el 10% superior del curso: la app no conoce las notas del resto',
+  ],
+  reglasDelCurso:[
+    'Programa CORE201 UAI 2027-1, sección 27, Santiago. Revisa que corresponda a tu sección',
+    'En Análisis de texto ingresa el promedio consolidado de las ocho evaluaciones',
+    'El curso exige 80% de asistencia: bajo eso repruebas, con 3,9 si tu promedio era 4,0 o más, o con tu promedio si era 3,9 o menos. La app no registra asistencia',
+  ],
+};
 const PRESETS_UAI={
   // Fuente: Programa 2026 IIS CORE ESCR sec 6 y 7 (DOCX), tabla 6.3 y §6.4.
   // 75% presentación × (5,15,20,30,15,15) + 25% examen.
@@ -357,6 +377,31 @@ const PRESETS_UAI={
   // 2026-12-14. Sin ponderaciones: no lleva nota. `exclusionPromedio` se sella
   // una vez en el ramo (sellarDatosCatalogo) y la persona puede volver a
   // incluirlo en Editar ramo. Decisión de Lucas, 2026-12-14.
+  // Fuente: Programa ECO212 2027-1, sección 4, Santiago, pp. 1, 3 y 4. «Otros»
+  // son controles y/o tareas que define cada profe: nota consolidada. Una
+  // prueba justificada se recupera; no pasa su peso al examen.
+  'Microeconomía':{
+    periodo:'2027-1',creditos:6,
+    reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',destinos:['Prueba 1','Prueba 2','Prueba 3'],
+      rendidas:['Prueba 1','Prueba 2','Prueba 3'],minFuente:4.8}],
+    evals:[
+      ['Prueba 1',20],
+      ['Prueba 2',20],
+      ['Prueba 3',20],
+      ['Otros (controles y tareas)',15],
+      ['Examen',25],
+    ],
+    noCalcula:[
+      'Un control o tarea justificado pasa su peso al examen, pero el programa no fija cuánto vale cada uno',
+    ],
+    reglasDelCurso:[
+      'Programa ECO212 UAI 2027-1, sección 4, Santiago. Revisa que corresponda a tu sección',
+      'En Otros ingresa la nota consolidada que entrega el curso',
+      'Si sacas 4,8 o más en el examen y rendiste las tres pruebas en su fecha oficial, el examen reemplaza tu peor prueba cuando es mejor',
+    ],
+  },
+  'Literatura y Humanidades':LITERATURA_HUMANIDADES_I_UAI,
+  'Literatura y Humanidades I':LITERATURA_HUMANIDADES_I_UAI,
   'Deporte I':DEPORTE_UAI,
   'Deporte II':DEPORTE_UAI,
   'Deporte III':DEPORTE_UAI,

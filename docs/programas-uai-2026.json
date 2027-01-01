@@ -1,6 +1,6 @@
 {
-  "fuentes": "Seis archivos de Programas de Ramos/UAI entregados por Lucas, convertidos localmente con markitdown el 2026-10-21; cuatro más (MAT124 sec. 1, MAT125 sec. 2, Introducción a la Economía y Lectura Crítica) entregados por Martín y cotejados el 2026-11-12.",
-  "alcance": "Las once pautas PRESETS_UAI: diez cotejadas con programas disponibles y una pendiente de fuente.",
+  "fuentes": "Seis archivos de Programas de Ramos/UAI entregados por Lucas, convertidos localmente con markitdown el 2026-10-21; cuatro más (MAT124 sec. 1, MAT125 sec. 2, Introducción a la Economía y Lectura Crítica) entregados por Martín y cotejados el 2026-11-12. Dos más (ECO212 sec. 4 y CORE201 sec. 27, 2027-1), cotejados el 2027-01-01 con el PDF de la intranet de la UAI.",
+  "alcance": "Las catorce pautas PRESETS_UAI con ponderaciones: trece cotejadas con programas disponibles (Literatura y Humanidades tiene dos nombres para el mismo programa) y una pendiente de fuente.",
   "limitaciones": "Los programas son de secciones y períodos concretos. Las citas documentan pesos y condiciones; no autorizan a inventar cantidad de evaluaciones cuando el texto se contradice. En la entrada falta_fuente, evaluaciones y suma son una foto del catálogo, no una verificación contra el programa.",
   "programas": [
     {
@@ -868,6 +868,131 @@
       "reglas_no_calculadas": [
         "Te eximes del examen si tu nota de presentación te deja en el 20% superior del curso, es al menos 5,5 y no tienes evaluaciones pendientes: la app no conoce las notas del resto del curso",
         "Si hubo 6 o más actividades y asististe a todas, se borran tus dos peores notas de actividades; la app no sabe si se cumple, así que no las descarta sola"
+      ]
+    },
+    {
+      "nombre_catalogo": "Microeconomía",
+      "archivo_fuente": "Programa_ECO212_sec4_2027-1_UAI.pdf",
+      "ubicacion": "VI. Evaluación de aprendizajes y VII. Reglamento, pp. 3 y 4",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Prueba 1: 20% · Prueba 2: 20% · Prueba 3: 20% · Examen: 25% · Otros: 15%",
+        "en caso de haber obtenido una nota igual o superior a 4,8"
+      ],
+      "faltantes_y_ambiguedades": [
+        "El texto dice «cuatro componentes» y enumera cinco; suman 100.",
+        "No fija cuántos controles o tareas hay en «Otros».",
+        "La app pide las tres pruebas con nota para el reemplazo; no sabe si se rindieron en la fecha oficial."
+      ],
+      "periodo": "2027-1",
+      "evaluaciones": [
+        [
+          "Prueba 1",
+          20
+        ],
+        [
+          "Prueba 2",
+          20
+        ],
+        [
+          "Prueba 3",
+          20
+        ],
+        [
+          "Otros (controles y tareas)",
+          15
+        ],
+        [
+          "Examen",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2027-01-01",
+      "reglas_modeladas": {},
+      "reglas_no_calculadas": [
+        "Un control o tarea justificado pasa su peso al examen, pero el programa no fija cuánto vale cada uno"
+      ]
+    },
+    {
+      "nombre_catalogo": "Literatura y Humanidades",
+      "archivo_fuente": "Programa_CORE201_sec27_2027-1_UAI.pdf",
+      "ubicacion": "VI. Evaluación de aprendizajes, pp. 3 y 4; asistencia, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Análisis de texto: 30%",
+        "Examen (no reprobatorio): 25%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "Son ocho análisis, pero no dice si pesan lo mismo: no se precargan casillas.",
+        "No explica cómo se calcula la final de quien se exime."
+      ],
+      "periodo": "2027-1",
+      "evaluaciones": [
+        [
+          "Análisis de texto",
+          30
+        ],
+        [
+          "Trabajo escrito en clases",
+          15
+        ],
+        [
+          "Participación en clases",
+          30
+        ],
+        [
+          "Examen",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2027-01-01",
+      "reglas_modeladas": {},
+      "reglas_no_calculadas": [
+        "Te eximes del examen si tu nota de presentación queda en el 10% superior del curso: la app no conoce las notas del resto"
+      ]
+    },
+    {
+      "nombre_catalogo": "Literatura y Humanidades I",
+      "archivo_fuente": "Programa_CORE201_sec27_2027-1_UAI.pdf",
+      "ubicacion": "VI. Evaluación de aprendizajes, pp. 3 y 4; asistencia, p. 5",
+      "estado": "calza",
+      "confianza": "alta",
+      "citas_textuales": [
+        "Análisis de texto: 30%",
+        "Examen (no reprobatorio): 25%"
+      ],
+      "faltantes_y_ambiguedades": [
+        "Son ocho análisis, pero no dice si pesan lo mismo: no se precargan casillas.",
+        "No explica cómo se calcula la final de quien se exime."
+      ],
+      "periodo": "2027-1",
+      "evaluaciones": [
+        [
+          "Análisis de texto",
+          30
+        ],
+        [
+          "Trabajo escrito en clases",
+          15
+        ],
+        [
+          "Participación en clases",
+          30
+        ],
+        [
+          "Examen",
+          25
+        ]
+      ],
+      "suma_ponderaciones": 100,
+      "verificado": "2027-01-01",
+      "reglas_modeladas": {},
+      "reglas_no_calculadas": [
+        "Te eximes del examen si tu nota de presentación queda en el 10% superior del curso: la app no conoce las notas del resto"
       ]
     }
   ]
