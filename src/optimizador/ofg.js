@@ -18,16 +18,21 @@ function optAreasTraer(periodo){
     if(!antes&&pedido.lista.length)optOfgPintar();
   }).catch(()=>{});
 }
+// Los bloques de `suyos` que caen encima de `otros`. Una ayudantía puede topar sin
+// dejar el ramo fuera, pero la persona tiene que saberlo antes de inscribir. Pura.
+function optTopesCon(suyos,otros){
+  return suyos.flatMap(b=>(otros||[]).filter(o=>o.dia===b.dia&&o.modulo===b.modulo).map(o=>({sigla:o.sigla,dia:b.dia,modulo:b.modulo,tipo:armadorTipoTope(o),suyo:armadorTipoTope(b)})));
+}
 // Un curso por fila, con su mejor sección para este horario. Pura.
 function optOfgQueCalzan(filas,c,preferencias,fuera=new Set()){
   const siglas=[...new Set(filas.map(f=>f.sigla))].filter(s=>!fuera.has(s)&&PROXIMO_SIGLA_RE.test(s)),dias=new Set((c.bloques||[]).map(b=>b.dia));
   const alts=armadorAlternativas(filas,{ramos:siglas.map(sigla=>({sigla,secciones:[]})),bloques:c.bloques},preferencias,99);
   return siglas.filter(s=>alts[s]).map(sigla=>{
-    const opciones=alts[sigla].map(a=>({...a,sinCupos:a.secciones[0].cupos===0,suma:new Set(a.bloques.filter(b=>b.fijo&&!dias.has(b.dia)).map(b=>b.dia)).size}))
-      .sort((a,b)=>Number(a.sinCupos)-Number(b.sinCupos)||a.suma-b.suma||a.secciones[0].seccion-b.secciones[0].seccion);
+    const opciones=alts[sigla].map(a=>({...a,sinCupos:a.secciones[0].cupos===0,topes:optTopesCon(a.bloques,c.bloques),suma:new Set(a.bloques.filter(b=>b.fijo&&!dias.has(b.dia)).map(b=>b.dia)).size}))
+      .sort((a,b)=>Number(a.sinCupos)-Number(b.sinCupos)||a.topes.length-b.topes.length||a.suma-b.suma||a.secciones[0].seccion-b.secciones[0].seccion);
     const x=opciones[0],s=x.secciones[0],f=filas.find(y=>Number(y.nrc)===Number(s.nrc));
-    return {sigla,nombre:f?.nombre||sigla,creditos:f?.creditos,nrc:Number(s.nrc),seccion:s.seccion,cupos:s.cupos,bloques:x.bloques,sinCupos:x.sinCupos,suma:x.suma};
-  }).sort((a,b)=>Number(a.sinCupos)-Number(b.sinCupos)||a.suma-b.suma||a.nombre.localeCompare(b.nombre,'es'));
+    return {sigla,nombre:f?.nombre||sigla,creditos:f?.creditos,nrc:Number(s.nrc),seccion:s.seccion,cupos:s.cupos,bloques:x.bloques,sinCupos:x.sinCupos,topes:x.topes,suma:x.suma};
+  }).sort((a,b)=>Number(a.sinCupos)-Number(b.sinCupos)||a.topes.length-b.topes.length||a.suma-b.suma||a.nombre.localeCompare(b.nombre,'es'));
 }
 function optOfgFilas(){
   const p=_proximo;
@@ -53,12 +58,16 @@ function optOfgHTML(c,periodo=proximoPeriodo(),opcion=false){
     const lista=optOfgQueCalzan(optOfgFilas(),c,proximoPreferencias(),optOfgFuera()),ver=o.todos?lista:lista.slice(0,OPT_OFG_PRIMEROS),lleno=_proximo.ramos.length>=PROXIMO_MAX_OPCIONES||!opcion&&proximoUnidades().length>=PROXIMO_MAX_RAMOS;
     const total=new Set(o.filas.map(f=>f.sigla)).size;
     cuerpo=lista.length?`<p role="status">${opcion?optPlural(lista.length,'curso','cursos'):`${lista.length===1?'Calza 1':`Calzan ${lista.length}`} de ${optPlural(total,'curso','cursos')}`}${proximoHayAjustes()?' con tus ajustes':''}.</p>
-      <ul class="opt-ofg-lista">${ver.map(x=>`<li><span class="opt-ofg-texto"><b>${esc(x.nombre)}</b><span>${esc(x.sigla)} · secc. ${esc(x.seccion)}${Number(x.creditos)>0?` · ${esc(x.creditos)} créditos`:''}</span><span>${esc(proximoCuandoTexto(x.bloques))}${optOfgCupos(x)}</span>${x.suma&&!opcion?`<span>Te suma ${optPlural(x.suma,'día','días')}</span>`:''}</span>
+      <ul class="opt-ofg-lista">${ver.map(x=>`<li><span class="opt-ofg-texto"><b>${esc(x.nombre)}</b><span>${esc(x.sigla)} · secc. ${esc(x.seccion)}${Number(x.creditos)>0?` · ${esc(x.creditos)} créditos`:''}</span><span>${esc(proximoCuandoTexto(x.bloques))}${optOfgCupos(x)}</span>${opcion?'':optOfgTopes(x)}${x.suma&&!opcion?`<span>Te suma ${optPlural(x.suma,'día','días')}</span>`:''}</span>
         <button type="button" class="btn-cancel" data-opt-ofg="${esc(x.sigla)}|${x.nrc}"${lleno?' aria-disabled="true"':''} aria-label="Agregar ${esc(x.nombre)}, sección ${esc(x.seccion)}">Agregar</button></li>`).join('')}</ul>
       ${ver.length<lista.length?`<button type="button" class="btn-cancel opt-boton" data-opt-ofg="todos">Ver los ${lista.length}</button>`:''}`
       :`<p role="status">${total?`Ningún curso de esta área calza con este horario${proximoHayAjustes()?' y tus ajustes':''}. Prueba con otra opción o con otra área.`:'No hay cursos de esta área en este período.'}</p>`;
   }
   return `<section class="opt-porque opt-ofg px-num" aria-labelledby="opt-ofg-t"><h4 id="opt-ofg-t">${opcion?'O elige OFG por área':'OFG que calzan con este horario'}</h4>${elegir}${cuerpo}</section>`;
+}
+// «Topa con la ayudantía de MAT1640 (Mié)». Solo ayudantías: una clase encima de otra lo deja fuera.
+function optOfgTopes(x){
+  return [...new Set(x.topes.map(t=>t.suyo==='ayu'?`Su ayudantía topa con ${t.sigla}`:`Topa con la ayudantía de ${t.sigla}`))].map(t=>`<span class="opt-ofg-tope">${esc(t)}</span>`).join('');
 }
 // Los cupos con su fecha si la lectura es vieja, igual que en los ramos elegidos.
 function optOfgCupos(x){

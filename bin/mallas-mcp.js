@@ -50,12 +50,40 @@ function armar() {
   return mallas;
 }
 
+// Lo que cada semestre deja para elegir en la UC. Las mallas solo traen ramos con
+// nombre; optativos, exploratorio y OFG quedan fuera. Un semestre del plan son 50
+// créditos, así que lo que falta es lo que se elige. Es una estimación y el MCP lo
+// dice: si un ramo no tiene créditos conocidos, ese semestre no se calcula.
+// Los nombres de los espacios van solo donde constan en la fuente oficial:
+// Libro del Novato de Ingeniería UC 2024, págs. 14 y 16 (segundo semestre).
+const ESPACIOS_ING_UC = { 2: ['Optativo de Exploración de Major (exploratorio)', 'Optativo Biológico'] };
+function porElegirUC(mallas) {
+  const ctx = vm.createContext({});
+  vm.runInContext(leer('data.js') + ';' + leer('src/plan-carrera/siglas-uc.js') + ';globalThis.__c=CREDITOS_UC;globalThis.__p=PLAN_SIGLAS_UC;', ctx);
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const creditos = new Map(Object.entries(ctx.__c).filter(([, f]) => f && typeof f[0] === 'number').map(([n, f]) => [norm(n), f[0]]));
+  const plan = (mallas.uc || {})['ING-PC'] || {}, out = {};
+  for (const [carrera, malla] of Object.entries(mallas.uc || {})) {
+    const propios = ctx.__p[carrera] || {};
+    for (const [sem, ramos] of Object.entries(malla)) {
+      const suma = ramos.reduce((t, n) => {
+        const propio = Object.hasOwn(propios, n) ? Number(String(propios[n] || '').split(' ')[1]) : creditos.get(norm(n));
+        return t + (Number.isFinite(propio) ? propio : NaN);
+      }, 0);
+      if (!(50 - suma >= 5)) continue;
+      const espacios = (carrera === 'ING-PC' || carrera.startsWith('UC-ING-')) && JSON.stringify(ramos) === JSON.stringify(plan[sem]) ? ESPACIOS_ING_UC[sem] : null;
+      (out[carrera] ||= {})[sem] = { creditos: 50 - suma, ...(espacios ? { espacios } : {}) };
+    }
+  }
+  return out;
+}
+
 if (require.main === module) {
   const mallas = armar();
   const destino = path.join(RAIZ, 'functions/mcp/mallas-datos.js');
-  fs.writeFileSync(destino, '// Generado por bin/mallas-mcp.js. No editar.\nexport default ' + JSON.stringify(mallas) + ';\n');
+  fs.writeFileSync(destino, '// Generado por bin/mallas-mcp.js. No editar.\nexport default ' + JSON.stringify(mallas) + ';\nexport const POR_ELEGIR_UC = ' + JSON.stringify(porElegirUC(mallas)) + ';\n');
   const n = Object.values(mallas).reduce((s, t) => s + Object.keys(t).length, 0);
   console.log(`Mallas para el MCP: ${n} carreras en ${Object.keys(mallas).length} universidades`);
 }
 
-module.exports = { armar };
+module.exports = { armar, porElegirUC };

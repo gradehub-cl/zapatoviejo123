@@ -76,7 +76,8 @@ const calzan=(p='{}')=>{ctx.__o=oferta;return run(`optOfgQueCalzan(__o,__c,{...p
   chk('fuera el que topa en cátedra y el que no tiene horario',!s.includes('OFG1003')&&!s.includes('OFG1007'));
   chk('de un curso con dos secciones, la que cabe',l.find(x=>x.sigla==='OFG1005').seccion===2);
   chk('si solo topa su ayudantía, cabe',s.includes('OFG1006'));
-  chk('primero los que no suman días; al final los sin cupos',s[0]==='OFG1001'&&s.indexOf('OFG1002')===s.length-2&&s.at(-1)==='OFG1004'&&l.find(x=>x.sigla==='OFG1002').suma===1);
+  chk('primero los sin topes que no suman días; después los que topan con una ayudantía y al final los sin cupos',s[0]==='OFG1001'&&s.slice(-3).join()==='OFG1002,OFG1006,OFG1004'&&l.find(x=>x.sigla==='OFG1002').suma===1);
+  chk('el tope con ayudantía se dice',l.find(x=>x.sigla==='OFG1006').topes.length===1&&l.find(x=>x.sigla==='OFG1006').topes[0].suyo==='ayu'&&!l[0].topes.length);
   chk('respeta el día libre que pidió',!calzan("{diasLibres:['V']}").some(x=>x.sigla==='OFG1002'));
 }
 const rpc=[];let areas=null;
@@ -89,6 +90,7 @@ run('_optAreas.hasta=0');areas=['Artes <b>','Ciencias'];ofg();await espera();
 chk('con áreas, parte por elegir una',/OFG que calzan con este horario/.test(ofg())&&/Artes &lt;b&gt;/.test(ofg())&&!/Agregar/.test(ofg()));
 await ctx.optOfgArea('Artes <b>');
 chk('dice cuántos calzan del total',/Calzan 5 de 7 cursos\./.test(texto(ofg()))&&/Te suma 1 día/.test(texto(ofg()))&&/sin cupos/.test(texto(ofg())));
+chk('la lista avisa con qué topa',/Su ayudantía topa con ICS1001/.test(texto(ofg())));
 run(`_proximo.campus=new Set(['Otro'])`);
 chk('con un ajuste que los deja fuera, lo explica',/tus ajustes|No hay cursos|Ningún curso/.test(texto(ofg())));
 run(`_proximo.campus=new Set();_proximo.cuantos=1`);

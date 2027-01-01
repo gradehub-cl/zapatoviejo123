@@ -19,7 +19,7 @@ const json = (d,headers) => Response.json(d,{headers});
     await esbuild.build({absWorkingDir:raiz,entryPoints:['functions/mcp/[[ruta]].js','functions/mcp/canvas-lecturas.js','functions/canvas-conexion.js'],
       outdir:dir, entryNames:'[name]',outExtension:{'.js':'.mjs'},bundle:true,platform:'browser',format:'esm',logLevel:'silent',
       // mallas-datos.js y armador-datos.js los genera el deploy; acá basta uno vacío.
-      plugins:[{name:'mallas',setup(b){b.onResolve({filter:/(mallas|armador)-datos\.js$/},()=>({path:'mallas',namespace:'mallas'}));b.onLoad({filter:/.*/,namespace:'mallas'},()=>({contents:'export default {}'}));}}]});
+      plugins:[{name:'mallas',setup(b){b.onResolve({filter:/(mallas|armador)-datos\.js$/},()=>({path:'mallas',namespace:'mallas'}));b.onLoad({filter:/.*/,namespace:'mallas'},()=>({contents:'export const POR_ELEGIR_UC={};export default {}'}));}}]});
     const modulo = n => import(pathToFileURL(path.join(dir,n+'.mjs')).href);
     const {onRequestPost,onRequestGet} = await modulo('[[ruta]]'), {cifrarTokenCanvas,llaveDe} = await modulo('canvas-conexion');
     const vence = '2030-01-01T00:00:00Z';

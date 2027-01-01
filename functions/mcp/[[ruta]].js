@@ -19,7 +19,7 @@ import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, va
 import motorCompartido from '../../engine.js';
 import { consultarCanvas } from './canvas-lecturas.js';
 import { CuerpoDemasiadoGrande, leerJson } from '../canvas-conexion.js';
-import MALLAS from './mallas-datos.js';
+import MALLAS, { POR_ELEGIR_UC } from './mallas-datos.js';
 import { consultarToma } from './toma.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -40,7 +40,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
-  'Para la toma de ramos: buscar_ramos da las siglas, ver_secciones los horarios, profes y cupos, revisar_requisitos si puede tomarlos, buscar_ofg los cursos de Formación General que calzan, armar_horarios el horario sin topes y ver_planes lo que ya guardó. Di siempre de cuándo son los cupos. Nada de eso inscribe ni guarda: entrega el «link» para que lo lleve a la app.',
+  'Para la toma de ramos: buscar_ramos da las siglas, ver_secciones los horarios, profes y cupos, revisar_requisitos si puede tomarlos, buscar_ofg los cursos de Formación General que calzan, armar_horarios el horario (con «ofg» suma uno del área que le falta), fechas_pruebas si se le juntan y ver_planes lo que ya guardó. Una ayudantía sí puede topar: si hay «topes» o «avisos», díselo antes de que inscriba. Di siempre de cuándo son los cupos. Nada de eso inscribe ni guarda: entrega el «link» para que lo lleve a la app.',
   'Para proponer ramos, horario, cambios de una clase un día, semestres anteriores, sección, créditos o nota final, ausencias justificadas, recorrecciones, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
   'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
@@ -1651,7 +1651,7 @@ function verHistorial(estado, args, tenant) {
 
 // Malla de la carrera con lo aprobado (historial), lo reprobado y lo que cursa.
 // El calce es por nombre o sigla normalizados; lo que no calza se dice.
-function verMalla(estado, tenant, mallas = MALLAS) {
+function verMalla(estado, tenant, mallas = MALLAS, elegir = tenant === 'uc' ? POR_ELEGIR_UC : null) {
   const carrera = typeof estado.carrera === 'string' ? estado.carrera : '';
   const malla = tenant && carrera && mallas && mallas[tenant] ? mallas[tenant][carrera] : null;
   if (!malla || !Object.keys(malla).length) {
@@ -1674,8 +1674,10 @@ function verMalla(estado, tenant, mallas = MALLAS) {
   const cursando = new Set((Array.isArray(estado.ramos) ? estado.ramos : []).flatMap(claves));
   const usados = new Set();
   const cuenta = { aprobado: 0, cursando: 0, reprobado: 0, pendiente: 0 };
+  const libres = (elegir && elegir[carrera]) || {};
   const semestres = Object.keys(malla).sort((a, b) => Number(a) - Number(b)).map(sem => ({
     semestre: Number(sem) || sem,
+    ...(libres[sem] ? { porElegir: { creditosAprox: libres[sem].creditos, ...(libres[sem].espacios ? { espacios: libres[sem].espacios } : {}) } } : {}),
     ramos: malla[sem].map(nombre => {
       const k = norm(nombre);
       const ap = aprobados.get(k), re = reprobados.get(k);
@@ -1691,6 +1693,7 @@ function verMalla(estado, tenant, mallas = MALLAS) {
     carrera, semestres,
     resumen: { ...cuenta, total, avanceRamos: total ? Math.round((cuenta.aprobado / total) * 100) : 0 },
     ...(fuera.length ? { aprobadosFueraDeMalla: fuera.slice(0, 40) } : {}),
+    ...(Object.keys(libres).length ? { notaPorElegir: '«porElegir» es lo que el semestre deja para elegir: optativos, exploratorio, OFG, major o minor. Se estima con 50 créditos por semestre menos los ramos con nombre; «espacios» viene solo donde consta el nombre en la fuente oficial. No sabemos cuáles ya cumplió: compáralo con «aprobadosFueraDeMalla» y que lo confirme en el portal de la UC.' } : {}),
     nota: 'El avance cuenta solo los ramos con nombre en la malla (no electivos, optativos ni formación general) y el calce es por nombre: un ramo con otro nombre en el historial sale como pendiente. El avance oficial está en el portal de la universidad.',
   };
 }
@@ -1929,7 +1932,7 @@ export async function onRequestPost({ request, params, env = {} }) {
     // Las lecturas de Canvas aparecen recién cuando el servidor tiene su llave
     // (CANVAS_TOKEN_KEY): antes, un agente mandaría a conectar algo que no existe.
     const canvasActivo = !!(env && env.CANVAS_TOKEN_KEY);
-    return respuesta(id, { tools: HERRAMIENTAS.filter(h => canvasActivo || !h.nombre.startsWith('canvas_')).map(comoMcp) });
+    return respuesta(id, { tools: HERRAMIENTAS.filter(h => !h.pendiente && (canvasActivo || !h.nombre.startsWith('canvas_'))).map(comoMcp) });
   }
 
   if (method === 'tools/call') {
@@ -2035,7 +2038,7 @@ export async function onRequestPost({ request, params, env = {} }) {
     }
 
     const datos = HERRAMIENTAS.some(h => h.nombre === nombre && h.toma)
-      ? await consultarToma(nombre, argumentos, estado, { rpc, tabla, notaDe: notaDeArchivado, siglaDeRamo, normBusqueda, mallas: MALLAS, hoy: hoyChile(), ahora: Date.now() })
+      ? await consultarToma(nombre, argumentos, estado, { rpc, tabla, token, notaDe: notaDeArchivado, siglaDeRamo, normBusqueda, mallas: MALLAS, hoy: hoyChile(), ahora: Date.now() })
       : despachar(nombre, estado, argumentos);
     if (datos === undefined) return error(id, -32601, `Herramienta aún no disponible: ${nombre}`);
 

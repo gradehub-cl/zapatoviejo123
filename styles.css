@@ -3193,6 +3193,7 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-ofg-texto{flex:1;min-width:0;overflow-wrap:anywhere;}
 .opt-ofg-texto>*{display:block;}
 .opt-ofg-texto>span{font-size:.8125rem;color:var(--fg2);}
+.opt-ofg-texto>.opt-ofg-tope{color:var(--fg);font-weight:600;}
 .opt-mueve{margin:4px 0 8px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .opt-topes{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:16px;font-size:.875rem;cursor:pointer;}
 .opt-topes .px-aj-sel{flex:none;width:auto;min-width:120px;}
