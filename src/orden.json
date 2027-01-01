@@ -92,6 +92,7 @@
     "src/app/portal-uc.js",
     "src/app/fen-docencia.js",
     "src/app/programas-pdf.js",
+    "src/app/programas-lote.js",
     "src/app/datos-importar-exportar.js",
     "src/app/cuenta-borrado.js",
     "src/app/hojas-modales.js",

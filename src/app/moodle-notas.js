@@ -211,7 +211,7 @@ function programasPendientesMoodle(cursos){
     if(c.base64&&(ramo.categorias||[]).length)continue;
     if(typeof ramoTieneProgramaCargado==='function'&&ramoTieneProgramaCargado(ramo))continue;
     vistos.add(ramo.id);
-    out.push({ramoId:ramo.id,nombre:ramo.nombre,recurso:Number(pdf.id),titulo:nombreProgramaMoodle(pdf.nombre),...(c.base64?{base64:c.base64}:{})});
+    out.push({ramoId:ramo.id,nombre:ramo.nombre,recurso:Number(pdf.id),titulo:nombreProgramaMoodle(pdf.nombre),...(c.base64?{base64:c.base64}:{}),...(c.sigla?{sigla:c.sigla}:{})});
   }
   return out;
 }
@@ -357,35 +357,20 @@ function pasoFechasMoodle(){
 function pasoProgramasMoodle(){
   const t=_moodleTodo,portal=t.uai?{nombre:'Mi UAI'}:portalNotasTenant()||{nombre:'Webcursos'};
   const lista=programasPendientesMoodle(t.cursos);
-  if(!lista.length||typeof abrirProgramaPdf!=='function')return false;
-  t.programasListos=lista;
-  document.getElementById('modal-content').innerHTML=`<h2 class="modal-title" id="modal-titulo">Programas de tus ramos</h2>
-    <p class="modal-desc">${t.uai?'Encontramos el programa de '+(lista.length===1?'este ramo':'estos ramos'):'Tu profe subió el programa de '+(lista.length===1?'este ramo':'estos ramos')+' a '+esc(portal.nombre)}. Si lo lees, te proponemos las ponderaciones y las revisas antes de guardar.</p>
-    <div class="agent-ramo-list">${lista.map((p,i)=>`<div class="agent-ramo-row"><span><b>${esc(p.nombre)}</b><small>${esc(p.titulo)}</small></span>
-      <button type="button" class="horario-accion" onclick="leerProgramaMoodle(${i})" aria-label="Leer el programa de ${esc(p.nombre)}">Leer</button></div>`).join('')}</div>
-    <p class="canvas-aviso" id="s-moodle-programa" role="status" aria-atomic="true"></p>
-    <div class="modal-btns"><button type="button" class="btn-confirm" onclick="closeModal()">Listo</button></div>`;
-  openModal();
-  return true;
+  if(!lista.length||typeof abrirLoteProgramas!=='function')return false;
+  return abrirLoteProgramas(lista.map(p=>({...p,bajar:()=>bajarProgramaMoodle(p)})),t.uai?'uai':'webcursos',
+    (t.uai?'Encontramos el programa de '+(lista.length===1?'este ramo':'estos ramos'):'Tu profe subió el programa de '+(lista.length===1?'este ramo':'estos ramos')+' a '+portal.nombre)+
+    '. Marca los que quieras leer: te proponemos las ponderaciones y las revisas antes de guardar.');
 }
-let _moodleBajando=false;
-async function leerProgramaMoodle(i){
-  const p=(_moodleTodo?.programasListos||[])[i],portal=portalNotasTenant(),plugin=pluginMoodle();
-  if(!p||!portal||_moodleBajando||!p.base64&&!plugin)return;
-  const estado=document.getElementById('s-moodle-programa');
-  const decir=(texto,error)=>{if(estado&&estado.isConnected){estado.textContent=texto;estado.classList.toggle('es-error',!!error);}else if(error)showToast(texto,true);};
-  _moodleBajando=true;decir('Bajando el programa de '+p.nombre+'…');
-  let archivo=null;
+async function bajarProgramaMoodle(p){
+  const portal=portalNotasTenant()||{nombre:'Webcursos'};
   try{
-    const r=p.base64?{base64:p.base64}:await plugin.descargarPrograma({sitio:portal.host,recurso:p.recurso});
-    archivo=new File([blobDeBase64Pdf(r&&r.base64)],'programa-'+normName(p.nombre).replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.pdf',{type:'application/pdf'});
+    const r=p.base64?{base64:p.base64}:await pluginMoodle().descargarPrograma({sitio:portal.host,recurso:p.recurso});
+    return new File([blobDeBase64Pdf(r&&r.base64)],'programa-'+normName(p.nombre).replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.pdf',{type:'application/pdf'});
   }catch(e){
-    decir((e&&e.code)==='NO_PDF'?'Ese programa no está en PDF. Bájalo desde '+portal.nombre+' y súbelo como foto.':'No pudimos bajar el programa. Revisa la conexión e inténtalo de nuevo.',true);
     track('portal_programa_error',{portal:portal.nombre,motivo:(e&&e.code)||'otro'});
-    return;
-  }finally{_moodleBajando=false;}
-  track('portal_programa_abierto',{portal:portal.nombre});
-  abrirProgramaPdf(p.ramoId,{archivo,origen:'webcursos'});
+    throw Error((e&&e.code)==='NO_PDF'?'No está en PDF. Bájalo desde '+portal.nombre+' y súbelo como foto.':'No pudimos bajarlo. Revisa tu conexión.');
+  }
 }
 // Cierra la sesión de Webcursos guardada en este teléfono. También al salir
 // de GradeHub (salida-cuenta.js): la siguiente persona no entra con la tuya.
