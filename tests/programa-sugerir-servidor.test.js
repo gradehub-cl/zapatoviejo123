@@ -17,7 +17,7 @@ const salida={
   evaluaciones:[{nombre:'Control',grupo:'Cátedra',cantidad:3,peso_cada_una:10,pagina:1},{nombre:'Examen',grupo:'',cantidad:1,peso_cada_una:70,pagina:2}],
   formula_literal:'NF = 0,3·C + 0,7·E',
   requisitos:[{tipo:'minimo_evaluacion',aplica_a:['Examen'],valor:3.5,efecto:'la nota final queda en máximo 3,9',pagina:2}],
-  complejidad:'intermedia',motivo_complejidad:'',confianza:0.95,faltantes:[],dudas:[],
+  complejidad:'intermedia',motivo_complejidad:'',confianza:0.95,faltantes:[],dudas:[],detalles:[],
 };
 // Lectura dudosa del modelo principal: pesos que no suman 100.
 const dudosa={...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:3,peso_cada_una:0.1,pagina:1},{nombre:'Examen',grupo:'',cantidad:1,peso_cada_una:0.7,pagina:2}]};
@@ -88,6 +88,15 @@ function escenario(opciones={}){
   const sinPagina=validarSugerencia({...salida,evaluaciones:[{nombre:'Solo un control',grupo:'',cantidad:1,peso_cada_una:50,pagina:0}]},archivo,true);
   assert.equal(sinPagina.importable,false);assert.equal(sinPagina.revisar,true);
   assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:1,peso_cada_una:60,pagina:1},{nombre:'Cóntról',grupo:'',cantidad:1,peso_cada_una:40,pagina:2}]},archivo,true).importable,false);
+  // Un detalle que no cambia porcentajes se muestra aparte y no frena; una duda
+  // de porcentajes sí, y que no sumen 100 lo marca el servidor, no el modelo.
+  const menor=validarSugerencia({...salida,detalles:['No dice cuántos controles hay en Otros.']},archivo,false);
+  assert.equal(menor.importable,true);assert.equal(menor.revisar,false);assert.deepEqual(menor.dudas,[]);assert.equal(menor.detalles.length,1);
+  const tablas=validarSugerencia({...salida,dudas:['Hay dos tablas con pesos distintos.'],detalles:['Un detalle.']},archivo,false);
+  assert.equal(tablas.importable,false);assert.equal(tablas.dudas.length,1);
+  assert.equal(validarSugerencia({...dudosa,detalles:['Un detalle.']},archivo,false).dudas.length,1);
+  const sinDetalles={...salida};delete sinDetalles.detalles;
+  assert.deepEqual(validarSugerencia(sinDetalles,archivo,false).detalles,[]);
   // Decimales en vez de porcentajes, confianza baja o una regla fuera del motor piden la segunda lectura.
   assert.equal(validarSugerencia(dudosa,archivo,true).revisar,true);
   const insegura=validarSugerencia({...salida,confianza:0.6},archivo,false);
@@ -106,6 +115,7 @@ function escenario(opciones={}){
   assert.equal(Buffer.from(cuerpo.messages[0].content[0].source.data,'base64').toString(),pdf);
   assert.doesNotMatch(JSON.stringify(cuerpo),new RegExp(usuario+'|'+token+'|'+id));
 
+  assert.ok(cuerpo.output_config.format.schema.required.includes('detalles'));
   assert.equal(cuerpo.max_tokens,16000);
   assert.equal(cuerpo.output_config.effort,'high');
   assert.equal(cuerpo.model,'modelo-sintetico');
