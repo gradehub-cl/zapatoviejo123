@@ -64,7 +64,9 @@ const TOPES={
   // +0,2 KB (31-12-2026): el armador vuelve a pedir la oferta solo antes de decir que no
   // pudo. main quedó en 355,0.
   // +0,2 KB (31-12-2026): el saneo de los ramos agregados al planificador. main estaba en 355,3.
-  'app.js':355.6*KB,
+  // +0,2 KB (01-01-2027): saber si ya se cargó un ramo del semestre que viene, para no
+  // seguir preguntando por la toma. Decide qué muestra Inicio al abrir: no se puede diferir.
+  'app.js':355.8*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
