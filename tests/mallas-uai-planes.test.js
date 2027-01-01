@@ -13,7 +13,7 @@ const ADMIN='UAI-INGENIERIA-COMERCIAL-ADMINISTRACION';
 const SOC='UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA-ECONOMIA';
 const DIS='UAI-INGENIERIA-EN-DISENO-VIA-COMERCIAL';
 const planes=[
-  [ADMIN,'Ingeniería Comercial (Administración de Empresas)',4,'Psicología Social'],
+  [ADMIN,'Ingeniería Comercial · Licenciatura en Administración de Empresas',4,'Psicología Social'],
   [SOC,'Doble Título Ingeniería Comercial + Sociología (Economía)',8,'Organización Industrial y Contratos'],
   [DIS,'Ingeniería en Diseño (vía Ingeniería Comercial)',7,'Diseño y Construcción de Interfaces'],
 ];
@@ -34,6 +34,30 @@ const economia=plain(ctx.mallaDeCarrera('uai','UAI-INGENIERIA-COMERCIAL'));
 assert.ok(economia[4].includes('Econometría I'),'Economía mantiene su plan anterior');
 assert.ok(!admin[4].includes('Econometría I'),'No se mezcla Economía en Administración');
 assert.ok(!economia[4].includes('Psicología Social'));
+
+// Se entra a «Ingeniería Comercial»; la licenciatura se elige después, desde
+// Ajustes o el planificador, como el major de Ingeniería UC (Lucas, 2027-01-01).
+const COMUN='UAI-INGENIERIA-COMERCIAL-PLAN-COMUN';
+const comun=plain(ctx.mallaDeCarrera('uai',COMUN));
+assert.deepEqual(Object.keys(comun),['1','2','3']);
+for(const s of [1,2,3]){
+  assert.deepEqual(comun[s],economia[s]);
+  assert.deepEqual(comun[s].filter(r=>r!=='Civilización Contemporánea II'),admin[s],s+'° es común a las dos licenciaturas');
+}
+for(const anio of [2024,2027]){
+  const registro=run(`carrerasDeclarables('uai',${anio}).filter(c=>!c.soloAjustes)`).map(c=>c.n).filter(n=>/^Ingeniería Comercial/.test(n));
+  assert.deepEqual(plain(registro),['Ingeniería Comercial'],'Al registrarse sale una sola');
+}
+for(const q of ['comercial','economia','administracion de empresas'])
+  assert.ok(run(`carrerasDeclarables('uai').filter(c=>!c.soloAjustes&&coincideBusquedaCarrera(c,${JSON.stringify(q)}))`).some(c=>c.malla===COMUN),q+' encuentra Ingeniería Comercial');
+vm.runInContext(fs.readFileSync(path.join(root,'src/plan-carrera/tablero.js'),'utf8').match(/function eleccionDeCarrera[\s\S]*?\n}/)[0],ctx);
+assert.equal(run(`eleccionDeCarrera('uai','${COMUN}')`),'licenciatura');
+assert.equal(run("eleccionDeCarrera('uc','ING-PC')"),'major');
+assert.equal(run("eleccionDeCarrera('uai','UAI-DERECHO')"),'');
+run(`selectedTenant='uai';selectedCarrera='${COMUN}';selectedSem=5`);
+assert.match(run('obCoursePickerIntro([])'),/^Desde 4° Comercial se separa por licenciatura/);
+run('selectedSem=2');
+assert.deepEqual(plain(run('obRamosActuales()')),comun[2]);
 
 const socio=plain(ctx.mallaDeCarrera('uai',SOC));
 assert.ok(socio[6].includes('Econometría I'));
@@ -71,7 +95,7 @@ assert.ok(!ctx.searchCatalog('del atomo al bit','fen','IC',4).some(r=>r.nombre==
 
 // Nombres específicos en la oferta; los IDs guardados siguen siendo válidos.
 for(const [id,nombre] of [
-  ['UAI-INGENIERIA-COMERCIAL','Ingeniería Comercial (Economía)'],
+  ['UAI-INGENIERIA-COMERCIAL','Ingeniería Comercial · Licenciatura en Economía'],
   ['UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA','Doble Título Ingeniería Comercial + Sociología (Administración de Empresas)'],
   ['UAI-INGENIERIA-EN-DISENO','Ingeniería en Diseño (vía Ingeniería Civil)'],
 ]){
