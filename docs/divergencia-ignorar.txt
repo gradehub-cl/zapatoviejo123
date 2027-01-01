@@ -196,3 +196,4 @@
 #2595 ya-esta ios lo tiene como #2594 (Agenda y Estadísticas); lo que difiere es una regla html:not(.app-nativa)
 #2596 ya-esta ios lo tiene como #2597 (buscador de Perfil)
 #2509 no-aplica main recibió lo que ya existía en ios (src/wrapped no existe en ios)
+#3184 no-aplica versiones por deploy en la web; en ios los archivos van dentro de la app
