@@ -25,7 +25,7 @@ const esquema=objeto({
   formula_literal:texto,
   requisitos:lista(objeto({tipo:{type:'string',enum:TIPOS_REQUISITO},aplica_a:lista(texto),valor:numero,efecto:texto,pagina:entero})),
   complejidad:{type:'string',enum:['simple','intermedia','compleja']},
-  motivo_complejidad:texto,confianza:numero,faltantes:lista(texto),dudas:lista(texto),
+  motivo_complejidad:texto,confianza:numero,faltantes:lista(texto),dudas:lista(texto),detalles:lista(texto),
 });
 // Instrucción elegida en la prueba del 04-12-2026 con 20 programas reales:
 // solo reglas, sin ejemplos ni transcripción previa (20/20 con Haiku).
@@ -35,13 +35,15 @@ const INSTRUCCION=[
   'evaluaciones: una fila por cada evaluación o grupo de evaluaciones iguales. peso_cada_una es el porcentaje de la NOTA FINAL del curso que vale CADA una, en escala 0 a 100 (20, no 0,2). cantidad es cuántas evaluaciones iguales hay en esa fila. La suma de peso_cada_una × cantidad debe dar 100.',
   'Si los pesos vienen por etapas (por ejemplo nota de cátedra y luego nota final), multiplícalos para llegar al peso en la nota final: 30% de una cátedra que vale 70% es 21.',
   'Si hay varias interrogaciones con fechas distintas, usa una fila por interrogación (cantidad 1). Usa grupo para nombrar el bloque al que pertenece cada fila (Cátedra, Laboratorio, Proyecto) o deja grupo vacío.',
-  'Si el programa da un peso total para un grupo sin decir cuántas evaluaciones tiene, usa cantidad 1 con el peso total y anota en faltantes cuántas son.',
+  'Si el programa da un peso total para un grupo sin decir cuántas evaluaciones tiene, usa cantidad 1 con el peso total y anota en detalles que no dice cuántas son.',
+  'Si la tabla suma 100 pero las reglas dicen que es la nota de presentación y que hay un examen con peso propio (por ejemplo 70% presentación y 30% examen), incluye el examen en evaluaciones, multiplica el resto por su parte y agrega la eximición como requisito si existe.',
   'Si la fórmula descarta notas (las N mejores), pon el peso que tendría cada evaluación sin descartar y agrega un requisito mejores_n con valor N.',
   'formula_literal: copia la fórmula de la nota final tal como aparece, o vacío si no hay.',
   'requisitos: solo reglas que cambian la nota o la aprobación: nota mínima en una evaluación (minimo_evaluacion), mínimo en un promedio o grupo (minimo_grupo), nota final mínima para aprobar si no es 4,0 (minimo_nota_final), eximición del examen (eximicion), mejores N (mejores_n), reemplazo de una nota por otra (reemplazo), décimas o bonificaciones (bonificacion), asistencia que reprueba (asistencia); usa otro solo si ninguna calza. valor es el número del umbral (0 si no hay). efecto dice qué pasa si no se cumple (por ejemplo «la nota final queda en mínimo(NFC, NL)» o «máximo 3,9»). No incluyas reglas de conducta, plazos ni formato.',
   'complejidad: simple si es un promedio ponderado directo con pesos explícitos; intermedia si hay mínimos, reemplazos o pesos por etapas; compleja si hay fórmulas condicionales, puntos, descartes, eximición o datos que faltan para calcular.',
   'confianza: de 0 a 1, qué tan seguro estás de que los pesos y requisitos son exactos.',
-  'faltantes: solo datos necesarios para calcular la nota que el programa no trae. dudas: solo contradicciones o ambigüedades que cambian el cálculo. No anotes secciones, período ni eximición inexistente como faltantes.',
+  'faltantes: solo ponderaciones que el programa no trae y sin las cuales no se puede calcular la nota final. dudas: solo contradicciones o ambigüedades que podrían cambiar el porcentaje de una evaluación, por ejemplo dos tablas con pesos distintos o un peso que tuviste que suponer.',
+  'detalles: lo que conviene saber pero no cambia ningún porcentaje, por ejemplo un texto que cuenta mal las evaluaciones cuando los pesos suman 100, cuántos controles hay dentro de un peso total fijo, cómo queda la nota de quien se exime o si una nota reemplazada conserva su peso. Ante la duda de si cambia un porcentaje, usa dudas. Nunca repitas lo mismo en dos listas ni anotes secciones, período o eximición inexistente.',
   'Indica la página física del PDF (desde 1) de cada evaluación y requisito. Escribe el período como AAAA-S (por ejemplo 2026-2 para el segundo semestre de 2026) y deja vacío si no aparece. No incluyas datos personales.',
 ].join('\n');
 const ETIQUETAS={minimo_evaluacion:'Nota mínima',minimo_grupo:'Mínimo de grupo',minimo_nota_final:'Mínimo para aprobar',
@@ -62,10 +64,13 @@ export function validarSugerencia(salida,archivo,coordinado){
   const paginaValida=n=>Number.isInteger(n)&&n>=1&&n<=archivo.paginas;
   const faltantes=salida.faltantes.slice(0,12).map(x=>limpiarTexto(x,180)).filter(Boolean);
   const dudas=salida.dudas.slice(0,12).map(x=>limpiarTexto(x,180)).filter(Boolean);
+  // Lo que no cambia ningún porcentaje se muestra aparte y no frena la lectura.
+  // Una respuesta sin `detalles` sigue valiendo.
+  const detalles=(Array.isArray(salida.detalles)?salida.detalles:[]).slice(0,12).map(x=>limpiarTexto(x,180)).filter(Boolean);
   const confianza=typeof salida.confianza==='number'&&Number.isFinite(salida.confianza)?Math.min(1,Math.max(0,salida.confianza)):0;
   if(!salida.es_programa){
     faltantes.push('El archivo no parece un programa del curso.');
-    return {evaluaciones:[],reglas:[],faltantes,dudas,importable:false,confianza,revisar:false,noPrograma:true};
+    return {evaluaciones:[],reglas:[],faltantes,dudas,detalles:[],importable:false,confianza,revisar:false,noPrograma:true};
   }
   const evaluaciones=[];let filasMalas=0;
   for(const x of salida.evaluaciones.slice(0,30)){
@@ -105,7 +110,7 @@ export function validarSugerencia(salida,archivo,coordinado){
   // Criterio medido el 04-12-2026: la autoevaluación de complejidad no sirve
   // para decidir; sí la suma, la confianza y una regla fuera del motor.
   const revisar=sumaMal||confianza<0.8||noRepresentable||filasMalas>0;
-  return {evaluaciones,reglas,faltantes,dudas,importable:dudas.length===0&&faltantes.length===0&&confianza>=0.8,confianza,revisar};
+  return {evaluaciones,reglas,faltantes,dudas,detalles,importable:dudas.length===0&&faltantes.length===0&&confianza>=0.8,confianza,revisar};
 }
 
 function json(estado,data){
