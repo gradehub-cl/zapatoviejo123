@@ -268,10 +268,11 @@ function capaAbiertaNativa(){
 }
 // Una hoja con pasos (una sección de Ajustes, la ficha de un profe) ya trae su
 // botón para volver al anterior: Atrás hace lo mismo en vez de cerrarla entera.
+// El ‹ de la barra va aparte: el planificador lo arma sin texto y esconde el de abajo.
 function botonVolverHoja(){
   if(document.querySelector('#menu-flotante,#user-menu.open,.confirm-overlay.open,.tuto'))return null;
   return [...document.querySelectorAll('#modal.open #modal-content button')].find(b=>!b.disabled&&b.getClientRects().length
-    &&(b.matches('.settings-back,[data-rc-cancelar]')||/^(←\s*)?(Volver|Atrás)$/.test(b.textContent.trim())))||null;
+    &&(b.matches('.settings-back,.hoja-volver,[data-rc-cancelar]')||/^(←\s*)?(Volver|Atrás)$/.test(b.textContent.trim())))||null;
 }
 function atrasAndroid(puedeVolver){
   const activa=id=>!!document.getElementById(id)?.classList.contains('active');
