@@ -219,7 +219,7 @@ export const HERRAMIENTAS = [
   },
   {
     nombre: 'armar_horarios', titulo: 'Armar horarios sin topes', tipo: 'lectura', toma: true,
-    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe; para guardar el que elija usa guardar_plan. UC, y Comercial de la UAndes.',
+    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe ni guarda. UC, y Comercial de la UAndes.',
     args: {
       ramos: siglas('Siglas que quiere tomar', 8), periodo: periodoToma,
       opciones: { type: 'array', maxItems: 8, description: 'Grupos de siglas de los que se toma UNO solo, el que mejor calce. Por ejemplo tres OFG: [["FIL188","MUC100","ACT1307"]]', items: { type: 'array', items: { type: 'string' } } },
@@ -268,7 +268,7 @@ export const HERRAMIENTAS = [
     args: { plan: 'opcional: nombre del plan' },
   },
   {
-    nombre: 'guardar_plan', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
+    nombre: 'guardar_plan', pendiente: 'agente_planes.sql', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
     resumen: 'Guarda un horario como Plan A a D, o edita uno que ya tiene: cambiar una sección, sumar o sacar ramos, ponerle nombre. Aparece en la app al abrirla, con «Deshacer». Úsala cuando la persona diga que quiere guardarlo o cambiarlo, con las secciones que eligió. Hasta 4 planes. No inscribe. UC, y Comercial de la UAndes.',
     args: {
       plan: 'opcional: nombre del plan que se edita (ver_planes). Sin esto se guarda uno nuevo.',

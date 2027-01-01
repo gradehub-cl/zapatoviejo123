@@ -64,7 +64,7 @@ revisión previa (lo pidió Lucas el 2027-01-01), siempre con «Deshacer».
 | Fechas de pruebas de un horario | `fechas_pruebas` | ✅ UC, con los mismos topes de lectura que la app |
 | Armar el próximo semestre | `armar_horarios` | ✅ UC y Comercial UAndes. Búsqueda más corta que la de la app: si se corta, lo dice |
 | Horarios guardados, sus cupos y próxima toma | `ver_planes` | ✅ lectura |
-| Guardar o editar un plan del armador | `guardar_plan` | ✅ entra sola al abrir la app, con aviso y «Deshacer»; si la persona cambió el plan, manda lo suyo |
+| Guardar o editar un plan del armador | `guardar_plan` | ⏳ escrita y oculta (`pendiente`) hasta aplicar `supabase/agente_planes.sql`. Entra sola al abrir la app, con aviso y «Deshacer»; si la persona cambió el plan, manda lo suyo |
 | Recordar cómo le gusta su horario | `mis_preferencias` | ⏳ escrita y oculta (`pendiente`) hasta aplicar `supabase/agente_preferencias.sql`; solo del conector, no cambia el armador de la app |
 | Borrar un plan | — | 🚫 destructivo; se hace en la app |
 | Inscribir ramos | — | 🚫 es en el portal de la universidad |
