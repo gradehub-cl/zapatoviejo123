@@ -196,13 +196,13 @@ export const HERRAMIENTAS = [
   },
   {
     // `pendiente`: no se ofrece hasta que su SQL esté en producción.
-    nombre: 'ver_opiniones', pendiente: 'agente_opiniones.sql', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
+    nombre: 'ver_opiniones', titulo: 'Ver opiniones de ramos y profes', tipo: 'lectura', toma: true,
     resumen: 'Lo que dicen los estudiantes de uno o varios ramos: cuántos lo recomiendan, qué tan fácil es, asistencia, etiquetas, las estrellas de cada profe y cómo les fue (promedio y aprobación). Todo agregado: nunca dice quién opinó. Úsala para comparar ramos o profes. No sirve para calificar: eso lo hace la persona en la app.',
     requeridos: ['ramos'],
     args: { ramos: siglas('Siglas (UC) o nombres de los ramos (otras universidades)', 8) },
   },
   {
-    nombre: 'buscar_profesor', pendiente: 'agente_opiniones.sql', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
+    nombre: 'buscar_profesor', titulo: 'Buscar profesor', tipo: 'lectura', toma: true,
     resumen: 'En qué ramos ha hecho clases un profe de su universidad, según lo que informaron los estudiantes. Después usa ver_opiniones con esos ramos.',
     requeridos: ['profe'],
     args: { profe: 'nombre o apellido, al menos tres letras' },
@@ -219,7 +219,7 @@ export const HERRAMIENTAS = [
   },
   {
     nombre: 'armar_horarios', titulo: 'Armar horarios sin topes', tipo: 'lectura', toma: true,
-    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe ni guarda. UC, y Comercial de la UAndes.',
+    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe; para guardar el que elija usa guardar_plan. UC, y Comercial de la UAndes.',
     args: {
       ramos: siglas('Siglas que quiere tomar', 8), periodo: periodoToma,
       opciones: { type: 'array', maxItems: 8, description: 'Grupos de siglas de los que se toma UNO solo, el que mejor calce. Por ejemplo tres OFG: [["FIL188","MUC100","ACT1307"]]', items: { type: 'array', items: { type: 'string' } } },
@@ -253,7 +253,7 @@ export const HERRAMIENTAS = [
     args: { plan: 'opcional: nombre del plan' },
   },
   {
-    nombre: 'guardar_plan', pendiente: 'agente_planes.sql', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
+    nombre: 'guardar_plan', titulo: 'Guardar o editar un plan de horario', tipo: 'plan', toma: true,
     resumen: 'Guarda un horario como Plan A a D, o edita uno que ya tiene: cambiar una sección, sumar o sacar ramos, ponerle nombre. Aparece en la app al abrirla, con «Deshacer». Úsala cuando la persona diga que quiere guardarlo o cambiarlo, con las secciones que eligió. Hasta 4 planes. No inscribe. UC, y Comercial de la UAndes.',
     args: {
       plan: 'opcional: nombre del plan que se edita (ver_planes). Sin esto se guarda uno nuevo.',
