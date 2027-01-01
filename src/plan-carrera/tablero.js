@@ -24,16 +24,28 @@ function planMajors(){
   const base=mia.n.split(' · ')[0],si=c=>c.malla&&(c.n===base||c.soloAjustes&&c.n.startsWith(base+' · '));
   const lista=carrerasDeclarables(S.tenant,S.generacion).filter(si);
   if(!lista.includes(mia))lista.unshift(mia);
-  return lista.length>1?lista.map(c=>({malla:c.malla,n:c.n,corto:c.n===base?'Solo plan común':c.n.slice(base.length+3).replace(/^Major en /,'')})):[];
+  return lista.length>1?lista.map(c=>({malla:c.malla,n:c.n,corto:c.n===base?'Solo plan común':c.n.slice(base.length+3).replace(/^(Major|Licenciatura) en |^Mención /,'')})):[];
 }
+// Las carreras con una parte común y una elección posterior se llaman
+// «Carrera · Major en…», «Carrera · Mención…» o «Carrera · Licenciatura en…».
+// Devuelve cómo se llama esa elección, o '' si la carrera no tiene.
+function eleccionDeCarrera(tenant,codigo){
+  const lista=(typeof CARRERAS_DECLARABLES!=='undefined'&&CARRERAS_DECLARABLES[tenant])||[],mia=lista.find(c=>c.malla&&c.malla===codigo);
+  if(!mia)return '';
+  const base=mia.n.split(' · ')[0]+' · ',otra=lista.find(c=>c.soloAjustes&&c.n.startsWith(base));
+  return otra?(/^(Mención|Licenciatura)\b/.exec(otra.n.slice(base.length))||['Major'])[0].toLowerCase():'';
+}
+// Cómo se llama lo que se elige: major en la UC, licenciatura en la UAI, mención en la FCFM.
+const planEleccion=()=>eleccionDeCarrera(S.tenant,S.carrera)||'major';
+const planEleccionEl=(el,la)=>planEleccion()==='major'?el:la;
 const planFaltaMajor=()=>planMajors().find(m=>m.malla===planE().carrera)?.corto==='Solo plan común';
 function planMajorHTML(p){
   const majors=planMajors(),va=planE().carrera;
   if(!majors.length)return '';
   const falta=planFaltaMajor();
-  return `<div class="plc-major${falta?' plc-major-falta':''}"><label><span>Major</span><select data-pc="major" data-pc-id="major">${majors.map(m=>
-    `<option value="${esc(m.malla)}" ${m.malla===va?'selected':''}>${esc(m.corto==='Solo plan común'&&m.malla===S.carrera?'Elige tu major':m.corto)}</option>`).join('')}</select></label>
-    ${p.prueba?'<span class="plc-prueba" role="status">Lo estás probando: tu cuenta no cambia.</span><button type="button" class="plc-enlace" data-pc="usar" data-pc-id="usar">'+(falta?'Quedarme sin major':'Es mi major')+'</button><button type="button" class="plc-enlace" data-pc="dejar" data-pc-id="dejar">Dejar de probar</button>':''}</div>`;
+  return `<div class="plc-major${falta?' plc-major-falta':''}"><label><span>${planEleccion()[0].toUpperCase()+planEleccion().slice(1)}</span><select data-pc="major" data-pc-id="major">${majors.map(m=>
+    `<option value="${esc(m.malla)}" ${m.malla===va?'selected':''}>${esc(m.corto==='Solo plan común'&&m.malla===S.carrera?'Elige tu '+planEleccion():m.corto)}</option>`).join('')}</select></label>
+    ${p.prueba?'<span class="plc-prueba" role="status">Lo estás probando: tu cuenta no cambia.</span><button type="button" class="plc-enlace" data-pc="usar" data-pc-id="usar">'+(falta?'Quedarme sin '+planEleccion():'Es mi '+planEleccion())+'</button><button type="button" class="plc-enlace" data-pc="dejar" data-pc-id="dejar">Dejar de probar</button>':''}</div>`;
 }
 async function planProbarMajor(malla){
   const p=_planCarrera;
@@ -63,7 +75,7 @@ function planUsarMajor(){
   poner({carrera:m.malla,carreraNombre:m.n,planCarrera:x.plan,aprobadosSinNota:x.aprobadosSinNota});
   if(typeof track==='function')track('plan_carrera_major');
   planRehacer();
-  planAvisar(sinMajor?'Listo, quedaste solo con el plan común':'Listo, ese es tu major en GradeHub',()=>{
+  planAvisar(sinMajor?'Listo, quedaste solo con el plan común':`Listo, ${planEleccionEl('ese','esa')} es tu ${planEleccion()} en GradeHub`,()=>{
     poner(antes);const q=_planCarrera;q.ramo=q.si=null;q.suponer=new Set();
     if(planCarreraVigente(q))planTraerRequisitos(q);
   });

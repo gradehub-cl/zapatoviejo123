@@ -41,8 +41,12 @@ const CARRERAS_DECLARABLES={
     {n:'Doble Título Ingeniería Comercial + Sociología (Administración de Empresas) (plan 2027)',malla:'UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA-2027',desdeIngreso:2027,alias:['Doble Título Ingeniería Comercial + Sociología (Administración de Empresas)']},
     {n:'Doble Título Ingeniería Comercial + Sociología (Economía)',malla:'UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA-ECONOMIA',hastaIngreso:2026},
     {n:'Doble Título Ingeniería Comercial + Sociología (Economía) (plan 2027)',malla:'UAI-DOBLE-TITULO-INGENIERIA-COMERCIAL-SOCIOLOGIA-ECONOMIA-2027',desdeIngreso:2027,alias:['Doble Título Ingeniería Comercial + Sociología (Economía)']},
-    {n:'Ingeniería Comercial (Economía)',malla:'UAI-INGENIERIA-COMERCIAL'},
-    {n:'Ingeniería Comercial (Administración de Empresas)',malla:'UAI-INGENIERIA-COMERCIAL-ADMINISTRACION'},
+    // Se entra a Ingeniería Comercial y la licenciatura se elige después, como el
+    // major de Ingeniería UC (Lucas, 2027-01-01). Las cuentas que ya tenían una
+    // de las dos conservan su código y su malla.
+    {n:'Ingeniería Comercial',malla:'UAI-INGENIERIA-COMERCIAL-PLAN-COMUN',alias:['Comercial','Economía','Administración de Empresas']},
+    {n:'Ingeniería Comercial · Licenciatura en Economía',malla:'UAI-INGENIERIA-COMERCIAL',soloAjustes:true},
+    {n:'Ingeniería Comercial · Licenciatura en Administración de Empresas',malla:'UAI-INGENIERIA-COMERCIAL-ADMINISTRACION',soloAjustes:true},
     {n:'Bachillerato de Ingeniería Comercial',malla:'UAI-BACHILLERATO-DE-INGENIERIA-COMERCIAL'},
     {n:'International Management',malla:'UAI-INTERNATIONAL-MANAGEMENT'},
     {n:'Ingeniería en Negocios y Tecnología',malla:'UAI-INGENIERIA-EN-NEGOCIOS-Y-TECNOLOGIA'},
