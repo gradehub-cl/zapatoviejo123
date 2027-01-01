@@ -35,6 +35,14 @@ function momentoSemestre(fecha=new Date()){
 }
 // Terminó sus clases y pruebas, haya archivado o no.
 function semestreYaTermino(fecha=new Date()){return ['terminado','entre'].includes(momentoSemestre(fecha));}
+// Ya agregó un ramo del semestre que viene: Inicio deja de preguntar por la toma
+// (Lucas, 2027-01-01). También cuenta uno sin notas creado tras el fin del suyo.
+function yaCargoProximoSemestre(estado=S,fecha=new Date()){
+  return (estado.ramos||[]).some(r=>{
+    const p=periodoDeRamo(r,estado,fecha),t=fechaCreacionRamo(r),{fin}=finOficialSemestre(p,estado.tenant);
+    return ordenPeriodo(p)>ordenPeriodo(periodoActual(fecha))||fin&&t&&fechaHorarioChile(new Date(t))>fin&&!ramoConNotasSeccion(r);
+  });
+}
 // La inscripción oficial en curso o que parte dentro de tres semanas.
 // undefined: la universidad no la publica. null: no hay una cerca.
 const TOMA_OFICIAL_ANTICIPO_DIAS=21;

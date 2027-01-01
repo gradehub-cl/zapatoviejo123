@@ -76,6 +76,28 @@ chk('la tarjeta dice las fechas',run('textoTomaOficial(new Date("2026-12-26T15:0
 estado('fen',[ramo(1)],p2);
 chk('sin fecha oficial, la regla de siempre',toma('2027-01-25')&&run('textoTomaOficial()')==='');
 
+console.log('\n=== La toma en Inicio se va al cargar el semestre que viene ===');
+const tarjeta=dia=>aLas(dia,'tomasDisponible(S,Date.now())');
+const nuevoRamo=ramo(0,{id:id('2027-01-01','ccccc'),categorias:[{id:'a',nombre:'Prueba',peso:100,notas:[]}]});
+for(const t of ['fen','uc']){
+  estado(t,[],{historial:hist});
+  chk(t+': archivado y sin ramos, sale',tarjeta('2027-01-02')===true);
+  estado(t,[nuevoRamo],{historial:hist,periodoRamos:'2027-1'});
+  chk(t+': al agregar un ramo de 2027-1 se va',tarjeta('2027-01-02')===false);
+  estado(t,[nuevoRamo]);
+  chk(t+': cuenta nueva que carga en enero, también',tarjeta('2027-01-02')===false);
+  estado(t,[ramo(1)],p2);
+  chk(t+': con 2026-2 sin archivar sigue',tarjeta('2027-01-02')===true);
+  estado(t,[ramo(1),nuevoRamo],p2);
+  chk(t+': sin archivar pero con uno de 2027-1, se va',tarjeta('2027-01-02')===false);
+  estado(t,[nuevoRamo],{historial:hist,periodoRamos:'2027-1',tomasRamos:[{id:'t',fecha:'2027-01-11',hora:'10:00'}]});
+  chk(t+': con una toma anotada por delante se queda',tarjeta('2027-01-02')===true&&tarjeta('2027-01-12')===false);
+  estado(t,[ramo(1,{id:id('2027-01-01','ddddd')})]);
+  chk(t+': si carga en enero uno ya con notas es del que pasó, y sigue',tarjeta('2027-01-02')===true);
+  estado(t,[nuevoRamo],{historial:hist,verano:{hasta:'2027-03-01'}});
+  chk(t+': en TAV o verano sigue',tarjeta('2027-01-02')===true);
+}
+
 console.log('\n=== ¿Es de TAV? ===');
 const quizas=dia=>aLas(dia,'ramosQuizasDeVerano(new Date(__d)).map(r=>r.nombre)').join();
 const tav=ramo(0,{id:id('2027-01-05','bbbbb'),nombre:'Ramo de enero',categorias:[]});

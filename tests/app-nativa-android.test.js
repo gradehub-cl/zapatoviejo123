@@ -120,6 +120,8 @@ atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'V
 chk('una hoja con pasos vuelve al anterior en vez de cerrarse',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='volver');
 atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'Cancelar',matches:s=>s.includes('[data-rc-cancelar]'),getClientRects:()=>[1],click(){__pasos.push('lista')}}]:[]`);
 chk('al opinar de un ramo hace lo mismo que Cancelar, que vuelve a la lista',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='lista');
+atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'',matches:s=>s.split(',').includes('.hoja-volver'),getClientRects:()=>[1],click(){__pasos.push('tablero')}}]:[]`);
+chk('en un ramo del planificador, el ‹ sin texto de la barra vuelve al tablero en vez de cerrarlo entero',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='tablero');
 atras(`document.querySelectorAll=__todos;__pantalla='';__id=document.getElementById;document.getElementById=id=>id===__pantalla?{classList:{contains:()=>true}}:null;obBack=()=>__pasos.push('obBack');obPasos=()=>[1,2,3]`);
 chk('el onboarding vuelve un paso',atras(`__pantalla='screen-onboard';obStep=2;atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='obBack');
 chk('y en el primero no cierra la sesión: la app se va al fondo',atras(`obStep=1;atrasAndroid(false)`)==='fondo'&&atras('__pasos.pop()')==='fondo');

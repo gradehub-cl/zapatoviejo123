@@ -141,9 +141,12 @@ Nada nuevo que marcar por el PDF en sí. El PDF que la persona envía desde la f
 (#1108) queda vinculado a su cuenta y cae en **User Content → Other User
 Content**, App Functionality, que ya está declarado. No hay tracking.
 
-El PDF lo lee **Anthropic**, nombrado en `privacidad.html`, y solo si la persona
-activa «Permitir que Anthropic lea este PDF», que parte apagado (#1609); sin ese
-permiso no se sube y arma las ponderaciones a mano. El equipo no revisa los PDF.
+El PDF lo lee **Anthropic**, nombrado en `privacidad.html`. En iPhone, solo si la
+persona activa «Permitir que Anthropic lea mis programas», que parte apagado
+(#1609), se pide una vez y queda recordado en el teléfono hasta que lo apague; sin
+ese permiso no se sube y arma las ponderaciones a mano. En la web y Android no hay
+interruptor: un aviso fijo junto a «Subir programa» dice que el archivo se envía a
+Anthropic (Lucas, 1-1-2027). El equipo no revisa los PDF.
 Depende de las variables `PROGRAMAS_IA_*` de Cloudflare Pages: sin ellas,
 `functions/programa-sugerir.js` responde «desactivado». **Antes de cambiar de
 proveedor hay que nombrarlo en `privacidad.html`** y revisar si cambia esta

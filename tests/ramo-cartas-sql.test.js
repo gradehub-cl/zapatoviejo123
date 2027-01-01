@@ -42,10 +42,13 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await assert.rejects(guardar('r2',T),/sin archivar/,'el ramo de otra cuenta');
  await assert.rejects(guardar('r1',T,false,'2026-1'),/sin archivar/);
  for(const [malo,motivo] of [['corta',/largo/],['x'.repeat(401),/largo/],['Te paso el resumen en www.ejemplo.cl/guias',/contacto/],['Escríbeme a persona@ejemplo.cl y te ayudo',/contacto/],
-  ['Háblame al +56 9 1234 5678 si te cuesta',/contacto/],['Sígueme en instagram para más consejos',/contacto/],['El ayudante es un huevón, mejor ni vayas a verlo',/lenguaje/],['Todos son unos imbéciles en este ramo, cuidado',/lenguaje/]])
+  ['Háblame al +56 9 1234 5678 si te cuesta',/contacto/],['Sígueme en instagram para más consejos',/contacto/],['El ayudante es un huevón, mejor ni vayas a verlo',/lenguaje/],['Todos son unos imbéciles en este ramo, cuidado',/lenguaje/],['La prueba es una m1erda, estudia el doble',/lenguaje/],['Este ramo es una puuuta tortura de principio a fin',/lenguaje/],['Qué weá más difícil, parte antes que todos',/lenguaje/],['Es un hijo de puta ese control sorpresa',/lenguaje/]])
   await assert.rejects(guardar('r1',malo),motivo,malo);
  // Palabras del ramo que contienen un insulto adentro, años y notas no se confunden.
- for(const bueno of ['En cálculo la disputa es contra el tiempo, no contra la computación.','Las pruebas de 2024-2025 y 2025-2026 se parecen mucho.','Haz los controles.Me sirvió partir por el 3,5 y subir.'])assert.equal((await guardar('r1',bueno)).mia.estado,'pendiente',bueno);
+ for(const bueno of ['En cálculo la disputa es contra el tiempo, no contra la computación.','Las pruebas de 2024-2025 y 2025-2026 se parecen mucho.','Haz los controles.Me sirvió partir por el 3,5 y subir.','No hay preguntas tontas: Vergara, Zoraida y Maricarmen las hacían todas.','Hay un pico de trabajo en la semana 10, llega con la I1 y la I2 al día.'])assert.equal((await guardar('r1',bueno)).mia.estado,'aprobada',bueno);
+ await q("select ramo_carta_borrar('r1','2026-2')");
+ // Lo delicado no se rechaza, pero lo lee una persona; y corregirlo no lo publica solo.
+ for(const d of ['Hubo una denuncia por acoso el semestre pasado, infórmate.','Lee bien la parte del régimen nazi y su propaganda.'])assert.equal((await guardar('r1',d)).mia.estado,'pendiente',d);
  let e=await guardar('r1','  '+T+'  \r\n\n\n\nSuerte ',true);
  assert.deepEqual(e.mia,{texto:T+'\n\nSuerte',mostrar_nota:true,profesor:null,estado:'pendiente',utiles:0});
  await admin();assert.equal((await q('select count(*)::int n from ramo_cartas'))[0].n,1,'una por ramo y período');
@@ -53,14 +56,14 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await cuenta(6,{ramos:[ramo('r6')],periodoRamos:'2026-2'});await soy(6);await assert.rejects(guardar('r6',T),/sin archivar/);
  await cuenta(7,{tipoCuenta:'profesor',historial:[{id:'h',label:'2026-2',ramos:[ramo('r7')]}]});await soy(7);await assert.rejects(guardar('r7',T),/sin archivar/);
 
- // Marzo: nadie recibe nada sin revisión.
+ // Marzo. La retenida no le llega a nadie hasta que alguien decide.
  await hoy('2027-03-10T12:00:00-03:00');await admin();await q('select ramo_finales_refrescar()');
  // Se les pide a quienes ya lo tomaron, aunque no hayan anotado la sección, y no de nuevo a quien ya escribió.
  const pedir=async()=>(await q('select ramo_cartas_pedir() j'))[0].j;
  await soy(1);assert.deepEqual(await pedir(),[]);await soy(2);assert.deepEqual(await pedir(),[{ramo_id:'r2',periodo:'2026-2'}]);
  await cuenta(8,{historial:[{id:'a',label:'2026-2',ramos:[ramo('nuevo',{seccion:null}),ramo('raro',{sigla:'TST900'})]},{id:'b',label:'2026-1',ramos:[ramo('viejo')]}]});await soy(8);
  assert.deepEqual(await pedir(),[{ramo_id:'nuevo',periodo:'2026-2'}],'una vez por ramo, y no el que casi nadie tomó');
- assert.equal((await guardar('nuevo',T)).mia.estado,'pendiente','sin sección también se puede');assert.deepEqual(await pedir(),[]);await q("select ramo_carta_borrar('nuevo','2026-2')");
+ assert.equal((await guardar('nuevo',T)).mia.estado,'aprobada','sin sección también se puede');assert.deepEqual(await pedir(),[]);await q("select ramo_carta_borrar('nuevo','2026-2')");
  await soy(7);assert.deepEqual(await pedir(),[]);
  const marzo=i=>cuenta(i,{ramos:[ramo('n'+i)],periodoRamos:'2027-1'});await marzo(20);await marzo(21);
  await soy(20);assert.deepEqual(await recibidas(),[]);
@@ -98,12 +101,20 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  await soy(21);assert.equal((await recibidas()).length,1);await soy(20);assert.equal((await recibidas()).length,0,'a quien reportó no le vuelve');
  await soy(21);await marcar(r[0].id,'reportar');await marzo(23);await soy(23);assert.equal((await recibidas()).length,1,'ya confirmada: un reporte más solo la esconde a quien reporta');
 
- // Editar vuelve a revisión; guardar lo mismo, no.
- await soy(1);assert.equal((await guardar('r1',T,true)).mia.estado,'aprobada');assert.equal((await guardar('r1',T,false)).mia.estado,'pendiente');
- await soy(23);assert.equal((await recibidas()).length,0);
- c=(await cola()).cartas[0];assert.equal(c.nota,null,'apagó la nota');await revisar(c,false);
+ // Editar una aprobada la deja publicada y sin ver por el equipo.
+ await soy(1);assert.equal((await guardar('r1',T,true)).mia.estado,'aprobada');assert.equal((await guardar('r1',T,false)).mia.estado,'aprobada');
+ await soy(23);assert.equal((await recibidas()).length,1);
+ let panel=await cola();assert.deepEqual([panel.total,panel.publicadas_total,panel.sin_ver],[0,1,1]);c=panel.publicadas[0];assert.deepEqual([c.nota,c.vista],[null,false]);
+ assert.ok(!JSON.stringify(panel).includes(u(1)));
+ // «Está bien» la marca vista; quitarla la esconde, y se puede deshacer.
+ await revisar(c,true);assert.equal((await cola()).sin_ver,0);
+ await revisar(c,false);await soy(23);assert.equal((await recibidas()).length,0);assert.equal(await revisar(c,false),false);
+ await revisar(c,true);await soy(23);assert.equal((await recibidas()).length,1);await revisar(c,false);
  await soy(1);assert.equal((await mia('r1')).mia.estado,'rechazada');await soy(23);assert.equal((await recibidas()).length,0);
- await admin();assert.deepEqual((await q('select accion from admin.acciones order by id')).map(x=>x.accion),['aprobar_carta','aprobar_carta','rechazar_carta']);
+ // Corregir una quitada no la vuelve a publicar sola.
+ await soy(1);assert.equal((await guardar('r1','Parte por las guías y anda a las ayudantías.')).mia.estado,'pendiente');assert.equal((await guardar('r1',T)).mia.estado,'pendiente');
+ await soy(23);assert.equal((await recibidas()).length,0);c=(await cola()).cartas[0];await revisar(c,false);
+ await admin();assert.deepEqual((await q('select accion from admin.acciones order by id')).map(x=>x.accion),['aprobar_carta','aprobar_carta','aprobar_carta','rechazar_carta','aprobar_carta','rechazar_carta','rechazar_carta']);
 
  // Tres por ramo, estable entre visitas, y las leídas primero.
  for(let i=1;i<=5;i++){await soy(i);await guardar('r'+i,`Consejo número ${i}: parte por las guías del ramo.`);}
@@ -128,21 +139,24 @@ const T='Haz las guías desde la primera semana y ve a las ayudantías.';
  for(const malo of ['Ana','Prueba','www.sitio.cl/x','Ana <b>Prueba</b>','x'.repeat(101)])await assert.rejects(conProfe('r3',malo),/carta: profesor/,malo);
  await conProfe('r3','  Ana   Prueba ');assert.equal((await mia('r3')).mia.profesor,'Ana Prueba');
  assert.equal((await guardar('r3',T)).profesor,'Ana Prueba','la app anterior no manda el profe: no se pierde');
- c=(await cola()).cartas[0];assert.equal(c.profesor,'Ana Prueba','el panel sí lo ve');await revisar(c,true);
+ c=(await cola()).publicadas[0];assert.equal(c.profesor,'Ana Prueba','el panel sí lo ve');
  const toma=(i,seccion)=>cuenta(i,{ramos:[ramo('n'+i,{seccion})],periodoRamos:'2027-1'});
  for(const [i,sec,llega] of [[30,2,1],[31,3,0],[32,4,0],[33,null,0]]){await toma(i,sec);await soy(i);r=await recibidas();assert.equal(r.length,llega,'sección '+sec);if(llega){assert.equal(r[0].mismo_profe,true);assert.ok(!/Prueba/.test(JSON.stringify(r)),'el nombre no viaja');}}
  // Lo que la persona informó manda sobre el catálogo; un apellido solo no calza.
  await admin();for(const [nombre,llega] of [['Ana Prueba',1],['Prueba',0]]){await admin();await q("insert into profesor_aportes(user_id,tenant,ramo_clave,seccion,periodo,nombre) values($1,'uc','tst100',3,'2027-1',$2) on conflict(user_id,tenant,ramo_clave,seccion,periodo) do update set nombre=excluded.nombre",[u(31),nombre]);await soy(31);assert.equal((await recibidas()).length,llega,nombre);}
- // Cambiar solo el profe vuelve a revisión; '' la abre a todo el ramo.
- await soy(3);assert.equal((await conProfe('r3','Luis Ejemplo')).mia.estado,'pendiente');await conProfe('r3','');c=(await cola()).cartas[0];assert.equal(c.profesor,null);await revisar(c,true);
+ // '' la abre a todo el ramo.
+ await soy(3);await conProfe('r3','Luis Ejemplo');await conProfe('r3','');c=(await cola()).publicadas[0];assert.equal(c.profesor,null);
  await soy(33);assert.equal((await recibidas()).length,1);
  // Quien pidió no aparecer no se propone ni conecta cartas.
- await soy(3);await conProfe('r3','Ana Prueba');await revisar((await cola()).cartas[0],true);await soy(30);assert.equal((await recibidas()).length,1);
+ await soy(3);await conProfe('r3','Ana Prueba');await soy(30);assert.equal((await recibidas()).length,1);
  await admin();await q("insert into profesor_ocultos(tenant,nombre) values('uc','Ana Prueba')");await soy(30);assert.equal((await recibidas()).length,0);await soy(4);assert.equal((await mia('r4')).profesor,null);
 
  // Nada directo: ni tablas, ni ayudas internas, ni sin sesión.
- await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()','select * from ramo_cartas_archivados()',"select ramo_carta_mismo_profe('a','b')","select ramo_carta_profes(null,'uc','x',1,'2026-2')","select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select * from ramo_carta_contexto('r3','2026-2')"])await assert.rejects(q(s),/permission denied/,s);
+ await soy(3);for(const s of ['select * from ramo_cartas','select * from ramo_carta_lecturas','select * from ramo_cartas_para_mi()','select * from ramo_cartas_archivados()',"select ramo_carta_mismo_profe('a','b')","select ramo_carta_profes(null,'uc','x',1,'2026-2')","select ramo_carta_clave('uc','x')","select ramo_carta_motivo('x')","select ramo_carta_plano('x')","select ramo_carta_delicada('x')","select * from ramo_carta_contexto('r3','2026-2')"])await assert.rejects(q(s),/permission denied/,s);
  await admin();await db.exec('set role anon');for(const s of ['ramo_cartas_recibidas()','ramo_cartas_pedir()',"ramo_carta_mia('r3','2026-2')",'admin_cartas()'])await assert.rejects(q('select '+s),/permission denied/,s);
+ // Al aplicar: las que esperaban con la regla anterior se publican si pasan el filtro.
+ await admin();await q('delete from ramo_cartas');for(const [i,t] of [[6,T],[7,'Hubo una denuncia por acoso el semestre pasado.'],[8,'Qué weá más difícil, parte antes que todos.']])await q("insert into ramo_cartas(user_id,tenant,ramo_clave,periodo,texto) values($1,'uc','tst100','2026-2',$2)",[u(i),t]);
+ await db.exec(delta);assert.deepEqual((await q('select estado,retenida from ramo_cartas order by user_id')).map(x=>[x.estado,x.retenida]),[['aprobada',false],['pendiente',true],['pendiente',true]]);
  // Reaplicable sin tocar lo guardado.
  await admin();const antes=await q('select * from ramo_cartas order by id');await db.exec(delta);assert.deepEqual(await q('select * from ramo_cartas order by id'),antes);
  console.log('ramo-cartas-sql: OK');

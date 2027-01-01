@@ -52,6 +52,10 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
   lo que cambió. Un asset nuevo en el HTML va con ese marcador y en el `SHELL`
   de `sw.js`; uno que se pide desde JS va con `versionCargaDiferida(archivo)` y
   debe calzar con `DIFERIDO` de ese script, o se baja de nuevo en cada deploy.
+- Lo que se baja al usarlo (armador, hojas, panel) se pide como `v/<nombre>.<resumen>.js`
+  y el deploy conserva una semana los anteriores (`bin/guardar-versiones.js`): una página
+  que quedó abierta nunca recibe el código de otro deploy. Un bundle diferido nuevo se
+  agrega a `CODIGO` ahí; lo vigila `tests/guardar-versiones.test.js`.
 - En iOS no hay Background Sync ni Periodic Sync: la sync es oportunista (al
   abrir, en `online`, en `visibilitychange`). No diseñes nada que dependa de
   sincronizar en segundo plano.
