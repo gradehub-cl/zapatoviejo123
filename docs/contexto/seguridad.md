@@ -236,8 +236,9 @@ varias cuentas en `tests/ramo-cartas-sql.test.js`.
   sirvió». Quien recibe, texto, período y la nota si el autor la mostró. El panel,
   texto, ramo y, si no es coordinado, el profe con quien se tomó; quien recibe solo
   sabe que fue con el suyo. Ninguna respuesta trae `user_id` ni sección.
-- **Publicación:** solo llega la versión exacta que alguien aprobó; editarla la
-  devuelve a revisión. Un reporte la esconde de todos hasta decidir de nuevo.
+- **Publicación (2027-01-01, decisión de Lucas):** la que pasa el filtro se publica
+  sola. Espera a una persona si toca un tema delicado, si la habían reportado o si
+  el equipo ya la quitó. El panel muestra las publicadas y permite quitarlas. Un reporte la esconde de todos hasta decidir de nuevo.
 - **Anonimato:** mínimo cinco cuentas con nota final en ese ramo y período.
 - **Borrado:** `ON DELETE CASCADE` desde `auth.users` en las dos tablas, y
   «Borrar mi carta». `admin.acciones` guarda el id de la carta, no su texto.
