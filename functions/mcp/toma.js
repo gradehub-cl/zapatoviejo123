@@ -405,6 +405,44 @@ function turnoDe(c) {
   };
 }
 
+// ── mis_preferencias ────────────────────────────────────────────────────────
+// Cómo le gusta su horario (supabase/agente_preferencias.sql). Lo que pida en la
+// conversación manda sobre lo guardado.
+const PREFERENCIAS = ['diasLibres', 'desde', 'hasta', 'bloqueos', 'evitarProfes', 'prioridad', 'campus', 'ayudantiasObligatorias'];
+async function guardadasDe(c, nuevas = null) {
+  const r = await c.io.rpc('agente_preferencias', { p_token: c.io.token, p_datos: nuevas }), d = r.ok ? await r.json() : null;
+  return d && typeof d === 'object' && !Array.isArray(d) ? d : null;
+}
+const nombresCortos = (valor, nombre) => unicos(lasDe(valor, nombre).map(x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 80)).filter(x => x.length > 2)).slice(0, 15);
+async function misPreferencias(args, c) {
+  const dadas = PREFERENCIAS.filter(k => args[k] !== undefined && args[k] !== null), olvidar = lasDe(args.olvidar, 'olvidar').map(String);
+  const rara = olvidar.find(k => k !== 'todo' && !PREFERENCIAS.includes(k));
+  if (rara) falla(`«${rara.slice(0, 30)}» no es una preferencia. Son: ${PREFERENCIAS.join(', ')}, o «todo».`);
+  // Se leen igual que al armar: así no queda guardado un día o una hora que después falle.
+  if (dadas.length && conOferta(c)) preferenciasDe(c, { ...args, secciones: undefined, profes: undefined }, [], []);
+  const nombresDia = nombresDias(c), limpia = {
+    diasLibres: v => unicos(lasDe(v, 'diasLibres').map(diaDe)).map(d => nombresDia[d]), desde: v => (minutos(v), String(v).trim()), hasta: v => (minutos(v), String(v).trim()),
+    bloqueos: v => lasDe(v, 'bloqueos').slice(0, 30).map(b => { const d = diaDe(b && b.dia); if (minutos(b.hasta) <= minutos(b.desde)) falla('En «bloqueos», «hasta» tiene que ser después de «desde».'); return { dia: nombresDia[d], desde: String(b.desde).trim(), hasta: String(b.hasta).trim() }; }),
+    evitarProfes: v => nombresCortos(v, 'evitarProfes'), campus: v => nombresCortos(v, 'campus'), prioridad: v => (['dias', 'ventanas', 'profes'].includes(v) ? v : falla('«prioridad» es dias, ventanas o profes.')), ayudantiasObligatorias: v => v === true,
+  };
+  let datos = await guardadasDe(c);
+  if (!datos) falla('No se pudieron leer sus preferencias. Intenta de nuevo en un momento.');
+  if (dadas.length || olvidar.length) {
+    datos = olvidar.includes('todo') ? {} : Object.fromEntries(Object.entries(datos).filter(([k]) => !olvidar.includes(k)));
+    for (const k of dadas) datos[k] = limpia[k](args[k]);
+    datos = Object.fromEntries(Object.entries(datos).filter(([, v]) => v !== false && !(Array.isArray(v) && !v.length)));
+    datos = await guardadasDe(c, datos);
+    if (!datos) falla('No se pudieron guardar. Intenta de nuevo en un momento.');
+  }
+  return { preferencias: datos, nota: Object.keys(datos).length ? 'armar_horarios las usa solas y dice cuáles usó. Lo que pida en la conversación manda sobre esto. Con «olvidar» se sacan.' : 'No tiene preferencias guardadas.' };
+}
+// Lo guardado llena solo lo que no se pidió ahora.
+async function conPreferencias(args, c) {
+  const g = args.sinPreferencias === true ? null : await guardadasDe(c).catch(() => null), usadas = {};
+  for (const k of PREFERENCIAS) if (g && g[k] !== undefined && (args[k] === undefined || args[k] === null)) usadas[k] = g[k];
+  return { pedido: { ...args, ...usadas }, usadas };
+}
+
 // ── armar_horarios ──────────────────────────────────────────────────────────
 function linkDe(c, periodo, ramos, bloques) {
   const codigo = c.a.codificarHorario({ tenant: c.tenant, periodo, ramos, bloques }, modulosDe(c));
@@ -490,8 +528,9 @@ function candidatosOfg(c, area, filas, pref, fuera, base, tope) {
   return { filas: elegidas.map(h => h.filas[0]), info, cortado: horas.length > tope };
 }
 
-async function armarHorarios(args, c) {
+async function armarHorarios(pedidoOriginal, c) {
   if (!conOferta(c)) falla(SOLO_UC);
+  const { pedido: args, usadas } = await conPreferencias(pedidoOriginal, c);
   const periodo = periodoDe(c, args.periodo), fijos = lasDe(args.ramos, 'ramos').length ? siglasDe(c, args.ramos, 'ramos', MAX_RAMOS) : [];
   const grupos = lasDe(args.opciones, 'opciones').map((g, i) => siglasDe(c, g, `opciones ${i + 1}`, MAX_OPCIONES)).map(g => g.filter(s => !fijos.includes(s))).filter(g => g.length);
   const siglas = unicos([...fijos, ...grupos.flat()]), areasPedidas = lasDe(args.ofg, 'ofg').map(x => String(x || '').trim()).filter(Boolean);
@@ -516,7 +555,16 @@ async function armarHorarios(args, c) {
     siglas.length ? opinionesDe(c, siglas).catch(() => null) : null, ofgDeAreas(c, periodo, areasPedidas)]);
   const campus = lasDe(args.campus, 'campus').map(plano);
   const sirve = f => (!args.soloConCupos || c.a.armadorCupos(f).libres !== 0) && (!campus.length || campus.some(x => plano(f.campus).includes(x))), filas = todas.filter(sirve);
-  const base = { periodo: nombrePeriodo(periodo), ...lecturaDe(c, todas.length ? todas : areas.flatMap(x => x.filas)) };
+  // Sin los profes que prefiere evitar, salvo donde son los únicos que dictan el ramo.
+  const evitar = nombresCortos(args.evitarProfes, 'evitarProfes'), esEvitado = f => evitar.some(e => (f.profesores || []).some(p => c.a.armadorProfeCoincide(e, p)));
+  const fijado = s => lasDe(args.secciones, 'secciones').some(x => x && siglaValida(c, x.ramo) === s), sinSalida = [];
+  if (evitar.length) for (const s of siglas.filter(x => !fijado(x))) {
+    const suyas = filas.filter(f => f.sigla === s), quedan = suyas.filter(f => !esEvitado(f));
+    if (quedan.length === suyas.length) continue;
+    if (quedan.length) filas.splice(0, filas.length, ...filas.filter(f => f.sigla !== s || !esEvitado(f))); else sinSalida.push(s);
+  }
+  const base = { periodo: nombrePeriodo(periodo), ...lecturaDe(c, todas.length ? todas : areas.flatMap(x => x.filas)),
+    ...(Object.keys(usadas).length ? { preferenciasUsadas: usadas } : {}), ...(sinSalida.length ? { profesQueNoSePudieronEvitar: `${lista(sinSalida)}: todas sus secciones son de alguien que prefiere evitar.` } : {}) };
   const avisosRequisitos = requisitos.filter(r => r.yaLo === 'aprobado' || r.dictacion || ['falta', 'no_se_ve', 'si_apruebas'].includes(r.estado));
   const conReq = avisosRequisitos.length ? { requisitos: avisosRequisitos, notaRequisitos: NOTA_REQUISITOS } : {};
   const pref = preferenciasDe(c, args, todas, siglas);
@@ -528,7 +576,7 @@ async function armarHorarios(args, c) {
     const previos = siglas.length ? c.a.optimizarHorarios(filas, siglas, { ...pref, ...enGrupos(), cuantos: 0 }).combinaciones : [];
     const v = avanceDe(c), fuera = new Set([...v.aprobadas, ...v.cursando, ...siglas]);
     for (const x of areas) {
-      const o = candidatosOfg(c, x.area, x.filas.filter(sirve), pref, fuera, previos, MAX_OFG / areas.length), suyas = unicos(o.filas.map(f => f.sigla));
+      const o = candidatosOfg(c, x.area, x.filas.filter(f => sirve(f) && !esEvitado(f)), pref, fuera, previos, MAX_OFG / areas.length), suyas = unicos(o.filas.map(f => f.sigla));
       if (!suyas.length) return { ...base, opciones: [], motivo: [`Ningún curso de ${x.area} cumple con lo que pidió (días, horas, cupos o campus).`] };
       suyas.forEach(s => fuera.add(s));
       siglas.push(...suyas); filas.push(...o.filas); todas.push(...o.filas); grupos.push(suyas);
@@ -766,4 +814,4 @@ async function fechasPruebas(args, c) {
   };
 }
 
-const HACER = { fechas_pruebas: fechasPruebas, buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, guardar_plan: guardarPlan, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };
+const HACER = { fechas_pruebas: fechasPruebas, buscar_ramos: buscarRamos, ver_secciones: verSecciones, revisar_requisitos: revisarRequisitos, buscar_ofg: buscarOfg, armar_horarios: armarHorarios, ver_planes: verPlanes, guardar_plan: guardarPlan, mis_preferencias: misPreferencias, ver_opiniones: verOpiniones, buscar_profesor: buscarProfesor };

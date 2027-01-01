@@ -237,6 +237,21 @@ export const HERRAMIENTAS = [
       ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías. De partida pueden topar, con aviso.' },
       campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus, por ejemplo San Joaquín' },
       soloConCupos: { type: 'boolean', description: 'Sin las secciones llenas' },
+      evitarProfes: { type: 'array', maxItems: 15, items: { type: 'string' }, description: 'Profes que prefiere evitar en cualquier ramo, si hay otra sección' },
+      sinPreferencias: { type: 'boolean', description: 'true para no usar las que guardó en mis_preferencias' },
+    },
+  },
+  {
+    nombre: 'mis_preferencias', pendiente: 'agente_preferencias.sql', titulo: 'Recordar cómo le gusta su horario', tipo: 'preferencia', toma: true,
+    resumen: 'Ve y guarda lo que la persona quiere siempre en su horario: días libres, hora de entrada y salida, horas ocupadas, profes que prefiere evitar. armar_horarios las usa solas. Guarda solo lo que diga que quiere siempre, no lo de una vez. Sin datos, muestra lo guardado. Lo que mandes reemplaza esa preferencia; el resto queda igual.',
+    args: {
+      diasLibres: { ...diasSemana, description: 'Días sin clases' }, desde: 'entrar no antes de esta hora, HH:MM', hasta: 'salir no después de esta hora, HH:MM',
+      bloqueos: { type: 'array', maxItems: 30, description: 'Horas ocupadas todas las semanas', items: { type: 'object', properties: { dia: { type: 'string' }, desde: { type: 'string', description: 'HH:MM' }, hasta: { type: 'string', description: 'HH:MM' } }, required: ['dia', 'desde', 'hasta'] } },
+      evitarProfes: { type: 'array', maxItems: 15, items: { type: 'string' }, description: 'Nombre y apellido de cada profe' },
+      prioridad: { type: 'string', enum: ['dias', 'ventanas', 'profes'], description: 'Qué le importa más' },
+      campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus' },
+      ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías' },
+      olvidar: { type: 'array', maxItems: 8, items: { type: 'string' }, description: 'Preferencias que ya no quiere, por ejemplo ["desde"], o ["todo"]' },
     },
   },
   {

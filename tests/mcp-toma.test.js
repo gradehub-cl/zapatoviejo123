@@ -48,7 +48,7 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
         b.onLoad({ filter: /.*/, namespace: 'generado' }, a => ({ contents: a.path === 'armador' ? armar() : "export const POR_ELEGIR_UC={};export default {uc:{'ING-PC':{1:['Cálculo I'],2:['Cálculo II']}},fen:{IC:{1:['Matemáticas I']}}}" }));
       } }] });
     const { onRequestPost } = await import(pathToFileURL(path.join(dir, 'ruta.mjs')).href);
-    let quien = 'uc', pedidos = [], caida = false, conSql = true, bandeja = [];
+    let quien = 'uc', pedidos = [], caida = false, conSql = true, bandeja = [], prefs = null;
     global.fetch = async (url, op = {}) => {
       if (String(url).startsWith('https://registration9.uc.cl/')) {
         assert(!url.includes(enlace)); const nrc = url.match(/Number=(\d+)/)[1], dia = (t, d, h) => ({ meetingTime: { startDate: d, endDate: d, meetingTypeDescription: t, beginTime: h } });
@@ -67,6 +67,11 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
         const a = JSON.parse(op.body); assert.equal(a.p_token, enlace);
         bandeja = [...bandeja.filter(f => f.contenido.plan.id !== a.p_cambio.plan.id), { tipo: 'plan', contenido: a.p_cambio }];
         return json('11111111-2222-4333-8444-555555555555');
+      }
+      if (ruta === 'agente_preferencias') {
+        const a = JSON.parse(op.body); assert.equal(a.p_token, enlace);
+        if (!prefs) return new Response('{"code":"PGRST202"}', { status: 404 });
+        if (a.p_datos) prefs = a.p_datos; return json(prefs);
       }
       pedidos.push([ruta, op.method || 'GET']);
       if (caida) return new Response('no', { status: 500 });
@@ -218,6 +223,17 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
     for (const [x, texto] of [[{ secciones: [sec('FIL188', 1)] }, /4 planes/], [{}, /secciones/], [{ plan: 'Plan Z', secciones: [sec('FIL188', 1)] }, /No encontré ese plan/], [{ plan: 'Plan A', quitar: ['FIS1514', 'ICS1513'] }, /sin ramos/],
       [{ plan: 'Plan A', quitar: ['MUC701'] }, /no está en/], [{ plan: 'Plan A', nombre: 'con musica' }, /Ya tiene un plan/], [{ plan: 'Plan A' }, /Di qué cambiar/], [{ plan: 'Plan A', secciones: [sec('FIS1514', 77)] }, /No encontré esa sección/]]) assert.match((await guardar(x)).error, texto);
     assert.match((await guardar({ secciones: [sec('MAT1620', 1)] }, 'fen')).error, /solo para la UC/); bandeja = [];
+
+    // mis_preferencias: se guardan de a una, llenan solo lo que no se pidió y se dicen
+    assert.match((await pedir('mis_preferencias')).error, /No se pudieron leer/); prefs = {};
+    r = await pedir('mis_preferencias', { diasLibres: ['Viernes'], evitarProfes: ['Soto Profe201'] }); assert.deepEqual(r.preferencias, { diasLibres: ['viernes'], evitarProfes: ['Soto Profe201'] });
+    r = await pedir('mis_preferencias', { desde: '9:40' }); assert.deepEqual(Object.keys(r.preferencias), ['diasLibres', 'evitarProfes', 'desde']);
+    r = await toma({ ramos: ['FIS1514'] }); assert.equal(r.opciones[0].ramos[0].nrc, 202); assert(r.opciones.every(x => x.ramos[0].nrc !== 201)); assert.equal(r.preferenciasUsadas.desde, '9:40');
+    r = await toma({ ramos: ['FIS1514'], sinPreferencias: true }); assert.equal(r.preferenciasUsadas, undefined); assert(r.opciones.some(x => x.ramos[0].nrc === 201));
+    r = await toma({ ramos: ['FIS1514'], secciones: [{ ramo: 'FIS1514', nrc: 201 }] }); assert.equal(r.opciones[0].ramos[0].nrc, 201, 'la sección que pide manda');
+    r = await toma({ ramos: ['MUC701'], evitarProfes: ['Profe401'], diasLibres: [] }); assert.equal(r.opciones.length, 1); assert.match(r.profesQueNoSePudieronEvitar, /MUC701/); assert.equal(r.preferenciasUsadas.diasLibres, undefined);
+    for (const [x, texto] of [[{ diasLibres: ['x'] }, /no es un día/], [{ desde: '25:00' }, /no es una hora/], [{ bloqueos: [{ dia: 'lunes', desde: '12:00', hasta: '11:00' }] }, /después/], [{ olvidar: ['notas'] }, /no es una preferencia/]]) assert.match((await pedir('mis_preferencias', x)).error, texto);
+    r = await pedir('mis_preferencias', { olvidar: ['desde'] }); assert.equal(r.preferencias.desde, undefined); r = await pedir('mis_preferencias', { olvidar: ['todo'] }); assert.deepEqual(r.preferencias, {}); prefs = null;
 
     const deploy = leer('.github/workflows/deploy.yml');
     assert(/node bin\/armador-mcp\.js/.test(deploy) && deploy.includes('functions/mcp/armador-datos.js') && deploy.includes('functions/mcp/toma.js'));
