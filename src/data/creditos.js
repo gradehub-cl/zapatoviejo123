@@ -54,6 +54,11 @@ const CREDITOS_UC={
   // sugerida porque es una alternativa, no un ramo adicional.
   'Dinámica (ICE1514)':[10,'ICE1514'],
   'Termodinámica':[10,'FIS1523'],
+  // La misma situación que Dinámica, pero la otra sigla es IIQ1003 (no existe
+  // una ICE): catalogo.uc.cl las declara equivalentes y las dos piden FIS0152.
+  // Sin pauta propia: su programa registrado no trae ponderaciones y las de
+  // Física no se copian.
+  'Termodinámica (IIQ1003)':[10,'IIQ1003'],
   'Electricidad y Magnetismo':[10,'FIS1533'],
   'Diseño en Ingeniería Biomédica I (Capstone)':[10,'IBM2122'],
   'Diseño en Ingeniería Biomédica II (Capstone)':[10,'IBM2123'],

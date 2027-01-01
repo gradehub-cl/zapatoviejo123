@@ -60,8 +60,8 @@ const entradas = Object.entries(CREDITOS_UC);
 // esta tabla es de donde salen su sigla y sus créditos.
 const ramosMedicina = new Set(Object.values(MALLA_UC['UC-MEDICINA']).flat());
 const entradasPrevias = entradas.filter(([nombre]) => !ramosMedicina.has(nombre));
-chk('conserva las 197 entradas anteriores y suma las 47 de Medicina',
-  entradasPrevias.length === 197 && entradas.length - entradasPrevias.length === 47);
+chk('conserva las 198 entradas anteriores y suma las 47 de Medicina',
+  entradasPrevias.length === 198 && entradas.length - entradasPrevias.length === 47);
 chk('cada entrada es [créditos, sigla]',
   entradas.every(([, v]) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string'));
 chk('ninguna sigla vacía ni repetida',
@@ -80,6 +80,7 @@ console.log('\n=== Valores contra el catálogo oficial ===');
 [['Cálculo I', 10, 'MAT1610'], ['Álgebra Lineal', 10, 'MAT1203'],
  ['Introducción a la Programación', 10, 'IIC1103'], ['Dinámica', 10, 'FIS1514'],
  ['Dinámica (ICE1514)', 10, 'ICE1514'],
+ ['Termodinámica', 10, 'FIS1523'], ['Termodinámica (IIQ1003)', 10, 'IIQ1003'],
  ['Laboratorio de Dinámica', 0, 'FIS0154'], ['Práctica I', 0, 'ING1001'],
  ['Probabilidades y Estadística', 10, 'EYP1113'],
 ].forEach(([n, cr, sig]) => chk(`${n} = ${cr} SCT (${sig})`,
