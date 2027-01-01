@@ -77,6 +77,7 @@
     "src/app/agentes-propuestas-notas.js",
     "src/app/notas-desde-excel.js",
     "src/app/agentes-propuestas-ramos-pautas.js",
+    "src/app/planes-agente.js",
     "src/app/agentes-propuestas-programa.js",
     "src/app/agentes-inicio.js",
     "src/app/ajustes.js",
