@@ -32,11 +32,23 @@ chk('una carrera sin malla nunca la promete', run('mallaCubreTodoElPaso(null)')=
 console.log('\n=== Dos códigos para el mismo ramo se pueden elegir ===');
 const vs=run('variantesDeRamo("Dinámica","uc")');
 chk('Dinámica ofrece sus dos códigos', vs.length===2 && vs.map(v=>v.sigla).join(',')==='FIS1514,ICE1514');
+const vt=run('variantesDeRamo("Termodinámica","uc")');
+chk('Termodinámica también: la de Física y la de Ingeniería', vt.map(v=>v.sigla).join(',')==='FIS1523,IIQ1003');
+chk('IIQ1003 no hereda el programa de Física', run('!!presetRamo("Termodinámica","uc","ING-PC")&&!presetRamo("Termodinámica (IIQ1003)","uc","ING-PC")'));
+chk('y conserva su sigla y sus créditos', run('siglaDeRamo({nombre:"Termodinámica (IIQ1003)"},"uc")')==='IIQ1003'&&run('creditosDe("Termodinámica (IIQ1003)","uc",null)')===10);
 chk('un ramo con un solo código no ofrece elección', run('variantesDeRamo("Cálculo II","uc")').length===0);
 // "Diseño en Ingeniería Biomédica I (Capstone)" NO es otra versión de otro ramo:
 // el paréntesis tiene que traer una sigla, si no se ofrecería una elección falsa.
 chk('un paréntesis que no es sigla no crea una variante',
   run('variantesDeRamo("Diseño en Ingeniería Biomédica I","uc")').length===0);
+
+run('selectedTenant="uc";obRamos=[{nombre:"Termodinámica"},{nombre:"Cálculo III"}];obElegirVariante("Termodin%C3%A1mica","Termodin%C3%A1mica%20(IIQ1003)")');
+chk('elegir la otra sigla cambia el ramo, no lo suma', run('obRamos.map(r=>r.nombre).sort().join()')==='Cálculo III,Termodinámica (IIQ1003)');
+chk('y queda en su misma fila, no repetido abajo', run('obRamosVisibles(["Cálculo III","Termodinámica"],obRamos).join()')==='Cálculo III,Termodinámica');
+run('obAgregarCatalogo("Dinámica",null);obVarianteElegida={};obAgregarCatalogo("Dinámica (ICE1514)","ICE1514")');
+chk('desde el buscador también reemplaza, y la fila marca la elegida',
+  run('obRamos.filter(r=>/^Dinámica/.test(r.nombre)).map(r=>r.nombre).join()')==='Dinámica (ICE1514)'&&run('obVarianteDe("Dinámica",variantesDeRamo("Dinámica"))')==='Dinámica (ICE1514)');
+run('obRamos=[];obVarianteElegida={}');
 
 console.log('\n=== La sigla acompaña al ramo ===');
 chk('sale la del catálogo UC', run('siglaDeRamo({nombre:"Cálculo II"},"uc")')==='MAT1620');
