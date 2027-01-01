@@ -92,7 +92,16 @@ function variantesDeRamo(nombre,tenant){
 // malla sugiere.
 function variantesSiglaDe(nombre,variantes){const v=variantes.find(x=>x.nombre===nombre);return (v&&v.sigla)||nombre;}
 let obVarianteElegida={};
+// "Dinámica (ICE1514)" → "Dinámica"; null si el nombre no es la otra versión de
+// un ramo del catálogo.
+function baseDeVariante(nombre,tenant){
+  const m=String(nombre||'').match(/^(.*) \([A-Z]{2,4}\d{3,4}[A-Z]?\)$/);
+  return m&&variantesDeRamo(m[1],tenant).some(v=>v.nombre===nombre)?m[1]:null;
+}
 function obVarianteDe(base,variantes){
+  // Lo marcado manda: pudo llegar del buscador o de un borrador retomado.
+  const marcada=variantes.find(v=>obRamos.some(r=>normName(r.nombre)===normName(v.nombre)));
+  if(marcada)return marcada.nombre;
   const guardada=obVarianteElegida[normName(base)];
   if(guardada&&variantes.some(v=>v.nombre===guardada))return guardada;
   return variantes[0].nombre;
@@ -114,6 +123,9 @@ function obElegirVariante(baseCod,nombreCod){
 }
 function obAgregarCatalogo(nombre,sigla){
   const fila=selectedTenant==='uc'?cursoUcCompleto(nombre,sigla):null;
+  // Elegir en el buscador la otra versión de un ramo reemplaza a la marcada.
+  const hermanas=variantesDeRamo(baseDeVariante(nombre)||nombre).filter(v=>v.nombre!==nombre);
+  if(hermanas.length)obRamos=obRamos.filter(r=>!hermanas.some(v=>normName(v.nombre)===normName(r.nombre)));
   if(!obTieneRamo(nombre,sigla))obRamos.push({nombre,manual:false,sigla:sigla||null,
     creditos:fila&&typeof fila[2]==='number'?fila[2]:null});
   renderObCoursePicker();obRender();
@@ -136,7 +148,9 @@ function obAgregarManual(){
 function obRamosVisibles(sugeridos,elegidos){
   const visibles=[...(sugeridos||[])];
   (elegidos||[]).forEach(r=>{
-    const nombre=typeof r==='string'?r:(r&&r.nombre);
+    const propio=typeof r==='string'?r:(r&&r.nombre);
+    // Una versión se muestra en la fila de su ramo, no como un ramo más.
+    const nombre=baseDeVariante(propio)||propio;
     if(nombre&&!visibles.some(n=>normName(n)===normName(nombre)))visibles.push(nombre);
   });
   return visibles;
