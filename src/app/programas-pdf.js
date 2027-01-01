@@ -639,9 +639,11 @@ function htmlSugerenciaProgramaPdf(p){
   const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))}% (pág. ${esc(String(e.pagina))})</li>`);
   const reglas=(p.reglas||[]).map(e=>`<li>${esc(e.texto)} (pág. ${esc(String(e.pagina))})</li>`);
   const avisos=[...(p.faltantes||[]),...(p.dudas||[])].map(t=>`<li>${esc(t)}</li>`);
+  const detalles=(p.detalles||[]).map(t=>`<li>${esc(t)}</li>`);
   return (avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'')
     +(evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
-    +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'');
+    +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
+    +(detalles.length?'<h4>Detalles que no cambian los porcentajes</h4><ul>'+detalles.join('')+'</ul>':'');
 }
 function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false){
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
