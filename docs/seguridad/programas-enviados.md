@@ -101,7 +101,8 @@ el punto de entrada.
   Un ramo sin sigla usa una clave propia del envío: su lectura queda privada
   para quien lo subió.
 - La función envía el PDF al proveedor configurado solo si la persona lo autorizó
-  al subirlo (`autoriza_ia`). Sin ese permiso responde `sin_autorizacion` y las
+  al subirlo (`autoriza_ia`): en iPhone con un interruptor que se recuerda, y en la
+  web y Android al tocar «Subir programa» con el aviso a la vista. Sin ese permiso responde `sin_autorizacion` y las
   ponderaciones se escriben a mano. Solo el dueño que autorizó o un Admin con MFA
   pueden pedir la lectura (`programa_ia_puede_leer`).
 - Nadie del equipo revisa el PDF antes de la lectura. En Admin → Programas se ve

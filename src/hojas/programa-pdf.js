@@ -183,6 +183,14 @@ function mostrarRecepcionProgramaPdf(duplicado,conIA=true){
   openModal();
   caja.querySelector('h2').focus({preventScroll:true});
 }
+// Permiso para que Anthropic lea los programas. La web y Android lo avisan junto
+// a «Subir programa»; en iPhone Apple exige pedirlo (norma 5.1.2(i)): se pide una
+// vez y queda recordado para esa cuenta hasta que lo apague (Lucas, 1-1-2027).
+const CLAVE_PERMISO_IA='gradehub_permiso_ia';
+function permisoIARecordado(uid){try{return !!uid&&localStorage.getItem(CLAVE_PERMISO_IA)===uid;}catch(e){return false;}}
+function recordarPermisoIA(uid,si){
+  try{if(si)localStorage.setItem(CLAVE_PERMISO_IA,uid);else localStorage.removeItem(CLAVE_PERMISO_IA);}catch(e){}
+}
 // `inicial` ({archivo}): un PDF que ya trajo la app (Docencia Web FEN,
 // fen-docencia.js). Se usa solo si el servidor dice que falta el programa.
 function abrirProgramaPdf(ramoId,inicial=null){
@@ -190,6 +198,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'',periodo=periodoReporte(r),seccion=seccionReporte(r);
+  const pidePermiso=enAppIOS();
   let archivo=null,meta=null,versionArchivo=0,intentoCanvas=0,estadoCarga={},fotos=[];
   caja.innerHTML=`<form class="programa-pdf-form" novalidate>
     <h2 class="modal-title">Subir programa</h2>
@@ -219,13 +228,15 @@ function abrirProgramaPdf(ramoId,inicial=null){
     <p class="programa-pdf-error" id="programa-pdf-error" role="alert"></p>
     <div class="programa-pdf-pie">
       <div class="programa-pdf-privacidad" hidden>
-        <label class="toggle-row">
-          <span class="toggle-label">Permitir que Anthropic lea este PDF</span>
+        ${pidePermiso?`<label class="toggle-row">
+          <span class="toggle-label">Permitir que Anthropic lea mis programas</span>
           <span class="toggle"><input type="checkbox" name="autorizarIA" role="switch" aria-describedby="programa-pdf-aviso"/></span>
-        </label>
-        <p id="programa-pdf-aviso">Para proponerte las ponderaciones, Anthropic (Claude) lee el archivo completo. Nadie del equipo lo revisa. Si prefieres no compartirlo, puedes armar las ponderaciones a mano.</p>
+        </label>`:''}
+        <p id="programa-pdf-aviso">${pidePermiso?
+          'Para proponerte las ponderaciones, el archivo completo se envía a Anthropic (Claude). Nadie del equipo lo revisa. Tu permiso queda guardado para los próximos programas y puedes apagarlo aquí. Si prefieres no compartirlo, puedes armar las ponderaciones a mano.':
+          'Al subirlo, el archivo completo se envía a Anthropic (Claude) para proponerte las ponderaciones. Nadie del equipo lo revisa. Si prefieres no compartirlo, puedes armar las ponderaciones a mano.'}</p>
       </div>
-      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" hidden disabled>Subir programa</button></div>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
     </div>
   </form>`;
   const form=caja.querySelector('form'),estado=form.querySelector('.programa-pdf-archivo'),error=form.querySelector('.programa-pdf-error');
@@ -237,13 +248,15 @@ function abrirProgramaPdf(ramoId,inicial=null){
   const detalles=form.querySelector('[data-programa-datos]');
   const privacidad=form.querySelector('.programa-pdf-privacidad'),resumen=form.querySelector('[data-programa-ramo]');
   const autorizarIA=form.elements.autorizarIA;
+  const permiteIA=()=>!pidePermiso||autorizarIA.checked;
   const restablecerPermisoIA=()=>{
-    autorizarIA.checked=false;
+    if(pidePermiso)autorizarIA.checked=permisoIARecordado(usuario);
     privacidad.hidden=true;
   };
   // Sin lectura no hay a quién mandarlo: el equipo no revisa PDFs (Lucas,
-  // 14-12-2026). Subir exige el permiso; sin él se arma a mano.
-  autorizarIA.addEventListener('change',()=>{
+  // 14-12-2026). En iPhone subir exige el permiso; sin él se arma a mano.
+  autorizarIA?.addEventListener('change',()=>{
+    recordarPermisoIA(usuario,autorizarIA.checked);
     if(!form.dataset.enviando&&archivo&&meta&&!enviar.hidden)enviar.disabled=!autorizarIA.checked;
   });
   const nombreArchivo=form.querySelector('[data-programa-archivo]'),detalleArchivo=form.querySelector('[data-programa-archivo-detalle]');
@@ -399,7 +412,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
         mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La lectura puede tardar un poco más.');
       }
       privacidad.hidden=false;
-      enviar.hidden=false;enviar.disabled=!autorizarIA.checked;enviar.textContent='Subir programa';
+      enviar.hidden=false;enviar.disabled=!permiteIA();enviar.textContent='Subir programa';
     }catch(e){
       if(lecturaVigente()){
         input.value='';fotos=[];pintarFotos([]);mostrarArchivo();mostrarPaso('aviso');
@@ -494,8 +507,8 @@ function abrirProgramaPdf(ramoId,inicial=null){
       error.textContent='Escribe el nombre del ramo.';detalles.open=true;
       campoRamo.setAttribute('aria-invalid','true');campoRamo.focus();return;
     }
-    if(enviar.disabled||!archivo||!meta||!autorizarIA.checked||!vigente())return;
-    const datos={...datosFormulario(),autorizaIA:autorizarIA.checked};
+    if(enviar.disabled||!archivo||!meta||!permiteIA()||!vigente())return;
+    const datos={...datosFormulario(),autorizaIA:permiteIA()};
     ++intentoCanvas;
     form.querySelectorAll('input,select').forEach(n=>n.disabled=true);
     form.dataset.enviando='true';
