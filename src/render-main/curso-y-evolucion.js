@@ -48,11 +48,11 @@ function mediaSerieGrafico(valores){
   return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
 }
 function etiquetaSemestreGrafico(x){return x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';}
-// Marcas del eje, de arriba a abajo: una por punto de nota, o cada 10 en la
-// escala de 0 a 100. La nota de aprobación va siempre que quepa en el rango,
+// Marcas del eje, de arriba a abajo: una por punto de nota, cada 5 en la escala
+// de 0 a 20 o cada 10 en la de 0 a 100. La nota de aprobación va siempre que quepa en el rango,
 // aunque no sea múltiplo (55); la que le quede encima se salta.
 function marcasGraficoNotas(piso,techo,e=escalaNotas()){
-  const u=e.max>10?10:1,holgura=(techo-piso)*0.08,marcas=[];
+  const u=unidadEscala(e),holgura=(techo-piso)*0.08,marcas=[];
   for(let n=Math.ceil(piso/u)*u;n<=techo;n+=u)if(Math.abs(n-e.aprueba)>=holgura)marcas.push(n);
   if(e.aprueba>=piso&&e.aprueba<=techo)marcas.push(e.aprueba);
   return marcas.sort((a,b)=>b-a);

@@ -255,7 +255,7 @@ function renderSimuladorResumen(r){
     deltaEl.style.display='inline-block';
   } else if(real!==null){
     deltaEl.className='sim-delta flat';
-    deltaEl.textContent=`Tu promedio actual: ${fmtPromedio(real)}`;
+    deltaEl.textContent=`Tu promedio actual: ${fmtPromedio(real,proyectado)}`;
     deltaEl.style.display='inline-block';
   } else {deltaEl.style.display='none';}
 

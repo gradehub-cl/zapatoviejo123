@@ -69,6 +69,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
   vm.runInContext(render.match(/function fmtPromedioSemestreGrafico\(.*\n/)[0],contexto);
   vm.runInContext(render.match(/function etiquetaSemestreGrafico\(.*\n/)[0],contexto);
   ['serieEvolucionSemestres','trazoEvolucionNotas','htmlGraficoEvolucion','mediaSerieGrafico','marcasGraficoNotas','ejeSemestresHTML','graficoHistorialSemestresHTML','claveMediaHistorialHTML'].forEach(n=>vm.runInContext(render.match(new RegExp('function '+n+'\\([\\s\\S]*?\\n\\}'))[0],contexto));
+  vm.runInContext(app.match(/function unidadEscala\(.*\n/)[0],contexto);
   vm.runInContext(app.match(/function escalaSemestresInicio\([\s\S]*?\n\}/)[0],contexto);
   const dibujar=periodo=>{contexto.periodo=periodo;contexto.hist='';vm.runInContext(bloque,contexto);return contexto.hist;};
   const puntos=html=>[...html.matchAll(/evolucion-punto[^"<>]*" style="left:([\d.]+)%;top:([\d.]+)%/g)].map(m=>({x:Number(m[1]),y:Number(m[2])}));
@@ -128,6 +129,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
 console.log('\n=== Marcas del eje ===');
 {
   const vm=require('vm'),c={escalaNotas:()=>({min:1,max:7,aprueba:4})};vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(raiz,'app.js'),'utf8').match(/function unidadEscala\(.*\n/)[0],c);
   vm.runInContext(render.match(/function marcasGraficoNotas\([\s\S]*?\n\}/)[0],c);
   const usm={min:0,max:100,aprueba:55},igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   chk('en la escala 1 a 7, una marca por punto',igual(c.marcasGraficoNotas(3,7),[7,6,5,4,3]));

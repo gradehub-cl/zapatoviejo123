@@ -15,7 +15,7 @@ function duracionMovimiento(token){
 // Con `ramo`, la nota y el color salen como en la ficha (regla de la U del ramo,
 // compuertas, laboratorio), para que la animación no termine en otro número.
 function promedioMarkup(valor,tipo,ramo){
-  const s=ramo?fmtNotaRamo(ramo,valor):fmtPromedio(valor);const dot=s.indexOf(',');
+  const s=ramo?fmtNotaRamo(ramo,valor):fmtPromedio(valor);const dot=s.indexOf(',')<0?s.length:s.indexOf(',');
   const decimal=tipo==='ramo'?'ramo-decimal':'gpa-decimal';
   return `${s.slice(0,dot)}<span class="${decimal}">${s.slice(dot)}</span>`;
 }
@@ -145,7 +145,7 @@ function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decim
 // Las letras se escriben en la hoja de detalle, que se abre tocando el nombre;
 // la de una evaluación de una sola nota también la pide (campoNotaHojaHTML).
 function inputModeNotaGuardada(n,tenant){return calificacionConceptualGuardada(n,tenant)?'text':'decimal';}
-function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
+function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':escalaNotas().max>20?'Ej: 55':'Ej: 14';}
 
 // Parser de notas: acepta "6.5", "6,5", "65" (autocorrige a 6.5), "70" → 7.0.
 // En tenants que lo declaran en data.js acepta además sus conceptos oficiales.
