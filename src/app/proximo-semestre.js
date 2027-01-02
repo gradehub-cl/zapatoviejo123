@@ -1917,7 +1917,13 @@ function proximoGuardarPendiente(){
   if(p.dueno!==proximoDueno()||p.tenant!==S.tenant||p.periodo!==proximoPeriodo())return;
   const {resultado,periodo}=proximoResultadoActual(),i=Math.min(p.opcion,resultado.combinaciones.length-1),c=resultado.combinaciones[i],g=proximoEditado();
   if(!c||p.areas?.length&&!optAreasCompletas(p))return;
-  if(proximoGuardadoDe(c,periodo)){p.base=proximoFirmaArmado(p);armadorRecordar();return;}
+  const ya=proximoGuardadoDe(c,periodo);
+  if(ya){
+    // Mismo horario con otro ajuste: se anota en su plan, para que vuelva con él.
+    const n=ya.id===g?.id&&copiarHorariosGuardados([{...g,diasLibres:[...p.diasLibres],ajustes:proximoBorrador()}])[0];
+    if(n&&JSON.stringify(n)!==JSON.stringify(g)){S.horariosGuardados=proximoGuardados().map(x=>x.id===n.id?n:x);save();}
+    p.base=proximoFirmaArmado(p);armadorRecordar();return;
+  }
   if(!g){if(proximoGuardados().length<PROXIMO_MAX_GUARDADOS)proximoGuardarHorario(i,null,true);return;}
   const nrc=new Map(c.ramos.map(r=>[r.sigla,Number(r.secciones[0].nrc)]));
   // Lo ya inscrito no cambia solo, ni se cae un ramo que hoy no tiene secciones.
