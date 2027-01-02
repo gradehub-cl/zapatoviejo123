@@ -1,5 +1,5 @@
-// La UACh entra con Derecho y la malla de mallas-uach.js, más el resto de su
-// oferta de pregrado sin malla (#1445). Lo que no puede pasar:
+// La UACh: Derecho y el resto de su oferta de pregrado, con malla y siglas en
+// mallas-uach.js (las reglas comunes van en mallas-regionales). Lo que no puede pasar:
 // que la carrera prometa una malla que no está, que la malla traiga optativos o
 // el examen de licenciatura como si fueran ramos, o que el archivo no se pida al
 // elegirla.
@@ -26,14 +26,11 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-uach.js','utf8'),ctx);
 const MA=run('MALLAS_UACH_EXTRA'),uach=run('CARRERAS_DECLARABLES.uach');
 
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='uach')"),'la UACh se ofrece al elegir universidad');
-// La regla cambió (#1445): además de Derecho, el resto de la oferta de pregrado
-// del menú de admisión (docs/mallas-uach.md), sin malla.
-assert.equal(uach.length,66,'Derecho y las 65 fichas de admisión del 25-12-2026');
+// Las 66 opciones de la lista de admisión (#1445) más 12 por mención o título.
+assert.equal(uach.length,66+12,'las 66 de admisión más las menciones');
 assert.equal(uach[0].n,'Derecho','Derecho sigue primero');
 assert.equal(uach[0].malla,'UACH-DERECHO');
-assert.equal(uach.filter(c=>'malla' in c).map(c=>c.n).join('|'),'Derecho','Derecho es la única con malla');
-assert.ok(uach.slice(1).every(c=>Object.keys(c).join()==='n'),'las nuevas solo traen nombre: sin malla, semestres ni alias');
-assert.equal(Object.keys(MA).join(),uach[0].malla,'una malla, la que declara la carrera');
+assert.equal(uach.filter(c=>!c.malla).map(c=>c.n).join('|'),'Interpretación Musical Superior','la única sin malla mezcla un plan por instrumento');
 assert.equal(new Set(uach.map(c=>c.n)).size,uach.length,'sin nombres repetidos');
 for(const c of uach){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
@@ -42,7 +39,7 @@ for(const c of uach){
 assert.ok(!uach.some(c=>/^Derecho ./.test(c.n)),'sin «Derecho – Puerto Montt»: las dos sedes comparten plan');
 for(const n of ['Psicología','Psicología – Puerto Montt','Medicina – Osorno','Ingeniería en Conservación de Recursos Naturales – Ingeniería Forestal'])
   assert.ok(uach.some(c=>c.n===n),'trae '+n);
-assert.equal(uach.filter(c=>c.n.endsWith(' – Puerto Montt')).length,17);
+assert.equal(uach.filter(c=>c.n.endsWith(' – Puerto Montt')).length,23);
 assert.ok(run('carrerasDeclarables("uach")').some(c=>c.n==='Kinesiología'),'la lista llega al onboarding');
 
 // Cuentas sintéticas de antes del cambio. Normalizar no les cambia nada: ni la
@@ -77,9 +74,19 @@ for(const r of todos)assert.doesNotMatch(r,/^(optativo|examen de licenciatura)|\
 for(const r of ['Educación Física y Salud','Redacción de Contratos','Pasantía Profesional','Teoría del Delito, del Sujeto Responsable y de la Pena'])assert.ok(todos.includes(r),'trae '+r);
 assert.ok(m[6].includes('Redacción de Instrumentos Administrativos'),'en 6°, como la página y la malla; su programa dice 7°');
 
+// Cada ramo del plan oficial trae su sigla, y solo esos.
+const SI=run('SIGLAS_UACH_EXTRA');
+assert.deepEqual([...Object.keys(SI)].sort(),[...Object.keys(MA)].sort(),'siglas para cada malla');
+for(const [cod,sig] of Object.entries(SI)){
+  const ramos=Object.values(MA[cod]).flat();
+  assert.deepEqual([...Object.keys(sig)].sort(),[...ramos].sort(),cod+': una sigla por ramo');
+  for(const [n,x] of Object.entries(sig))assert.match(x,/^[A-Z]{3,5} ?\d{2,3}[A-Z]?$/,cod+': '+n);
+}
+assert.equal(run("siglasExtraDe('uach')['UACH-DERECHO']['Acto Jurídico']"),SI['UACH-DERECHO']['Acto Jurídico']);
+
 // El cargador encuentra la malla y solo en la UACh.
 assert.ok(run("mallaDeCarrera('uach','UACH-DERECHO')[3].includes('Acto Jurídico')"));
 assert.equal(run("mallaDeCarrera('pucv','UACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.equal(run("mallaDeCarrera('uach','UDD-DERECHO')"),null,'ni recibe el Derecho de otra');
 assert.equal(Object.keys(run("carrerasFor('uach')")).length,0,'la UACh no hereda carreras de la FEN');
-console.log('OK UACh: '+uach.length+' carreras; Derecho con '+todos.length+' ramos en 9 semestres, carga diferida y sin cruces');
+console.log('OK UACh: '+uach.length+' carreras; '+Object.keys(MA).length+' mallas con siglas, carga diferida y sin cruces');
