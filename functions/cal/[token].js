@@ -59,7 +59,10 @@ function masUnaHora(hora) {
   return `${String((h + 1) % 24).padStart(2, '0')}${String(m).padStart(2, '0')}`;
 }
 
-function buildICS(filas) {
+// El país solo cambia la zona y una palabra: va en la URL porque la base no lo
+// entrega. Las horas son flotantes y Google las lee en la zona del calendario.
+function buildICS(filas, pais) {
+  const peru = pais === 'pe';
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
   const lines = [
     'BEGIN:VCALENDAR',
@@ -68,7 +71,7 @@ function buildICS(filas) {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'X-WR-CALNAME:GradeHub — Evaluaciones',
-    'X-WR-TIMEZONE:America/Santiago',
+    `X-WR-TIMEZONE:America/${peru ? 'Lima' : 'Santiago'}`,
     // Cuánto espera Google antes de volver a consultar. Es una sugerencia: en la
     // práctica pasa entre 8 y 24 horas igual.
     'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
@@ -81,7 +84,8 @@ function buildICS(filas) {
     // al Calendar si ya está vinculado») no es de un ramo: va sola, sin peso.
     // Sin `tipo` (SQL de antes) todo es evaluación, como siempre.
     const esToma = f.tipo === 'toma';
-    const titulo = esToma ? String(f.evaluacion || 'Toma de ramos') : `${f.evaluacion} — ${f.ramo}`;
+    const toma = String(f.evaluacion || 'Toma de ramos');
+    const titulo = esToma ? (peru ? toma.replace(/toma de ramos/gi, 'Matrícula') : toma) : `${f.evaluacion} — ${f.ramo}`;
     // El UID tiene que ser estable entre consultas: si cambia, Google borra el
     // evento viejo y crea uno nuevo, y el estudiante pierde lo que le haya
     // agregado encima. Sale del contenido, no de un azar ni de la posición:
@@ -116,7 +120,7 @@ function buildICS(filas) {
     // de repetir el del grupo, que afirmaría que una entrega vale lo que valen
     // todas juntas.
     const cuanto = esToma
-      ? 'Tu toma de ramos, anotada en GradeHub. Ten a mano tu Plan A con los NRC.'
+      ? `Tu ${peru ? 'matrícula' : 'toma de ramos'}, anotada en GradeHub. Ten a mano tu Plan A con los NRC.`
       : f.peso === null || f.peso === undefined
       ? `Parte de un grupo de evaluaciones de ${f.ramo}.`
       : `Vale ${f.peso}% de ${f.ramo}.`;
@@ -143,7 +147,7 @@ function buildICS(filas) {
   return lines.join('\r\n');
 }
 
-export async function onRequestGet({ params }) {
+export async function onRequestGet({ params, request }) {
   const token = String(params.token || '');
   // Formato fijo: dos UUID sin guiones. Descarta basura antes de tocar la base.
   if (!/^[0-9a-f]{64}$/.test(token)) {
@@ -172,7 +176,7 @@ export async function onRequestGet({ params }) {
   // agendar la primera prueba tiene que bastar para que vuelva sola.
   if (!Array.isArray(filas)) filas = [];
 
-  return new Response(buildICS(filas), {
+  return new Response(buildICS(filas, request && new URL(request.url).searchParams.get('pais')), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'inline; filename="gradehub.ics"',

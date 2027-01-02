@@ -196,9 +196,22 @@ func enlaceRamo(_ id: String) -> URL {
     URL(string: "cl.gradehub.app://ramo/\(id)") ?? URL(string: "cl.gradehub.app://inicio")!
 }
 
-// Las notas llegan de la app como dato («3.7»); en pantalla van con coma.
+// Las frases fijas del widget, con la palabra de cada país: «curso» en Perú.
+enum Pais {
+    private struct Guardado: Decodable { let zonaHoraria: String? }
+    static let zona: String = {
+        guard let datos = UserDefaults(suiteName: Almacen.grupo)?.string(forKey: Almacen.clave)?.data(using: .utf8),
+              let zona = (try? JSONDecoder().decode(Guardado.self, from: datos))?.zonaHoraria,
+              zona == "America/Lima" else { return "America/Santiago" }
+        return zona
+    }()
+    static let peru = zona == "America/Lima"
+    static func texto(_ s: String) -> String { peru ? s.replacingOccurrences(of: "ramo", with: "curso") : s }
+}
+
+// Las notas llegan de la app como dato («3.7»); en pantalla van con coma, menos en Perú.
 enum Nota {
-    static func coma(_ s: String) -> String { s.replacingOccurrences(of: ".", with: ",") }
+    static func coma(_ s: String) -> String { Pais.peru ? s : s.replacingOccurrences(of: ".", with: ",") }
     // Un promedio ya oficial, como en la app: «5,3» en 1 a 7, «65» en la USM.
     static func texto(_ v: Double, _ e: Resumen.Escala) -> String {
         coma(String(format: "%.\(e.decimales)f", v))
@@ -211,7 +224,8 @@ enum Nota {
 // vienen con su fecha y sus instantes desde la app (`clasesProximas`), así que
 // acá no se interpreta ninguna hora con la zona del teléfono.
 enum Clases {
-    static let zona = TimeZone(identifier: "America/Santiago") ?? .current
+    // La que manda la app: Lima con una universidad peruana. Se lee al partir.
+    static let zona = TimeZone(identifier: Pais.zona) ?? .current
     static let cal: Calendar = {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = zona

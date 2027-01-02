@@ -14,8 +14,8 @@ enum Atajos {
         guard let r else { return "Abre la app para ver tus clases." }
         // Lo que no depende de tener datos de esta semana va primero.
         if r.clasesTerminadas == true { return "Se terminaron las clases del semestre." }
-        if r.ramos.isEmpty { return "No tienes ramos por ahora." }
-        if r.sinHorario, !Clases.vencido(r, ahora) || r.conHorario == false { return "Todavía no tienes horario. Agrégalo en la ficha de cada ramo." }
+        if r.ramos.isEmpty { return Pais.texto("No tienes ramos por ahora.") }
+        if r.sinHorario, !Clases.vencido(r, ahora) || r.conHorario == false { return Pais.texto("Todavía no tienes horario. Agrégalo en la ficha de cada ramo.") }
         if Clases.vencido(r, ahora) { return "Tu horario lleva más de una semana sin actualizarse. Abre la app." }
         guard let o = Clases.vigentes(r, desde: ahora).first else { return "No tienes clases por venir." }
         let c = o.clase
@@ -33,7 +33,7 @@ enum Atajos {
         let dia = n == 0 ? "hoy" : n == 1 ? "mañana" : "en \(n) días"
         let que = "\(e.evaluacion) de \(e.ramo), \(e.hora.map { "\(dia) a las \($0)" } ?? dia)"
         if let necesitas = e.necesitas {
-            return "\(que): necesitas un \(Nota.coma(necesitas)) para ir aprobando el ramo."
+            return "\(que): necesitas un \(Nota.coma(necesitas)) para ir aprobando el \(Pais.texto("ramo"))."
         }
         if e.margen == true { return "\(que): te basta la nota mínima para seguir aprobando." }
         if e.inalcanzable == true { return "\(que): con esta evaluación sola no alcanza para ir aprobando." }

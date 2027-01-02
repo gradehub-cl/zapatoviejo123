@@ -59,6 +59,16 @@ const D = {}; vm.createContext(D);
 vm.runInContext(leer('src/data/calendarios-academicos.js') + '\nthis.F=Object.keys(FERIADOS_CHILE);' + leer('src/app/horario-clases.js').match(/function fechaEnPeriodoClases[\s\S]*?\n}\n/)[0], D);
 const M = vm.runInContext('({F:[...FERIADOS],f:fechaEnPeriodoClases})', ctx);
 chk('los feriados del MCP son los de la app', M.F.join() === D.F.join());
+// Perú: sus feriados, la hora de Lima y las palabras que usa el agente.
+const P = {}; vm.createContext(P);
+vm.runInContext(leer('src/peru/peru.js').match(/const FERIADOS_PERU=\{[\s\S]*?\n\};/)[0] + '\nthis.F=Object.keys(FERIADOS_PERU);', P);
+chk('los feriados de Perú son los de la app', vm.runInContext('[...FERIADOS_PERU].join()', ctx) === P.F.join());
+ctx.motorCompartido = { ...ctx.motorCompartido, gh_reglasNota: ctx.module.exports.gh_reglasNota };
+const lima = verHorario(semanal, {}, '2027-06-28', null, 'pepucp'), chile = verHorario(semanal, {}, '2027-06-28', null, 'uc');
+chk('en Perú el 29 de junio no tiene clases y el 28 sí', lima.clases[0].fecha === '2027-06-28' && !lima.clases.some(c => c.fecha === '2027-06-29') && lima.zonaHoraria === 'America/Lima');
+chk('en Chile es al revés', chile.clases[0].fecha === '2027-06-29' && chile.zonaHoraria === 'America/Santiago');
+const noche = vm.runInContext("t=>hoyChile(new Date('2027-05-15T04:30:00Z'),t)", ctx);
+chk('a las 00:30 de Santiago en Lima todavía es ayer', noche('uc') === '2027-05-15' && noche('pepucp') === '2027-05-14' && noche(null) === '2027-05-15');
 chk('y los bordes también', ['2026-2', '2027-v', '2027-1', '2027-2', null].every(p => ['2026-12-31', '2027-01-01', '2027-02-21', '2027-02-22', '2027-02-28', '2027-03-01', '2027-07-19', '2027-07-20', '2027-07-31', '2027-08-01'].every(f => M.f(f, p) === D.fechaEnPeriodoClases(f, p))));
 chk('no devuelve notas', !/"notas"|"valor"/.test(JSON.stringify(verHorario(ramos, {}, '2026-12-07'))));
 

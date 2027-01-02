@@ -912,7 +912,7 @@ function ordenEtiqueta(label) {
 }
 // El primero que no se puede agregar, igual que semestreEnCursoAvance en la app:
 // mandan los ramos actuales, hasta donde diga la fecha.
-function ordenSemestreEnCurso(estado, hoy = hoyChile()) {
+function ordenSemestreEnCurso(estado, hoy = hoyDe(estado && estado.tenant)) {
   const [a, m, d] = hoy.split('-').map(Number);
   const porFecha = m <= 2 ? a * 10 : m === 12 && d >= 15 ? (a + 1) * 10 : m < 7 || (m === 7 && d < 15) ? a * 10 + 1 : a * 10 + 2;
   if (!Array.isArray(estado && estado.ramos) || !estado.ramos.length) return porFecha;
@@ -958,7 +958,7 @@ function errorAviso(valor) {
 }
 
 async function dejarAviso(token, estado, args) {
-  const hoy = hoyChile();
+  const hoy = hoyDe(estado && estado.tenant);
   const invalido = validarAviso(args, hoy);
   if (invalido) return { error: invalido };
   let ramo = null;
@@ -1045,7 +1045,12 @@ function riesgoDeRamo(promedio, necesario, tenant) {
 // "Hoy" es el de Chile, no el del servidor. Cloudflare corre en UTC: desde las
 // 20:00 o 21:00 de acá allá ya es mañana, y resumen_para_hoy anunciaba como de
 // hoy las pruebas de mañana y daba por pasadas las de esta noche.
-const hoyChile = (ahora = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(ahora);
+const esPeru = tenant => typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.pais === 'pe';
+const zonaDe = tenant => (esPeru(tenant) ? 'America/Lima' : 'America/Santiago');
+// La fecha de hoy donde estudia la persona; sin universidad, la de Chile.
+const hoyChile = (ahora = new Date(), tenant = null) => new Intl.DateTimeFormat('en-CA', { timeZone: zonaDe(tenant) }).format(ahora);
+const hoyDe = tenant => hoyChile(undefined, tenant);
+const PALABRAS_PERU = 'Estudia en Perú: dile «curso» (no «ramo»), «sílabo» (no «programa»), «ciclo» (no «semestre») y «matrícula» (no «toma de ramos»). Notas de 0 a 20, con punto decimal. Las horas son de Lima.';
 const sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // Una ventana absurda (`dias: 1e9`) reventaba el Date con un RangeError.
 const ventanaDias = (dias, porDefecto) => Math.min(366, Number(dias) > 0 ? Math.ceil(Number(dias)) : porDefecto);
@@ -1479,6 +1484,8 @@ function ocurrenciasDeFecha(bloques, fecha) {
 // (FERIADOS_CHILE y fechaEnPeriodoClases); tests/mcp-ver-horario.test.js
 // comprueba que no se separen.
 const FERIADOS = new Set(['2026-12-25', '2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-21', '2027-06-28', '2027-07-16', '2027-08-15', '2027-09-17', '2027-09-18', '2027-09-19', '2027-10-11', '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25']);
+// Los de Perú, iguales a FERIADOS_PERU (src/peru/peru.js).
+const FERIADOS_PERU = new Set(['2027-01-01', '2027-03-25', '2027-03-26', '2027-05-01', '2027-06-07', '2027-06-29', '2027-07-23', '2027-07-28', '2027-07-29', '2027-08-06', '2027-08-30', '2027-10-08', '2027-11-01', '2027-12-08', '2027-12-09', '2027-12-25']);
 function fechaEnPeriodoClases(fecha, periodo) {
   const m = /^(\d{4})-([12v])$/.exec(periodo || '');
   if (!m) return true;
@@ -1490,14 +1497,15 @@ function nombrePeriodo(periodo) {
   const m = /^(\d{4})-([12v])$/.exec(periodo || '');
   return !m ? null : m[2] === 'v' ? `Verano ${m[1]}` : periodo;
 }
-function verHorario(ramos, args, hoy = hoyChile(), periodo = null) {
+function verHorario(ramos, args, hoy = hoyChile(), periodo = null, tenant = null) {
   const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
   const clases = [];
+  const feriados = esPeru(tenant) ? FERIADOS_PERU : FERIADOS;
   for (let i = 0; i < dias; i++) {
     const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
     if (!fechaEnPeriodoClases(fecha, periodo)) continue;
     for (const r of ramos) for (const { bloque, original, cambio, inicio } of ocurrenciasDeFecha(bloquesDeRamo(r), fecha)) {
-      if (FERIADOS.has(fecha) && !cambio) continue;
+      if (feriados.has(fecha) && !cambio) continue;
       const fin = HORA_OK.test(cambio?.fin) ? cambio.fin : bloque.fin;
       const sala = typeof cambio?.sala === 'string' ? cambio.sala : bloque.sala;
       clases.push({
@@ -1511,7 +1519,7 @@ function verHorario(ramos, args, hoy = hoyChile(), periodo = null) {
   clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
   const sinHorario = ramos.filter(r => !bloquesDeRamo(r).length).map(r => r.nombre);
   return {
-    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1),
+    zonaHoraria: zonaDe(tenant), desde: hoy, hasta: sumarDias(hoy, dias - 1),
     ...(nombrePeriodo(periodo) ? { periodo: nombrePeriodo(periodo) } : {}), clases,
     ...(sinHorario.length ? { sinHorario, nota: 'Estos ramos no tienen horario cargado en GradeHub; la persona lo agrega en la ficha del ramo.' } : {}),
   };
@@ -1613,7 +1621,7 @@ function despachar(nombre, estado, args) {
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
 
-  if (nombre === 'ver_horario') return verHorario(ramos, args, undefined, estado.periodoRamos);
+  if (nombre === 'ver_horario') return verHorario(ramos, args, hoyDe(tenant), estado.periodoRamos, tenant);
   if (nombre === 'ver_historial') return verHistorial(estado, args, tenant);
   if (nombre === 'ver_malla') return verMalla(estado, tenant);
 
@@ -1697,13 +1705,13 @@ function despachar(nombre, estado, args) {
   }
 
   if (nombre === 'evaluaciones_proximas') {
-    const hoy = hoyChile(), hasta = sumarDias(hoy, ventanaDias(args.dias, 30));
+    const hoy = hoyDe(tenant), hasta = sumarDias(hoy, ventanaDias(args.dias, 30));
     return fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta);
   }
 
   if (nombre === 'estado_semestre') {
     const dias = ventanaDias(args.dias, 14);
-    const hoy = hoyChile(), hasta = sumarDias(hoy, dias);
+    const hoy = hoyDe(tenant), hasta = sumarDias(hoy, dias);
     const calculo = calculoPara(ramos, tenant);
     const filas = ramos.map(r => {
       const promedio = calculo.ramoAvg(r);
@@ -1740,7 +1748,7 @@ function despachar(nombre, estado, args) {
 
   if (nombre === 'resumen_para_hoy') {
     const dias = ventanaDias(args.dias, 7);
-    const hoy = hoyChile(), hasta = sumarDias(hoy, dias);
+    const hoy = hoyDe(tenant), hasta = sumarDias(hoy, dias);
     const calculo = calculoPara(ramos, tenant);
     const proximas = fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta).map(f => ({ ...f, esHoy: f.fecha === hoy }));
     const enRiesgo = ramos.map(r => {
@@ -1954,7 +1962,7 @@ export async function onRequestPost({ request, params, env = {} }) {
     // la lista de ramos que sí existen, que es lo que deja reintentar bien.
     const esFallo = !!(datos && typeof datos === 'object' && !Array.isArray(datos) && datos.error);
     return respuesta(id, {
-      content: [{ type: 'text', text: JSON.stringify(datos) }],
+      content: [{ type: 'text', text: JSON.stringify(datos) }, ...(esPeru(estado.tenant) ? [{ type: 'text', text: PALABRAS_PERU }] : [])],
       ...(esFallo ? { isError: true } : {}),
     });
   }
