@@ -1,4 +1,4 @@
-// La primera malla de la UV: Derecho (Valparaíso, jornada diurna), del PDF
+// La primera malla de la UV, Derecho (Valparaíso, jornada diurna), del PDF
 // «Derecho-UV.pdf» de su ficha de admisión (mallas-uv.js). Lo que no puede
 // pasar: que la carrera prometa una malla que no está, que el archivo no se pida
 // o no se publique, que entren los electivos, el examen de integración o un
@@ -26,11 +26,10 @@ assert.match(scripts[0].src,/^mallas-uv\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-uv.js','utf8'),ctx);
 const MU=run('MALLAS_UV_EXTRA'),uv=run('CARRERAS_DECLARABLES.uv');
 
-const conMalla=uv.filter(c=>'malla' in c);
-assert.equal(conMalla.length,1,'una sola carrera con malla');
-assert.equal(conMalla[0].n,'Derecho');
-assert.equal(Object.keys(MU).join(),conMalla[0].malla,'una malla, la que declara la carrera');
-assert.ok(!('semestres' in conMalla[0]),'dura 10 semestres, el valor por omisión');
+// Las demás mallas de la UV se prueban en mallas-regionales.test.js.
+const derecho=uv.find(c=>c.n==='Derecho');
+assert.equal(derecho.malla,'UV-DERECHO');
+assert.ok(!('semestres' in derecho),'dura 10 semestres, el valor por omisión');
 
 const m=MU['UV-DERECHO'],todos=Object.values(m).flat();
 assert.equal(Object.keys(m).join(),'1,2,3,4,5,6,7,8,9,10','diez semestres, como el PDF');
