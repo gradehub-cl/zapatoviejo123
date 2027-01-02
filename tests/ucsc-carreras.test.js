@@ -1,6 +1,7 @@
 // La UCSC ya se podía elegir como institución, pero sin carreras: había que
 // escribirla a mano (#1445). Ahora trae las 36 de pregrado con ficha en
-// admision.ucsc.cl/carreras, sin malla todavía. Lo que no puede pasar: un nombre repetido,
+// admision.ucsc.cl/carreras (las mallas se prueban en
+// mallas-regionales.test.js). Lo que no puede pasar: un nombre repetido,
 // una carrera que prometa una malla que no existe, o que una cuenta que escribió
 // su carrera a mano pierda algo al aparecer la lista.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
@@ -21,9 +22,8 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 const ucsc=run('CARRERAS_DECLARABLES.ucsc');
 assert.ok(Array.isArray(ucsc),'la UCSC tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='ucsc')"),'la UCSC se ofrece al elegir universidad');
-assert.equal(ucsc.length,36,'las 36 con ficha en admision.ucsc.cl/carreras');
+assert.equal(ucsc.length,44,'las 36 con ficha en admision.ucsc.cl/carreras, más 8 opciones por mención o título');
 assert.equal(new Set(ucsc.map(c=>c.n)).size,ucsc.length,'sin nombres repetidos');
-assert.ok(ucsc.every(c=>!('malla' in c)&&!('semestres' in c)),'ninguna trae malla: cada malla va en su propia PR');
 for(const c of ucsc){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -35,7 +35,7 @@ for(const n of ['Programa de Formación Pedagógica','Programa de Prosecución d
   assert.ok(!ucsc.some(c=>c.n===n),'no trae programas para profesionales ni de continuidad: '+n);
 assert.ok(!ucsc.some(c=>/^Técnico Universitario|^Ingeniería de Ejecución/.test(c.n)),'no trae las del Instituto Tecnológico');
 assert.ok(run('carrerasDeclarables("ucsc")').some(c=>c.n==='Enfermería'),'la lista llega al onboarding');
-assert.equal(run('carrerasDeclarables("ucsc")').length,36);
+assert.equal(run('carrerasDeclarables("ucsc")').length,44);
 
 // Cuenta sintética de antes de este cambio: carrera escrita a mano que no calza
 // con la lista, un ramo a mano y una nota. Normalizar no le cambia nada.
@@ -56,4 +56,4 @@ assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Ramo Sintético de Prueba');
 assert.equal(despues.ramos[0].categorias[0].notas[0].valor,5.4);
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UCSC: 36 carreras declarables sin malla; la carrera escrita a mano se conserva');
+console.log('OK UCSC: 44 opciones declarables; la carrera escrita a mano se conserva');

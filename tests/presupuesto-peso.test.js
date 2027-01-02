@@ -33,7 +33,10 @@ const TOPES={
   // +0,5 KB (1-1-2027): los programas UAI 2027-1 de Microeconomía y Literatura y Humanidades.
   // +1,6 KB (2-1-2027): las 101 universidades con licencia de Perú. Solo el nombre
   // y la sigla; una cuenta peruana los necesita antes de bajar cualquier otra cosa.
-  'data.js':70.3*KB,
+  // +2,2 KB (2-1-2027): qué malla le toca a cada una de las 250 carreras de UV, UTEM, UCSC,
+  // UTalca y UACh, y 40 opciones por mención. Las mallas van en sus archivos, diferidas;
+  // solo el código y la duración quedan acá, hasta partir data.js por universidad (mejora 23).
+  'data.js':72.5*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -256,7 +259,8 @@ const TOPES={
 // +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
 // +0,5 KB (2-1-2027): el OFG por área en el borrador del armador y su estilo.
 // +0,6 KB (02-01-2027): lo mismo de app.js, Mi UAI en la web y Android.
-const TOPE_AL_ABRIR=791*KB;
+// +1,7 KB (2-1-2027): lo mismo de data.js, las mallas de cinco universidades.
+const TOPE_AL_ABRIR=792.7*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
