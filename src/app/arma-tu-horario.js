@@ -71,17 +71,17 @@ function tomaEsHoy(){
 // Copiar los NRC y marcar lo inscrito: en la pestaña del teléfono y en el
 // armador a mano, que en computador no tenía dónde marcarlo.
 function armaHorarioInscripcionHTML(g,c=proximoComboDeGuardado(g)){
-  const orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]);
+  const orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]),hayNrc=!ofertaSinNrc()&&g.ramos.some(r=>r.nrc);
   const listos=g.ramos.filter(r=>inscritos.has(r.sigla)).length;
   return `<h3 class="ah-sub">Inscripción</h3>
-      <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):(!g.ramos.some(r=>r.nrc)?'Marca cada ramo cuando quede inscrito.':'Copia cada NRC y marca el ramo cuando quede inscrito.')}</p>
+      <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):(!hayNrc?'Marca cada ramo cuando quede inscrito.':'Copia cada NRC y marca el ramo cuando quede inscrito.')}</p>
       ${g.manual?'':proximoCuposHTML(proximoFilasDeGuardado(g))}
       <ul class="ah-ramos">${g.ramos.map((r,i)=>`<li class="ah-ramo${inscritos.has(r.sigla)?' hecho':''}">
         <input type="checkbox" class="px-inscrito" id="ah-ins-${i}" data-ah-ins="${esc(r.sigla)}" data-ah-i="${i}" ${inscritos.has(r.sigla)?'checked':''}/>
         <label for="ah-ins-${i}"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span><span class="ah-ramo-nombre">${esc(r.nombre||r.sigla)}</span>${g.manual?(r.sigla!==armadorManualClave('',r.nombre)?`<span class="ah-ramo-meta px-num">${esc(r.sigla)}${Number.isInteger(r.seccion)?` · Secc. ${r.seccion}`:''}</span>`:''):`<span class="ah-ramo-meta px-num">${esc(r.sigla)} · Secc. ${esc(r.seccion)}</span><span class="ah-ramo-meta px-num">${esc(armaHorarioCuposTexto(c.ramos[i]).slice(3))}</span>`}</label>
-        ${!r.nrc?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`}${g.manual||inscritos.has(r.sigla)?'':armaHorarioRespaldoHTML(g,c.ramos[i])}</li>`).join('')}</ul>
+        ${!hayNrc||!r.nrc?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`}${g.manual||inscritos.has(r.sigla)?'':armaHorarioRespaldoHTML(g,c.ramos[i])}</li>`).join('')}</ul>
       ${c.avisos.length?`<ul class="px-avisos">${c.avisos.map(a=>`<li>${esc(proximoAvisoHorario(a))}</li>`).join('')}</ul>`:''}
-      ${!g.ramos.some(r=>r.nrc)?'':'<button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>'}`;
+      ${!hayNrc?'':'<button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>'}`;
 }
 function armaHorarioConectarInscripcion(caja,g,repintar){
   caja.querySelector('[data-ah-copiar]')?.addEventListener('click',()=>armaHorarioCopiarTodos(g));
@@ -150,7 +150,7 @@ function pintarArmaHorario(){
 // la pestaña: las del mismo horario, el plan B y «Se llenó».
 function armaHorarioRespaldoHTML(g,r){
   if(!r)return '';
-  const boton=(nrc,sigla,seccion)=>`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(nrc)}" data-ah-sigla="${esc(sigla)}" aria-label="Copiar NRC ${esc(nrc)} de ${esc(sigla)}, sección ${esc(seccion)}"><span class="px-nrc-texto">NRC ${esc(nrc)}</span></button>`;
+  const boton=(nrc,sigla,seccion)=>ofertaSinNrc()?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(nrc)}" data-ah-sigla="${esc(sigla)}" aria-label="Copiar NRC ${esc(nrc)} de ${esc(sigla)}, sección ${esc(seccion)}"><span class="px-nrc-texto">NRC ${esc(nrc)}</span></button>`;
   return `<div class="ah-respaldo">${proximoReservasHTML(r.sigla,r.secciones[0].nrc)}${proximoRespaldoHTML(r.sigla,r.secciones.slice(1),r.planB||[],boton)}${proximoLlenaBotonHTML(r.sigla,r.secciones[0],proximoEsAncho()?'':g.id)}</div>`;
 }
 // Cupos de ahora de la sección del plan (revisión de la toma 2027-1, 21-12):

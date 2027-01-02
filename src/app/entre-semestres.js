@@ -47,7 +47,7 @@ function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?
   // Solo la UC trae requisitos y secciones; en las otras se arma a mano. El NRC
   // se nombra si algún plan lo trae.
   const manual=typeof armadorManualDisponible==='function'&&armadorManualDisponible(estado);
-  const conNrc=guardados.length?guardados.some(g=>g&&(g.ramos||[]).some(r=>r&&r.nrc)):!manual;
+  const conNrc=!OFERTAS_SECCIONES[estado.tenant]?.sinNrc&&(guardados.length?guardados.some(g=>g&&(g.ramos||[]).some(r=>r&&r.nrc)):!manual);
   const cargar=typeof horarioGuardadoParaCargar==='function'&&estado===S?horarioGuardadoParaCargar():null;
   const pasos=[
     {clave:'archivado',hecho:true,titulo:/^\d{4}-[12]$/.test(h.label||'')||!h.label?`Semestre ${h.label||'anterior'} archivado`:`${h.label} archivado`,
