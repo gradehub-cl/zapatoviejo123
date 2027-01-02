@@ -22,6 +22,11 @@ Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
 | `ulagos` | 17, casi todos de 45 min, 08:30–23:45 | — | [Horario de salas, Osorno](https://horarios.ulagos.cl/Global/recurso.php?recurso=01027%3AF105&sede=1027) y [Puerto Montt](https://horarios.ulagos.cl/Global/recurso.php?recurso=02028%3AS333&sede=2028) | Oficial |
 | `ucm` | 12 de 60 min, 08:30–22:20 | — | [Electrónica 2026](https://www.eice.ucm.cl/wp-content/uploads/2025/12/5.pdf) e [Informática 2025](https://www.eici.ucm.cl/wp-content/uploads/Horario-ICI-Otono-2025-1.pdf) iguales | Por confirmar en otras carreras |
 | `uv-informatica` | 6 de 90 min, 08:30–19:30 | 13:30–14:30 | [Informática UV 2026](https://informatica.uv.cl/images/contenido/pregrado/mallas_actuales/2026/Horario-Malla-5125_2026_1-Plan-Comun.pdf) | Oficial, solo sus dos carreras |
+| `peunfv` (Perú) | 16 de 50 min seguidos, 08:00–21:20 | — | [Ingeniería Civil 2026-2](https://web.unfv.edu.pe/facultades/fic/images/escuela/2026/HORARIO_2026-2_Plan_de_Estudios2019.pdf), Psicología igual | Por confirmar en otras carreras |
+| `peunac` (Perú) | 17 de 50 min seguidos, 08:00–22:10 | — | [Ingeniería Mecánica, agosto 2026](https://unac.edu.pe/images/2026/11_MEC_Programacion%20Horaria-22-08-2026%2019_51_25.pdf) | Por confirmar en otras carreras |
+| `peusmp-fia` (Perú) | 19 de 45 min seguidos, 08:00–22:15 | — | [Ingeniería y Arquitectura 2026](https://fia.usmp.edu.pe/wp-content/uploads/2026/01/arquitectura-1.pdf) | Solo esa facultad, por confirmar |
+
+Las tres de Perú viven en `src/peru/peru.js`, que se baja solo con una cuenta peruana.
 
 Revisada otra vez el 2026-12-19 (UDP, USACH, USM, UCSC y PUCV).
 Y el 2027-01-02 (UdeC, UAH, ULagos, UCM e Informática UV).

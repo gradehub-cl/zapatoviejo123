@@ -37,6 +37,13 @@ const run=c=>vm.runInContext(c,ctx),espera=()=>new Promise(r=>setTimeout(r,10));
   // A las 00:30 UTC del 15 de mayo son las 20:30 en Santiago y las 19:30 en Lima.
   eq('la hora es la de Lima',run("partesHorarioChile('2027-05-15T00:30:00Z').hour"),'19');
   eq('sugiere sus evaluaciones',run("sugerenciasEvaluacion('peupc')[0]"),'Práctica calificada 1');
+  eq('cada una con los nombres de su reglamento',run("sugerenciasEvaluacion('peunmsm').slice(0,3).join()"),'Evaluación de proceso,Evaluación parcial,Evaluación final');
+  eq('las numeradas salen una por una',run("sugerenciasEvaluacion('peunalm').slice(0,4).join()"),'Paso 1,Paso 2,Paso 3,Examen parcial');
+  eq('sin reglamento leído quedan las comunes',run("vocabularioEvaluacion('peuss').ejemplo"),'Práctica calificada');
+  chk('ninguna sigla de la lista está mal escrita',run("EVALUACIONES_PERU_POR_U.split('\\n').every(l=>{const t=TENANTS['pe'+l.split(':')[0]];return t&&t.pais==='pe';})"));
+  chk('los nombres quedan completos y sin repetir',run("Object.entries(VOCABULARIO_EVALUACION_POR_TENANT).filter(([t])=>TENANTS[t]&&TENANTS[t].pais==='pe').every(([,v])=>v.ejemplo&&new Set(v.nombres).size===v.nombres.length&&v.nombres.every(n=>n.length>3&&!/[*|]/.test(n)))"));
+  eq('Villarreal parte a las 8 en horas de 50 minutos',run("bloquesHorarioDe('peunfv').bloques.slice(0,2).map(b=>b.inicio+'-'+b.fin).join()"),'08:00-08:50,08:50-09:40');
+  eq('San Martín: solo Ingeniería y Arquitectura tienen tabla',run("bloquesHorarioDe('peusmp','Ingeniería Civil').bloques[18].fin+' '+bloquesHorarioDe('peusmp','Derecho')"),'22:15 null');
 
   ctx.p=(t,propios=[])=>run('palabrasPeru')(t,propios);
   for(const [a,b] of [
