@@ -15,7 +15,18 @@ returns text[] language sql immutable set search_path='' as $$
   'uss','ust','uta','utal','utem','uv','uvm',
   'duoc','inacap','aiep','ipst','ipchile','iacc','otra',
   -- Perú, escondidas en la app hasta abrir el país.
-  'pepucp','peulima','peup','peutp','peupc'];
+  'peutp','peulima','peup','peupc','pepucp','peuni','peupn','peusil','peutec',
+  'peucss','peumch','peunife','peurp','peupao','peusmp','peunfv','peuc','peunmsm',
+  'peucsur','peesan','peunalm','peuwiener','peucsm','peunt','peunsaac','peunac',
+  'peunap','peuncp','peupt','peupeu','peupla','peuarm','peupsjb','peujcm','peunm',
+  'peundar','peuladech','peupp','peuprit','peupecen','peunca','peunprg','peunica',
+  'peuai','peftpcl','peutea','peunamba','peunjfsc','peuss','peune','peuntumbes',
+  'peunamad','peunas','peundac','peunheval','peunh','peuniq','peuroosevelt','peucv',
+  'peudh','peunp','peunsm','peunf','peuns','peuct','peunat','peunapiq','peunasam',
+  'peunach','peulcb','peunu','peuma','peunaat','peunia','peundc','peunsa','peunaj',
+  'peunifsl','peua','peunc','peunaaa','peuntels','peujbm','peunjbg','peunsch',
+  'peunab','peuniscjsa','peusat','peulasalle','peunj','peunam','peuac','peuch',
+  'peucsp','peunajma','peuntrm','peunah','peudep','peucal','peudea','peupch','peotra'];
 $$;
 revoke all on function public.universidades_basicas() from public,anon;
 grant execute on function public.universidades_basicas() to authenticated;

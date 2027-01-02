@@ -169,6 +169,7 @@ function nfNecesariaDato(n){
   return (Math.ceil((Number(n)-1e-9)*f)/f).toFixed(d);
 }
 function nfNecesaria(n){return notaConComa(nfNecesariaDato(n));}
+gh_apruebaSegun(()=>S);
 // La escala de la universidad de la cuenta (GH_REGLAS_NOTA_POR_TENANT): 1 a 7
 // con 4,0 en casi todas, 0 a 100 con 55 en la USM, 0 a 20 en Perú. Lo que valida, pinta o
 // rotula una nota la lee de aquí en vez de escribir 1, 4 y 7 a mano. `paso` es

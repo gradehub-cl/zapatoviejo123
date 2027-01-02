@@ -15,7 +15,7 @@ function obTrackPaso(){
 // era no dárselo puesto.
 function obIniciar(){
   obOrdenUniversidadPrimero=false;
-  obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;
+  obStep=1;obPasosVistos.clear();selectedTenant=null;obPais=null;obAprueba=null;obEnviandoProfesor=false;
   // Solo el borrador del onboarding: no modifica el semestre de S.
   obGeneracion=null;selectedSem=1;obSemManual=false;obVerano=false;obSemInvalido=false;
   const semestreEditar=document.getElementById('ob-sem-editar');if(semestreEditar)semestreEditar.hidden=true;
@@ -183,6 +183,7 @@ function completeOnboarding({conFoto=false,miUC=false,yaLeido=false}={}){
   const ramosOb=conFoto?[]:obRamos;
   if(typeof contarBienvenidaCentro==='function')contarBienvenidaCentro();
   S.userName=name;S.careerSemestre=selectedSem;S.generacion=obGeneracion;S.verano=obVerano?{hasta:finDeVerano()}:null;S.carrera=selectedCarrera;S.carreraNombre=selectedCarreraNombre;S.tenant=selectedTenant;
+  if(apruebaDePartida(S.tenant)!==null)S.notaAprueba=obAprueba??apruebaDePartida(S.tenant);else delete S.notaAprueba;
   // En enero y febrero el semestre de arriba es el que empieza en marzo, y los
   // ramos sugeridos son de ese: quedan como 2027-1 y no como 2026-2. Lo mismo
   // para el novato que en noviembre o diciembre declara que entra el año
