@@ -69,31 +69,37 @@ function armadorRecordar(){
   if(m.dueno===dueno&&m.tenant===S.tenant)
     armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
 }
-function armadorRetomar(plan){
-  Object.assign(plan,{tenant:S.tenant,periodo:proximoPeriodo()});
-  const d=armadorLeido(ARMADOR_KEY,plan.dueno);
-  if(!d)return plan;
-  const lista=x=>Array.isArray(x)?x.filter(t=>typeof t==='string').map(t=>t.slice(0,90)).slice(0,60):[],mods=armadorModulosValidos();
-  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_OPCIONES)){
-    const sigla=r&&String(r.sigla||'');
-    if(!PROXIMO_SIGLA_RE.test(sigla||'')||plan.ramos.some(x=>x.sigla===sigla))continue;
-    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{}),...(r.o>0&&r.o<99?{o:Number(r.o)}:{})});
-    if(proximoUnidades(plan).length>PROXIMO_MAX_RAMOS)plan.ramos.pop();
-  }
-  plan.areas=[...new Set(lista(d.areas))].slice(0,3);
-  const esta=s=>plan.ramos.some(r=>r.sigla===s)||plan.areas.some(a=>s==='OFG:'+a.toUpperCase()),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
+function armadorTextos(x){return Array.isArray(x)?x.filter(t=>typeof t==='string').map(t=>t.slice(0,90)).slice(0,60):[];}
+function armadorEsta(plan,s){return plan.ramos.some(r=>r.sigla===s)||plan.areas.some(a=>s==='OFG:'+a.toUpperCase());}
+// Los ajustes del borrador o de un plan guardado, validados contra lo de ahora.
+function armadorPonerAjustes(plan,d){
+  const lista=armadorTextos,mods=armadorModulosValidos(),esta=s=>armadorEsta(plan,s),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
+  plan.fijas={};plan.acepta={};
   for(const [s,f] of Object.entries(d.fijas&&typeof d.fijas==='object'?d.fijas:{})){
     const [k,v]=Object.entries(f||{})[0]||[];
     if(esta(s)&&(k==='nrc'?Number.isSafeInteger(v):['profe','evita'].includes(k)&&typeof v==='string'))plan.fijas[s]={[k]:v};
   }
-  Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(lista(d.seguros).filter(esta)),
-    diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
+  Object.assign(plan,{diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
     campus:new Set(lista(d.campus)),formato:new Set(lista(d.formato)),bloqueos:new Set(lista(d.bloqueos).filter(x=>PROXIMO_DIAS_SEMANA.includes(x[0])&&mods[x.slice(1)])),
-    topes:d.topes===1?1:0,traslado:d.traslado===true,prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:'',aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
+    topes:d.topes===1?1:0,traslado:d.traslado===true,prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:''});
   // Antes se guardaba `falta`: los ramos a los que podía faltar entero.
   for(const s of lista(d.falta).filter(esta))for(const t of ['lab','cat'])plan.acepta=proximoAceptaCon(plan,s,t,true);
   for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||PROXIMO_SIGLA_RE.test(s))
     for(const t of ['ayu','lab','cat'])if(typeof v?.[t]==='boolean'||v?.[t]==='no')plan.acepta=proximoAceptaCon(plan,s,t,v[t]);
+}
+function armadorRetomar(plan){
+  Object.assign(plan,{tenant:S.tenant,periodo:proximoPeriodo()});
+  const d=armadorLeido(ARMADOR_KEY,plan.dueno);
+  if(!d)return plan;
+  for(const r of (Array.isArray(d.ramos)?d.ramos:[]).slice(0,PROXIMO_MAX_OPCIONES)){
+    const sigla=r&&String(r.sigla||'');
+    if(!PROXIMO_SIGLA_RE.test(sigla||'')||plan.ramos.some(x=>x.sigla===sigla))continue;
+    plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:armadorTextos(r.requisitos)}:{}),...(r.o>0&&r.o<99?{o:Number(r.o)}:{})});
+    if(proximoUnidades(plan).length>PROXIMO_MAX_RAMOS)plan.ramos.pop();
+  }
+  plan.areas=[...new Set(armadorTextos(d.areas))].slice(0,3);
+  armadorPonerAjustes(plan,d);
+  Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(armadorTextos(d.seguros).filter(x=>armadorEsta(plan,x))),aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
   // Lo que alcanzó a cambiar sin guardarse se guarda al volver; lo demás, no.
   plan.edita=typeof d.edita==='string'?d.edita:null;
   plan.base=d.pend===true?null:proximoFirmaArmado(plan);
