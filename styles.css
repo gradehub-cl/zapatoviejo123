@@ -3233,7 +3233,9 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-grupo-pie{display:flex;flex-wrap:wrap;gap:0 20px;}
 .opt-grupo-pie .px-enlace{margin:0;}
 .opt-sueltos{display:flex;flex-wrap:wrap;gap:6px;}
-.opt-destraba h3{margin:16px 0 8px;font-size:.875rem;font-weight:700;color:var(--fg);}
+:is(.opt-destraba,.opt-choque) h3{margin:16px 0 8px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.opt-choque ul{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+.opt-choque b{color:var(--fg);font-weight:600;}
 .opt-destraba ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;}
 .opt-destraba button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
 .opt-destraba button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}

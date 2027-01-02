@@ -384,6 +384,7 @@ function preferenciasDe(c, args, filas, siglas) {
   }
   const topes = Number(args.topesDeClase) || 0;
   pref.maxTopes = topes >= 0 && topes <= 2 ? Math.floor(topes) : falla('«topesDeClase» va de 0 a 2.');
+  pref.traslado = args.aceptaTraslados === true;
   pref.falta = lasDe(args.puedeFaltarA, 'puedeFaltarA').map(s => siglaValida(c, s));
   // Una ayudantía es flexible de partida; si quiere ir a todas, se trata como clase.
   if (args.ayudantiasObligatorias === true) pref.ayudantiaFlexible = false;
@@ -458,6 +459,7 @@ function avisosTexto(c, avisos, modulos) {
     if (x.tipo === 'horario_incompleto') return x.falta ? `${s} no tiene todo su horario publicado: puede topar.` : `${s} tiene una parte de su horario sin publicar.`;
     if (x.tipo === 'sin_cupos') return `${s} está sin cupos en esa sección.`;
     if (x.tipo === 'tope') return `Topa una ayudantía o una clase a la que puede faltar: ${s}, ${cuando(x)}.`;
+    if (x.tipo === 'traslado') return `Clases seguidas en campus distintos, con 10 minutos para llegar: ${s}, ${cuando(x)} (${x.campus.join(' y ')}).`;
     if (x.tipo === 'tope_clase') return `Topan dos clases: ${s}, ${cuando(x)}.`;
     return `Una ayudantía de ${s} cae ${cuando(x)}, fuera de lo que pidió.`;
   }));
@@ -491,16 +493,34 @@ function verCombinacion(c, x, i, periodo, filas, pref, infoOfg) {
 const MOTIVOS = { dia_libre: 'todas sus secciones tienen clases en un día que pidió libre', hora: 'todas sus secciones se salen de las horas que pidió', bloqueo: 'todas sus secciones caen en una hora bloqueada', fija: 'la sección o el profe fijado no está en la oferta', evita: 'todas sus secciones son del profe que quiere evitar' };
 
 // Qué soltar cuando no hay horario: cada cambio se prueba en el motor antes de decirlo.
+// El orden es el de la app (optSalidasPasos): los ramos de su malla se sacan al final.
+function esDeMalla(c, filas) {
+  const malla = ((c.io.mallas && c.io.mallas[c.tenant]) || {})[c.estado.carrera];
+  if (!malla) return null;
+  const nombres = new Set(Object.values(malla).flat().map(plano)), suyas = c.a.SIGLAS_POR_MALLA[c.estado.carrera] || {};
+  const siglas = new Set([...nombres].map(k => (k in suyas ? suyas[k] : c.a.SIGLAS_POR_NOMBRE[k])).filter(Boolean));
+  return s => siglas.has(s) || filas.some(f => f.sigla === s && nombres.has(plano(c.a.proximoNombreLimpio(f.nombre))));
+}
 function queSoltar(c, filas, siglas, pref, fijos) {
-  const v = [], con = (id, cambio, s = siglas) => v.push({ id, secciones: filas, siglas: s, preferencias: { ...pref, ...cambio } });
-  if (pref.diasLibres.length) for (const d of pref.diasLibres) con(`Tener clases el ${c.a.DIAS_HORARIO.find(([k]) => k === d)[1].toLowerCase()}`, { diasLibres: pref.diasLibres.filter(x => x !== d) });
-  if (pref.moduloDesde) con('Entrar más temprano', { moduloDesde: null });
-  if (pref.moduloHasta) con('Salir más tarde', { moduloHasta: null });
-  if (pref.bloqueos.length) con('Soltar las horas bloqueadas', { bloqueos: [] });
-  for (const s of Object.keys(pref.fijas)) con(`No fijar la sección o el profe de ${s}`, { fijas: Object.fromEntries(Object.entries(pref.fijas).filter(([k]) => k !== s)) });
-  if (pref.maxTopes < 2) con('Aceptar un tope de clase más', { maxTopes: pref.maxTopes + 1 });
-  if (!pref.cuantos && siglas.length > 1) for (const s of fijos) con(`No tomar ${s}`, {}, siglas.filter(x => x !== s));
-  return c.a.optimizarSoltando(v).slice(0, 5).map(x => ({ cambio: x.id, diasConClases: x.medidas.dias, ventanas: x.medidas.ventanas }));
+  const v = [], con = (id, rango, cambio, quita) => v.push({ id, rango, cambio, quita }), deMalla = esDeMalla(c, filas);
+  for (const d of pref.diasLibres) con(`Tener clases el ${c.a.DIAS_HORARIO.find(([k]) => k === d)[1].toLowerCase()}`, 0, p => ({ ...p, diasLibres: p.diasLibres.filter(x => x !== d) }));
+  if (pref.moduloDesde) con('Entrar más temprano', 0, p => ({ ...p, moduloDesde: null }));
+  if (pref.moduloHasta) con('Salir más tarde', 0, p => ({ ...p, moduloHasta: null }));
+  if (pref.bloqueos.length) con('Soltar las horas bloqueadas', 0, p => ({ ...p, bloqueos: [] }));
+  for (const s of Object.keys(pref.fijas)) con(`No fijar la sección o el profe de ${s}`, 0, p => ({ ...p, fijas: Object.fromEntries(Object.entries(p.fijas).filter(([k]) => k !== s)) }));
+  if (pref.maxTopes < 2) con('Aceptar un tope de clase más', 2, p => ({ ...p, maxTopes: p.maxTopes + 1 }));
+  if (!pref.traslado && unicos(filas.map(c.a.optCampus).filter(Boolean)).length > 1) con('Aceptar clases seguidas en campus distintos', 2, p => ({ ...p, traslado: true }));
+  if (!pref.cuantos && siglas.length > 1) for (const s of fijos) { const m = !!deMalla && deMalla(s); con(`No tomar ${s}${m ? ' (es de su malla)' : ''}`, m ? 3 : 1, p => p, s); }
+  const salidas = c.a.optimizarSalidas(v.map(({ id, rango }) => ({ id, rango })), ids => {
+    const cs = v.filter(x => ids.includes(x.id)), quedan = siglas.filter(s => !cs.some(x => x.quita === s));
+    return quedan.length ? { secciones: filas, siglas: quedan, preferencias: cs.reduce((p, x) => x.cambio(p), pref) } : null;
+  });
+  return salidas.slice(0, 5).map(x => ({ n: x.ids.length, cambio: x.ids.map((t, i) => (i ? t[0].toLowerCase() + t.slice(1) : t)).join(' y '), diasConClases: x.medidas.dias, ventanas: x.medidas.ventanas }));
+}
+// «ICS1513 no cabe. Sección 4: topa con AQH0000 (secc. 2) el martes a las 12:20.»
+function porQueNo(c, filas, siglas, fijos, pref) {
+  return c.a.optimizarChoques(filas, siglas, { ...pref, cuantos: 0, opciones: [] }).filter(x => fijos.includes(x.sigla) && (!pref.cuantos || pref.seguros.includes(x.sigla))).slice(0, 2)
+    .map(x => `${x.sigla} no cabe. ${x.lineas.slice(0, 6).map(l => `Secc. ${lista(l.secciones)}: ${c.a.optLineaTexto(l, modulosDe(c))}.`).join(' ')}`);
 }
 
 // Los OFG de un área como un ramo con opciones. Un área tiene decenas de cursos, pero
@@ -604,13 +624,14 @@ async function armarHorarios(pedidoOriginal, c) {
     ...r.sinOpciones.map(x => `${x.sigla}: ${MOTIVOS[x.motivo] || 'ninguna sección calza'}.`),
   ];
   const faltaOferta = r.sinSecciones.some(s => !filas.some(f => f.sigla === s));
-  const pares = motivos.length ? [] : c.a.optimizarParesImposibles(filas, siglas, pref);
-  const soltar = faltaOferta ? [] : queSoltar(c, filas, siglas, pref, fijos);
+  const choques = motivos.length || faltaOferta ? [] : porQueNo(c, filas, siglas, fijos, pref);
+  const pares = motivos.length || choques.length ? [] : c.a.optimizarParesImposibles(filas, siglas, pref);
+  const soltar = faltaOferta ? [] : queSoltar(c, filas, siglas, pref, fijos), de = n => soltar.filter(x => x.n === n).map(({ n: _, ...x }) => x);
   return {
     ...base, opciones: [],
-    motivo: motivos.length ? motivos : pares.length ? pares.slice(0, 6).map(([x, y]) => `${x} y ${y} topan en todas sus secciones.`)
+    motivo: motivos.length ? motivos : choques.length ? choques : pares.length ? pares.slice(0, 6).map(([x, y]) => `${x} y ${y} topan en todas sus secciones.`)
       : [r.incompleto ? 'La búsqueda se cortó antes de encontrar uno: no significa que no exista. Pide menos opciones o fija una sección.' : 'No hay una combinación sin topes con esos ajustes.'],
-    ...(soltar.length ? { siCambiaUnaCosa: soltar } : {}), ...conReq,
+    ...(de(1).length ? { siCambiaUnaCosa: de(1) } : {}), ...(de(2).length ? { siCambiaDosCosas: de(2) } : {}), ...conReq,
   };
 }
 

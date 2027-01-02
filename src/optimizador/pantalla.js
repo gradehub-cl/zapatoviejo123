@@ -82,9 +82,16 @@ function optTurno(){
 }
 function optOpinionesPor(siglas){return Object.fromEntries(siglas.map(s=>[s,_optOpiniones.get(S.tenant+'|'+s)||[]]));}
 function optPreferencias(plan=_proximo){
-  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,acepta:optAcepta(plan),noVoy:optNoVoy(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
+  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,traslado:plan.traslado||optYaCruza(plan),acepta:optAcepta(plan),noVoy:optNoVoy(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
     opiniones:optOpinionesPor(plan.ramos.map(r=>r.sigla)),
     cerca:plan.rearme&&plan.rearme.movidos&&!plan.rearme.cambia?plan.rearme.original:null};
+}
+// Al rearmar un plan que ya tenía un cruce de campus sin tiempo, no se le discute.
+function optYaCruza(plan){
+  const o=plan.rearme?.original;
+  if(!o)return false;
+  const filas=optFilas(plan).filter(f=>o[f.sigla]?.[0]===Number(f.nrc));
+  return filas.some(f=>armadorLejos(filas.flatMap(x=>armadorBloquesSeccion(x).bloques.map(b=>({...b,sigla:x.sigla,campus:optCampus(x)}))),f.sigla,[f])({secciones:[f],bloques:armadorBloquesSeccion(f).bloques}));
 }
 // Cuántos toma y cuáles sí o sí. Lo ya inscrito no se cambia por otro ramo.
 function optEleccion(plan=_proximo){
@@ -98,7 +105,7 @@ function optEleccion(plan=_proximo){
 let _optMemo={clave:'',resultado:null};
 function optClave(filas,siglas,plan=_proximo){
   const toma=typeof proximaToma==='function'?proximaToma():null;
-  return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,plan.acepta,plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,plan.rearme?.inscritos,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
+  return JSON.stringify([siglas,proximoPreferencias(plan),optEleccion(plan),plan.topes||0,plan.traslado,plan.acepta,plan.prioridad,plan.rearme&&plan.rearme.movidos?[plan.rearme.original,plan.rearme.cambia]:0,plan.rearme?.inscritos,_optVersion,S.tenant,toma&&toma.fecha+toma.hora,
     filas.map(f=>f.nrc+':'+armadorCupos(f).libres+':'+f.vista_por_ultima_vez)]);
 }
 function optRecuerda(clave,filas,siglas,resultado){_optMemo={clave,resultado,siLlena:new Map(),costos:null,destraba:null,filas,siglas};return resultado;}
@@ -281,34 +288,55 @@ function* optCostosPasos(c,memo){
     return suma.length?`${optMayuscula(v.queda)} te suma ${proximoLista(suma)}.`:'';
   }).filter(Boolean).slice(0,1);
 }
-function optFilas(){const p=proximoPeriodo();return _proximo.ramos.flatMap(r=>_proximo.secciones.get(p+'|'+r.sigla)||[]);}
-// No hay horario: por qué, y qué lo destraba. Primero con un solo cambio; si con
-// uno no alcanza, con dos. Cada botón se probó: siempre lleva a un horario.
+function optFilas(plan=_proximo){const p=proximoPeriodo();return plan.ramos.flatMap(r=>plan.secciones.get(p+'|'+r.sigla)||[]);}
+// Los ramos de su malla, para no proponer sacarlos antes que un optativo. null si no
+// se sabe la carrera o su malla no ha llegado: ahí no se adivina.
+function optEsDeMalla(){
+  const nombres=S.carrera&&typeof mallaDeCarrera==='function'?Object.values(mallaDeCarrera(S.tenant,S.carrera)||{}).flat():[];
+  if(!nombres.length)return null;
+  const siglas=new Set(nombres.map(n=>proximoSiglaDeMalla(n,S.carrera)).filter(Boolean)),suyos=new Set(nombres.map(proximoMismoNombre));
+  return (sigla,nombre)=>siglas.has(sigla)||suyos.has(proximoMismoNombre(nombre||''));
+}
+// No hay horario: por qué, y qué lo destraba. Qué cambios se prueban y en qué orden
+// está en optSalidasPasos (motor.js). Cada botón se probó: siempre lleva a un horario.
 function optDestrabarHTML(filas,siglas){
   const memo=_optMemo.clave===optClave(_optMemo.filas||[],siglas)?_optMemo:{};
   return memo.destraba??optAgota(optDestrabarPasos(filas,siglas,memo));
 }
 function* optDestrabarPasos(filas,siglas,memo){
-  const p=_proximo,sueltos=optSoltables(siglas),inscritos=p.rearme?.inscritos||[],n=proximoCuantos(p),conOpciones=proximoGrupos(p).flat();
-  if(!p.topes)sueltos.push({id:'topes|1',texto:'Aceptar un módulo con tope de clases',sin:x=>({...x,topes:1})});
-  const vs=sueltos.map(v=>optVariante(v,siglas,filas,v.sin(p)));
-  if(n){if(n>1&&p.seguros.size<n&&!inscritos.length)vs.push({...optVariante({id:'cuantos|'+(n-1),texto:`Tomar ${n-1} en vez de ${n}`},siglas,filas,{...p,cuantos:n-1}),ultimo:true});}
-  else if(siglas.length>1&&!inscritos.length)for(const s of siglas)if(!conOpciones.includes(s))
-    vs.push({...optVariante({id:'quitar|'+s,texto:`Dejar ${s} para otro semestre`},siglas.filter(x=>x!==s),filas,p),ultimo:true});
-  const probar=function*(lista){return (yield* optSoltandoPasos(lista)).map(x=>({...x,v:lista.find(y=>y.id===x.id)}));};
-  let sirven=yield* probar(vs),cambios='un solo cambio';
-  if(!sirven.length){
-    const pares=[];
-    for(let a=0;a<sueltos.length;a++)for(let b=a+1;b<sueltos.length;b++){
-      const u=sueltos[a],v=sueltos[b];
-      pares.push(optVariante({id:u.id+'+'+v.id,texto:`${u.texto} y ${v.texto.charAt(0).toLowerCase()+v.texto.slice(1)}`},siglas,filas,v.sin(u.sin(p))));
-    }
-    sirven=yield* probar(pares.slice(0,15));cambios='dos cambios';
+  const p=_proximo,inscritos=p.rearme?.inscritos||[],n=proximoCuantos(p),conOpciones=proximoGrupos(p).flat(),deMalla=optEsDeMalla();
+  const cambios=optSoltables(siglas).map(v=>({...v,rango:v.id.startsWith('topa|')?2:0}));
+  if(!p.topes)cambios.push({id:'topes|1',texto:'Aceptar un módulo con tope de clases',rango:2,sin:x=>({...x,topes:1})});
+  if(!p.traslado&&new Set(filas.map(optCampus).filter(Boolean)).size>1)cambios.push({id:'traslado|1',texto:'Aceptar clases seguidas en campus distintos',rango:2,sin:x=>({...x,traslado:true})});
+  if(n){if(n>1&&p.seguros.size<n&&!inscritos.length)cambios.push({id:'cuantos|'+(n-1),texto:`Tomar ${n-1} en vez de ${n}`,rango:1,sin:x=>({...x,cuantos:n-1})});}
+  else if(siglas.length>1&&!inscritos.length)for(const s of siglas)if(!conOpciones.includes(s)){
+    const malla=!!deMalla?.(s,p.ramos.find(r=>r.sigla===s)?.nombre);
+    cambios.push({id:'quitar|'+s,quita:s,malla,rango:malla?3:1});
   }
-  const lista=[...sirven.filter(x=>!x.v.ultimo),...sirven.filter(x=>x.v.ultimo)].slice(0,4);
-  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),siglas.filter(s=>!conOpciones.includes(s)&&(!n||p.seguros.has(s))),{maxTopes:p.topes||0,acepta:optAcepta(p),noVoy:optNoVoy(p)}).slice(0,2)
+  const de=ids=>ids.map(id=>cambios.find(c=>c.id===id));
+  const salidas=yield* optSalidasPasos(cambios,ids=>{
+    const cs=de(ids),fuera=cs.filter(c=>c.quita).map(c=>c.quita),quedan=siglas.filter(s=>!fuera.includes(s));
+    return quedan.length?optVariante({},quedan,filas,cs.reduce((x,c)=>c.sin?c.sin(x):x,p)):null;
+  });
+  const texto=ids=>{
+    const cs=de(ids),fuera=cs.filter(c=>c.quita),malla=fuera.filter(c=>c.malla).length;
+    const partes=cs.filter(c=>!c.quita).map(c=>c.texto);
+    if(fuera.length)partes.push(`Dejar ${proximoLista(fuera.map(c=>c.quita))} para otro semestre${malla?fuera.length===1?' (es de tu malla)':' (hay ramos de tu malla)':''}`);
+    return partes.map((t,i)=>i?t.charAt(0).toLowerCase()+t.slice(1):t).join(' y ');
+  };
+  const lista=salidas.slice(0,4),uno=lista.some(x=>x.ids.length===1),dos=lista.some(x=>x.ids.length===2);
+  // Con un optativo fuera, el horario que queda ofrece otro que calce (ofg.js).
+  const otro=lista.some(x=>x.rango<3&&de(x.ids).some(c=>c.quita&&!c.malla))&&deMalla&&PROXIMO_UNIVERSIDADES.has(S.tenant)&&!proximoOferta();
+  const porque=optPorQueNoHTML(filas,siglas.filter(s=>!conOpciones.includes(s)&&(!n||p.seguros.has(s))));
+  return memo.destraba=!lista.length?porque:`${porque}<div class="opt-destraba"><h3>${uno&&dos?'Con estos cambios':`Con ${dos?'dos cambios':'un solo cambio'}`} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.ids.join('+'))}"><span>${esc(texto(x.ids))}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul>${otro?'<p class="px-nota">Con el horario listo puedes buscar, más abajo, un OFG que calce.</p>':''}</div>`;
+}
+// «ICS1513 no cabe. Secc. 4: topa con AQH0000 (secc. 2) el martes a las 12:20.»
+const OPT_CHOQUES=2,OPT_LINEAS=5;
+function optPorQueNoHTML(filas,siglas){
+  const p=_proximo,choques=optimizarChoques(optSirven(filas,p),siglas,{...optPreferencias(p),cuantos:0,opciones:[]}).slice(0,OPT_CHOQUES);
+  if(!choques.length)return optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),siglas,{maxTopes:p.topes||0,traslado:p.traslado,acepta:optAcepta(p),noVoy:optNoVoy(p)}).slice(0,2)
     .map(([a,b])=>`<p class="px-vacio">${esc(a)} y ${esc(b)} topan en todas sus secciones: no caben juntos.</p>`).join('');
-  return memo.destraba=!lista.length?porque:`${porque}<div class="opt-destraba"><h3>Con ${cambios} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.id)}"><span>${esc(x.v.texto)}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul></div>`;
+  return choques.map(x=>`<div class="opt-choque"><h3>Por qué no cabe ${esc(x.sigla)}</h3><ul class="px-num">${x.lineas.slice(0,OPT_LINEAS).map(l=>`<li><b>Secc. ${esc(proximoLista(l.secciones))}:</b> ${esc(optLineaTexto(l,armadorModulosValidos()))}.</li>`).join('')}${x.lineas.length>OPT_LINEAS?'<li>Las demás también topan.</li>':''}</ul></div>`).join('');
 }
 
 // ── Por dónde partir ────────────────────────────────────────────────────────
@@ -497,11 +525,14 @@ function optOrdenarPlanB(c,sigla,lista){
 function optSoltar(ids){
   const partes=String(ids).split('+').map(x=>{const [tipo,...resto]=x.split('|');return {tipo,valor:resto.join('|')};});
   if(typeof track==='function')track('proximo_destrabar',{tipo:partes.map(x=>x.tipo).join('+')});
-  const foco=document.activeElement;
+  // Varios cambios de un toque se deshacen de un toque.
+  const foco=document.activeElement,volver=partes.length>1?proximoVuelta(PROXIMO_BORRADOR):null;
   for(const {tipo,valor} of partes){
     if(tipo==='quitar'){proximoQuitar(valor);if(_proximo.paso!=='todo')proximoPintarHorarios();}
     else proximoCambiarAjuste(tipo,valor);
   }
+  const fuera=partes.filter(x=>x.tipo==='quitar').map(x=>x.valor);
+  volver?.(fuera.length?`Sacaste ${proximoLista(fuera)}${fuera.length<partes.length?' y cambiaste un ajuste':''}`:'Cambiaste dos ajustes');
   if(foco&&!foco.isConnected)optEnfocar(document.getElementById('px-horarios'));
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
