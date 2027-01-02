@@ -123,7 +123,7 @@ function miniPlanHTML(g){
   for(let m=desde;m<=hasta;m++)for(const d of dias){
     const b=bloques.find(x=>x.dia===d&&x.modulo===m);
     const i=b?Math.max(0,orden.indexOf(b.sigla)):-1;
-    celdas+=b?`<span class="tomas-mini-b px-c${i%8}${b.fijo===false?' ayu':''}"></span>`:'<span></span>';
+    celdas+=b?`<span class="tomas-mini-b px-c${i%8}${b.fijo===false||b.noVoy?' ayu':''}"></span>`:'<span></span>';
   }
   return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
 }

@@ -184,14 +184,19 @@ function armadorPuntaje(elegidos,pref){
     if(g.incompleto)avisos.push({tipo:'horario_incompleto',siglas:[g.sigla],...(g.falta?{falta:true}:{})});
     if(g.sinCupos)avisos.push({tipo:'sin_cupos',siglas:[g.sigla]});
     for(const b of g.bloques){
-      dias.add(b.dia);
-      if(b.fijo){if(!fijosPorDia.has(b.dia))fijosPorDia.set(b.dia,new Set());fijosPorDia.get(b.dia).add(b.modulo);}
+      // A lo que no va (`noVoy`) no le suma días ni ventanas. Dos clases fijas
+      // encima se avisan igual: la inscripción puede no dejar.
+      if(b.noVoy&&!b.fijo)continue;
+      if(b.noVoy);
+      else if(b.fijo){if(!fijosPorDia.has(b.dia))fijosPorDia.set(b.dia,new Set());fijosPorDia.get(b.dia).add(b.modulo);}
       else{const fuera=armadorFueraDePreferencia(b,pref);if(fuera)avisos.push({tipo:fuera,siglas:[g.sigla],dia:b.dia,modulo:b.modulo});}
+      if(!b.noVoy)dias.add(b.dia);
       const k=b.dia+b.modulo;
       if(ocupado.has(k)){
         const otro=ocupado.get(k);
-        if(otro.sigla!==g.sigla)avisos.push({tipo:'tope',siglas:[otro.sigla,g.sigla],dia:b.dia,modulo:b.modulo});
-      }else ocupado.set(k,{sigla:g.sigla});
+        if(otro.sigla!==g.sigla&&(b.fijo&&otro.fijo||!b.noVoy&&!otro.noVoy))avisos.push({tipo:'tope',siglas:[otro.sigla,g.sigla],dia:b.dia,modulo:b.modulo});
+        if(otro.noVoy&&!b.noVoy)ocupado.set(k,{...b,sigla:g.sigla});
+      }else ocupado.set(k,{...b,sigla:g.sigla});
     }
   }
   let ventanas=0;

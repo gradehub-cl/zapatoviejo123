@@ -146,6 +146,16 @@ chk('con BuscaCursos: horario con sala',r1.horario.length===1&&r1.horario[0].sal
 chk('sin BuscaCursos: el horario guardado, sin sala',r2.horario.length===1&&r2.horario[0].dias.join()==='M'&&r2.horario[0].tipo==='Cátedra'&&!r2.horario[0].sala);
 chk('se sellan como 2027-1 y se guarda',run('periodoDeRamosActuales(S)')==='2027-1'&&guardados>antesCarga);
 chk('el horario guardado no se toca',JSON.stringify(run('S.horariosGuardados'))===guardadoAntes);
+chk('sin marcar nada, ninguna clase llega como «No voy»',!/noVoy/.test(JSON.stringify(run('S.ramos'))));
+{
+  // A lo que no va en el plan llega así a su semana; lo demás, no.
+  const antes=run('S');
+  const g=guardado('n',['TST2001','TST2002']);g.bloques=g.bloques.map(b=>b.sigla==='TST2001'?{...b,noVoy:true}:b);
+  conGuardados([g]);await run('cargarHorarioGuardado()');
+  const no=s=>run(`S.ramos.find(r=>r.sigla==='${s}').horario.map(b=>!!b.noVoy).join()`);
+  chk('a lo que no va en el plan llega marcado a la Agenda',no('TST2001')==='true'&&no('TST2002')==='false');
+  ctx.__antes=antes;run('S=__antes');
+}
 chk('cargar otra vez no hace nada',await run('cargarHorarioGuardado()')===false&&run('S.ramos.length')===2);
 
 // Mientras se espera la red aparece un ramo: no se carga nada encima.

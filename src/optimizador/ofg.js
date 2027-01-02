@@ -25,7 +25,7 @@ function optTopesCon(suyos,otros){
 }
 // Un curso por fila, con su mejor sección para este horario. Pura.
 function optOfgQueCalzan(filas,c,preferencias,fuera=new Set()){
-  const siglas=[...new Set(filas.map(f=>f.sigla))].filter(s=>!fuera.has(s)&&PROXIMO_SIGLA_RE.test(s)),dias=new Set((c.bloques||[]).map(b=>b.dia));
+  const siglas=[...new Set(filas.map(f=>f.sigla))].filter(s=>!fuera.has(s)&&PROXIMO_SIGLA_RE.test(s)),dias=new Set((c.bloques||[]).filter(b=>!b.noVoy).map(b=>b.dia));
   const alts=armadorAlternativas(filas,{ramos:siglas.map(sigla=>({sigla,secciones:[]})),bloques:c.bloques},preferencias,99);
   return siglas.filter(s=>alts[s]).map(sigla=>{
     const opciones=alts[sigla].map(a=>({...a,sinCupos:a.secciones[0].cupos===0,topes:optTopesCon(a.bloques,c.bloques),suma:new Set(a.bloques.filter(b=>b.fijo&&!dias.has(b.dia)).map(b=>b.dia)).size}))
