@@ -99,7 +99,10 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     }
     return c;
   };
-  const choques=(g,h)=>g.duro.filter(k=>h.duro.includes(k)).length;
+  // Dos clases seguidas en campus distintos también topan, salvo con el almuerzo (antes del módulo 5) al medio.
+  const pegadas=(k,l)=>k[0]===l[0]&&Math.abs(k.slice(1)-l.slice(1))===1&&Math.max(k.slice(1),l.slice(1))!==5;
+  const cruces=(g,h)=>pref.traslado||g.campus===h.campus?0:g.duro.reduce((n,k)=>n+h.duro.filter(l=>pegadas(k,l)).length,0);
+  const choques=(g,h)=>g.duro.filter(k=>h.duro.includes(k)).length+cruces(g,h);
   const total=gs=>{let n=0;gs.forEach((g,i)=>gs.forEach((h,j)=>{if(j<i)n+=choques(g,h);}));return n;};
   const max=pref.maxTopes||0;
   const firmeza=(gs,b0)=>gs.reduce((suma,g,i)=>{
@@ -152,6 +155,7 @@ console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
     if(i%5===2)pref.moduloDesde=2;
     if(i%5===3)pref.bloqueos=['L1','W5','J3'];
     if(i%7===0)pref.maxTopes=1;
+    if(i%8===4)pref.traslado=true;
     if(i%6===4)pref.falta=[uno(o.siglas)];
     if(i%4===2)pref.acepta=Object.fromEntries(o.siglas.map(x=>[x,['ayu','lab','cat'].filter(t=>azar()<(t==='ayu'?.6:.3))]));
     if(i%4===1)pref.noVoy=Object.fromEntries(o.siglas.map(x=>[x,['ayu','lab','cat'].filter(()=>azar()<.3)]));
@@ -269,7 +273,7 @@ console.log('\nCasos hechos a mano');
   chk('un ramo que no acepta ni topes de ayudantía',con3({AAA1000:['lab'],CCC1000:[]})===0&&con3({AAA1000:['lab','cat'],CCC1000:[]})===1);
   chk('faltar a un ramo que no topa no abre los demás topes',!ctx.optimizarHorarios(o,s,{falta:['CCC1000']}).combinaciones.length);
   chk('dice qué par no cabe',JSON.stringify(ctx.optimizarParesImposibles(o,s,{}))==='[["AAA1000","BBB1000"]]');
-  const sueltas=ctx.optimizarSoltando([{id:'nada',secciones:o,siglas:s,preferencias:{}},{id:'tope',secciones:o,siglas:s,preferencias:{maxTopes:1}},{id:'sinB',secciones:o,siglas:['AAA1000','CCC1000'],preferencias:{}}]);
+  const sueltas=ctx.optAgota(ctx.optSoltandoPasos([{id:'nada',secciones:o,siglas:s,preferencias:{}},{id:'tope',secciones:o,siglas:s,preferencias:{maxTopes:1}},{id:'sinB',secciones:o,siglas:['AAA1000','CCC1000'],preferencias:{}}]));
   chk('dice qué soltar para que calce',sueltas.map(x=>x.id).sort().join()==='sinB,tope');
 }
 {
@@ -363,7 +367,7 @@ console.log('\nTomar N entre los candidatos: 150 ofertas contra fuerza bruta');
   chk('si no alcanzan los que tienen secciones, se dice',!ctx.optimizarHorarios(base.slice(0,1),siglas,{cuantos:2}).combinaciones.length);
   chk('dos con candado que topan: no hay horario, aunque otros sí calcen',!con(2,['TST2001','TST2003']).combinaciones.length&&!con(2,['TST2001','TST2003']).sinSecciones.length);
   chk('sin elegir cuántos, todo sigue igual: el que falta bloquea',ctx.optimizarHorarios(base,siglas,{}).sinSecciones.join()==='TST2004');
-  chk('soltar un candado destraba',ctx.optimizarSoltando([{id:'a',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001']}},{id:'b',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001','TST2003']}}]).map(x=>x.id).join()==='a');
+  chk('soltar un candado destraba',ctx.optAgota(ctx.optSoltandoPasos([{id:'a',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001']}},{id:'b',secciones:base,siglas,preferencias:{cuantos:2,seguros:['TST2001','TST2003']}}])).map(x=>x.id).join()==='a');
 }
 {
   let pasos=0,vacias=0,peor=0;
@@ -402,6 +406,49 @@ console.log('\nUn ramo con opciones: de cada grupo se toma uno');
   chk('si ninguna tiene secciones, se dice cuáles',!f.combinaciones.length&&f.sinSecciones.join()==='TST3998,TST3999');
   const c=con(['TST3001','TST3002','TST3003','TST3004'],[{siglas:['TST3002','TST3003'],seguro:true}],{cuantos:2});
   chk('con candado, el grupo siempre va aunque se tomen menos',ramos(c).length>0&&ramos(c).every(x=>/TST300[23]/.test(x)&&x.split(',').length===2));
+}
+
+console.log('\nUn caso real sin combinación: dos campus y todo sobre las 09:40 (2-1-2027)');
+{
+  // Horarios de 2027-1 (UC), sin profes ni cupos. AQH0000 es en otro campus: desde
+  // una clase que termina a las 12:10 no se llega a la de las 12:20.
+  const SJ='San Joaquín',LC='Lo Contador',cur=(sigla,n,campus,...h)=>sec(sigla,n,h.map(([d,m,t])=>b(d.split(''),m,t||'CLAS')),{campus,profesores:[]});
+  const ma=(n,lw,ld,lm,am)=>cur('MAT1630',n,SJ,['LW',lw],[ld,lm,'LAB'],['M',am,'AYU']),me=(n,ld,lm,ad,am)=>cur('MAT1640',n,SJ,['MJ',3],[ld,lm,'LAB'],[ad,am,'AYU']),ic=(n,d,m,td,tm)=>cur('ICS1513',n,SJ,[d,m],[td,tm,'TAL']);
+  const F=[ma(1,2,'J',2,6),ma(2,2,'J',2,6),ma(3,2,'J',2,6),ma(4,2,'J',2,6),ma(5,2,'J',4,4),ma(6,2,'V',4,6),ma(7,1,'J',4,4),ma(8,1,'V',4,4),ma(9,1,'V',4,6),ma(10,1,'V',4,6),
+    me(1,'L',4,'W',4),me(2,'L',3,'L',6),me(3,'L',3,'J',6),me(4,'W',4,'W',6),me(5,'L',4,'W',4),
+    ic(1,'MJ',1,'L',6),ic(2,'MJ',3,'W',6),ic(3,'LW',1,'V',1),ic(4,'MJ',4,'J',5),ic(5,'LW',1,'V',1),ic(6,'LW',2,'V',2),
+    cur('AQH0000',1,LC,['W',2],['V',3],['V',4]),cur('AQH0000',2,LC,['M',4],['V',5],['V',6]),cur('AGL253',1,SJ,['J',4],['J',5])];
+  const R=['MAT1630','MAT1640','ICS1513','AQH0000','AGL253'],malla=['MAT1630','MAT1640','ICS1513'],arma=pref=>(F_,rs)=>ctx.optimizarHorarios(F_,rs,pref);
+  // Todas las combinaciones, a mano: cuántas no topan ni obligan a cruzar sin tiempo.
+  const fijos=f=>f.horario.filter(h=>h.tipo!=='AYU').flatMap(h=>h.dias.map(d=>[d,h.modulo]));
+  const choca=(x,y,viaja)=>fijos(x).some(([d,m])=>fijos(y).some(([e,k])=>d===e&&(m===k||viaja&&x.campus!==y.campus&&Math.abs(m-k)===1&&Math.max(m,k)!==5)));
+  const cuantas=(rs,desde,viaja)=>{let n=0;(function r(i,v){if(i===rs.length){n++;return;}for(const f of F)if(f.sigla===rs[i]&&fijos(f).every(([,m])=>m>=desde)&&v.every(x=>!choca(x,f,viaja)))r(i+1,[...v,f]);})(0,[]);return n;};
+  let iguales=true,sinViaje=0;
+  for(const desde of [1,2])for(let m=0;m<32;m++){
+    const rs=R.filter((_,i)=>!(m>>i&1));if(rs.length<2)continue;
+    const hay=cuantas(rs,desde,true)>0;
+    if(arma({moduloDesde:desde})(F,rs).combinaciones.length>0!==hay||arma({moduloDesde:desde,traslado:true})(F,rs).combinaciones.length>0!==cuantas(rs,desde,false)>0)iguales=false;
+    if(!hay&&cuantas(rs,desde,false)>0)sinViaje++;
+  }
+  chk(`hay horario justo cuando lo hay a mano (${sinViaje} casos solo cruzando de campus sin tiempo)`,iguales&&sinViaje>0);
+  chk('los cinco desde las 09:40 no caben',!arma({moduloDesde:2})(F,R).combinaciones.length);
+  const cruza=arma({traslado:true})(F,R).combinaciones[0];
+  chk('aceptado, se arma y avisa a qué clase se llega tarde',cruza?.avisos.some(a=>a.tipo==='traslado'&&a.dia==='M'&&a.modulo===4&&a.siglas.join()==='MAT1640,AQH0000'&&a.campus.join()===SJ+','+LC));
+  const cambios=[{id:'desde',rango:0},{id:'cruzar',rango:2},{id:'tope',rango:2},...R.map(id=>({id,rango:malla.includes(id)?3:1}))];
+  const con=(cs,d=2)=>ctx.optimizarSalidas(cs,ids=>({secciones:F,siglas:R.filter(x=>!ids.includes(x)),preferencias:{moduloDesde:ids.includes('desde')?null:d,traslado:ids.includes('cruzar'),maxTopes:ids.includes('tope')?1:0}}));
+  const s=con(cambios);
+  chk('primero sacar los dos optativos; ninguna salida toca la malla',s[0].ids.join()==='AQH0000,AGL253'&&s.every(x=>x.ids.length===2&&!x.ids.some(y=>malla.includes(y))));
+  chk('después entrar más temprano sin el de otro campus',s[1].ids.join()==='desde,AQH0000');
+  chk('si nada más sirve, sacar uno de la malla y queda con ese rango',con(R.map(id=>({id,rango:3})).filter(x=>malla.includes(x.id)),1).every(x=>x.rango===3)&&con(R.map(id=>({id,rango:3})),1).length>0);
+  const ch=ctx.optimizarChoques(F,R,{moduloDesde:2}),frase=(x,n)=>ctx.optLineaTexto(x.lineas.find(l=>l.secciones.includes(n)),MODULOS);
+  chk('el ramo que no cabe es ICS1513',ch[0].sigla==='ICS1513');
+  chk('con qué topa, qué día y a qué hora',/^topa con AQH0000 \(secc\. 2\) el martes a las 12:20 y con AGL253 \(secc\. 1\) el jueves a las 12:20 y 14:50$/.test(frase(ch[0],4)));
+  chk('y el traslado que no alcanza',/no alcanzas a llegar el martes: esta termina a las 12:10 en San Joaquín y AQH0000 parte a las 12:20 en Lo Contador$/.test(frase(ch[0],2)));
+  chk('las que se salen de la hora pedida van juntas',frase(ch[0],3)==='se salen de las horas que pediste'&&ch[0].lineas.find(l=>l.motivo).secciones.join()==='1,3,5');
+  // En línea no se viaja, y con el almuerzo al medio se alcanza.
+  const par=(m,extra={})=>arma({})([cur('TST4001',1,SJ,['M',m]),{...cur('TST4002',1,LC,['M',m+1]),...extra}],['TST4001','TST4002']).combinaciones.length;
+  chk('con el almuerzo al medio se alcanza a cruzar',par(3)===0&&par(4)===1);
+  chk('una clase en línea no obliga a cruzar',par(3,{formato:'Online'})===1);
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

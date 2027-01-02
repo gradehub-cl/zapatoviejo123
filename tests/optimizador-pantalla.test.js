@@ -167,7 +167,7 @@ console.log('\nCuando no hay horario');
 {
   const topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2),sec('TST1003',1,['M','J'],3)];
   let h=mensaje(armar(topan));
-  chk('nombra el par que no cabe',/TST1001 y TST1002 topan en todas sus secciones/.test(texto(h)));
+  chk('nombra el par que no cabe',/No hay forma.*Por qué no cabe TST1001 Secc\. 1: topa con TST1002 \(secc\. 1\) el lunes a las 09:40\./.test(texto(h))&&!/no cabe TST1002/.test(texto(h)));
   chk('ofrece aceptar el tope y dejar uno de los dos, no el que no estorba',JSON.stringify(botones(h).map(x=>x[0]).sort())===JSON.stringify(['quitar|TST1001','quitar|TST1002','topes|1']));
   h=mensaje(armar(topan,"{rearme:{inscritos:['TST1001'],conserva:{},original:{}}}"));
   chk('con algo inscrito no propone botar ramos',!/quitar/.test(h)&&/topes/.test(h));
@@ -243,7 +243,7 @@ console.log('\nTomar N entre los candidatos');
   // Dos con candado que siempre topan.
   d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1003',1,['M','J'],2)],"{cuantos:2,seguros:new Set(['TST1001','TST1002'])}");
   const m=mensaje(d);
-  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 y TST1002 topan/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
+  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 Secc\. 1: topa con TST1002 \(secc\. 1\) el lunes y miércoles/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
   run("optSoltar('seguro|TST1001')");
   chk('y el botón lleva a un horario',run('proximoResultadoActual().resultado.combinaciones.length')>0);
   // Se llena una sección de una opción: se rearma con los mismos ramos.
@@ -342,6 +342,88 @@ console.log('\nUn ramo que se conoce solo por el nombre');
   chk('sin red no dice que no existe',/No pudimos buscar ese ramo/.test(caja.innerHTML));
 }
 
+console.log('\nSin horario: la malla al final y los cambios de a dos (2-1-2027)');
+{
+  const LC={campus:'Lo Contador'};
+  // TST1001 y TST1002 son de la malla. TST1003 queda al lado en otro campus y TST1004 encima.
+  const f=()=>[sec('TST1001',1,['M','J'],3),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M'],4,LC),sec('TST1004',1,['L'],3)];
+  const original=ctx.mallaDeCarrera;
+  run("S.carrera='Inventada';mallaDeCarrera=()=>({1:['Ramo de malla uno','Ramo TST1002']})");
+  const nombres="{ramos:[{sigla:'TST1001',nombre:'Ramo de malla uno'},{sigla:'TST1002',nombre:'Ramo TST1002'},{sigla:'TST1003',nombre:'Optativo'},{sigla:'TST1004',nombre:'Otro optativo'}]}";
+  let h=mensaje(armar(f(),nombres)),bs=botones(h);
+  chk('con un cambio no alcanza: saca los dos optativos primero',bs[0][0]==='quitar|TST1003+quitar|TST1004'&&bs[0][1]==='Dejar TST1003 y TST1004 para otro semestre');
+  chk('no ofrece sacar los de la malla si hay otra salida',!bs.some(x=>/TST100[12]/.test(x[0])));
+  chk('ofrece aceptar el traslado, junto a otro cambio',bs.some(x=>/traslado\|1/.test(x[0])));
+  chk('dice que puede buscar otro OFG',/buscar, más abajo, un OFG que calce/.test(h));
+  run("optSoltar('quitar|TST1003+quitar|TST1004')");
+  chk('el botón saca los dos y queda con horario',run("_proximo.ramos.map(r=>r.sigla).join()")==='TST1001,TST1002'&&run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Solo el traslado lo impide.
+  const dos=()=>f().slice(0,3).filter(x=>x.sigla!=='TST1002');
+  h=mensaje(armar(dos()));
+  chk('explica el traslado con horas y campus',/no alcanzas a llegar el martes: esta termina a las 12:10 en San Joaquín y TST1003 parte a las 12:20 en Lo Contador/.test(texto(h)));
+  run("optSoltar('traslado|1')");
+  const d=run('proximoResultadoActual()');
+  chk('aceptado, arma el horario y lo avisa',run('_proximo.traslado')===true&&d.resultado.combinaciones.length>0&&/No hay tiempo para llegar de San Joaquín \(TST1001\) a Lo Contador \(TST1003\) el martes a las 12:20/.test(ctx.proximoAvisosHorario(d.resultado.combinaciones[0]).join()));
+  chk('queda en los ajustes y en el borrador',run('proximoHayAjustes()')===true&&run('proximoBorrador().traslado')===true);
+  // Dos de la malla que topan: es lo último y se dice.
+  h=mensaje(armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1002',2,['L','W'],2)],"{ramos:[{sigla:'TST1001',nombre:'Ramo de malla uno'},{sigla:'TST1002',nombre:'Ramo TST1002'}]}"));
+  chk('sacar uno de la malla lo dice',botones(h).some(x=>/^Dejar TST1001 para otro semestre \(es de tu malla\)$/.test(x[1])));
+  // Sin carrera no se adivina qué es optativo.
+  run("S.carrera=''");h=mensaje(armar(dos()));
+  chk('sin carrera no dice qué es de la malla',!/de tu malla/.test(h)&&!/OFG/.test(h));
+  ctx.__o=original;run('mallaDeCarrera=__o');
+}
+
+(async()=>{
+console.log('\nUn OFG por área: el armador prueba todos sus cursos (2-1-2027)');
+{
+  const pausa=()=>new Promise(r=>setTimeout(r,5)),original=ctx.proximoCliente;
+  // TST2001 topa, TST2002 alarga la semana, TST2003 y TST2004 calzan a la misma hora; TST1001 ya está en la lista.
+  const arte=[sec('TST2001',1,['L','W'],2),sec('TST2002',1,['V'],3),sec('TST2003',1,['L'],3),sec('TST2003',2,['V'],6),sec('TST2004',1,['L'],3,{vacantes_disponibles:5}),sec('TST1001',9,['L'],3)];
+  let falla=false,pedidos=0;
+  ctx.__cliente={rpc:async n=>n==='catalogo_uc_secciones_area'?(pedidos++,falla?{error:{}}:{data:arte}):{data:n==='catalogo_uc_areas_publicas'?[{area:'Artes'},{area:'Humanidades'}]:[]}};
+  run('proximoCliente=()=>__cliente');
+  const base=()=>[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],4)],con=async aj=>{armar(base(),aj);await pausa();return run('proximoResultadoActual()');};
+  let d=armar(base(),"{areas:['Artes']}");
+  chk('mientras llegan sus cursos, arma el resto y lo dice',d.resultado.combinaciones[0].ramos.length===2&&/Buscando los OFG de Artes/.test(run('optFaltaHTML()')));
+  await pausa();d=run('proximoResultadoActual()');
+  const c=d.resultado.combinaciones[0],o=c.ramos.find(r=>r.ofg);
+  chk('usa el que mejor calza, con su sigla y su nombre',o?.sigla==='TST2003'&&o.nombre==='Ramo TST2003'&&o.secciones.length===1&&o.secciones[0].seccion===1&&c.ramos.length===3);
+  chk('bloques, orden y avisos llevan la sigla del curso, no la del área',c.bloques.some(b=>b.sigla==='TST2003')&&!/OFG:/.test(JSON.stringify([c.bloques,c.apuro,c.avisos])));
+  chk('dice qué curso usa y cuál más está a esa hora',/Para el OFG de Artes, este horario usa Ramo TST2003 \(TST2003\)\. A la misma hora también está Ramo TST2004/.test(texto(run('optTomaHTML(proximoResultadoActual().resultado.combinaciones[0],proximoResultadoActual().resultado)'))));
+  chk('no cuenta los que ya tiene',run("proximoUnidades().find(u=>u.area).join()")==='OFG:ARTES,TST2001,TST2002,TST2003,TST2004');
+  chk('en la lista se llama «Un OFG de Artes», nunca comodín',/Un OFG de Artes/.test(run('optAreaListaHTML(()=>"")'))&&!/comod/i.test(run('optAreaListaHTML(()=>"")+optAreaElegirHTML()')));
+  // Queda en el borrador del equipo; el plan guardado lleva el curso.
+  const b=run('JSON.parse(JSON.stringify(proximoBorrador()))');
+  chk('el borrador recuerda el área',b.areas.join()==='Artes'&&!b.ramos.some(r=>/OFG|TST2/.test(r.sigla)));
+  // Se llena: se busca otro.
+  run(`_proximo.llenas.set(${o.secciones[0].nrc},{sigla:'TST2003'})`);
+  chk('si se llena, pasa a otro curso',run('proximoResultadoActual()').resultado.combinaciones[0].ramos.find(r=>r.ofg).sigla==='TST2004');
+  // Fijar una sección es quedarse con ese curso.
+  await con("{areas:['Artes']}");run("proximoCambiarAjuste('fija','TST2002|nrc:"+arte[1].nrc+"')");
+  chk('fijar lo deja como un ramo suyo',run('_proximo.areas.length')===0&&run("_proximo.ramos.at(-1).sigla")==='TST2002'&&run('proximoResultadoActual()').resultado.combinaciones[0].ramos.some(r=>r.sigla==='TST2002'));
+  // Con menos ramos que candidatos y el candado en el área.
+  d=await con("{areas:['Artes'],cuantos:2,seguros:new Set(['OFG:ARTES'])}");
+  chk('con candado va en todas las opciones',d.resultado.combinaciones.length>0&&d.resultado.combinaciones.every(x=>x.ramos.length===2&&x.ramos.some(r=>r.ofg)));
+  // Nada calza: se explica con el nombre y se puede sacar.
+  armar([sec('TST1001',1,['L','W','V'],3),sec('TST1002',1,['L','W'],2)],"{areas:['Artes'],hasta:5}");await pausa();
+  const h=mensaje(run('proximoResultadoActual()'));
+  chk('sin salida nombra el OFG y ofrece sacarlo',/Dejar un OFG de Artes para otro semestre/.test(texto(h))&&!/OFG:ARTES/.test(texto(h))&&botones(h).some(x=>x[0]==='quitar|OFG:ARTES'));
+  run("optSoltar('quitar|OFG:ARTES')");
+  chk('y el botón lo saca',run('_proximo.areas.length')===0&&run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Falla la red: el resto se arma igual.
+  falla=true;run('_optAreaDatos.clear()');d=await con("{areas:['Humanidades']}");const n=pedidos;run('proximoResultadoActual()');
+  chk('si no llega, arma el resto, lo dice y no insiste solo',d.resultado.combinaciones.length>0&&/No alcanzamos a traer los OFG de Humanidades/.test(run('optFaltaHTML()'))&&pedidos===n);
+  // Los planes se guardan solos: sin los cursos del área, el horario va sin el OFG y no puede pisar el plan.
+  const solo=()=>{run("_proximo.base=null;_proximo.estadoHorarios='listo';proximoSoltarReloj();proximoAutoguardar()");const puso=!!run('_proximo.reloj');
+    run("_gh=proximoGuardarHorario;__n=0;proximoGuardarHorario=()=>{__n++};_proximo.dueno=proximoDueno();_proximo.tenant=S.tenant;_proximo.periodo=proximoPeriodo();_proximo.reloj=1;proximoGuardarPendiente();proximoGuardarHorario=_gh");return [puso,run('__n')].join();};
+  chk('sin los cursos del área no se guarda solo',solo()==='false,0');
+  falla=false;run('_optAreaDatos.clear()');await con("{areas:['Artes']}");
+  chk('y con ellos sí',solo()==='true,1');run('proximoSoltarReloj()');
+  ctx.__o=original;run('proximoCliente=__o;_optAreaDatos.clear()');
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
+})();
 })();

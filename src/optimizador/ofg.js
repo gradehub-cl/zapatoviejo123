@@ -15,7 +15,7 @@ function optAreasTraer(periodo){
     if(error||!Array.isArray(data)||pedido!==_optAreas)return;
     const antes=pedido.lista.length;
     pedido.lista=data.map(x=>x&&x.area).filter(x=>typeof x==='string'&&x);
-    if(!antes&&pedido.lista.length)optOfgPintar();
+    if(!antes&&pedido.lista.length){optOfgPintar();if(!_proximo.armando)proximoPintarRamos();}
   }).catch(()=>{});
 }
 // Los bloques de `suyos` que caen encima de `otros`. Una ayudantía puede topar sin
