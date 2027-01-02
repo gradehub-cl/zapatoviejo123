@@ -414,6 +414,12 @@ console.log('\nUn OFG por área: el armador prueba todos sus cursos (2-1-2027)')
   // Falla la red: el resto se arma igual.
   falla=true;run('_optAreaDatos.clear()');d=await con("{areas:['Humanidades']}");const n=pedidos;run('proximoResultadoActual()');
   chk('si no llega, arma el resto, lo dice y no insiste solo',d.resultado.combinaciones.length>0&&/No alcanzamos a traer los OFG de Humanidades/.test(run('optFaltaHTML()'))&&pedidos===n);
+  // Los planes se guardan solos: sin los cursos del área, el horario va sin el OFG y no puede pisar el plan.
+  const solo=()=>{run("_proximo.base=null;_proximo.estadoHorarios='listo';proximoSoltarReloj();proximoAutoguardar()");const puso=!!run('_proximo.reloj');
+    run("_gh=proximoGuardarHorario;__n=0;proximoGuardarHorario=()=>{__n++};_proximo.dueno=proximoDueno();_proximo.tenant=S.tenant;_proximo.periodo=proximoPeriodo();_proximo.reloj=1;proximoGuardarPendiente();proximoGuardarHorario=_gh");return [puso,run('__n')].join();};
+  chk('sin los cursos del área no se guarda solo',solo()==='false,0');
+  falla=false;run('_optAreaDatos.clear()');await con("{areas:['Artes']}");
+  chk('y con ellos sí',solo()==='true,1');run('proximoSoltarReloj()');
   ctx.__o=original;run('proximoCliente=__o;_optAreaDatos.clear()');
 }
 
