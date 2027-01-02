@@ -3235,6 +3235,9 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-grupo-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;}
 .opt-grupo-cab h4{margin:0;font-size:.875rem;font-weight:700;color:var(--fg);}
 .opt-grupo-cab h4:focus{outline:none;}
+.opt-area ul .px-quitar{display:none;}
+.opt-topes.opt-area-nueva{flex-wrap:wrap;margin-top:12px;}
+.opt-topes.opt-area-nueva .px-aj-sel{flex:1 0 100%;max-width:none;}
 .opt-grupo-cab .opt-seguro{margin:0;flex:none;white-space:nowrap;}
 .opt-grupo .px-nota{margin:2px 0 8px;}
 :root .opt-grupo ul:is(.px-ramos,.am-ramos){margin:4px 0;padding:0;border:0;background:none;}

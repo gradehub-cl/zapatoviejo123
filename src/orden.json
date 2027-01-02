@@ -244,7 +244,11 @@
     "src/optimizador/pruebas.js",
     "src/optimizador/ofg.js",
     "src/optimizador/opciones.js",
+<<<<<<< HEAD
     "src/render-main/ordenar-planes.js",
+=======
+    "src/optimizador/area.js",
+>>>>>>> df1b4b78 (Armador: agrega un OFG por área y prueba todos sus cursos (de #3247))
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [

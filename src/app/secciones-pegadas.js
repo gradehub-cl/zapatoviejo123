@@ -57,7 +57,7 @@ function armadorEscribir(clave,de,datos){
   }catch(e){}
 }
 function proximoBorrador(p=_proximo){
-  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos,o})=>({sigla,nombre,nota,requisitos,o})),cuantos:p.cuantos,seguros:[...p.seguros],
+  return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos,o})=>({sigla,nombre,nota,requisitos,o})),...(p.areas?.length?{areas:p.areas.slice()}:{}),cuantos:p.cuantos,seguros:[...p.seguros],
     dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes,traslado:p.traslado,acepta:p.acepta,prioridad:p.prioridad};
 }
 function armadorRecordar(){
@@ -80,7 +80,8 @@ function armadorRetomar(plan){
     plan.ramos.push({sigla,nombre:String(r.nombre||'').slice(0,80),...(r.nota?{nota:String(r.nota).slice(0,200)}:{}),...(Array.isArray(r.requisitos)?{requisitos:lista(r.requisitos)}:{}),...(r.o>0&&r.o<99?{o:Number(r.o)}:{})});
     if(proximoUnidades(plan).length>PROXIMO_MAX_RAMOS)plan.ramos.pop();
   }
-  const esta=s=>plan.ramos.some(r=>r.sigla===s),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
+  plan.areas=[...new Set(lista(d.areas))].slice(0,3);
+  const esta=s=>plan.ramos.some(r=>r.sigla===s)||plan.areas.some(a=>s==='OFG:'+a.toUpperCase()),modulo=x=>Number.isInteger(x)&&mods[x]?x:null;
   for(const [s,f] of Object.entries(d.fijas&&typeof d.fijas==='object'?d.fijas:{})){
     const [k,v]=Object.entries(f||{})[0]||[];
     if(esta(s)&&(k==='nrc'?Number.isSafeInteger(v):['profe','evita'].includes(k)&&typeof v==='string'))plan.fijas[s]={[k]:v};
@@ -281,7 +282,7 @@ async function proximoSeLleno(sigla,nrc,planId=null){
   const antes={guardado:p.guardado,opcion:p.opcion,rearme:p.rearme&&{...p.rearme}};
   Object.assign(p,{guardado:null,opcion:0,fijas});
   // De los candidatos, se rearma con los mismos ramos de esta opción.
-  const toma=c.ramos.length<p.ramos.length?c.ramos.map(r=>r.sigla):null;
+  const toma=c.ramos.length<p.ramos.length+p.areas.length?c.ramos.map(r=>r.sigla):null;
   p.rearme={sigla,seccion:sec.seccion,nrc:n,inscritos,conserva,original,toma,movidos:false,antes,plan:g?g.id:p.rearme?.plan||null};
   // Mover otros ramos solo si sin eso no queda nada, o nada con cupos.
   const mejor=()=>{const c=proximoResultadoActual().resultado.combinaciones[0];return !c?0:armadorSinCupos(c)?1:2;};
