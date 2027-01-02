@@ -441,3 +441,8 @@ MALLAS_UTEM_EXTRA['UTEM-TRABAJO-SOCIAL']={
   9:['Práctica Profesional I'],
   10:['Práctica Profesional II','Actividad Integradora de Titulación','Taller de Empleabilidad'],
 };
+
+// Prerrequisitos de Química y Farmacia: Resolución Exenta 2558/2024,
+// https://transparencia.utem.cl/wp-content/uploads/2024/08/RES2558DE2024.pdf
+var REQUISITOS_UTEM_EXTRA={};
+REQUISITOS_UTEM_EXTRA['UTEM-QUIMICA-FARMACIA']={"Química General II":"Química General I","Cálculo":"Álgebra y Precálculo","Transformación Digital":"Computación Aplicada","Química Orgánica I":"Química General II","Anatomofisiología":"Biología Celular","Fisicoquímica":"Física","Bioestadística":"Álgebra y Precálculo","Farmacognosia y Fitoterapia":"Química Orgánica I","Química Orgánica II":"Química Orgánica I","Química Analítica":"Química General II","Bioquímica":"Biología Celular","Fisiopatología":"Anatomofisiología","Farmacoquímica I":"Farmacognosia y Fitoterapia","Farmacología I":"Farmacognosia y Fitoterapia","Microbiología":"Bioquímica","Análisis Instrumental":"Química Analítica","Operaciones Unitarias":"Fisicoquímica","Farmacoquímica II":"Farmacoquímica I","Farmacología II":"Farmacología I","Salud Pública y Epidemiología":"Bioestadística","Bioquímica Clínica":"Bioquímica","Nutrición y Alimentos":"Microbiología","Toxicología":"Farmacología II","Farmacotecnia I":"Farmacoquímica II","Biotecnología Farmacéutica":"Bioquímica Clínica","Tecnología Cosmética":"Farmacotecnia I","Farmacia Asistencial":"Toxicología","Farmacotecnia II":"Farmacotecnia I","Farmacia Clínica":"Farmacia Asistencial","Farmacia Veterinaria":"Farmacia Asistencial"};
