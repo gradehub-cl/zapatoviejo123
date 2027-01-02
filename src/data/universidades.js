@@ -130,6 +130,36 @@ const VOCABULARIO_EVALUACION_POR_TENANT={
   // Reglamentos de la UCM (portalalumnos.ucm.cl): «prueba escrita» y «control
   // bibliográfico».
   ucm:{ejemplo:'Prueba escrita',nombres:['Prueba escrita 1','Prueba escrita 2','Prueba escrita 3','Control bibliográfico']},
+  // Syllabus de Cálculo II del Depto. de Matemáticas UNAB (2020-2): «pruebas
+  // solemnes» y «controles».
+  unab:{ejemplo:'Solemne',nombres:['Solemne 1','Solemne 2','Solemne 3','Control 1','Control 2','Control 3']},
+  // Reglamento de Docencia de Pregrado UCN, arts. 31, 34 y 42: «pruebas
+  // escritas» y «Examen de Recuperación» (dgpre.ucn.cl).
+  ucn:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Examen de recuperación']},
+  // Reglamento de Régimen de Estudios UFRO 2019, arts. 31 y 32: «pruebas
+  // escritas», «evaluaciones parciales» e «informes de laboratorio».
+  ufro:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Evaluación parcial','Informe de laboratorio']},
+  // Reglamentos académicos UAH 2023 y 2026, art. 10: «pruebas», «controles» y
+  // «controles de lecturas».
+  uah:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control 1','Control 2','Control de lectura']},
+  // Reglamento del Alumno UFT, arts. 13 y 15: «pruebas», «evaluación parcial» y
+  // «controles bibliográficos».
+  uft:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Evaluación parcial','Control bibliográfico']},
+  // Reglamento de Docencia de Pregrado UTA, arts. 22, 28 y 31: «pruebas»,
+  // «controles» y «prueba optativa».
+  uta:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control 1','Control 2','Prueba optativa']},
+  // Reglamento Académico Duoc UC 2026, arts. 25 a 32: «evaluaciones parciales»,
+  // «entregas de encargo», «ejecuciones prácticas» y «Examen Transversal».
+  duoc:{ejemplo:'Evaluación parcial',nombres:['Evaluación parcial 1','Evaluación parcial 2','Evaluación parcial 3','Entrega de encargo','Ejecución práctica','Examen transversal']},
+  // Reglamento UMCE refundido 2025, art. 14: tres evaluaciones por semestre y
+  // «Prueba Recuperativa Optativa».
+  umce:{ejemplo:'Evaluación',nombres:['Evaluación 1','Evaluación 2','Evaluación 3','Prueba recuperativa optativa']},
+  // Reglamento General de Estudios UDA 2025, arts. 5 y 28: «prueba parcial» y
+  // «prueba recuperativa».
+  uda:{ejemplo:'Prueba parcial',nombres:['Prueba parcial 1','Prueba parcial 2','Prueba parcial 3','Prueba recuperativa']},
+  // Reglamento Académico IPChile 2024, art. 28: «evaluación parcial» y
+  // «evaluación acumulativa» («instancia breve»), además del examen final.
+  ipchile:{ejemplo:'Evaluación parcial',nombres:['Evaluación parcial 1','Evaluación parcial 2','Evaluación parcial 3','Evaluación acumulativa']},
 };
 
 // ─── GLIFOS DE UNIVERSIDAD ───────────────────────────────────────────────────
