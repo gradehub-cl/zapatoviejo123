@@ -267,7 +267,23 @@ function armadorMallaHTML(caja,de,attr){
 // Resultados del buscador de la universidad con sigla. Si escribió una sigla
 // que el catálogo de la app no tiene (un electivo, un OFG), se ofrece igual:
 // los requisitos y la oferta la conocen.
-function proximoResultados(q,estado,elegidas=[]){
+// Qué ramos del buscador se dictan en el período (supabase/ramos_uc_periodos.sql).
+// Solo `false` los manda al final; sin sesión, sin red o sin la oferta completa no se sabe nada.
+const _proximoDicta=new Map();
+async function proximoVerDictados(siglas,repintar){
+  const cliente=proximoCliente(),periodo=proximoPeriodo(),faltan=siglas.filter(s=>s&&!_proximoDicta.has(periodo+s)).slice(0,200);
+  if(!faltan.length||!cliente||S.tenant!=='uc'||proximoDueno()==='local')return;
+  faltan.forEach(s=>_proximoDicta.set(periodo+s,null));
+  try{
+    const {data,error}=await proximoConEspera(cliente.rpc('ramos_uc_periodos',{p_siglas:faltan}));
+    if(error)throw 0;
+    if(!(data?.leidos?.[periodo]>=1000))return;
+    // La función no mira las siglas raras (UC_0001): de esas no se concluye nada.
+    faltan.forEach(s=>{if(/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(s))_proximoDicta.set(periodo+s,!!data.siglas?.[s]?.includes(periodo));});
+    repintar();
+  }catch(e){faltan.forEach(s=>_proximoDicta.delete(periodo+s));}
+}
+function proximoResultados(q,estado,elegidas=[],max=30){
   const texto=String(q||'').trim();
   if(!texto)return [];
   const e=estado||S,yaEsta=new Set(elegidas),out=[];
@@ -284,11 +300,13 @@ function proximoResultados(q,estado,elegidas=[]){
     const igual=!porSigla&&out.find(x=>x.mismo===mismo);
     if(igual&&!igual.segura){igual.sigla='';continue;}
     out.push({sigla,nombre,mismo,segura});
-    if(out.length>=30)break;
+    if(out.length>=100)break;
   }
+  const alFinal=x=>!porSigla&&_proximoDicta.get(proximoPeriodo()+x.sigla)===false;
+  out.sort((a,b)=>alFinal(a)-alFinal(b));
   const sigla=texto.toUpperCase().replace(/\s+/g,'');
   if(PROXIMO_SIGLA_RE.test(sigla)&&!yaEsta.has(sigla)&&!out.some(x=>x.sigla===sigla))out.unshift({sigla,nombre:''});
-  return out.map(x=>({sigla:x.sigla,nombre:x.nombre}));
+  return out.slice(0,max).map(x=>({sigla:x.sigla,nombre:x.nombre}));
 }
 
 function proximoDueno(){return (typeof currentUser!=='undefined'&&currentUser?.id)||'local';}
@@ -542,7 +560,8 @@ function proximoBuscar(q){
   const caja=document.getElementById('px-resultados');
   if(!caja)return;
   proximoBuscarEnUC(q,'px-buscar',proximoBuscar);
-  const lista=proximoResultados(q,S,_proximo.ramos.map(r=>r.sigla));
+  const todos=proximoResultados(q,S,_proximo.ramos.map(r=>r.sigla),100),lista=todos.slice(0,30);
+  if(!proximoOferta())proximoVerDictados(todos.map(r=>r.sigla),()=>{if(document.getElementById('px-buscar')?.value===q)proximoBuscar(q);});
   const html=lista.map(r=>`<button type="button" class="px-resultado" onclick="proximoAgregar(${pxArgs(String(r.sigla),String(r.nombre))})" data-nombre="${esc(r.nombre)}">
     ${r.sigla?`<span class="px-sigla">${esc(r.sigla)}</span>`:''}<span class="px-nombre">${r.nombre?esc(r.nombre):'Agregar esta sigla'}${r.nota?` · ${esc(r.nota)}`:''}</span></button>`).join('')
     ||(String(q||'').trim().length>1?`<p class="px-sin" role="status">${!proximoOferta()&&catalogoUcEnCamino(S.tenant)?'Buscando en el catálogo de la UC…':'No encontramos ese ramo. Prueba con otra palabra o con su sigla.'}</p>`:'');
