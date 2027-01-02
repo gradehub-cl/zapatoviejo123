@@ -858,7 +858,7 @@ function armadorManualHorarioRamo(bloques,tenant=S.tenant){
   for(const b of bloques||[]){
     const h=modulos[b.modulo];
     if(!h)continue;
-    const tipo=b.fijo===false?'Ayudantía':'Cátedra',k=h[0]+'|'+h[1]+'|'+tipo;
+    const tipo=b.fijo===false?'Ayudantía':TIPOS_BUSCACURSOS[String(b.tipo).toUpperCase()]||'Cátedra',k=h[0]+'|'+h[1]+'|'+tipo;
     if(!grupos.has(k))grupos.set(k,{dias:[],inicio:h[0],fin:h[1],sala:'',tipo});
     if(!grupos.get(k).dias.includes(b.dia))grupos.get(k).dias.push(b.dia);
   }
