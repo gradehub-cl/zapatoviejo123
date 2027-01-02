@@ -145,9 +145,9 @@ for(const [cod,siglas] of Object.entries(SU)){
 }
 assert.equal(SU['UCSC-INGENIERIA-CIVIL-INFORMATICA']['Cálculo en Varias Variables'],'IN1524C');
 assert.ok(MUC['UCSC-TRABAJO-SOCIAL'][9].includes('Tesis'),'Trabajo Social recupera su 9.° semestre');
-// Prerrequisitos de UFRO y UV, de sus decretos de plan: ramos de la misma malla y
+// Prerrequisitos de UFRO, UV y UTEM, de sus decretos de plan: ramos de la misma malla y
 // de un semestre anterior. Lo ambiguo del decreto («31-34», «Nivel 7») no se carga.
-for(const [u,n] of [['ufro',29],['uv',5]]){
+for(const [u,n] of [['ufro',34],['uv',5],['utem',1]]){
   const R=run(`requisitosExtraDe('${u}')`),M=run(`MALLAS_${u.toUpperCase()}_EXTRA`);
   assert.equal(Object.keys(R).length,n,u+': carreras con prerrequisitos');
   for(const [cod,reqs] of Object.entries(R)){

@@ -149,6 +149,7 @@ function requisitosExtraDe(tenant){
   if(tenant==='usach'&&typeof REQUISITOS_USACH_EXTRA!=='undefined')return REQUISITOS_USACH_EXTRA;
   if(tenant==='uv'&&typeof REQUISITOS_UV_EXTRA!=='undefined')return REQUISITOS_UV_EXTRA;
   if(tenant==='ufro'&&typeof REQUISITOS_UFRO_EXTRA!=='undefined')return REQUISITOS_UFRO_EXTRA;
+  if(tenant==='utem'&&typeof REQUISITOS_UTEM_EXTRA!=='undefined')return REQUISITOS_UTEM_EXTRA;
   return datosExtraPeru('REQUISITOS',tenant);
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
