@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 57 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 59 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -43,7 +43,6 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
 ## Sin malla (se declaran y los ramos se agregan a mano)
 
 - PDF que no se pudo leer como texto o con columnas que se cruzan:
-  Análisis y Gestión de Procesos Productivos, Diseño Industrial,
   Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino,
   Ingeniería de Ejecución en Metalurgia,
@@ -57,7 +56,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 18 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las que siguen sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -186,3 +185,38 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   Internado I/II» de Kinesiología queda: es un casillero con nota.
 - Otras erratas corregidas en revisión: «FI I/FI II» (sello) en TAFS,
   Físicoquímica, Fluídos, «del Cs. Sociales», «del procesos».
+
+## Prerrequisitos y siglas (2027-01-02)
+
+Fuente: las resoluciones de plan de estudios que la USACH publica en
+[Transparencia Activa](https://www.transparenciaactiva.usach.cl/planes-de-estudios-2022)
+(`…/sites/default/files/paginas/<número>-<año>.pdf`). Traen la tabla completa:
+nivel, código, asignatura y requisitos. Cada una se leyó dos veces y las dos
+lecturas se compararon.
+
+| Carrera | Resolución | Rige | Requisitos | Siglas |
+|---|---|---|---|---|
+| Ing. Civil en Electricidad | 6557-2022 | 2023 | 37 | 44 |
+| Ing. Civil en Metalurgia | 6093-2022 | 2023 | 43 | 48 |
+| Ing. Civil en Geomensura y Geomática | 6260-2021 | 2022 | 43 | no trae |
+| Contador Público y Auditor (Diurno) | 6687-2022 | 2023 | 45 | 49 |
+| Pedagogía en Matemática y Computación | 6887-2022 | 2023 | 34 | no trae |
+| Terapeuta en Actividad Física y Salud | 6700-2022 | 2023 | 42 | no trae |
+| Diseño Industrial (malla nueva) | 4911-2021 | 2022 | 44 | no trae |
+| Análisis y Gestión de Procesos Productivos (malla nueva) | 7093-2022 | 2023 | 48 | no trae |
+
+- Un requisito del tipo «Nivel 3» o «210 SCT» no se carga: no nombra un ramo.
+- Sin cargar por ambiguos: «Análisis de Movimiento» y «AF en el Curso de la
+  Vida II» (TAFS), «Taller de Diseño de Servicio I» (Diseño Industrial) y
+  «Fundamentos de la Matemática» (pide un electivo).
+- Contador: «Administración I» se leyó como Introducción a la Administración y
+  «EEFF» como Estados Contables, los únicos ramos posibles. Los códigos 361423
+  y 361444 salen en dos ramos cada uno, así que esos cuatro van sin sigla.
+- Metalurgia: seis ramos comunes de Ciencias Básicas van sin sigla.
+- La ficha de admisión de Diseño Industrial (2025-11) cita la misma resolución.
+  La de Procesos Productivos es una imagen: los nombres se contrastaron con el
+  folleto de la carrera.
+- **No calzan con la malla cargada, no usar:** Telemática (6556-2022) y
+  Astrofísica (5740-2021) son de planes anteriores.
+- Ingeniería Civil en Informática (6086-2022) trae el plan completo, pero hoy la
+  carrera entra por el Plan Común: falta confirmar qué plan rige.
