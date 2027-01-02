@@ -57,6 +57,17 @@ const deOtra=ver();auto();chk('con otra cuenta no guarda',ver()===deOtra);run('c
 run("S.horariosGuardados=['A','B','C','D'].map((l,i)=>({...S.horariosGuardados[0],id:'p'+i,nombre:'Plan '+l}));__nuevo('TST5003')");
 auto();chk('con cuatro planes no crea un quinto',run('S.horariosGuardados.length')===4);
 
+console.log('\nCada plan vuelve con lo que se pidió para armarlo');
+run("S.horariosGuardados=[];__nuevo('TST5001','TST5002');_proximo.desde=2;_proximo.acepta={TST5001:{cat:true}}");auto();
+chk('el plan guarda sus ajustes',run('S.horariosGuardados[0].ajustes.desde')===2);
+run("S.horariosGuardados=copiarHorariosGuardados(JSON.parse(JSON.stringify(S.horariosGuardados)));__nuevo('TST5003');proximoAbrirGuardado(S.horariosGuardados[0].id)");
+chk('abrirlo los pone de vuelta',run('_proximo.desde')===2&&run('_proximo.acepta.TST5001?.cat')===true&&auto()===0);
+run("proximoAgregar('TST5003','');_proximo.estadoHorarios='listo'");auto();
+chk('seguir armando respeta la hora que había pedido',run('S.horariosGuardados[0].bloques.every(b=>b.modulo>=2)')===true);
+run("delete S.horariosGuardados[0].ajustes;_proximo.desde=3;proximoAbrirGuardado(S.horariosGuardados[0].id)");
+chk('un plan de antes, sin ajustes, abre sin los de otro',run('_proximo.desde')===null);
+chk('unos ajustes raros no rompen ni crecen',plano(run("['x',[],{desde:null,otra:1},{fijas:{A:'x'.repeat(5000)}}].map(v=>ajustesDePlan(v).ajustes||null)")).every(x=>x===null));
+
 console.log('\nEl nombre sale del lugar');
 const poner=s=>{ctx.__s=s;run("S.horariosGuardados=__s.split(' ').map(x=>({id:x[0],nombre:x.slice(2).length===1?'Plan '+x.slice(2):x.slice(2),periodo:proximoPeriodo(),creado:null,ramos:[{sigla:'TST5003',nrc:1,seccion:1}],bloques:[],inscritos:[]}));_proximo=proximoEstadoInicial(proximoDueno(),true)");};
 poner('a:A b:B c:C');run("planesMover('c',0)");
