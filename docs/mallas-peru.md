@@ -93,6 +93,45 @@ La UTP no publica códigos ni prerrequisitos. Van sin malla Ingeniería Textil y
 Confecciones (la suma no da el total impreso) y Administración Hotelera y de
 Turismo (el PDF no muestra el ciclo 1).
 
+## Continental (`peuc`), leída el 2-1-2027
+
+Sus 33 carreras, de la página «Plan de estudios» de cada una en
+[ucontinental.edu.pe](https://ucontinental.edu.pe/carreras/). No publica códigos
+ni prerrequisitos. Van sin créditos Ingeniería Ambiental, Negocios Digitales,
+Farmacia y Administración y Finanzas: en la lectura no se pudo saber qué crédito
+era de qué curso.
+
+## Santa María de Arequipa (`peucsm`), leída el 2-1-2027
+
+10 carreras, con código y prerrequisitos, de los planes 2021
+(`ucsm.edu.pe/wp-content/uploads/planes/<código>202104.pdf`): Medicina Humana,
+Derecho, Arquitectura, Civil 45, Psicología 76, Ambiental 4G, Veterinaria 68,
+Sistemas 71, Trabajo Social 4D, Industrial 44. Pendientes:
+
+- Química General (Industrial) pide el 4402003 y Proyecto de Fin de Carrera
+  (Sistemas) el 7110294: no están en el plan, así que no se muestran.
+- Psicología: dos lecturas del PDF dieron créditos distintos (4 y 6) a
+  Psicoestadística y Diseños no Experimentales. Quedó 6, que es lo que suma 20.
+- Enfermería no se pudo leer completa.
+
+## UNI (`peuni`), leída el 2-1-2027
+
+8 carreras: Aeroespacial, Mecánica-Eléctrica, Ambiental, Higiene y Seguridad,
+Civil, Física, Sistemas e Industrial. Sistemas va sin créditos porque su plan no
+los trae por curso. Algunos prerrequisitos piden un código que no está en el plan
+(SP110, GE807, SI905, TP101, TP301, GP602, TP701) y se muestran tal cual.
+
+## San Marcos, La Molina, UCSS y San Luis Gonzaga, leídas el 2-1-2027
+
+- San Marcos (`peunmsm`): Presupuesto y Finanzas Públicas, Arte y Comunicación
+  Social. Los sitios de Derecho, Medicina e Industrial no responden.
+- La Molina (`peunalm`): Ambiental, Zootecnia y Forestal.
+- Católica Sedes Sapientiae (`peucss`): Administración y Sistemas.
+- San Luis Gonzaga (`peunica`): Administración y Medicina Humana.
+
+En las cuatro, el resto de las carreras todavía no aparece en la lista: falta
+leer sus planes.
+
 ## Fuera a propósito
 
 La Universidad del Pacífico y la USIL piden en su `robots.txt` que Claude no lea
