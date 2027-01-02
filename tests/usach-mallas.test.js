@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 56 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 59 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,13 +26,13 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,56,'56 carreras con malla');
+assert.equal(conMalla.length,59,'59 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
 // submit_catalog_report rechaza p_carrera de más de 80 caracteres (consenso_periodo.sql).
 for(const c of conMalla)assert.ok(c.malla.length<=80,c.malla+' pasa de 80 caracteres: los reportes de ponderaciones fallarían');
-for(const n of ['Diseño Industrial','Ingeniería Comercial en Economía','Ingeniería Civil en Informática y Computación','Pedagogía en Física y Matemática','Contador Público y Auditor (Vespertino)'])
+for(const n of ['Ingeniería Comercial en Economía','Ingeniería Civil en Informática y Computación','Pedagogía en Física y Matemática','Contador Público y Auditor (Vespertino)'])
   assert.ok(usach.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
 
 for(const [k,m] of Object.entries(MU)){
@@ -47,6 +47,26 @@ for(const [k,m] of Object.entries(MU)){
   const ultimo=Math.max(...Object.keys(m).map(Number));
   assert.ok(!c.semestres||c.semestres>=ultimo,k+': la duración declarada no corta la malla');
 }
+
+// Prerrequisitos y siglas de las resoluciones: solo ramos de la malla, y un
+// requisito siempre va en un semestre anterior.
+const RQ=run("requisitosExtraDe('usach')"),SG=run("siglasExtraDe('usach')");
+assert.equal(Object.keys(RQ).length,8,'8 carreras con prerrequisitos');
+for(const [k,o] of Object.entries(RQ)){
+  const nivel={};for(const [s,a] of Object.entries(MU[k]))a.forEach(r=>{nivel[r]=+s});
+  for(const [r,pide] of Object.entries(o))for(const p of pide.split(';')){
+    assert.ok(nivel[r]&&nivel[p],k+': '+r+' ← '+p+' no está en la malla');
+    assert.ok(nivel[p]<nivel[r],k+': '+r+' pide '+p+', que no va antes');
+  }
+}
+for(const [k,o] of Object.entries(SG)){
+  const todos=Object.values(MU[k]).flat();
+  for(const [r,s] of Object.entries(o)){assert.ok(todos.includes(r),k+': sigla de '+r);assert.match(s,/^\d{5,6}$/,k+': '+r)}
+  assert.equal(new Set(Object.values(o)).size,Object.keys(o).length,k+': siglas sin repetir');
+}
+assert.equal(RQ['USACH-INGENIERIA-CIVIL-EN-ELECTRICIDAD']['Redes Eléctricas I'],'Álgebra II para Ingeniería;Cálculo II para Ingeniería');
+assert.equal(SG['USACH-INGENIERIA-CIVIL-EN-ELECTRICIDAD']['Redes Eléctricas I'],'11157');
+assert.equal(run("semestresDeCarrera('usach','USACH-DISENO-INDUSTRIAL')"),9,'Diseño Industrial dura 9');
 
 // Casos puntuales contra el PDF.
 assert.equal(run("mallaDeCarrera('usach','USACH-INGENIERIA-CIVIL-INDUSTRIAL')[1].join('|')"),['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería Industrial','Introducción al Diseño en la Ingeniería'].join('|'));
@@ -82,10 +102,18 @@ assert.ok(usach.some(c=>c.n==='Licenciatura en Historia'&&c.malla==='USACH-LICEN
 assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[1].includes('Pueblos y Culturas Originarias de América')"),'Licenciatura en Historia trae su 1° del PDF');
 assert.ok(run("mallaDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')[7].includes('Neoliberalismo y Movimientos Sociales en Chile')"),'Licenciatura en Historia trae su 7° del PDF');
 assert.equal(run("semestresDeCarrera('usach','USACH-LICENCIATURA-EN-HISTORIA')"),8,'Licenciatura en Historia dura 8');
+const PQB="mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA')";
+assert.ok(usach.some(c=>c.n==='Pedagogía en Química y Biología'&&c.malla==='USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA'&&!c.semestres),'Pedagogía en Química y Biología declara su malla sin cambiar de nombre y sin semestres (dura 10)');
+assert.ok(run(PQB),'mallaDeCarrera encuentra Pedagogía en Química y Biología');
+assert.equal(run("Object.keys("+PQB+").join()"),'1,2,3,4,5,6,7,8,9,10','Pedagogía en Química y Biología trae los 10 semestres del PDF');
+assert.ok(run(PQB+"[1].includes('Aprendizaje Autónomo: Lectura y escritura científica')"),'Pedagogía en Química y Biología trae su 1° del PDF');
+assert.ok(run(PQB+"[10].includes('Práctica Profesional III: Enseñanza de la Química')"),'Pedagogía en Química y Biología trae su 10° del PDF');
+assert.ok(!run("Object.values("+PQB+").flat().some(r=>/electivo|Físicoqu|Curriculum/i.test(r))"),'Pedagogía en Química y Biología: sin electivos ni erratas del PDF');
+assert.equal(run("semestresDeCarrera('usach','USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA')"),11,'Pedagogía en Química y Biología dura 10 y no declara semestres: se ofrece el mínimo de 11');
 assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
 assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 56 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 59 mallas desde los PDF oficiales, 75 carreras declarables');
