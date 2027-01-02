@@ -50,6 +50,7 @@ function armaHorarioCaja(){
 }
 function armaHorarioNuevo(){
   if(typeof track==='function')track('arma_horario_nuevo',{});
+  proximoGuardarPendiente();armadorManualGuardarPendiente();
   const volver=proximoVueltaBorrador();
   _proximo=proximoEstadoInicial(proximoDueno(),true);
   if(typeof armadorManualDisponible==='function'&&armadorManualDisponible())_manual=armadorManualEstado(proximoDueno());
@@ -91,6 +92,13 @@ function armaHorarioConectarInscripcion(caja,g,repintar){
 }
 // Lo que identifica a un control de la caja antes y después de repintarla.
 function armaHorarioClaveFoco(x){return JSON.stringify([x.tagName,x.id,x.getAttribute('href'),{...x.dataset}]);}
+// Repinta una caja sin perder el control enfocado, si después sigue existiendo.
+function armadorPintarCaja(caja,html){
+  if(!caja)return;
+  const a=document.activeElement,clave=a&&a!==caja&&caja.contains?.(a)?armaHorarioClaveFoco(a):null;
+  caja.innerHTML=html;
+  if(clave)[...caja.querySelectorAll('button,input,select,a,summary')].find(x=>armaHorarioClaveFoco(x)===clave)?.focus({preventScroll:true});
+}
 // La barra de la app se pliega a íconos y la pantalla usa todo el ancho mientras
 // se arma el horario en computador. Va como clase de <body>, no con :has(), que
 // obliga a revisar los estilos de toda la página en cada cambio.
@@ -130,7 +138,7 @@ function pintarArmaHorario(){
       <button type="button" class="btn-cancel ah-compartir" data-ah-compartir>Compartir con mi grupo</button>`;
     const inscripcion=armaHorarioInscripcionHTML(g,c);
     // El día de la toma lo primero son los NRC y las casillas; la grilla, debajo.
-    cuerpo=`<h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
+    cuerpo=`<button type="button" class="ar-mas ah-mas" data-ah-mas aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones de ${esc(g.nombre)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
       ${tomaEsHoy()?inscripcion+horario:horario+inscripcion}`;
   }
   // Repintar (al elegir un plan o cuando llegan los cupos) borra el control
@@ -139,6 +147,7 @@ function pintarArmaHorario(){
   caja.innerHTML=`${segmentos}${cuerpo}${typeof enAppNativa==='function'&&enAppNativa()?'<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>':''}`;
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
   caja.querySelectorAll('[data-ah-nuevo]').forEach(b=>b.addEventListener('click',armaHorarioNuevo));
+  caja.querySelector('[data-ah-mas]')?.addEventListener('click',e=>abrirMenuPlan(e.currentTarget,g));
   caja.querySelector('[data-ah-cambiar]')?.addEventListener('click',()=>armaHorarioCambiar(g?.id));
   caja.querySelector('[data-ah-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'pestana'));
   if(g)armaHorarioConectarInscripcion(caja,g,pintarArmaHorario);
