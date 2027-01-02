@@ -213,7 +213,8 @@ const TOPES={
 // −0,9 KB (31-12-2026): la hoja del plan de estudio pasó a hojas.js.
 // +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
 // +0,5 KB (1-1-2027): lo mismo de data.js.
-const TOPE_AL_ABRIR=781.4*KB;
+// +0,3 KB (02-01-2027): lo mismo de app.js, el buscador del armador.
+const TOPE_AL_ABRIR=781.7*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
