@@ -15,6 +15,12 @@
 //   4. La malla: un ramo que aparece en alguna malla de la universidad se toma
 //      como coordinado; uno que no aparece en ninguna (electivos, teológicos,
 //      formación general), como no coordinado.
+//   5. Universidades de registro básico, en una carrera sin malla cargada: no
+//      estar en la malla no dice nada, porque no hay malla. Ahí vale la regla
+//      general de Lucas (5-12: con tres iguales pasa a consenso para todos) y
+//      los reportes la corrigen si el ramo cambia por profesor (punto 3).
+//      Hasta el 2-1-2027 todos sus ramos contaban como electivos y el consenso
+//      no se cargaba nunca solo.
 // Devuelve null mientras no se pueda saber: las mallas de UC, UAI, UAndes y
 // UDD llegan aparte (catalogo-carga.js). Quien decide con esto espera a
 // `asegurarMallasCoordinacion` o, si no puede esperar, no aplica nada.
@@ -95,7 +101,7 @@ function nombresMallasCoordinacion(tenant){
   return nombres;
 }
 
-// {coordinado:boolean, fuente:'programa'|'pauta-oficial'|'reportes'|'malla'|'fuera-de-malla'} o null.
+// {coordinado:boolean, fuente:'programa'|'pauta-oficial'|'reportes'|'malla'|'sin-malla'|'fuera-de-malla'} o null.
 function coordinacionRamo(r){
   if(!r||!r.nombre)return null;
   const tenant=r.origen?.tenant||S.tenant;
@@ -115,6 +121,12 @@ function coordinacionRamo(r){
   if(nombres.has(nombre)||(sinonimo&&nombres.has(normName(sinonimo))))return {coordinado:true,fuente:'malla'};
   // Sin las mallas diferidas no se puede afirmar que el ramo está fuera.
   if(tenant!=='fen'&&ARCHIVO_MALLAS[tenant]&&!mallasExtraDe(tenant))return null;
+  if(TENANTS[tenant]?.registroBasico){
+    // La malla propia puede no estar entre las de arriba (los planes de la UBB).
+    const propia=mallaDeCarrera(tenant,r.origen?r.origen.carrera:S.carrera);
+    if(!propia)return {coordinado:true,fuente:'sin-malla'};
+    if(Object.values(propia).some(ramos=>(ramos||[]).some(n=>normName(n)===nombre)))return {coordinado:true,fuente:'malla'};
+  }
   return {coordinado:false,fuente:'fuera-de-malla'};
 }
 // Solo para mostrar (Ramos y profes y la hoja del ramo), nunca para el

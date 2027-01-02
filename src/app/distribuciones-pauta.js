@@ -228,7 +228,7 @@ function registrarEvidenciaCoordinacion(ctx,dists,filas){
 // con consenso, así que no se concluye nada.
 async function prepararEvidenciaCoordinacion(r){
   const fuente=coordinacionRamo(r)?.fuente;
-  if((fuente!=='malla'&&fuente!=='fuera-de-malla')||evidenciaCoordinacionDe(r)!==undefined)return;
+  if(!['malla','sin-malla','fuera-de-malla'].includes(fuente)||evidenciaCoordinacionDe(r)!==undefined)return;
   const ctx=contextoPautaSugerida(r);if(!ctx.clave)return;
   const leidas=await leerFilasDistribucion(ctx);
   if(leidas?.completas)registrarEvidenciaCoordinacion(ctx,agruparDistribuciones(leidas.filas,ctx.seccion),leidas.filas);
