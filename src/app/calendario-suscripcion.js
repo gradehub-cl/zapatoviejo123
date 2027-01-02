@@ -17,7 +17,8 @@ async function pedirFeedCalendario(regenerar){
   const {data,error}=await supabaseClient.rpc(regenerar?'calendar_feed_revoke':'calendar_feed_token');
   if(currentUser!==usuario||version!==_feedVersion)return null;
   if(error)throw error;
-  _feedUrl=paginaPublica('/cal/'+data);
+  // Google lee las horas en la zona que declara el calendario (functions/cal).
+  _feedUrl=paginaPublica('/cal/'+data)+(globalThis.GH_HORA_PAIS?'?pais=pe':'');
   _feedUsuario=usuario;
   return _feedUrl;
 }

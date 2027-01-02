@@ -8,7 +8,7 @@ let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const eq=(n,a,b)=>chk(`${n} (${a})`,a===b);
 const nodo=()=>({style:{setProperty(){},removeProperty(){},getPropertyValue:()=>''},classList:{add(){},remove(){},toggle(){},contains:()=>false},dataset:{},setAttribute(){},removeAttribute(){},getAttribute:()=>null,appendChild(){},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],remove(){},value:'',innerHTML:'',textContent:'',nodeType:1});
-const ctx={console,setTimeout,clearTimeout,URL,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{},location:{href:'https://gradehub.cl/',search:'',hash:'',pathname:'/',origin:''},
+const ctx={console,setTimeout,clearTimeout,URL,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},navigator:{share:d=>JSON.stringify(d)},CanvasRenderingContext2D:class{fillText(t){return t;}},location:{href:'https://gradehub.cl/',search:'',hash:'',pathname:'/',origin:''},
   addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),requestAnimationFrame(){},NodeFilter:{SHOW_TEXT:4,SHOW_ELEMENT:1},
   MutationObserver:class{observe(){}disconnect(){}},
   document:{documentElement:nodo(),body:nodo(),addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,getElementById:nodo,createElement:nodo,createTreeWalker:()=>({nextNode:()=>false}),
@@ -33,7 +33,7 @@ const run=c=>vm.runInContext(c,ctx),espera=()=>new Promise(r=>setTimeout(r,10));
   for(const [a,b] of [
     ['Mis ramos','Mis cursos'],['Agregar ramo','Agregar curso'],['Ramos','Cursos'],['RAMOS','CURSOS'],['3 ramos · 12 créditos','3 cursos · 12 créditos'],
     ['Sube el programa de este ramo','Sube el sílabo de este curso'],['Promedio del semestre','Promedio del ciclo'],['Sem. 4 · 2027-1','Ciclo 4 · 2027-1'],
-    ['Antes de la toma de ramos','Antes de la matrícula'],['Listo. Ramos con nota','Listo. Cursos con nota'],['(ramo)','(curso)'],
+    ['Antes de la toma de ramos','Antes de la matrícula'],['Las tomas de ramos','Las matrículas'],['Listo. Ramos con nota','Listo. Cursos con nota'],['(ramo)','(curso)'],
     ['Promedio 14,33','Promedio 14.33'],['sube tu 14,11, según tus créditos','sube tu 14.11, según tus créditos'],[',55','.55'],['13,33% de 40%','13.33% de 40%'],
     ['Programación','Programación'],['Me programaron tarde','Me programaron tarde'],['Ramón','Ramón'],['https://gradehub.cl/','https://gradehub.cl/'],
     ['Juan Ramos','Juan Ramos'],['Ramos Pérez, Juan','Ramos Pérez, Juan'],['Ramos, Juan','Ramos, Juan'],['J. Ramos','J. Ramos'],['Lunes 1, 2, 3','Lunes 1, 2, 3'],['1,2,3','1,2,3'],
@@ -43,7 +43,16 @@ const run=c=>vm.runInContext(c,ctx),espera=()=>new Promise(r=>setTimeout(r,10));
   run("S.ramos=[{id:'a',nombre:'Programa de Arte',categorias:[{nombre:'Semestre I',notas:[]}]}]");
   eq('los nombres propios salen de sus cursos',run('textosPropiosPeru().sort().join()'),'Programa de Arte,Semestre I');
 
+  // Lo que no pasa por la pantalla.
+  eq('avisos y widgets usan sus palabras',run("GH_TEXTO_PAIS('Te queda 1 ramo del semestre · 13,5')"),'Te queda 1 curso del ciclo · 13.5');
+  eq('un enlace va tal cual',run("GH_TEXTO_PAIS('Mi ramo https://gradehub.cl/programa?x=1,5')"),'Mi curso https://gradehub.cl/programa?x=1,5');
+  eq('un código también',run("GH_TEXTO_PAIS('PRO-RAMO')"),'PRO-RAMO');
+  eq('las imágenes que se comparten',run("new CanvasRenderingContext2D().fillText('Mis ramos')"),'Mis cursos');
+  eq('lo que se comparte',run("navigator.share({title:'Mi ramo',text:'Mira este ramo',url:'https://gradehub.cl/ramo'})"),'{"title":"Mi curso","text":"Mira este curso","url":"https://gradehub.cl/ramo"}');
+  chk('el calendario que se exporta declara Lima',run("agendaEvents=()=>[];buildICS()").includes('X-WR-TIMEZONE:America/Lima'));
+
   run("S.tenant='uc';applyTheme()");
+  eq('y todo vuelve a como estaba',run("[new CanvasRenderingContext2D().fillText('Mis ramos'),navigator.share({text:'Mi ramo'}),GH_TEXTO_PAIS].join()"),'Mis ramos,{"text":"Mi ramo"},');
   eq('al volver a una universidad chilena, hora de Santiago',run("partesHorarioChile('2027-05-15T00:30:00Z').hour"),'20');
   eq('y sus feriados',run("feriadoHorario('2027-09-18')"),'Fiestas Patrias');
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

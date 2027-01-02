@@ -214,7 +214,7 @@ struct ParteDelRamo: View {
         }
         .frame(width: 36, height: 36)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Vale el \(Int(porcentaje.rounded())) por ciento del ramo")
+        .accessibilityLabel(Pais.texto("Vale el \(Int(porcentaje.rounded())) por ciento del ramo"))
     }
 }
 
@@ -429,7 +429,7 @@ struct ProximaVista: View {
     }
 
     var vacio: some View {
-        let detalle = entrada.resumen.map { $0.ramos.isEmpty ? "Vuelven cuando agregues tus ramos." : "Sin evaluaciones con fecha." }
+        let detalle = entrada.resumen.map { $0.ramos.isEmpty ? Pais.texto("Vuelven cuando agregues tus ramos.") : "Sin evaluaciones con fecha." }
         return VacioVista(etiqueta: "PRÓXIMA EVALUACIÓN", titulo: entrada.resumen == nil ? "Abre GradeHub" : "Nada por venir",
                           detalle: detalle ?? "Acá verás qué viene y qué nota necesitas.")
     }
@@ -504,11 +504,11 @@ struct PromedioVista: View {
     // Por qué no hay promedio: entre semestres no hay ramos, y no es que falten notas.
     var sinPromedio: String {
         guard let r = entrada.resumen else { return "Abre GradeHub" }
-        return r.ramos.isEmpty ? "Sin ramos por ahora" : "Sin notas todavía"
+        return r.ramos.isEmpty ? Pais.texto("Sin ramos por ahora") : "Sin notas todavía"
     }
     var detalleSinPromedio: String {
-        guard let r = entrada.resumen else { return "Acá verás cómo vas en cada ramo." }
-        return r.ramos.isEmpty ? "Vuelve cuando agregues tus ramos." : "Aparece con tu primera nota."
+        guard let r = entrada.resumen else { return Pais.texto("Acá verás cómo vas en cada ramo.") }
+        return r.ramos.isEmpty ? Pais.texto("Vuelve cuando agregues tus ramos.") : "Aparece con tu primera nota."
     }
     var sinNada: Bool { entrada.resumen?.promedio == nil && ramosConNota.isEmpty }
     // Con todo rendido el piso y el techo son la misma nota: no hay rango que decir.
@@ -697,11 +697,11 @@ struct PromedioVista: View {
         let ramos = ramosConNota
         // Con todo rendido ya no hay nada en riesgo (el avance viene redondeado:
         // sin rango es que de verdad no queda nada).
-        if entrada.resumen?.estadisticas?.avance == 100, rango == nil { return ramos.count == 1 ? "1 ramo con todo rendido" : "\(ramos.count) ramos con todo rendido" }
+        if entrada.resumen?.estadisticas?.avance == 100, rango == nil { return ramos.count == 1 ? Pais.texto("1 ramo con todo rendido") : Pais.texto("\(ramos.count) ramos con todo rendido") }
         // Como en Inicio: verde va aprobando; ámbar y rojo, en riesgo.
         let aprobados = ramos.filter { $0.nivel == "good" }.count
         let riesgo = ramos.filter { $0.nivel == "warn" || $0.nivel == "bad" }.count
-        if riesgo == 0 { return aprobados == 1 ? "1 ramo aprobando" : "\(aprobados) ramos aprobando" }
+        if riesgo == 0 { return aprobados == 1 ? Pais.texto("1 ramo aprobando") : Pais.texto("\(aprobados) ramos aprobando") }
         return "\(aprobados) aprobando · \(riesgo) en riesgo"
     }
 }
@@ -955,10 +955,10 @@ struct ProximaClaseVista: View {
     var motivo: (titulo: String, detalle: String?) {
         guard let r = entrada.resumen else { return ("Abre GradeHub", "Acá verás tus clases.") }
         if r.clasesTerminadas == true { return ("Se terminaron las clases", "Tu horario vuelve con el próximo semestre.") }
-        if r.ramos.isEmpty { return ("Sin clases por ahora", "Vuelven cuando agregues tus ramos.") }
-        if r.conHorario == false { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
+        if r.ramos.isEmpty { return ("Sin clases por ahora", Pais.texto("Vuelven cuando agregues tus ramos.")) }
+        if r.conHorario == false { return ("Sin horario todavía", Pais.texto("Agrégalo en la ficha de cada ramo.")) }
         if Clases.vencido(r, entrada.date) { return ("Abre GradeHub", "Tu horario lleva más de una semana sin actualizarse.") }
-        if r.sinHorario { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
+        if r.sinHorario { return ("Sin horario todavía", Pais.texto("Agrégalo en la ficha de cada ramo.")) }
         return ("Sin clases por venir", nil)
     }
     var corto: String { motivo.titulo }
@@ -1160,7 +1160,7 @@ struct HoyVista: View {
     var motivo: (titulo: String, detalle: String?) {
         guard let r = entrada.resumen else { return ("Abre GradeHub", "Acá verás lo que importa cada día.") }
         if FraseHoy.vencido(r, entrada.date) { return ("Abre GradeHub", "Para ver qué hay de nuevo.") }
-        if r.ramos.isEmpty { return ("Sin ramos por ahora", "Vuelve cuando agregues los tuyos.") }
+        if r.ramos.isEmpty { return (Pais.texto("Sin ramos por ahora"), "Vuelve cuando agregues los tuyos.") }
         return ("Nada para hoy", "Con fechas y notas, acá verás qué viene.")
     }
 }

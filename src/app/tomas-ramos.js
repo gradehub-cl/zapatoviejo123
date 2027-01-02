@@ -426,7 +426,8 @@ async function pedirPermisoAvisosTomas(){
 }
 async function programarAvisosTomas(ahora=Date.now()){
   const ln=pluginAvisosTomas();if(!ln)return 0;
-  const lista=S.onboardingDone?avisosDeTomas(S,ahora):[];
+  const pais=t=>globalThis.GH_TEXTO_PAIS?.(t)??t;
+  const lista=(S.onboardingDone?avisosDeTomas(S,ahora):[]).map(a=>({...a,titulo:pais(a.titulo),cuerpo:pais(a.cuerpo)}));
   const firma=JSON.stringify(lista.map(a=>[a.id,a.at.getTime(),a.cuerpo]));
   if(firma===_tomasFirmaAvisos)return lista.length;
   _tomasFirmaAvisos=firma;
