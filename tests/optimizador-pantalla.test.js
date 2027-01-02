@@ -317,6 +317,19 @@ console.log('\nUn ramo que se conoce solo por el nombre');
   chk('queda con el nombre de la malla',run('_proximo.ramos[0].nombre')==='Ramo Doble');
   await ctx.optPorNombre('Ramo Triple');
   chk('dos con secciones: no adivina, deja elegir',run('_proximo.ramos.length')===1&&/2 ramos se llaman Ramo Triple/.test(caja.innerHTML)&&/QQQ1002 2 secciones.*TST1002 1 sección/.test(texto(caja.innerHTML)));
+  // La malla sabe cuál es la suya (src/plan-carrera/siglas-uc.js).
+  const suya=async(tabla,malla=['Ramo Triple'])=>{
+    ctx.__tabla=tabla;ctx.__malla={1:malla};
+    run("_proximo=proximoEstadoInicial();S.tenant='uc';S.carrera='UC-PRUEBA';mallaDeCarrera=()=>__malla;planSiglaPropia=n=>n in __tabla?[__tabla[n],10]:null");
+    caja.innerHTML=caja._html='';await ctx.optPorNombre('Ramo Triple');return run('_proximo.ramos.map(r=>r.sigla).join()');
+  };
+  chk('la malla determina la sigla: se agrega sin preguntar',await suya({'Ramo Triple':'TST1002'})==='TST1002'&&!/Elige la sigla/.test(caja.innerHTML));
+  chk('dos ramos de la malla con ese nombre y distinta sigla: no adivina',await suya({'Ramo Triple':'TST1002','RAMO TRIPLE':'QQQ1002'},['Ramo Triple','RAMO TRIPLE'])==='');
+  chk('la suya sin secciones en el período: sigue preguntando',await suya({'Ramo Triple':'TST1999'})===''&&/Elige la sigla/.test(caja.innerHTML));
+  chk('la malla no consta cuál es: sigue preguntando',await suya({'Ramo Triple':null})===''&&/Elige la sigla/.test(caja.innerHTML));
+  run("planSiglaPropia=undefined;cargarBundleDiferido=()=>Promise.resolve(false)");
+  ctx.__malla={1:['Ramo Triple']};run('_proximo=proximoEstadoInicial()');await ctx.optPorNombre('Ramo Triple');
+  chk('si la tabla no baja, pregunta como antes',run('_proximo.ramos.length')===0&&/Elige la sigla/.test(caja.innerHTML));
   await ctx.optPorNombre('Ramo Que No Está');
   chk('sin calce lo dice',/No encontramos Ramo Que No Está/.test(caja.innerHTML));
   caido=true;await ctx.optPorNombre('Ramo Triple');
