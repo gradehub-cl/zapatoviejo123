@@ -39,7 +39,8 @@ const TOPES={
   // +1 KB (2-1-2027): las 82 carreras de la UBB y la UPLA, por el mismo motivo.
   // +1 KB (2-1-2027): qué malla le toca a 77 carreras de ocho universidades más; mismo motivo.
   // +1 KB (2-1-2027): 313 carreras de ocho universidades que se elegían sin lista.
-  'data.js':75.5*KB,
+  // +2,2 KB (2-1-2027): 329 opciones de INACAP, IPChile, Santo Tomás, IACC, SEK y UMC.
+  'data.js':77.7*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -97,7 +98,8 @@ const TOPES={
   // del armador, que se leen antes de que baje optimizador.js. main estaba en 361,5.
   // +0,5 KB (02-01-2027): si se ofrecen Mi UAI y Webcursos en Perfil y Ajustes, y olvidar
   // esa sesión al salir. Leer, pegar y revisar va en herramientas.js y hojas.js.
-  'app.js':362.6*KB,
+  // +0,1 KB (2-1-2027): INACAP e IPChile en el cargador de mallas.
+  'app.js':362.7*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -269,7 +271,8 @@ const TOPES={
 // +0,6 KB (2-1-2027): lo mismo de data.js, mallas leídas de los PDF.
 // +0,5 KB (2-1-2027): palabras de evaluaciones de doce universidades y bloques horarios de cinco.
 // +1,2 KB (2-1-2027): lo mismo de data.js, 313 carreras de ocho universidades.
-const TOPE_AL_ABRIR=796.2*KB;
+// +2,3 KB (2-1-2027): lo mismo de data.js, seis instituciones que no traían carreras.
+const TOPE_AL_ABRIR=798.6*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

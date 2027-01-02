@@ -83,6 +83,15 @@ const ESPERADO={
   udec:{mallas:16,casos:[
     ['UDEC-ASTRONOMIA',8,'Radioastronomía'],
     ['UDEC-BIOLOGIA',6,'Fisiología Vegetal']]},
+  ipchile:{mallas:42,casos:[
+    ['IPCHILE-KINESIOLOGIA',2,'Atención Básica de Urgencias'],
+    ['IPCHILE-KINESIOLOGIA',9,'Internado Profesional'],
+    ['IPCHILE-TERAPIA-OCUPACIONAL',2,'Neurociencias Aplicada a la T.O.'],
+    ['IPCHILE-TECNICO-ENFERMERIA',5,'Taller de Integración']]},
+  inacap:{mallas:77,casos:[
+    ['INACAP-ADMINISTRACION-EMPRESAS',4,'Software de Remuneraciones'],
+    ['INACAP-ADMINISTRACION-EMPRESAS-VESPERTINA',1,'Economía'],
+    ['INACAP-CONTADOR-PUBLICO',8,null]]},
 };
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const siglasFijas=new Set(['BIM','ERP']);
@@ -111,7 +120,7 @@ for(const [u,e] of Object.entries(ESPERADO)){
     for(const r of ramos){
       assert.ok(r.length>1&&r.length<=160&&r===r.normalize('NFC').trim(),c.malla+': '+r);
       assert.doesNotMatch(r,/\s{2}|[*|_<>]|^[a-z]/,c.malla+' trae restos de la página: '+r);
-      assert.doesNotMatch(r,/^(electiv|optativ|minor\b|cfg\b|cr[eé]ditos|total|semestre|[ivx]+ semestre|\d+°|a[nñ]o \d|descargar|malla)/i,c.malla+': no es un ramo: '+r);
+      assert.doesNotMatch(r,/^(electiv|optativ|minor\b|cfg\b|cr[eé]ditos(?! y seguros)|total|semestre|[ivx]+ semestre|\d+°|a[nñ]o \d|descargar|malla)/i,c.malla+': no es un ramo: '+r);
       if(/[A-ZÁÉÍÓÚÑ]{7}/.test(r))assert.ok(siglasFijas.has(r),c.malla+': quedó en mayúsculas: '+r);
     }
   }
@@ -144,4 +153,17 @@ for(const [cod,reqs] of Object.entries(RU)){
   }
 }
 assert.equal(RU['UBO-INGENIERIA-CIVIL-INDUSTRIAL']['Gestión Estratégica'],'Transformación Digital;Marketing');
+// INACAP: siglas y prerrequisitos de su malla digital. En la vespertina y la online
+// una casilla trae dos ramos: tienen que entrar los dos.
+const SI=run("siglasExtraDe('inacap')"),RI=run("requisitosExtraDe('inacap')"),MI=run('MALLAS_INACAP_EXTRA');
+for(const [cod,plan] of Object.entries(MI)){
+  const sem={};for(const [n,l] of Object.entries(plan))for(const r of l)sem[r]=+n;
+  assert.deepEqual(Object.keys(SI[cod]).sort(),Object.keys(sem).sort(),cod+': cada ramo con su sigla');
+  assert.equal(new Set(Object.values(SI[cod])).size,Object.keys(sem).length,cod+': siglas sin repetir');
+  for(const x of Object.values(SI[cod]))assert.match(x,/^[A-Z0-9]{5,8}$/,cod+': '+x);
+  for(const [ramo,pide] of Object.entries(RI[cod]||{}))for(const q of pide.split(';'))assert.ok(sem[q]<sem[ramo],`${cod}: ${ramo} pide ${q}`);
+}
+assert.equal(SI['INACAP-ADMINISTRACION-EMPRESAS']['Economía'],'ADC405');
+assert.equal(SI['INACAP-ADMINISTRACION-EMPRESAS-VESPERTINA']['Economía'],'AVC405');
+assert.equal(RI['INACAP-ADMINISTRACION-EMPRESAS']['Proyecto Integrado'],'Finanzas;Marketing');
 console.log(`OK mallas regionales: ${total} mallas de ${Object.keys(ESPERADO).length} universidades`);

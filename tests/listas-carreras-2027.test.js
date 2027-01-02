@@ -17,9 +17,11 @@ for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext
 const run=s=>vm.runInContext(s,ctx);
 const plain=x=>JSON.parse(JSON.stringify(x));
 
-const ESPERADO={uautonoma:41,uantof:46,uoh:27,ucn:45,ucen:36,ucm:47,ust:27,umag:47};
+const ESPERADO={uautonoma:41,uantof:46,uoh:27,ucn:45,ucen:36,ucm:47,ust:27,umag:47,
+  iacc:47,usek:21,umc:10,ipst:90};
 const TRAE={uautonoma:['Derecho','Derecho Vespertino'],uantof:['Medicina','Técnico en Odontología'],uoh:['Ingeniería Civil en Computación'],ucn:['Geología'],
-  ucen:['Licenciatura en Astronomía'],ucm:['Bioingeniería Médica'],ust:['Medicina Veterinaria','Psicología Advance'],umag:['Agronomía','Técnico de Nivel Superior en Acuicultura']};
+  ucen:['Licenciatura en Astronomía'],ucm:['Bioingeniería Médica'],ust:['Medicina Veterinaria','Psicología Advance'],umag:['Agronomía','Técnico de Nivel Superior en Acuicultura'],
+  iacc:['Construcción Civil'],usek:['Obstetricia y Neonatología'],umc:['Derecho'],ipst:['Analista Programador']};
 for(const [u,n] of Object.entries(ESPERADO)){
   const l=run('CARRERAS_DECLARABLES.'+u);
   assert.ok(run(`tenantsVisibles().some(([codigo])=>codigo==='${u}')`),u+' se ofrece al elegir universidad');
@@ -40,4 +42,4 @@ const anterior=plain(ctx.normalize({tenant:'ust',carrera:null,carreraNombre:'Der
 const guardado=JSON.stringify(anterior);ctx.anterior=anterior;run('S=normalize(anterior)');
 assert.deepEqual(plain(run('S')),JSON.parse(guardado),'normalizar no toca carrera, ramos ni notas');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK listas 2027: '+Object.values(ESPERADO).reduce((a,b)=>a+b)+' carreras en ocho universidades');
+console.log('OK listas 2027: '+Object.values(ESPERADO).reduce((a,b)=>a+b)+' carreras en '+Object.keys(ESPERADO).length+' instituciones');
