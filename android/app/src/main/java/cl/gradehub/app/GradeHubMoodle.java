@@ -55,8 +55,9 @@ import org.json.JSONObject;
 public final class GradeHubMoodle extends Plugin {
     // Lista cerrada: los `host` de NOTAS_PORTAL_POR_TENANT (src/data/carreras.js).
     static final Set<String> SITIOS = Set.of("webc.uai.cl");
-    // Donde Microsoft guarda la sesión de la cuenta de la U.
-    static final Set<String> SITIOS_LOGIN = Set.of("login.microsoftonline.com", "login.microsoft.com", "login.live.com");
+    // Otras sesiones que se borran al salir: la intranet (GradeHubUAI usa las mismas
+    // cookies) y donde Microsoft guarda la cuenta de la U.
+    static final Set<String> SITIOS_LOGIN = Set.of("intranet.uai.cl", "login.microsoftonline.com", "login.microsoft.com", "login.live.com");
     static final int CURSOS_MAX = 30;
     static final int TABLA_MAX = 300_000;
     static final int RESPUESTA_MAX = 2_500_000;

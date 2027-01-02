@@ -176,6 +176,7 @@ if(fs.existsSync(path.join(__dirname,'..',swiftPath))){
     assert(!lectorJava[1].includes('\\'),'sin barras: el texto es idéntico en Swift y en Java');
     assert(java.includes('Set.of("webc.uai.cl")'));
     assert(java.includes('"login.microsoftonline.com"')&&java.includes('for (String sitio : SITIOS_LOGIN) borrarCookies(cookies, sitio);'),'cerrar sesión en Android también olvida la cuenta de Microsoft');
+    assert(/SITIOS_LOGIN = Set\.of\([^)]*"intranet\.uai\.cl"/.test(java),'cerrar sesión en Android también cierra la intranet de la UAI');
     assert(java.includes('public void descargarPrograma(') && swift.includes('name: "descargarPrograma"'),'bajar el programa en las dos apps');
     assert(java.includes('sitio.equalsIgnoreCase(siguiente.getHost())') && swift.includes('url.host?.lowercased() == sitio'),'las cookies no salen del sitio al seguir redirecciones');
     assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubMoodle.class)'));
