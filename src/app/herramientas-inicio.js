@@ -83,7 +83,8 @@ function herramientasInicioDisponibles(){
 // Una sola tabla: la llave y Perfil dibujan el mismo ícono para lo mismo.
 function iconoHerramienta(clave){
   return {canvasFechas:ICONO_CANVAS,proximo:ICONO_PROXIMO,plan:ICONO_PLAN_CARRERA,opiniones:ICONO_OPINIONES,
-    agente:PERFIL_ICONOS.conectarAgente,fechasUC:PERFIL_ICONOS.calendario,pasados:PERFIL_ICONOS.ficha}[clave]||PERFIL_ICONOS[clave]||'';
+    agente:PERFIL_ICONOS.conectarAgente,fechasUC:PERFIL_ICONOS.calendario,pasados:PERFIL_ICONOS.ficha,
+    fen:PERFIL_ICONOS.miuc,uai:PERFIL_ICONOS.miuc}[clave]||PERFIL_ICONOS[clave]||'';
 }
 // Lo que Perfil suma a sus herramientas: [clave, título, solo al buscar]. Lo que
 // la llave no ofrece hoy se encuentra igual escribiéndolo en el buscador: la toma

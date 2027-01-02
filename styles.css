@@ -8700,39 +8700,40 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-progreso:not([data-paso="aviso"]) .programa-pdf-archivo{margin:0;text-align:center;color:var(--fg);font-weight:600;}
 .programa-pdf-progreso:is([data-paso="comprobando"],[data-paso="subiendo"],[data-paso="confirmando"]){--programa-duracion:1100ms;}
 .programa-pdf-progreso[data-paso="aviso"] .programa-pdf-indicador{display:none;}
-@property --programa-segmento{syntax:"<number>";inherits:false;initial-value:0;}
-.programa-pdf-indicador{position:relative;display:grid;place-items:center;width:clamp(110px,24dvh,192px);max-width:72vw;aspect-ratio:1;color:var(--primary);isolation:isolate;}
-.programa-pdf-indicador::before{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  background:repeating-conic-gradient(from 0turn,color-mix(in srgb,currentColor 48%,transparent) 0turn .003turn,transparent .003turn .022turn);
-  mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 0);
-}
-.programa-pdf-arco{
-  --programa-segmento:var(--programa-avance,0);position:absolute;inset:9%;border-radius:50%;
-  background:conic-gradient(currentColor calc(var(--programa-segmento) * 1turn),var(--border2) 0);
-  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);
-  transition:--programa-segmento var(--programa-duracion,380ms) var(--ease-out);
-}
-@starting-style{.programa-pdf-progreso .programa-pdf-arco{--programa-segmento:0;}}
-.programa-pdf-orbita{position:absolute;inset:19%;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:50%;}
-.programa-pdf-orbita::before{content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;}
-.programa-pdf-centro{display:grid;place-items:center;width:43%;aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:radial-gradient(circle,color-mix(in srgb,currentColor 16%,transparent),transparent 72%);}
-.programa-pdf-centro::before{content:"";width:15%;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;}
-.programa-pdf-progreso:not([data-paso="aviso"]) .programa-pdf-orbita,.programa-pdf-indicador-activo .programa-pdf-orbita{animation:programa-pdf-orbita 2.6s linear infinite;}
-.programa-pdf-indicador-activo{width:48px;margin:10px 0 4px;--programa-avance:.72;}
-.programa-pdf-indicador-activo::before{mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);}
-.programa-pdf-indicador-activo .programa-pdf-arco{mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);}
-.programa-pdf-indicador-activo .programa-pdf-orbita::before{width:4px;height:4px;top:-2px;left:calc(50% - 2px);}
+.programa-pdf-indicador{display:grid;justify-items:center;gap:22px;color:var(--primary);}
+.programa-pdf-hoja{display:grid;align-content:center;gap:9px;box-sizing:border-box;width:84px;height:108px;padding:0 15px;border:1.5px solid var(--border2);border-radius:8px;background:var(--bg2);}
+.programa-pdf-hoja i{display:block;height:5px;overflow:hidden;border-radius:3px;background:var(--border2);}
+.programa-pdf-hoja i::before{content:"";display:block;height:100%;border-radius:inherit;background:currentColor;transform-origin:left;animation:programa-pdf-renglon 2.8s var(--ease-out) infinite backwards;}
+.programa-pdf-hoja i:nth-child(2)::before{animation-delay:.3s;}
+.programa-pdf-hoja i:nth-child(3)::before{animation-delay:.6s;}
+.programa-pdf-hoja i:nth-child(4){width:60%;}
+.programa-pdf-hoja i:nth-child(4)::before{animation-delay:.9s;}
+.programa-pdf-progreso[data-paso="aviso"] .programa-pdf-hoja i::before{animation:none;}
+.programa-pdf-barra{display:block;width:min(220px,60vw);height:4px;overflow:hidden;border-radius:2px;background:var(--border2);}
+.programa-pdf-barra::before{content:"";display:block;height:100%;border-radius:inherit;background:currentColor;transform:scaleX(var(--programa-avance,0));transform-origin:left;transition:transform var(--programa-duracion,380ms) var(--ease-out);}
+.programa-pdf-indicador-activo .programa-pdf-hoja{gap:2.5px;width:22px;height:28px;padding:0 4px;border-width:1.5px;border-color:currentColor;border-radius:4px;background:transparent;}
+.programa-pdf-indicador-activo .programa-pdf-hoja i{height:2px;border-radius:1px;}
+@keyframes programa-pdf-renglon{0%{transform:scaleX(0);}22%,78%{transform:scaleX(1);opacity:1;}100%{transform:scaleX(1);opacity:0;}}
 .programa-pdf-recibo{--programa-avance:1;}
 .programa-pdf-recibo-cuerpo{display:grid;flex:1;justify-items:center;align-content:center;gap:14px;text-align:center;padding:24px 0;}
 .programa-pdf-recibo-cuerpo .modal-desc{max-width:36ch;margin:0;}
 .programa-pdf-listo{display:grid;place-items:center;width:64px;height:64px;margin:0 0 4px;border-radius:50%;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);}.programa-pdf-listo .ic{width:30px;height:30px;stroke-width:2.4;}
-.programa-pdf-icono .programa-pdf-indicador-activo{width:28px;max-width:none;margin:0;}
-@keyframes programa-pdf-orbita{from{transform:rotate(0turn);}to{transform:rotate(1turn);}}
 @media (prefers-reduced-motion:reduce){
-  .programa-pdf-indicador .programa-pdf-arco{transition:none;}
-  .programa-pdf-progreso:not([data-paso="aviso"]) .programa-pdf-orbita,.programa-pdf-indicador-activo .programa-pdf-orbita{animation:none;}
+  .programa-pdf-hoja i::before{animation:none;}
+  .programa-pdf-barra::before{transition:none;}
 }
+.programa-pdf-propuesta{margin-bottom:16px;font-size:.9375rem;line-height:1.45;font-variant-numeric:tabular-nums;}
+.programa-pdf-propuesta h4{margin:18px 0 6px;font-size:.9375rem;font-weight:600;}
+.programa-pdf-propuesta ul{display:grid;gap:6px;margin:0;padding-left:20px;color:var(--fg2);overflow-wrap:anywhere;}
+/* Varios programas a la vez (src/app/programas-lote.js). */
+.lote-programas .agent-ramo-row{min-height:44px;}
+.lote-programas .agent-ramo-row>span:not(.programa-pdf-icono){flex:1;}
+.lote-programas .agent-ramo-row small{color:var(--fg2);font-size:.8125rem;}
+.lote-programas .lote-programa-fila{cursor:default;}
+.lote-programa-fila .programa-pdf-icono{flex:none;}
+.lote-programa-fila[data-estado="espera"] .programa-pdf-icono{opacity:.55;}
+.lote-programas .programa-pdf-privacidad{margin:0;}
+.lote-programas .toggle-row{gap:16px;cursor:pointer;}
 .programa-pdf-campos{display:grid;grid-template-columns:1fr;gap:14px;margin:8px 0 16px;}
 .programa-pdf-campos label,.programa-pdf-revision label{display:grid;gap:6px;font-size:.875rem;color:var(--fg);}
 .programa-pdf-campos small{color:var(--fg2);}

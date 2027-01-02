@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='hojas.js';
-const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirPlanEstudio','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario','abrirAnotarEscribiendo','abrirMenuPlan','proximoVolverAlPrevio',
+const ENTRADAS=['abrirCartaRamo','abrirPedirCartas','abrirProgramaPdf','abrirLoteProgramas','abrirPlanEstudio','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos','proximoImagenHorario','abrirAnotarEscribiendo','abrirMenuPlan','proximoVolverAlPrevio',
   'esperaPoner','esperaQuitar','esperaSigue','esperaBotonHTML','pintarEsperaInicio'];
 
 chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/hojas/fin-de-archivo.js'
@@ -26,7 +26,8 @@ chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundl
 // Ni la hora propuesta al poner una fecha: si no llegó, no se propone.
 // Los planes que guardó un agente entran recién con hojas.js puesto.
 // La hoja del plan se repinta sola solo si está abierta, o sea, con hojas.js puesto.
-const TRAS_CARGAR=['pintarHojaPlan','renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora','fechaASuLugar','acercarEvolucion','guardarPlanesAgente'];
+// Un programa del lote solo se guarda con la lista ya abierta (typeof en programas-pdf.js).
+const TRAS_CARGAR=['seguirLoteProgramas','pintarHojaPlan','renderBoletaStandInicio','pintarCartaEnFicha','amistadNueva','horarioGuardado','sugerirHora','fechaASuLugar','acercarEvolucion','guardarPlanesAgente'];
 const nombres=new Set(),fuera=[];
 for(const f of orden[B])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 for(const [bundle,fuentes] of Object.entries(orden)){

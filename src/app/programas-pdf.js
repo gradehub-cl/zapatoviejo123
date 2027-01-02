@@ -43,6 +43,7 @@ function registrarGuardadoProgramaPdf(r){
   const uso=programaPdfEnEditor;programaPdfEnEditor=null;
   if(!uso||uso.ramoId!==r.id)return;
   registrarUsoProgramaPdf(uso.id,'guardada',firmaPonderacionesPdf(r.categorias)!==uso.firma);
+  if(typeof seguirLoteProgramas==='function')seguirLoteProgramas(r.id);
 }
 // Subir el PDF solo tiene sentido cuando no hay otra forma de tener las
 // ponderaciones (Lucas, 07-12-2026): ni programa cargado, ni una sugerencia o
@@ -135,7 +136,7 @@ function datosProgramaCurso(datos){
 }
 function indicadorProgramaPdf(activo=false){
   return `<div class="programa-pdf-indicador${activo?' programa-pdf-indicador-activo':''}" aria-hidden="true">
-    <span class="programa-pdf-arco"></span><span class="programa-pdf-orbita"></span><span class="programa-pdf-centro"></span>
+    <span class="programa-pdf-hoja"><i></i><i></i><i></i><i></i></span>${activo?'':'<span class="programa-pdf-barra"></span>'}
   </div>`;
 }
 // La revisión vive dentro de la bandeja existente, sin alterar los reportes de texto.
@@ -222,13 +223,13 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,conFoco=false
     // resultó, la persona arma las ponderaciones con el programa a la vista.
     const manual=fase==='revision'||(!fase&&!!programa?.id&&lecturasProgramaPedidas.has(programa.id));
     const leyendo=fase==='procesando'||(!fase&&!manual);
-    if(leyendo)ponerTarjetaProgramaPdf(caja,'Leyendo tu programa','Extrayendo las ponderaciones. Puede tardar unos minutos.');
+    if(leyendo)ponerTarjetaProgramaPdf(caja,'Leyendo tu programa','Buscando las ponderaciones. Suele tardar menos de un minuto.');
     else if(fase==='pendiente')ponerTarjetaProgramaPdf(caja,'Otra persona ya subió este programa','Cuando guarde sus ponderaciones te aparecerán como sugerencia. También puedes armarlas tú.');
     else ponerTarjetaProgramaPdf(caja,'No pudimos leerlo solo','Arma las ponderaciones con el programa a la vista. Son un par de minutos.');
     const vistaActual=manual?'manual':leyendo?'leyendo':fase;
     if(vista.dataset.fasePrograma===vistaActual)return;
     vista.dataset.fasePrograma=vistaActual;
-    // Mientras se lee, el giro ocupa el lugar del ícono: así el estado y su
+    // Mientras se lee, la hoja animada ocupa el lugar del ícono: así el estado y su
     // título quedan juntos y el botón conserva todo el ancho.
     const icono=caja.querySelector('.programa-pdf-icono');
     if(icono)icono.innerHTML=leyendo?indicadorProgramaPdf(true):ICONO_PROGRAMA_PDF;
@@ -252,7 +253,7 @@ function abrirSugerenciaProgramaPdf(r,propuesta,vigente,envio=null){
   // Los pesos por IA siempre son una propuesta. Las reglas citadas se revisan en el programa.
   caja.innerHTML=`<div class="modal-title">Ponderaciones del programa</div>
     <p class="modal-desc">${(propuesta.dudas?.length||propuesta.faltantes?.length)?'La lectura dejó datos por confirmar. Compáralos con tu programa antes de guardar.':'Revisa la sugerencia y sus páginas antes de usarla.'}</p>
-    ${htmlSugerenciaProgramaPdf(propuesta)}
+    <div class="programa-pdf-propuesta">${htmlSugerenciaProgramaPdf(propuesta)}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-pdf-cerrar>Cerrar</button>
     ${propuesta.evaluaciones?.length?'<button type="button" class="btn-confirm" data-pdf-usar>Revisar en el editor</button>':''}</div>`;
   caja.querySelector('[data-pdf-cerrar]').addEventListener('click',closeModal);
@@ -286,3 +287,4 @@ async function borrarProgramasAntesDeCuenta(){
 // La hoja para subir el programa vive en hojas.js (src/hojas/programa-pdf.js) y
 // se baja al abrirla.
 function abrirProgramaPdf(...a){return llamarDiferido('hojas.js',abrirProgramaPdf,a);}
+function abrirLoteProgramas(...a){return llamarDiferido('hojas.js',abrirLoteProgramas,a);}

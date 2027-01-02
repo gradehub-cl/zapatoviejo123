@@ -183,6 +183,7 @@
   ],
   "hojas.js": [
     "src/hojas/programa-pdf.js",
+    "src/app/programas-lote.js",
     "src/hojas/calificar-ramo.js",
     "src/hojas/calificar-profesor.js",
     "src/hojas/pegar-buscacursos.js",
@@ -207,6 +208,9 @@
     "src/app/faltas.js",
     "src/app/notas-desde-excel.js",
     "src/app/fen-docencia.js",
+    "src/app/moodle-notas.js",
+    "src/app/uai-intranet.js",
+    "src/app/uai-pegar.js",
     "src/herramientas/fin-de-archivo.js"
   ],
   "optimizador.js": [

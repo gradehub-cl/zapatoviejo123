@@ -42,6 +42,8 @@ async function cerrarSesion(){
   olvidarLlaveSesion();
   currentUser=null;closeModal();
   if(typeof borrarResumenWidgets==='function')borrarResumenWidgets();
+  // La sesión de Webcursos guardada en el teléfono (moodle-notas.js).
+  if(typeof olvidarMoodleCuenta==='function')await olvidarMoodleCuenta();
   if(typeof olvidarAnalitica==='function')olvidarAnalitica();
   if(typeof olvidarSesionAgentes==='function')olvidarSesionAgentes();
   // Las propuestas pertenecen a la cuenta que salió, no al navegador.
