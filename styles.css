@@ -7684,6 +7684,8 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .horario-semana-clase.no-voy b,.horario-semana-clase.no-voy .horario-semana-sala{color:var(--fg2);font-weight:600;}
 .horario-ficha li.no-voy{color:var(--fg2);}
 .horario-voy{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:12px;font:500 .9375rem var(--font-ui);color:var(--fg);cursor:pointer;}
+.horario-falta{display:block;margin-top:2px;font-size:.8125rem;font-weight:400;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.horario-clase-filas>.horario-voy:has(.horario-falta){padding:8px 0;}
 .horario-voy-grande{margin-top:18px;font-size:1rem;}
 .horario-voy-ayuda{margin:2px 0 16px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .horario-clase-hoja>.horario-accion{width:100%;margin-bottom:8px;}

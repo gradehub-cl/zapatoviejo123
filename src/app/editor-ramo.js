@@ -156,7 +156,7 @@ function confirmEditRamo(){
   // ven al tiro, sin esperar a la próxima carga.
   completarFechasOficiales(r,{tenant:S.tenant,carrera:S.carrera,soloFechas:!cambioSeccion});
   // Apagarlo no borra la cuenta: si se vuelve a encender, sigue donde estaba.
-  if(conFaltas)r.faltas={activo:true,cantidad:r.faltas?r.faltas.cantidad:0,limite:limiteFaltas};
+  if(conFaltas)r.faltas={...r.faltas,activo:true,cantidad:r.faltas?r.faltas.cantidad:0,limite:limiteFaltas};
   else if(r.faltas)r.faltas={...r.faltas,activo:false};
   save();track('edit_ramo');closeModal();renderRamo();
 }

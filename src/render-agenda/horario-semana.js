@@ -98,7 +98,20 @@ function asignarCarrilesSemana(lista){
   if(grupo.length)cerrar();
 }
 function etiquetaClaseSemana(x,nombreDia){
-  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,textoSalaEvaluacion(x.clase.sala),x.clase.noVoy?'no vas':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
+  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,textoSalaEvaluacion(x.clase.sala),x.clase.noVoy?'no vas':'',faltoAClase(x.ramo,claveFaltaClase(x.bloque,x.clase.original))?'faltaste':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
+}
+// La clase se reconoce por el día y la hora en que tocaba, no por su id: así la
+// falta sigue siendo la misma aunque se vuelva a subir la foto del horario.
+function claveFaltaClase(bloque,fecha){return `${fecha}T${bloque.inicio}`;}
+// Solo se puede faltar a una clase que ya empezó.
+function claseYaEmpezo(fecha,inicio,ahora=new Date()){
+  const p=partesHorarioChile(ahora),hoy=isoHoyAgenda(ahora);
+  return fecha<hoy||fecha===hoy&&inicio<=`${p.hour}:${p.minute}`;
+}
+function textoFaltaClase(r){
+  if(!faltasActivas(r))return 'Empieza a contar tus faltas de este ramo.';
+  const n=r.faltas.cantidad,limite=limiteFaltas(r);
+  return `Llevas ${n} ${n===1?'falta':'faltas'}.${limite===null?'':' '+textoQuedanFaltas(n,limite)}`;
 }
 // Tocar una clase abre su hoja, como un evento de Calendario: arriba lo que
 // vale solo para ese día y abajo lo de todas las semanas. Los interruptores se
@@ -120,6 +133,8 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const c=porDia?(b.cambios||{})[fecha]||null:null,movida=c&&!c.noVoy;
     const detalle=[b.tipo,`${diasBloqueHorario(b)} ${b.inicio}–${b.fin}`,b.sala].filter(Boolean).join(' · ');
     const esteDia=movida?[c.fecha?corta(c.fecha):'',`${c.inicio}–${c.fin}`,c.sala!==undefined?(c.sala||'sin sala'):''].filter(Boolean).join(' · '):'';
+    const clave=claveFaltaClase(b,fecha),falto=porDia&&faltoAClase(r,clave);
+    const puedeFaltar=porDia&&(falto||claseYaEmpezo(movida&&c.fecha||fecha,movida?c.inicio:b.inicio));
     const cabeza=`<h2 class="modal-title" id="modal-titulo">${esc(r.nombre)}</h2><p class="modal-desc">${esc(detalle)}</p>`;
     const ayuda=`<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana${enAppNativa()?' y no sale en el widget ni en los avisos':''}.</p>`;
     const textoAyudantias=todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía',hayAyudantias=esAyudantiaHorario(b)&&ayudantias.length>1;
@@ -127,7 +142,8 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     caja.innerHTML=porDia?`<div class="horario-clase-hoja">${cabeza}
       ${b.noVoy?'':`<h3 class="horario-clase-grupo">Solo el ${esc(corta(movida&&c.fecha||fecha))}</h3>
       <div class="horario-clase-filas">
-        <label class="horario-voy"><span>Voy este día</span><input type="checkbox" role="switch" data-voy-dia${c&&c.noVoy?'':' checked'}></label>
+        ${puedeFaltar?`<label class="horario-voy"><span>Falté a esta clase<small class="horario-falta" aria-live="polite">${esc(textoFaltaClase(r))}</small></span><input type="checkbox" role="switch" data-falte${falto?' checked':''}></label>`:''}
+        ${falto?'':`<label class="horario-voy"><span>Voy este día</span><input type="checkbox" role="switch" data-voy-dia${c&&c.noVoy?'':' checked'}></label>`}
         ${c&&c.noVoy?'':`<button type="button" class="horario-clase-fila" data-cambiar-dia><span>Cambiar día, hora o sala</span><small>${esc(esteDia||'Como siempre')}</small></button>`}
         ${movida?`<button type="button" class="horario-clase-fila" data-normal-dia><span>Volver al horario de siempre</span><small>${esc(`${corta(fecha).split(' de ')[0]} · ${b.inicio}–${b.fin}`)}</small></button>`:''}
       </div>`}
@@ -146,6 +162,7 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const cambio=(hecho,foco)=>{if(!hecho)return;if(alCambiar)alCambiar();pintar();caja.querySelector(foco)?.focus();};
     caja.querySelector('[data-voy]').addEventListener('change',e=>cambio(marcarNoVoyHorario(ramoId,bloqueId,!e.target.checked),'[data-voy]'));
     caja.querySelector('[data-voy-dia]')?.addEventListener('change',e=>cambio(cambiarDiaHorario(ramoId,bloqueId,fecha,e.target.checked?null:{noVoy:true}),'[data-voy-dia]'));
+    caja.querySelector('[data-falte]')?.addEventListener('change',e=>cambio(marcarFaltaClase(ramoId,clave,e.target.checked),'[data-falte]'));
     caja.querySelector('[data-normal-dia]')?.addEventListener('click',()=>{cambio(cambiarDiaHorario(ramoId,bloqueId,fecha,null),'[data-cambiar-dia]');showToast('Ese día vuelve al horario de siempre');});
     caja.querySelector('[data-cambiar-dia]')?.addEventListener('click',()=>abrirCambioDiaHorario(ramoId,bloqueId,fecha,()=>{pintar();caja.querySelector('[data-cambiar-dia]')?.focus();},alCambiar));
     caja.querySelector('[data-ayudantias]')?.addEventListener('click',e=>{

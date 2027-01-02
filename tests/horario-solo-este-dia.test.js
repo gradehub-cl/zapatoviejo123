@@ -120,6 +120,34 @@ assert.equal(/Solo el/.test(porId('modal-content').innerHTML),false,'una cuenta 
 ctx.window.Capacitor={isNativePlatform:()=>true};
 run(`abrirClaseHorario('a','${id}',null,'2026-12-03')`);
 assert.match(porId('modal-content').innerHTML,hojaSoloEsteDia);
+// «Falté a esta clase» (2027-01-02): se marca tocando la clase, cuenta una sola
+// vez y se puede deshacer. El total sigue siendo `cantidad`.
+ctx.__f=estado([ramo('z',[{dias:['M','J'],inicio:'10:00',fin:'11:20',sala:'K201',tipo:'Cátedra'}])]);run('S=__f');
+const faltasZ=()=>js(run('S.ramos[0].faltas'));
+assert.equal(run("marcarFaltaClase('z','2026-12-03T10:00',true)"),true);
+assert.deepEqual(faltasZ(),{activo:true,cantidad:1,limite:null,fechas:{'2026-12-03T10:00':true}},'enciende el contador y suma una');
+assert.equal(run("marcarFaltaClase('z','2026-12-03T10:00',true)"),false,'la misma clase no suma dos veces');
+assert.equal(faltasZ().cantidad,1);
+assert.equal(run("marcarFaltaClase('z','cualquier cosa',true)"),false);
+// Dos equipos marcan clases distintas: al juntarse quedan las dos, también en la cuenta.
+{const b0=js(run('S')),l=js(b0),n=js(b0);
+l.ramos[0].faltas={...l.ramos[0].faltas,cantidad:2,fechas:{...l.ramos[0].faltas.fechas,'2026-12-08T10:00':true}};
+n.ramos[0].faltas={...n.ramos[0].faltas,cantidad:2,fechas:{...n.ramos[0].faltas.fechas,'2026-12-10T10:00':true}};
+const junto=js(run('normalize')(run('fusionarSync')(b0,l,n))).ramos[0].faltas;
+assert.equal(junto.cantidad,3);assert.equal(Object.keys(junto.fechas).length,3);}
+assert.equal(run("marcarFaltaClase('z','2026-12-03T10:00',false)"),true);
+assert.deepEqual(faltasZ(),{activo:true,cantidad:0,limite:null},'deshacer deja la cuenta como estaba');
+// Las faltas anotadas a mano se conservan, y apagado sigue desde donde estaba.
+run("S.ramos[0].faltas={activo:false,cantidad:3,limite:4}");run("marcarFaltaClase('z','2026-12-08T10:00',true)");
+assert.deepEqual(faltasZ(),{activo:true,cantidad:4,limite:4,fechas:{'2026-12-08T10:00':true}});
+assert.match(run("diaAgendaHTML('2026-12-08',new Date('2026-12-09T15:00:00Z'))"),/Faltaste · 10:00–11:20/);
+run("abrirClaseHorario('z',S.ramos[0].horario[0].id,null,'2026-12-08')");
+assert.match(porId('modal-content').innerHTML,/Falté a esta clase<small[^>]*>Llevas 4 faltas\. Llegaste al máximo de 4\.[\s\S]*data-falte checked/);
+assert.equal(/Voy este día/.test(porId('modal-content').innerHTML),false,'si faltó no pregunta si va');
+run("abrirClaseHorario('z',S.ramos[0].horario[0].id,null,'2099-12-01')");
+assert.equal(/Falté a esta clase/.test(porId('modal-content').innerHTML),false,'una clase que no ha empezado no se puede marcar');
+assert.equal(run("claseYaEmpezo('2026-12-08','10:00',new Date('2026-12-08T12:59:00Z'))"),false);
+assert.equal(run("claseYaEmpezo('2026-12-08','10:00',new Date('2026-12-08T13:00:00Z'))"),true);
 // Feriado (2026-12-21): el viernes 25 de diciembre no hay clase de siempre,
 // ni en el widget ni en la semana; una que la persona cambió ese día sí sale.
 ctx.__f=estado([ramo('f',[{dias:['V'],inicio:'08:20',fin:'09:30',sala:'A1',tipo:'Cátedra'}])]);run('S=__f');
