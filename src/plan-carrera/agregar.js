@@ -71,6 +71,7 @@ function planPintarHallados(){
 }
 function planAlEscribir(e){
   const p=_planCarrera,b=p&&p.buscar;
+  if(p&&p.pegar&&e.target.dataset.pc==='texto')p.pegar.texto=e.target.value;
   if(!b||e.target.dataset.pc!=='q')return;
   b.q=e.target.value;
   pedirCatalogoOpiniones(b.q,()=>{if(_planCarrera===p&&p.buscar===b)planPintarHallados();});

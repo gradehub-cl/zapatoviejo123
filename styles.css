@@ -10772,7 +10772,7 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .modal-sheet:has(#pc-raiz) #modal-content{display:flex;flex-direction:column;flex:1;min-height:0;}
   .plc{display:flex;flex-direction:column;flex:1;min-height:0;}
   /* Cargando o sin malla: el mensaje al centro, no pegado a una esquina. */
-  .plc:not(:has(.plc-cab)){align-self:center;justify-content:center;width:min(440px,90vw);}
+  .plc:not(:has(.plc-cab)){align-self:center;justify-content:safe center;width:min(448px,90vw);padding:24px 4px;overflow-y:auto;}
   .plc-esq-final{align-content:start;width:420px;height:165px;min-height:0;padding:14px 0 0 28px;background:none;}
   .plc-esq-cols{margin:0;padding:0 28px;}
   .plc-cab{display:flex;align-items:center;gap:20px;flex:none;padding:8px 16px 8px 28px;border-bottom:1px solid var(--border);}

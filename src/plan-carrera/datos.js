@@ -57,7 +57,7 @@ function planSiglaPorNombre(nombre){
 // Buscar la sigla de cada ramo es lo más lento del plan: se hace una vez por malla.
 let _planMalla={};
 function planRamosDeMalla(estado){
-  const malla=mallaDeCarrera(estado.tenant,estado.carrera)||{},extra=cursosUcExtra(),k=_planMalla;
+  const malla=mallaDeCarrera(estado.tenant,estado.carrera)||planMallaPropia(estado)||{},extra=cursosUcExtra(),k=_planMalla;
   if(k.malla===malla&&k.extra===extra&&k.tenant===estado.tenant&&k.carrera===estado.carrera)return k.ramos;
   const vistos=new Map();
   for(const sem of Object.keys(malla).map(Number).filter(n=>n>0).sort((a,b)=>a-b))
@@ -98,7 +98,8 @@ function planHistorial(estado){
 
 function planGuardado(estado=S){
   const p=estado.planCarrera;
-  return p&&p.carrera===estado.carrera?p:{carrera:estado.carrera};
+  const carrera=planCarreraClave(estado);
+  return p&&p.carrera===carrera?p:{carrera};
 }
 
 // La sigla del ramo y la que le dábamos antes, si cambió.

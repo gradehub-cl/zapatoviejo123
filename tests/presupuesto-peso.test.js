@@ -79,7 +79,8 @@ const TOPES={
   // +0,4 KB (02-01-2027): qué clases se marcaron como falta. Lo lee la Agenda, la ficha y el
   // saneo al cargar: no se puede diferir.
   // +0,4 KB (2-1-2027): pide peru.js, los feriados y la hora del país.
-  'app.js':358.2*KB,
+  // +0,1 KB (02-01-2027): el saneo de la malla que pega quien no tiene la suya.
+  'app.js':358.3*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -110,7 +111,8 @@ const TOPES={
   // +1 KB (31-12-2026): colores por área y probar cada semestre antes de soltar un
   // ramo. Baja solo al abrir el planificador. main estaba en 37,2.
   // +2 KB (31-12-2026): agregar ramos al plan (agregar.js). Se baja solo al abrir el planificador.
-  'plan-carrera.js':41*KB,
+  // +2,2 KB (02-01-2027): pegar tu propia malla (malla-propia.js). Diferido.
+  'plan-carrera.js':43.2*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
