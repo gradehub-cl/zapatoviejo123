@@ -810,7 +810,6 @@ function dibujarRamo(){
         // toma el control después de que la persona abrió o cerró a mano.
         const isOpen=openCats[cat.id]===undefined?notas.length>0||!!sombras:openCats[cat.id];
         const wrap=document.createElement('div');wrap.className='eval-group';
-        if(av!=null)wrap.style.borderLeftColor=getColor(av);
         let rows='';
         // Se dibujan las casillas declaradas Y las que quedaron más allá.
         //
@@ -892,7 +891,6 @@ function dibujarRamo(){
       const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(notas[0],cat,S.tenant)):'';
       const enSerie=series.has(cat.id);
       const row=document.createElement('div');row.className='eval-row';
-      if(g!=null)row.style.borderLeftColor=getColor(g);
       row.innerHTML=`
         <div class="eval-row-info" role="button" tabindex="0" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}" style="cursor:pointer;">
           <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)}%`}</div>${derivada}
@@ -933,7 +931,6 @@ function dibujarRamo(){
     // nota") y quitar la evaluación entera, en "Editar evaluaciones", que ya
     // pregunta qué hacer con las notas.
     const wrap=document.createElement('div');wrap.className='eval-group';
-    if(catAvg!=null&&!justificada)wrap.style.borderLeftColor=getColor(catAvg);
     const rows=notas.map(n=>{
       const v=n.valor!=null?n.valor:null;
       const detalle=[n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
