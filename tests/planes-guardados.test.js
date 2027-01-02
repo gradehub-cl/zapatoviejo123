@@ -62,8 +62,8 @@ run("S.horariosGuardados=[];__nuevo('TST5001','TST5002');_proximo.desde=2;_proxi
 chk('el plan guarda sus ajustes',run('S.horariosGuardados[0].ajustes.desde')===2);
 run("S.horariosGuardados=copiarHorariosGuardados(JSON.parse(JSON.stringify(S.horariosGuardados)));__nuevo('TST5003');proximoAbrirGuardado(S.horariosGuardados[0].id)");
 chk('abrirlo los pone de vuelta',run('_proximo.desde')===2&&run('_proximo.acepta.TST5001?.cat')===true&&auto()===0);
-run("proximoAgregar('TST5003','');_proximo.estadoHorarios='listo'");auto();
-chk('seguir armando respeta la hora que había pedido',run('S.horariosGuardados[0].bloques.every(b=>b.modulo>=2)')===true);
+run("proximoCambiarAjuste('dia','V');proximoCambiarAjuste('hasta',8);_proximo.estadoHorarios='listo'");const igual=ver();auto();
+chk('un ajuste que no mueve el horario también queda en su plan',ver()===igual&&run('S.horariosGuardados[0].ajustes.hasta')===8&&run('S.horariosGuardados[0].diasLibres.join()')==='V'&&run('S.horariosGuardados[0].ajustes.desde')===2);
 run("delete S.horariosGuardados[0].ajustes;_proximo.desde=3;proximoAbrirGuardado(S.horariosGuardados[0].id)");
 chk('un plan de antes, sin ajustes, abre sin los de otro',run('_proximo.desde')===null);
 chk('unos ajustes raros no rompen ni crecen',plano(run("['x',[],{desde:null,otra:1},{fijas:{A:'x'.repeat(5000)}}].map(v=>ajustesDePlan(v).ajustes||null)")).every(x=>x===null));
