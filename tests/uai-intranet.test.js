@@ -1,7 +1,7 @@
 // Traer todo desde Mi UAI (intranet + Webcursos) en la app: lectores, contrato
 // del puente, recorrido y script nativo. Solo datos sintéticos; sin red.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
+const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8'),hay=f=>fs.existsSync(path.join(raiz,f));
 let ok=0;const check=async(n,fn)=>{await fn();ok++;console.log('  OK   '+n);};
 
 function contexto({plugin=null,nativa=true}={}){
@@ -14,7 +14,8 @@ function contexto({plugin=null,nativa=true}={}){
     setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL,atob:s=>Buffer.from(s,'base64').toString('binary'),Blob,
     currentUser:{id:'00000000-0000-0000-0000-000000000001'}};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  // En main, Mi UAI va en los bundles diferidos; en ios, en app.js.
+  vm.runInContext(['data.js','engine.js','app.js',...['lector-horario.js','hojas.js','herramientas.js'].filter(hay)].map(leer).join('\n'),ctx);
   vm.runInContext(`S.tenant='uai';S.carrera='Ingeniería Comercial';esCuentaProfesor=()=>false;track=()=>{};`,ctx);
   return ctx;
 }
@@ -45,10 +46,13 @@ const SEMESTRES=[
 const TODO={tipo:'uai',ramos:RAMOS,clases:CLASES,semestres:SEMESTRES};
 
 (async()=>{
-await check('solo en la app, en la UAI, para estudiantes',()=>{
-  const plugin={abrir:async()=>({cancelado:true})};
-  assert.equal(run(contexto({nativa:false,plugin}),'uaiDisponible()'),false);
-  assert.equal(run(contexto({plugin:null}),'uaiDisponible()'),false,'un binario sin el plugin no lo ofrece');
+await check('solo en la UAI, para estudiantes; sin el plugin se pega desde la intranet',()=>{
+  const plugin={abrir:async()=>({cancelado:true})},conPegar=hay('src/app/uai-pegar.js');
+  for(const o of [{nativa:false,plugin},{plugin:null}]){
+    const c=contexto(o);
+    assert.equal(run(c,'uaiDisponible()'),conPegar);
+    if(conPegar)assert.equal(run(c,`var _pego=0;abrirPegarUAI=()=>{_pego++;};traerTodoDeUAI();_pego`),1);
+  }
   const c=contexto({plugin});
   assert.equal(run(c,'uaiDisponible()'),true);
   assert.equal(run(c,`S.tenant='uc';uaiDisponible()`),false);
@@ -193,13 +197,50 @@ await check('varios programas: un permiso, todos leyéndose, y una falla no fren
   assert.equal(run(c,'_datos.length'),1);
 });
 
-await check('Webcursos se lee solo tras entrar y no queda esperando sin fin',()=>{
+// La versión del navegador vive solo en main.
+if(hay('src/app/uai-pegar.js')){
+  const MIS=['Ver','Sigla','Sección','Asignatura','Período','Resultado','','TST101','3','CORE: ESCRITURA DE PRUEBA Sección 3','S-SEM. 2027/1','Pendiente','TST102','12','MÉTODOS SINTÉTICOS I','S-SEM. 2027/1','Pendiente'];
+  const SIT=['PRIMER Semestre (S-SEM. 2026/1)','Número','Sigla','Asignatura','Nota','Créditos',
+    '1','TST001','INTRODUCCIÓN A LA PRUEBA Sección 2','5,1','6','4','APROBADO','REGULAR','1',
+    '2','TST002','MÉTODOS SINTÉTICOS Sección 1','3,4','6','4','REPROBADO(0)','REGULAR','1',
+    '3','GYM001','EDUCACIÓN FÍSICA I Sección 9','6,8','2','2','APROBADO','DEPORTE','0',
+    '4','TST003','INGLÉS Sección 1','0,0','0','0','EXIMIDO','INGLES','0'];
+  await check('pegar la intranet: las dos páginas, en texto, dan lo mismo que la app',()=>{
+    const c=contexto({nativa:false}),p=x=>json(run(c,`leerPegadoUai(celdasPegadasUai(${J(x)},''))`));
+    for(const sep of ['\t','\n']){
+      const r=p(['Nombre Inventado','RUT 11.111.111-1',...MIS].join(sep));
+      assert.deepEqual(r.ramos.map(x=>[x.sigla,x.seccion,x.nombre,x.actual]),[['TST101','3','CORE: ESCRITURA DE PRUEBA Sección 3',true],['TST102','12','MÉTODOS SINTÉTICOS I',true]]);
+      assert.deepEqual(r.semestres,[]);assert.ok(!/Inventado|11\.111/.test(J(r)),'ni nombre ni RUT');
+      const s=p(SIT.join(sep));
+      assert.deepEqual(s.ramos,[]);
+      assert.deepEqual(json(run(c,`leerSemestresUai(${J(s.semestres)})`)).filas,json(run(c,`leerSemestresUai(${J(SEMESTRES.slice(0,1))})`)).filas);
+      const ambas=p([...MIS,...SIT].join(sep));
+      assert.equal(ambas.ramos.length,2);assert.equal(ambas.semestres[0].filas.length,4);
+    }
+  });
+  await check('pegar otra cosa, o una fila a medias, no inventa ramos',()=>{
+    const c=contexto({nativa:false}),p=x=>json(run(c,`leerPegadoUai(celdasPegadasUai(${J(x)},''))`));
+    for(const x of ['','hola','TST101\tTST102\t3','TST001\tPrueba\t5,1\t6\t4\tAPROBADO',SIT.slice(0,1).concat('TST001','Prueba','5,1','APROBADO').join('\t')])
+      assert.deepEqual(p(x),{ramos:[],semestres:[]},x);
+    const viejos=p(['TST101','3','Uno','S-SEM. 2026/2','x','TST102','3','Dos','S-SEM. 2027/1','x'].join('\t'));
+    assert.deepEqual(viejos.ramos.map(x=>x.actual),[false,true]);
+  });
+  await check('lo pegado sigue la misma revisión y no toca nada antes',()=>{
+    const c=contexto({nativa:false});
+    run(c,`openModal=()=>{};prepararTodoUAI({...leerPegadoUai(${J([...MIS,...SIT])}),clases:[],webcursos:{cursos:[],eventos:[],avisos:[]}});pintarResumenUAI()`);
+    const html=run(c,`document.getElementById('modal-content').innerHTML`);
+    assert.match(html,/2 ramos/);assert.match(html,/3 ramos con nota en 1 semestre/);assert.equal(run(c,'S.ramos.length'),0);
+  });
+}
+
+const SWIFT='ios/App/App/UAIPlugin.swift',JAVA='android/app/src/main/java/cl/gradehub/app/GradeHubUAI.java';
+if(hay(SWIFT))await check('Webcursos se lee solo tras entrar y no queda esperando sin fin',()=>{
   const s=fs.readFileSync(path.join(__dirname,'../ios/App/App/UAIPlugin.swift'),'utf8');
   assert.match(s,/vigilarWebcursos\(\)/);assert.match(s,/haySesionWebcursos/);assert.match(s,/fallosWebcursos < 4/);
   assert.match(s,/mostrarVelo\("Leyendo las fechas y avisos de Webcursos/,'la espera se ve');
 });
 
-await check('plugin de iPhone: script fijo, solo lee en la UAI y queda registrado',()=>{
+if(hay(SWIFT))await check('plugin de iPhone: script fijo, solo lee en la UAI y queda registrado',()=>{
   const swift=leer('ios/App/App/UAIPlugin.swift');
   const a=(/static let lector = #"{3}\n([\s\S]*?)\n"{3}#/.exec(swift)||[])[1];
   assert.ok(a&&a.length>1000);
@@ -214,6 +255,24 @@ await check('plugin de iPhone: script fijo, solo lee en la UAI y queda registrad
   // Con un identificador repetido, Xcode se queda con el otro archivo y no compila.
   const ids=[...pbx.matchAll(/^\t\t([0-9A-F]{24}) .*= \{isa = PBX(?:BuildFile|FileReference)/gm)].map(m=>m[1]);
   assert.ok(ids.length>50);assert.equal(new Set(ids).size,ids.length,'identificadores del proyecto sin repetir');
+});
+
+await check('plugin de Android: mismo lector que iPhone, solo lee en la UAI y queda registrado',()=>{
+  const java=leer(JAVA),lector=(/static final String LECTOR = "{3}\n([\s\S]*?)\n"{3};/.exec(java)||[])[1];
+  assert.ok(lector&&lector.length>1000);
+  assert.ok(!lector.includes('\\'));assert.ok(!/https?:/.test(lector),'nada sale a otro sitio');
+  assert.doesNotThrow(()=>new vm.Script('(async function(){\n'+lector+'\n})'));
+  const sesion=/HAY_SESION_WEBCURSOS = "([^"]+)"/.exec(java)[1];
+  if(hay(SWIFT)){
+    const swift=leer(SWIFT);
+    assert.equal(lector,/static let lector = #"{3}\n([\s\S]*?)\n"{3}#/.exec(swift)[1]);
+    assert.equal(sesion,/haySesionWebcursos = "([^"]+)"/.exec(swift)[1]);
+  }
+  assert.match(java,/startsWith\("\/account"\)/,'la página de entrada no se lee');
+  assert.match(java,/"https:\/\/intranet\.uai\.cl\/Account\/SignIn"/);
+  assert.match(java,/fallos >= FALLOS_MAX/,'no reintenta sin fin');
+  assert.match(java,/onRenderProcessGone/);
+  assert.match(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java'),/registerPlugin\(GradeHubUAI\.class\)/);
 });
 
 console.log(`\n${ok} pruebas OK`);

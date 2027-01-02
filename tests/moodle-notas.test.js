@@ -13,7 +13,8 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:fa
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},
   setTimeout,clearTimeout};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+// En main, Webcursos va en los bundles diferidos; en ios, en app.js.
+for(const f of ['data.js','engine.js','app.js','hojas.js','herramientas.js'])if(fs.existsSync(path.join(__dirname,'..',f)))vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 
 // Filas como las arma Moodle: categoría, actividades y totales.
@@ -144,7 +145,8 @@ run(`ramoTieneProgramaCargado=r=>r.id==='micro'`);
 assert.equal(run('programasPendientesMoodle(cursosSint).length'),0,'un ramo con programa no se ofrece');
 assert.equal(run('JSON.stringify(S)'),antes,'fechas y programas tampoco escriben nada al proponer');
 // El paso de programas reutiliza el lector de siempre con el PDF ya bajado.
-assert.match(leer('src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
+const hojaPrograma='src/hojas/programa-pdf.js';
+assert.match(leer(fs.existsSync(path.join(__dirname,'..',hojaPrograma))?hojaPrograma:'src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
 assert.match(leer('src/app/calendario-importar.js'),/seguirFechasMoodle\(revision\)/);
 // Cerrar a medias y después importar un .ics cualquiera no retoma Webcursos.
 run(`pasosCorridos=0;_moodleTodo={cursos:[],revisionFechas:{},pasos:[()=>{pasosCorridos++;return true;}]};seguirFechasMoodle(null);seguirFechasMoodle({});`);
@@ -174,6 +176,7 @@ if(fs.existsSync(path.join(__dirname,'..',swiftPath))){
     assert(!lectorJava[1].includes('\\'),'sin barras: el texto es idéntico en Swift y en Java');
     assert(java.includes('Set.of("webc.uai.cl")'));
     assert(java.includes('"login.microsoftonline.com"')&&java.includes('for (String sitio : SITIOS_LOGIN) borrarCookies(cookies, sitio);'),'cerrar sesión en Android también olvida la cuenta de Microsoft');
+    assert(/SITIOS_LOGIN = Set\.of\([^)]*"intranet\.uai\.cl"/.test(java),'cerrar sesión en Android también cierra la intranet de la UAI');
     assert(java.includes('public void descargarPrograma(') && swift.includes('name: "descargarPrograma"'),'bajar el programa en las dos apps');
     assert(java.includes('sitio.equalsIgnoreCase(siguiente.getHost())') && swift.includes('url.host?.lowercased() == sitio'),'las cookies no salen del sitio al seguir redirecciones');
     assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubMoodle.class)'));
