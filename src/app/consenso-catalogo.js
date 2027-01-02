@@ -252,7 +252,7 @@ function origenAportePauta(r){
 async function aportarPautasAlCatalogo(){
   // Ausente = comportamiento anterior: las cuentas existentes siguen aportando.
   if(S.aportarPautasAutomaticamente===false)return 0;
-  if(!supabaseClient||!currentUser)return 0;
+  if(!supabaseClient||!currentUser||!universidadCompartida(S.tenant))return 0;
   if(_aportePautasEnCurso)return _aportePautasEnCurso;
   const usuarioId=currentUser.id,estado=S;
   _aportePautasEnCurso=(async()=>{

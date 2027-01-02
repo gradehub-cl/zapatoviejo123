@@ -83,7 +83,7 @@ function contextoPautaSugerida(r){
   return {tenant:S.tenant,periodo:periodoReporte(r),clave:claveReporte(r),seccion:seccionReporte(r)};
 }
 function elegiblePautaSugerida(r){
-  if(!r||esCuentaProfesor()||!S.onboardingDone||!currentUser||!supabaseClient)return false;
+  if(!r||esCuentaProfesor()||!S.onboardingDone||!currentUser||!supabaseClient||!universidadCompartida(S.tenant))return false;
   if(r.origen?.tenant&&r.origen.tenant!==S.tenant)return false;
   if(r.categorias?.length||r.gates?.length||r.cierre||Number.isFinite(r.avgOverride)||r.pautaSugerida?.aceptada)return false;
   // Un ramo no coordinado sin pauta para la sección de la persona no tiene

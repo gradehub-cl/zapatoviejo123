@@ -5,6 +5,7 @@ function fuentesDiferidasCatalogo(tenant){
     cursos:tenant==='uc'?cursosUcExtra():null,
     remotos:tenant==='uc'?_cursosUcRemotos:null,
     consenso:consensoCargado(tenant),
+    companeros:ramosDeUniversidad(tenant),
   };
 }
 // El catálogo escribe el nivel en romano —"Matemáticas Avanzadas II"— y la
@@ -31,10 +32,10 @@ const ENLACES_BUSQUEDA=new Set(['de','del','la','el','los','las','y','e','o','u'
 function indiceBusquedaCatalogo(tenant,carrera){
   const key=catalogKey(tenant,carrera),fuentes=fuentesDiferidasCatalogo(tenant);
   const guardado=_indicesBusquedaCatalogo.get(key);
-  if(guardado&&guardado.mallas===fuentes.mallas&&guardado.cursos===fuentes.cursos&&guardado.remotos===fuentes.remotos&&guardado.consenso===fuentes.consenso)return guardado;
+  if(guardado&&guardado.mallas===fuentes.mallas&&guardado.cursos===fuentes.cursos&&guardado.remotos===fuentes.remotos&&guardado.consenso===fuentes.consenso&&guardado.companeros===fuentes.companeros)return guardado;
   const todos=catalogRamosUniversidad(tenant,carrera);
   const indice={
-    mallas:fuentes.mallas,cursos:fuentes.cursos,remotos:fuentes.remotos,consenso:fuentes.consenso,todos,
+    mallas:fuentes.mallas,cursos:fuentes.cursos,remotos:fuentes.remotos,consenso:fuentes.consenso,companeros:fuentes.companeros,todos,
     filas:todos.map(r=>{
       const nombre=normName(r.nombre);
       // "Actuación II: La Escena Realista" deja el romano como "ii:" y así

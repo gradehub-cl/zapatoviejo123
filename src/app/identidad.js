@@ -28,6 +28,12 @@ function tenantGlyphBare(code){
     +tenantMark(code)+'</span>';
 }
 let selectedTenant='fen';
+// ¿Lo que arman otros de este código sirve para esta persona? «Otra
+// institución» junta cuentas de lugares distintos: «Cálculo I» de un instituto
+// y de otro llegaban como el mismo ramo, con sus votos sumados.
+function universidadCompartida(tenant){
+  return !!TENANTS[tenant]&&!TENANTS[tenant].alFinal;
+}
 
 // ─── IDENTIDAD VISUAL · APLICACIÓN ───────────────────────────────────────────
 // La universidad no altera la paleta. Su identidad vive en sus datos y en el

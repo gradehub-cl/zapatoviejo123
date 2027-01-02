@@ -277,6 +277,14 @@ detrás. Contado el 2026-12-22 en `main` (`ios` tiene menos mallas de USACH y US
 «Con pauta» cuenta solo las que pasan la regla de abajo. Las demás instituciones
 no tienen carreras cargadas: la persona arma sus ramos a mano.
 
+**Una carrera sin malla funciona por consenso** (Lucas, 2-1-2027), en las
+universidades `registroBasico`: sus ramos cuentan como coordinados
+(`coordinacionRamo`, fuente `sin-malla`), así que con tres reportes iguales las
+ponderaciones entran solas, salvo que los reportes muestren que el ramo cambia por
+profesor. El buscador ofrece los ramos que ya armaron otros ahí
+(`ramos_de_universidad`). «Otra institución» junta lugares distintos y no
+comparte nada (`universidadCompartida`).
+
 **Una pauta que deja la mitad o más del ramo en grupos sin cantidad** (por
 ejemplo "Evaluaciones sumativas 60%" sin decir cuántas) no se carga ni se
 anuncia desde el 2026-09-25 (`pautaPresetSuficiente` en
