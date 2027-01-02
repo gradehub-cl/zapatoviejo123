@@ -68,7 +68,9 @@ const TOPES={
   // seguir preguntando por la toma. Decide qué muestra Inicio al abrir: no se puede diferir.
   // +0,2 KB (01-01-2027): preguntar si un agente dejó un plan de horario; guardarlo va en
   // hojas.js. main estaba justo en 355,8.
-  'app.js':356*KB,
+  // +0,4 KB (02-01-2027): el buscador del armador deja al final lo que no se dicta en el
+  // período. main estaba en 355,8.
+  'app.js':356.4*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
