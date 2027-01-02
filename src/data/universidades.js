@@ -94,6 +94,42 @@ const VOCABULARIO_EVALUACION_POR_TENANT={
   // Programas UACh cargados en uach-pautas.js: «Prueba», «Control parcial»,
   // «Control de lectura», «Evaluación parcial».
   uach:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control parcial','Control de lectura','Evaluación parcial']},
+  // Reglamento de Docencia de Pregrado UdeC 2023: «certámenes», «test» y
+  // «evaluación de recuperación» (documentos.udec.cl).
+  udec:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Test 1','Test 2','Test 3','Evaluación de recuperación']},
+  // Reglamento Académico UST 2020: al menos dos «pruebas solemnes» por semestre,
+  // «prueba recuperativa» y «examen de repetición» (santotomas.cl).
+  ust:{ejemplo:'Prueba solemne',nombres:['Prueba solemne 1','Prueba solemne 2','Prueba solemne 3','Prueba recuperativa','Examen de repetición']},
+  // Reglamento de Docencia de Pregrado USS 2017, art. 23: al menos dos «pruebas
+  // solemnes» y una «prueba solemne recuperativa» (repo.uss.cl).
+  uss:{ejemplo:'Prueba solemne',nombres:['Prueba solemne 1','Prueba solemne 2','Prueba solemne 3','Prueba solemne recuperativa']},
+  // Reglamento de Estudios UBO: «evaluación solemne» y «evaluación parcial»
+  // (dae.ubo.cl).
+  ubo:{ejemplo:'Evaluación solemne',nombres:['Evaluación solemne 1','Evaluación solemne 2','Evaluación parcial 1','Evaluación parcial 2']},
+  // Programas PUCV ICC458 y MAT173, y los de Agronomía: «prueba de cátedra»,
+  // «control», «quiz», «tarea» y «tutoría» (pucv.cl).
+  pucv:{ejemplo:'Prueba de cátedra',nombres:['Prueba de cátedra 1','Prueba de cátedra 2','Prueba de cátedra 3','Control 1','Control 2','Control 3','Quiz','Tutoría']},
+  // Programa de Física III de la UBB («Certamen» y «Test») y Régimen de
+  // Estudios, art. 19 («evaluación integradora»).
+  ubio:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Test 1','Test 2','Test 3','Evaluación integradora']},
+  // Catálogo de Asignaturas UCSC, programas DE1005C y LEE097: «certamen»,
+  // «informe de lectura» y «examen final» (catalogoasignatura.ucsc.cl).
+  ucsc:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Informe de lectura']},
+  // Reglamento de Régimen de Estudios UTalca (RU 378/2024): «evaluación
+  // parcial», «evaluación opcional acumulativa» y «evaluación recuperativa».
+  utal:{ejemplo:'Evaluación parcial',nombres:['Evaluación parcial 1','Evaluación parcial 2','Evaluación parcial 3','Evaluación opcional acumulativa','Evaluación recuperativa']},
+  // Calendario Académico 2026 de la U. Autónoma: «1.ª, 2.ª y 3.ª Evaluación
+  // Regular» y «Examen de Repetición».
+  uautonoma:{ejemplo:'Evaluación regular',nombres:['Evaluación regular 1','Evaluación regular 2','Evaluación regular 3','Examen de repetición']},
+  // Reglamento Académico AIEP 2024: «evaluación parcial», «examen final» y
+  // «examen de segunda oportunidad».
+  aiep:{ejemplo:'Evaluación parcial',nombres:['Evaluación parcial 1','Evaluación parcial 2','Evaluación parcial 3','Examen de segunda oportunidad']},
+  // Reglamento General de Estudiantes UTEM: «prueba» y «prueba recuperativa
+  // acumulativa».
+  utem:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control 1','Control 2','Prueba recuperativa acumulativa']},
+  // Reglamentos de la UCM (portalalumnos.ucm.cl): «prueba escrita» y «control
+  // bibliográfico».
+  ucm:{ejemplo:'Prueba escrita',nombres:['Prueba escrita 1','Prueba escrita 2','Prueba escrita 3','Control bibliográfico']},
 };
 
 // ─── GLIFOS DE UNIVERSIDAD ───────────────────────────────────────────────────
