@@ -212,3 +212,27 @@ la primera vez. No se cargaron créditos ni ponderaciones.
 | [Tecnología Médica mención Morfofisiopatología y Citodiagnóstico](https://admision.uv.cl/carreras/tecnologia-medica) | `UV-TECNOLOGIA-MEDICA-MORFOFISIOPATOLOGIA-CITODIAGNOSTICO` | 10 de 10 | 44 | nada |
 | [Tecnología Médica mención Oftalmología y Optometría](https://admision.uv.cl/carreras/tecnologia-medica) | `UV-TECNOLOGIA-MEDICA-OFTALMOLOGIA-OPTOMETRIA` | 10 de 10 | 49 | nada |
 | [Trabajo Social](https://admision.uv.cl/carreras/trabajo-social) | `UV-TRABAJO-SOCIAL` | 10 de 10 | 46 | 8.°: Electivo Complementario al Trabajo Social I; 9.°: Electivo Complementario al Trabajo Social II, Electivo Complementario al Trabajo Social III |
+
+## Prerrequisitos y siglas desde los decretos (2027-01-02)
+
+Cinco decretos de plan de estudios traen código y requisitos, y calzan con la malla
+ya cargada.
+
+| Carrera | Decreto | Requisitos | Siglas |
+|---|---|---|---|
+| Ingeniería Civil | [5130-2023](https://transparencia.uv.cl/documentos/normas-efectos-terceros/actos-pregrado/civil/rexe-5130-23_plan.pdf) | 48 | 57 |
+| Ingeniería Civil Informática | [5125-2023](https://informatica.uv.cl/images/documentos/2024/Rexe-005125-23_Aprueba_plan_de_estudios_de_la_carrera_Ingenieria_Civil_Informatica.pdf) | 47 | 61 |
+| Obstetricia y Puericultura | [3946-2023](https://obstetricia.uv.cl/inicio/wp-content/uploads/2023/11/Rexe-003946-23-Aprueba-Plan-de-Estudios-de-la-Carrera-de-Obstetricia-y-Puericultura.pdf) | 54 | 63 |
+| Ing. en Información y Control de Gestión | [5133-2023](https://transparencia.uv.cl/documentos/normas-efectos-terceros/actos-pregrado/informacion-y-control-de-gestion/rexe-5133-23-modifica0569.pdf) | 45 | 59 |
+| Ecología | [721-2024](https://transparencia.uv.cl/documentos/normas-efectos-terceros/actos-pregrado/ecologia/rexe-0721-24.pdf) | 30 | no |
+
+- Obstetricia: el decreto confirmó dos erratas de la malla, ya corregidas
+  («Autorregulación» y «Bioestadística para el Diseño de Investigación», que estaba
+  partido en dos). Sus cuatro «Módulo Práctico Integrado» salen numerados I, I, II y II
+  en el decreto: se usan los nombres de la malla, I a IV, por semestre. «Sexualidad y
+  Actividad» del decreto es «Sexualidad y Afectividad» en la malla.
+- Ecología va sin siglas porque el decreto escribe sus códigos de dos formas. Sin
+  cargar: Biología del Desarrollo, Microbiología y Práctica Profesional.
+- Informática: «Análisis y Diseño de Algoritmos» y «Lenguajes y Autómatas» piden un
+  código que el decreto nombra de dos maneras; no se cargan.
+- «4° semestre aprobado» y similares no se cargan: no nombran un ramo.
