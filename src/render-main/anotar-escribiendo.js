@@ -399,7 +399,7 @@ function anotarEjemplos(){
   const corto=r=>{const p=r.nombre.split(/[:(]/)[0].trim().split(/\s+/);return p.length>1&&p[0].length>3&&/^([IVX]+|\d)$/.test(p[1])?p.slice(0,2).join(' '):p.length>3?p.find(x=>x.length>6)||p[0]:p.join(' ');};
   const pendientes=que=>S.ramos.map(r=>anotarLugares(r).find(l=>l.tipo&&anotarVacio(l,'valor')&&(que==='valor'||anotarVacio(l,'fecha')))).filter(Boolean);
   const a=pendientes('valor')[0],b=pendientes('fecha').find(l=>l.ramo!==a?.ramo)||pendientes('fecha')[0];
-  const max=escalaNotas().max,nota=max>10?'72':'5,4';
+  const max=escalaNotas().max,nota=max>20?'72':max>10?'14':'5,4';
   return [a&&`${nota} en ${a.nombre} de ${corto(a.ramo)}`,b&&`${b.nombre} de ${corto(b.ramo)} el viernes a las 18:30`].filter(Boolean);
 }
 function abrirAnotarEscribiendo({ramoId=null,desde='inicio'}={}){

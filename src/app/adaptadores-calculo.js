@@ -157,7 +157,7 @@ function pintarConMemoria(pintar){
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
   if(oficial===null)return fmtPromedio(v,r);
-  return oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
+  return oficial.toLocaleString('es-CL',{minimumFractionDigits:Math.min(1,reglasDeCifra(r).rounding.decimals),maximumFractionDigits:2,useGrouping:false});
 }
 // Una compuerta es una excepción explícita al promedio: puede reprobar aunque
 // la nota final redondeada llegue a 4,0. Estos helpers mantienen esa excepción
@@ -192,14 +192,16 @@ function notaAprobadaRamo(r,n){const nivel=nivelRamo(r,n);return nivel==='warn'|
 function ramoCerradoAprobado(r,n){return !(r&&r.aporta)&&nivelRamo(r,n)==='warn'&&ramoCompletamenteEvaluado(r);}
 function colorClassRamo(r,n){return ramoCerradoAprobado(r,n)?'good':nivelRamo(r,n);}
 // El color sigue al nivel: un 5,0 combinado con la cátedra al borde no se pinta verde.
+// Lo más alto que todavía se pinta «al borde»: 4,9 de 7.
+function bordeVerde(){const e=escalaNotas();return e.aprueba+(e.max-e.aprueba)/3-e.paso;}
 function getColorRamo(r,n){
   const oficial=notaRegistradaRamo(r);
   if(oficial!==null)return getColor(oficial,true);
-  if(gatesActivas(r).length)return getColor(3.9);
+  if(gatesActivas(r).length){const e=escalaNotas();return getColor(e.aprueba-e.paso);}
   // El primer verde de la escala (5,0 de 1 a 7).
   if(ramoCerradoAprobado(r,n)){const e=escalaNotas();return getColor(e.aprueba+(e.max-e.aprueba)/3);}
   const final=notaFinalOficial(n,r);
-  return nivelRamo(r,n)==='warn'&&nivelNota(final,true)==='good'?getColor(4.9):getColor(final,true);
+  return nivelRamo(r,n)==='warn'&&nivelNota(final,true)==='good'?getColor(bordeVerde()):getColor(final,true);
 }
 
 // ─── CÁTEDRA Y LABORATORIO ───────────────────────────────────────────────────
@@ -333,7 +335,9 @@ function gpa(ramos,notaDe){
 // Cada función se basta sola: hay tests que la copian aparte.
 function fmtPromedioGeneral(valor){
   if(!Number.isFinite(valor))return '—';
-  const f=fmtPromedioGeneral.formato||(fmtPromedioGeneral.formato=new Intl.NumberFormat('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false}));
+  // Perú muestra su promedio con dos decimales; el resto, con uno.
+  const d=typeof reglasDeCifra==='function'?reglasDeCifra().rounding.decimals:1,formatos=fmtPromedioGeneral.formatos||(fmtPromedioGeneral.formatos={});
+  const f=formatos[d]||(formatos[d]=new Intl.NumberFormat('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false}));
   return f.format(notaFinalOficial(valor));
 }
 function fmtDiferenciaPromedio(valor){

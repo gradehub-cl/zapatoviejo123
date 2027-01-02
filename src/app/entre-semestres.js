@@ -159,7 +159,7 @@ function pintarEntreSemestres(){
 // promedios (sin aire bajo la curva), cada semestre lleva su punto y su
 // etiqueta abajo. La media punteada y el 4,0 siguen como en Estadísticas.
 function escalaSemestresInicio(valores,e=escalaNotas()){
-  const paso=e.max>10?5:0.5,min=Math.min(...valores),max=Math.max(...valores);
+  const paso=unidadEscala(e)/2,min=Math.min(...valores),max=Math.max(...valores);
   let piso=Math.max(e.min,Math.floor(min/paso)*paso-paso),techo=Math.min(e.max,Math.ceil(max/paso)*paso+paso);
   if(techo-piso<paso*4){const falta=(paso*4-(techo-piso))/2;piso=Math.max(e.min,piso-falta);techo=Math.min(e.max,techo+falta);}
   return {piso,techo,marcas:marcasGraficoNotas(piso,techo,e)};

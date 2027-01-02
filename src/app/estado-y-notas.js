@@ -142,7 +142,11 @@ function tenantDelRamo(r){
   const propio=(r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant);
   return propio&&gh_mismaEscalaNotas(propio,S.tenant)?propio:S.tenant;
 }
-function notaFinalOficial(n,r){return n===null||isNaN(n)?null:gh_notaOficial(Number(n),gh_reglasNota(r?tenantDelRamo(r):S.tenant));}
+// Sin ramo es un promedio (semestre, categoría) y no la final de un curso: en
+// Perú la final va al entero y el promedio conserva dos decimales. En el resto
+// las dos reglas son la misma.
+function reglasDeCifra(r){return r?gh_reglasNota(tenantDelRamo(r)):gh_reglasPromedio(S.tenant);}
+function notaFinalOficial(n,r){return n===null||isNaN(n)?null:gh_notaOficial(Number(n),r?gh_reglasNota(tenantDelRamo(r)):gh_reglasPromedio(S.tenant));}
 // La nota que necesitas se redondea HACIA ARRIBA, nunca al más cercano.
 //
 // Con `nf()` la app podía decirte un número menor al que de verdad hace falta:
@@ -166,13 +170,15 @@ function nfNecesariaDato(n){
 }
 function nfNecesaria(n){return notaConComa(nfNecesariaDato(n));}
 // La escala de la universidad de la cuenta (GH_REGLAS_NOTA_POR_TENANT): 1 a 7
-// con 4,0 en casi todas, 0 a 100 con 55 en la USM. Lo que valida, pinta o
+// con 4,0 en casi todas, 0 a 100 con 55 en la USM, 0 a 20 en Perú. Lo que valida, pinta o
 // rotula una nota la lee de aquí en vez de escribir 1, 4 y 7 a mano. `paso` es
 // de a cuánto se pone una nota: décimas hasta el 7, puntos enteros hasta el 100.
 function escalaNotas(){
   const r=gh_reglasNota(S.tenant),e=r.grade_scale;
   return {min:e.min,max:e.max,aprueba:r.passing_grade,paso:e.max>10?1:0.1};
 }
+// Cada cuánto va una marca en un gráfico: un punto de 7, 5 de 20 o 10 de 100.
+function unidadEscala(e=escalaNotas()){return e.max>20?10:e.max>10?5:1;}
 // Un hito de la escala como se lee en pantalla: «4,0» o «55».
 function notaDeEscala(n){return nf(n,escalaNotas().paso<1?1:0);}
 function notaDeAprobar(){return notaDeEscala(escalaNotas().aprueba);}
@@ -195,7 +201,7 @@ function nivelNota(n,yaOficial=false){
 }
 function notaAprobada(n){return nivelNota(n)==='warn'||nivelNota(n)==='good';}
 function fmtPromedioDato(n,r){
-  const v=notaFinalOficial(n,r);return v===null?'—':v.toFixed(1);
+  const v=notaFinalOficial(n,r);return v===null?'—':v.toFixed(reglasDeCifra(r).rounding.decimals);
 }
 function fmtPromedio(n,r){return notaConComa(fmtPromedioDato(n,r));}
 // El semáforo conserva sus categorías: una nota bajo 4,0 no puede parecerse a

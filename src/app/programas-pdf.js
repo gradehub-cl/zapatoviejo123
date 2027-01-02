@@ -353,7 +353,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
     <button type="button" class="programa-pdf-boton" data-programa-reintentar hidden>Volver a comprobar</button>
     <div class="programa-pdf-campos" data-programa-opciones-canvas hidden></div>
     <details data-programa-datos><summary>Editar datos del ramo</summary><div class="programa-pdf-campos">
-      <label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
+      <label>Universidad<select name="tenant">${Object.entries(TENANTS).filter(([k,t])=>k===tenant||!t.oculto).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
       <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
       <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(sigla)}"></label>
       <label>Ramo<input name="ramo" type="text" maxlength="160" required value="${esc(r.nombre)}"></label>
