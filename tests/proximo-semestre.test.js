@@ -116,6 +116,8 @@ console.log('\nMallas UC que viven en su propio archivo (30-12)');
   chk('dos siglas con el mismo nombre: una fila, sin adivinar',b.length===1&&b[0].sigla==='');
   chk('una sola sigla: se muestra',plano(ctx.proximoResultados('unico inventado',ctx.S,[]))[0].sigla==='TST3002');
   chk('escribir la sigla lleva a esa y no a la otra',plano(ctx.proximoResultados('QQQ3001',ctx.S,[]))[0].sigla==='QQQ3001');
+  run(`agregarCursosUcRemotos(Array.from({length:12},(_,i)=>({sigla:'TSV30'+(10+i),nombre:'Muchos '+String.fromCharCode(65+i)+' Inventado',creditos:10})))`);
+  chk('más de seis calces: salen todos, no solo los primeros',plano(ctx.proximoResultados('muchos',ctx.S,[])).length===12);
   chk('un ramo de la malla también sale al buscarlo',plano(ctx.proximoResultados('ramo dos',ctx.S,[])).some(x=>x.nombre==='Ramo Dos Inventado'));
   run(`MALLAS_UC_EXTRA=undefined;S={...S,ramos:[],historial:[],carrera:null}`);
 }
