@@ -120,3 +120,14 @@ la primera vez. No se cargaron créditos ni ponderaciones.
 | [Química Industrial](https://www.utem.cl/carreras/quimica-industrial/) | `UTEM-QUIMICA-INDUSTRIAL` | 10 de 10 | 47 | 4.°: Electivo de Formación General 1; 5.°: Electivo de Formación General 2, Electivo de Formación General 3; 8.°: Diploma: Asignatura I; 9.°: Diploma: Asignatura II; 10.°: Diploma: Asignatura III |
 | [Química y Farmacia](https://www.utem.cl/carreras/quimica-y-farmacia/) | `UTEM-QUIMICA-FARMACIA` | 10 de 10 | 45 | 8.°: Electivo de Profundización – Articulación I; 9.°: Electivo de Profundización – Articulación II; 10.°: Electivo Profundización – Articulación III |
 | [Trabajo Social](https://www.utem.cl/carreras/trabajo-social/) | `UTEM-TRABAJO-SOCIAL` | 10 de 10 | 42 | 9.°: Electivo Profundización Profesional I, Electivo Profundización Profesional II; 10.°: Electivo Profundización Profesional III |
+
+## Prerrequisitos (2027-01-02)
+
+- **Química y Farmacia:** 30, de la
+  [Resolución 2558-2024](https://transparencia.utem.cl/wp-content/uploads/2024/08/RES2558DE2024.pdf),
+  que trae los mismos ramos que la malla cargada.
+- La UTEM publica sus planes en
+  [Transparencia](https://transparencia.utem.cl/actos-y-resoluciones-con-efectos-sobre-terceros/actos-administrativos-que-aprueba-o-modifican-planes-de-estudios/actos-que-aprueban-o-modifican-planes-de-pregrado/),
+  pero casi todos son de 2000 a 2019 o están escaneados sin texto. Los de Ciencia de
+  Datos (3241-2019) y Biotecnología (49-2019) no se pueden leer, y el de Civil en
+  Computación (552-2024) solo muestra dos niveles.

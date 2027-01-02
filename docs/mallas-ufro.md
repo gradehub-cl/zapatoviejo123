@@ -176,6 +176,20 @@ lo cargado.
 | [Tecnología Médica mención Bioanálisis Clínico, Hematología y Medicina Transfusional (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=453142&m=15&i=1&c=1) | `UFRO-TECNOLOGIA-MEDICA-BIOANALISIS-2027` | 2867-2026 | 10 | 34 | 19 |
 | [Tecnología Médica mención Imagenología y Física Médica (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=453142&m=15&i=1&c=1) | `UFRO-TECNOLOGIA-MEDICA-IMAGENOLOGIA-2027` | 2867-2026 | 10 | 37 | 20 |
 
+**Prerrequisitos para mallas que ya estaban.** La resolución trae los mismos ramos en
+los mismos semestres que el PDF de admisión:
+
+| Carrera | Resolución | Con requisitos |
+|---|---|---|
+| Pedagogía en Castellano y Comunicación | [3394-2025](https://www2.ufro.cl/transparencia/ver_doc.php?id=430153&m=15&i=1&c=1) | 16 |
+| Pedagogía en Educación Diferencial | [276-2025](https://www2.ufro.cl/transparencia/ver_doc.php?id=403699&m=15&i=1&c=1) | 8 |
+| Sociología | [3448-2025](https://www2.ufro.cl/transparencia/ver_doc.php?id=430684&m=15&i=1&c=1) | 7 |
+| Pedagogía en Inglés | [293-2026](https://www2.ufro.cl/transparencia/ver_doc.php?id=433855&m=15&i=1&c=1) | 25 |
+| Pedagogía en Educación Física | [1333-2026](https://www2.ufro.cl/transparencia/ver_doc.php?id=442869&m=15&i=1&c=1) | 11 |
+
+Sin cargar: «Didáctica de la Especialidad IV» de Inglés (26-31, ambiguo) y «Práctica
+Profesional II» de Diferencial, que pide el 44, un electivo (parece errata).
+
 - **Qué alumnos.** Los ajustes de diciembre de 2025 a las ingenierías civiles rigen
   desde 2026 para todos los del último plan, así que van en la carrera de siempre.
 - **Planes nuevos.** Los rediseños de 2025 y 2026 no dicen desde qué ingreso rigen.
