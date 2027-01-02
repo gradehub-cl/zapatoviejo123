@@ -64,7 +64,7 @@ function armadorRecordar(){
   const p=_proximo,m=_manual,dueno=proximoDueno();
   if(p.dueno===dueno&&p.tenant===S.tenant){
     const b=proximoBorrador(p),visto=p.guardado||(p.recien&&p.recien.firma===JSON.stringify(b)?p.recien.id:null);
-    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano&&!(p.auto&&!m.bloques.length),visto}:null);
+    armadorEscribir(ARMADOR_KEY,p,p.ramos.length||proximoHayAjustes(p)?{...b,aMano:!!p.aMano&&!(p.auto&&!m.bloques.length),visto,edita:p.edita,pend:p.base!==proximoFirmaArmado(p)}:null);
   }
   if(m.dueno===dueno&&m.tenant===S.tenant)
     armadorEscribir(ARMADOR_KEY+'_manual',m,m.ramos.length?{ramos:m.ramos,bloques:m.bloques,guardado:m.guardado,tabla:armadorManualTabla().clave}:null);
@@ -93,13 +93,16 @@ function armadorRetomar(plan){
   for(const s of lista(d.falta).filter(esta))for(const t of ['lab','cat'])plan.acepta=proximoAceptaCon(plan,s,t,true);
   for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||PROXIMO_SIGLA_RE.test(s))
     for(const t of ['ayu','lab','cat'])if(typeof v?.[t]==='boolean'||v?.[t]==='no')plan.acepta=proximoAceptaCon(plan,s,t,v[t]);
+  // Lo que alcanzó a cambiar sin guardarse se guarda al volver; lo demás, no.
+  plan.edita=typeof d.edita==='string'?d.edita:null;
+  plan.base=d.pend===true?null:proximoFirmaArmado(plan);
   if(plan.visto)plan.recien={id:plan.visto,firma:JSON.stringify(proximoBorrador(plan))};
   return plan;
 }
 // En computador se vuelve al plan guardado que se estaba mirando.
 function proximoVolverAlVisto(){
   const p=_proximo,id=p.visto;p.visto=null;
-  if(id&&!p.guardado&&proximoGuardados().some(g=>g.id===id&&!g.manual))p.guardado=id;
+  if(id&&!p.guardado&&proximoGuardados().some(g=>g.id===id&&!g.manual)){p.guardado=p.edita=id;p.base=proximoFirmaArmado(p);}
 }
 function armadorManualRetomar(m){
   Object.assign(m,{tenant:S.tenant,periodo:proximoPeriodo()});
@@ -115,7 +118,7 @@ function armadorManualRetomar(m){
   if(g)armadorManualCargar(g);
   const firma=g?m.firma:'';
   armadorManualCargar(limpio);
-  return Object.assign(m,{guardado:g?g.id:null,firma});
+  return Object.assign(m,{guardado:g?g.id:null,firma,vista:armadorManualVista()});
 }
 // Entre lo que trajo el servidor y lo pegado manda lo más nuevo, ramo por ramo.
 function proximoFilasVigentes(plan,periodo,sigla,servidor){
@@ -200,14 +203,14 @@ function pintarEsperaInicio(){if(S.ramosEspera?.length)void cargarBundleDiferido
 
 // ── Se llenó una sección ────────────────────────────────────────────────────
 function proximoEstaLlena(nrc){return _proximo.llenas.has(Number(nrc));}
-// El plan que se rearmó, si sigue guardado.
+// El plan que se está cambiando o rearmando, si sigue guardado.
 function proximoRearmePlan(){
   const id=_proximo.rearme&&_proximo.rearme.plan;
-  return id&&!_proximo.guardado?proximoGuardados().find(g=>g.id===id)||null:null;
+  return _proximo.guardado?null:id?proximoGuardados().find(g=>g.id===id)||null:proximoEditado();
 }
 function proximoRearmeGuardarHTML(i){
   const g=proximoRearmePlan();
-  return g?`<button type="button" class="btn-confirm px-guardar" data-pb="actualizar" data-i="${Number(i)}">Actualizar ${esc(g.nombre)}</button>`:'';
+  return g?`<button type="button" class="btn-confirm px-guardar" data-pb="actualizar" data-i="${Number(i)}">Guardar en ${esc(g.nombre)}</button>`:'';
 }
 function proximoRepintarPlanes(){proximoPintarHorarios();proximoPintarGuardados();}
 // Repintar borra el botón tocado: el foco vuelve a «Se llenó» del mismo ramo (o
@@ -378,7 +381,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   const que=b.dataset.pb;
   if(que==='abrir')abrirPegarBuscacursos();
   else if(que==='llena')void proximoSeLleno(b.dataset.sigla,b.dataset.nrc,b.dataset.plan||null);
-  else if(que==='actualizar')proximoGuardarHorario(Number(b.dataset.i),_proximo.rearme&&_proximo.rearme.plan);
+  else if(que==='actualizar')proximoGuardarHorario(Number(b.dataset.i),proximoRearmePlan()?.id);
   else if(que==='mover')proximoRearmeMover();
   else if(que==='deshacer')proximoLlenaDeshacer(b.dataset.nrc.split(',').map(Number),b.dataset.plan||null);
 });
