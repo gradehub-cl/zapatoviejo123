@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { resumen } = require('./sellar-assets.js');
 
-const CODIGO = ['profesor.js', 'wrapped.js', 'plan-carrera.js', 'optimizador.js', 'lector-horario.js', 'hojas.js', 'herramientas.js'];
+const CODIGO = ['profesor.js', 'wrapped.js', 'plan-carrera.js', 'optimizador.js', 'lector-horario.js', 'hojas.js', 'herramientas.js', 'peru.js'];
 const DIAS = 7, MAXIMO = 400;
 const nombre = (archivo, hash) => archivo.replace(/\.js$/, '.' + hash + '.js');
 

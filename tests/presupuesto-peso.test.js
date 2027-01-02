@@ -149,6 +149,8 @@ const TOPES={
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
+  // Diferido: solo con una universidad peruana (2-1-2027).
+  'peru.js':3*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   // +1 KB (30-12-2026): saber si te llegó una carta y a quién pedírsela, para Inicio.
   // El sobre, la carta y el editor van en hojas.js.

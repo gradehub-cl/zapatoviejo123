@@ -197,6 +197,8 @@ function cargarMallasUC(tenant){
 //   después de abrir la app (showMainApp), o al tiro si la persona toca antes.
 // - herramientas.js (Ajustes, simulador, notas desde Excel, FEN): igual que
 //   hojas.js; sus entradas están en entradas-herramientas.js.
+// - peru.js (palabras, feriados y hora de Perú): solo con una universidad
+//   peruana (ajustarPais).
 const _diferidosPendientes={};
 function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
 function cargarBundleDiferido(archivo){
