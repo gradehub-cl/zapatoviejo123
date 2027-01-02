@@ -24,8 +24,10 @@ begin;
 
 create or replace function public.nota_en_escala(p_tenant text,p_nota numeric)
 returns boolean language sql immutable set search_path='' as $$
- select p_nota between coalesce(min(e.minimo),1) and coalesce(min(e.maximo),7)
- from (values('usm',0,100),('pepucp',0,20),('peulima',0,20),('peup',0,20),('peutp',0,20),('peupc',0,20)) e(tenant,minimo,maximo) where e.tenant=p_tenant;
+ select case when p_tenant='usm' then p_nota between 0 and 100
+  -- Perú: todos sus códigos parten con «pe» y ninguno chileno lo hace.
+  when p_tenant like 'pe%' then p_nota between 0 and 20
+  else p_nota between 1 and 7 end;
 $$;
 revoke all on function public.nota_en_escala(text,numeric) from public,anon,authenticated;
 
