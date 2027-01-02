@@ -92,6 +92,15 @@ chk('UdeC, UAH, ULagos, UCM e Informática UV con sus tablas (2027-01-02)',()=>{
   assert.equal(run('bloquesHorarioDe("uv","UV-DERECHO")'),null,'solo Informática tiene muestra');
   assert.equal(run('bloquesHorarioDe("uv","UV-INGENIERIA-INFORMACION-CONTROL-GESTION")'),null);
 });
+chk('UFRO y U. Autónoma con sus tablas (2027-01-02)',()=>{
+  const ufro=run('bloquesHorarioDe("ufro")');
+  assert.equal(ufro.bloques.length,10);ufro.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),60));
+  assert.deepEqual(ufro.almuerzo,['13:00','14:30']);
+  const ua=run('bloquesHorarioDe("uautonoma")');
+  assert.equal(ua.porConfirmar,true);assert.equal(ua.bloques.length,11);
+  ua.bloques.forEach((b,i)=>assert.equal(min(b.fin)-min(b.inicio),i<7?80:40));
+  ua.bloques.slice(1).forEach((b,i)=>assert.ok(min(b.inicio)>=min(ua.bloques[i].fin),'no se pisan'));
+});
 chk('cada clave de BLOQUES_HORARIO_POR_TENANT es una universidad que existe',()=>{
   for(const t of run('Object.keys(BLOQUES_HORARIO_POR_TENANT)'))assert.ok(run(`Object.prototype.hasOwnProperty.call(TENANTS,${JSON.stringify(t)})`),t);
   for(const t of run('Object.keys(VOCABULARIO_EVALUACION_POR_TENANT)'))assert.ok(run(`Object.prototype.hasOwnProperty.call(TENANTS,${JSON.stringify(t)})`),t);

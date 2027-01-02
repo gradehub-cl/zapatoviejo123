@@ -148,6 +148,25 @@ const BLOQUES_HORARIO={
     porConfirmar:true,
     fuente:'https://www.eice.ucm.cl/wp-content/uploads/2025/12/5.pdf'
   },
+  // UFRO: 10 períodos de una hora. Salen de los horarios de electivos (2024-2) y
+  // de inglés (2025-2), que mezclan todas las carreras; entre 13:00 y 14:30 no
+  // hay clases en ninguno de los dos.
+  ufro:{
+    nombre:'Período UFRO',
+    bloques:[['08:30','09:30'],['09:40','10:40'],['10:50','11:50'],['12:00','13:00'],['14:30','15:30'],['15:40','16:40'],['16:50','17:50'],['18:00','19:00'],['19:10','20:10'],['20:20','21:20']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:['13:00','14:30'],
+    fuente:'https://extranet.ufro.cl/infoinscripcion/horarios/efg20242.pdf'
+  },
+  // U. Autónoma, horarios del tercer trimestre 2026 (Talca, Temuco y
+  // Providencia): 7 bloques de 80 minutos en el día y 4 de 40 en la tarde, que
+  // son los de las carreras vespertinas. Por confirmar en el semestre diurno.
+  uautonoma:{
+    nombre:'Bloque U. Autónoma',
+    bloques:[['08:00','09:20'],['09:30','10:50'],['11:00','12:20'],['12:30','13:50'],['14:00','15:20'],['15:30','16:50'],['17:00','18:20'],['19:05','19:45'],['19:50','20:30'],['20:35','21:15'],['21:20','22:00']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:null,
+    porConfirmar:true,
+    fuente:'https://www.uautonoma.cl/content/uploads/2026/09/HORARIOS-202633-TA.pdf'
+  },
   // U. de Valparaíso, Escuela de Ingeniería Informática (2025 y 2026): 6
   // bloques de 90 minutos. Solo esa carrera: no hay muestra de las otras.
   'uv-informatica':{
@@ -162,7 +181,7 @@ const BLOQUES_HORARIO={
 // el editor sigue con la hora escrita, como siempre.
 const BLOQUES_HORARIO_POR_TENANT={
   uc:'uc',udd:'udd',uandes:'uandes',udp:'udp',usach:'usach',usm:'usm',ucsc:'ucsc',pucv:'pucv',
-  udec:'udec',uah:'uah',ula:'ulagos',ucm:'ucm',
+  udec:'udec',uah:'uah',ula:'ulagos',ucm:'ucm',ufro:'ufro',uautonoma:'uautonoma',
   uv:{porCarrera:[[/^UV-INGENIERIA-(CIVIL-)?INFORMATICA$|^Ingeniería (Civil |en )Informática/,'uv-informatica']]},
   fen:{porCarrera:[
     // `carrera` guarda la clave de la malla (IC, UCH-CA-2026); el nombre queda por si acaso.
