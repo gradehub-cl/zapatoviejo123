@@ -341,7 +341,7 @@ returns integer language sql immutable set search_path = '' as $$ select 10; $$;
 
 create or replace function public.ramo_finales_escala_valida(p_tenant text)
 returns boolean language sql immutable set search_path = '' as $$
-  select p_tenant is not null and p_tenant ~ '^[a-z]{2,12}$' and p_tenant <> 'usm';
+  select p_tenant is not null and p_tenant ~ '^[a-z]{2,12}$' and p_tenant <> 'usm' and p_tenant not like 'pe%';
 $$;
 
 -- «2026-1», «2026-2», «TAV 2027» o «Verano 2027» → código del servidor.
