@@ -61,7 +61,6 @@ function agendaPendientesHTML(items,ahora=new Date()){
     </div>
   </section>`;
   function filaPendiente(p){return p.tipo==='recorregir'?`<article class="ag-recorreccion-row">
-      <span class="ag-recorreccion-mark" aria-hidden="true"></span>
       <button type="button" data-agenda-action="ver-pendiente" data-ramo-id="${esc(p.ramo.id)}" data-cat-id="${esc(p.cat.id)}" data-nota-id="${esc(p.nota.id)}"
         style="min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--fg);text-align:left;font:inherit">
         <strong>${esc(p.nombre)}</strong><span>${esc(p.ramo.nombre)}${p.fecha?` · ${esc(fechaTexto(p))}`:''}</span>
@@ -69,7 +68,6 @@ function agendaPendientesHTML(items,ahora=new Date()){
       <button type="button" data-agenda-action="resolver-recorreccion" data-ramo-id="${esc(p.ramo.id)}" data-cat-id="${esc(p.cat.id)}" data-nota-id="${esc(p.nota.id)}" style="min-height:44px">Ya la mandé</button>
     </article>`:`<button type="button" class="ag-row" data-agenda-action="${accion(p)}"
       data-ramo-id="${esc(p.ramo.id)}" data-cat-id="${esc(p.cat.id)}" data-nota-id="${esc(p.nota?.id||'')}">
-      <span class="ag-row-bar" style="background:${esc(p.ramo.color||'var(--primary)')}" aria-hidden="true"></span>
       <div class="ag-row-main">
         <div class="ag-row-top">${(c=>c
           // Sin fecha, pero compañeros ya la tienen (3+) o la reportaron (1-2):
@@ -78,7 +76,7 @@ function agendaPendientesHTML(items,ahora=new Date()){
           :`<span class="ag-row-when">${etiqueta(p)}</span>${p.fecha?`<span class="ag-row-date">${esc(fechaTexto(p))}</span>`:''}`
         )(p.tipo==='sin-fecha'?fechaCompartida(p.ramo,p.cat,null,p.cat):null)}</div>
         <div class="ag-row-name">${esc(p.nombre)}</div>
-        <div class="ag-row-sub">${esc(p.ramo.nombre)}</div>
+        <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(p.ramo.color||'var(--primary)')}" aria-hidden="true"></span>${esc(p.ramo.nombre)}</div>
       </div>
       <span class="chevron-r" aria-hidden="true">›</span>
     </button>`;}
