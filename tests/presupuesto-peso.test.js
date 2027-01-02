@@ -265,7 +265,8 @@ const TOPES={
 // +0,2 KB (2-1-2027): cada plan del armador guarda con qué ajustes se armó.
 // +1 KB (2-1-2027): lo mismo de data.js, la UBB y la UPLA.
 // +0,6 KB (2-1-2027): lo mismo de data.js, mallas leídas de los PDF.
-const TOPE_AL_ABRIR=794.5*KB;
+// +0,5 KB (2-1-2027): palabras de evaluaciones de doce universidades y bloques horarios de cinco.
+const TOPE_AL_ABRIR=795*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

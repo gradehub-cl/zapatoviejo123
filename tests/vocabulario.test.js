@@ -128,8 +128,14 @@ chk('su ejemplo del editor también dice Prueba', llamar('ejemploEvaluacion','ua
 
 console.log('\n=== Cada universidad con documentos propios recibe sus palabras ===');
 // Salen de programas y syllabus de cada una (VOCABULARIO_EVALUACION_POR_TENANT).
-const esperadas = { udd: ['Certamen 1', 'Control de lectura'], udp: ['Solemne 1', 'Control 1'], usm: ['Certamen 1', 'Certamen Global'], usach: ['PEP 1', 'Prueba parcial'], uach: ['Prueba 1', 'Control parcial'] };
-const ejemplos = { udd: 'Certamen', udp: 'Solemne', usm: 'Certamen', usach: 'PEP', uach: 'Prueba' };
+const esperadas = { udd: ['Certamen 1', 'Control de lectura'], udp: ['Solemne 1', 'Control 1'], usm: ['Certamen 1', 'Certamen Global'], usach: ['PEP 1', 'Prueba parcial'], uach: ['Prueba 1', 'Control parcial'],
+  udec: ['Certamen 1', 'Test 1'], ust: ['Prueba solemne 1'], uss: ['Prueba solemne 1', 'Prueba solemne recuperativa'], ubo: ['Evaluación solemne 1'],
+  pucv: ['Prueba de cátedra 1', 'Control 1'], ubio: ['Certamen 1', 'Test 1'], ucsc: ['Certamen 1', 'Informe de lectura'], utal: ['Evaluación parcial 1'],
+  uautonoma: ['Evaluación regular 1'], aiep: ['Evaluación parcial 1'], utem: ['Prueba 1'], ucm: ['Prueba escrita 1', 'Control bibliográfico'] };
+const ejemplos = { udd: 'Certamen', udp: 'Solemne', usm: 'Certamen', usach: 'PEP', uach: 'Prueba', udec: 'Certamen', ust: 'Prueba solemne', uss: 'Prueba solemne',
+  ubo: 'Evaluación solemne', pucv: 'Prueba de cátedra', ubio: 'Certamen', ucsc: 'Certamen', utal: 'Evaluación parcial', uautonoma: 'Evaluación regular',
+  aiep: 'Evaluación parcial', utem: 'Prueba', ucm: 'Prueba escrita' };
+chk('el vocabulario cargado es exactamente el que se revisa acá', JSON.stringify(Object.keys(val('VOCABULARIO_EVALUACION_POR_TENANT')).sort()) === JSON.stringify(Object.keys(esperadas).sort()));
 for (const [t, nombres] of Object.entries(esperadas)) {
   const sug = llamar('sugerenciasEvaluacion', t);
   chk(`${t} ofrece ${nombres.join(' y ')}`, nombres.every(n => sug.includes(n)));

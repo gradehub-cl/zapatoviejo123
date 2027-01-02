@@ -34,13 +34,12 @@ function armadorManualTabla(estado=S){
   return bloquesHorarioDe(estado.tenant,estado.carrera)||armadorBloquesGenericos();
 }
 // Un plan guardado recuerda con qué tabla se armó (`tabla`). Si la U estrena
-// tabla (UDP, USACH, USM, UCSC y PUCV el 2026-12-19; antes usaban bloques de
-// una hora) o la persona cambia de carrera, el módulo 3 ya no es la misma
-// hora: cada bloque pasa al de la tabla nueva que más se le cruza, para que la
-// clase siga a la misma hora. Los planes sin `tabla` son anteriores al
-// 2026-12-16 y se armaron con la tabla de ese día. Función pura: devuelve el
-// mismo plan si no hay nada que mover.
-const ARMADOR_TABLAS_NUEVAS_19_12=new Set(['udp','usach','usm','ucsc','pucv']);
+// tabla o la persona cambia de carrera, el módulo 3 ya no es la misma hora:
+// cada bloque pasa al de la tabla nueva que más se le cruza, para que la clase
+// siga a la misma hora. Los planes sin `tabla` son anteriores al 2026-12-16:
+// fuera de las tablas que existían ese día, se armaron con bloques de una
+// hora. Función pura: devuelve el mismo plan si no hay nada que mover.
+const ARMADOR_TABLAS_16_12=new Set(['uc','uchile-fen','uchile','udd','uandes']);
 function armadorManualTablaPorClave(clave){
   if(clave==='horas')return armadorBloquesGenericos();
   const t=typeof BLOQUES_HORARIO!=='undefined'&&Object.prototype.hasOwnProperty.call(BLOQUES_HORARIO,clave)?BLOQUES_HORARIO[clave]:null;
@@ -49,7 +48,7 @@ function armadorManualTablaPorClave(clave){
 function armadorManualPlanAlDia(g,estado=S){
   if(!g||!g.manual||!Array.isArray(g.bloques)||!estado||!estado.tenant)return g;
   const nueva=armadorManualTabla(estado);
-  const vieja=g.tabla||(ARMADOR_TABLAS_NUEVAS_19_12.has(nueva.clave)?'horas':nueva.clave);
+  const vieja=g.tabla||(ARMADOR_TABLAS_16_12.has(nueva.clave)?nueva.clave:'horas');
   if(vieja===nueva.clave)return g;
   const antes=armadorManualTablaPorClave(vieja);
   if(!antes)return g;

@@ -77,6 +77,25 @@ chk('UDP, USACH, USM, UCSC y PUCV con sus tablas (2026-12-19)',()=>{
   assert.equal(pucv.porConfirmar,true);assert.equal(pucv.bloques[0].inicio,'08:50');assert.equal(pucv.bloques.at(-1).fin,'22:50');
   pucv.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));
 });
+chk('UdeC, UAH, ULagos, UCM e Informática UV con sus tablas (2027-01-02)',()=>{
+  const udec=run('bloquesHorarioDe("udec")');
+  assert.equal(udec.bloques.length,13);udec.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),45));
+  assert.equal(udec.bloques[0].inicio,'08:15');assert.equal(udec.bloques[12].fin,'21:00');
+  const uah=run('bloquesHorarioDe("uah")');
+  assert.equal(uah.bloques.length,8);uah.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),80));
+  const ul=run('bloquesHorarioDe("ula")');
+  assert.equal(ul.bloques.length,17);assert.equal(ul.bloques[10].inicio,'18:15');
+  const ucm=run('bloquesHorarioDe("ucm")');
+  assert.equal(ucm.porConfirmar,true);ucm.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),60));
+  assert.equal(run('bloquesHorarioDe("uv","UV-INGENIERIA-CIVIL-INFORMATICA").bloques.length'),6);
+  assert.equal(run('bloquesHorarioDe("uv","Ingeniería en Informática").clave'),'uv-informatica');
+  assert.equal(run('bloquesHorarioDe("uv","UV-DERECHO")'),null,'solo Informática tiene muestra');
+  assert.equal(run('bloquesHorarioDe("uv","UV-INGENIERIA-INFORMACION-CONTROL-GESTION")'),null);
+});
+chk('cada clave de BLOQUES_HORARIO_POR_TENANT es una universidad que existe',()=>{
+  for(const t of run('Object.keys(BLOQUES_HORARIO_POR_TENANT)'))assert.ok(run(`Object.prototype.hasOwnProperty.call(TENANTS,${JSON.stringify(t)})`),t);
+  for(const t of run('Object.keys(VOCABULARIO_EVALUACION_POR_TENANT)'))assert.ok(run(`Object.prototype.hasOwnProperty.call(TENANTS,${JSON.stringify(t)})`),t);
+});
 chk('el editor nombra los bloques USM como los conocen («1-2»)',()=>{
   const usm=run('opcionesBloquesEditor("usm")');
   assert.ok(usm.solos.some(o=>o.valor==='08:15|09:25'&&o.texto==='1-2 · 08:15–09:25'));
