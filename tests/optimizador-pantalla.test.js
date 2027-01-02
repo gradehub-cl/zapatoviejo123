@@ -373,6 +373,56 @@ console.log('\nSin horario: la malla al final y los cambios de a dos (2-1-2027)'
   ctx.__o=original;run('mallaDeCarrera=__o');
 }
 
+(async()=>{
+console.log('\nUn OFG por área: el armador prueba todos sus cursos (2-1-2027)');
+{
+  const pausa=()=>new Promise(r=>setTimeout(r,5)),original=ctx.proximoCliente;
+  // TST2001 topa, TST2002 alarga la semana, TST2003 y TST2004 calzan a la misma hora; TST1001 ya está en la lista.
+  const arte=[sec('TST2001',1,['L','W'],2),sec('TST2002',1,['V'],3),sec('TST2003',1,['L'],3),sec('TST2003',2,['V'],6),sec('TST2004',1,['L'],3,{vacantes_disponibles:5}),sec('TST1001',9,['L'],3)];
+  let falla=false,pedidos=0;
+  ctx.__cliente={rpc:async n=>n==='catalogo_uc_secciones_area'?(pedidos++,falla?{error:{}}:{data:arte}):{data:n==='catalogo_uc_areas_publicas'?[{area:'Artes'},{area:'Humanidades'}]:[]}};
+  run('proximoCliente=()=>__cliente');
+  const base=()=>[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],4)],con=async aj=>{armar(base(),aj);await pausa();return run('proximoResultadoActual()');};
+  let d=armar(base(),"{areas:['Artes']}");
+  chk('mientras llegan sus cursos, arma el resto y lo dice',d.resultado.combinaciones[0].ramos.length===2&&/Buscando los OFG de Artes/.test(run('optFaltaHTML()')));
+  await pausa();d=run('proximoResultadoActual()');
+  const c=d.resultado.combinaciones[0],o=c.ramos.find(r=>r.ofg);
+  chk('usa el que mejor calza, con su sigla y su nombre',o?.sigla==='TST2003'&&o.nombre==='Ramo TST2003'&&o.secciones.length===1&&o.secciones[0].seccion===1&&c.ramos.length===3);
+  chk('bloques, orden y avisos llevan la sigla del curso, no la del área',c.bloques.some(b=>b.sigla==='TST2003')&&!/OFG:/.test(JSON.stringify([c.bloques,c.apuro,c.avisos])));
+  chk('dice qué curso usa y cuál más está a esa hora',/Para el OFG de Artes, este horario usa Ramo TST2003 \(TST2003\)\. A la misma hora también está Ramo TST2004/.test(texto(run('optTomaHTML(proximoResultadoActual().resultado.combinaciones[0],proximoResultadoActual().resultado)'))));
+  chk('no cuenta los que ya tiene',run("proximoUnidades().find(u=>u.area).join()")==='OFG:ARTES,TST2001,TST2002,TST2003,TST2004');
+  chk('en la lista se llama «Un OFG de Artes», nunca comodín',/Un OFG de Artes/.test(run('optAreaListaHTML(()=>"")'))&&!/comod/i.test(run('optAreaListaHTML(()=>"")+optAreaElegirHTML()')));
+  // Queda en el borrador del equipo; el plan guardado lleva el curso.
+  const b=run('JSON.parse(JSON.stringify(proximoBorrador()))');
+  chk('el borrador recuerda el área',b.areas.join()==='Artes'&&!b.ramos.some(r=>/OFG|TST2/.test(r.sigla)));
+  // Se llena: se busca otro.
+  run(`_proximo.llenas.set(${o.secciones[0].nrc},{sigla:'TST2003'})`);
+  chk('si se llena, pasa a otro curso',run('proximoResultadoActual()').resultado.combinaciones[0].ramos.find(r=>r.ofg).sigla==='TST2004');
+  // Fijar una sección es quedarse con ese curso.
+  await con("{areas:['Artes']}");run("proximoCambiarAjuste('fija','TST2002|nrc:"+arte[1].nrc+"')");
+  chk('fijar lo deja como un ramo suyo',run('_proximo.areas.length')===0&&run("_proximo.ramos.at(-1).sigla")==='TST2002'&&run('proximoResultadoActual()').resultado.combinaciones[0].ramos.some(r=>r.sigla==='TST2002'));
+  // Con menos ramos que candidatos y el candado en el área.
+  d=await con("{areas:['Artes'],cuantos:2,seguros:new Set(['OFG:ARTES'])}");
+  chk('con candado va en todas las opciones',d.resultado.combinaciones.length>0&&d.resultado.combinaciones.every(x=>x.ramos.length===2&&x.ramos.some(r=>r.ofg)));
+  // Nada calza: se explica con el nombre y se puede sacar.
+  armar([sec('TST1001',1,['L','W','V'],3),sec('TST1002',1,['L','W'],2)],"{areas:['Artes'],hasta:5}");await pausa();
+  const h=mensaje(run('proximoResultadoActual()'));
+  chk('sin salida nombra el OFG y ofrece sacarlo',/Dejar un OFG de Artes para otro semestre/.test(texto(h))&&!/OFG:ARTES/.test(texto(h))&&botones(h).some(x=>x[0]==='quitar|OFG:ARTES'));
+  run("optSoltar('quitar|OFG:ARTES')");
+  chk('y el botón lo saca',run('_proximo.areas.length')===0&&run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Falla la red: el resto se arma igual.
+  falla=true;run('_optAreaDatos.clear()');d=await con("{areas:['Humanidades']}");const n=pedidos;run('proximoResultadoActual()');
+  chk('si no llega, arma el resto, lo dice y no insiste solo',d.resultado.combinaciones.length>0&&/No alcanzamos a traer los OFG de Humanidades/.test(run('optFaltaHTML()'))&&pedidos===n);
+  // Los planes se guardan solos: sin los cursos del área, el horario va sin el OFG y no puede pisar el plan.
+  const solo=()=>{run("_proximo.base=null;_proximo.estadoHorarios='listo';proximoSoltarReloj();proximoAutoguardar()");const puso=!!run('_proximo.reloj');
+    run("_gh=proximoGuardarHorario;__n=0;proximoGuardarHorario=()=>{__n++};_proximo.dueno=proximoDueno();_proximo.tenant=S.tenant;_proximo.periodo=proximoPeriodo();_proximo.reloj=1;proximoGuardarPendiente();proximoGuardarHorario=_gh");return [puso,run('__n')].join();};
+  chk('sin los cursos del área no se guarda solo',solo()==='false,0');
+  falla=false;run('_optAreaDatos.clear()');await con("{areas:['Artes']}");
+  chk('y con ellos sí',solo()==='true,1');run('proximoSoltarReloj()');
+  ctx.__o=original;run('proximoCliente=__o;_optAreaDatos.clear()');
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
+})();
 })();
