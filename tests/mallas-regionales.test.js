@@ -1,0 +1,91 @@
+// Mallas de universidades regionales y técnicas cargadas en tandas desde las
+// fichas públicas de cada carrera (docs/mallas-<u>.md). Lo que no puede pasar:
+// que una carrera prometa una malla que no está, que sobre una malla que nadie
+// declara, que el archivo no se pida o no se publique, que entren electivos,
+// repetidos o restos de la página, o que una malla se cruce a otra universidad.
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const raiz=__dirname+'/../';
+const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},
+  addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},
+  querySelector(){return null},querySelectorAll(){return []},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}});
+const scripts=[];
+const ctx={console,setTimeout(){return 1},clearTimeout(){},
+  window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},
+  document:{getElementById:el,createElement:el,addEventListener(){},documentElement:el(),body:el(),
+    head:{appendChild:s=>scripts.push(s)},querySelector(){return null},querySelectorAll(){return []}},
+  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{hash:'',pathname:'/'},history:{replaceState(){}}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+const deploy=fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8');
+
+// Universidad: cuántas mallas, carreras que siguen sin malla y ramos puntuales
+// copiados a mano de la ficha [código, semestre, ramo].
+const ESPERADO={
+  uv:{mallas:67,sin:['Administración Pública'],casos:[
+    ['UV-ENFERMERIA',6,null],
+    ['UV-LICENCIATURA-FISICA-ASTRONOMIA',4,'Astronomía General'],
+    ['UV-LICENCIATURA-FISICA-ASTRONOMIA',7,'Laboratorio de Astronomía'],
+    ['UV-MEDICINA-VETERINARIA',5,'Bases Económicas y Administrativas en Medicina Veterinaria'],
+    ['UV-MEDICINA',13,'Internado de Pediatría'],
+    ['UV-CINE',4,'Taller de Guión 2']]},
+  utem:{mallas:31,sin:['Ingeniería Civil Matemática'],casos:[
+    ['UTEM-QUIMICA-INDUSTRIAL',1,'Química General I'],
+    ['UTEM-QUIMICA-INDUSTRIAL',9,'Radioquímica']]},
+  ucsc:{mallas:43,sin:['Ingeniería Civil Electrónica'],casos:[
+    ['UCSC-DERECHO',1,'Derecho Romano I'],
+    ['UCSC-DERECHO',4,'Fundamentos Teológicos'],
+    ['UCSC-MEDICINA',13,'Internado de Urgencia'],
+    ['UCSC-LICENCIATURA-HISTORIA',2,'América Siglo XIX']]},
+  utal:{mallas:43,sin:['Interpretación y Formación Musical'],casos:[
+    ['UTAL-MEDICINA',9,'Ginecología y Obstetricia'],
+    ['UTAL-MEDICINA',11,'Internado de Cirugía'],
+    ['UTAL-FONOAUDIOLOGIA',2,'Psicolingüística'],
+    ['UTAL-ODONTOLOGIA',5,'Clínica Integral de la Infancia y Adolescencia I'],
+    ['UTAL-DERECHO',1,'Derecho Político']]},
+  uach:{mallas:77,sin:['Interpretación Musical Superior'],casos:[
+    ['UACH-MEDICINA',5,'Patología Molecular'],
+    ['UACH-MEDICINA',14,'Internado de Psiquiatría'],
+    ['UACH-TECNOLOGIA-MEDICA-IMAGENOLOGIA-FISICA-MEDICA',9,'Radioterapia'],
+    ['UACH-INGENIERIA-CIVIL-INFORMATICA',8,'Ciberseguridad Aplicada']]},
+};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const siglasFijas=new Set(['BIM','ERP']);
+let total=0;
+for(const [u,e] of Object.entries(ESPERADO)){
+  const U=u.toUpperCase(),antes=scripts.length;
+  run(`cargarMallasUC('${u}')`);
+  assert.equal(scripts.length,antes+1,u+': pide su archivo al elegir la universidad');
+  assert.ok(scripts[antes].src.startsWith(`mallas-${u}.js`),u+': '+scripts[antes].src);
+  assert.ok(deploy.includes(` mallas-${u}.js `),`deploy.yml publica mallas-${u}.js`);
+  vm.runInContext(fs.readFileSync(raiz+`mallas-${u}.js`,'utf8'),ctx);
+  const M=run(`MALLAS_${U}_EXTRA`),lista=run(`CARRERAS_DECLARABLES.${u}`);
+  const declaradas=lista.filter(c=>c.malla);
+  assert.deepEqual([...declaradas.map(c=>c.malla)].sort(),Object.keys(M).sort(),u+': cada malla tiene su carrera y al revés');
+  assert.equal(new Set(declaradas.map(c=>c.malla)).size,declaradas.length,u+': sin mallas compartidas');
+  assert.equal(new Set(lista.map(c=>c.n)).size,lista.length,u+': sin nombres de carrera repetidos');
+  assert.equal(declaradas.length,e.mallas,u+': cantidad de mallas');
+  if(e.sin)assert.deepEqual([...lista.filter(c=>!c.malla).map(c=>c.n)],e.sin,u+': carreras sin malla');
+  for(const c of declaradas){
+    assert.ok(c.malla.startsWith(U+'-')&&c.malla.length<=80,'código: '+c.malla);
+    const m=M[c.malla],sems=Object.keys(m).map(Number),ramos=Object.values(m).flat();
+    assert.ok(ramos.length>=6,c.malla+': trae ramos');
+    assert.ok(Math.max(...sems)<=(c.semestres||10),c.malla+': ningún semestre pasa la duración');
+    assert.ok(sems.every(s=>m[s].length&&m[s].length<=12),c.malla+': semestres de tamaño razonable');
+    assert.equal(new Set(ramos.map(norm)).size,ramos.length,c.malla+': sin repetidos');
+    for(const r of ramos){
+      assert.ok(r.length>1&&r.length<=160&&r===r.normalize('NFC').trim(),c.malla+': '+r);
+      assert.doesNotMatch(r,/\s{2}|[*|_<>]|^[a-z]/,c.malla+' trae restos de la página: '+r);
+      assert.doesNotMatch(r,/^(electiv|optativ|minor\b|cfg\b|cr[eé]ditos|total|semestre|a[nñ]o \d|descargar|malla)/i,c.malla+': no es un ramo: '+r);
+      if(/[A-ZÁÉÍÓÚÑ]{7}/.test(r))assert.ok(siglasFijas.has(r),c.malla+': quedó en mayúsculas: '+r);
+    }
+  }
+  for(const [cod,s,ramo] of e.casos){
+    assert.ok(M[cod],'existe '+cod);
+    if(ramo)assert.ok(M[cod][s].includes(ramo),`${cod} ${s}.°: ${ramo}`);
+    assert.ok(run(`mallaDeCarrera('${u}','${cod}')`),u+': el cargador encuentra '+cod);
+    assert.equal(run(`mallaDeCarrera('uandes','${cod}')`),null,cod+' no se cruza con otra universidad');
+  }
+  total+=declaradas.length;
+}
+console.log(`OK mallas regionales: ${total} mallas de ${Object.keys(ESPERADO).length} universidades`);
