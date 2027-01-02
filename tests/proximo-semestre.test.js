@@ -354,6 +354,14 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   run('proximoGuardarHorario(0)');
   chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Plan A»'));
   chk('lo que se guarda pasa el saneo tal cual',JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
+  // A qué no va: marca opcional en los bloques del plan.
+  {
+    const c="(proximoResultadoActual().resultado.combinaciones[0])",marca=`({...${c},bloques:${c}.bloques.map(b=>b.sigla==='TST5002'?{...b,noVoy:true}:b)})`;
+    const no=plano(run(`copiarHorariosGuardados([{...S.horariosGuardados[0],bloques:${marca}.bloques}])`))[0];
+    chk('el saneo conserva «No vas», y solo donde está',no.bloques.filter(b=>b.noVoy).length===2&&no.bloques.every(b=>!b.noVoy||b.sigla==='TST5002')&&!g[0].bloques.some(b=>'noVoy' in b));
+    chk('las mismas secciones yendo a otras clases son otro horario',run(`proximoGuardadoDe(${c},'${periodo}')`)!==null&&run(`proximoGuardadoDe(${marca},'${periodo}')`)===null);
+    chk('abrir el plan recuerda a qué no va',JSON.stringify(plano(run(`proximoAceptaDe({bloques:${marca}.bloques})`)))==='{"TST5002":{"cat":"no"}}'&&run('JSON.stringify(proximoAceptaDe(S.horariosGuardados[0]))')==='{}');
+  }
   // Plan B, fijar y horas bloqueadas (Lucas, 2026-12-20).
   chk('guarda el plan B: la otra sección de TST5001 no topa con TST5002',(g[0].ramos[0].planB||[]).length===1&&g[0].ramos[0].planB[0].nrc===7002&&/\d\d:\d\d/.test(g[0].ramos[0].planB[0].cuando)&&!g[0].ramos[1].planB);
   chk('un horario viejo sin plan B se sanea igual (campo opcional)',!('planB' in plano(run("copiarHorariosGuardados([{...S.horariosGuardados[0],ramos:S.horariosGuardados[0].ramos.map(({planB,...r})=>r)}])"))[0].ramos[0]));

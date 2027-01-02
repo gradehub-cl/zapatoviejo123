@@ -955,10 +955,16 @@ function proximoPreferencias(p=_proximo){
 // la oferta cargada y solo aparecen si hay más de uno. Quedan en el equipo
 // (armadorRecordar), no en la cuenta.
 function proximoHayAjustes(p=_proximo){return !!(p.diasLibres.size||p.desde||p.hasta||p.campus.size||p.formato.size||p.bloqueos.size||p.topes||Object.keys(p.acepta).length||p.prioridad||Object.keys(p.fijas).length);}
-// A qué clases puede faltar si topan: `acepta` guarda solo lo que cambió, por ramo
-// o en '*' (todos, también los que agregue después). De partida, las ayudantías.
+// A qué va a ir: `acepta` guarda solo lo que cambió, por ramo o en '*' (todos, también
+// los que agregue después). false: va; true: va si no topa; 'no': no va (2-1-2027).
+// De partida va a todo, y a las ayudantías si no topan.
 function proximoAcepta(sigla,tipo,p=_proximo){return p.acepta[sigla]?.[tipo]??p.acepta['*']?.[tipo]??tipo==='ayu';}
-function proximoAceptaTodo(tipo,p=_proximo,siglas=p.ramos.map(r=>r.sigla)){return siglas.length?siglas.every(s=>proximoAcepta(s,tipo,p)):proximoAcepta('*',tipo,p);}
+function proximoNoVa(b,p=_proximo){return proximoAcepta(b.sigla,armadorTipoTope(b),p)==='no';}
+// Un plan guardado trae marcado en sus bloques a qué no va.
+function proximoAceptaDe(g,p={acepta:{}}){
+  for(const b of g.bloques||[])if(b.noVoy)p={...p,acepta:proximoAceptaCon(p,b.sigla,armadorTipoTope(b),'no')};
+  return p.acepta;
+}
 function proximoAceptaCon(p,sigla,tipo,si){
   const a=JSON.parse(JSON.stringify(p.acepta));
   // Marcar «Todos» manda sobre lo que tenía cada ramo.
@@ -1012,9 +1018,8 @@ function proximoCambiarAjuste(tipo,valor){
   else if(tipo==='todoformato')p.formato=new Set();
   else if(tipo==='topes')p.topes=valor?1:0;
   else if(tipo==='topa'){
-    // «Todos» da vuelta lo que muestra: no cuenta los ramos sin ese tipo de clase.
-    const [s,t]=String(valor).split('|'),b=s==='*'?document.querySelector?.(`[data-valor="*|${t}"]`)?.getAttribute?.('aria-checked'):null;
-    p.acepta=proximoAceptaCon(p,s,t,b?b!=='true':!(s==='*'?proximoAceptaTodo(t):proximoAcepta(s,t)));
+    const [s,t,v]=String(valor).split('|');
+    p.acepta=proximoAceptaCon(p,s,t,v==='no'?v:v==='topa');
   }
   else if(tipo==='prioridad')p.prioridad=valor||'';
   else if(tipo==='cuantos')p.cuantos=n;
@@ -1365,15 +1370,15 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null,etiqueta=null,bl
     for(const d of dias){
       const aca=bloques.filter(b=>b.dia===d&&b.modulo===m);
       if(!aca.length){filas+=bloq&&bloq.has(d+m)?'<td class="px-bloqueada"><span class="px-oculto">Hora bloqueada</span></td>':'<td></td>';continue;}
-      const clase=`${aca.some(b=>b.fijo)?'px-fija':'px-ayu'}${aca.length>1?' px-tope':''}`;
-      if(!grande&&orden){filas+=`<td class="${clase} px-con-color">${aca.map(b=>`<span class="px-m ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' px-m-ayu'}">${rotulo(b)}</span>`).join('')}</td>`;continue;}
-      if(!grande){filas+=`<td class="${clase}">${aca.map(b=>rotulo(b)).join('<br>')}</td>`;continue;}
-      filas+=`<td class="${clase}">${aca.map(b=>`<span class="px-bloque ${proximoClaseColor(b.sigla,orden)}"><span class="px-b-sigla">${rotulo(b)}</span><span class="px-b-tipo">${tipo(b,aca.length>1)}</span></span>`).join('')}${aca.length>1?'<span class="px-oculto">Tope</span>':''}</td>`;
+      const clase=`${aca.some(b=>b.fijo&&!b.noVoy)?'px-fija':'px-ayu'}${aca.length>1?' px-tope':''}`;
+      if(!grande&&orden){filas+=`<td class="${clase} px-con-color">${aca.map(b=>`<span class="px-m ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' px-m-ayu'}${b.noVoy?' px-no-voy':''}">${rotulo(b)}${b.noVoy?'<span class="px-oculto">, no vas</span>':''}</span>`).join('')}</td>`;continue;}
+      if(!grande){filas+=`<td class="${clase}">${aca.map(b=>b.noVoy?`<span class="px-m px-no-voy">${rotulo(b)}<span class="px-oculto">, no vas</span></span>`:rotulo(b)).join('<br>')}</td>`;continue;}
+      filas+=`<td class="${clase}">${aca.map(b=>`<span class="px-bloque ${proximoClaseColor(b.sigla,orden)}${b.noVoy?' px-no-voy':''}"><span class="px-b-sigla">${rotulo(b)}</span><span class="px-b-tipo">${tipo(b,aca.length>1||b.noVoy)}${b.noVoy?' · No vas':''}</span></span>`).join('')}${aca.length>1?'<span class="px-oculto">Tope</span>':''}</td>`;
     }
     filas+='</tr>';
   }
   return `<table class="px-grilla${grande?' px-grilla-grande':''}"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${grande?nombreDia[d]:(d==='W'?'Mi':nombreDia[d].slice(0,2))}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>
-    <p class="px-leyenda"><span><i class="px-fija" aria-hidden="true"></i>Cátedra, laboratorio o taller</span>${bloques.some(b=>!b.fijo)?'<span><i class="px-ayu" aria-hidden="true"></i>Ayudantía</span>':''}${filas.includes(' px-tope')?'<span><i class="px-tope" aria-hidden="true"></i>Tope</span>':''}</p>`;
+    <p class="px-leyenda"><span><i class="px-fija" aria-hidden="true"></i>Cátedra, laboratorio o taller</span>${bloques.some(b=>!b.fijo)?'<span><i class="px-ayu" aria-hidden="true"></i>Ayudantía</span>':''}${filas.includes(' px-no-voy')?'<span><i class="px-no-voy" aria-hidden="true"></i>No vas</span>':''}${filas.includes(' px-tope')?'<span><i class="px-tope" aria-hidden="true"></i>Tope</span>':''}</p>`;
 }
 function proximoAvisoHorario(a){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
@@ -1771,8 +1776,9 @@ function proximoGuardados(){
 function proximoFirma(c){return (c.ramos||[]).map(r=>r.sigla+':'+(r.secciones?.[0]?.nrc??r.nrc)).sort().join('|');}
 function proximoGuardadoDe(c,periodo){
   if(!c)return null;
-  const firma=proximoFirma(c);
-  return proximoGuardados().find(g=>g.periodo===periodo&&proximoFirma(g)===firma)||null;
+  // Mismas secciones, pero yendo a otras clases, es otro horario.
+  const de=x=>proximoFirma(x)+(x.bloques||[]).filter(b=>b.noVoy).map(b=>b.sigla+b.dia+b.modulo).sort(),firma=de(c);
+  return proximoGuardados().find(g=>g.periodo===periodo&&de(g)===firma)||null;
 }
 function proximoGuardadoVisto(){
   return _proximo.guardado?proximoGuardados().find(g=>g.id===_proximo.guardado)||null:null;
@@ -1834,7 +1840,7 @@ function proximoGuardarHorario(i,enPlan=null){
       seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,profesores:(r.secciones[0].profesores||[]).slice(0,3),
       otras:r.secciones.slice(1,6).map(o=>({seccion:o.seccion,nrc:o.nrc})),
       ...(planB[r.sigla]?{planB:planB[r.sigla].map(o=>({seccion:o.seccion,nrc:o.nrc,cuando:o.cuando}))}:{})})),
-    bloques:c.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:String(b.tipo||''),fijo:!!b.fijo})),
+    bloques:c.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:String(b.tipo||''),fijo:!!b.fijo,...(b.noVoy?{noVoy:true}:{})})),
     diasFijos:c.diasFijos,ventanas:c.ventanas,
     // Rearmado tras llenarse una sección: lo ya inscrito sigue marcado.
     ...(_proximo.rearme?.inscritos.length?{inscritos:_proximo.rearme.inscritos.slice()}:{}),
@@ -1871,7 +1877,7 @@ function proximoAbrirGuardado(id){
   // Un plan que salió de los candidatos de ahora no borra los demás.
   if(!((proximoCuantos()||proximoGrupos().length)&&g.ramos.every(r=>_proximo.ramos.some(x=>x.sigla===r.sigla))))
     Object.assign(_proximo,{ramos:g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||''})),cuantos:null,seguros:new Set()});
-  Object.assign(_proximo,{armando:0,diasLibres:new Set(g.diasLibres||[]),desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,acepta:{},prioridad:'',rearme:null});
+  Object.assign(_proximo,{armando:0,diasLibres:new Set(g.diasLibres||[]),desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,acepta:proximoAceptaDe(g),prioridad:'',rearme:null});
   _proximo.opcion=0;_proximo.recien={id:g.id,firma:JSON.stringify(proximoBorrador())};
   if(veniaAMano)abrirProximoSemestre(true);
   if(typeof track==='function')track('proximo_horario_abierto',{ancho:_proximo.paso==='todo'});
@@ -2086,6 +2092,11 @@ async function cargarHorarioGuardado(){
       const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas:suyas.length?suyas
         :plan.bloques.filter(b=>b.sigla===r.sigla).map(b=>({dia:b.dia,mod:b.modulo,tipo:TIPOS_BUSCACURSOS[b.tipo]||'',sala:''}));
       return {nombre:r.nombre||r.sigla,sigla:r.sigla,seccion:r.seccion,horario:bloquesDeCeldasHorario(S.tenant,celdas)};
+    });
+    // A lo que marcó «No voy» queda igual en su semana.
+    plan.ramos.forEach((r,i)=>{
+      const no=new Set(plan.bloques.filter(b=>b.noVoy&&b.sigla===r.sigla).map(armadorTipoTope));
+      if(no.size)for(const b of lista[i].horario||[])if(no.has(esAyudantiaHorario(b)?'ayu':/^(lab|tal|pr[aá]|ter)/i.test(b.tipo||'')?'lab':'cat'))b.noVoy=true;
     });
     const puestos=agregarRamosPropuestos(lista);
     save();

@@ -82,7 +82,7 @@ function optTurno(){
 }
 function optOpinionesPor(siglas){return Object.fromEntries(siglas.map(s=>[s,_optOpiniones.get(S.tenant+'|'+s)||[]]));}
 function optPreferencias(plan=_proximo){
-  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,acepta:optAcepta(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
+  return {...proximoPreferencias(plan),...optEleccion(plan),maxTopes:plan.topes||0,acepta:optAcepta(plan),noVoy:optNoVoy(plan),prioridad:plan.prioridad,turno:optTurno(),maximo:5,
     opiniones:optOpinionesPor(plan.ramos.map(r=>r.sigla)),
     cerca:plan.rearme&&plan.rearme.movidos&&!plan.rearme.cambia?plan.rearme.original:null};
 }
@@ -166,7 +166,7 @@ function optimizarParaArmador(filas,siglas){
 // Qué cambiar si se llena cada ramo de una opción. Solo de la que se mira.
 function optSiLlena(c){
   if(!_optMemo.siLlena||!c||!c.rol)return {};
-  const k=proximoFirma(c);
+  const k=proximoFirma(c)+JSON.stringify(_proximo.acepta);
   if(!_optMemo.siLlena.has(k))_optMemo.siLlena.set(k,optimizarSiSeLlena(_optMemo.filas,c,{...optPreferencias(),cerca:null},_proximo.rearme?.inscritos||[]));
   return _optMemo.siLlena.get(k);
 }
@@ -174,15 +174,15 @@ function optSiLlena(c){
 // ── Por qué esta opción ─────────────────────────────────────────────────────
 function optHoras(h){const m=Math.round(h*60/5)*5;return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+m%60:''}`;}
 function optDiasSinClases(c){
-  const con=new Set(c.bloques.filter(b=>b.fijo).map(b=>b.dia)),nombres=Object.fromEntries(DIAS_HORARIO);
+  const con=new Set(c.bloques.filter(b=>b.fijo&&!b.noVoy).map(b=>b.dia)),nombres=Object.fromEntries(DIAS_HORARIO);
   return PROXIMO_DIAS_SEMANA.filter(d=>!con.has(d)).map(d=>nombres[d].toLowerCase());
 }
 // «Miércoles sin clases y viernes solo con ayudantía»: un día con ayudantía no
 // es un día sin nada, aunque se pueda faltar.
 function optDiasLibresTexto(c,libres){
-  const nombres=Object.fromEntries(DIAS_HORARIO),con=new Set(c.bloques.filter(b=>!b.fijo).map(b=>nombres[b.dia].toLowerCase()));
-  const nada=libres.filter(d=>!con.has(d)),ayu=libres.filter(d=>con.has(d));
-  return optMayuscula([nada.length?`${proximoLista(nada)} sin clases`:'',ayu.length?`${proximoLista(ayu)} solo con ayudantía`:''].filter(Boolean).join(' y '));
+  const nombres=Object.fromEntries(DIAS_HORARIO),dias=f=>new Set(c.bloques.filter(f).map(b=>nombres[b.dia].toLowerCase())),con=dias(b=>!b.fijo&&!b.noVoy),no=dias(b=>b.noVoy);
+  const nada=libres.filter(d=>!con.has(d)&&!no.has(d)),ayu=libres.filter(d=>con.has(d)),sinIr=libres.filter(d=>no.has(d)&&!con.has(d));
+  return optMayuscula([nada.length?`${proximoLista(nada)} sin clases`:'',ayu.length?`${proximoLista(ayu)} solo con ayudantía`:'',sinIr.length?`${proximoLista(sinIr)} solo con clases a las que no vas`:''].filter(Boolean).join(' y '));
 }
 const optMayuscula=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // Lo que gana y lo que cede, contra lo mejor posible con los mismos ramos. «Lo
@@ -251,7 +251,7 @@ function optSoltables(siglas,plan=_proximo){
   for(const [s,f] of Object.entries(plan.fijas))if(siglas.includes(s))
     pon('fija|'+s+'|',f.evita?`Aceptar a ${f.evita} en ${s}`:`Soltar lo fijado en ${s}`,f.evita?`evitar a ${f.evita}`:`fijar ${s}`,p=>{const fijas={...p.fijas};delete fijas[s];return {...p,fijas};});
   for(const [t,,de] of OPT_TOPES)if(t!=='cat'&&siglas.some(s=>!proximoAcepta(s,t,plan))&&(t==='ayu'||optTiene(null,t)))
-    pon('topa|*|'+t,`Aceptar topes de ${de}`,`no aceptar topes de ${de}`,p=>({...p,acepta:proximoAceptaCon(p,'*',t,true)}));
+    pon('topa|*|'+t,`Aceptar topes de ${de}`,`no aceptar topes de ${de}`,p=>({...p,acepta:siglas.some(s=>proximoAcepta(s,t,p)==='no')?siglas.filter(s=>!proximoAcepta(s,t,p)).reduce((a,s)=>proximoAceptaCon({acepta:a},s,t,true),p.acepta):proximoAceptaCon(p,'*',t,true)}));
   if(proximoCuantos(plan))for(const s of plan.seguros){
     const de=optNombreUnidad(s,plan);
     pon('seguro|'+s,`Quitar el candado de ${de}`,`tomar ${de} sí o sí`,p=>({...p,seguros:new Set([...p.seguros].filter(x=>x!==s))}));
@@ -306,7 +306,7 @@ function* optDestrabarPasos(filas,siglas,memo){
     sirven=yield* probar(pares.slice(0,15));cambios='dos cambios';
   }
   const lista=[...sirven.filter(x=>!x.v.ultimo),...sirven.filter(x=>x.v.ultimo)].slice(0,4);
-  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),siglas.filter(s=>!conOpciones.includes(s)&&(!n||p.seguros.has(s))),{maxTopes:p.topes||0,acepta:optAcepta(p)}).slice(0,2)
+  const porque=optimizarParesImposibles(optSirven(filas,{...p,campus:new Set(),formato:new Set()}),siglas.filter(s=>!conOpciones.includes(s)&&(!n||p.seguros.has(s))),{maxTopes:p.topes||0,acepta:optAcepta(p),noVoy:optNoVoy(p)}).slice(0,2)
     .map(([a,b])=>`<p class="px-vacio">${esc(a)} y ${esc(b)} topan en todas sus secciones: no caben juntos.</p>`).join('');
   return memo.destraba=!lista.length?porque:`${porque}<div class="opt-destraba"><h3>Con ${cambios} sí hay horario</h3><ul>${lista.map(x=>`<li><button type="button" data-opt="${esc(x.id)}"><span>${esc(x.v.texto)}</span><span class="px-resumen px-num">${proximoResumen({diasFijos:x.medidas.dias,ventanas:x.medidas.ventanas})}</span></button></li>`).join('')}</ul></div>`;
 }
@@ -358,24 +358,29 @@ function optSeguroHTML(sigla,p=_proximo,grupo=false){
 // Qué ramos se pueden topar y qué opción va primero (Lucas, 2026-12-26).
 const OPT_PRIORIDADES=[['','Un equilibrio'],['dias','Menos días'],['ventanas','Menos ventanas'],['profes','Mejores profes']];
 function optPrioridadHTML(p,op,grupo){return grupo('Qué te importa más',OPT_PRIORIDADES.map(([v,t])=>op('prioridad',v,t,p.prioridad===v)).join(''),' px-aj-dos');}
-// Qué topes se aceptan, por tipo de clase y por ramo (Lucas, 2026-12-26): una
-// fila para todos y una por ramo. Marcado, puede faltar a eso si le topa.
+// A qué va a ir, por tipo de clase y por ramo: una fila para todos y una por ramo.
+// Junta los topes que acepta (Lucas, 2026-12-26) con a qué no va (2-1-2027).
 const OPT_TOPES=[['ayu','Ayudantía','ayudantía'],['lab','Lab','laboratorio o taller'],['cat','Cátedra','cátedra']];
-function optAcepta(p=_proximo){return Object.fromEntries(p.ramos.map(r=>[r.sigla,OPT_TOPES.map(x=>x[0]).filter(t=>proximoAcepta(r.sigla,t,p))]));}
+const OPT_VAS=[['voy','Voy',false],['topa','Si no topa',true],['no','No voy','no']];
+function optTiposDe(p,sirve){return Object.fromEntries(p.ramos.map(r=>[r.sigla,OPT_TOPES.map(x=>x[0]).filter(t=>sirve(proximoAcepta(r.sigla,t,p)))]));}
+function optAcepta(p=_proximo){return optTiposDe(p,Boolean);}
+function optNoVoy(p=_proximo){return optTiposDe(p,x=>x==='no');}
 // ¿El ramo (o alguno) tiene clases de ese tipo? Sin sus secciones no se sabe: puede ser.
 function optTiene(sigla,tipo,p=_proximo){
   const filas=optFilas().filter(f=>!sigla||f.sigla===sigla);
   return !filas.length||filas.some(f=>armadorBloquesSeccion(f).bloques.some(b=>armadorTipoTope(b)===tipo));
 }
 function optTopesHTML(p){
-  const siglas=p.ramos.length>1?p.ramos.map(r=>r.sigla):[],tipos=OPT_TOPES.filter(([t])=>optTiene(null,t,p)),marca='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+  const siglas=p.ramos.length>1?p.ramos.map(r=>r.sigla):[],tipos=OPT_TOPES.filter(([t])=>optTiene(null,t,p));
   const celda=(s,t,de)=>{
     if(s!=='*'&&!optTiene(s,t,p))return `<td><span class="opt-tp-no" aria-hidden="true">–</span><span class="px-oculto">No tiene</span></td>`;
-    const suyas=siglas.filter(x=>optTiene(x,t,p)),si=s==='*'?proximoAceptaTodo(t,p,suyas):proximoAcepta(s,t,p),mixto=s==='*'&&!si&&suyas.some(x=>proximoAcepta(x,t,p));
-    return `<td><button type="button" class="opt-tp" role="checkbox" data-aj="topa" data-valor="${esc(s)}|${t}" aria-checked="${mixto?'mixed':si}" aria-label="Puede topar: ${de} de ${s==='*'?'todos los ramos':esc(s)}"><span>${mixto?'':marca}</span></button></td>`;
+    // «Todos» no cuenta los ramos sin ese tipo de clase.
+    const suyas=s==='*'?p.ramos.map(r=>r.sigla).filter(x=>optTiene(x,t,p)):[s],v=proximoAcepta(suyas[0]||s,t,p),varia=suyas.some(x=>proximoAcepta(x,t,p)!==v);
+    return `<td><select class="opt-tp" data-aj="topa" data-valor="${esc(s)}|${t}" data-va="${varia?'':OPT_VAS.find(x=>x[2]===v)[0]}" aria-label="¿Vas a ${de} de ${s==='*'?'todos los ramos':esc(s)}?">${varia?'<option value="" disabled selected>Varía</option>':''}${OPT_VAS.map(([k,n,x])=>`<option value="${esc(s)}|${t}|${k}"${!varia&&x===v?' selected':''}>${n}</option>`).join('')}</select></td>`;
   };
   const fila=(s,nombre)=>`<tr><th scope="row"${s==='*'?'':' class="px-num"'}>${nombre}</th>${tipos.map(([t,,de])=>celda(s,t,de)).join('')}</tr>`;
-  return `<div class="px-aj-grupo"><span class="px-label" id="opt-tp-t">Topes que aceptas</span><p class="px-nota opt-tp-nota">Marca a qué puedes faltar si te topa con otro ramo.</p>
+  const no=Object.values(optNoVoy(p)).some(x=>x.length);
+  return `<div class="px-aj-grupo"><span class="px-label" id="opt-tp-t">¿A qué vas a ir?</span><p class="px-nota opt-tp-nota">Lo que marques «No voy» no suma días ni ventanas.${no?' Revisa en el programa si piden asistencia.':''}</p>
     <table class="opt-tps" aria-labelledby="opt-tp-t"><thead><tr><td></td>${tipos.map(([,n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead>
     <tbody>${fila('*','Todos')}${siglas.map(s=>fila(s,esc(s))).join('')}</tbody></table></div>`;
 }
@@ -457,8 +462,8 @@ function optOrdenGuardadoHTML(g){
   if(siglas.length-ya.length<2||!filas.length)return '';
   const clave=JSON.stringify([g.id,ya,optClave(filas,siglas)]);
   if(_optGuardado.clave===clave)return _optGuardado.html;
-  const fijos=g.bloques.filter(b=>b.fijo),encima=b=>fijos.some(x=>x.sigla!==b.sigla&&x.dia===b.dia&&x.modulo===b.modulo);
-  const c=proximoComboDeGuardado(g),pref={falta:[...new Set(fijos.filter(encima).map(b=>b.sigla))],turno:optTurno(),opiniones:optOpinionesPor(siglas)},apuro=optimizarApuro(filas,c,pref);
+  const fijos=g.bloques.filter(b=>b.fijo&&!b.noVoy),encima=b=>fijos.some(x=>x.sigla!==b.sigla&&x.dia===b.dia&&x.modulo===b.modulo);
+  const c=proximoComboDeGuardado(g),pref={falta:[...new Set(fijos.filter(encima).map(b=>b.sigla))],noVoy:optNoVoy({ramos:g.ramos,acepta:proximoAceptaDe(g)}),turno:optTurno(),opiniones:optOpinionesPor(siglas)},apuro=optimizarApuro(filas,c,pref);
   // Si una sección del plan ya no está o se llenó, mandan los avisos y el plan B.
   const sano=apuro.length&&apuro.every(x=>x.cupos!==0);
   const primero=sano?optPrimero({apuro},optimizarSiSeLlena(filas,c,pref,ya),ya):null;
