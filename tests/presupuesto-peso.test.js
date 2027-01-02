@@ -100,7 +100,9 @@ const TOPES={
   // +0,5 KB (02-01-2027): si se ofrecen Mi UAI y Webcursos en Perfil y Ajustes, y olvidar
   // esa sesión al salir. Leer, pegar y revisar va en herramientas.js y hojas.js.
   // +0,1 KB (2-1-2027): INACAP e IPChile en el cargador de mallas.
-  'app.js':362.7*KB,
+  // +0,1 KB (2-1-2027): la César Vallejo de Perú en el cargador de mallas; la malla
+  // misma se baja al elegirla.
+  'app.js':362.8*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
