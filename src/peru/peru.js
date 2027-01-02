@@ -32,7 +32,67 @@ const HORA_PERU={zona:'America/Lima',formato:new Intl.DateTimeFormat('en-CA',{..
 // «Práctica calificada», «Examen parcial» y «Examen final» son los nombres de
 // los reglamentos de PUCP, UPC y UTP.
 const EVALUACIONES_PERU={ejemplo:'Práctica calificada',nombres:['Práctica calificada 1','Práctica calificada 2','Práctica calificada 3','Examen parcial','Examen final','Trabajo final','Control de lectura','Participación']};
+// Los nombres que usa el reglamento de cada universidad (docs/peru-notas.md).
+// E = Examen, V = Evaluación; «*3» son tres casillas numeradas.
+const EVALUACIONES_PERU_POR_U=`utp:Práctica calificada*3|E parcial|E final|E de rezagado|V continua
+ulima:Control de lectura*2|Ensayo|Informe|Exposición|Proyecto
+up:E parcial|E final|Nota de trabajo
+upc:Práctica calificada*2|V continua|V parcial|V final|Trabajo final|Exposición|Control de lectura|V de desempeño
+pucp:Práctica*4|Práctica dirigida|E parcial|E final|Primer examen|Segundo examen|E especial|E de rezagados|V continua
+uni:Práctica calificada*4|E parcial|E final|E sustitutorio
+upn:V continua|V parcial|V final|V sustitutoria
+utec:V continua|Práctica calificada*2|Laboratorio|Proyecto|E
+ucss:V continua|E parcial|E final
+umch:Nota*4|V parcial|V final
+unife:V continua|V de fin de ciclo
+urp:E parcial|E final|E sustitutorio|Práctica de laboratorio
+upao:V de proceso|V parcial|V final|E sustitutorio
+usmp:V continua|E parcial|E final|E de aplazados
+unfv:Práctica calificada*2|E parcial|E final|Trabajo académico
+uc:V diagnóstica|Primer consolidado|V parcial|Segundo consolidado|V final|V sustitutoria
+unmsm:V de proceso|V parcial|V final|E sustitutorio|E de aplazados
+ucsur:V continua|E parcial|V final
+esan:V permanente|E parcial|E final
+unalm:Paso*3|E parcial|E final|Prueba práctica
+uwiener:V permanente|V parcial|V final
+ucsm:Primera fase|Segunda fase|Tercera fase
+unac:V de entrada|V de proceso|V final
+unap:Evidencia de conocimiento|Evidencia de desempeño|Evidencia de producto
+uncp:Primer consolidado|Segundo consolidado|Tercer consolidado|E complementario|E de aplazados
+upla:Unidad*4|V de desempeño final
+uarm:V parcial|Trabajos y talleres|V final
+upsjb:Práctica calificada*2|E parcial|E final
+ujcm:V conceptual|V procedimental|V actitudinal
+unica:V parcial|E sustitutorio|E de aplazado
+utea:Práctica calificada*2|Investigación formativa|Exposición|V actitudinal|E parcial|E de aplazado
+unh:Primer parcial|Segundo parcial|E complementario
+unp:Paso anunciado|Paso oral|E parcial|Prueba práctica|Trabajo encargado|E final|E sustitutorio
+ulcb:E parcial|E final
+unu:E parcial|E final|Práctica|Trabajo calificado
+uma:V continua|E parcial|E final
+ujbm:Tarea académica|E parcial|E final|E de aplazados
+unsch:E escrito|Investigación|Práctica
+ulasalle:V permanente*2|E parcial|E final
+unj:V conceptual|V procedimental|V actitudinal|E de aplazado
+uch:E parcial|E final|Actividades|Investigación
+ucal:V continua|V parcial|V final
+unheval:V parcial|V final|Trabajo académico`;
+EVALUACIONES_PERU_POR_U.split('\n').forEach(l=>{
+  const [u,lista]=l.split(':'),base=lista.replace(/(^|\|)([EV])(?=[ *|]|$)/g,(_,a,x)=>a+(x==='E'?'Examen':'Evaluación')).split('|');
+  VOCABULARIO_EVALUACION_POR_TENANT['pe'+u]={ejemplo:base[0].split('*')[0],nombres:base.flatMap(x=>{const [n,c]=x.split('*');return c?Array.from({length:+c},(_,i)=>n+' '+(i+1)):[n];})};
+});
 Object.entries(TENANTS).forEach(([id,t])=>{if(t.pais==='pe')VOCABULARIO_EVALUACION_POR_TENANT[id]??=EVALUACIONES_PERU;});
+
+// Horas académicas seguidas desde las 08:00 (docs/bloques-horarios.md). Van acá
+// y no en data.js porque solo las usa una cuenta peruana. Por confirmar: salen
+// del horario de una o dos carreras.
+[['peunfv',50,16,'https://web.unfv.edu.pe/facultades/fic/images/escuela/2026/HORARIO_2026-2_Plan_de_Estudios2019.pdf'],
+ ['peunac',50,17,'https://unac.edu.pe/images/2026/11_MEC_Programacion%20Horaria-22-08-2026%2019_51_25.pdf'],
+ ['peusmp-fia',45,19,'https://fia.usmp.edu.pe/wp-content/uploads/2026/01/arquitectura-1.pdf']].forEach(([clave,dura,n,fuente])=>{
+  const hora=i=>{const m=480+i*dura;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+  BLOQUES_HORARIO[clave]={nombre:'Hora académica',bloques:Array.from({length:n},(_,i)=>({etiqueta:String(i+1),inicio:hora(i),fin:hora(i+1)})),almuerzo:null,porConfirmar:true,fuente};
+});
+Object.assign(BLOQUES_HORARIO_POR_TENANT,{peunfv:'peunfv',peunac:'peunac',peusmp:{porCarrera:[[/^Ingenier[ií]a|^Arquitectura/i,'peusmp-fia']]}});
 
 // Mismo género en los dos lados, para no tener que tocar artículos ni
 // adjetivos. «Malla» se queda: en Perú también se dice malla curricular.

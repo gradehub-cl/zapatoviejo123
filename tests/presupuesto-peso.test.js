@@ -98,7 +98,8 @@ const TOPES={
   // del armador, que se leen antes de que baje optimizador.js. main estaba en 361,5.
   // +0,5 KB (02-01-2027): si se ofrecen Mi UAI y Webcursos en Perfil y Ajustes, y olvidar
   // esa sesión al salir. Leer, pegar y revisar va en herramientas.js y hojas.js.
-  'app.js':362.6*KB,
+  // +0,1 KB (2-1-2027): INACAP e IPChile en el cargador de mallas.
+  'app.js':362.7*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -179,7 +180,8 @@ const TOPES={
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   // Diferido: solo con una universidad peruana (2-1-2027).
-  'peru.js':3*KB,
+  // +0,8 KB (2-1-2027): nombres de evaluaciones de 43 universidades y tres tablas de horas.
+  'peru.js':4*KB,
   // +8,7 KB (02-01-2027): «Traer todo desde Mi UAI» y Webcursos, que solo se abren con un toque.
   'herramientas.js':35.7*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
@@ -270,7 +272,7 @@ const TOPES={
 // +0,5 KB (2-1-2027): palabras de evaluaciones de doce universidades y bloques horarios de cinco.
 // +1,2 KB (2-1-2027): lo mismo de data.js, 313 carreras de ocho universidades.
 // +2,3 KB (2-1-2027): lo mismo de data.js, seis instituciones que no traían carreras.
-const TOPE_AL_ABRIR=798.5*KB;
+const TOPE_AL_ABRIR=798.6*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
