@@ -1,0 +1,95 @@
+{
+ "u": "pepucp",
+ "leido": "2027-01-02",
+ "alcance": "Estudios Generales Ciencias. No se ha leído si otras unidades de la PUCP usan las mismas reglas.",
+ "reglamento": {
+  "nombre": "Reglamento de Estudios Generales Ciencias",
+  "version": "modificado el 19-08-2025",
+  "fecha": "2025-08-19",
+  "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/wp-content/uploads/2023/03/Reglamento-de-Estudios-Generales-Ciencias-2025-web.pdf"
+ },
+ "reglas": {
+  "escala": [
+   0,
+   20
+  ],
+  "notaMinima": 11,
+  "promedioPracticas": "un solo decimal; el ejemplo oficial trunca (41/3 = 13.6)",
+  "redondeoFinal": "entero más cercano",
+  "seEliminaLaMenorPractica": true
+ },
+ "citas": [
+  {
+   "regla": "escala",
+   "texto": "exámenes y prácticas, que serán calificados utilizando números enteros de cero a veinte",
+   "articulo": "54",
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/wp-content/uploads/2023/03/Reglamento-de-Estudios-Generales-Ciencias-2025-web.pdf"
+  },
+  {
+   "regla": "nota mínima",
+   "texto": "La nota mínima aprobatoria es once (11).",
+   "articulo": "55",
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/wp-content/uploads/2023/03/Reglamento-de-Estudios-Generales-Ciencias-2025-web.pdf"
+  },
+  {
+   "regla": "promedio de prácticas",
+   "texto": "El promedio de prácticas se determina con un único decimal para el cálculo de la nota final del curso. Ejemplo: (13 + 14 + 14) / 3 = 41 / 3 = 13.6",
+   "articulo": null,
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/informacion-sobre-las-evaluaciones/"
+  },
+  {
+   "regla": "redondeo final",
+   "texto": "La nota final del curso se expresa solo en números enteros, con redondeo al entero más cercano.",
+   "articulo": null,
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/informacion-sobre-las-evaluaciones/"
+  },
+  {
+   "regla": "menor práctica",
+   "texto": "La menor nota obtenida en prácticas de tipo Pa o tipo Pb no se toma en cuenta para la obtención del promedio de prácticas",
+   "articulo": null,
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/informacion-sobre-las-evaluaciones/"
+  },
+  {
+   "regla": "carga",
+   "texto": "Entre 12 y 24 créditos por período; con autorización, hasta 26.",
+   "articulo": "43 (resumido)",
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/wp-content/uploads/2023/03/Reglamento-de-Estudios-Generales-Ciencias-2025-web.pdf"
+  },
+  {
+   "regla": "tercera vez",
+   "texto": "Se pierde la condición de alumno de la Universidad al desaprobar un curso por tercera vez.",
+   "articulo": "51 (resumido)",
+   "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/wp-content/uploads/2023/03/Reglamento-de-Estudios-Generales-Ciencias-2025-web.pdf"
+  }
+ ],
+ "vocabulario": {
+  "curso": [
+   "curso"
+  ],
+  "periodo": [
+   "semestre",
+   "período",
+   "ciclo"
+  ],
+  "evaluaciones": [
+   "práctica tipo Pa",
+   "práctica tipo Pb",
+   "primer examen",
+   "segundo examen",
+   "examen especial"
+  ],
+  "codigo": "clave",
+  "matricula": [
+   "matrícula",
+   "Programa Semestral"
+  ],
+  "plataforma": "Campus Virtual",
+  "fuente": "https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/informacion-sobre-las-evaluaciones/"
+ },
+ "bloques": null,
+ "silabos": [],
+ "avisos": [
+  "Las prácticas parten diez minutos después de la hora programada (https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/informacion-sobre-las-evaluaciones/).",
+  "No se encontró la lista de bloques horarios ni sílabos con porcentajes en lo ya descargado; descargas en pausa."
+ ]
+}

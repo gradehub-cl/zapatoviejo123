@@ -1,0 +1,95 @@
+{
+ "u": "peupc",
+ "leido": "2027-01-02",
+ "reglamento": {
+  "nombre": "Reglamento de Estudios de Pregrado SICA-REG-05",
+  "version": "14",
+  "fecha": "2020-08-06",
+  "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+ },
+ "reglas": {
+  "escala": [
+   0,
+   20
+  ],
+  "notaMinima": 13,
+  "redondeoParciales": "sin redondear, con dos decimales",
+  "redondeoFinal": "0,50 o más sube al entero siguiente"
+ },
+ "citas": [
+  {
+   "regla": "nota mínima",
+   "texto": "La calificación es vigesimal. Para aprobar una asignatura se requiere una calificación de 13 puntos.",
+   "articulo": "2.4",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "parciales sin redondeo",
+   "texto": "Todas estas calificaciones son expresadas sin redondear, manteniendo la fracción centesimal.",
+   "articulo": "2.5.a",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "redondeo final",
+   "texto": "Para el cálculo de la calificación de la asignatura, resultante de la ponderación de las anteriores, las fracciones de 0,50 y superiores se consideran como la unidad inmediata superior.",
+   "articulo": "2.5.a",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "ponderación por defecto",
+   "texto": "Si el sílabo no dice otra cosa: 40% evaluación continua, 30% evaluación parcial y 30% evaluación final.",
+   "articulo": "2.5.a (resumido)",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "asistencia",
+   "texto": "Con más de 25% de inasistencias, la evaluación final queda en cero.",
+   "articulo": "2.1.b (resumido)",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "subsanación",
+   "texto": "La nota del examen final (EB) puede reemplazar una evaluación recuperable no rendida; no se combina con el trámite de recuperación.",
+   "articulo": "2.1.d (resumido)",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  },
+  {
+   "regla": "promedio ponderado",
+   "texto": "Por créditos, con dos decimales; cuenta las asignaturas con cero y deja fuera las retiradas.",
+   "articulo": "2.5.b (resumido)",
+   "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+  }
+ ],
+ "vocabulario": {
+  "curso": [
+   "asignatura",
+   "curso"
+  ],
+  "periodo": [
+   "semestre académico",
+   "ciclo"
+  ],
+  "evaluaciones": [
+   "evaluación continua",
+   "evaluación parcial",
+   "evaluación final"
+  ],
+  "tiposDeNota": {
+   "EB": "Evaluación Final",
+   "TF": "Trabajo Final",
+   "TB": "Trabajo",
+   "EX": "Exposición",
+   "DD": "Evaluación de Desempeño",
+   "CL": "Control de Lectura"
+  },
+  "programa": "sílabo",
+  "fuente": "https://cerbero.upc.edu.pe/apps/gmailingpregrado/Repositorio/Adjunto/33017/sica-reg-05_v14_reglamento_de_estudios_pregrado.pdf"
+ },
+ "bloques": null,
+ "silabos": [],
+ "avisos": [
+  "El reglamento leído es la versión 14, de agosto de 2020. No se comprobó si hay una más nueva.",
+  "Los bloques horarios y los sílabos no se han buscado todavía: descargas en pausa.",
+  "Algunos tipos de nota del reglamento están en su Anexo 6, que solo lista los de evaluación final."
+ ]
+}
