@@ -85,7 +85,8 @@ const GH_ESCALA_PERU={pais:'pe',grade_scale:{min:0,max:20},rounding:{decimals:0}
 const GH_APRUEBA_PERU={
   10:'uni',
   11:'ulima up pucp usil utec ucss umch unife urp upao usmp unfv uc esan unalm uwiener unac unap '+
-    'uncp upt upla upsjb ujcm unica utea unh unp ulcb unu uma untels ujbm unsch unj uch ucal upch',
+    'uncp upt upla upsjb ujcm unica utea unh unp ulcb unu uma untels ujbm unsch unj uch ucal upch '+
+    'unheval unajma',
   12:'utp upn ulasalle',
   13:'upc ucsur',
   14:'unsaac',
@@ -95,9 +96,9 @@ const GH_APRUEBA_PERU={
 // leyó una más alta para algunos, parten en esa: nunca en una menor que la real.
 const GH_PARTE_PERU={peucsm:12,peunt:14,peupeu:13};
 const GH_SIN_CONFIRMAR_PERU='unmsm ucsm unt upeu uarm unm undar uladech upp uprit upecen unca unprg uai ftpcl unamba '+
-  'unjfsc uss une untumbes unamad unas undac unheval uniq uroosevelt ucv udh unsm unf uns uct '+
+  'unjfsc uss une untumbes unamad unas undac uniq uroosevelt ucv udh unsm unf uns uct '+
   'unat unapiq unasam unach unaat unia undc unsa unaj unifsl ua unc unaaa unjbg unab uniscjsa '+
-  'usat unam uac ucsp unajma untrm unah udep udea otra';
+  'usat unam uac ucsp untrm unah udep udea otra';
 // Las que no redondean igual. Si el reglamento no dice desde qué decimal se
 // redondea, se trunca: así nunca se da por aprobado a quien no lo está.
 const GH_REDONDEO_PERU={
