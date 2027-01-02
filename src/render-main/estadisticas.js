@@ -58,10 +58,10 @@ function dibujarStats(){
       const imposible=x.necesita>escalaNotas().max;
       const ex=exigenciaNotaNecesaria(x.necesita)||{palabra:'',color:'var(--fg2)'};
       const sub=imposible
-        ? `Ya no alcanza solo con lo que te queda · vas ${fmtPromedio(x.avg)}`
+        ? `Ya no alcanza solo con lo que te queda · vas ${fmtPromedio(x.avg,x.ramo)}`
         : x.abierto
-          ? `Vas ${fmtPromedio(x.avg)} · puede bajar según cuántas notas te tomen`
-          : `Vas ${fmtPromedio(x.avg)}`;
+          ? `Vas ${fmtPromedio(x.avg,x.ramo)} · puede bajar según cuántas notas te tomen`
+          : `Vas ${fmtPromedio(x.avg,x.ramo)}`;
       // El título de la sección ya dice qué es la cifra; la palabra dice cuánto
       // exige sin depender del color. Si no alcanza, no hay cifra que mostrar.
       return `<button class="ag-row stats-priority-row" onclick="openRamo('${esc(x.ramo.id)}')">

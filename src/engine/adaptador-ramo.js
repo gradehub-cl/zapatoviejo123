@@ -589,8 +589,8 @@ function gh_crearCalculoRamo(deps){
   function redondearPromedioCalculado(promedio,reglas,tope=Infinity){
     const nota=gh_notaOficial(promedio,reglas);
     if(nota===null||reglas.rounding.modo!=='arriba'||!Number.isFinite(tope))return nota;
-    // Si la nota subiera por sobre un tope, la última décima válida es la inferior.
-    return Math.min(nota,gh_notaOficial(tope,{rounding:{decimals:1,modo:'truncar'}}));
+    // Si la nota subiera por sobre un tope, la última décima (o el último entero) válida es la inferior.
+    return Math.min(nota,gh_notaOficial(tope,{rounding:{decimals:reglas.rounding.decimals??1,modo:'truncar'}}));
   }
   function promedioCalculadoRamo(r,visitados,ramosContexto,exacto=false){
     // Las correcciones manuales solo viven en un ramo archivado. Si falta la

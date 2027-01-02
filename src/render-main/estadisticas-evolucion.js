@@ -121,11 +121,12 @@ function contenidoEvolucionStatsHTML(){
     valorTexto:'Promedio '+fmtPromedioGeneral(p.valor),
     detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+sufijoPuntosEvolucion(p.delta),
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
-  // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
+  // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100
+  // (cada 5 en la de 0 a 20).
   // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
   // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0». La nota de
   // aprobación va siempre: en la USM el 55 no es múltiplo de 10 y no salía.
-  const e=escalaNotas(),u=e.max>10?10:1;
+  const e=escalaNotas(),u=unidadEscala(e);
   const piso=Math.min(Math.floor(e.aprueba/u)*u,Math.floor(Math.min(...validos.map(p=>p.valor))/u)*u);
   const techo=Math.max(e.aprueba+(e.max-e.aprueba)/3,Math.ceil(Math.max(...validos.map(p=>p.valor))/u)*u);
   // La línea punteada es la media del promedio en el rango elegido, no el 4,0
