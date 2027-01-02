@@ -83,7 +83,7 @@ assert.equal(run("semestresDeCarrera('peupc','PEUPC-MEDICINA')"),14);
 assert.equal(run("carrerasDeclarables('peutp').length"),50);
 assert.equal(run("semestresDeCarrera('peutp','PEUTP-DERECHO')"),12);
 
-for(const [t,n] of Object.entries({peuc:33,peupn:46,peucv:35,peucsm:10,peuni:8,peunmsm:3,peunalm:3,peucss:2,peunica:2}))
+for(const [t,n] of Object.entries({peuc:33,peupn:46,peucv:35,peurp:17,peucsm:10,peuni:8,peunmsm:3,peunalm:3,peucss:2,peunica:2}))
   assert.equal(run(`carrerasDeclarables('${t}').length`),n,t+': carreras leídas');
 assert.equal(run("requisitosExtraDe('peucsm')['PEUCSM-INGENIERIA-CIVIL']['Concreto Armado I']"),'Análisis Estructural I');
 assert.equal(run("creditosDe('Análisis Estructural I','peucsm',null,null,'PEUCSM-INGENIERIA-CIVIL')"),5);
