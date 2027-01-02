@@ -28,7 +28,7 @@ function guardarFaltas(){
   const limite=parseLimiteFaltas(document.getElementById('m-faltas-limite').value);
   if(limite===undefined){mostrarErrorCampo('m-faltas-limite','m-faltas-error',`Escribe un número entre 1 y ${FALTAS_MAX}, o déjalo vacío si no lo sabes.`);return;}
   const nuevas=!faltasActivas(r);
-  r.faltas={activo:true,cantidad:r.faltas?r.faltas.cantidad:0,limite};
+  r.faltas={...r.faltas,activo:true,cantidad:r.faltas?r.faltas.cantidad:0,limite};
   save();if(nuevas)track('faltas_activadas');
   closeModal();renderRamo();
   // El contador va arriba de las evaluaciones: sin mostrarlo, no se sabe qué pasó.

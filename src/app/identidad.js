@@ -103,8 +103,17 @@ function setFondo(fondo){
   save();applyTheme();track('set_fondo',{fondo:S.fondo});
   const g=document.getElementById('s-fondo-grid');if(g)renderFondoGrid();
 }
+// Perú tiene sus palabras, feriados y hora en peru.js. Se baja solo si la
+// universidad (la de la cuenta, o la que se está eligiendo al entrar) es de allá.
+function paisDeTenant(t){return Object.prototype.hasOwnProperty.call(TENANTS,t)&&TENANTS[t].pais||'cl';}
+function ajustarPais(){
+  const eligiendo=document.getElementById('screen-onboard')?.classList?.contains('active');
+  const peru=()=>paisDeTenant(eligiendo?selectedTenant:S.tenant)==='pe';
+  if(peru())cargarBundleDiferido('peru.js').then(ok=>{if(ok)activarPeru(peru());});
+  else if(bundleDiferidoCargado('peru.js'))activarPeru(false);
+}
 function applyTheme(){
-  aplicarModo();
+  aplicarModo();if(typeof ajustarPais==='function')ajustarPais();
   const th=ACENTOS[(S&&S.acento)||'turquesa']||GRADEHUB_THEME;
   const r=document.documentElement.style;
   const dark=prefersDark();

@@ -36,6 +36,10 @@ chk('un máximo inválido queda sin máximo',norm({activo:true,cantidad:1,limite
 chk('algo que no es objeto es null',norm('3')===null&&norm([1])===null);
 chk('con faltas el promedio es el mismo',run(`ramoAvg(normalize({ramos:[${JSON.stringify({...RAMO,faltas:{activo:true,cantidad:9,limite:2}})}]}).ramos[0])`)===5.5);
 
+const F1='2026-10-14T10:00',F2='2026-10-16T10:00';
+chk('las clases marcadas se conservan, lo inválido no',JSON.stringify(norm({activo:true,cantidad:2,limite:4,fechas:{[F1]:true,x:true,[F2]:1}}))===`{"activo":true,"cantidad":2,"limite":4,"fechas":{"${F1}":true}}`);
+chk('la cuenta nunca es menor que las clases marcadas',norm({activo:true,cantidad:1,fechas:{[F1]:true,[F2]:true}}).cantidad===2);
+
 console.log('\n=== Editar ramo ===');
 run(`S={ramos:[normalize({ramos:[${JSON.stringify(RAMO)}]}).ramos[0]],userName:'',careerSemestre:1,carrera:null,tenant:'uc',onboardingDone:true,historial:[],sortMode:'manual'};currentRamoId='r1';__renderReal=renderRamo;renderRamo=function(){};`);
 run(`openEditRamoModal()`);
@@ -57,6 +61,13 @@ run('cambiarFaltas(1)');
 chk('apagado no suma',run('S.ramos[0].faltas.cantidad')===2);
 guardar(true,'');
 chk('al volver a encenderlo sigue la cuenta, ahora sin máximo',JSON.stringify(run('S.ramos[0].faltas'))==='{"activo":true,"cantidad":2,"limite":null}');
+
+run(`S.ramos[0].faltas={activo:true,cantidad:2,limite:null,fechas:{'${F1}':true,'${F2}':true}}`);guardar(true,'5');
+chk('cambiar el máximo conserva las clases marcadas',Object.keys(run('S.ramos[0].faltas.fechas')).length===2);
+run('cambiarFaltas(-1)');
+chk('restar a mano desmarca la última clase',JSON.stringify(run('S.ramos[0].faltas'))===`{"activo":true,"cantidad":1,"limite":5,"fechas":{"${F1}":true}}`);
+run('cambiarFaltas(-1)');
+chk('en 0 no queda ninguna marcada',JSON.stringify(run('S.ramos[0].faltas'))==='{"activo":true,"cantidad":0,"limite":5}');
 
 console.log('\n=== La ficha ===');
 const ficha=f=>{run(`S.ramos[0].faltas=${JSON.stringify(f)};__renderReal();`);return porId('faltas-contador');};

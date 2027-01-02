@@ -115,12 +115,7 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // deberá obtener en ella una nota final igual o superior a 55." El reglamento
   // no dice cómo se aproxima la final: queda la décima de la regla común, que
   // nunca da por aprobado un 54,9.
-  usm:{grade_scale:{min:0,max:100},passing_grade:55},  // UDP, Evaluaciones y reconocimiento académico
-  // (https://estudiantes.udp.cl/formacion-academica/evaluaciones-y-reconocimiento-academico/):
-  // el PGP se pondera por número de sesiones, con tope de 6 CFG. GradeHub
-  // pondera por créditos y así se queda (Lucas, 2026-11-26): solo se avisa.
-  // `gh_reglasNota` no lo copia porque no entra al cálculo; lo lee
-  // `descripcionMetodoGpa`.
+  usm:{grade_scale:{min:0,max:100},passing_grade:55},
   // PUCP (fact sheet para intercambios): de 0 a 20, se aprueba con 11.
   pepucp:{...GH_ESCALA_PERU,passing_grade:11},
   // U. de Lima, Reglamento de Estudios de pregrado, art. 45: aprueba con 11.
@@ -133,6 +128,12 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // UPC, Reglamento de Estudios: aprueba con 13. La final del curso es un
   // entero y el promedio ponderado por créditos lleva dos decimales.
   peupc:{...GH_ESCALA_PERU,passing_grade:13},
+  // UDP, Evaluaciones y reconocimiento académico
+  // (https://estudiantes.udp.cl/formacion-academica/evaluaciones-y-reconocimiento-academico/):
+  // el PGP se pondera por número de sesiones, con tope de 6 CFG. GradeHub
+  // pondera por créditos y así se queda (Lucas, 2026-11-26): solo se avisa.
+  // `gh_reglasNota` no lo copia porque no entra al cálculo; lo lee
+  // `descripcionMetodoGpa`.
   udp:{promedioGeneral:{aproximado:'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.'}},
 };
 function gh_reglasNota(tenant){

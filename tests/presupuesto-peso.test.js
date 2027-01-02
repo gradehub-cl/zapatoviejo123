@@ -76,9 +76,12 @@ const TOPES={
   // buscador ofrece los ramos que ya armaron otros. El onboarding lo usa: no puede
   // bajar después. main estaba en 356,6.
   // +0,2 KB (2-1-2027): notas de 0 a 20 con final entera y promedio con centésimas.
+  // +0,4 KB (02-01-2027): qué clases se marcaron como falta. Lo lee la Agenda, la ficha y el
+  // saneo al cargar: no se puede diferir.
+  // +0,4 KB (2-1-2027): pide peru.js, los feriados y la hora del país.
   // +0,4 KB (02-01-2027): a qué no va (`noVoy`) en la grilla, los planes guardados y la
-  // semana que se carga; el plan a mano lo usa sin el optimizador. main estaba en 357,4.
-  'app.js':357.9*KB,
+  // semana que se carga; el plan a mano lo usa sin el optimizador. main estaba en 358,1.
+  'app.js':358.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -152,6 +155,8 @@ const TOPES={
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
   'herramientas.js':27*KB,
+  // Diferido: solo con una universidad peruana (2-1-2027).
+  'peru.js':3*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   // +1 KB (30-12-2026): saber si te llegó una carta y a quién pedírsela, para Inicio.
   // El sobre, la carta y el editor van en hojas.js.
@@ -162,7 +167,8 @@ const TOPES={
   // +0,1 KB (25-12-2026): el foco no se pierde al llegar al límite de horas del
   // plan. main estaba en 22.995 de 23.000 bytes y el arreglo suma 29.
   // +0,3 KB (31-12-2026): «Poner fechas» usa de un toque las de los compañeros o lee un mensaje.
-  'render-agenda.js':22.3*KB,
+  // +0,2 KB (02-01-2027): «Falté a esta clase» en la hoja de la clase y «Faltaste» en el día.
+  'render-agenda.js':22.5*KB,
   // +0,2 KB (31-12-2026): las filas de «Deshacer» del armador. main estaba en 132,0.
   // +0,4 KB (31-12-2026): colores propios del horario en modo oscuro y la tarjeta de
   // un ramo con opciones. main estaba en 132,7.
@@ -225,8 +231,9 @@ const TOPES={
 // +0,5 KB (1-1-2027): lo mismo de data.js.
 // +0,3 KB (02-01-2027): lo mismo de app.js, el buscador del armador.
 // +0,4 KB (2-1-2027): lo mismo de app.js y engine.js, notas de 0 a 20.
+// +0,7 KB (02-01-2027): lo mismo de app.js y render-agenda.js, las faltas por clase.
 // +0,5 KB (02-01-2027): lo mismo de app.js, a qué clases no va, y su estilo.
-const TOPE_AL_ABRIR=783.6*KB;
+const TOPE_AL_ABRIR=784.3*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
