@@ -41,7 +41,7 @@ function proximoLimiteTexto(corto=false){
   const o=proximoOferta();
   if(!o)return corto?'':'Es una guía con los datos del catálogo UC: la UC decide al inscribir y puede haber convalidaciones que no vemos.';
   const d=o.datos();
-  return `Secciones de ${o.fuente}${d&&d.actualizada?` al ${d.actualizada.split('-').reverse().slice(0,2).join('-')}`:''}.${corto?'':' La facultad puede cambiarlas: revisa en Banner al inscribir.'}${d&&/^https:\/\//.test(d.fuente)?` <a class="px-enlace" href="${esc(d.fuente)}" target="_blank" rel="noopener">Ver la página original</a>`:''}`;
+  return `Secciones de ${o.fuente}${d&&d.actualizada?` al ${d.actualizada.split('-').reverse().slice(0,2).join('-')}`:''}.${corto?'':' La facultad puede cambiarlas: revisa '+(o.revisar||'en Banner')+' al inscribir.'}${d&&/^https:\/\//.test(d.fuente)?` <a class="px-enlace" href="${esc(d.fuente)}" target="_blank" rel="noopener">Ver la página original</a>`:''}`;
 }
 const PROXIMO_ESPERA_MS=8000;
 const PROXIMO_OTRA_VEZ_MS=700;
@@ -658,7 +658,8 @@ function proximoRequisitoHTML(r){
     const reqs=fila?fila.requisitos:(r.requisitos||[]);
     req=(r.nota?`<p class="px-req-detalle">${esc(r.nota)}</p>`:'')
       +(reqs&&reqs.length?`<p class="px-req-detalle">Requisitos según la facultad: ${esc(proximoLista(reqs))}</p>`:'')
-      +(fila&&fila.examen?`<p class="px-req-detalle">Examen: <span class="px-num">${esc(fila.examen.split('-').reverse().join('-'))}</span></p>`:'');
+      +(fila&&fila.examen?`<p class="px-req-detalle">Examen: <span class="px-num">${esc(fila.examen.split('-').reverse().join('-'))}</span></p>`:'')
+      +(fila&&fila.solemne?`<p class="px-req-detalle">Solemne: <span class="px-num">${esc(`${fila.solemne.fecha.split('-').reverse().join('-')}, ${fila.solemne.inicio} a ${fila.solemne.fin}`)}</span></p>`:'');
   }else if(_proximo.estadoReq==='cargando'&&!_proximo.requisitos.has(r.sigla))req='<p class="px-req px-neutro">Revisando prerrequisitos…</p>';
   else if(_proximo.estadoReq==='error'&&!_proximo.requisitos.has(r.sigla))
     req='<p class="px-req px-neutro">No pudimos revisar los prerrequisitos. <button type="button" class="px-enlace" onclick="proximoActualizarRequisitos()">Reintentar</button></p>';
@@ -721,6 +722,10 @@ function proximoAvisosHorario(c){
   const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
   if(!proximoOferta()&&(c.ramos||[]).filter(r=>PROXIMO_INGENIERIA_UC_RE.test(r.sigla)).length>1&&!(proximoOptimiza()&&optPruebasVistas(c)))
     avisos.push('En Ingeniería, ramos sin tope de clases pueden tener pruebas el mismo día. Revisa las fechas antes de inscribir.');
+  if(proximoOferta()){
+    const filas=(c.ramos||[]).flatMap(r=>(_proximo.secciones.get(proximoPeriodo()+'|'+r.sigla)||[]).slice(0,1));
+    for(const x of ofertaSolemnesCruzadas(filas))avisos.push(`${proximoLista(x.siglas)} tienen la solemne el ${x.fecha.split('-').reverse().join('-')} en horas que se cruzan. Pregunta antes de inscribir.`);
+  }
   return avisos;
 }
 // ── Amigos en el mismo ramo (Lucas, 2026-12-20) ────────────────────────────
@@ -1452,6 +1457,7 @@ function proximoSelectorHTML(combinaciones,i){
 // secciones con el mismo horario por si esa se llena, y, en un horario
 // guardado, una casilla para ir marcando lo ya inscrito.
 function proximoNrcBoton(nrc,sigla,seccion){
+  if(ofertaSinNrc())return '';
   return `<button type="button" class="px-nrc-btn px-num" onclick="proximoCopiarUno(${pxArgs(String(nrc),String(sigla),'$this')})" aria-label="Copiar NRC ${esc(nrc)} de ${esc(sigla)}, sección ${esc(seccion)}"><span class="px-nrc-texto">NRC ${esc(nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`;
 }
 // «Mi y J 10:00 · V 14:00»: cuándo son las clases fijas de una sección.
@@ -1578,7 +1584,7 @@ function proximoAccionesHTML(c,i,periodo){
   return `<div class="px-acciones">
         ${guardar}
         <div class="px-acciones-fila">
-          <button type="button" class="btn-cancel px-copiar" onclick="proximoCopiarNRC(${pxArgs(i)})">Copiar NRC</button>
+          ${ofertaSinNrc()?'':`<button type="button" class="btn-cancel px-copiar" onclick="proximoCopiarNRC(${pxArgs(i)})">Copiar NRC</button>`}
           <button type="button" class="${ya?'btn-confirm':'btn-cancel'} px-compartir" onclick="proximoCompartirHorario(${pxArgs(i)})">Compartir</button>
         </div>
       </div>`;
@@ -2015,7 +2021,7 @@ async function proximoImagenHorario(c,periodo){
   c.ramos.forEach((r,k)=>{
     const y=listaY+k*52,s=r.secciones[0];
     g.fillStyle='#14201e';g.font=`700 30px ${fuente}`;g.fillText(r.sigla,M,y);
-    g.fillStyle='#4b5a57';g.font=`500 30px ${fuente}`;g.fillText(`Secc. ${s.seccion} · NRC ${s.nrc}`,M+200,y);
+    g.fillStyle='#4b5a57';g.font=`500 30px ${fuente}`;g.fillText(`Secc. ${s.seccion}${ofertaSinNrc()?'':` · NRC ${s.nrc}`}`,M+200,y);
   });
   g.fillStyle='#0d7a6b';g.font=`600 28px ${fuente}`;g.fillText('Armado con GradeHub · gradehub.cl',M,H-56);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));

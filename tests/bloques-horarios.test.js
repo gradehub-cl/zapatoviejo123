@@ -47,10 +47,11 @@ chk('U. de Chile: la tabla depende de la carrera',()=>{
   assert.equal(run('bloquesHorarioDe("fen","Medicina")'),null);
   assert.equal(run('bloquesHorarioDe("fen","")'),null);
 });
-chk('FEN: 8 bloques de 80 minutos desde las 08:00',()=>{
+chk('FEN: 10 bloques de 70 minutos desde las 08:00 (2027-1), con la clave de malla que guarda la app',()=>{
+  for(const c of ['IC','IICG','CA','UCH-CA-2026','UCH-CA-2020'])assert.equal(run(`bloquesHorarioDe("fen","${c}").clave`),'uchile-fen');
   const t=run('bloquesHorarioDe("fen","Ingeniería Comercial")');
-  assert.equal(t.bloques.length,8);assert.equal(t.bloques[0].inicio,'08:00');
-  t.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),80));
+  assert.equal(t.bloques.length,10);assert.equal(t.bloques[0].inicio,'08:00');
+  t.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));
 });
 chk('UDD 70 minutos; UAndes 50 minutos y marcada por confirmar; UAI sin tabla',()=>{
   run('bloquesHorarioDe("udd")').bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));

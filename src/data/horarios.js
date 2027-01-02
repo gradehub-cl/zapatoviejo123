@@ -27,10 +27,11 @@ const BLOQUES_HORARIO={
   },
   'uchile-fen':{
     nombre:'Bloque FEN',
-    bloques:[['08:00','09:20'],['09:30','10:50'],['11:00','12:20'],['12:30','13:50'],
-      ['14:00','15:20'],['15:30','16:50'],['17:00','18:20'],['18:30','19:50']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    // Desde 2027-1 son 10 de 70 minutos (hasta 2026-2 eran 8 de 80).
+    bloques:[['08:00','09:10'],['09:20','10:30'],['10:40','11:50'],['12:00','13:10'],['13:25','14:35'],
+      ['14:50','16:00'],['16:15','17:25'],['17:40','18:50'],['19:05','20:15'],['20:30','21:40']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
     almuerzo:null,
-    fuente:'https://nexointernacional.fen.uchile.cl/wp-content/uploads/2026/05/Course-Catalog-Summary-1.pdf'
+    fuente:'https://mihurario.fen.uchile.cl/'
   },
   // Beauchef, Ciencias, Ciencias Sociales, Filosofía, Arquitectura y
   // Bachillerato: bloques de 90 minutos en el catálogo de U-Campus (2026).
@@ -118,7 +119,8 @@ const BLOQUES_HORARIO={
 const BLOQUES_HORARIO_POR_TENANT={
   uc:'uc',udd:'udd',uandes:'uandes',udp:'udp',usach:'usach',usm:'usm',ucsc:'ucsc',pucv:'pucv',
   fen:{porCarrera:[
-    [/^(Ingeniería Comercial|Ingeniería en Información y Control de Gestión|Contador Auditor)/,'uchile-fen'],
+    // `carrera` guarda la clave de la malla (IC, UCH-CA-2026); el nombre queda por si acaso.
+    [/^(IC|IICG|CA|UCH-CA-\d{4})$|^(Ingeniería Comercial|Ingeniería en Información y Control de Gestión|Contador Auditor)/,'uchile-fen'],
     [/FCFM|^Ingeniería Civil|^Geolog|^Geofísica|^Astronom|^Programa Académico de Bachillerato|^(Biología|Química Ambiental|Ingeniería en Biotecnología Molecular|Licenciatura en Ciencias|Pedagogía en Educación Media en (Biología|Matemáticas))|^(Antropología|Psicología|Sociología|Trabajo Social|Pedagogía en Educación (Parvularia|Especial|Física))|^(Licenciatura en (Filosofía|Historia|Lingüística)|Pedagogía en Educación (Básica|Media en Asignaturas)|Estudios Internacionales)|^(Arquitectura|Diseño|Geografía)$/,'uchile']
   ]}
 };

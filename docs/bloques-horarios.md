@@ -8,7 +8,7 @@ Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
 | Tabla | Bloques | Almuerzo | Fuente | Estado |
 |---|---|---|---|---|
 | `uc` | 9 de 70 min, 08:20–21:20 | 13:30–14:50 | [Registros Académicos UC, desde 2023-2](https://registrosacademicos.uc.cl/wp-content/uploads/2023/05/Estructura-de-modulacion-horaria-desde-2023-22.pdf) | Oficial |
-| `uchile-fen` | 8 de 80 min, 08:00–19:50 | — | [Course Catalog FEN 2026](https://nexointernacional.fen.uchile.cl/wp-content/uploads/2026/05/Course-Catalog-Summary-1.pdf), Docencia Web | Oficial |
+| `uchile-fen` | 10 de 70 min, 08:00–21:40 (desde 2027-1; antes 8 de 80) | — | [Mi Hurario](https://mihurario.fen.uchile.cl/), Secretaría de Estudios FEN, visto el 2027-01-02 | Oficial |
 | `uchile` | 7 de 90 min, 08:30–21:15 | 13:30–14:30 | Catálogo U-Campus 2026 Otoño ([FCFM](https://ucampus.uchile.cl/m/fcfm_catalogo/?semestre=20261&depto=5), Ciencias, FACSO, FAU, Bachillerato, Filosofía) | Visto en el catálogo |
 | `udd` | 9 de 70 min, 08:30–20:20 | — | [Ingeniería UDD 2026](https://ingenieria.udd.cl/files/2026/01/horarios-alumnos-nuevos-scl-2026.pdf), Concepción y Derecho iguales | Oficial |
 | `uandes` | 13 de 50 min a la media, 08:30–21:20 | — | [Manual UAndes 2026](https://www.uandes.cl/wp-content/uploads/2026/02/%E2%AD%90-Manual-Insercion-Academica-Universitaria.pdf) («módulos de 50 minutos»); horas de datos de Banner publicados por estudiantes | Por confirmar con miUANDES |

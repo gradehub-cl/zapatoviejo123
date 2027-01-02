@@ -475,8 +475,8 @@ function optRespaldoTexto(c,sigla){
   if(x.tipo==='nada'&&llena)return 'Ninguna otra sección con cupos y horario publicado calza con el resto.';
   if(x.tipo==='nada')return 'Si se llena, ninguna otra sección con cupos y horario publicado calza con el resto.';
   if(x.tipo!=='cambio'||x.ramos.length<2)return '';
-  const [a,...resto]=x.ramos;
-  return `${llena?'Como está llena':'Si se llena'}: pasa a la secc. ${a.seccion} (NRC ${a.nrc}) y mueve ${proximoLista(resto.map(r=>`${r.sigla} a la ${r.seccion} (NRC ${r.nrc})`))}.`;
+  const [a,...resto]=x.ramos,nrc=r=>ofertaSinNrc()?'':` (NRC ${r.nrc})`;
+  return `${llena?'Como está llena':'Si se llena'}: pasa a la secc. ${a.seccion}${nrc(a)} y mueve ${proximoLista(resto.map(r=>`${r.sigla} a la ${r.seccion}${nrc(r)}`))}.`;
 }
 // El plan B que menos rompe va primero.
 function optOrdenarPlanB(c,sigla,lista){
