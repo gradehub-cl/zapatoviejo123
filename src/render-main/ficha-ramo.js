@@ -587,13 +587,10 @@ function dibujarRamo(){
     if(!faltasActivas(r)){fw.style.display='none';fw.innerHTML='';}
     else{
       const cantidad=r.faltas.cantidad;
-      const limite=Number.isInteger(eximicion?.regla.maxInasistencias)?eximicion.regla.maxInasistencias:r.faltas.limite;
+      const limite=limiteFaltas(r,eximicion);
       const quedan=limite!=null?limite-cantidad:null;
       const detalle=limite==null?'Anota cada clase a la que no fuiste.'
-        :quedan>1?`Te quedan ${quedan} de ${limite}.`
-        :quedan===1?`Te queda 1 de ${limite}.`
-        :quedan===0?`Llegaste al máximo de ${limite}.`
-        :`Pasaste el máximo de ${limite} por ${-quedan}.`;
+        :textoQuedanFaltas(cantidad,limite);
       fw.style.display='flex';
       fw.className='faltas-card'+(quedan!==null&&quedan<0?' is-excedido':quedan===0?' is-limite':'');
       fw.innerHTML=`<div class="faltas-txt"><span class="faltas-titulo">Faltas</span><span class="faltas-detalle">${detalle}</span></div>
