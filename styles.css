@@ -2882,6 +2882,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-buscar{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;}
 .px-resultados:empty{display:none;}
 .px-resultados{margin-top:4px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+/* Hasta 30 ramos: se desliza adentro para no empujar lo de abajo. */
+#px-resultados{max-height:286px;overflow-y:auto;overscroll-behavior:contain;}
+@media(min-width:900px){#px-resultados{max-height:60vh;}}
 .px-resultado{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:0.875rem;text-align:left;cursor:pointer;}
 .px-resultado:last-child{border-bottom:0;}
 .px-sin{margin:0;padding:12px;font-size:0.875rem;line-height:1.4;color:var(--fg2);}
