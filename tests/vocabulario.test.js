@@ -131,10 +131,14 @@ console.log('\n=== Cada universidad con documentos propios recibe sus palabras =
 const esperadas = { udd: ['Certamen 1', 'Control de lectura'], udp: ['Solemne 1', 'Control 1'], usm: ['Certamen 1', 'Certamen Global'], usach: ['PEP 1', 'Prueba parcial'], uach: ['Prueba 1', 'Control parcial'],
   udec: ['Certamen 1', 'Test 1'], ust: ['Prueba solemne 1'], uss: ['Prueba solemne 1', 'Prueba solemne recuperativa'], ubo: ['Evaluación solemne 1'],
   pucv: ['Prueba de cátedra 1', 'Control 1'], ubio: ['Certamen 1', 'Test 1'], ucsc: ['Certamen 1', 'Informe de lectura'], utal: ['Evaluación parcial 1'],
-  uautonoma: ['Evaluación regular 1'], aiep: ['Evaluación parcial 1'], utem: ['Prueba 1'], ucm: ['Prueba escrita 1', 'Control bibliográfico'] };
+  uautonoma: ['Evaluación regular 1'], aiep: ['Evaluación parcial 1'], utem: ['Prueba 1'], ucm: ['Prueba escrita 1', 'Control bibliográfico'],
+  unab: ['Solemne 1', 'Control 1'], ucn: ['Prueba 1', 'Examen de recuperación'], ufro: ['Prueba 1', 'Informe de laboratorio'], uah: ['Prueba 1', 'Control de lectura'],
+  uft: ['Prueba 1', 'Control bibliográfico'], uta: ['Prueba 1', 'Prueba optativa'], duoc: ['Evaluación parcial 1', 'Examen transversal'],
+  umce: ['Evaluación 1', 'Prueba recuperativa optativa'], uda: ['Prueba parcial 1', 'Prueba recuperativa'], ipchile: ['Evaluación parcial 1', 'Evaluación acumulativa'] };
 const ejemplos = { udd: 'Certamen', udp: 'Solemne', usm: 'Certamen', usach: 'PEP', uach: 'Prueba', udec: 'Certamen', ust: 'Prueba solemne', uss: 'Prueba solemne',
   ubo: 'Evaluación solemne', pucv: 'Prueba de cátedra', ubio: 'Certamen', ucsc: 'Certamen', utal: 'Evaluación parcial', uautonoma: 'Evaluación regular',
-  aiep: 'Evaluación parcial', utem: 'Prueba', ucm: 'Prueba escrita' };
+  aiep: 'Evaluación parcial', utem: 'Prueba', ucm: 'Prueba escrita', unab: 'Solemne', ucn: 'Prueba', ufro: 'Prueba', uah: 'Prueba',
+  uft: 'Prueba', uta: 'Prueba', duoc: 'Evaluación parcial', umce: 'Evaluación', uda: 'Prueba parcial', ipchile: 'Evaluación parcial' };
 chk('el vocabulario cargado es exactamente el que se revisa acá', JSON.stringify(Object.keys(val('VOCABULARIO_EVALUACION_POR_TENANT')).sort()) === JSON.stringify(Object.keys(esperadas).sort()));
 for (const [t, nombres] of Object.entries(esperadas)) {
   const sug = llamar('sugerenciasEvaluacion', t);

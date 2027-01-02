@@ -40,7 +40,8 @@ const TOPES={
   // +1 KB (2-1-2027): qué malla le toca a 77 carreras de ocho universidades más; mismo motivo.
   // +1 KB (2-1-2027): 313 carreras de ocho universidades que se elegían sin lista.
   // +2,2 KB (2-1-2027): 329 opciones de INACAP, IPChile, Santo Tomás, IACC, SEK y UMC.
-  'data.js':77.7*KB,
+  // +0,3 KB (2-1-2027): palabras de evaluaciones de diez instituciones más y bloques de dos.
+  'data.js':78*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -272,7 +273,8 @@ const TOPES={
 // +0,5 KB (2-1-2027): palabras de evaluaciones de doce universidades y bloques horarios de cinco.
 // +1,2 KB (2-1-2027): lo mismo de data.js, 313 carreras de ocho universidades.
 // +2,3 KB (2-1-2027): lo mismo de data.js, seis instituciones que no traían carreras.
-const TOPE_AL_ABRIR=798.6*KB;
+// +0,3 KB (2-1-2027): lo mismo de data.js, palabras de evaluaciones y bloques.
+const TOPE_AL_ABRIR=798.9*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
