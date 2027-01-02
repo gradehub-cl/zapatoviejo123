@@ -110,6 +110,17 @@ puede variar por sede y por año de ingreso, así que alguien de un plan anterio
 puede ver cursos distintos. No están las versiones «Gente que Trabaja» ni a
 distancia.
 
+## César Vallejo (`peucv`), leída el 2-1-2027
+
+Las 35 carreras presenciales que lista su web, de la ficha de cada una
+([ejemplo](https://www.ucv.edu.pe/pregrado-presencial/ingenieria-civil)). Las
+fichas no traen códigos, créditos ni prerrequisitos. Quedaron fuera las
+electivas sin nombre, los cursos de Computación (la ficha los muestra como
+competencia complementaria) y «Emprendimiento Innovador con Rostro Humano», que
+aparece sin ciclo. En Medicina el internado (ciclos 13 a 16) no está repartido
+por ciclo, así que la malla llega hasta el 12. Se corrigieron erratas evidentes
+de tildes y letras.
+
 ## Santa María de Arequipa (`peucsm`), leída el 2-1-2027
 
 10 carreras, con código y prerrequisitos, de los planes 2021
