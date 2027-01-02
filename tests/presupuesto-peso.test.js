@@ -113,7 +113,8 @@ const TOPES={
   // la que mejor calza (opciones.js). No toca lo que baja al abrir.
   // +0,5 KB (31-12-2026): un ramo sin secciones, o que no llegó, ya no esconde el
   // horario de los demás, y su aviso. Diferido.
-  'optimizador.js':23.5*KB,
+  // +0,5 KB (02-01-2027): la sigla que ya sabe la malla se agrega sin preguntar. Diferido.
+  'optimizador.js':24*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
