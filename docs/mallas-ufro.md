@@ -117,7 +117,8 @@ los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos
 ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
 lee, o solo como imagen.
 
-- **Sin malla:** Agronomía y Biotecnología, porque el texto de su PDF viene
+- **Sin malla en esa pasada:** Agronomía (cargada después desde su resolución) y
+  Biotecnología, porque el texto de su PDF viene
   desordenado y no se puede asignar cada ramo a su semestre con seguridad.
 - Los módulos de inglés que el PDF muestra sin créditos quedan fuera.
 - Trabajo Social: la práctica profesional ocupa 9.° y 10.°, va una vez.
@@ -134,3 +135,60 @@ lee, o solo como imagen.
 | [Derecho](https://admision.ufro.cl/wp-content/uploads/2026/12/DERECHO.pdf) | `UFRO-DERECHO` | 10 de 10 | 57 | nada |
 | [Sociología](https://admision.ufro.cl/wp-content/uploads/2025/08/Malla-Carrera-Sociologia-Universidad-de-La-Frontera-2025.pdf) | `UFRO-SOCIOLOGIA` | 8 de 8 | 33 | nada |
 | [Contador Público y Auditor](https://admision.ufro.cl/wp-content/uploads/2025/06/Malla-Contador-Publico-y-Auditor-Universidad-de-La-Frontera.pdf) | `UFRO-CONTADOR-PUBLICO-AUDITOR` | 10 de 10 | 48 | nada |
+
+## Mallas y prerrequisitos desde las resoluciones (2027-01-02)
+
+La UFRO publica sus resoluciones de plan de estudios en
+[Transparencia](https://www2.ufro.cl/transparencia/ta_programas_pregrado.php). Traen la
+tabla completa: nivel, número, asignatura y requisitos por número. De ahí salen estas
+29 mallas. Las 25 resoluciones se leyeron una por una y se cotejaron fila por fila con
+lo cargado.
+
+| Opción | Código | Resolución | Semestres | Ramos | Con requisitos |
+|---|---|---|---|---|---|
+| [Ingeniería Civil](https://www2.ufro.cl/transparencia/ver_doc.php?id=432051&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL` | 3701-2025 | 11 | 49 | 35 |
+| [Ingeniería Civil Industrial](https://www2.ufro.cl/transparencia/ver_doc.php?id=432787&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-INDUSTRIAL` | 3724-2025 | 11 | 48 | 35 |
+| [Ingeniería Civil Mecánica](https://www2.ufro.cl/transparencia/ver_doc.php?id=432055&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-MECANICA` | 3704-2025 | 11 | 48 | 36 |
+| [Ingeniería Civil en Biotecnología](https://www2.ufro.cl/transparencia/ver_doc.php?id=432037&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-BIOTECNOLOGIA` | 3696-2025 | 11 | 49 | 37 |
+| [Ingeniería Civil Electrónica](https://www2.ufro.cl/transparencia/ver_doc.php?id=432038&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-ELECTRONICA` | 3697-2025 | 11 | 48 | 38 |
+| [Ingeniería Civil Física](https://www2.ufro.cl/transparencia/ver_doc.php?id=432041&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-FISICA` | 3699-2025 | 11 | 49 | 39 |
+| [Ingeniería Civil Matemática](https://www2.ufro.cl/transparencia/ver_doc.php?id=432054&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-MATEMATICA` | 3703-2025 | 11 | 48 | 37 |
+| [Ingeniería Civil Química](https://www2.ufro.cl/transparencia/ver_doc.php?id=432061&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-QUIMICA` | 3705-2025 | 11 | 47 | 33 |
+| [Ingeniería Civil Telemática](https://www2.ufro.cl/transparencia/ver_doc.php?id=432065&m=15&i=1&c=1) | `UFRO-INGENIERIA-CIVIL-TELEMATICA` | 3706-2025 | 11 | 49 | 40 |
+| [Plan Común Ingeniería Civil](https://www2.ufro.cl/transparencia/ver_doc.php?id=432069&m=15&i=1&c=1) | `UFRO-PLAN-COMUN-INGENIERIA-CIVIL` | 3707-2025 | 2 | 10 | 4 |
+| [Ingeniería Comercial](https://www2.ufro.cl/transparencia/ver_doc.php?id=430892&m=15&i=1&c=1) | `UFRO-INGENIERIA-COMERCIAL` | 3477-2025 | 10 | 45 | 26 |
+| [Terapia Ocupacional](https://www2.ufro.cl/transparencia/ver_doc.php?id=385527&m=15&i=1&c=1) | `UFRO-TERAPIA-OCUPACIONAL` | 2120-2024 | 10 | 44 | 24 |
+| [Pedagogía en Matemática](https://www2.ufro.cl/transparencia/ver_doc.php?id=360547&m=15&i=1&c=1) | `UFRO-PEDAGOGIA-MATEMATICA` | 3005-2023 | 10 | 43 | 26 |
+| [Agronomía](https://www2.ufro.cl/transparencia/ver_doc.php?id=335250&m=15&i=1&c=1) | `UFRO-AGRONOMIA` | 2657-2022 | 10 | 45 | 24 |
+| [Química y Farmacia](https://www2.ufro.cl/transparencia/ver_doc.php?id=316795&m=15&i=1&c=1) | `UFRO-QUIMICA-FARMACIA` | 367-2022 | 11 | 46 | 39 |
+| [Medicina Veterinaria](https://www2.ufro.cl/transparencia/ver_doc.php?id=321473&m=15&i=1&c=1) | `UFRO-MEDICINA-VETERINARIA` | 992-2022 | 10 | 43 | 29 |
+| [Pedagogía en Ciencias Mención Biología, Química o Física](https://www2.ufro.cl/transparencia/ver_doc.php?id=402494&m=15&i=1&c=1) | `UFRO-PEDAGOGIA-CIENCIAS` | 179-2025 | 10 | 24 | 12 |
+| [Pedagogía en Ciencias mención Biología](https://www2.ufro.cl/transparencia/ver_doc.php?id=402494&m=15&i=1&c=1) | `UFRO-PEDAGOGIA-CIENCIAS-BIOLOGIA` | 179-2025 | 10 | 48 | 28 |
+| [Pedagogía en Ciencias mención Química](https://www2.ufro.cl/transparencia/ver_doc.php?id=402494&m=15&i=1&c=1) | `UFRO-PEDAGOGIA-CIENCIAS-QUIMICA` | 179-2025 | 10 | 48 | 31 |
+| [Pedagogía en Ciencias mención Física](https://www2.ufro.cl/transparencia/ver_doc.php?id=402494&m=15&i=1&c=1) | `UFRO-PEDAGOGIA-CIENCIAS-FISICA` | 179-2025 | 10 | 47 | 30 |
+| [Medicina (plan 2026)](https://www2.ufro.cl/transparencia/ver_doc.php?id=436627&m=15&i=1&c=1) | `UFRO-MEDICINA-2026` | 510-2026 | 14 | 49 | 42 |
+| [Nutrición y Dietética (plan 2026)](https://www2.ufro.cl/transparencia/ver_doc.php?id=448291&m=15&i=1&c=1) | `UFRO-NUTRICION-DIETETICA-2026` | 2207-2026 | 10 | 33 | 18 |
+| [Psicología (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=455155&m=15&i=1&c=1) | `UFRO-PSICOLOGIA-2027` | 3227-2026 | 10 | 43 | 12 |
+| [Ingeniería Informática (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=456318&m=15&i=1&c=1) | `UFRO-INGENIERIA-INFORMATICA-2027` | 3489-2026 | 9 | 39 | 23 |
+| [Bioquímica (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=456784&m=15&i=1&c=1) | `UFRO-BIOQUIMICA-2027` | 3554-2026 | 10 | 44 | 35 |
+| [Odontología (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=446027&m=15&i=1&c=1) | `UFRO-ODONTOLOGIA-2027` | 1817-2026 | 12 | 43 | 28 |
+| [Ingeniería en Recursos Naturales (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=455314&m=15&i=1&c=1) | `UFRO-INGENIERIA-RECURSOS-NATURALES-2027` | 3250-2026 | 10 | 48 | 38 |
+| [Tecnología Médica mención Bioanálisis Clínico, Hematología y Medicina Transfusional (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=453142&m=15&i=1&c=1) | `UFRO-TECNOLOGIA-MEDICA-BIOANALISIS-2027` | 2867-2026 | 10 | 34 | 19 |
+| [Tecnología Médica mención Imagenología y Física Médica (plan 2027)](https://www2.ufro.cl/transparencia/ver_doc.php?id=453142&m=15&i=1&c=1) | `UFRO-TECNOLOGIA-MEDICA-IMAGENOLOGIA-2027` | 2867-2026 | 10 | 37 | 20 |
+
+- **Qué alumnos.** Los ajustes de diciembre de 2025 a las ingenierías civiles rigen
+  desde 2026 para todos los del último plan, así que van en la carrera de siempre.
+- **Planes nuevos.** Los rediseños de 2025 y 2026 no dicen desde qué ingreso rigen.
+  Van como opción aparte, «(plan 2026)» o «(plan 2027)», con **el año deducido** de la
+  fecha de la resolución. La opción de siempre queda sin malla y no cambia.
+- **Fuera:** electivos, formación general y en pilares, módulos y examen de inglés,
+  actividades extracurriculares y prácticas de estudio sin nivel.
+- Internados de Medicina y prácticas controladas de Nutrición y Tecnología Médica:
+  la resolución los reparte en un rango de niveles sin decir cuál va en cada uno.
+  No se cargan; el semestre se completa a mano.
+- Un requisito del tipo «Nivel 7» o «Ciclo 2» no se carga, porque no nombra un ramo.
+  Si pide un ramo que no está en la malla, no se carga nada de esa fila.
+- Sin cargar por ambiguos: «Didáctica de la Matemática III» (31-34) y «Diagnóstico
+  Integrado» de Imagenología (30-37), que pueden ser un rango o dos ramos.
+- Las ingenierías usan el mismo nombre para los ramos del tronco común aunque alguna
+  resolución los abrevie distinto (Civil Química: «Habilidades comunicativas»).

@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 59 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 61 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -220,3 +220,20 @@ lecturas se compararon.
   Astrofísica (5740-2021) son de planes anteriores.
 - Ingeniería Civil en Informática (6086-2022) trae el plan completo, pero hoy la
   carrera entra por el Plan Común: falta confirmar qué plan rige.
+
+### Ingeniería Comercial y Periodismo (2027-01-02)
+
+- **Ingeniería Comercial en Administración de Empresas (plan 2024)**, malla nueva con
+  41 requisitos: [plan de estudios de la FAE](https://fae.usach.cl/fae/docs/administracion/plan-estudios-ing-com-en-adm-empresas.pdf),
+  que coincide con su [malla 2024](https://fae.usach.cl/cica/malla_2024.html). Ninguna
+  dice desde qué ingreso rige: **el 2024 sale del nombre de la página**. Fuera:
+  electivos, examen de grado y la segunda práctica. Sin siglas, porque no las trae.
+- **Ingeniería Comercial en Economía (plan 2023)**, malla nueva:
+  [página de la carrera](https://fae.usach.cl/cice/), para ingresos desde 2023. Trae
+  códigos solo hasta 3.° (19 siglas) y no publica requisitos.
+- Las dos opciones de siempre quedan sin malla, para quienes entraron antes.
+- **Periodismo**, 35 requisitos y 55 siglas de la
+  [Resolución 5112-2025](https://periodismo.usach.cl/sites/periodismo/files/paginas/plan_de_estudios_5112_2025.pdf).
+  Se suman a la malla dos ramos que la resolución nombra y el PDF de admisión dejaba
+  como formación integral: Historia de las Comunicaciones I (2.°) y Comunicación
+  Pública de la Ciencia y la Tecnología (7.°).
