@@ -287,22 +287,9 @@ function revisarPasadosFEN(){
 }
 function revisarProgramasFEN(){
   const lista=programasFen(_fenTodo.programas);
-  if(!lista.length||typeof abrirProgramaPdf!=='function')return false;
-  _fenTodo.programasListos=lista;
-  document.getElementById('modal-content').innerHTML=`<div class="modal-title">Programas de tus ramos</div>
-    <p class="modal-desc">Tu profe subió el programa de ${lista.length===1?'este ramo':'estos ramos'} a Docencia Web. Si lo lees, te proponemos las ponderaciones; revisas antes de guardar.</p>
-    <div class="agent-ramo-list">${lista.map((p,i)=>`<div class="agent-ramo-row"><span><b>${esc(p.nombre)}</b><small>${esc(p.sigla)}</small></span>
-      <button type="button" class="horario-accion" data-accion="abrirProgramaFEN" data-args="${argsAccion(i)}" aria-label="Leer el programa de ${esc(p.nombre)}">Leer</button></div>`).join('')}</div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Listo</button></div>`;
-  openModal();
-  return true;
-}
-function abrirProgramaFEN(i){
-  const p=(_fenTodo?.programasListos||[])[i];
-  if(!p)return;
-  let archivo;
-  try{archivo=new File([blobDeBase64Pdf(p.base64)],`programa-${p.sigla}.pdf`,{type:'application/pdf'});}
-  catch(e){showToast('No pudimos abrir ese programa',true);return;}
-  track('fen_programa_abierto',{});
-  abrirProgramaPdf(p.ramoId,{archivo,origen:'fen'});
+  if(!lista.length||typeof abrirLoteProgramas!=='function')return false;
+  return abrirLoteProgramas(lista.map(p=>({...p,titulo:p.sigla,bajar:async()=>{
+    try{return new File([blobDeBase64Pdf(p.base64)],`programa-${p.sigla}.pdf`,{type:'application/pdf'});}
+    catch(e){throw Error('No pudimos abrir ese programa.');}
+  }})),'fen','Tu profe subió el programa de '+(lista.length===1?'este ramo':'estos ramos')+' a Docencia Web. Marca los que quieras leer: te proponemos las ponderaciones y las revisas antes de guardar.');
 }

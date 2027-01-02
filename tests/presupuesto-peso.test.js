@@ -89,7 +89,9 @@ const TOPES={
   // +0,6 KB (2-1-2027): elegir país y con cuánto se aprueba, al entrar y en Ajustes.
   // +0,4 KB (2-1-2027): «Un OFG de Artes» ocupa un lugar en la lista y en el borrador
   // del armador, que se leen antes de que baje optimizador.js. main estaba en 361,5.
-  'app.js':362.1*KB,
+  // +0,5 KB (02-01-2027): si se ofrecen Mi UAI y Webcursos en Perfil y Ajustes, y olvidar
+  // esa sesión al salir. Leer, pegar y revisar va en herramientas.js y hojas.js.
+  'app.js':362.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -165,12 +167,14 @@ const TOPES={
   // el plan que se reacomoda. Al abrir la app solo se suman las llamadas.
   // +0,6 KB (01-01-2027): guardar el plan de horario que dejó un agente; solo se baja si dejó uno.
   // +2,4 KB (2-1-2027): ordenar los planes del armador y su menú. main estaba en 48,2.
-  'hojas.js':50.8*KB,
+  // +2 KB (02-01-2027): leer varios programas de una vez.
+  'hojas.js':52.8*KB,
   // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
   // +1 KB (27-12-2026): la hoja de faltas y dónde llegan los avisos si estás en la web.
-  'herramientas.js':27*KB,
   // Diferido: solo con una universidad peruana (2-1-2027).
   'peru.js':3*KB,
+  // +8,7 KB (02-01-2027): «Traer todo desde Mi UAI» y Webcursos, que solo se abren con un toque.
+  'herramientas.js':35.7*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   // +1 KB (30-12-2026): saber si te llegó una carta y a quién pedírsela, para Inicio.
   // El sobre, la carta y el editor van en hojas.js.
@@ -251,7 +255,8 @@ const TOPES={
 // +1,6 KB (2-1-2027): guardado automático de los planes del armador (app.js).
 // +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
 // +0,5 KB (2-1-2027): el OFG por área en el borrador del armador y su estilo.
-const TOPE_AL_ABRIR=790.4*KB;
+// +0,6 KB (02-01-2027): lo mismo de app.js, Mi UAI en la web y Android.
+const TOPE_AL_ABRIR=791*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -107,7 +107,8 @@ function insertarEnHistorial(historial,entrada){
 function ramosHistorialAvance(filas){
   return filas.map(r=>({
     id:uid(),nombre:r.nombre,sigla:r.sigla,color:COLORS[Math.floor(Math.random()*COLORS.length)],
-    creditos:r.creditos,avgOverride:r.nota,categorias:[],origen:{manual:true}
+    creditos:r.creditos,avgOverride:r.nota,categorias:[],origen:{manual:true},
+    ...(r.exclusionPromedio?{exclusionPromedio:r.exclusionPromedio}:{})
   }));
 }
 
@@ -253,7 +254,7 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
   if(!vigente())return;
   const actual=semestreEnCursoAvance();
   const conDatos=filas.map(r=>{
-    const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
+    const fila=S.tenant==='uc'?cursoUcCompleto(null,r.sigla):null,nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.
     const creditos=typeof r.creditos==='number'?r.creditos:(creditosDe(nombre,S.tenant,null,r.sigla)??null);
     return {...r,nombre,creditos,bloqueo:bloqueoAvance(r,S.historial,actual),marcada:true};
@@ -315,7 +316,7 @@ function renderRevisionAvance(){
     ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
     ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
     <div class="modal-btns">
-      ${pasoMiUCAca?botonesPasoMiUC('pasados',!!algoQueGuardar):propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
+      ${pasoMiUCAca?botonesPasoMiUC('pasados',!!algoQueGuardar):propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:avanceCurricularDisponible()?'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>':'<button class="btn-cancel" data-accion="closeModal">Cerrar</button>'+(typeof botonSaltarPasadosUAI==='function'?botonSaltarPasadosUAI():'')}
       ${pasoMiUCAca&&!algoQueGuardar?'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>':'<button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>'}
     </div>`;
   actualizarBotonAvance();
@@ -373,4 +374,5 @@ function guardarAvanceCurricular(){
   if(enPasoMiUC){seguirPasoMiUC('guardado');return;}
   // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
+  if(typeof seguirTrasPasadosUAI==='function')seguirTrasPasadosUAI();
 }
