@@ -1,0 +1,4062 @@
+{
+ "u": "peulima",
+ "leido": "2027-01-02",
+ "carreras": [
+  {
+   "carrera": "Economía",
+   "facultad": "Facultad de Economía",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 209,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/2_plan_de_estudios_formato_web_v6_16.12.25.pdf",
+   "cuadra": true,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "510008",
+       "n": "Historia Económica Nacional Contemporánea",
+       "cr": 3
+      },
+      {
+       "cod": "6508",
+       "n": "Metodologías de Investigación",
+       "cr": 3
+      },
+      {
+       "cod": "510014",
+       "n": "Precálculo",
+       "cr": 5
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "6511",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "Lenguaje y Comunicación I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "510015",
+       "n": "Fundamentos de Economía",
+       "cr": 3
+      },
+      {
+       "cod": "510011",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "6384",
+       "n": "Álgebra Lineal",
+       "cr": 3,
+       "reqTexto": "Precálculo",
+       "req": [
+        "510014"
+       ]
+      },
+      {
+       "cod": "6337",
+       "n": "Cálculo I",
+       "cr": 5,
+       "reqTexto": "Precálculo",
+       "req": [
+        "510014"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "530032",
+       "n": "Contabilidad para Economistas",
+       "cr": 3,
+       "reqTexto": "Cálculo I",
+       "req": [
+        "6337"
+       ]
+      },
+      {
+       "cod": "530033",
+       "n": "Métodos Matemáticos I",
+       "cr": 4,
+       "reqTexto": "Cálculo I",
+       "req": [
+        "6337"
+       ]
+      },
+      {
+       "cod": "1464",
+       "n": "Estadística General",
+       "cr": 4,
+       "reqTexto": "Algebra Lineal",
+       "req": [
+        "6384"
+       ]
+      },
+      {
+       "cod": "530034",
+       "n": "Historia del Pensamiento Económico",
+       "cr": 3,
+       "reqTexto": "Fundamentos de Economía",
+       "req": [
+        "510015"
+       ]
+      },
+      {
+       "cod": "530035",
+       "n": "Herramientas Informáticas para Economistas",
+       "cr": 3,
+       "reqTexto": "Algebra Lineal",
+       "req": [
+        "6384"
+       ]
+      },
+      {
+       "cod": "530066",
+       "n": "Introducción a la Microeconomía",
+       "cr": 4,
+       "reqTexto": "Cálculo I Fundamentos de Economía"
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "530002",
+       "n": "Teoría Microeconómica I",
+       "cr": 4,
+       "reqTexto": "Introducción a la Microeconomía Métodos Matemáticos I"
+      },
+      {
+       "cod": "1462",
+       "n": "Estadística Aplicada I",
+       "cr": 4,
+       "reqTexto": "Estadística General",
+       "req": [
+        "1464"
+       ]
+      },
+      {
+       "cod": "3256",
+       "n": "Teoría Macroeconómica I",
+       "cr": 4,
+       "reqTexto": "Introducción a la Microeconomía Métodos Matemáticos I"
+      },
+      {
+       "cod": "530036",
+       "n": "Métodos Matemáticos II",
+       "cr": 4,
+       "reqTexto": "Métodos Matemáticos I",
+       "req": [
+        "530033"
+       ]
+      },
+      {
+       "cod": "530037",
+       "n": "Ciencia de Datos",
+       "cr": 3,
+       "reqTexto": "Herramientas Informáticas para Economistas",
+       "req": [
+        "530035"
+       ]
+      },
+      {
+       "cod": "530038",
+       "n": "Historia de la Economía Peruana",
+       "cr": 3,
+       "reqTexto": "Historia del Pensamiento Económico",
+       "req": [
+        "530034"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "530039",
+       "n": "Teoría Microeconómica II",
+       "cr": 4,
+       "reqTexto": "Teoría Microeconómica I",
+       "req": [
+        "530002"
+       ]
+      },
+      {
+       "cod": "530004",
+       "n": "Estadística Aplicada II",
+       "cr": 4,
+       "reqTexto": "Estadística Aplicada I Ciencia de Datos"
+      },
+      {
+       "cod": "530040",
+       "n": "Teoría Macroeconómica II",
+       "cr": 4,
+       "reqTexto": "Teoría Macroeconómica I Historia de la Economía Peruana"
+      },
+      {
+       "cod": "530041",
+       "n": "Métodos Matemáticos III",
+       "cr": 4,
+       "reqTexto": "Métodos Matemáticos II",
+       "req": [
+        "530036"
+       ]
+      },
+      {
+       "cod": "530042",
+       "n": "Matemáticas Financieras y Actuariales",
+       "cr": 3,
+       "reqTexto": "Métodos Matemáticos II Contabilidad para Economistas"
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "530043",
+       "n": "Análisis Financiero",
+       "cr": 3,
+       "reqTexto": "Matemáticas Financieras y Actuariales",
+       "req": [
+        "530042"
+       ]
+      },
+      {
+       "cod": "530006",
+       "n": "Economía Internacional",
+       "cr": 3,
+       "reqTexto": "Teoría Microeconómica II",
+       "req": [
+        "530039"
+       ]
+      },
+      {
+       "cod": "530044",
+       "n": "Teoría Macroeconómica III",
+       "cr": 4,
+       "reqTexto": "Teoría Macroeconómica II",
+       "req": [
+        "530040"
+       ]
+      },
+      {
+       "cod": "530045",
+       "n": "Métodos Matemáticos IV",
+       "cr": 4,
+       "reqTexto": "Métodos Matemáticos III",
+       "req": [
+        "530041"
+       ]
+      },
+      {
+       "cod": "530008",
+       "n": "Teoría de Juegos",
+       "cr": 3,
+       "reqTexto": "Teoría Microeconómica II",
+       "req": [
+        "530039"
+       ]
+      },
+      {
+       "cod": "3304",
+       "n": "Econometría I",
+       "cr": 5,
+       "reqTexto": "Estadística Aplicada II Métodos Matemáticos III"
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "530046",
+       "n": "Economía Financiera I",
+       "cr": 4,
+       "reqTexto": "Análisis Financiero",
+       "req": [
+        "530043"
+       ]
+      },
+      {
+       "cod": "530010",
+       "n": "Organización Industrial",
+       "cr": 3,
+       "reqTexto": "Economía Internacional Teoría de Juegos"
+      },
+      {
+       "cod": "530011",
+       "n": "Teoría y Política Monetaria",
+       "cr": 3,
+       "reqTexto": "Teoría Macroeconómica III",
+       "req": [
+        "530044"
+       ]
+      },
+      {
+       "cod": "530047",
+       "n": "Economía Peruana Sectorial",
+       "cr": 3,
+       "reqTexto": "Teoría Macroeconómica III",
+       "req": [
+        "530044"
+       ]
+      },
+      {
+       "cod": "530048",
+       "n": "Teoría Bancaria",
+       "cr": 3,
+       "reqTexto": "Teoría de Juegos",
+       "req": [
+        "530008"
+       ]
+      },
+      {
+       "cod": "3185",
+       "n": "Econometría II",
+       "cr": 5,
+       "reqTexto": "Econometría I Métodos Matemáticos IV"
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "530049",
+       "n": "Evaluación Económica de Políticas",
+       "cr": 3,
+       "reqTexto": "Econometría II",
+       "req": [
+        "3185"
+       ]
+      },
+      {
+       "cod": "530050",
+       "n": "Economía de la Elección Pública",
+       "cr": 3,
+       "reqTexto": "Teoría y Política Monetaria",
+       "req": [
+        "530011"
+       ]
+      },
+      {
+       "cod": "530051",
+       "n": "Crecimiento y Desarrollo Económico",
+       "cr": 3,
+       "reqTexto": "Teoría y Política Monetaria",
+       "req": [
+        "530011"
+       ]
+      },
+      {
+       "cod": "530052",
+       "n": "Mercado de Capitales",
+       "cr": 3,
+       "reqTexto": "Economía Financiera I",
+       "req": [
+        "530046"
+       ]
+      },
+      {
+       "cod": "530053",
+       "n": "Tópicos Avanzados en Economía y Finanzas",
+       "cr": 4,
+       "reqTexto": "Econometría II",
+       "req": [
+        "3185"
+       ]
+      },
+      {
+       "cod": "530054",
+       "n": "Economía Financiera II",
+       "cr": 4,
+       "reqTexto": "Economía Financiera I",
+       "req": [
+        "530046"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 17,
+     "cursos": [
+      {
+       "cod": "530020",
+       "n": "Seminario de Investigación I",
+       "cr": 5,
+       "reqTexto": "Tópicos Avanzados en Economía y Finanzas",
+       "req": [
+        "530053"
+       ]
+      },
+      {
+       "cod": "530021",
+       "n": "Política Económica",
+       "cr": 3,
+       "reqTexto": "Economía de la Elección Pública",
+       "req": [
+        "530050"
+       ]
+      },
+      {
+       "cod": "530058",
+       "n": "Economía Financiera Aplicada",
+       "cr": 3,
+       "reqTexto": "Economía Financiera II",
+       "req": [
+        "530054"
+       ]
+      },
+      {
+       "cod": "530059",
+       "n": "Ética para Economistas",
+       "cr": 3,
+       "reqTexto": "Economía de la Elección Pública",
+       "req": [
+        "530050"
+       ]
+      },
+      {
+       "cod": "530060",
+       "n": "Evaluación Privada de Proyectos",
+       "cr": 3,
+       "reqTexto": "Economía Financiera II",
+       "req": [
+        "530054"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 9,
+     "cursos": [
+      {
+       "cod": "530026",
+       "n": "Seminario de Investigación II",
+       "cr": 5,
+       "reqTexto": "Seminario de Investigación I",
+       "req": [
+        "530020"
+       ]
+      },
+      {
+       "cod": "530063",
+       "n": "Tópicos en Investigación Económica",
+       "cr": 4,
+       "reqTexto": "Política Económica",
+       "req": [
+        "530021"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "4220",
+     "n": "Economía del Comportamiento y Experimental",
+     "cr": 3,
+     "reqTexto": "Teoría de Juegos",
+     "req": [
+      "530008"
+     ]
+    },
+    {
+     "cod": "530056",
+     "n": "Métodos No Paramétricos",
+     "cr": 3,
+     "reqTexto": "Econometría II",
+     "req": [
+      "3185"
+     ]
+    },
+    {
+     "cod": "530055",
+     "n": "Economía Ambiental y de los Recursos Naturales",
+     "cr": 3,
+     "reqTexto": "Economía Peruana Sectorial",
+     "req": [
+      "530047"
+     ]
+    },
+    {
+     "cod": "3274",
+     "n": "Regulación",
+     "cr": 3,
+     "reqTexto": "Organización Industrial",
+     "req": [
+      "530010"
+     ]
+    },
+    {
+     "cod": "2123",
+     "n": "Gestión del Riesgo",
+     "cr": 3,
+     "reqTexto": "Economía Financiera I",
+     "req": [
+      "530046"
+     ]
+    },
+    {
+     "cod": "530061",
+     "n": "Economía y Finanzas para Programas de Extensión",
+     "cr": 3,
+     "reqTexto": "Crecimiento y Desarrollo Económico",
+     "req": [
+      "530051"
+     ]
+    },
+    {
+     "cod": "530019",
+     "n": "Econometría Aplicada a las Finanzas",
+     "cr": 3,
+     "reqTexto": "Economía Financiera II Tópicos Avanzados en Economía y Finanzas"
+    },
+    {
+     "cod": "3276",
+     "n": "Herramientas Informáticas para las Finanzas",
+     "cr": 3,
+     "reqTexto": "Mercado de Capitales",
+     "req": [
+      "530052"
+     ]
+    },
+    {
+     "cod": "3319",
+     "n": "Gestión de Inversiones I",
+     "cr": 3,
+     "reqTexto": "Economía Financiera II",
+     "req": [
+      "530054"
+     ]
+    },
+    {
+     "cod": "530062",
+     "n": "Teoría de Juegos Cooperativos",
+     "cr": 3,
+     "reqTexto": "Tópicos Avanzados en Economía y Finanzas",
+     "req": [
+      "530053"
+     ]
+    },
+    {
+     "cod": "530064",
+     "n": "Ciencia de Datos Aplicada",
+     "cr": 2,
+     "reqTexto": "Haber culminado el Sétimo Nivel"
+    },
+    {
+     "cod": "3321",
+     "n": "Gestión de Inversiones II",
+     "cr": 3,
+     "reqTexto": "Gestión de Inversiones I",
+     "req": [
+      "3319"
+     ]
+    },
+    {
+     "cod": "3178",
+     "n": "Banca de Inversiones",
+     "cr": 3,
+     "reqTexto": "Economía Financiera Aplicada",
+     "req": [
+      "530058"
+     ]
+    },
+    {
+     "cod": "3254",
+     "n": "Instrumentos Financieros",
+     "cr": 3,
+     "reqTexto": "Economía Financiera Aplicada",
+     "req": [
+      "530058"
+     ]
+    },
+    {
+     "cod": "530057",
+     "n": "Tópicos Especiales en Economía Social y Pública",
+     "cr": 3,
+     "reqTexto": "Política Económica",
+     "req": [
+      "530021"
+     ]
+    },
+    {
+     "cod": "530065",
+     "n": "Evaluación Social y Pública de Proyectos",
+     "cr": 3,
+     "reqTexto": "Evaluación Privada de Proyectos",
+     "req": [
+      "530060"
+     ]
+    },
+    {
+     "cod": "530030",
+     "n": "Ética para las Finanzas",
+     "cr": 3,
+     "reqTexto": "Ética para Economistas",
+     "req": [
+      "530059"
+     ]
+    },
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3,
+     "reqTexto": "Ser Alumno de Noveno Nivel"
+    }
+   ],
+   "avisos": [
+    "18 créditos de electivos que la fuente no ubica en un ciclo"
+   ]
+  },
+  {
+   "carrera": "Arquitectura",
+   "facultad": "Facultad de Arquitectura",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 214,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/7000_plan_de_estudios_2026-1.pdf",
+   "cuadra": true,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "6509",
+       "n": "Matemática para Arquitectura",
+       "cr": 5
+      },
+      {
+       "cod": "700118",
+       "n": "Dibujo I",
+       "cr": 3
+      },
+      {
+       "cod": "700001",
+       "n": "Proyecto de Arquitectura I",
+       "cr": 5
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "6511",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "Lenguaje y Comunicación I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "6510",
+       "n": "Economía y Empresa",
+       "cr": 3
+      },
+      {
+       "cod": "51001",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "700004",
+       "n": "Dibujo II",
+       "cr": 4,
+       "reqTexto": "Dibujo I",
+       "req": [
+        "700118"
+       ]
+      },
+      {
+       "cod": "700107",
+       "n": "Proyecto de Arquitectura II",
+       "cr": 6,
+       "reqTexto": "Proyecto de Arquitectura I",
+       "req": [
+        "700001"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "700056",
+       "n": "Dibujo III",
+       "cr": 3,
+       "reqTexto": "Dibujo II",
+       "req": [
+        "700004"
+       ]
+      },
+      {
+       "cod": "700121",
+       "n": "Edificación Sostenible I",
+       "cr": 3
+      },
+      {
+       "cod": "700060",
+       "n": "Física",
+       "cr": 3,
+       "reqTexto": "Matemática para Arquitectura",
+       "req": [
+        "6509"
+       ]
+      },
+      {
+       "cod": "700122",
+       "n": "Introducción a la Arquitectura",
+       "cr": 3
+      },
+      {
+       "cod": "700123",
+       "n": "Urbanismo y Medio Ambiente I",
+       "cr": 3,
+       "reqTexto": "Introducción al Comercio Internacional",
+       "req": [
+        "51001"
+       ]
+      },
+      {
+       "cod": "700055",
+       "n": "Proyecto de Arquitectura III",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura II",
+       "req": [
+        "700107"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "700124",
+       "n": "Edificación Sostenible II",
+       "cr": 3,
+       "reqTexto": "Edificación Sostenible I",
+       "req": [
+        "700121"
+       ]
+      },
+      {
+       "cod": "700108",
+       "n": "Grafica Digital",
+       "cr": 3,
+       "reqTexto": "Dibujo III",
+       "req": [
+        "700056"
+       ]
+      },
+      {
+       "cod": "700063",
+       "n": "Historia y Teoría de la Arquitectura I",
+       "cr": 3,
+       "reqTexto": "Introducción a la Arquitectura",
+       "req": [
+        "700122"
+       ]
+      },
+      {
+       "cod": "700066",
+       "n": "Orientación Estructural",
+       "cr": 3,
+       "reqTexto": "Física",
+       "req": [
+        "700060"
+       ]
+      },
+      {
+       "cod": "700125",
+       "n": "Tecnología Ambiental I",
+       "cr": 3,
+       "reqTexto": "Edificación Sostenible I",
+       "req": [
+        "700121"
+       ]
+      },
+      {
+       "cod": "700061",
+       "n": "Proyecto de Arquitectura IV",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura III",
+       "req": [
+        "700055"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "700109",
+       "n": "Dibujo y presentación de Proyectos",
+       "cr": 3,
+       "reqTexto": "Dibujo III",
+       "req": [
+        "700056"
+       ]
+      },
+      {
+       "cod": "700126",
+       "n": "Diseño Estructural I",
+       "cr": 3,
+       "reqTexto": "Orientación Estructural Edificación Sostenible II"
+      },
+      {
+       "cod": "700069",
+       "n": "Historia y Teoría de la Arquitectura II",
+       "cr": 3,
+       "reqTexto": "Historia y Teoría de la Arquitectura I",
+       "req": [
+        "700063"
+       ]
+      },
+      {
+       "cod": "700110",
+       "n": "Instalaciones I",
+       "cr": 3,
+       "reqTexto": "Edificación Sostenible II",
+       "req": [
+        "700124"
+       ]
+      },
+      {
+       "cod": "700127",
+       "n": "Urbanismo y Medio Ambiente II",
+       "cr": 3,
+       "reqTexto": "Urbanismo y Medio Ambiente I",
+       "req": [
+        "700123"
+       ]
+      },
+      {
+       "cod": "700067",
+       "n": "Proyecto de Arquitectura V",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura IV",
+       "req": [
+        "700061"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "700128",
+       "n": "Diseño Estructural II",
+       "cr": 3,
+       "reqTexto": "Diseño Estructural I",
+       "req": [
+        "700126"
+       ]
+      },
+      {
+       "cod": "700075",
+       "n": "Historia y Teoría de la Arquitectura III",
+       "cr": 3,
+       "reqTexto": "Historia y Teoría de la Arquitectura II",
+       "req": [
+        "700069"
+       ]
+      },
+      {
+       "cod": "700111",
+       "n": "Instalaciones II",
+       "cr": 3,
+       "reqTexto": "Instalaciones I Dibujo y presentación de Proyectos"
+      },
+      {
+       "cod": "700058",
+       "n": "Estadística",
+       "cr": 3
+      },
+      {
+       "cod": "700073",
+       "n": "Proyecto de Arquitectura VI",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura V Orientación Estructural"
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "700082",
+       "n": "Gestión de Proyectos I",
+       "cr": 3,
+       "reqTexto": "Estadística",
+       "req": [
+        "700058"
+       ]
+      },
+      {
+       "cod": "700081",
+       "n": "Historia de la Arquitectura Peruana",
+       "cr": 3,
+       "reqTexto": "Historia y Teoría de la Arquitectura III",
+       "req": [
+        "700075"
+       ]
+      },
+      {
+       "cod": "700112",
+       "n": "Metrados, Presupuesto y Programación de Obra",
+       "cr": 3,
+       "reqTexto": "Instalaciones II Diseño Estructural II"
+      },
+      {
+       "cod": "700079",
+       "n": "Proyecto de Arquitectura VII",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura VI",
+       "req": [
+        "700073"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 18,
+     "cursos": [
+      {
+       "cod": "700086",
+       "n": "Desarrollo de Proyecto",
+       "cr": 3,
+       "reqTexto": "Instalaciones II Diseño Estructural II"
+      },
+      {
+       "cod": "700087",
+       "n": "Gestión de Proyectos II",
+       "cr": 3,
+       "reqTexto": "Gestión de Proyectos I Metrados, Presupuesto y Programación de Obra"
+      },
+      {
+       "cod": "700085",
+       "n": "Proyecto de Arquitectura VIII",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura VII Urbanismo y Medio Ambiente II"
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "700095",
+       "n": "Gestión de Proyectos III",
+       "cr": 3,
+       "reqTexto": "Gestión de Proyectos II Desarrollo de Proyecto"
+      },
+      {
+       "cod": "700094",
+       "n": "Proyecto de Arquitectura IX",
+       "cr": 8,
+       "reqTexto": "Proyecto de Arquitectura VIII",
+       "req": [
+        "700085"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "700120",
+       "n": "Gestión de Proyectos IV",
+       "cr": 3,
+       "reqTexto": "Gestión de Proyectos III",
+       "req": [
+        "700095"
+       ]
+      },
+      {
+       "cod": "700117",
+       "n": "Proyecto de Fin de Carrera",
+       "cr": 10,
+       "reqTexto": "Proyecto de Arquitectura IX",
+       "req": [
+        "700094"
+       ]
+      },
+      {
+       "cod": "700119",
+       "n": "Seminario de Investigación en Arquitectura",
+       "cr": 4,
+       "reqTexto": "Historia de la Arquitectura Peruana",
+       "req": [
+        "700081"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3,
+     "reqTexto": "Proyecto de Arquitectura V",
+     "req": [
+      "700067"
+     ]
+    },
+    {
+     "cod": "700088",
+     "n": "Fotografía",
+     "cr": 2
+    },
+    {
+     "cod": "700089",
+     "n": "Apuntes",
+     "cr": 2
+    },
+    {
+     "cod": "700090",
+     "n": "Cad Avanzado",
+     "cr": 2
+    },
+    {
+     "cod": "700092",
+     "n": "Arquitectura paisajista",
+     "cr": 2,
+     "reqTexto": "Urbanismo y Medio Ambiente I",
+     "req": [
+      "700123"
+     ]
+    },
+    {
+     "cod": "700093",
+     "n": "Conservación del Patrimonio Edificado",
+     "cr": 2,
+     "reqTexto": "Historia de la Arquitectura Peruana",
+     "req": [
+      "700081"
+     ]
+    },
+    {
+     "cod": "700113",
+     "n": "Diseño y Fabricación Digital",
+     "cr": 2
+    },
+    {
+     "cod": "700096",
+     "n": "Acabados de Construcción",
+     "cr": 2,
+     "reqTexto": "Desarrollo de Proyecto",
+     "req": [
+      "700086"
+     ]
+    },
+    {
+     "cod": "700099",
+     "n": "Análisis Regional y Urbano",
+     "cr": 2,
+     "reqTexto": "Urbanismo y Medio Ambiente II",
+     "req": [
+      "700127"
+     ]
+    },
+    {
+     "cod": "700100",
+     "n": "Acústica",
+     "cr": 2
+    },
+    {
+     "cod": "700101",
+     "n": "Conservación de Centros Históricos",
+     "cr": 2,
+     "reqTexto": "Urbanismo y Medio Ambiente II Historia de la Arquitectura Peruana"
+    },
+    {
+     "cod": "700115",
+     "n": "Topografía y Mecánica de Suelos",
+     "cr": 2,
+     "reqTexto": "Edificación Sostenible II",
+     "req": [
+      "700124"
+     ]
+    },
+    {
+     "cod": "700116",
+     "n": "Diseño Lumínico Arquitectónico",
+     "cr": 2,
+     "reqTexto": "Tecnología Ambiental I",
+     "req": [
+      "700125"
+     ]
+    },
+    {
+     "cod": "700129",
+     "n": "Historia del Arte",
+     "cr": 2
+    },
+    {
+     "cod": "700130",
+     "n": "Teoría del Diseño de la Vivienda",
+     "cr": 2
+    },
+    {
+     "cod": "700131",
+     "n": "Urbanismo y Medio Ambiente III",
+     "cr": 2,
+     "reqTexto": "Urbanismo y Medio Ambiente II",
+     "req": [
+      "700127"
+     ]
+    },
+    {
+     "cod": "700132",
+     "n": "Diseño Estructural III",
+     "cr": 2,
+     "reqTexto": "Diseño Estructural II",
+     "req": [
+      "700128"
+     ]
+    },
+    {
+     "cod": "700133",
+     "n": "Tecnología Ambiental II",
+     "cr": 2,
+     "reqTexto": "Tecnología Ambiental I",
+     "req": [
+      "700125"
+     ]
+    },
+    {
+     "cod": "700134",
+     "n": "Diseño de Interiores",
+     "cr": 2,
+     "reqTexto": "Instalaciones II",
+     "req": [
+      "700111"
+     ]
+    },
+    {
+     "cod": "700135",
+     "n": "Diseño y Construcción en Madera",
+     "cr": 2,
+     "reqTexto": "Diseño Estructural II",
+     "req": [
+      "700128"
+     ]
+    },
+    {
+     "cod": "700136",
+     "n": "Diseño y Análisis Cartográfico",
+     "cr": 2,
+     "reqTexto": "Urbanismo y Medio Ambiente I",
+     "req": [
+      "700123"
+     ]
+    },
+    {
+     "cod": "700137",
+     "n": "Arquitectura Latinoamericana Contemporánea",
+     "cr": 2
+    },
+    {
+     "cod": "700138",
+     "n": "Seminario de Arquitectura y Diseño de Interiores",
+     "cr": 4,
+     "reqTexto": "Diseño de Interiores Acabados de Construcción"
+    },
+    {
+     "cod": "700139",
+     "n": "Seminario de Conservación del Patrimonio Edificado",
+     "cr": 4,
+     "reqTexto": "Conservación de Centros Históricos Conservación del Patrimonio Edificado"
+    },
+    {
+     "cod": "700140",
+     "n": "Seminario de Tecnologías de Edificación",
+     "cr": 4,
+     "reqTexto": "Tecnología Ambiental II Diseño Estructural III"
+    },
+    {
+     "n": "E",
+     "cr": 4,
+     "reqTexto": "Urbanismo y Medio Ambiente III Diseño y Análisis Cartográfico"
+    }
+   ],
+   "avisos": [
+    "Ciclo 6: cupo «Electivo 1» (2 créditos)",
+    "Ciclo 7: cupo «Electivo 2» (2 créditos)",
+    "Ciclo 8: cupo «Electivo 3» (2 créditos)",
+    "Ciclo 8: cupo «Electivo 4» (2 créditos)",
+    "Ciclo 9: cupo «Electivo 5» (2 créditos)",
+    "Ciclo 9: cupo «Electivo 6» (2 créditos)",
+    "Ciclo 9: cupo «Electivo 7» (2 créditos)",
+    "Ciclo 9: cupo «Electivo Seminario» (4 créditos)",
+    "Ciclo 10: cupo «Electivo Seminario» (4 créditos)",
+    "fila sin leer: Seminarios Electivos 08"
+   ]
+  },
+  {
+   "carrera": "Negocios Internacionales",
+   "facultad": "Facultad de Ciencias Empresariales",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 209,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/negocios_internacionales_plan_de_estudios_final_2026-1.pdf",
+   "cuadra": true,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "510016",
+       "n": "Matemática Aplicada a los Negocios I",
+       "cr": 5
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "6508",
+       "n": "Metodologías de Investigación",
+       "cr": 3
+      },
+      {
+       "cod": "510008",
+       "n": "Historia Económica Nacional Contemporánea",
+       "cr": 3
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "6511",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "Lenguaje y Comunicación I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "6510",
+       "n": "Economía y Empresa",
+       "cr": 3
+      },
+      {
+       "cod": "510011",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "6502",
+       "n": "Estadística Básica para los Negocios",
+       "cr": 3,
+       "reqTexto": "Matemática Aplicada a los Negocios I",
+       "req": [
+        "510016"
+       ]
+      },
+      {
+       "cod": "510017",
+       "n": "Matemática Aplicada a los Negocios II",
+       "cr": 5,
+       "reqTexto": "Matemática Aplicada a los Negocios I",
+       "req": [
+        "510016"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "520031",
+       "n": "Estadística para la Gestión Empresarial I",
+       "cr": 4,
+       "reqTexto": "Estadística Básica para los Negocios",
+       "req": [
+        "6502"
+       ]
+      },
+      {
+       "cod": "530631",
+       "n": "Cross-Cultural Management",
+       "cr": 3,
+       "reqTexto": "Introducción al Comercio Internacional",
+       "req": [
+        "510011"
+       ]
+      },
+      {
+       "cod": "530632",
+       "n": "Introduction to International Business",
+       "cr": 3,
+       "reqTexto": "Economía y Empresa",
+       "req": [
+        "6510"
+       ]
+      },
+      {
+       "cod": "3232",
+       "n": "Matemática para la Gestión de Negocios",
+       "cr": 4,
+       "reqTexto": "Matemática Aplicada a los Negocios II",
+       "req": [
+        "510017"
+       ]
+      },
+      {
+       "cod": "530602",
+       "n": "International Relations",
+       "cr": 3,
+       "reqTexto": "Introducción al Comercio Internacional",
+       "req": [
+        "510011"
+       ]
+      },
+      {
+       "cod": "4123",
+       "n": "Contabilidad General",
+       "cr": 4,
+       "reqTexto": "Matemática Aplicada a los Negocios II",
+       "req": [
+        "510017"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "530633",
+       "n": "Regulation of International Business Transactions",
+       "cr": 3,
+       "reqTexto": "Introduction to International Business",
+       "req": [
+        "530632"
+       ]
+      },
+      {
+       "cod": "3326",
+       "n": "Microeconomía / Microeconomics",
+       "cr": 3,
+       "reqTexto": "Introduction to International Business",
+       "req": [
+        "530632"
+       ]
+      },
+      {
+       "cod": "520034",
+       "n": "Estadística para la Gestión Empresarial II",
+       "cr": 4,
+       "reqTexto": "Estadística para la Gestión Empresarial I",
+       "req": [
+        "520031"
+       ]
+      },
+      {
+       "cod": "530634",
+       "n": "Economic Integration Processes",
+       "cr": 3,
+       "reqTexto": "Relaciones Internacionales / International Relations"
+      },
+      {
+       "cod": "530635",
+       "n": "Marketing Internacional, Estudio de Mercado y Estrategias de Ventas / International Marketing, Market Research and Sales Strategies",
+       "cr": 4,
+       "reqTexto": "Estadística para la Gestión Empresarial I",
+       "req": [
+        "520031"
+       ]
+      },
+      {
+       "cod": "4384",
+       "n": "Costos y Presupuestos",
+       "cr": 4,
+       "reqTexto": "Contabilidad General",
+       "req": [
+        "4123"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "530637",
+       "n": "Exports, Imports and Customs",
+       "cr": 3,
+       "reqTexto": "Regulation of International Business Transactions",
+       "req": [
+        "530633"
+       ]
+      },
+      {
+       "cod": "3325",
+       "n": "Macroeconomía / Macroeconomics",
+       "cr": 3,
+       "reqTexto": "Microeconomics / Microeconomía"
+      },
+      {
+       "cod": "530638",
+       "n": "Métodos Cuantitativos para la Investigación en Negocios Internacionales",
+       "cr": 3,
+       "reqTexto": "Estadística para la Gestión Empresarial II",
+       "req": [
+        "520034"
+       ]
+      },
+      {
+       "cod": "530639",
+       "n": "Inteligencia en los Negocios y Big Data",
+       "cr": 3,
+       "reqTexto": "Marketing Internacional, Estudio de Mercado y Estrategias de Ventas / International Marketing, Market Research and Sales Strategies Estadística para la Gestión Empresarial II"
+      },
+      {
+       "cod": "530607",
+       "n": "Inteligencia de Mercados Internacionales / International Market Intelligence",
+       "cr": 4,
+       "reqTexto": "Marketing Internacional, Estudio de Mercado y Estrategias de Ventas / International Marketing, Market Research and Sales Strategies",
+       "req": [
+        "530635"
+       ]
+      },
+      {
+       "cod": "530640",
+       "n": "Emprendimiento de Negocios Globales y Digitales",
+       "cr": 3,
+       "reqTexto": "Marketing Internacional, Estudio de Mercado y Estrategias de Ventas / International Marketing, Market Research and Sales Strategies",
+       "req": [
+        "530635"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "530642",
+       "n": "International Logistics I",
+       "cr": 3,
+       "reqTexto": "Exports, Imports and Customs",
+       "req": [
+        "530637"
+       ]
+      },
+      {
+       "cod": "530611",
+       "n": "Teoría del Comercio Internacional / Theory of International Trade",
+       "cr": 3,
+       "reqTexto": "Macroeconomía / Macroeconomics",
+       "req": [
+        "3325"
+       ]
+      },
+      {
+       "cod": "530643",
+       "n": "International Business Strategies and Sustainability",
+       "cr": 4,
+       "reqTexto": "Macroeconomía / Macroeconomics",
+       "req": [
+        "3325"
+       ]
+      },
+      {
+       "cod": "530644",
+       "n": "Desarrollo e Innovación de Servicios Internacionales / Development and Innovation of International Services",
+       "cr": 3,
+       "reqTexto": "Macroeconomía / Macroeconomics",
+       "req": [
+        "3325"
+       ]
+      },
+      {
+       "cod": "530645",
+       "n": "Comportamiento de Mercados Internacionales",
+       "cr": 3,
+       "reqTexto": "Inteligencia de Mercados Internacionales / International Market Intelligence",
+       "req": [
+        "530607"
+       ]
+      },
+      {
+       "cod": "530646",
+       "n": "Finanzas Empresariales I",
+       "cr": 3,
+       "reqTexto": "Matemática para la Gestión de Negocios Costos y Presupuestos"
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 18,
+     "cursos": [
+      {
+       "cod": "530649",
+       "n": "International Logistics II",
+       "cr": 3,
+       "reqTexto": "International Logistics I",
+       "req": [
+        "530642"
+       ]
+      },
+      {
+       "cod": "530650",
+       "n": "Estrategia de Producción y Precios Internacionales / Production Strategy and International Pricing",
+       "cr": 3,
+       "reqTexto": "International Business Strategies and Sustainability",
+       "req": [
+        "530643"
+       ]
+      },
+      {
+       "cod": "4132",
+       "n": "Global Standards Requirements",
+       "cr": 3,
+       "reqTexto": "International Business Strategies and Sustainability Desarrollo e Innovación de Servicios Internacionales / Development and Innovation of International Services"
+      },
+      {
+       "cod": "530651",
+       "n": "Estrategias Aplicadas para la Negociación Internacional / Applied Strategies to International Negotiation",
+       "cr": 3,
+       "reqTexto": "Economic Integration Processes Cross-Cultural Management"
+      },
+      {
+       "cod": "530652",
+       "n": "Innovation and International Product Development",
+       "cr": 3,
+       "reqTexto": "Comportamiento de Mercados Internacionales",
+       "req": [
+        "530645"
+       ]
+      },
+      {
+       "cod": "530653",
+       "n": "Finanzas Empresariales II",
+       "cr": 3,
+       "reqTexto": "Finanzas Empresariales I",
+       "req": [
+        "530646"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 18,
+     "cursos": [
+      {
+       "cod": "530671",
+       "n": "Global Supply Chain Management",
+       "cr": 3,
+       "reqTexto": "International Logistics II",
+       "req": [
+        "530649"
+       ]
+      },
+      {
+       "cod": "520060",
+       "n": "Ética y Sostenibilidad Empresarial / Ethics And Business Sustainability",
+       "cr": 3,
+       "reqTexto": "Teoría del Comercio Internacional / Theory of International Trade",
+       "req": [
+        "530611"
+       ]
+      },
+      {
+       "cod": "530672",
+       "n": "Seminario Integrador de Negocios Internacionales / International Business Research",
+       "cr": 3,
+       "reqTexto": "Estrategia de Producción y Precios Internacionales / Production Strategies and International Pricing Métodos Cuantitativos para la Investigación en Negocios Internacionales"
+      },
+      {
+       "cod": "530673",
+       "n": "Commercial Promotion, Sales and International Communication",
+       "cr": 3,
+       "reqTexto": "Innovation and International Product Development",
+       "req": [
+        "530652"
+       ]
+      },
+      {
+       "cod": "530674",
+       "n": "Doing Global Business and Foreign Direct Investment",
+       "cr": 3,
+       "reqTexto": "Estrategias Aplicadas para la Negociación Internacional / Applied Strategies to International Negotiation",
+       "req": [
+        "530651"
+       ]
+      },
+      {
+       "cod": "530675",
+       "n": "International Trade Finance I",
+       "cr": 3,
+       "reqTexto": "Finanzas Empresariales II",
+       "req": [
+        "530653"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "4130",
+       "n": "Global Human Resources",
+       "cr": 3,
+       "reqTexto": "Ética y Sostenibilidad Empresarial / Ethics And Business Sustainability",
+       "req": [
+        "520060"
+       ]
+      },
+      {
+       "cod": "530623",
+       "n": "Strategic Alliances",
+       "cr": 3,
+       "reqTexto": "Global Standard Requirements"
+      },
+      {
+       "cod": "530624",
+       "n": "Seminario de Investigación en Negocios Internacionales I / International Business Research I",
+       "cr": 3,
+       "reqTexto": "Seminario Integrador de Negocios Internacionales / International Business Research",
+       "req": [
+        "530672"
+       ]
+      },
+      {
+       "cod": "530660",
+       "n": "Política de Comercio Exterior Comparada",
+       "cr": 3,
+       "reqTexto": "Doing Global Business and Foreign Direct Investment",
+       "req": [
+        "530674"
+       ]
+      },
+      {
+       "cod": "530661",
+       "n": "Desarrollo de Proyectos Sostenibles Internacionales / Development of International Sustainable Projects",
+       "cr": 4,
+       "reqTexto": "Commercial Promotion, Sales and International Communication",
+       "req": [
+        "530673"
+       ]
+      },
+      {
+       "cod": "530662",
+       "n": "International Trade Finance II",
+       "cr": 3,
+       "reqTexto": "International Trade Finance I",
+       "req": [
+        "530675"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 16,
+     "cursos": [
+      {
+       "cod": "530627",
+       "n": "Dirección Estratégica Internacional / International Strategic Management",
+       "cr": 4,
+       "reqTexto": "Strategic Alliances",
+       "req": [
+        "530623"
+       ]
+      },
+      {
+       "cod": "530628",
+       "n": "Dirección Logística Global / Global Logistics Management",
+       "cr": 4,
+       "reqTexto": "Global Supply Chain Management",
+       "req": [
+        "530671"
+       ]
+      },
+      {
+       "cod": "530667",
+       "n": "International Corporate Finance",
+       "cr": 4,
+       "reqTexto": "International Trade Finance II",
+       "req": [
+        "530662"
+       ]
+      },
+      {
+       "cod": "530630",
+       "n": "Seminario de Investigación en Negocios Internacionales II / International Business Research II",
+       "cr": 4,
+       "reqTexto": "Seminario de Investigación en Negocios Internacionales I / International Business Research I",
+       "req": [
+        "530624"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "530636",
+     "n": "International Business Workshop I",
+     "cr": 2,
+     "reqTexto": "Lenguaje y Comunicación II",
+     "req": [
+      "6511"
+     ]
+    },
+    {
+     "cod": "530641",
+     "n": "International Business Workshop II",
+     "cr": 2,
+     "reqTexto": "Introduction to International Business",
+     "req": [
+      "530632"
+     ]
+    },
+    {
+     "cod": "530647",
+     "n": "Data Analytics Aplicado a los Negocios Internacionales",
+     "cr": 3,
+     "reqTexto": "Inteligencia en los Negocios y Big Data",
+     "req": [
+      "530639"
+     ]
+    },
+    {
+     "cod": "4148",
+     "n": "Taller de Inteligencia de Mercados",
+     "cr": 3,
+     "reqTexto": "Inteligencia de Mercados Internacionales / International Market Intelligence",
+     "req": [
+      "530607"
+     ]
+    },
+    {
+     "cod": "530648",
+     "n": "Cooperación Internacional para el Desarrollo Sostenible",
+     "cr": 3,
+     "reqTexto": "Economic Integration Processes",
+     "req": [
+      "530634"
+     ]
+    },
+    {
+     "cod": "520048",
+     "n": "Taller de Liderazgo y Habilidades Gerenciales",
+     "cr": 3,
+     "reqTexto": "Teoría del Comercio Internacional / Theory of International Trade",
+     "req": [
+      "530611"
+     ]
+    },
+    {
+     "cod": "530625",
+     "n": "Global Leadership",
+     "cr": 3,
+     "reqTexto": "Estrategias Aplicadas para la Negociación Internacional / Applied Strategies to International Negotiation",
+     "req": [
+      "530651"
+     ]
+    },
+    {
+     "cod": "530654",
+     "n": "Gestión de Operaciones Globales I",
+     "cr": 3,
+     "reqTexto": "International Logistics II",
+     "req": [
+      "530649"
+     ]
+    },
+    {
+     "cod": "530655",
+     "n": "Circularidad en Negocios Internacionales",
+     "cr": 3,
+     "reqTexto": "Global Standards Requirements",
+     "req": [
+      "4132"
+     ]
+    },
+    {
+     "cod": "530656",
+     "n": "Taller Textil y Confecciones",
+     "cr": 3,
+     "reqTexto": "Estrategia de Producción y Precios Internacionales / Production Strategy and International Pricing",
+     "req": [
+      "530650"
+     ]
+    },
+    {
+     "cod": "530657",
+     "n": "Taller de Minería, Hidrocarburos y Energía",
+     "cr": 3,
+     "reqTexto": "Estrategia de Producción y Precios Internacionales / Production Strategy and International Pricing",
+     "req": [
+      "530650"
+     ]
+    },
+    {
+     "cod": "530658",
+     "n": "Innovación y Diseño de Productos Internacionales / Innovation and International Product Design",
+     "cr": 3,
+     "reqTexto": "Innovation and International Product Development",
+     "req": [
+      "530652"
+     ]
+    },
+    {
+     "cod": "530659",
+     "n": "Diplomacia y Protocolo / Diplomacy and Protocol",
+     "cr": 3,
+     "reqTexto": "Economic Integration Processes",
+     "req": [
+      "530634"
+     ]
+    },
+    {
+     "cod": "530621",
+     "n": "Mercado de Valores / Stock Market",
+     "cr": 3,
+     "reqTexto": "Finanzas Empresariales II",
+     "req": [
+      "530653"
+     ]
+    },
+    {
+     "cod": "3310",
+     "n": "Taller de Logística Internacional",
+     "cr": 3,
+     "reqTexto": "Global Supply Chain Management",
+     "req": [
+      "530671"
+     ]
+    },
+    {
+     "cod": "3295",
+     "n": "Oportunidades de Importación y Exportación",
+     "cr": 3,
+     "reqTexto": "Commercial Promotion, Sales and International Communication",
+     "req": [
+      "530673"
+     ]
+    },
+    {
+     "cod": "530665",
+     "n": "Taller de Agronegocios",
+     "cr": 3,
+     "reqTexto": "Estrategia de Producción y Precios Internacionales / Production Strategy and International Pricing",
+     "req": [
+      "530650"
+     ]
+    },
+    {
+     "cod": "530666",
+     "n": "Taller de Pesca y Acuicultura",
+     "cr": 3,
+     "reqTexto": "Estrategia de Producción y Precios Internacionales / Production Strategy and International Pricing",
+     "req": [
+      "530650"
+     ]
+    },
+    {
+     "cod": "530663",
+     "n": "Evaluación Financiera de Proyectos de Inversión",
+     "cr": 3,
+     "reqTexto": "International Trade Finance I",
+     "req": [
+      "530675"
+     ]
+    },
+    {
+     "cod": "530664",
+     "n": "Advanced International Finance",
+     "cr": 3,
+     "reqTexto": "International Trade Finance I",
+     "req": [
+      "530675"
+     ]
+    },
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3,
+     "reqTexto": "Ética y Sostenibilidad Empresarial / Ethics And Business Sustainability",
+     "req": [
+      "520060"
+     ]
+    },
+    {
+     "cod": "530669",
+     "n": "Integración Económica Comercial Asia Pacífico",
+     "cr": 3,
+     "reqTexto": "Doing Global Business and Foreign Direct Investment",
+     "req": [
+      "530674"
+     ]
+    },
+    {
+     "cod": "530668",
+     "n": "Gestión de Operaciones Globales II",
+     "cr": 3,
+     "reqTexto": "Global Supply Chain Management",
+     "req": [
+      "530671"
+     ]
+    },
+    {
+     "cod": "530670",
+     "n": "Gestión del Riesgo en Proyectos Internacionales",
+     "cr": 3,
+     "reqTexto": "International Trade Finance I",
+     "req": [
+      "530675"
+     ]
+    }
+   ],
+   "avisos": [
+    "Requisito para la matrícula de tercer nivel: acreditar el conocimiento de idioma inglés en nivel B1 (aplica a los alumnos ingresantes a partir del 2027-1).",
+    "Requisito para la matrícula de sexto nivel: acreditar el conocimiento de idioma inglés en nivel B2 (aplica a los alumnos ingresantes a partir del 2027-1).",
+    "Requisito para la matrícula de noveno nivel: acreditar el conocimiento de idioma inglés en nivel C1 (aplica a los alumnos ingresantes a partir del 2027-1).",
+    "18 créditos de electivos que la fuente no ubica en un ciclo",
+    "La fuente separa algunos prerrequisitos con «/» y no dice si son ambos o cualquiera: quedan solo en reqTexto"
+   ]
+  },
+  {
+   "carrera": "Ingeniería de Sistemas",
+   "facultad": "Facultad de Ingeniería",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 205,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/plan_de_estudios_eegg-2026-1.pdf",
+   "cuadra": true,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510005",
+       "n": "Introducción a la Ingeniería",
+       "cr": 3
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "6508",
+       "n": "Metodologías de Investigación",
+       "cr": 3
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "510014",
+       "n": "Precálculo",
+       "cr": 5
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "6511",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "LENGUAJE Y COMUNICACIÓN I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510011",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "6384",
+       "n": "Álgebra Lineal",
+       "cr": 3,
+       "reqTexto": "PRECÁLCULO",
+       "req": [
+        "510014"
+       ]
+      },
+      {
+       "cod": "510015",
+       "n": "Fundamentos de Economía",
+       "cr": 3
+      },
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "6503",
+       "n": "Cálculo I",
+       "cr": 5,
+       "reqTexto": "PRECÁLCULO",
+       "req": [
+        "510014"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "560042",
+       "n": "Cálculo II",
+       "cr": 5,
+       "reqTexto": "CÁLCULO I",
+       "req": [
+        "6503"
+       ]
+      },
+      {
+       "cod": "560038",
+       "n": "Sistemas Organizacionales / Organizational Systems",
+       "cr": 2,
+       "reqTexto": "FUNDAMENTOS DE ECONOMÍA",
+       "req": [
+        "510015"
+       ]
+      },
+      {
+       "cod": "650053",
+       "n": "Física para Sistemas",
+       "cr": 4
+      },
+      {
+       "cod": "650054",
+       "n": "Introducción a la Programación",
+       "cr": 4
+      },
+      {
+       "cod": "560040",
+       "n": "Inteligencia Artificial Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "650055",
+       "n": "Estructuras Discretas de Computación",
+       "cr": 4
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "560047",
+       "n": "Cálculo III",
+       "cr": 3,
+       "reqTexto": "CÁLCULO II",
+       "req": [
+        "560042"
+       ]
+      },
+      {
+       "cod": "560046",
+       "n": "Estadística y Probabilidad",
+       "cr": 4,
+       "reqTexto": "CÁLCULO I",
+       "req": [
+        "6503"
+       ]
+      },
+      {
+       "cod": "650008",
+       "n": "Modelación e Integración de Sistemas",
+       "cr": 3,
+       "reqTexto": "INTELIGENCIA ARTIFICIAL APLICADA",
+       "req": [
+        "560040"
+       ]
+      },
+      {
+       "cod": "650056",
+       "n": "Arquitectura de Computadoras",
+       "cr": 4,
+       "reqTexto": "FÍSICA PARA SISTEMAS",
+       "req": [
+        "650053"
+       ]
+      },
+      {
+       "cod": "560043",
+       "n": "Costeo de Operaciones",
+       "cr": 3,
+       "reqTexto": "SISTEMAS ORGANIZACIONALES / ORGANIZATIONAL SYSTEMS",
+       "req": [
+        "560038"
+       ]
+      },
+      {
+       "cod": "650086",
+       "n": "Programación Orientada a Objetos",
+       "cr": 4,
+       "reqTexto": "ESTRUCTURAS DISCRETAS DE COMPUTACIÓN / INTRODUCCIÓN A LA PROGRAMACIÓN"
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "560048",
+       "n": "Investigación de Operaciones I",
+       "cr": 4,
+       "reqTexto": "CÁLCULO III",
+       "req": [
+        "560047"
+       ]
+      },
+      {
+       "cod": "650057",
+       "n": "Sistemas Operativos",
+       "cr": 4,
+       "reqTexto": "ARQUITECTURA DE COMPUTADORAS",
+       "req": [
+        "650056"
+       ]
+      },
+      {
+       "cod": "650058",
+       "n": "Estadística Aplicada",
+       "cr": 4,
+       "reqTexto": "ESTADÍSTICA Y PROBABILIDAD",
+       "req": [
+        "560046"
+       ]
+      },
+      {
+       "cod": "650009",
+       "n": "Desarrollo de Competencias Gerenciales",
+       "cr": 3,
+       "reqTexto": "SISTEMAS ORGANIZACIONALES / ORGANIZATIONAL SYSTEMS",
+       "req": [
+        "560038"
+       ]
+      },
+      {
+       "cod": "650059",
+       "n": "Estructuras de Datos I",
+       "cr": 4,
+       "reqTexto": "PROGRAMACIÓN ORIENTADA A OBJETOS",
+       "req": [
+        "650086"
+       ]
+      },
+      {
+       "cod": "650060",
+       "n": "Modelamiento de Base de Datos",
+       "cr": 4,
+       "reqTexto": "PROGRAMACIÓN ORIENTADA A OBJETOS",
+       "req": [
+        "650086"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "650010",
+       "n": "Ingeniería de Procesos de Negocio",
+       "cr": 3,
+       "reqTexto": "INVESTIGACIÓN DE OPERACIONES I",
+       "req": [
+        "560048"
+       ]
+      },
+      {
+       "cod": "650015",
+       "n": "Redes de Computadoras",
+       "cr": 4,
+       "reqTexto": "SISTEMAS OPERATIVOS",
+       "req": [
+        "650057"
+       ]
+      },
+      {
+       "cod": "650018",
+       "n": "Simulación",
+       "cr": 3,
+       "reqTexto": "MODELACIÓN E INTEGRACIÓN DE SISTEMAS",
+       "req": [
+        "650008"
+       ]
+      },
+      {
+       "cod": "650061",
+       "n": "Estructuras de Datos II",
+       "cr": 4,
+       "reqTexto": "ESTRUCTURAS DE DATOS I",
+       "req": [
+        "650059"
+       ]
+      },
+      {
+       "cod": "650022",
+       "n": "Programación Web",
+       "cr": 3,
+       "reqTexto": "ESTRUCTURAS DE DATOS I",
+       "req": [
+        "650059"
+       ]
+      },
+      {
+       "cod": "650016",
+       "n": "Gestión Financiera",
+       "cr": 3,
+       "reqTexto": "COSTEO DE OPERACIONES",
+       "req": [
+        "560043"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "650062",
+       "n": "Sistemas de Inteligencia Empresarial",
+       "cr": 4,
+       "reqTexto": "MODELAMIENTO DE BASE DE DATOS",
+       "req": [
+        "650060"
+       ]
+      },
+      {
+       "cod": "650019",
+       "n": "Gestión de Operaciones",
+       "cr": 3,
+       "reqTexto": "INGENIERÍA DE PROCESOS DE NEGOCIO",
+       "req": [
+        "650010"
+       ]
+      },
+      {
+       "cod": "650063",
+       "n": "Ingeniería de Software I",
+       "cr": 4,
+       "reqTexto": "MODELAMIENTO DE BASE DE DATOS",
+       "req": [
+        "650060"
+       ]
+      },
+      {
+       "cod": "650064",
+       "n": "Aprendizaje de Máquina / Machine Learning",
+       "cr": 4,
+       "reqTexto": "ESTADÍSTICA APLICADA",
+       "req": [
+        "650058"
+       ]
+      },
+      {
+       "cod": "650065",
+       "n": "Ciberseguridad / Cybersecurity",
+       "cr": 4,
+       "reqTexto": "REDES DE COMPUTADORAS",
+       "req": [
+        "650015"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 19,
+     "cursos": [
+      {
+       "cod": "650066",
+       "n": "Propuesta de Investigación",
+       "cr": 3,
+       "reqTexto": "SIMULACIÓN",
+       "req": [
+        "650018"
+       ]
+      },
+      {
+       "cod": "650028",
+       "n": "Sistemas ERP",
+       "cr": 3,
+       "reqTexto": "GESTIÓN DE OPERACIONES",
+       "req": [
+        "650019"
+       ]
+      },
+      {
+       "cod": "650042",
+       "n": "Auditoría y Control de Sistemas",
+       "cr": 3,
+       "reqTexto": "GESTIÓN FINANCIERA",
+       "req": [
+        "650016"
+       ]
+      },
+      {
+       "cod": "1327",
+       "n": "Ingeniería de Software II",
+       "cr": 4,
+       "reqTexto": "INGENIERÍA DE SOFTWARE I",
+       "req": [
+        "650063"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 17,
+     "cursos": [
+      {
+       "cod": "650033",
+       "n": "Planeamiento Estratégico",
+       "cr": 3
+      },
+      {
+       "cod": "5674",
+       "n": "Gestión de Proyectos",
+       "cr": 3,
+       "reqTexto": "AUDITORÍA Y CONTROL DE SISTEMAS",
+       "req": [
+        "650042"
+       ]
+      },
+      {
+       "cod": "650035",
+       "n": "Seminario de Investigación I",
+       "cr": 4,
+       "reqTexto": "PROPUESTA DE INVESTIGACIÓN",
+       "req": [
+        "650066"
+       ]
+      },
+      {
+       "cod": "650067",
+       "n": "Seguridad de Sistemas",
+       "cr": 4,
+       "reqTexto": "CIBERSEGURIDAD / CYBERSECURITY",
+       "req": [
+        "650065"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 18,
+     "cursos": [
+      {
+       "cod": "650040",
+       "n": "Seminario de Investigación II",
+       "cr": 4,
+       "reqTexto": "SEMINARIO DE INVESTIGACIÓN I",
+       "req": [
+        "650035"
+       ]
+      },
+      {
+       "cod": "650068",
+       "n": "Gestión de Servicios Digitales",
+       "cr": 4
+      },
+      {
+       "cod": "650069",
+       "n": "Proyecto Integrador de Sistemas",
+       "cr": 4,
+       "reqTexto": "GESTIÓN DE PROYECTOS",
+       "req": [
+        "5674"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "650070",
+     "n": "Paradigmas de Programación",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650012",
+     "n": "Internet de las Cosas / Internet of Things",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650071",
+     "n": "Gestión de Base de Datos",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650072",
+     "n": "Análisis y Diseño de Algoritmos",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO ESTRUCTURAS DE DATOS II"
+    },
+    {
+     "cod": "650073",
+     "n": "Redes Avanzadas",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO REDES DE COMPUTADORAS"
+    },
+    {
+     "cod": "650074",
+     "n": "Ingeniería del Conocimiento",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650075",
+     "n": "Deep Learning",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO APRENDIZAJE DE MÁQUINA / MACHINE LEARNING"
+    },
+    {
+     "cod": "650030",
+     "n": "Programación Móvil",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO PROGRAMACIÓN WEB"
+    },
+    {
+     "cod": "650076",
+     "n": "Tópicos Avanzados en Ciberseguridad",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO CIBERSEGURIDAD / CYBERSECURITY"
+    },
+    {
+     "cod": "650077",
+     "n": "Sistemas Distribuidos",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650044",
+     "n": "Analítica con Big Data",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO SISTEMAS DE INTELIGENCIA EMPRESARIAL"
+    },
+    {
+     "cod": "650078",
+     "n": "Analítica de Negocios",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650079",
+     "n": "Proyecto de Desarrollo de Software",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO INGENIERÍA DE SOFTWARE II"
+    },
+    {
+     "cod": "650025",
+     "n": "Computación en la Nube",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650080",
+     "n": "Innovación Digital",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650081",
+     "n": "Proyecto de Videojuegos",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650082",
+     "n": "Arquitectura Empresarial",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO Y APROBADO PLANEAMIENTO ESTRATÉGICO"
+    },
+    {
+     "cod": "650011",
+     "n": "Interacción Humano Computadora / Human Computer Interaction",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650083",
+     "n": "Arquitectura de Tecnologías de la Información",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650084",
+     "n": "Devops",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "650085",
+     "n": "Arquitectura de Software",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO V CICLO"
+    },
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3,
+     "reqTexto": "HABER CULMINADO VI CICLO"
+    }
+   ],
+   "avisos": [
+    "Ciclo 6: cupo «Electivo» (3 créditos)",
+    "Ciclo 7: cupo «Electivo» (3 créditos)",
+    "Ciclo 8: cupo «Electivo» (3 créditos)",
+    "Ciclo 9: cupo «Electivo» (3 créditos)",
+    "Ciclo 10: cupo «Electivo» (3 créditos)",
+    "La fuente separa algunos prerrequisitos con «/» y no dice si son ambos o cualquiera: quedan solo en reqTexto"
+   ]
+  },
+  {
+   "carrera": "Ingeniería Civil",
+   "facultad": "Facultad de Ingeniería",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 205,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/cic_plan_de_estudios_2026-1.pdf",
+   "cuadra": true,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "510005",
+       "n": "Introducción a la Ingeniería",
+       "cr": 3
+      },
+      {
+       "cod": "6508",
+       "n": "Metodologías de Investigación",
+       "cr": 3
+      },
+      {
+       "cod": "510014",
+       "n": "Precálculo",
+       "cr": 5
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "6505",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "Lenguaje y Comunicación I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "510015",
+       "n": "Fundamentos de Economía",
+       "cr": 3
+      },
+      {
+       "cod": "510011",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "6384",
+       "n": "Álgebra Lineal",
+       "cr": 3,
+       "reqTexto": "Precálculo",
+       "req": [
+        "510014"
+       ]
+      },
+      {
+       "cod": "6503",
+       "n": "Cálculo I",
+       "cr": 5,
+       "reqTexto": "Precálculo",
+       "req": [
+        "510014"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "1459",
+       "n": "Cálculo II",
+       "cr": 4,
+       "reqTexto": "Cálculo I",
+       "req": [
+        "6503"
+       ]
+      },
+      {
+       "cod": "710042",
+       "n": "Topografía",
+       "cr": 3
+      },
+      {
+       "cod": "710081",
+       "n": "Probabilidad y Estadística Aplicada",
+       "cr": 3,
+       "reqTexto": "Cálculo I",
+       "req": [
+        "6503"
+       ]
+      },
+      {
+       "cod": "710072",
+       "n": "Ingeniería Gráfica",
+       "cr": 3
+      },
+      {
+       "cod": "710085",
+       "n": "Química Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "1472",
+       "n": "Física I",
+       "cr": 4,
+       "reqTexto": "Álgebra Lineal",
+       "req": [
+        "6384"
+       ]
+      },
+      {
+       "cod": "560040",
+       "n": "Inteligencia Artificial Aplicada",
+       "cr": 3
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "710086",
+       "n": "Tecnología de Construcción I",
+       "cr": 4
+      },
+      {
+       "cod": "710087",
+       "n": "Geología Aplicada",
+       "cr": 4,
+       "reqTexto": "Topografía",
+       "req": [
+        "710042"
+       ]
+      },
+      {
+       "cod": "710073",
+       "n": "Modelación de Información de Edificaciones I",
+       "cr": 4,
+       "reqTexto": "Ingeniería Gráfica",
+       "req": [
+        "710072"
+       ]
+      },
+      {
+       "cod": "710088",
+       "n": "Física II",
+       "cr": 4,
+       "reqTexto": "Física I",
+       "req": [
+        "1472"
+       ]
+      },
+      {
+       "cod": "710051",
+       "n": "Ecuaciones Diferenciales",
+       "cr": 4,
+       "reqTexto": "Cálculo II",
+       "req": [
+        "1459"
+       ]
+      },
+      {
+       "cod": "710010",
+       "n": "Tecnología del Concreto",
+       "cr": 3,
+       "reqTexto": "Química Aplicada",
+       "req": [
+        "710085"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "710006",
+       "n": "Programación Digital",
+       "cr": 3,
+       "reqTexto": "Probabilidad y Estadística Aplicada",
+       "req": [
+        "710081"
+       ]
+      },
+      {
+       "cod": "710014",
+       "n": "Mecánica de Suelos I",
+       "cr": 4,
+       "reqTexto": "Geología Aplicada",
+       "req": [
+        "710087"
+       ]
+      },
+      {
+       "cod": "710011",
+       "n": "Dinámica",
+       "cr": 4,
+       "reqTexto": "Ecuaciones Diferenciales",
+       "req": [
+        "710051"
+       ]
+      },
+      {
+       "cod": "710074",
+       "n": "Modelación de Información de Edificaciones II",
+       "cr": 4,
+       "reqTexto": "Modelación de Información de Edificaciones I",
+       "req": [
+        "710073"
+       ]
+      },
+      {
+       "cod": "710009",
+       "n": "Estática",
+       "cr": 4,
+       "reqTexto": "Física I",
+       "req": [
+        "1472"
+       ]
+      },
+      {
+       "cod": "710089",
+       "n": "Tecnología de Construcción II",
+       "cr": 4,
+       "reqTexto": "Tecnología de Construcción I",
+       "req": [
+        "710086"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "710053",
+       "n": "Ingeniería Ambiental",
+       "cr": 3,
+       "reqTexto": "Tecnología de Construcción II",
+       "req": [
+        "710089"
+       ]
+      },
+      {
+       "cod": "710019",
+       "n": "Mecánica de Suelos II",
+       "cr": 4,
+       "reqTexto": "Mecánica de Suelos I",
+       "req": [
+        "710014"
+       ]
+      },
+      {
+       "cod": "710090",
+       "n": "Tecnología de los Materiales",
+       "cr": 3,
+       "reqTexto": "Tecnología del Concreto",
+       "req": [
+        "710010"
+       ]
+      },
+      {
+       "cod": "710091",
+       "n": "Instalaciones en Edificaciones",
+       "cr": 5,
+       "reqTexto": "Modelación de Información de Edificaciones II Física II"
+      },
+      {
+       "cod": "710092",
+       "n": "Resistencia de Materiales",
+       "cr": 5,
+       "reqTexto": "Estática",
+       "req": [
+        "710009"
+       ]
+      },
+      {
+       "cod": "710093",
+       "n": "Costos y Presupuestos",
+       "cr": 3,
+       "reqTexto": "Tecnología de Construcción I",
+       "req": [
+        "710086"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "710016",
+       "n": "Mecánica de Fluidos",
+       "cr": 4,
+       "reqTexto": "Dinámica",
+       "req": [
+        "710011"
+       ]
+      },
+      {
+       "cod": "710094",
+       "n": "Gestión de Proyectos de Construcción",
+       "cr": 4,
+       "reqTexto": "Costos y Presupuestos",
+       "req": [
+        "710093"
+       ]
+      },
+      {
+       "cod": "710024",
+       "n": "Ingeniería de Transporte I",
+       "cr": 3,
+       "reqTexto": "Mecánica de Suelos II",
+       "req": [
+        "710019"
+       ]
+      },
+      {
+       "cod": "710095",
+       "n": "Fundamentos del Planeamiento Urbano y Regional",
+       "cr": 3,
+       "reqTexto": "Tecnología de Construcción II",
+       "req": [
+        "710089"
+       ]
+      },
+      {
+       "cod": "710026",
+       "n": "Análisis Estructural I",
+       "cr": 4,
+       "reqTexto": "Resistencia de Materiales",
+       "req": [
+        "710092"
+       ]
+      },
+      {
+       "cod": "710096",
+       "n": "Ética, Liderazgo y Responsabilidad Social",
+       "cr": 2,
+       "reqTexto": "120 Créditos Aprobados"
+      },
+      {
+       "cod": "710045",
+       "n": "Métodos Numéricos",
+       "cr": 3,
+       "reqTexto": "Programación Digital",
+       "req": [
+        "710006"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "710059",
+       "n": "Hidráulica",
+       "cr": 4,
+       "reqTexto": "Mecánica de Fluidos",
+       "req": [
+        "710016"
+       ]
+      },
+      {
+       "cod": "710047",
+       "n": "Gestión de Proyectos de Operación y Mantenimiento",
+       "cr": 3,
+       "reqTexto": "Gestión de Proyectos de Construcción",
+       "req": [
+        "710094"
+       ]
+      },
+      {
+       "cod": "710078",
+       "n": "Gestión Estratégica de Contratos",
+       "cr": 3,
+       "reqTexto": "Gestión de Proyectos de Construcción",
+       "req": [
+        "710094"
+       ]
+      },
+      {
+       "cod": "710060",
+       "n": "Concreto Armado I",
+       "cr": 4,
+       "reqTexto": "Resistencia de Materiales",
+       "req": [
+        "710092"
+       ]
+      },
+      {
+       "cod": "710031",
+       "n": "Ingeniería Sismorresistente",
+       "cr": 4,
+       "reqTexto": "Análisis Estructural I",
+       "req": [
+        "710026"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 14,
+     "cursos": [
+      {
+       "cod": "710027",
+       "n": "Hidrología",
+       "cr": 4,
+       "reqTexto": "Hidráulica",
+       "req": [
+        "710059"
+       ]
+      },
+      {
+       "cod": "710028",
+       "n": "Seminario de Investigación I",
+       "cr": 4,
+       "reqTexto": "160 Créditos Aprobados"
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 15,
+     "cursos": [
+      {
+       "cod": "710036",
+       "n": "Seminario de Investigación II",
+       "cr": 4,
+       "reqTexto": "SEMINARIO DE INVESTIGACIÓN I",
+       "req": [
+        "710028"
+       ]
+      },
+      {
+       "cod": "710099",
+       "n": "Estructuras Metálicas",
+       "cr": 5,
+       "reqTexto": "ANÁLISIS ESTRUCTURAL I",
+       "req": [
+        "710026"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "710083",
+     "n": "Gestión de Calidad",
+     "cr": 3,
+     "reqTexto": "130 Créditos Aprobados"
+    },
+    {
+     "cod": "710097",
+     "n": "Diseño y Construcción Virtual",
+     "cr": 3,
+     "reqTexto": "Gestión de Proyectos de Construcción",
+     "req": [
+      "710094"
+     ]
+    },
+    {
+     "cod": "710034",
+     "n": "Análisis Estructural II",
+     "cr": 3,
+     "reqTexto": "Análisis Estructural I",
+     "req": [
+      "710026"
+     ]
+    },
+    {
+     "cod": "710082",
+     "n": "Geomática",
+     "cr": 3,
+     "reqTexto": "130 Créditos Aprobados"
+    },
+    {
+     "cod": "710046",
+     "n": "Gestión de Seguridad y Salud en el Trabajo",
+     "cr": 3,
+     "reqTexto": "150 Créditos Aprobados"
+    },
+    {
+     "cod": "710065",
+     "n": "Concreto Armado II",
+     "cr": 3,
+     "reqTexto": "Concreto Armado I",
+     "req": [
+      "710060"
+     ]
+    },
+    {
+     "cod": "710066",
+     "n": "Concreto Preesforzado",
+     "cr": 3,
+     "reqTexto": "Concreto Armado I",
+     "req": [
+      "710060"
+     ]
+    },
+    {
+     "cod": "710021",
+     "n": "Abastecimiento de Agua y Saneamiento",
+     "cr": 3,
+     "reqTexto": "Hidráulica",
+     "req": [
+      "710059"
+     ]
+    },
+    {
+     "cod": "710039",
+     "n": "Puentes",
+     "cr": 3,
+     "reqTexto": "Concreto Armado I",
+     "req": [
+      "710060"
+     ]
+    },
+    {
+     "cod": "710048",
+     "n": "Túneles",
+     "cr": 3,
+     "reqTexto": "150 Créditos Aprobados"
+    },
+    {
+     "cod": "710079",
+     "n": "Gestión de Riesgos de Desastres",
+     "cr": 3,
+     "reqTexto": "Fundamentos del Planeamiento Urbano y Regional",
+     "req": [
+      "710095"
+     ]
+    },
+    {
+     "cod": "710084",
+     "n": "Geotecnia en Infraestructura de Transporte",
+     "cr": 3,
+     "reqTexto": "Ingeniería de Transporte I",
+     "req": [
+      "710024"
+     ]
+    },
+    {
+     "cod": "710098",
+     "n": "Productividad en Obras",
+     "cr": 3,
+     "reqTexto": "Gestión de Proyectos de Construcción",
+     "req": [
+      "710094"
+     ]
+    },
+    {
+     "cod": "710101",
+     "n": "Ingeniería de los Recursos Hidráulicos",
+     "cr": 3,
+     "reqTexto": "Hidrología",
+     "req": [
+      "710027"
+     ]
+    },
+    {
+     "cod": "710100",
+     "n": "Albañilería",
+     "cr": 3,
+     "reqTexto": "170 Créditos Aprobados"
+    },
+    {
+     "cod": "710070",
+     "n": "Gestión y Desarrollo Inmobiliario",
+     "cr": 3,
+     "reqTexto": "170 Créditos Aprobados"
+    },
+    {
+     "cod": "710080",
+     "n": "Gestión de Riesgos en Proyectos",
+     "cr": 3,
+     "reqTexto": "170 Créditos Aprobados"
+    },
+    {
+     "cod": "710102",
+     "n": "Ingeniería de Transporte II",
+     "cr": 3,
+     "reqTexto": "Ingeniería de Transporte I",
+     "req": [
+      "710024"
+     ]
+    },
+    {
+     "cod": "710069",
+     "n": "Infraestructuras Sostenibles",
+     "cr": 3,
+     "reqTexto": "Gestión de Proyectos de Operación y Mantenimiento",
+     "req": [
+      "710047"
+     ]
+    },
+    {
+     "cod": "710064",
+     "n": "Pavimentos",
+     "cr": 3,
+     "reqTexto": "Ingeniería de Transporte I",
+     "req": [
+      "710024"
+     ]
+    },
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3,
+     "reqTexto": "170 Créditos Aprobados"
+    }
+   ],
+   "avisos": [
+    "Ciclo 8: cupo «Electivo 1» (3 créditos)",
+    "Ciclo 9: cupo «Electivo 2» (3 créditos)",
+    "Ciclo 9: cupo «Electivo 3» (3 créditos)",
+    "Ciclo 10: cupo «Electivo 4» (3 créditos)",
+    "Ciclo 10: cupo «Electivo 5» (3 créditos)"
+   ]
+  },
+  {
+   "carrera": "Psicología",
+   "facultad": "Facultad de Psicología",
+   "modalidad": "presencial",
+   "plan": "2026-1",
+   "grado": null,
+   "creditos": 237,
+   "fuente": "https://www.ulima.edu.pe/sites/default/files/career/files/5001_plan_de_estudios_2026_0.pdf",
+   "cuadra": false,
+   "ciclos": [
+    {
+     "ciclo": 1,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "510003",
+       "n": "Lenguaje y Comunicación I",
+       "cr": 4
+      },
+      {
+       "cod": "510006",
+       "n": "Procesos Psicológicos",
+       "cr": 3
+      },
+      {
+       "cod": "510007",
+       "n": "Ética Ciudadana",
+       "cr": 2
+      },
+      {
+       "cod": "6508",
+       "n": "Metodologías de Investigación",
+       "cr": 3
+      },
+      {
+       "cod": "510008",
+       "n": "Hirtoria Económica Nacional Contemporánea",
+       "cr": 3
+      },
+      {
+       "cod": "510009",
+       "n": "Lógica y Análisis Cuantitativo",
+       "cr": 5
+      }
+     ]
+    },
+    {
+     "ciclo": 2,
+     "creditos": 20,
+     "cursos": [
+      {
+       "cod": "6511",
+       "n": "Lenguaje y Comunicación II",
+       "cr": 3,
+       "reqTexto": "LENGUAJE Y COMUNICACIÓN I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510010",
+       "n": "Filosofía Aplicada",
+       "cr": 3
+      },
+      {
+       "cod": "6510",
+       "n": "Economía y Empresa",
+       "cr": 3
+      },
+      {
+       "cod": "510011",
+       "n": "Introducción al Comercio Internacional",
+       "cr": 3
+      },
+      {
+       "cod": "510012",
+       "n": "Apreciación Literaria",
+       "cr": 3,
+       "reqTexto": "LENGUAJE Y COMUNICACIÓN I",
+       "req": [
+        "510003"
+       ]
+      },
+      {
+       "cod": "510013",
+       "n": "Historia General del Arte",
+       "cr": 5,
+       "reqTexto": "PROCESOS PSICOLÓGICOS",
+       "req": [
+        "510006"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 3,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "500009",
+       "n": "Realidad Nacional",
+       "cr": 3,
+       "reqTexto": "ECONOMÍA Y EMPRESA",
+       "req": [
+        "6510"
+       ]
+      },
+      {
+       "cod": "500010",
+       "n": "Redacción Científica",
+       "cr": 3,
+       "reqTexto": "LENGUAJE Y COMUNICACIÓN II",
+       "req": [
+        "6511"
+       ]
+      },
+      {
+       "cod": "6385",
+       "n": "Conducta Social",
+       "cr": 4
+      },
+      {
+       "cod": "6386",
+       "n": "Procesos Cognitivos Básicos",
+       "cr": 4
+      },
+      {
+       "cod": "6248",
+       "n": "Filosofía de la Ciencia",
+       "cr": 3,
+       "reqTexto": "FILOSOFÍA APLICADA",
+       "req": [
+        "510010"
+       ]
+      },
+      {
+       "cod": "6387",
+       "n": "Psicobiología Humana I",
+       "cr": 4
+      }
+     ]
+    },
+    {
+     "ciclo": 4,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "6388",
+       "n": "Procesos Cognitivos Superiores",
+       "cr": 4,
+       "reqTexto": "PROCESOS COGNITIVOS BÁSICOS",
+       "req": [
+        "6386"
+       ]
+      },
+      {
+       "cod": "6392",
+       "n": "Desarrollo Humano I",
+       "cr": 3,
+       "reqTexto": "PROCESOS COGNITIVOS BÁSICOS",
+       "req": [
+        "6386"
+       ]
+      },
+      {
+       "cod": "6150",
+       "n": "Psicología de la Personalidad",
+       "cr": 4,
+       "reqTexto": "PSICOBIOLOGÍA HUMANA I",
+       "req": [
+        "6387"
+       ]
+      },
+      {
+       "cod": "6389",
+       "n": "Psicobiología Humana II",
+       "cr": 4,
+       "reqTexto": "PSICOBIOLOGÍA HUMANA I",
+       "req": [
+        "6387"
+       ]
+      },
+      {
+       "cod": "6390",
+       "n": "Sexualidad Humana",
+       "cr": 3,
+       "reqTexto": "PSICOBIOLOGÍA HUMANA I",
+       "req": [
+        "6387"
+       ]
+      },
+      {
+       "cod": "6391",
+       "n": "Historia y Sistemas Psicológicos",
+       "cr": 4,
+       "reqTexto": "FILOSOFÍA DE LA CIENCIA",
+       "req": [
+        "6248"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 5,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "6156",
+       "n": "Psicología del Aprendizaje",
+       "cr": 4,
+       "reqTexto": "PROCESOS COGNITIVOS SUPERIORES",
+       "req": [
+        "6388"
+       ]
+      },
+      {
+       "cod": "6393",
+       "n": "Desarollo Humano II",
+       "cr": 3,
+       "reqTexto": "DESARROLLO HUMANO I",
+       "req": [
+        "6392"
+       ]
+      },
+      {
+       "cod": "6394",
+       "n": "Estadística Aplicada a la Psicología",
+       "cr": 4
+      },
+      {
+       "cod": "6031",
+       "n": "Técnicas de Entrevista y Observación",
+       "cr": 4,
+       "reqTexto": "PSICOLOGÍA DE LA PERSONALIDAD",
+       "req": [
+        "6150"
+       ]
+      },
+      {
+       "cod": "6258",
+       "n": "Psicología de la Salud",
+       "cr": 3,
+       "reqTexto": "CONDUCTA SOCIAL",
+       "req": [
+        "6385"
+       ]
+      },
+      {
+       "cod": "6395",
+       "n": "Técnicas de Grupos",
+       "cr": 4,
+       "reqTexto": "CONDUCTA SOCIAL",
+       "req": [
+        "6385"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 6,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "6397",
+       "n": "Evaluación Psicométrica de Procesos Cognitivos",
+       "cr": 4,
+       "reqTexto": "TÉCNICAS DE ENTREVISTA Y OBSERVACIÓN",
+       "req": [
+        "6031"
+       ]
+      },
+      {
+       "cod": "6398",
+       "n": "Metodología de la Investigación Cuantitativa",
+       "cr": 4,
+       "reqTexto": "ESTADÍSTICA APLICADA A LA PSICOLOGÍA",
+       "req": [
+        "6394"
+       ]
+      },
+      {
+       "cod": "6285",
+       "n": "Psicopatología",
+       "cr": 4,
+       "reqTexto": "PSICOLOGÍA DE LA SALUD PSICOLOGÍA DE LA PERSONALIDAD SEXUALIDAD HUMANA"
+      },
+      {
+       "cod": "6292",
+       "n": "Comportamiento Organizacional I",
+       "cr": 3,
+       "reqTexto": "TÉCNICAS DE GRUPOS",
+       "req": [
+        "6395"
+       ]
+      },
+      {
+       "cod": "6138",
+       "n": "Epistemología de la Psicología",
+       "cr": 3,
+       "reqTexto": "HISTORIA Y SISTEMAS PSICOLÓGICOS",
+       "req": [
+        "6391"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 7,
+     "creditos": 22,
+     "cursos": [
+      {
+       "cod": "6400",
+       "n": "Psicología Educativa",
+       "cr": 4,
+       "reqTexto": "PSICOLOGÍA DEL APRENDIZAJE DESARROLLO HUMANO II"
+      },
+      {
+       "cod": "6401",
+       "n": "Evaluación Psicométrica de la Personalidad",
+       "cr": 4,
+       "reqTexto": "EVALUACIÓN PSICOMÉTRICA DE PROCESOS COGNITIVOS",
+       "req": [
+        "6397"
+       ]
+      },
+      {
+       "cod": "6402",
+       "n": "Metodología de la Investigación Cualitativa",
+       "cr": 4,
+       "reqTexto": "METODOLOGÍA DE LA INVESTIGACIÓN CUANTITATIVA",
+       "req": [
+        "6398"
+       ]
+      },
+      {
+       "cod": "6403",
+       "n": "Evaluación Proyectiva de la Personalidad",
+       "cr": 4,
+       "reqTexto": "PSICOPATOLOGÍA",
+       "req": [
+        "6285"
+       ]
+      },
+      {
+       "cod": "6293",
+       "n": "Comportamiento Organizacional II",
+       "cr": 3,
+       "reqTexto": "COMPORTAMIENTO ORGANIZACIONAL I",
+       "req": [
+        "6292"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 8,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "6405",
+       "n": "Evaluación Psicopedagógica",
+       "cr": 4,
+       "reqTexto": "PSICOLOGÍA EDUCATIVA",
+       "req": [
+        "6400"
+       ]
+      },
+      {
+       "cod": "6406",
+       "n": "Diseño y Construcción de Instrumentos Psicológicos",
+       "cr": 4,
+       "reqTexto": "EVALUACIÓN PSICOMÉTRICA DE LA PERSONALIDAD",
+       "req": [
+        "6401"
+       ]
+      },
+      {
+       "cod": "6407",
+       "n": "Introducción a la Psicoterapia I",
+       "cr": 4,
+       "reqTexto": "EVALUACIÓN PROYECTIVA DE LA PERSONALIDAD",
+       "req": [
+        "6403"
+       ]
+      },
+      {
+       "cod": "6409",
+       "n": "Psicología Comunitaria",
+       "cr": 3,
+       "reqTexto": "TÉCNICA DE GRUPOS"
+      },
+      {
+       "cod": "6410",
+       "n": "Procesos de Recursos Humanos y Ciclo de Vida del Colaborador",
+       "cr": 3,
+       "reqTexto": "COMPORTAMIENTO ORGANIZACIONAL II",
+       "req": [
+        "6293"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 9,
+     "creditos": 21,
+     "cursos": [
+      {
+       "cod": "6416",
+       "n": "Psicología Instruccional",
+       "cr": 4,
+       "reqTexto": "EVALUACIÓN PSICOPEDAGÓGICA",
+       "req": [
+        "6405"
+       ]
+      },
+      {
+       "cod": "6343",
+       "n": "Diagnóstico e Informe Psicológico",
+       "cr": 4,
+       "reqTexto": "EVALUACIÓN PROYECTIVA DE LA PERSONALIDAD EVALUACIÓN PSICOMÉTRICA DE LA PERSONALIDAD"
+      },
+      {
+       "cod": "6417",
+       "n": "Introducción a la Psicoterapia II",
+       "cr": 4,
+       "reqTexto": "INTRODUCCIÓN A LA PSICOTERAPIA I",
+       "req": [
+        "6407"
+       ]
+      },
+      {
+       "cod": "6418",
+       "n": "Estrategias y Programas de Intervención en Problemas Psicosociales",
+       "cr": 3,
+       "reqTexto": "PSICOLOGÍA COMUNITARIA",
+       "req": [
+        "6409"
+       ]
+      },
+      {
+       "cod": "6419",
+       "n": "Capacitación y Desarrollo del Talento",
+       "cr": 3,
+       "reqTexto": "PROCESOS DE RECURSOS HUMANOS Y CICLO DE VIDA DEL COLABORADOR",
+       "req": [
+        "6410"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 10,
+     "creditos": 23,
+     "cursos": [
+      {
+       "cod": "6423",
+       "n": "Orientación Vocacional y Ocupacional",
+       "cr": 4,
+       "reqTexto": "PSICOLOGÍA INSTRUCCIONAL",
+       "req": [
+        "6416"
+       ]
+      },
+      {
+       "cod": "6424",
+       "n": "Psicología de la Excepcionalidad",
+       "cr": 4,
+       "reqTexto": "DIAGNÓSTICO E INFORME PSICOLÓGICO",
+       "req": [
+        "6343"
+       ]
+      },
+      {
+       "cod": "6208",
+       "n": "Ética Profesional",
+       "cr": 3,
+       "reqTexto": "EPISTEMOLOGÍA DE LA PSICOLOGÍA",
+       "req": [
+        "6138"
+       ]
+      },
+      {
+       "cod": "6297",
+       "n": "Diseño y Evaluación de Proyectos",
+       "cr": 3,
+       "reqTexto": "DISEÑO Y CONSTRUCCIÓN DE INSTRUMENTOS PSICOLÓGICOS",
+       "req": [
+        "6406"
+       ]
+      },
+      {
+       "cod": "6294",
+       "n": "Consejería Psicológica",
+       "cr": 3,
+       "reqTexto": "DIAGNÓSTICO E INFORME PSICOLÓGICO",
+       "req": [
+        "6343"
+       ]
+      },
+      {
+       "cod": "6426",
+       "n": "Diagnóstico de Cultura y Clima Organizacional",
+       "cr": 3,
+       "reqTexto": "CAPACITACIÓN Y DESARROLLO DEL TALENTO",
+       "req": [
+        "6419"
+       ]
+      }
+     ]
+    },
+    {
+     "ciclo": 11,
+     "creditos": 15,
+     "cursos": [
+      {
+       "cod": "6428",
+       "n": "Seminario de Investigación I",
+       "cr": 4,
+       "reqTexto": "DISEÑO Y EVALUACIÓN DE PROYECTOS",
+       "req": [
+        "6297"
+       ]
+      },
+      {
+       "cod": "6429",
+       "n": "Internado I",
+       "cr": 4,
+       "reqTexto": "SER ALUMNO DEL DÉCIMO PRIMER NIVEL"
+      },
+      {
+       "cod": "6430",
+       "n": "Temas Actuales en Psicología I",
+       "cr": 4,
+       "reqTexto": "SER ALUMNO DEL DÉCIMO PRIMER NIVEL"
+      }
+     ]
+    },
+    {
+     "ciclo": 12,
+     "creditos": 15,
+     "cursos": [
+      {
+       "cod": "6431",
+       "n": "Seminario de Investigación II",
+       "cr": 4,
+       "reqTexto": "SEMINARIO DE INVESTIGACIÓN I",
+       "req": [
+        "6428"
+       ]
+      },
+      {
+       "cod": "6432",
+       "n": "Internado II",
+       "cr": 4,
+       "reqTexto": "INTERNADO I",
+       "req": [
+        "6429"
+       ]
+      },
+      {
+       "cod": "6433",
+       "n": "Temas Actuales en Psicología II",
+       "cr": 4,
+       "reqTexto": "TEMAS ACTUALES EN PSICOLOGÍA I",
+       "req": [
+        "6430"
+       ]
+      }
+     ]
+    }
+   ],
+   "electivos": [
+    {
+     "cod": "6399",
+     "n": "Psicología del Deporte",
+     "cr": 3,
+     "reqTexto": "TÉCNICAS DE GRUPOS",
+     "req": [
+      "6395"
+     ]
+    },
+    {
+     "cod": "500001",
+     "n": "Introducción a la Neurociencia",
+     "cr": 3
+    },
+    {
+     "cod": "500002",
+     "n": "Introducción a la Psicología Forense",
+     "cr": 3
+    },
+    {
+     "cod": "6022",
+     "n": "Desarrollo de Habilidades Sociales",
+     "cr": 3
+    },
+    {
+     "cod": "6434",
+     "n": "Psicopatología y Psicofarmacología Aplicadas",
+     "cr": 3,
+     "reqTexto": "PSICOPATOLOGÍA",
+     "req": [
+      "6285"
+     ]
+    },
+    {
+     "cod": "6404",
+     "n": "Gestión por Competencias",
+     "cr": 3,
+     "reqTexto": "COMPORTAMIENTO ORGANIZACIONAL I",
+     "req": [
+      "6292"
+     ]
+    },
+    {
+     "cod": "6396",
+     "n": "Liderazgo",
+     "cr": 3
+    },
+    {
+     "cod": "500003",
+     "n": "Teoría del Entrenamiento y Bases Biológicas del Deporte",
+     "cr": 3
+    },
+    {
+     "cod": "6411",
+     "n": "Programas de Prevención de Conductas de Riesgo en Ambientes Educativos",
+     "cr": 3,
+     "reqTexto": "PSICOLOGÍA EDUCATIVA",
+     "req": [
+      "6400"
+     ]
+    },
+    {
+     "cod": "6412",
+     "n": "Problemas de Aprendizaje",
+     "cr": 3,
+     "reqTexto": "PSICOLOGÍA EDUCATIVA",
+     "req": [
+      "6400"
+     ]
+    },
+    {
+     "cod": "6414",
+     "n": "Reclutamiento y Selección del Talento",
+     "cr": 3,
+     "reqTexto": "COMPORTAMIENTO ORGANIZACIONAL II",
+     "req": [
+      "6293"
+     ]
+    },
+    {
+     "cod": "500004",
+     "n": "Aplicaciones de la Psicología del Deporte en Contextos Diversos",
+     "cr": 3
+    },
+    {
+     "cod": "520074",
+     "n": "Seguridad, Salud Ocupacional y Bienestar Organizacional",
+     "cr": 3
+    },
+    {
+     "cod": "6420",
+     "n": "Modificación de Conducta en el Aula",
+     "cr": 3,
+     "reqTexto": "PSICOLOGÍA EDUCATIVA",
+     "req": [
+      "6400"
+     ]
+    },
+    {
+     "cod": "6421",
+     "n": "Psicología Forense",
+     "cr": 3,
+     "reqTexto": "PSICOPATOLOGÍA",
+     "req": [
+      "6285"
+     ]
+    },
+    {
+     "cod": "6422",
+     "n": "Evaluación de Desempeño",
+     "cr": 3
+    },
+    {
+     "cod": "6425",
+     "n": "Evaluación Clínica de Niños y Adolescentes",
+     "cr": 3,
+     "reqTexto": "DIAGNÓSTICO E INFORME PSICOLÓGICO",
+     "req": [
+      "6343"
+     ]
+    },
+    {
+     "cod": "6427",
+     "n": "Desarrollo Organizacional",
+     "cr": 3,
+     "reqTexto": "CAPACITACIÓN Y DESARROLLO DEL TALENTO",
+     "req": [
+      "6419"
+     ]
+    },
+    {
+     "cod": "500005",
+     "n": "Neurociencia del Comportamiento Organizacional: Implicaciones y Aplicaciones",
+     "cr": 3
+    },
+    {
+     "cod": "500006",
+     "n": "Investigación e Intervención desde las Neurociencias Aplicadas",
+     "cr": 3
+    },
+    {
+     "cod": "500007",
+     "n": "Intervención Psicológica en el Deporte",
+     "cr": 3
+    },
+    {
+     "cod": "500008",
+     "n": "Intervención Psicológica Forense",
+     "cr": 3
+    }
+   ],
+   "avisos": [
+    "Ciclo 6: cupo «Electivo I» (3 créditos)",
+    "Ciclo 7: cupo «Electivo II» (3 créditos)",
+    "Ciclo 8: cupo «Electivo III» (3 créditos)",
+    "Ciclo 9: cupo «Electivo IV» (3 créditos)",
+    "Ciclo 10: cupo «Electivo V» (3 créditos)",
+    "Ciclo 11: cupo «Electivo VI» (3 créditos)",
+    "Ciclo 12: cupo «Electivo 7» (3 créditos)"
+   ],
+   "motivo": "La suma da 243 y la fuente imprime 237; los ciclos traen 21 créditos de electivos y el resumen cuenta 15"
+  }
+ ],
+ "faltan": [
+  "Administración",
+  "Comunicación",
+  "Contabilidad y Finanzas",
+  "Derecho",
+  "Ingeniería Ambiental",
+  "Ingeniería Industrial",
+  "Ingeniería Mecatrónica",
+  "Marketing"
+ ]
+}
