@@ -31,7 +31,9 @@ const TOPES={
   // +1 KB (26-12-2026): las 37 carreras de la UNAP (#2914), solo nombres; mismo
   // motivo que la UFRO.
   // +0,5 KB (1-1-2027): los programas UAI 2027-1 de Microeconomía y Literatura y Humanidades.
-  'data.js':68.5*KB,
+  // +1,6 KB (2-1-2027): las 101 universidades con licencia de Perú. Solo el nombre
+  // y la sigla; una cuenta peruana los necesita antes de bajar cualquier otra cosa.
+  'data.js':70.3*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -229,7 +231,8 @@ const TOPES={
 // +0,3 KB (02-01-2027): lo mismo de app.js, el buscador del armador.
 // +0,4 KB (2-1-2027): lo mismo de app.js y engine.js, notas de 0 a 20.
 // +0,7 KB (02-01-2027): lo mismo de app.js y render-agenda.js, las faltas por clase.
-const TOPE_AL_ABRIR=783.8*KB;
+// +2,3 KB (2-1-2027): lo mismo de data.js y sus reglas de nota en engine.js.
+const TOPE_AL_ABRIR=786.1*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -1,7 +1,7 @@
 // Perú califica de 0 a 20. La final de un curso se redondea al entero (10,5 es
 // 11) y el promedio del semestre no: va con dos decimales. La nota para aprobar
-// sale del reglamento de cada universidad: 11 en la PUCP, la U. de Lima y la del
-// Pacífico, 12 en la UTP y 13 en la UPC. Este archivo cuida las dos mitades:
+// sale del reglamento de cada universidad: 11 en la U. de Lima y la del Pacífico,
+// 12 en la UTP, 13 en la UPC (docs/peru-notas.md). Este archivo cuida las dos mitades:
 // que Perú funcione y que Chile siga exactamente igual.
 const fs = require('fs'), vm = require('vm');
 const raiz = __dirname + '/../';
@@ -28,7 +28,7 @@ const ramo = (...n) => JSON.stringify({ id: 'r', nombre: 'Cálculo', categorias:
 const con = (r, c) => run(`(()=>{const r=${r};S.ramos=[r];return ${c};})()`);
 
 console.log('\n=== Cada universidad aprueba con la nota de su reglamento ===');
-for (const [t, aprueba] of Object.entries({ pepucp: 11, peulima: 11, peup: 11, peutp: 12, peupc: 13 })) {
+for (const [t, aprueba] of Object.entries({ peulima: 11, peup: 11, peutp: 12, peupc: 13 })) {
   run(`S.tenant='${t}'`);
   const iguales = v => ramo(v, v, v);
   eq(`${t}: ${aprueba - 0.5} sube a ${aprueba} y aprueba`, con(iguales(aprueba - 0.5), 'fmtNotaRamo(r,ramoAvg(r))+" "+nivelRamo(r,ramoAvg(r))'), `${aprueba} warn`);
@@ -46,6 +46,26 @@ for (const [t, aprueba] of Object.entries({ pepucp: 11, peulima: 11, peup: 11, p
   }
   eq(`${t}: la nota necesaria es la menor que aprueba, en 77 combinaciones`, malas, 0);
 }
+
+console.log('\n=== Las que no redondean al entero ===');
+for (const [t, casos] of Object.entries({
+  pepucp: [[10.5, '10,50 bad'], [10.99, '10,99 bad'], [11, '11,00 warn']],
+  peupch: [[10.99, '10,99 bad'], [10.999, '10,99 bad'], [11, '11,00 warn']],
+  peuni: [[9.99, '9,9 bad'], [10, '10,0 warn']],
+  peunalm: [[10.9, '10 bad'], [11, '11 warn']],
+  peunsaac: [[13.9, '13 bad'], [14, '14 warn']],
+})) {
+  run(`S.tenant='${t}'`);
+  for (const [v, esperado] of casos) eq(`${t}: ${v}`, con(ramo(v, v, v), 'fmtNotaRamo(r,ramoAvg(r))+" "+nivelRamo(r,ramoAvg(r))'), esperado);
+  let malas = 0;
+  for (let a = 0; a <= 20; a += 4) for (let b = 1; b <= 20; b += 6) {
+    const pedida = Math.max(0, Number(run(`nfNecesaria(${con(ramo(a, b, null), 'notaNecesaria(r)')})`)));
+    if (pedida <= 20 && !con(ramo(a, b, pedida), 'notaAprobadaRamo(r,ramoAvg(r))')) malas++;
+  }
+  eq(`${t}: la nota que pide siempre alcanza`, malas, 0);
+}
+chk('sin confirmar, parte en la nota más alta que se leyó', run("[gh_reglasNota('peunt').passing_grade,gh_reglasNota('peupeu').passing_grade,gh_reglasNota('peucsm').passing_grade].join()==='14,13,11.5'"));
+chk('las que no tienen reglamento leído van marcadas', run("gh_reglasNota('peucv').sin_confirmar===true&&!gh_reglasNota('peutp').sin_confirmar&&!gh_reglasNota('uc').sin_confirmar"));
 
 console.log('\n=== Curso entero, promedio con dos decimales ===');
 run("S.tenant='peupc'");
@@ -71,7 +91,8 @@ console.log('\n=== Escondidas hasta abrir el país ===');
 chk('ninguna se ofrece al elegir', !run("tenantsVisibles('uc').some(([c])=>c.startsWith('pe'))"));
 chk('ni buscándola por su nombre', !run("tenantsVisibles('uc','pucp').some(([c])=>c.startsWith('pe'))"));
 chk('quien ya la tiene la sigue viendo', run("tenantsVisibles('pepucp').some(([c])=>c==='pepucp')"));
-chk('todas las peruanas tienen su regla de nota', run("Object.entries(TENANTS).filter(([,t])=>t.pais==='pe').every(([c])=>gh_reglasNota(c).grade_scale.max===20)"));
+chk('las 101 tienen su regla de nota, y ninguna regla sobra', run("(()=>{const u=Object.keys(TENANTS).filter(c=>TENANTS[c].pais==='pe').sort(),r=Object.keys(GH_REGLAS_NOTA_POR_TENANT).filter(c=>gh_reglasNota(c).grade_scale.max===20).sort();return u.length===101&&u.join()===r.join();})()"));
+chk('el código parte con «pe» solo si es de Perú', run("Object.entries(TENANTS).every(([c,t])=>c.startsWith('pe')===(t.pais==='pe'))"));
 
 console.log('\n=== Chile no cambia ===');
 for (const t of ['uc', 'fen', 'uai', 'uandes', 'udd', 'usm']) {

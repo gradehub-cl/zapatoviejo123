@@ -76,10 +76,40 @@ function gh_bordeOficial(target,meta){
 // Vive en el motor y no en data.js porque el servidor MCP calcula con este
 // archivo solo. Si viviera afuera, el agente redondearía distinto que la app.
 const GH_REGLAS_NOTA_BASE={grade_scale:{min:1,max:7},rounding:{decimals:1},passing_grade:4.0};
-// Perú: notas de 0 a 20. La final del curso se redondea al entero (10,5 es 11)
-// y el promedio del semestre no: va con dos decimales (`rounding_promedio`).
-// La nota para aprobar cambia en cada universidad y sale de su reglamento.
+// Perú: notas de 0 a 20. Casi siempre la final del curso se redondea al entero
+// (10,5 es 11) y el promedio del semestre no: va con dos decimales
+// (`rounding_promedio`). La nota para aprobar cambia en cada universidad. El
+// artículo y el enlace de cada una están en docs/peru-notas.md; no se agrega
+// ninguna por parecido. Los códigos van acá sin su «pe».
 const GH_ESCALA_PERU={grade_scale:{min:0,max:20},rounding:{decimals:0},rounding_promedio:{decimals:2}};
+const GH_APRUEBA_PERU={
+  10:'uni',
+  11:'ulima up pucp usil utec ucss umch unife urp upao usmp unfv uc esan unalm uwiener unac unap '+
+    'uncp upt upla upsjb ujcm unica utea unh unp ulcb unu uma untels ujbm unsch unj uch ucal upch',
+  12:'utp upn ulasalle',
+  13:'upc ucsur',
+  14:'unsaac',
+};
+// Reglamento sin leer, o con una nota distinta por facultad o año de ingreso:
+// parten en 11, la más común, y se marcan (`sin_confirmar`) para preguntarla. Si se
+// leyó una más alta para algunos, parten en esa: nunca en una menor que la real.
+const GH_PARTE_PERU={peucsm:11.5,peunt:14,peupeu:13};
+const GH_SIN_CONFIRMAR_PERU='unmsm ucsm unt upeu uarm unm undar uladech upp uprit upecen unca unprg uai ftpcl unamba '+
+  'unjfsc uss une untumbes unamad unas undac unheval uniq uroosevelt ucv udh unsm unf uns uct '+
+  'unat unapiq unasam unach unaat unia undc unsa unaj unifsl ua unc unaaa unjbg unab uniscjsa '+
+  'usat unam uac ucsp unajma untrm unah udep udea';
+// Las que no redondean igual. Si el reglamento no dice desde qué decimal se
+// redondea, se trunca: así nunca se da por aprobado a quien no lo está.
+const GH_REDONDEO_PERU={
+  pepucp:{rounding:{decimals:2}},
+  peupch:{rounding:{decimals:2,modo:'truncar'}},
+  peuni:{rounding:{decimals:1,modo:'truncar'}},
+  peunalm:{rounding:{decimals:0,modo:'truncar'}},
+  peuntels:{rounding:{decimals:0,modo:'truncar'}},
+  peunsaac:{rounding:{decimals:0,modo:'truncar'}},
+  peupsjb:{rounding:{decimals:0,modo:'truncar'}},
+  peutec:{rounding_promedio:{decimals:2,modo:'truncar'}},
+};
 const GH_REGLAS_NOTA_POR_TENANT={
   // Reglamento UAI de pregrado 2026, art. 28 (pp. 7–8): PPP/PPA por créditos;
   // del PPA se retiran reprobaciones anteriores a una aprobación posterior.
@@ -116,18 +146,6 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // no dice cómo se aproxima la final: queda la décima de la regla común, que
   // nunca da por aprobado un 54,9.
   usm:{grade_scale:{min:0,max:100},passing_grade:55},
-  // PUCP (fact sheet para intercambios): de 0 a 20, se aprueba con 11.
-  pepucp:{...GH_ESCALA_PERU,passing_grade:11},
-  // U. de Lima, Reglamento de Estudios de pregrado, art. 45: aprueba con 11.
-  peulima:{...GH_ESCALA_PERU,passing_grade:11},
-  // U. del Pacífico, Reglamento de Estudios, art. 29: aprueba con 11 y el
-  // promedio del semestre conserva centésimas.
-  peup:{...GH_ESCALA_PERU,passing_grade:11},
-  // UTP, Reglamento de Estudios (versión 16), art. 50: aprueba con 12.
-  peutp:{...GH_ESCALA_PERU,passing_grade:12},
-  // UPC, Reglamento de Estudios: aprueba con 13. La final del curso es un
-  // entero y el promedio ponderado por créditos lleva dos decimales.
-  peupc:{...GH_ESCALA_PERU,passing_grade:13},
   // UDP, Evaluaciones y reconocimiento académico
   // (https://estudiantes.udp.cl/formacion-academica/evaluaciones-y-reconocimiento-academico/):
   // el PGP se pondera por número de sesiones, con tope de 6 CFG. GradeHub
@@ -136,11 +154,15 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // `descripcionMetodoGpa`.
   udp:{promedioGeneral:{aproximado:'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.'}},
 };
+Object.entries({...GH_APRUEBA_PERU,sin:GH_SIN_CONFIRMAR_PERU}).forEach(([nota,lista])=>lista.split(' ').forEach(c=>{
+  GH_REGLAS_NOTA_POR_TENANT['pe'+c]={...GH_ESCALA_PERU,...GH_REDONDEO_PERU['pe'+c],...(nota==='sin'?{passing_grade:GH_PARTE_PERU['pe'+c]||11,sin_confirmar:true}:{passing_grade:+nota})};
+}));
 function gh_reglasNota(tenant){
   const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:{};
   return {grade_scale:{...GH_REGLAS_NOTA_BASE.grade_scale,...propia.grade_scale},
     rounding:{...GH_REGLAS_NOTA_BASE.rounding,...propia.rounding},
     passing_grade:propia.passing_grade??GH_REGLAS_NOTA_BASE.passing_grade,
+    ...(propia.sin_confirmar?{sin_confirmar:true}:{}),
     ...(propia.rounding_promedio?{rounding_promedio:propia.rounding_promedio}:{}),
     ...(propia.promedioAcademico?{promedioAcademico:propia.promedioAcademico}:{}),
     ...(propia.descarte_manual?{descarte_manual:true}:{}),
