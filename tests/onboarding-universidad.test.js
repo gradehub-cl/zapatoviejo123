@@ -45,7 +45,8 @@ chk('con datos explícitos sigue validando el dato, no la global',
 
 console.log('\n=== Ingeniería Civil UBB por año de ingreso ===');
 const historica='UBB-CIVIL-2014-2025', vigente='UBB-CIVIL-2026';
-const planes=anio=>Array.from(ctx.carrerasDeclarables('ubio',anio),c=>c.malla);
+// Las demás carreras de la UBB no dependen del año (mallas-regionales las prueba).
+const planes=anio=>Array.from(ctx.carrerasDeclarables('ubio',anio),c=>c.malla).filter(m=>/^UBB-/.test(m||''));
 chk('2014, 2023 y 2025 ofrecen solo la malla histórica',
   [2014,2023,2025].every(anio=>planes(anio).length===1&&planes(anio)[0]===historica));
 chk('2026 y siguientes ofrecen solo el Plan 3',

@@ -48,6 +48,14 @@ const ESPERADO={
     ['UACH-MEDICINA',14,'Internado de Psiquiatría'],
     ['UACH-TECNOLOGIA-MEDICA-IMAGENOLOGIA-FISICA-MEDICA',9,'Radioterapia'],
     ['UACH-INGENIERIA-CIVIL-INFORMATICA',8,'Ciberseguridad Aplicada']]},
+  ubio:{mallas:40,sin:['Trabajo Social – Concepción','Trabajo Social – Chillán'],casos:[
+    ['UBIO-ARQUITECTURA',5,'Diseño en Madera'],
+    ['UBIO-MEDICINA',13,'Internado Ginecología y Obstetricia'],
+    ['UBIO-INGENIERIA-CIVIL-QUIMICA',6,'Bioprocesos']]},
+  upla:{mallas:39,sin:[],casos:[
+    ['UPLA-ARQUITECTURA',4,'Sistemas Constructivos'],
+    ['UPLA-ENFERMERIA',6,'Enfermería en Gestión Comunitaria'],
+    ['UPLA-PEDAGOGIA-EDUCACION-ESPECIAL-DISCAPACIDAD-INTELECTUAL',8,'Sistemas de Apoyo en Contextos Escolares para Estudiantes con Discapacidad Intelectual']]},
 };
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const siglasFijas=new Set(['BIM','ERP']);
@@ -59,7 +67,7 @@ for(const [u,e] of Object.entries(ESPERADO)){
   assert.ok(scripts[antes].src.startsWith(`mallas-${u}.js`),u+': '+scripts[antes].src);
   assert.ok(deploy.includes(` mallas-${u}.js `),`deploy.yml publica mallas-${u}.js`);
   vm.runInContext(fs.readFileSync(raiz+`mallas-${u}.js`,'utf8'),ctx);
-  const M=run(`MALLAS_${U}_EXTRA`),lista=run(`CARRERAS_DECLARABLES.${u}`);
+  const M=run(`MALLAS_${U}_EXTRA`),lista=run(`CARRERAS_DECLARABLES.${u}`).filter(c=>!/^UBB-/.test(c.malla||''));// los dos planes de Civil UBB viven en data.js
   const declaradas=lista.filter(c=>c.malla);
   assert.deepEqual([...declaradas.map(c=>c.malla)].sort(),Object.keys(M).sort(),u+': cada malla tiene su carrera y al revés');
   assert.equal(new Set(declaradas.map(c=>c.malla)).size,declaradas.length,u+': sin mallas compartidas');
