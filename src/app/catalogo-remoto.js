@@ -124,8 +124,9 @@ function buscarCatalogoUcServidor(q,repintar){
     try{
       let consulta=clienteCatalogoUc().from('catalogo_uc').select('sigla,nombre,creditos')
         .or(`sigla.ilike.${tokens[0].toUpperCase()}%,busqueda.ilike.%${tokens[0]}%`);
+      // Llegan sin orden: con 40, «mundo» (72 ramos) dejaba fuera «Mundo de los Medicamentos».
       tokens.slice(1).forEach(t=>{consulta=consulta.ilike('busqueda',`%${t}%`);});
-      const {data,error}=await consulta.limit(40);
+      const {data,error}=await consulta.limit(300);
       if(error)throw error;
       _catalogoUcServidor='ok';_busquedaUcUltima=clave;
       agregarCursosUcRemotos(data);

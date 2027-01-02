@@ -278,7 +278,7 @@ function proximoResultados(q,estado,elegidas=[]){
     const igual=!porSigla&&out.find(x=>x.mismo===mismo);
     if(igual&&!igual.segura){igual.sigla='';continue;}
     out.push({sigla,nombre,mismo,segura});
-    if(out.length>=6)break;
+    if(out.length>=30)break;
   }
   const sigla=texto.toUpperCase().replace(/\s+/g,'');
   if(PROXIMO_SIGLA_RE.test(sigla)&&!yaEsta.has(sigla)&&!out.some(x=>x.sigla===sigla))out.unshift({sigla,nombre:''});
