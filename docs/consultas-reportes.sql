@@ -80,6 +80,11 @@ with
       ('ipst', 'IP Santo Tomás'),
       ('ipchile', 'IP Chile'),
       ('iacc', 'IP IACC'),
+      ('pepucp', 'Pontificia Universidad Católica del Perú'),
+      ('peulima', 'U. de Lima'),
+      ('peup', 'U. del Pacífico'),
+      ('peutp', 'U. Tecnológica del Perú'),
+      ('peupc', 'U. Peruana de Ciencias Aplicadas'),
       ('otra', 'Otra institución')
   )
 select
@@ -182,6 +187,11 @@ with
       ('ipst', 'IP Santo Tomás'),
       ('ipchile', 'IP Chile'),
       ('iacc', 'IP IACC'),
+      ('pepucp', 'Pontificia Universidad Católica del Perú'),
+      ('peulima', 'U. de Lima'),
+      ('peup', 'U. del Pacífico'),
+      ('peutp', 'U. Tecnológica del Perú'),
+      ('peupc', 'U. Peruana de Ciencias Aplicadas'),
       ('otra', 'Otra institución')
   )
 select

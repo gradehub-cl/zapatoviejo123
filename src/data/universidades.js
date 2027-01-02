@@ -249,6 +249,23 @@ for(const [id,short,nombreCompleto,alias,mono] of INSTITUTOS_CHILE){
   TENANTS[id]??={name,nombreCompleto,short,conArticulo:short,sinArticulo:true,alias,...(mono?{mono}:{}),registroBasico:true};
 }
 
+// Perú (Lucas, 2-1-2027: abrir el país completo en marzo). Van con `oculto`
+// hasta que un abogado revise la ley peruana de datos: nadie las ve al elegir,
+// pero funcionan para probar. Las reglas de nota están en
+// GH_REGLAS_NOTA_POR_TENANT. El código parte con `pe` para no chocar con
+// siglas chilenas (UCV, UPLA); solo letras, como exigen las tablas.
+const UNIVERSIDADES_PERU=[
+  ['pepucp','PUCP','Pontificia Universidad Católica del Perú',['Católica del Perú','La Católica']],
+  ['peulima','U. de Lima','Universidad de Lima',['ULima'],'ULIMA'],
+  ['peup','Pacífico','Universidad del Pacífico',['UP','Pacífico Perú'],'UP'],
+  ['peutp','UTP','Universidad Tecnológica del Perú',['Tecnológica del Perú']],
+  ['peupc','UPC','Universidad Peruana de Ciencias Aplicadas',['Ciencias Aplicadas']],
+];
+for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_PERU){
+  const name=nombreCompleto.replace(/^Universidad /,'U. ');
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,pais:'pe',oculto:true};
+}
+
 // Salida para quien no encuentra su institución (de otro país, un CFT chico):
 // sin esto el paso 2 del onboarding no dejaba seguir. Va siempre al final de la
 // lista, también al buscar (tenantsVisibles). Sin malla ni programas: la

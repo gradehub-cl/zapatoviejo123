@@ -81,7 +81,7 @@ function gruposParecidosFormularioHTML(al,r){
  // otra escala por la misma cuenta de notaEnEscalaComun y redondeado de a 5
  // en la de 0 a 100 (30 a 45 en la USM).
  const escala=escalaNotas(),desdeComun=c=>escala.min+(c-1)/3*(escala.aprueba-escala.min);
- const redondo=v=>escala.paso<1?Math.round(v*10)/10:Math.round(v/5)*5;
+ const redondo=v=>escala.paso<1?Math.round(v*10)/10:escala.max>20?Math.round(v/5)*5:Math.round(v);
  const campo=(nombre,v)=>`<input name="${nombre}" type="number" min="${escala.min}" max="${escala.max}" step="${escala.paso}" value="${redondo(desdeComun(v))}" required>`;
  return `<details class="est-tarjeta-grande fap-grupos" data-grupos-parecidos>
    <summary><strong>Alumnos que partieron igual</strong></summary>

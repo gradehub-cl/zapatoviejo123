@@ -76,6 +76,10 @@ function gh_bordeOficial(target,meta){
 // Vive en el motor y no en data.js porque el servidor MCP calcula con este
 // archivo solo. Si viviera afuera, el agente redondearía distinto que la app.
 const GH_REGLAS_NOTA_BASE={grade_scale:{min:1,max:7},rounding:{decimals:1},passing_grade:4.0};
+// Perú: notas de 0 a 20. La final del curso se redondea al entero (10,5 es 11)
+// y el promedio del semestre no: va con dos decimales (`rounding_promedio`).
+// La nota para aprobar cambia en cada universidad y sale de su reglamento.
+const GH_ESCALA_PERU={grade_scale:{min:0,max:20},rounding:{decimals:0},rounding_promedio:{decimals:2}};
 const GH_REGLAS_NOTA_POR_TENANT={
   // Reglamento UAI de pregrado 2026, art. 28 (pp. 7–8): PPP/PPA por créditos;
   // del PPA se retiran reprobaciones anteriores a una aprobación posterior.
@@ -117,6 +121,18 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // pondera por créditos y así se queda (Lucas, 2026-11-26): solo se avisa.
   // `gh_reglasNota` no lo copia porque no entra al cálculo; lo lee
   // `descripcionMetodoGpa`.
+  // PUCP (fact sheet para intercambios): de 0 a 20, se aprueba con 11.
+  pepucp:{...GH_ESCALA_PERU,passing_grade:11},
+  // U. de Lima, Reglamento de Estudios de pregrado, art. 45: aprueba con 11.
+  peulima:{...GH_ESCALA_PERU,passing_grade:11},
+  // U. del Pacífico, Reglamento de Estudios, art. 29: aprueba con 11 y el
+  // promedio del semestre conserva centésimas.
+  peup:{...GH_ESCALA_PERU,passing_grade:11},
+  // UTP, Reglamento de Estudios (versión 16), art. 50: aprueba con 12.
+  peutp:{...GH_ESCALA_PERU,passing_grade:12},
+  // UPC, Reglamento de Estudios: aprueba con 13. La final del curso es un
+  // entero y el promedio ponderado por créditos lleva dos decimales.
+  peupc:{...GH_ESCALA_PERU,passing_grade:13},
   udp:{promedioGeneral:{aproximado:'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.'}},
 };
 function gh_reglasNota(tenant){
@@ -124,10 +140,18 @@ function gh_reglasNota(tenant){
   return {grade_scale:{...GH_REGLAS_NOTA_BASE.grade_scale,...propia.grade_scale},
     rounding:{...GH_REGLAS_NOTA_BASE.rounding,...propia.rounding},
     passing_grade:propia.passing_grade??GH_REGLAS_NOTA_BASE.passing_grade,
+    ...(propia.rounding_promedio?{rounding_promedio:propia.rounding_promedio}:{}),
     ...(propia.promedioAcademico?{promedioAcademico:propia.promedioAcademico}:{}),
     ...(propia.descarte_manual?{descarte_manual:true}:{}),
     ...(propia.descarte_redondeo?{descarte_redondeo:propia.descarte_redondeo}:{}),
     ...(propia.examenFinal?{examenFinal:propia.examenFinal}:{})};
+}
+// Cómo se aproxima un promedio que no es la final de un curso (el del semestre,
+// el de una categoría). Casi siempre igual que la final; en Perú la final va al
+// entero y el promedio no.
+function gh_reglasPromedio(tenant){
+  const r=gh_reglasNota(tenant);
+  return r.rounding_promedio?{...r,rounding:r.rounding_promedio}:r;
 }
 // Dos universidades ponen notas en la misma escala y aprueban con la misma nota.
 // Un ramo se calcula con la regla de su U solo si es así (ver tenantDeRamo).
@@ -141,7 +165,7 @@ function gh_modoRedondeoFinal(ramo){
 }
 function gh_reglasNotaFinal(ramo,reglas){
   const modo=gh_modoRedondeoFinal(ramo);
-  return modo?{...reglas,rounding:{decimals:1,modo}}:reglas;
+  return modo?{...reglas,rounding:{decimals:reglas.rounding?.decimals??1,modo}}:reglas;
 }
 function gh_notaRegistradaRamo(ramo,reglas){
   const v=ramo?.notaOficial,{min,max}=reglas.grade_scale;

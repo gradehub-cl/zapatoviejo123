@@ -13,7 +13,9 @@ returns text[] language sql immutable set search_path='' as $$
   'ula','ulaleones','ulrep','umag','umayor','umc','umce','unach',
   'unap','uniacc','uoh','upla','usach','usek','userena','usm',
   'uss','ust','uta','utal','utem','uv','uvm',
-  'duoc','inacap','aiep','ipst','ipchile','iacc','otra'];
+  'duoc','inacap','aiep','ipst','ipchile','iacc','otra',
+  -- Perú, escondidas en la app hasta abrir el país.
+  'pepucp','peulima','peup','peutp','peupc'];
 $$;
 revoke all on function public.universidades_basicas() from public,anon;
 grant execute on function public.universidades_basicas() to authenticated;
