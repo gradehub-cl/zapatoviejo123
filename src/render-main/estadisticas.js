@@ -65,7 +65,7 @@ function dibujarStats(){
       // El título de la sección ya dice qué es la cifra; la palabra dice cuánto
       // exige sin depender del color. Si no alcanza, no hay cifra que mostrar.
       return `<button class="ag-row stats-priority-row" data-accion="openRamo" data-args="${argsAccion(String(x.ramo.id))}">
-        <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
+        <span class="ag-ramo-dot" style="background:${esc(x.ramo.color)}" aria-hidden="true"></span>
         <div class="ag-row-main">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
           <div class="ag-row-sub">${sub}</div>

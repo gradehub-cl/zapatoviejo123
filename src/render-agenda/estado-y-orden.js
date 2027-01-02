@@ -131,7 +131,6 @@ function agendaRecorreccionesHTML(items){
   return `<section class="ag-recorrecciones">
     <div class="ag-list-hd"><span class="section-hd-title">Por mandar a recorregir</span><span class="ag-count">${items.length}</span></div>
     <div class="ag-recorreccion-list">${items.map(e=>`<article class="ag-recorreccion-row">
-      <span class="ag-recorreccion-mark" aria-hidden="true"></span>
       <div><strong>${esc(nombreNotaCasilla(e.ramo,e.cat,e.nota))}</strong><span>${esc(e.ramo.nombre)} · aún no la mandas · ${esc(textoPlazoRecorreccion(e.plazo))}</span></div>
       <button type="button" data-agenda-action="resolver-recorreccion" data-ramo-id="${esc(e.ramo.id)}" data-cat-id="${esc(e.cat.id)}" data-nota-id="${esc(e.nota.id)}">Ya la mandé</button>
     </article>`).join('')}</div>
