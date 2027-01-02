@@ -113,13 +113,50 @@ function parseSeccion(raw){
 // perder la cuenta, por si se apaga sin querer; `limite` es el máximo que la
 // persona anotó (null = no lo sabe).
 const FALTAS_MAX=99;
+// `fechas` (opcional): las clases marcadas con «Falté a esta clase» en la
+// Agenda, {'2026-10-14T10:00':true}, con el día y la hora en que tocaba la
+// clase. Solo evita contar dos veces la misma y permite deshacerla; el total
+// sigue siendo `cantidad`, que nunca es menor que las clases marcadas (dos
+// equipos que marcan clases distintas suman las dos al juntarse).
+const FALTA_CLASE=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+function clavesFaltas(f){
+  const m=f&&f.fechas;
+  return m&&typeof m==='object'&&!Array.isArray(m)?Object.keys(m).filter(k=>m[k]===true&&FALTA_CLASE.test(k)).sort().slice(-FALTAS_MAX):[];
+}
+function fechasFaltas(claves){return claves.length?{fechas:Object.fromEntries(claves.map(k=>[k,true]))}:{};}
 function copiarFaltas(f){
   if(!f||typeof f!=='object'||Array.isArray(f))return null;
   const cantidad=Number.isInteger(f.cantidad)&&f.cantidad>=0?Math.min(f.cantidad,FALTAS_MAX):0;
   const limite=Number.isInteger(f.limite)&&f.limite>=1&&f.limite<=FALTAS_MAX?f.limite:null;
-  return {activo:f.activo!==false,cantidad,limite};
+  const claves=clavesFaltas(f);
+  return {activo:f.activo!==false,cantidad:Math.max(cantidad,claves.length),limite,...fechasFaltas(claves)};
 }
 function faltasActivas(r){return !!(r&&r.faltas&&r.faltas.activo);}
+// El máximo del programa manda sobre el que anotó la persona.
+function limiteFaltas(r,eximicion=estadoEximicion(r)){
+  return Number.isInteger(eximicion?.regla.maxInasistencias)?eximicion.regla.maxInasistencias:r.faltas?r.faltas.limite:null;
+}
+function textoQuedanFaltas(cantidad,limite){
+  const quedan=limite-cantidad;
+  return quedan>1?`Te quedan ${quedan} de ${limite}.`
+    :quedan===1?`Te queda 1 de ${limite}.`
+    :quedan===0?`Llegaste al máximo de ${limite}.`
+    :`Pasaste el máximo de ${limite} por ${-quedan}.`;
+}
+function faltoAClase(r,clave){return faltasActivas(r)&&clavesFaltas(r.faltas).includes(clave);}
+// Marca o desmarca una clase y mueve la cuenta en uno. Si el contador estaba
+// apagado, se enciende y sigue desde donde estaba.
+function marcarFaltaClase(ramoId,clave,falto){
+  const r=(S.ramos||[]).find(x=>x.id===ramoId);
+  if(!r||!FALTA_CLASE.test(clave)||faltoAClase(r,clave)===falto)return false;
+  const f=copiarFaltas(r.faltas)||{cantidad:0,limite:null};
+  const antes=clavesFaltas(f),estaba=antes.includes(clave);
+  if(falto&&!estaba&&f.cantidad>=FALTAS_MAX)return false;
+  const claves=falto?[...new Set([...antes,clave])].sort():antes.filter(k=>k!==clave);
+  r.faltas={activo:true,cantidad:f.cantidad+(falto?(estaba?0:1):-1),limite:f.limite,...fechasFaltas(claves)};
+  save();track(falto?'falta_sumada':'falta_restada');
+  return true;
+}
 // Vacío = sin máximo (null). Algo escrito que no es un número = undefined.
 function parseLimiteFaltas(raw){
   const txt=String(raw==null?'':raw).trim();
@@ -144,7 +181,9 @@ function cambiarFaltas(delta){
   if(!faltasActivas(r))return;
   const nueva=Math.max(0,Math.min(FALTAS_MAX,r.faltas.cantidad+delta));
   if(nueva===r.faltas.cantidad)return;
-  r.faltas.cantidad=nueva;
+  // Restar a mano por debajo de las clases marcadas desmarca la última.
+  const {fechas,...resto}=r.faltas;
+  r.faltas={...resto,cantidad:nueva,...fechasFaltas(clavesFaltas(r.faltas).slice(0,nueva))};
   save();track(delta>0?'falta_sumada':'falta_restada');renderRamo();
 }
 // 0 es un dato, no un vacío (tieneCreditos): los laboratorios de Física UC valen 0.
