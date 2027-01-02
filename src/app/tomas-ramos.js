@@ -382,14 +382,15 @@ function idAvisoToma(id,fase){
 function avisosDeTomas(estado=S,ahora=Date.now()){
   const plan=planParaTomas(estado),listos=new Set(plan?.inscritos||[]),faltan=plan?plan.ramos.filter(r=>!listos.has(r.sigla)):[];
   const nombres=faltan.length<=3?proximoLista(faltan.map(r=>r.nombre||r.sigla)):`${faltan.length} ramos`;
+  const sinNrc=typeof ofertaSinNrc==='function'&&ofertaSinNrc();
   const nrc=!plan?'':plan.ramos.length&&!faltan.length?` Ya tienes inscrito todo tu ${plan.nombre}.`:listos.size?` Te ${faltan.length===1?'falta':'faltan'} ${nombres}.`
-    :!plan.manual||plan.ramos.some(r=>r.nrc)?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+    :sinNrc?'':!plan.manual||plan.ramos.some(r=>r.nrc)?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
   return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();
     return [
       {id:idAvisoToma(t.id,0),at:noche,titulo:`Mañana es tu ${nombre}`,cuerpo:`A las ${t.hora}.${nrc}`},
-      {id:idAvisoToma(t.id,1),at:new Date(t.inicio.getTime()-15*6e4),titulo:`Tu ${nombre} parte a las ${t.hora}`,cuerpo:plan?'Toca para ver tu horario y copiar los NRC.':'Toca para abrir GradeHub.'},
+      {id:idAvisoToma(t.id,1),at:new Date(t.inicio.getTime()-15*6e4),titulo:`Tu ${nombre} parte a las ${t.hora}`,cuerpo:plan?`Toca para ver tu horario${sinNrc?'':' y copiar los NRC'}.`:'Toca para abrir GradeHub.'},
     ];
   }).filter(a=>a.at.getTime()>ahora);
 }

@@ -68,9 +68,11 @@ const TOPES={
   // seguir preguntando por la toma. Decide qué muestra Inicio al abrir: no se puede diferir.
   // +0,2 KB (01-01-2027): preguntar si un agente dejó un plan de horario; guardarlo va en
   // hojas.js. main estaba justo en 355,8.
-  // +0,4 KB (02-01-2027): el buscador del armador deja al final lo que no se dicta en el
-  // período. main estaba en 355,8.
-  'app.js':356.4*KB,
+  // +0,4 KB (02-01-2027): el armador con las secciones de la FEN, que no usa NRC; los
+  // datos van en oferta-fen.js, diferido.
+  // +0,3 KB (02-01-2027): el buscador del armador deja al final lo que no se dicta en el
+  // período. Con lo de la FEN, main estaba en 356,2.
+  'app.js':356.7*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -214,7 +216,7 @@ const TOPES={
 // +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
 // +0,5 KB (1-1-2027): lo mismo de data.js.
 // +0,3 KB (02-01-2027): lo mismo de app.js, el buscador del armador.
-const TOPE_AL_ABRIR=781.7*KB;
+const TOPE_AL_ABRIR=782.1*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

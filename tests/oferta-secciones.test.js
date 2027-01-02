@@ -82,4 +82,48 @@ for(const s of gen.O.secciones){
   for(const h of s.horario)assert.ok(modulos[h.modulo]&&h.dias.every(x=>'LMWJVS'.includes(x)),`${s.sigla} módulo ${h.modulo}`);
   assert.ok(s.programas.every(p=>gen.O.programas[p]));
 }
+
+// ── FEN: sin NRC, siglas sin «EN», vacantes y requisitos solo para Ing. Comercial ──
+ctx.OFERTA_FEN={periodo:'2027-1',fuente:'https://ejemplo.invalid/',actualizada:'2027-01-02',programas:{IC:'',OTRA:'Sin vacantes para Ingeniería Comercial'},
+  secciones:[
+    {nrc:500000001,sigla:'ZZA1005',seccion:1,nombre:'Gestión y Ficticia',creditos:6,profesores:[],programas:['IC'],horario:[cl('L',9),cl('W',10),cl('V',1,'AYU')],solemne:{fecha:'2027-05-04',inicio:'12:00',fin:'15:00'},requisitos:['Ramo Previo']},
+    {nrc:500000002,sigla:'ZZB1005',seccion:1,nombre:'Otro Ficticio',creditos:6,profesores:[],programas:['OTRA'],horario:[cl('M',1)],solemne:{fecha:'2027-05-04',inicio:'14:00',fin:'17:00'}},
+    {nrc:500000003,sigla:'ZZC1005',seccion:1,nombre:'Tercero Ficticio',creditos:6,profesores:[],programas:['IC'],horario:[cl('J',1)],solemne:{fecha:'2027-05-04',inicio:'15:00',fin:'18:00'}},
+  ]};
+const ic=ctx.ofertaSeccionesDe({tenant:'fen',carrera:'IC'}),ca=ctx.ofertaSeccionesDe({tenant:'fen',carrera:'UCH-CA-2026'}),df=ctx.OFERTA_FEN;
+assert.ok(ic&&ca);
+assert.equal(ctx.ofertaSeccionesDe({tenant:'fen',carrera:'UCH-PLAN-COMUN'}),null,'el resto de la U. de Chile sigue a mano');
+assert.equal(ctx.ofertaSeccionesFilas(df,ic,'2027-1','ZZB1005')[0].vacantes_disponibles,0,'sin vacantes para Ing. Comercial');
+assert.equal(ctx.ofertaSeccionesFilas(df,ca,'2027-1','ZZB1005')[0].vacantes_disponibles,null,'de otra carrera no sabemos');
+assert.deepEqual(j(ctx.ofertaSeccionesFilas(df,ca,'2027-1','ZZA1005')[0].requisitos),[],'los requisitos leídos son los de Ing. Comercial');
+assert.deepEqual(j(ctx.ofertaSeccionesRamos(df,ca).map(r=>r.nota)),['','','']);
+assert.equal(ctx.ofertaSeccionesRamos(df,ic).find(r=>r.sigla==='ZZB1005').nota,'Sin vacantes para Ingeniería Comercial');
+for(const q of ['ENZZA1005','zza1005','gestion ficticia'])assert.deepEqual(j(ctx.ofertaSeccionesBuscar(df,ic,q).map(r=>r.sigla)),['ZZA1005'],q);
+assert.deepEqual(j(ctx.ofertaSeccionesDeMalla(df,ic,['Gestión y Ficticias']).map(r=>r.sigla)),['ZZA1005'],'plural de la malla');
+const cruces=j(ctx.ofertaSolemnesCruzadas(['ZZA1005','ZZB1005','ZZC1005'].map(s=>ctx.ofertaSeccionesFilas(df,ca,'2027-1',s)[0])));
+assert.deepEqual(cruces.map(x=>x.siglas),[['ZZA1005','ZZB1005'],['ZZB1005','ZZC1005']],'12–15 con 15–18 no se cruzan');
+// Los módulos 9 y 10 existen y el NRC inventado nunca se muestra.
+vm.runInContext("S.tenant='fen';S.carrera='IC'",ctx);
+assert.equal(ctx.armadorBloquesSeccion(ctx.ofertaSeccionesFilas(df,ic,'2027-1','ZZA1005')[0]).incompleto,false);
+assert.equal(ctx.ofertaSinNrc(),true);
+assert.equal(ctx.proximoNrcBoton(500000001,'ZZA1005',1),'');
+const plan={id:'x',nombre:'Plan A',periodo:'2027-1',ramos:[{sigla:'ZZA1005',nombre:'Uno',seccion:1,nrc:500000001,profesores:[]}],bloques:[],inscritos:[]};
+assert.doesNotMatch(ctx.armaHorarioInscripcionHTML(plan),/NRC|>[^<]*500000001/);
+vm.runInContext("S.tenant='uandes';S.carrera='COM-UA'",ctx);
+assert.match(ctx.proximoNrcBoton(9001,'ZZA1000',1),/NRC 9001/,'la UAndes sigue con su NRC');
+// Un plan a mano de la FEN hecho en la grilla por horas sigue a la misma hora.
+const movido=j(ctx.armadorManualPlanAlDia({manual:true,tabla:'horas',bloques:[{sigla:'A',dia:'L',modulo:1},{sigla:'B',dia:'M',modulo:9}]},{tenant:'fen',carrera:'IC'}));
+assert.deepEqual([movido.tabla,...movido.bloques.map(b=>b.dia+b.modulo)],['uchile-fen','L1','M7']);
+
+// Lo generado para la FEN se puede guardar y cae en sus bloques.
+vm.runInContext(fs.readFileSync(path.join(raiz,'oferta-fen.js'),'utf8')+';globalThis.F=OFERTA_FEN;',gen);
+assert.ok(gen.F.secciones.length>300);
+assert.equal(new Set(gen.F.secciones.map(s=>s.nrc)).size,gen.F.secciones.length,'un número por sección');
+const deFen=vm.runInContext('BLOQUES_HORARIO["uchile-fen"].bloques.length',ctx);
+for(const s of gen.F.secciones){
+  assert.ok(ctx.siglaRamoValida(s.sigla),s.sigla);
+  assert.ok(Number.isInteger(s.nrc)&&s.nrc>0&&s.nrc<=999999999);
+  assert.ok(s.horario.every(h=>h.modulo>=1&&h.modulo<=deFen));
+  if(s.solemne)assert.match(s.solemne.fecha,/^2027-0[45]-\d\d$/);
+}
 console.log('oferta-secciones: OK');
