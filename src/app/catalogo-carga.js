@@ -135,7 +135,7 @@ function requisitosExtraDe(tenant){
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js',udec:'mallas-udec.js',uv:'mallas-uv.js',peulima:'mallas-peulima.js',utem:'mallas-utem.js',ucsc:'mallas-ucsc.js',utal:'mallas-utal.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js',udec:'mallas-udec.js',uv:'mallas-uv.js',peulima:'mallas-peulima.js',pepucp:'mallas-pepucp.js',peupc:'mallas-peupc.js',peutp:'mallas-peutp.js',utem:'mallas-utem.js',ucsc:'mallas-ucsc.js',utal:'mallas-utal.js'};
 
 // Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
 function usaMallaUchile(tenant,carrera){

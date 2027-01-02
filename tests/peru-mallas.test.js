@@ -71,6 +71,18 @@ assert.equal(run("requisitosExtraDe('peulima')['PEULIMA-INGENIERIA-CIVIL']['Inst
 assert.equal(run("semestresDeCarrera('peulima','PEULIMA-DERECHO')"),12,'Derecho dura 12 ciclos');
 assert.equal(run("semestresDeCarrera('peulima','PEULIMA-ECONOMIA')"),10);
 
+// PUCP: el plan cambia en 2027. Cada quien ve el de su ingreso.
+const puc=g=>plano(run(`carrerasDeclarables('pepucp',${g})`)).filter(c=>/^Ingeniería Civil/.test(c.n)).map(c=>c.malla);
+assert.deepEqual(puc(2027),['PEPUCP-INGENIERIA-CIVIL-2027']);
+assert.deepEqual(puc(2025),['PEPUCP-INGENIERIA-CIVIL']);
+assert.equal(run("mallaDeCarrera('pepucp','PEPUCP-INGENIERIA-CIVIL-2027')[1][0]"),'Fundamentos de Cálculo');
+assert.equal(run("requisitosExtraDe('pepucp')['PEPUCP-INGENIERIA-INFORMATICA']['Programación 2']"),'Técnicas de Programación;*Algoritmia y Estructura de Datos (antes o a la vez)');
+assert.equal(run("creditosDe('Ética y Responsabilidad Profesional','pepucp',null,null,'PEPUCP-DERECHO')"),3);
+assert.equal(run("carrerasDeclarables('peupc').length"),66);
+assert.equal(run("semestresDeCarrera('peupc','PEUPC-MEDICINA')"),14);
+assert.equal(run("carrerasDeclarables('peutp').length"),50);
+assert.equal(run("semestresDeCarrera('peutp','PEUTP-DERECHO')"),12);
+
 // Nada se cruza con otras universidades, y siguen escondidas.
 assert.equal(run("mallaDeCarrera('uss','PEULIMA-DERECHO')"),null);
 assert.equal(run("datosExtraPeru('MALLAS','pucv')"),null,'una sigla chilena con p no entra por acá');
