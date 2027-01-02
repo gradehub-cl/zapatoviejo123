@@ -60,7 +60,10 @@ const ESPERADO={
     ['UAHC-MEDICINA-VETERINARIA',5,'Enfermedades Parasitarias'],
     ['UAHC-ARQUITECTURA',3,'Urbanismo III. Políticas Urbanas en Chile'],
     ['UAHC-DANZA',10,'Evaluación para las Artes']]},
-  ufro:{mallas:10,casos:[
+  ufro:{mallas:39,casos:[
+    ['UFRO-INGENIERIA-CIVIL-FISICA',1,'Álgebra y Geometría Analítica'],
+    ['UFRO-QUIMICA-FARMACIA',11,'Práctica Profesional Controlada'],
+    ['UFRO-MEDICINA-2026',10,'Una Salud'],
     ['UFRO-DERECHO',9,'Derecho de los Pueblos Indígenas y Medioambiente'],
     ['UFRO-PEDAGOGIA-CASTELLANO-COMUNICACION',3,'Lingüística Mapuche']]},
   uta:{mallas:4,casos:[
@@ -142,6 +145,33 @@ for(const [cod,siglas] of Object.entries(SU)){
 }
 assert.equal(SU['UCSC-INGENIERIA-CIVIL-INFORMATICA']['Cálculo en Varias Variables'],'IN1524C');
 assert.ok(MUC['UCSC-TRABAJO-SOCIAL'][9].includes('Tesis'),'Trabajo Social recupera su 9.° semestre');
+// Prerrequisitos de UFRO y UV, de sus decretos de plan: ramos de la misma malla y
+// de un semestre anterior. Lo ambiguo del decreto («31-34», «Nivel 7») no se carga.
+for(const [u,n] of [['ufro',29],['uv',5]]){
+  const R=run(`requisitosExtraDe('${u}')`),M=run(`MALLAS_${u.toUpperCase()}_EXTRA`);
+  assert.equal(Object.keys(R).length,n,u+': carreras con prerrequisitos');
+  for(const [cod,reqs] of Object.entries(R)){
+    const sem={};for(const [s,l] of Object.entries(M[cod]))for(const r of l)sem[r]=+s;
+    for(const [ramo,pide] of Object.entries(reqs))for(const p of pide.split(';'))
+      assert.ok(sem[p]&&sem[p]<sem[ramo],`${cod}: ${ramo} pide ${p}`);
+  }
+}
+assert.equal(run("requisitosExtraDe('ufro')")['UFRO-INGENIERIA-CIVIL']['Hidráulica'],'Resolución Numérica de Problemas de Ingeniería;Mecánica de Fluidos');
+assert.ok(!('Internado en Clínica Animal' in run("requisitosExtraDe('ufro')")['UFRO-MEDICINA-VETERINARIA']),'el decreto no le pone ramos como requisito');
+assert.ok(!('Didáctica de la Matemática III' in run("requisitosExtraDe('ufro')")['UFRO-PEDAGOGIA-MATEMATICA']),'«31-34» es ambiguo: no se carga');
+const SV=run("siglasExtraDe('uv')"),MUV=run('MALLAS_UV_EXTRA');
+assert.equal(Object.keys(SV).length,4,'UV: siglas en cuatro carreras');
+for(const [cod,siglas] of Object.entries(SV)){
+  const ramos=new Set(Object.values(MUV[cod]).flat());
+  for(const [ramo,sigla] of Object.entries(siglas)){assert.ok(ramos.has(ramo),cod+': '+ramo);assert.match(sigla,/^[A-Z]{3,4}\d{3}$/,cod+': '+ramo);}
+  assert.equal(new Set(Object.values(siglas)).size,Object.keys(siglas).length,cod+': dos ramos con la misma sigla');
+}
+// Los planes nuevos solo se ofrecen desde su año; la opción de siempre sigue para todos.
+for(const [gen,esta] of [[2025,false],[2027,true]]){
+  const ns=run(`carrerasDeclarables('ufro',${gen})`).map(c=>c.n);
+  assert.equal(ns.includes('Psicología (plan 2027)'),esta,'plan 2027 para ingreso '+gen);
+  assert.ok(ns.includes('Psicología'),'la opción de siempre sigue para ingreso '+gen);
+}
 // Prerrequisitos de la UBO: cada uno nombra ramos de su misma malla, de un semestre anterior.
 const RU=run("requisitosExtraDe('ubo')"),MUB=run('MALLAS_UBO_EXTRA');
 assert.deepEqual(Object.keys(RU).sort(),['UBO-INGENIERIA-CIVIL-INDUSTRIAL','UBO-OBSTETRICIA-PUERICULTURA','UBO-PSICOLOGIA','UBO-TRABAJO-SOCIAL']);

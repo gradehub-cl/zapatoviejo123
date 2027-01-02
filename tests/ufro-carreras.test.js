@@ -22,7 +22,11 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 const ufro=run('CARRERAS_DECLARABLES.ufro');
 assert.ok(Array.isArray(ufro),'la UFRO tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='ufro')"),'la UFRO se ofrece al elegir universidad');
-assert.equal(ufro.length,45,'las 45 de Carreras Temuco con ficha 200');
+// A esas se suman las opciones por plan nuevo y por mención, que traen su malla.
+const extra=ufro.filter(c=>/\(plan 20\d\d\)$|^Pedagogía en Ciencias mención /.test(c.n));
+assert.equal(ufro.length-extra.length,45,'las 45 de Carreras Temuco con ficha 200');
+assert.equal(extra.length,12,'9 planes nuevos y 3 menciones de Pedagogía en Ciencias');
+for(const c of extra)assert.ok(c.malla,c.n+' existe solo porque trae su malla');
 assert.equal(new Set(ufro.map(c=>c.n)).size,ufro.length,'sin nombres repetidos');
 for(const c of ufro){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
