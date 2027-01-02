@@ -99,6 +99,17 @@ console.log('\n=== Por el .ics no se escapa una nota ===');
   chk('el promedio tampoco', !/5[.,]9/.test(r.body));
 }
 
+console.log('\n=== Con una universidad peruana ===');
+{
+  respuestaRPC = { ok: true, filas: [{ tipo: 'toma', fecha: '2027-03-10', hora: '09:00', evaluacion: 'Toma de ramos' }, { fecha: '2027-04-10', hora: '10:00', evaluacion: 'Examen parcial', ramo: 'Curso sintético', peso: 30 }] };
+  const pide = async q => (await api.onRequestGet({ params: { token: TOKEN }, request: { url: 'https://gradehub.cl/cal/' + TOKEN + q } })).body;
+  const pe = await pide('?pais=pe'), cl = await pide(''), raro = await pide('?pais=%0D%0AX:1');
+  chk('declara la hora de Lima, si no Google corre las pruebas dos horas', pe.includes('X-WR-TIMEZONE:America/Lima') && pe.includes('DTSTART:20270410T100000'));
+  chk('dice matrícula', pe.includes('SUMMARY:Matrícula') && !/toma de ramos/i.test(pe));
+  chk('sin país, el calendario es el de siempre', cl.includes('X-WR-TIMEZONE:America/Santiago') && cl.includes('SUMMARY:Toma de ramos'));
+  chk('un país desconocido no entra al archivo', !raro.includes('X:1') && raro.includes('America/Santiago'));
+}
+
 console.log('\n=== El plegado respeta el límite del RFC 5545 ===');
 {
   // 75 OCTETOS, no caracteres: con acentos no es lo mismo, y los ramos de la

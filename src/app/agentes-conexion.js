@@ -17,7 +17,7 @@ let propuestasAjustesAgente=[];
 function fechaAgente(valor,vacio){
   const fecha=valor?new Date(valor):null;
   if(!fecha||isNaN(fecha.getTime()))return vacio;
-  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(fecha);
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:globalThis.GH_HORA_PAIS?.zona||'America/Santiago'}).format(fecha);
 }
 const MCP_URL_BASE='https://gradehub.cl/mcp/';
 // ─── CONECTAR, EN TRES PASOS (Lucas, 2026-12-15) ────────────────────────────
@@ -524,7 +524,7 @@ async function pedirCanvasAgente(metodo,cuerpo){
   return datos;
 }
 function fechaCanvasAgente(iso){
-  try{return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}).format(new Date(iso));}catch(e){return '';}
+  try{return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'long',timeZone:globalThis.GH_HORA_PAIS?.zona||'America/Santiago'}).format(new Date(iso));}catch(e){return '';}
 }
 function pintarCanvasAgente(){
   const raiz=document.getElementById('s-agent-canvas');

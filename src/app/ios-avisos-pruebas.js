@@ -215,7 +215,7 @@ async function reprogramarAvisosPruebas(ahora){
     const exacta=lista.length?await alarmaExactaPermitida(ln):true;
     // El del domingo no necesita la hora exacta: no pide ese permiso en Android.
     const todos=lista.concat(semanas);
-    if(todos.length)await ln.schedule({notifications:todos.map(a=>({id:a.id,title:a.titulo,body:a.cuerpo,
+    if(todos.length)await ln.schedule({notifications:todos.map(a=>({id:a.id,title:globalThis.GH_TEXTO_PAIS?.(a.titulo)??a.titulo,body:globalThis.GH_TEXTO_PAIS?.(a.cuerpo)??a.cuerpo,
       schedule:{at:a.at,allowWhileIdle:true},isExactNotification:exacta&&a.fase!==2,extra:{gradehub:'prueba',url:a.url}}))});
     return todos.length;
   }catch(e){return 0;}

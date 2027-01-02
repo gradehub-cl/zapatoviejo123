@@ -1,7 +1,7 @@
 // Solo memoria para el contenido. El teléfono recuerda exclusivamente hashes por cuenta.
 let cacheAvisosCanvas=null;
 const turnosAvisosCanvas={inicio:0,ficha:0};
-const fechaPublicacionCanvas=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fechaPublicacionCanvas=()=>new Intl.DateTimeFormat('es-CL',{timeZone:globalThis.GH_HORA_PAIS?.zona||'America/Santiago',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const claveLeidosCanvas=uid=>'gradehub_canvas_avisos_leidos_'+uid;
 // Desde cuándo cuenta un aviso como nuevo. Al conectar Canvas, cada anuncio del
 // semestre salía como nuevo (hasta 50 por curso: «200 avisos nuevos», Lucas
@@ -129,7 +129,7 @@ function reintentarAvisosCanvas(vista,ramoId){
 function filaAvisoCanvas(aviso,curso,fechas,contexto){
   const fila=nodoAvisoCanvas('article');
   const titulo=nodoAvisoCanvas('h4',aviso.title||'Aviso del curso');
-  const fecha=nodoAvisoCanvas('time',fechaPublicacionCanvas.format(new Date(aviso.posted_at)));
+  const fecha=nodoAvisoCanvas('time',fechaPublicacionCanvas().format(new Date(aviso.posted_at)));
   fecha.dateTime=aviso.posted_at;
   const texto=String(aviso.texto||'');
   const largo=texto.length>320;

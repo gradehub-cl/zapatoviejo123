@@ -8,7 +8,8 @@
 
 // Feriados nacionales 2027 (D. Leg. 713 y sus modificaciones; El Comercio y El
 // Peruano, dic-2026). Hay un proyecto de ley del 17-12-2026 que movería seis al
-// lunes: si se aprueba, se corrige acá.
+// lunes: si se aprueba, se corrige acá
+// y en functions/mcp/[[ruta]].js.
 const FERIADOS_PERU={
   '2027-01-01':'Año Nuevo',
   '2027-03-25':'Jueves Santo',
@@ -35,8 +36,8 @@ Object.entries(TENANTS).forEach(([id,t])=>{if(t.pais==='pe')VOCABULARIO_EVALUACI
 
 // Mismo género en los dos lados, para no tener que tocar artículos ni
 // adjetivos. «Malla» se queda: en Perú también se dice malla curricular.
-const PALABRAS_PERU={'toma de ramos':'matrícula',ramo:'curso',ramos:'cursos',programa:'sílabo',programas:'sílabos',semestre:'ciclo',semestres:'ciclos'};
-const PATRON_PERU=/(^|[^\p{L}\p{N}_])(toma de ramos|ramos?|programas?|semestres?)(?![\p{L}\p{N}_])/giu;
+const PALABRAS_PERU={'toma de ramos':'matrícula','tomas de ramos':'matrículas',ramo:'curso',ramos:'cursos',programa:'sílabo',programas:'sílabos',semestre:'ciclo',semestres:'ciclos'};
+const PATRON_PERU=/(^|[^\p{L}\p{N}_])(tomas? de ramos|ramos?|programas?|semestres?)(?![\p{L}\p{N}_])/giu;
 // Lo que escribió la persona no se toca: «Semestre en el extranjero» es el
 // nombre de su curso.
 function textosPropiosPeru(){
@@ -64,6 +65,39 @@ function palabrasPeru(texto,propios=[]){
   // En Perú el decimal va con punto: 14.33.
   t=t.replace(/(^|[^\d,.\u0001])(\d{1,3}),(\d{1,2})(?!\d|,\d)/g,'$1$2.$3').replace(/^,(\d{1,2})$/,'.$1');
   return t.replace(/\u0001(\d+)\u0002/g,(_,i)=>guardados[i]);
+}
+
+// Lo que no pasa por la pantalla: avisos del teléfono, widgets, imágenes y lo
+// que se comparte o copia. Un enlace o un código de una palabra va tal cual.
+function textoPeru(texto){
+  if(typeof texto!=='string'||!/\s/.test(texto.trim())&&!/^[\d.,]+%?$/.test(texto)&&!/^(ramos?|programas?|semestres?)$/i.test(texto))return texto;
+  const propios=textosPropiosPeru();
+  return texto.split(/(\S+:\/\/\S+)/).map((t,i)=>i%2?t:palabrasPeru(t,propios)).join('');
+}
+// Cada salida se envuelve una vez y vuelve a como estaba al dejar Perú.
+let _salidasPeru=[];
+function _envolverPeru(objeto,metodo,cambiar){
+  if(!objeto||typeof objeto[metodo]!=='function')return;
+  const antes=objeto[metodo],propio=Object.prototype.hasOwnProperty.call(objeto,metodo);
+  try{objeto[metodo]=function(...a){a[0]=cambiar(a[0]);return antes.apply(this,a);};}catch(e){return;}
+  _salidasPeru.push(()=>{if(propio)objeto[metodo]=antes;else delete objeto[metodo];});
+}
+function _salidasDePeru(si){
+  _salidasPeru.splice(0).forEach(f=>f());
+  globalThis.GH_TEXTO_PAIS=si?textoPeru:null;
+  if(si){
+    const lienzo=typeof CanvasRenderingContext2D!=='undefined'&&CanvasRenderingContext2D.prototype;
+    ['fillText','strokeText','measureText'].forEach(m=>_envolverPeru(lienzo,m,textoPeru));
+    if(typeof navigator!=='undefined'){
+      _envolverPeru(navigator,'share',d=>d&&{...d,...(d.title&&{title:textoPeru(d.title)}),...(d.text&&{text:textoPeru(d.text)})});
+      _envolverPeru(navigator.clipboard,'writeText',textoPeru);
+    }
+  }
+  // Los avisos y widgets que ya estaban puestos se rehacen con las palabras nuevas.
+  if(S.onboardingDone){
+    if(typeof publicarResumenWidgets==='function')publicarResumenWidgets();
+    if(typeof programarAvisosTomas==='function')void programarAvisosTomas();
+  }
 }
 
 const ATRIBUTOS_PERU=['aria-label','placeholder','title','alt','aria-valuetext','aria-roledescription'];
@@ -102,9 +136,10 @@ function activarPeru(si){
       if(!a){if(nodo.nodeValue===despues)nodo.nodeValue=antes;}
       else if(nodo.getAttribute(a)===despues)nodo.setAttribute(a,antes);
     }));
-    _cambiadosPeru.clear();return;
+    _cambiadosPeru.clear();_salidasDePeru(false);return;
   }
   if(_observadorPeru)return;
+  _salidasDePeru(true);
   _recorrerPeru(document.body,textosPropiosPeru());
   _observadorPeru=new MutationObserver(cambios=>{
     const propios=textosPropiosPeru();

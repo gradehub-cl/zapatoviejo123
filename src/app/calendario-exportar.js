@@ -10,7 +10,7 @@ function buildICS(){
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'X-WR-CALNAME:GradeHub — Evaluaciones',
-    'X-WR-TIMEZONE:America/Santiago',
+    'X-WR-TIMEZONE:'+(globalThis.GH_HORA_PAIS?.zona||'America/Santiago'),
   ];
   evs.forEach(e=>{
     // Una casilla con fecha propia ("Control 2" dentro de "Controles") es un
