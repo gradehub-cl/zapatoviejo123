@@ -118,6 +118,16 @@ console.log('\nMallas UC que viven en su propio archivo (30-12)');
   chk('escribir la sigla lleva a esa y no a la otra',plano(ctx.proximoResultados('QQQ3001',ctx.S,[]))[0].sigla==='QQQ3001');
   run(`agregarCursosUcRemotos(Array.from({length:12},(_,i)=>({sigla:'TSV30'+(10+i),nombre:'Muchos '+String.fromCharCode(65+i)+' Inventado',creditos:10})))`);
   chk('más de seis calces: salen todos, no solo los primeros',plano(ctx.proximoResultados('muchos',ctx.S,[])).length===12);
+  const antesCliente=ctx.proximoCliente,antesDueno=ctx.proximoDueno;let pedidas=null,repintado=0;
+  ctx.proximoDueno=()=>'u-inventado';
+  const periodo=run('proximoPeriodo()'),responder=(n,siglas)=>{ctx.proximoCliente=()=>({rpc:async(f,a)=>{pedidas=a.p_siglas;return {data:{leidos:{[periodo]:n},siglas}};}});};
+  const primeros=()=>plano(ctx.proximoResultados('muchos',ctx.S,[])).map(x=>x.sigla);
+  responder(10,{});await ctx.proximoVerDictados(['TSV3010'],()=>repintado++);
+  chk('con la oferta a medias no se mueve nada',primeros()[0]==='TSV3010'&&!repintado);
+  responder(5000,{TSV3012:[periodo],TSV3013:['2020-1']});await ctx.proximoVerDictados(['TSV3010','TSV3011','TSV3012','TSV3013','UC_0001'],()=>repintado++);
+  chk('lo que no se dicta queda al final, sin desaparecer',primeros()[0]==='TSV3010'&&primeros()[1]==='TSV3012'&&primeros().slice(-2).join()==='TSV3011,TSV3013'&&primeros().length===12&&repintado===1);
+  chk('no se pregunta dos veces por lo mismo ni se juzga una sigla rara',!pedidas.includes('TSV3010')&&run(`_proximoDicta.get(proximoPeriodo()+'UC_0001')`)===null);
+  ctx.proximoCliente=antesCliente;ctx.proximoDueno=antesDueno;
   chk('un ramo de la malla también sale al buscarlo',plano(ctx.proximoResultados('ramo dos',ctx.S,[])).some(x=>x.nombre==='Ramo Dos Inventado'));
   run(`MALLAS_UC_EXTRA=undefined;S={...S,ramos:[],historial:[],carrera:null}`);
 }
