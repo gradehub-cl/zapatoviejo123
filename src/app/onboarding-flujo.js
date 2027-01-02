@@ -110,7 +110,11 @@ function obRender(){
     if(title)title.focus({preventScroll:true});
   }
   // Con la universidad ya elegida, su malla viaja mientras busca la carrera.
-  if(obStep===3&&selectedTenant&&typeof cargarMallasUC==='function')cargarMallasUC(selectedTenant);
+  if(obStep===3&&selectedTenant&&typeof cargarMallasUC==='function'){
+    const t=selectedTenant,faltaba=!carrerasDeUniversidad(t);
+    // En Perú la lista de carreras llega con la malla: se pinta al llegar.
+    cargarMallasUC(t).then(ok=>{if(ok&&faltaba&&obStep===3&&selectedTenant===t&&carrerasDeUniversidad(t))initCarreraGrid();});
+  }
 }
 
 // Avanza y retrocede por los pasos del camino elegido, no de a uno: el

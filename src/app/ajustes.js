@@ -507,6 +507,11 @@ function openSettings(){
     const g=document.getElementById('s-carrera-grid');if(!g)return;g.innerHTML='';
     const q=normName(settingsCarreraFiltro||'');
     const todas=carrerasDeclarables(settingsTenant,S.generacion);
+    // En Perú la lista de carreras llega con la malla (carrerasDeUniversidad).
+    if(!todas.length&&ARCHIVO_MALLAS[settingsTenant]&&!mallasExtraDe(settingsTenant)){
+      const t=settingsTenant;
+      cargarMallasUC(t).then(ok=>{if(ok&&settingsTenant===t&&mallasExtraDe(t))renderSettingsCarreraGrid();});
+    }
     // Sin búsqueda se muestra SOLO la carrera elegida. Setenta y un botones
     // empujaban el resto de Ajustes fuera de la pantalla para cambiar un dato que
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que

@@ -160,7 +160,10 @@ function creditosDe(nombre,tenant,preset,sigla,carrera){
     const fila=cursoUcCompleto(nombre,sigla);
     if(fila&&typeof fila[2]==='number')return fila[2];
   }
-  return null;
+  // Perú: los créditos vienen con la malla de cada carrera.
+  const propios=(datosExtraPeru('CREDITOS',tenant)||{})[carrera||(tenant===S.tenant?S.carrera:'')];
+  const clave=propios&&claveCatalogo(nombre,Object.keys(propios),tenant);
+  return clave?propios[clave]:null;
 }
 
 // La sigla de un ramo YA CARGADO, para mostrarla junto al nombre. Sale de la
