@@ -34,7 +34,7 @@ console.log('\nCerrar y volver');
   a.run(`abrirProximoSemestre();for(const s of ['TST1001','TST1002','TST1003'])proximoAgregar(s,'Ramo '+s);
     proximoCambiarAjuste('cuantos','2');proximoCambiarAjuste('seguro','TST1002');proximoCambiarAjuste('dia','V');proximoCambiarAjuste('desde','2');
     proximoCambiarAjuste('campus','San Joaquín');proximoCambiarAjuste('fija','TST1001|profe:Alfa Ana');proximoCambiarAjuste('topes',true);
-    proximoCambiarAjuste('topa','TST1003|cat');proximoCambiarAjuste('topa','*|ayu');proximoCambiarAjuste('prioridad','dias');
+    proximoCambiarAjuste('topa','TST1003|cat|topa');proximoCambiarAjuste('topa','TST1002|lab|no');proximoCambiarAjuste('topa','*|ayu|voy');proximoCambiarAjuste('prioridad','dias');
     _proximo.bloqueos.add('L1');document.getElementById('px-horarios');proximoPintarHorarios();`);
   const antes=a.run(VER);
   chk('hay algo que recordar',antes.includes('TST1003')&&antes.includes('Alfa Ana')&&guardado.has('gradehub_armador'));
@@ -123,7 +123,7 @@ console.log('\nComputador sin oferta: la grilla desde el principio');
   const recordado=()=>JSON.parse(guardado.get('gradehub_armador'));
   let a=abrirApp();a.run(sin+"_proximo=proximoEstadoInicial(proximoDueno());proximoElegirArmador()");
   chk('entra solo al armador a mano',a.run('_proximo.aMano&&_proximo.auto'));
-  a.run("armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');proximoCambiarAjuste('topa','TST1002|lab')");
+  a.run("armadorManualAgregar('TST1001','Ramo Uno');armadorManualAgregar('TST1002','Ramo Dos');proximoCambiarAjuste('topa','TST1002|lab|topa')");
   chk('los ramos de la grilla son también los del armador con oferta',a.run("_proximo.ramos.map(r=>r.sigla).join()")==='TST1001,TST1002');
   chk('mientras no ubique nada, no queda anotado que lo eligió',recordado().aMano===false&&recordado().ramos.length===2);
   a.run("armadorManualQuitar('TST1002')");
@@ -176,7 +176,7 @@ console.log('\nCerrar sesión');
 }
 console.log('\nVolver a una grilla a mano ya empezada');
 {
-  // El optimizador trae la tabla «Topes que aceptas»: tiene que bajarse también por este camino.
+  // El optimizador trae la tabla «¿A qué vas a ir?»: tiene que bajarse también por este camino.
   const a=abrirApp();a.run("var pedidos=[];cargarBundleDiferido=f=>{pedidos.push(f);return Promise.resolve(false);};proximoOptimiza=()=>false;");
   a.run("_proximo=proximoEstadoInicial(proximoDueno());_proximo.aMano=true;_proximo.auto=false;abrirProximoSemestre();");
   chk('baja el optimizador aunque la grilla no la haya elegido la app',a.run("proximoEsManual()&&pedidos.includes('optimizador.js')"));

@@ -2924,6 +2924,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-grilla:has(.px-con-color)+.px-leyenda .px-ayu{box-shadow:inset 0 0 0 1.5px var(--fg3);}
 .px-leyenda .px-ayu{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 45%,transparent);}
 .px-leyenda .px-tope{box-shadow:inset 0 0 0 2px var(--yellow);}
+/* A lo que no va: borde punteado y sin relleno, no solo otro color. */
+:root :is(.px-grilla,.am-grilla) td .px-no-voy.px-no-voy.px-no-voy{background:none;box-shadow:none;outline:1.5px dashed var(--fg3);outline-offset:-2px;color:var(--fg2);}
+.px-leyenda i.px-no-voy{outline:1.5px dashed var(--fg3);outline-offset:-1.5px;}
 .px-secciones{list-style:none;margin:10px 0 0;padding:0;font-size:0.8125rem;line-height:1.45;color:var(--fg2);}
 .px-secciones li{padding:6px 0;border-top:1px solid var(--border);}
 .px-nrc{color:var(--fg3);white-space:nowrap;}
@@ -3195,8 +3198,8 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-mueve{margin:4px 0 8px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .opt-topes{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:16px;font-size:.875rem;cursor:pointer;}
 .opt-topes .px-aj-sel{flex:none;width:auto;min-width:120px;}
-/* Topes que aceptas: una fila por ramo y una columna por tipo de clase. Toda la
-   celda se toca (44 pt); la marca va en el centro. */
+/* ¿A qué vas a ir?: una fila por ramo y una columna por tipo de clase. Toda la
+   celda es el menú (44 pt). */
 .px-nota.opt-tp-nota{margin:0 0 8px;}
 .opt-tps{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:8px;background:var(--card);}
 .opt-tps th,.opt-tps td{padding:0;text-align:center;font-size:.8125rem;font-weight:600;color:var(--fg);}
@@ -3205,14 +3208,12 @@ textarea.pb-texto:focus-visible{outline:2px solid var(--primary);outline-offset:
 .opt-tps tbody :is(th,td){height:44px;border-top:1px solid var(--border);}
 .opt-tps tbody th{padding-left:10px;text-align:left;}
 .opt-tps :is(th,td):first-child{width:31%;}
-.opt-tp{display:flex;align-items:center;justify-content:center;width:100%;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;}
-.opt-tp span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--fg3);border-radius:6px;}
-.opt-tp .ic{width:16px;height:16px;stroke-width:2.6;visibility:hidden;}
-.opt-tp:is([aria-checked="true"],[aria-checked="mixed"]) span{border-color:var(--fg);background:var(--fg);color:var(--card);}
-.opt-tp[aria-checked="true"] .ic{visibility:visible;}
-.opt-tp[aria-checked="mixed"] span::before{content:"";width:10px;height:2px;border-radius:1px;background:currentColor;}
+.opt-tps .opt-tp{display:block;width:100%;height:44px;padding:0 12px 0 1px;border:0;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 2px center/10px;color:var(--fg);font:inherit;font-weight:600;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;cursor:pointer;}
+.opt-tps .opt-tp:not([data-va="voy"]){font-weight:500;color:var(--fg2);}
+.opt-tps .opt-tp[data-va="no"]{background-color:var(--muted);font-weight:600;}
+@media(max-width:374px),(min-width:1200px) and (max-width:1439px){.opt-tps .opt-tp{padding:0;background-image:none;font-size:.6875rem;}.opt-tps tbody th{padding-left:6px;font-size:.6875rem;}.opt-tps :is(th,td):first-child{width:28%;}}
 .opt-tp:focus-visible{outline:2px solid var(--primary);outline-offset:-3px;}
-@media(hover:hover){.opt-tp:hover span{border-color:var(--fg);}}
+@media(hover:hover){.opt-tps .opt-tp:hover{background-color:var(--muted);}}
 .opt-tp-no{color:var(--fg3);}
 #px-cuantos .px-nota{margin:4px 0 12px;}
 .opt-seguro{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px 16px;}
@@ -11429,7 +11430,7 @@ html:not(.app-nativa) .calc-barra .hoja-cerrar::before{
    hora arriba y con las cuatro esquinas iguales. */
 @media(min-width:768px){.app-nativa #modal .modal-sheet:has(.sim-cats){padding-top:16px;padding-bottom:0;border-radius:36px;}}
 .app-nativa.nativa-teclado .bottom-nav{visibility:hidden;pointer-events:none;}
-.app-nativa #modal input,.app-nativa #modal textarea,.app-nativa #modal select,.app-nativa #screen-auth input,.app-nativa #screen-onboard input{font-size:max(16px,1rem);}
+.app-nativa #modal input,.app-nativa #modal textarea,.app-nativa #modal select:not(.opt-tp),.app-nativa #screen-auth input,.app-nativa #screen-onboard input{font-size:max(16px,1rem);}
 .app-nativa #ramo-subtitulo,.app-nativa .course-picker-sigla-fija,.app-nativa .catalogo-clase-ramos strong,.app-nativa .nativa-copiable,.app-nativa [data-copiable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
 .app-nativa .nativa-conexion{margin:12px 16px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg2);font-size:.875rem;line-height:1.4;}
 .app-nativa .nativa-conexion[hidden]{display:none;}

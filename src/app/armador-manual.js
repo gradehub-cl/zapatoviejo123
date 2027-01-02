@@ -94,15 +94,17 @@ function armadorManualEtiquetas(g){
 }
 function armadorManualOrden(){return _manual.ramos.map(r=>r.sigla);}
 function armadorManualFirma(p=_manual){
-  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,r.nrc??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo]).sort()]);
+  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,r.nrc??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo,...(proximoNoVa(b)?['no']:[])]).sort()]);
 }
 // Días con clase, ventanas (módulos libres entre dos clases del mismo día) y topes.
 function armadorManualResumen(bloques){
   const porDia=new Map(),fijos=new Set(),celdas=new Map(),duros=new Map(),faltas=new Map();
   for(const b of bloques){
-    if(b.fijo)fijos.add(b.dia);
-    if(!porDia.has(b.dia))porDia.set(b.dia,new Set());
-    porDia.get(b.dia).add(b.modulo);
+    if(!proximoNoVa(b)){
+      if(b.fijo)fijos.add(b.dia);
+      if(!porDia.has(b.dia))porDia.set(b.dia,new Set());
+      porDia.get(b.dia).add(b.modulo);
+    }
     const k=b.dia+'|'+b.modulo;
     if(!celdas.has(k))celdas.set(k,new Set());
     celdas.get(k).add(b.sigla);
@@ -417,7 +419,7 @@ function armadorManualFuera(b,pref=armadorPreferencias(proximoPreferencias())){r
 function armadorManualFueraAvisos(porClave,nombreDia){
   const pref=armadorPreferencias(proximoPreferencias()),vistos=new Set();
   for(const b of _manual.bloques){
-    const f=b.fijo&&armadorManualFuera(b,pref),dia=(nombreDia[b.dia]||b.dia).toLowerCase();
+    const f=b.fijo&&!proximoNoVa(b)&&armadorManualFuera(b,pref),dia=(nombreDia[b.dia]||b.dia).toLowerCase();
     if(f)vistos.add(f==='dia_libre'?`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia}, que querías libre`:`${porClave.get(b.sigla)||b.sigla} tiene clases el ${dia} a una hora que no querías`);
   }
   return [...vistos];
@@ -478,7 +480,7 @@ function armadorManualGrillaHTML(){
       const estado=(aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre')+(fuera?', no querías clases':'');
       filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}${fuera?' am-celda-fuera':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
         const r=porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla};
-        return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r)).replace(/^([A-Z]{3})(?=\d)/,'$1<wbr>')}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
+        return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}${proximoNoVa(b)?' px-no-voy':''}"><span class="am-b-sigla">${esc(armadorManualCorto(r)).replace(/^([A-Z]{3})(?=\d)/,'$1<wbr>')}</span>${proximoNoVa(b)?'<span class="am-b-tipo">No vas</span>':b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
       }).join('')}</button></td>`;
     }
     filas+='</tr>';
@@ -559,7 +561,7 @@ function armadorManualPlan(base){
     creado:base?.creado||new Date().toISOString(),manual:true,diasLibres:[],tabla:armadorManualTabla().clave,
     // También los que siguen «Sin ubicar»: antes se perdían al reabrir el plan.
     ramos:_manual.ramos.map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:Number.isInteger(r.nrc)?r.nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
-    bloques:_manual.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.tipo,fijo:!!b.fijo})),
+    bloques:_manual.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.tipo,fijo:!!b.fijo,...(proximoNoVa(b)?{noVoy:true}:{})})),
     inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>claves.has(s)):[],
     diasFijos:res.diasFijos,ventanas:res.ventanas,
   };
@@ -587,8 +589,9 @@ function armadorManualCargar(g){
   const tabla=armadorManualTabla(),validos=new Set(tabla.bloques.map(b=>Number(b.etiqueta)));
   _manual.guardado=g.id;
   _manual.ramos=g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||r.sigla,siglaReal:r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'',seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,nrc:Number.isInteger(r.nrc)&&r.nrc>0?r.nrc:null,sugerido:r.sugerido===true}));
-  _manual.bloques=(g.bloques||[]).filter(b=>validos.has(b.modulo)).map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.fijo===false?'AYU':'CLAS',fijo:b.fijo!==false}));
+  _manual.bloques=(g.bloques||[]).filter(b=>validos.has(b.modulo)).map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.noVoy?b.tipo:b.fijo===false?'AYU':'CLAS',fijo:b.fijo!==false}));
   _manual.activo=_manual.ramos[0]?.sigla||null;
+  _proximo.acepta=proximoAceptaDe(g,_proximo);
   _manual.firma=armadorManualFirma();
 }
 function armadorManualAbrirGuardado(id){

@@ -57,7 +57,8 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
   const riesgo=f=>ctx.optRiesgo({cupos:f.vacantes_disponibles,total:f.vacantes_total,...(pref.turno?pref.turno(f):{})});
   // `duro`: a lo que no puede faltar. De partida, todo menos las ayudantías.
   const vale=f=>pref.falta?.includes(f.sigla)?['ayu','lab','cat']:pref.acepta?.[f.sigla]||['ayu'],tipoDe=x=>x.tipo==='AYU'?'ayu':x.tipo==='LAB'?'lab':'cat';
-  const horas=f=>{const fijo=[],ayu=[],duro=[],marca=[];for(const x of f.horario)for(const d of x.dias){const l=x.tipo==='AYU'?ayu:fijo,k=d+x.modulo;if(l.includes(k))continue;l.push(k);if(!vale(f).includes(tipoDe(x))){duro.push(k);marca.push(k+(l===ayu));}}return {fijo,ayu,duro:[...new Set(duro)],marca:marca.sort()};};
+  const noVa=f=>pref.noVoy?.[f.sigla]||[];
+  const horas=f=>{const fijo=[],ayu=[],duro=[],marca=[],no=[],ya=new Set();for(const x of f.horario)for(const d of x.dias){const donde=d+x.modulo+(x.tipo==='AYU');if(ya.has(donde))continue;ya.add(donde);if(noVa(f).includes(tipoDe(x))){const k=d+x.modulo;marca.push(k+'no'+(x.tipo==='AYU'));if(x.tipo!=='AYU')no.push(k);continue;}const l=x.tipo==='AYU'?ayu:fijo,k=d+x.modulo;if(l.includes(k))continue;l.push(k);if(!vale(f).includes(tipoDe(x))){duro.push(k);marca.push(k+(l===ayu));}}return {fijo,ayu,no:[...new Set(no)],duro:[...new Set(duro)],marca:marca.sort()};};
   const prohibida=k=>(pref.diasLibres||[]).includes(k[0])||(pref.bloqueos||[]).includes(k)||(pref.moduloDesde&&+k.slice(1)<pref.moduloDesde)||(pref.moduloHasta&&+k.slice(1)>pref.moduloHasta);
   const ramos=siglas.map(s=>{
     const suyas=secciones.filter(f=>f.sigla===s).map(f=>({f,...horas(f),valor:opinion(opiniones[s].find(o=>o.nombre===f.profesores[0])),riesgo:riesgo(f)})).filter(x=>!x.fijo.some(prohibida));
@@ -66,12 +67,15 @@ function ingenuo({secciones,siglas,opiniones},pref={}){
     return [...grupos.values()].map(g=>{
       const c=x=>(x.f.vacantes_disponibles===0?PESOS.sinCupos:0)+PESOS.profe*x.profe+x.riesgo;
       g.sort((a,b)=>c(a)-c(b)||a.f.seccion-b.f.seccion);
-      return {s,secs:g,fijo:g[0].fijo,ayu:g[0].ayu,duro:g[0].duro,campus:g[0].f.campus,nrc:g[0].f.nrc};
+      return {s,secs:g,fijo:g[0].fijo,ayu:g[0].ayu,no:g[0].no,duro:g[0].duro,campus:g[0].f.campus,nrc:g[0].f.nrc};
     });
   });
   const base=gs=>{
     let c=0;
     for(const g of gs){c+=PESOS.profe*g.secs[0].profe+PESOS.ayudantiaFuera*g.ayu.filter(prohibida).length;if(g.secs.every(x=>x.f.vacantes_disponibles===0))c+=PESOS.sinCupos;}
+    // A lo que no va: solo cuesta que quede encima de otra clase fija.
+    const sinIr=gs.flatMap(g=>g.no),fijas=new Set(gs.flatMap(g=>g.fijo));
+    c+=PESOS.topeNoVoy*(sinIr.length-[...new Set(sinIr)].filter(k=>!fijas.has(k)).length);
     for(const d of 'LMWJVSD'){
       const clases=gs.flatMap(g=>g.fijo.filter(k=>k[0]===d).map(k=>({m:+k.slice(1),campus:g.campus}))).sort((a,b)=>a.m-b.m);
       const ayus=gs.flatMap(g=>g.ayu.filter(k=>k[0]===d).map(k=>+k.slice(1)));
@@ -150,6 +154,7 @@ console.log('\nEl mejor es el mejor: 400 ofertas contra fuerza bruta');
     if(i%7===0)pref.maxTopes=1;
     if(i%6===4)pref.falta=[uno(o.siglas)];
     if(i%4===2)pref.acepta=Object.fromEntries(o.siglas.map(x=>[x,['ayu','lab','cat'].filter(t=>azar()<(t==='ayu'?.6:.3))]));
+    if(i%4===1)pref.noVoy=Object.fromEntries(o.siglas.map(x=>[x,['ayu','lab','cat'].filter(()=>azar()<.3)]));
     if(i%3===0){const antes=azar();pref.turno=()=>({antes,llevan:0});}
     const r=ctx.optimizarHorarios(o.secciones,o.siglas,pref),f=ingenuo(o,pref);
     casos++;
