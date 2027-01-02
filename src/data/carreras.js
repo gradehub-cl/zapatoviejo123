@@ -319,7 +319,7 @@ const CARRERAS_DECLARABLES={
   // Astrofísica e Ingeniería Física).
   usach:[
     {n:'Administración Pública',malla:'USACH-ADMINISTRACION-PUBLICA'},
-    {n:'Análisis y Gestión de Procesos Productivos'},
+    {n:'Análisis y Gestión de Procesos Productivos',malla:'USACH-ANALISIS-Y-GESTION-DE-PROCESOS-PRODUCTIVOS',semestres:9},
     {n:'Analista en Computación Científica',malla:'USACH-ANALISTA-EN-COMPUTACION-CIENTIFICA'},
     {n:'Arquitectura',malla:'USACH-ARQUITECTURA'},
     {n:'Astrofísica con Mención en Ciencia de Datos',malla:'USACH-ASTROFISICA-CON-MENCION-EN-CIENCIA-DE-DATOS',semestres:8},
@@ -329,7 +329,7 @@ const CARRERAS_DECLARABLES={
     {n:'Contador Público y Auditor (Vespertino)',alias:['Auditoría','Contador']},
     {n:'Derecho',malla:'USACH-DERECHO'},
     {n:'Diseño en Comunicación Visual',malla:'USACH-DISENO-EN-COMUNICACION-VISUAL',semestres:9},
-    {n:'Diseño Industrial'},
+    {n:'Diseño Industrial',malla:'USACH-DISENO-INDUSTRIAL',semestres:9},
     {n:'Enfermería',malla:'USACH-ENFERMERIA'},
     {n:'Gestión de Personas',malla:'USACH-GESTION-DE-PERSONAS',semestres:9},
     {n:'Ingeniería Civil Biomédica',malla:'USACH-INGENIERIA-CIVIL-BIOMEDICA'},
@@ -380,7 +380,7 @@ const CARRERAS_DECLARABLES={
     {n:'Pedagogía en Historia y Ciencias Sociales',malla:'USACH-PEDAGOGIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES'},
     {n:'Pedagogía en Inglés',malla:'USACH-PEDAGOGIA-EN-INGLES'},
     {n:'Pedagogía en Matemática y Computación',malla:'USACH-PEDAGOGIA-EN-MATEMATICA-Y-COMPUTACION'},
-    {n:'Pedagogía en Química y Biología'},
+    {n:'Pedagogía en Química y Biología',malla:'USACH-PEDAGOGIA-EN-QUIMICA-Y-BIOLOGIA'},
     {n:'Periodismo',malla:'USACH-PERIODISMO'},
     {n:'Psicología',malla:'USACH-PSICOLOGIA'},
     {n:'Publicidad',malla:'USACH-PUBLICIDAD',semestres:9},
