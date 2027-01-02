@@ -868,6 +868,9 @@ function copiarPlanCarrera(v){
   // Ramos que sumó y no son de su malla: «SIGLA|créditos|nombre» (agregar.js, 31-12-2026).
   const agregados=mapa(v.agregados,ramo,x=>typeof x==='string'&&/^[A-Z0-9_-]{0,12}\|\d{0,3}\|[^|]{1,120}$/.test(x));
   if(agregados)out.agregados=Object.fromEntries(Object.entries(agregados).slice(0,60));
+  // La malla que pegó cuando no tenemos la suya (malla-propia.js, 2-1-2027): {semestre:'Ramo|Ramo'}.
+  const malla=mapa(v.malla,k=>/^([1-9]|1[0-4])$/.test(k),x=>typeof x==='string'&&x.length<=2000&&/^[^|]{1,120}(\|[^|]{1,120}){0,14}$/.test(x));
+  if(malla)out.malla=malla;
   if(piden)out.piden=piden;if(dura)out.dura=dura;if(en)out.en=en;
   return out;
 }

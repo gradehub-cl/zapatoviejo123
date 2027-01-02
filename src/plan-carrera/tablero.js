@@ -19,7 +19,7 @@ function planE(){
 }
 // Las variantes de su carrera que comparten nombre: «Ingeniería Civil · Major en…».
 function planMajors(){
-  const todas=CARRERAS_DECLARABLES[S.tenant]||[],mia=todas.find(c=>c.malla===S.carrera);
+  const todas=CARRERAS_DECLARABLES[S.tenant]||[],mia=todas.find(c=>c.malla&&c.malla===S.carrera);
   if(!mia)return [];
   const base=mia.n.split(' · ')[0],si=c=>c.malla&&(c.n===base||c.soloAjustes&&c.n.startsWith(base+' · '));
   const lista=carrerasDeclarables(S.tenant,S.generacion).filter(si);
@@ -482,8 +482,8 @@ function planVerCabezas(){
 function planBarraApp(p){
   const b=document.querySelector('#modal-content>.hoja-barra .hoja-barra-izq button');
   if(!b)return;
-  const atras=!p.ancho&&(!!p.buscar||p.si!==null||p.ramo!==null);
-  b.onclick=()=>PLAN_ACCIONES[atras?'volver':'cerrar']();
+  const atras=!!p.pegar||!p.ancho&&(!!p.buscar||p.si!==null||p.ramo!==null);
+  b.onclick=()=>PLAN_ACCIONES[p.pegar?'dejarMalla':atras?'volver':'cerrar']();
   b.classList.toggle('hoja-volver',atras);b.classList.toggle('hoja-cerrar',!atras);
   b.setAttribute('aria-label',atras?'Volver':'Cerrar');
 }
