@@ -1906,7 +1906,7 @@ function proximoSoltarReloj(){clearTimeout(_proximo.reloj);_proximo.reloj=null;}
 function proximoAutoguardar(){
   const p=_proximo;
   // Una sección que se llenó se rearma y se guarda con su botón: ahí hay que mirar.
-  if(p.guardado||p.aMano||p.rearme||!p.ramos.length||p.estadoHorarios!=='listo'||!proximoOptimiza()||p.base===proximoFirmaArmado(p))return;
+  if(p.guardado||p.aMano||p.rearme||!p.ramos.length||p.estadoHorarios!=='listo'||!proximoOptimiza()||p.base===proximoFirmaArmado(p)||p.areas?.length&&!optAreasCompletas(p))return;
   p.reloj=setTimeout(()=>{if(p===_proximo)proximoGuardarPendiente();},PROXIMO_AUTO_MS);
 }
 // Lo que esperaba su turno se guarda ya: se cumplió el plazo o se va a otra parte.
@@ -1916,7 +1916,7 @@ function proximoGuardarPendiente(){
   proximoSoltarReloj();
   if(p.dueno!==proximoDueno()||p.tenant!==S.tenant||p.periodo!==proximoPeriodo())return;
   const {resultado,periodo}=proximoResultadoActual(),i=Math.min(p.opcion,resultado.combinaciones.length-1),c=resultado.combinaciones[i],g=proximoEditado();
-  if(!c)return;
+  if(!c||p.areas?.length&&!optAreasCompletas(p))return;
   if(proximoGuardadoDe(c,periodo)){p.base=proximoFirmaArmado(p);armadorRecordar();return;}
   if(!g){if(proximoGuardados().length<PROXIMO_MAX_GUARDADOS)proximoGuardarHorario(i,null,true);return;}
   const nrc=new Map(c.ramos.map(r=>[r.sigla,Number(r.secciones[0].nrc)]));

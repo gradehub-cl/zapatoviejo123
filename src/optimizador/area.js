@@ -40,6 +40,9 @@ function optAreaFilas(p=_proximo){
     return {area,clave,estado:d.hora?'listo':d.estado,filas,siglas};
   });
 }
+// Mientras falten los cursos de un área el horario va sin ese OFG: guardarlo solo
+// sacaría del plan el que ya tenía (proximoAutoguardar). Con el botón sí se puede.
+function optAreasCompletas(p=_proximo){return optAreaFilas(p).every(x=>x.filas.length);}
 // Cada área ocupa un lugar: [clave, ...los cursos que pueden ocuparlo].
 function optAreaUnidades(p){return optAreaFilas(p).map(x=>Object.assign([x.clave,...x.siglas],{area:x.area}));}
 // La entrada del motor con las áreas puestas. Un curso de un horario que se rearma
