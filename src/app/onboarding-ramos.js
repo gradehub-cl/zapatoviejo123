@@ -42,6 +42,13 @@ function prepararObRamos(){
     const t=selectedTenant;
     cargarConsenso(t).then(filas=>{if(filas&&filas.length&&obStep===5&&selectedTenant===t)obRender();});
   }
+  if(!ramosDeUniversidad(selectedTenant)){
+    const t=selectedTenant;
+    cargarRamosDeUniversidad(t).then(hay=>{
+      // Quien ya está escribiendo un ramo a mano no pierde lo que lleva.
+      if(hay&&obStep===5&&selectedTenant===t&&!obManualOpen){renderObCoursePicker();obRender();}
+    });
+  }
   if(key===obRamosKey)return;
   obRamosKey=key;obManualOpen=false;obRamosPropios=false;
   obRamos=obRamosActuales().map(nombre=>({nombre,manual:false}));
@@ -164,7 +171,8 @@ function obRamosVisibles(sugeridos,elegidos){
 function obSinCatalogo(){
   // El buscador también ofrece ramos de otras carreras. No tener malla propia
   // no elimina las mallas diferidas de la universidad (por ejemplo UAI/Otra).
-  return Object.keys(mallaFor(selectedTenant)||{}).length===0&&!mallaDeCarrera(selectedTenant,selectedCarrera)&&!ARCHIVO_MALLAS[selectedTenant];
+  // Los ramos que ya armaron otros también se buscan (catalogo-remoto.js).
+  return !(ramosDeUniversidad(selectedTenant)||[]).length&&Object.keys(mallaFor(selectedTenant)||{}).length===0&&!mallaDeCarrera(selectedTenant,selectedCarrera)&&!ARCHIVO_MALLAS[selectedTenant];
 }
 function obCoursePickerIntro(sugeridos){
   if(obEsperaMalla())return 'Buscando los ramos de tu carrera…';
@@ -191,7 +199,8 @@ function obCourseSearchPlaceholder(){return selectedTenant==='uc'?'Ej.: IIC2333,
 function obCatalogMeta(r){
   const lugar=r.semestre>0?`${r.semestre}° semestre`
     :r.fuente==='catalogo-ingenieria'?'catálogo de Ingeniería UC'
-      :r.fuente==='curso-uc'?'curso UC fuera de malla':'fuera de malla';
+      :r.fuente==='curso-uc'?'curso UC fuera de malla'
+        :r.fuente==='companeros'?esc(r.lugar):'fuera de malla';
   const detalles=[r.sigla?esc(r.sigla):'',lugar];
   if(typeof r.creditos==='number')detalles.push(`${r.creditos} créditos`);
   if(r.escuela)detalles.push(esc(r.escuela));
@@ -337,7 +346,7 @@ function renderObCourseResults(q){
   if(!res.length){
     box.innerHTML=`<p class="course-picker-reassurance">${catalogoUcEnCamino(selectedTenant)
       ?'Buscando en el catálogo de la UC…'
-      :'No aparece en tu malla. Puedes agregarlo a mano.'}</p>`;
+      :mallaDeCarrera(selectedTenant,selectedCarrera)?'No aparece en tu malla. Puedes agregarlo a mano.':'No aparece todavía. Puedes agregarlo a mano.'}</p>`;
     return;
   }
   box.innerHTML=res.map(r=>{

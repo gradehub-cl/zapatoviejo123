@@ -72,7 +72,10 @@ const TOPES={
   // datos van en oferta-fen.js, diferido.
   // +0,3 KB (02-01-2027): el buscador del armador deja al final lo que no se dicta en el
   // período. Con lo de la FEN, main estaba en 356,2.
-  'app.js':356.7*KB,
+  // +0,5 KB (2-1-2027): las universidades sin malla funcionan por consenso y el
+  // buscador ofrece los ramos que ya armaron otros. El onboarding lo usa: no puede
+  // bajar después. main estaba en 356,6.
+  'app.js':357.2*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -216,7 +219,7 @@ const TOPES={
 // +0,2 KB (31-12-2026): lo mismo de styles.css y app.js, armador antes de la toma.
 // +0,5 KB (1-1-2027): lo mismo de data.js.
 // +0,3 KB (02-01-2027): lo mismo de app.js, el buscador del armador.
-const TOPE_AL_ABRIR=782.1*KB;
+const TOPE_AL_ABRIR=782.7*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
