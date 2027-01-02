@@ -2,12 +2,22 @@
 // ─── CATÁLOGO · ACCESO ───────────────────────────────────────────────────────
 // Carreras, mallas y portales viven en data.js. Acá solo se elige cuál aplica
 // según el tenant.
+// Las universidades de Perú traen todo lo suyo en su archivo diferido: carreras,
+// mallas, siglas, créditos y prerrequisitos (data.js ya va al tope de su peso).
+// Cada `mallas-pe….js` declara MALLAS_<CÓDIGO>_EXTRA, CARRERAS_…, SIGLAS_…; antes
+// de que llegue, null.
+function datosExtraPeru(tipo,tenant){
+  return (/^pe[a-z]+$/.test(tenant||'')&&globalThis[tipo+'_'+tenant.toUpperCase()+'_EXTRA'])||null;
+}
+function carrerasDeUniversidad(t){
+  return (typeof CARRERAS_DECLARABLES!=='undefined'&&CARRERAS_DECLARABLES[t])||datosExtraPeru('CARRERAS',t);
+}
 // Todas las carreras que se pueden DECLARAR, con las que tienen malla primero.
 // Si no tenemos la oferta de esa universidad, cae a las que sí tienen malla:
 // nunca devuelve vacío, porque un paso obligatorio sin opciones deja al
 // estudiante encerrado en el onboarding.
 function carrerasDeclarables(t,generacion){
-  const lista=(typeof CARRERAS_DECLARABLES!=='undefined'&&CARRERAS_DECLARABLES[t])||null;
+  const lista=carrerasDeUniversidad(t);
   if(lista&&lista.length)return lista.filter(c=>!Number.isInteger(generacion)||
     (generacion>=(c.desdeIngreso??-Infinity)&&generacion<=(c.hastaIngreso??Infinity)))
     .sort((a,b)=>(b.malla?1:0)-(a.malla?1:0)||a.n.localeCompare(b.n,'es'));
@@ -98,7 +108,7 @@ function mallasExtraDe(tenant){
   if(tenant==='utem'&&typeof MALLAS_UTEM_EXTRA!=='undefined')return MALLAS_UTEM_EXTRA;
   if(tenant==='ucsc'&&typeof MALLAS_UCSC_EXTRA!=='undefined')return MALLAS_UCSC_EXTRA;
   if(tenant==='utal'&&typeof MALLAS_UTAL_EXTRA!=='undefined')return MALLAS_UTAL_EXTRA;
-  return null;
+  return datosExtraPeru('MALLAS',tenant);
 }
 // Siglas por malla, para universidades cuyos planes comparten nombres con
 // códigos distintos (UDP: «Química» es CBQ1100 en 2026 y CBQ1000 en 2020; UDD:
@@ -110,7 +120,7 @@ function siglasExtraDe(tenant){
   if(tenant==='usm'&&typeof SIGLAS_USM_EXTRA!=='undefined')return SIGLAS_USM_EXTRA;
   if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   if(tenant==='uach'&&typeof SIGLAS_UACH_EXTRA!=='undefined')return SIGLAS_UACH_EXTRA;
-  return null;
+  return datosExtraPeru('SIGLAS',tenant);
 }
 // Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica
 // en sus programas o decretos (los de la UC vienen por sigla del catálogo). Sin
@@ -119,11 +129,11 @@ function siglasExtraDe(tenant){
 function requisitosExtraDe(tenant){
   if(tenant==='udd'&&typeof REQUISITOS_UDD_EXTRA!=='undefined')return REQUISITOS_UDD_EXTRA;
   if(tenant==='fen')return {...(typeof REQUISITOS_FEN!=='undefined'?REQUISITOS_FEN:{}),...(typeof REQUISITOS_UCHILE_EXTRA!=='undefined'?REQUISITOS_UCHILE_EXTRA:{})};
-  return null;
+  return datosExtraPeru('REQUISITOS',tenant);
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js',udec:'mallas-udec.js',uv:'mallas-uv.js',utem:'mallas-utem.js',ucsc:'mallas-ucsc.js',utal:'mallas-utal.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js',udec:'mallas-udec.js',uv:'mallas-uv.js',utem:'mallas-utem.js',ucsc:'mallas-ucsc.js',utal:'mallas-utal.js',peulima:'mallas-peulima.js',pepucp:'mallas-pepucp.js',peupc:'mallas-peupc.js',peutp:'mallas-peutp.js'};
 
 // Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
 function usaMallaUchile(tenant,carrera){

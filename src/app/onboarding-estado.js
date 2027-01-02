@@ -44,8 +44,8 @@ const OB_SEMESTRES=11;
 // calculaba el semestre por su generación quedaba en 11° de un bachillerato de
 // dos y no se le cargaba ningún ramo de su malla.
 function duracionDeclaradaCarrera(tenant,codigo){
-  if(!codigo||typeof CARRERAS_DECLARABLES==='undefined')return 0;
-  const c=(CARRERAS_DECLARABLES[tenant]||[]).find(x=>x&&x.malla===codigo);
+  if(!codigo)return 0;
+  const c=(carrerasDeUniversidad(tenant)||[]).find(x=>x&&x.malla===codigo);
   return c&&Number.isInteger(c.semestres)&&c.semestres>0?c.semestres:0;
 }
 function semestresDeCarrera(tenant,codigo){

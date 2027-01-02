@@ -10,7 +10,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-uandes.js','utf8')+';globalThis.MU=
 // Las funciones reales del cargador, no una copia: si app.js deja de mirar el
 // archivo de la UAndes, esto falla.
 const app=fs.readFileSync(raiz+'app.js','utf8');
-for(const f of ['carrerasDeclarables','mallaFor','mallaDeCarrera','mallasExtraDe'])
+for(const f of ['datosExtraPeru','carrerasDeUniversidad','carrerasDeclarables','mallaFor','mallaDeCarrera','mallasExtraDe'])
   vm.runInContext(app.match(new RegExp('function '+f+'\\([\\s\\S]*?\\n}\\n'))[0],ctx);
 vm.runInContext(app.match(/const ARCHIVO_MALLAS=\{[^}]*\};/)[0].replace('const ','globalThis.'),ctx);
 const ua=ctx.CD.uandes;
