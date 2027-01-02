@@ -7,7 +7,8 @@ mallas y los programas de cada ramo en un listado abierto:
 carpeta «E. Mallas y programas de estudios». El resto de la UCN sigue igual: la
 carrera se escribe y los ramos se agregan a mano.
 
-En GradeHub: 3 carreras declarables, las 3 con malla, 136 ramos en malla (86
+Desde el 2027-01-02 están también las otras 42 carreras de la UCN, sin malla
+([listas-carreras-2027](listas-carreras-2027.md)). De Coquimbo, 3 carreras con malla, 136 ramos en malla (86
 nombres únicos).
 
 | Opción en GradeHub | Código | Folleto de malla | SHA-256 |

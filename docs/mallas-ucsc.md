@@ -153,3 +153,22 @@ la primera vez. No se cargaron créditos ni ponderaciones.
 | [Tecnología Médica mención Imagenología y Física Médica](https://www.ucsc.cl/carreras/tecnologia-medica/) | `UCSC-TECNOLOGIA-MEDICA-IMAGENOLOGIA-FISICA-MEDICA` | 10 de 10 | 47 | 6.°: Integración del Saber [rep]; 8.°: Optativo de Profundización; 9.°: Optativo de Profundización, Integración del Saber [rep], Optativo de Profundización |
 | [Tecnología Médica mención Oftalmología y Optometría](https://www.ucsc.cl/carreras/tecnologia-medica/) | `UCSC-TECNOLOGIA-MEDICA-OFTALMOLOGIA-OPTOMETRIA` | 10 de 10 | 48 | 5.°: Integración del Saber [rep]; 8.°: Optativo de Profundización; 9.°: Optativo de Profundización, Integración del Saber [rep], Optativo de Profundización |
 | [Trabajo Social](https://www.ucsc.cl/carreras/trabajo-social/) | `UCSC-TRABAJO-SOCIAL` | 10 de 10 | 46 | 5.°: Optativo de Profundización; 6.°: Optativo de Profundización; 7.°: Optativo de Profundización; 8.°: Optativo de Profundización, Integración del Saber [rep] |
+
+## Siglas
+
+Cargadas el 2027-01-02 desde el [Catálogo de Asignaturas UCSC](https://catalogoasignatura.ucsc.cl/index.php/control_main/buscador)
+(público, sin `robots.txt`), una consulta por carrera: la lista completa y la de
+ramos «con secciones programadas». 1.698 de 1.983 ramos tienen sigla.
+
+- El catálogo guarda planes viejos y nuevos juntos, así que el mismo nombre puede
+  tener varias siglas. Va la que tiene secciones programadas, si es una sola; si
+  ninguna las tiene, va la única medida en créditos SCT. Si quedan dos o más, el
+  ramo queda sin sigla.
+- Las 24 con dos siglas programadas a la vez (por ejemplo «Práctica Pedagógica
+  III» de Básica, ED1328C y ED1332C) quedan sin sigla.
+- Los créditos no se cargan. Los prerrequisitos tampoco: la ficha de cada ramo
+  tiene la sección, pero en los cinco revisados llega vacía.
+- De paso se corrigieron tres mallas donde el título de un semestre había entrado
+  como ramo («9° Semetre», «10°», «IX Semestre»): Trabajo Social, Kinesiología
+  (llega a 10.°) y Diferencial mención Trastornos del Lenguaje (llega a 9.°).
+  «Vida Universitaria» quedó una vez y sin la aclaración entre paréntesis.
