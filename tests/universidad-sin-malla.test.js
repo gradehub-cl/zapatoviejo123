@@ -29,7 +29,9 @@ const vacio=(nombre,tenant)=>({id:'r-'+nombre,nombre,origen:{tenant,carrera:null
   run("var MALLAS_USACH_EXTRA={'CARRERA-SINTETICA':{1:['Ramo de Malla']}}");
   assert.deepEqual(coord('Electivo Sintético','usach','CARRERA-SINTETICA'),{coordinado:false,fuente:'fuera-de-malla'},'su carrera tiene malla y el ramo no está');
   assert.deepEqual(coord('Electivo Sintético','usach'),{coordinado:true,fuente:'sin-malla'},'su carrera no tiene malla');
-  // La malla de la UBB vive aparte: un ramo suyo es de la malla.
+  // Los dos planes de Ingeniería Civil de la UBB viven aparte; las demás mallas
+  // bajan con mallas-ubio.js. Ya cargado, un ramo de esos planes es de la malla.
+  run('var MALLAS_UBIO_EXTRA={}');
   const [planUbb,ramoUbb]=plano(run("(()=>{const c=Object.keys(MALLAS_UBB)[0];return [c,Object.values(MALLAS_UBB[c]).flat()[0]];})()"));
   assert.deepEqual(coord(ramoUbb,'ubio',planUbb),{coordinado:true,fuente:'malla'});
   // Los reportes corrigen: dos profes con pautas distintas lo hacen no coordinado.
