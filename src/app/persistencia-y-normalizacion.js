@@ -937,7 +937,7 @@ function copiarHorariosGuardados(v){
     }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
-      sigla:clave(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,16),tipo:texto(b.tipo,8),fijo:b.fijo!==false,
+      sigla:clave(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,16),tipo:texto(b.tipo,8),fijo:b.fijo!==false,...(b.noVoy===true?{noVoy:true}:{}),
     }:null).filter(b=>b&&b.sigla&&siglas.has(b.sigla)&&b.dia&&b.modulo!==null);
     if(!periodo||!ramos.length||!bloques.length)continue;
     vistos.add(g.id);
@@ -952,7 +952,7 @@ function copiarHorariosGuardados(v){
       ramos,bloques,
       // Ramos que ya marcó como inscritos el día de la toma.
       inscritos:[...new Set((Array.isArray(g.inscritos)?g.inscritos:[]).filter(x=>siglas.has(x)))],
-      diasFijos:entero(g.diasFijos,0,7)??new Set(bloques.filter(b=>b.fijo).map(b=>b.dia)).size,
+      diasFijos:entero(g.diasFijos,0,7)??new Set(bloques.filter(b=>b.fijo&&!b.noVoy).map(b=>b.dia)).size,
       ventanas:entero(g.ventanas,0,99)??0,
     });
   }

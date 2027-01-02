@@ -16,7 +16,8 @@
 // QUÉ SE PROHÍBE. Lo que la persona marcó (días libres, horas, bloqueos, profe o
 // sección fijos, profe que evita) y los topes que no acepta. Un tope vale si puede
 // faltar a una de las dos clases: `acepta` dice a cuáles, por ramo y por tipo. De
-// partida, solo a las ayudantías. Lo aceptado cuesta y se avisa.
+// partida, solo a las ayudantías. Lo aceptado cuesta y se avisa. A lo de `noVoy`
+// no va nunca: no suma días, ventanas ni campus, y puede caer en un día libre.
 //
 // QUÉ TAN FIRME ES UN PLAN. A cada horario se le suma lo que se espera perder si
 // una sección se llena antes de tu turno: el riesgo de que se llene por lo que
@@ -32,7 +33,7 @@
 // que se cortó antes de poder asegurarlo. Las pruebas lo
 // comparan con fuerza bruta escrita aparte (tests/optimizador-horario.test.js).
 const OPT_PESOS={dia:3,ventana:1,ventanaAyu:.5,temprano:1,ayudantiaTope:2,ayudantiaFuera:1,ayudantiaSola:1.5,cargado:1,profe:4,
-  dosCampus:2,campusPegados:6,tope:3,incompleto:2,sinCupos:60,cambio:25,firmeza:1};
+  dosCampus:2,campusPegados:6,tope:3,topeNoVoy:1,incompleto:2,sinCupos:60,cambio:25,firmeza:1};
 // Cuánto cuesta reaccionar a una sección llena: cambiar ese ramo, cambiar además
 // otro, o quedarse sin el ramo.
 const OPT_LLENA={cambiar:.5,moverOtro:4,perder:14};
@@ -91,13 +92,14 @@ function optAvance(etapa,fecha,hora){
 // bits, un bit por módulo.
 function optGrupos(sigla,filas,pref,ctx){
   const porFirma=new Map(),descartes={dia_libre:0,hora:0,bloqueo:0};
-  const opiniones=pref.opiniones[sigla]||[],vale=pref.falta.includes(sigla)?['ayu','lab','cat']:pref.acepta[sigla]||['ayu'],cerca=pref.cerca&&pref.cerca[sigla];
+  const opiniones=pref.opiniones[sigla]||[],noVa=pref.noVoy[sigla]||[],vale=pref.falta.includes(sigla)?['ayu','lab','cat']:pref.acepta[sigla]||['ayu'],cerca=pref.cerca&&pref.cerca[sigla];
   for(const fila of filas){
-    const {bloques,incompleto,falta}=armadorBloquesSeccion(fila,pref);
-    const roto=bloques.filter(b=>b.fijo).map(b=>armadorFueraDePreferencia(b,pref)).find(Boolean);
+    const {bloques:todos,incompleto,falta}=armadorBloquesSeccion(fila,pref);
+    const bloques=todos.map(b=>noVa.includes(armadorTipoTope(b))?{...b,noVoy:true}:b);
+    const roto=bloques.filter(b=>b.fijo&&!b.noVoy).map(b=>armadorFueraDePreferencia(b,pref)).find(Boolean);
     if(roto){descartes[roto]++;continue;}
     const campus=String(fila.campus||'');
-    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')+(vale.includes(armadorTipoTope(b))===b.fijo?'*':'')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
+    const firma=bloques.map(b=>b.dia+b.modulo+(b.fijo?'F':'f')+(b.noVoy?'n':vale.includes(armadorTipoTope(b))===b.fijo?'*':'')).join()+(falta?'??':incompleto?'?':'')+'|'+campus;
     if(!porFirma.has(firma))porFirma.set(firma,{sigla,bloques,incompleto,falta,campus,secciones:[]});
     const {libres:cupos,total}=armadorCupos(fila);
     const suyas=(fila.profesores||[]).map(p=>opiniones.find(o=>armadorProfeCoincide(o.nombre,p)||armadorProfeCoincide(p,o.nombre))).filter(Boolean);
@@ -117,8 +119,9 @@ function optGrupos(sigla,filas,pref,ctx){
     g.sinCupos=g.secciones.every(s=>s.cupos===0);
     g.practica=!!g.falta&&!g.bloques.length&&filas.every(f=>f.creditos===0);
     g.igual=!cerca||g.secciones.some(s=>cerca.includes(Number(s.nrc)));
-    g.fijo=new Int32Array(7);g.ayu=new Int32Array(7);g.duro=new Int32Array(7);g.fuera=0;
+    g.fijo=new Int32Array(7);g.ayu=new Int32Array(7);g.duro=new Int32Array(7);g.no=new Int32Array(7);g.fuera=0;
     for(const b of g.bloques){
+      if(b.noVoy){if(b.fijo)g.no[OPT_DIAS.indexOf(b.dia)]|=1<<b.modulo;continue;}
       (b.fijo?g.fijo:g.ayu)[OPT_DIAS.indexOf(b.dia)]|=1<<b.modulo;
       if(!vale.includes(armadorTipoTope(b)))g.duro[OPT_DIAS.indexOf(b.dia)]|=1<<b.modulo;
       if(!b.fijo&&armadorFueraDePreferencia(b,pref))g.fuera++;
@@ -170,13 +173,16 @@ function optBase(elegidos,w,reglas,nCampus,tapable=null,conAyu=tapable){
 }
 function optDia(elegidos,d,w,reglas,nCampus,libre,libreAyu=libre){
   const n=elegidos.length;
-  let f=0,a=0,topes=0,topesAyu=0,c=0;
+  let f=0,a=0,no=0,nNo=0,topes=0,topesAyu=0,c=0;
   for(let i=0;i<n;i++){
-    const gf=elegidos[i].fijo[d],ga=elegidos[i].ayu[d];
+    const gf=elegidos[i].fijo[d],ga=elegidos[i].ayu[d],gn=elegidos[i].no[d];
+    if(gn){no|=gn;nNo+=optBits(gn);}
     if(gf){if(gf&f)topes+=optBits(gf&f);f|=gf;}
     if(ga){if(ga&a)topesAyu+=optBits(ga&a);a|=ga;}
   }
-  if(!f&&!a)return 0;
+  // Encima de otra clase, la inscripción puede no dejar aunque no vaya.
+  if(no)c+=w.topeNoVoy*(nNo-optBits(no&~f));
+  if(!f&&!a)return c;
   if(f){
     const hechos=optBits(f);
     c+=w.dia+(w.ventana-w.ventanaAyu)*reglas.ventana(f,libre)+(f&reglas.temprano?w.temprano:0)+(hechos>OPT_CARGADO?w.cargado*(hechos-OPT_CARGADO):0)+w.tope*topes;
@@ -368,7 +374,7 @@ function* optBuscarPasos(ramos,w,{reglas,nCampus,maxTopes=0,cuantos=1,margenes=O
       for(const g of r.grupos){
         let c=total+g.minimo;
         elegidos[n]=g;
-        for(let d=0;d<7;d++)if(g.fijo[d]|g.ayu[d])c+=optDia(elegidos,d,w,reglas,nCampus,libre[d],libre[d+7])-dia[d];
+        for(let d=0;d<7;d++)if(g.fijo[d]|g.ayu[d]|g.no[d])c+=optDia(elegidos,d,w,reglas,nCampus,libre[d],libre[d+7])-dia[d];
         if(c<=t)lista.push([c,g]);
       }
       elegidos.length=n;
@@ -493,6 +499,7 @@ function optAlcanza(datos){
 //   cerca:{SIGLA:[nrc…]}  horario actual: cambiar lo menos posible
 //   maxTopes:0|1|2        módulos de clase que se aceptan encima de otro
 //   acepta:{SIGLA:['ayu','lab','cat']}  a qué puede faltar si topa; sin nada, ['ayu']
+//   noVoy:{SIGLA:['ayu','lab','cat']}  a qué no va nunca
 //   falta:[SIGLA…]        ramos a los que se puede faltar entero
 //   prioridad:'dias'|'ventanas'|'profes'  qué opción va primero
 //   turno:fila=>({antes,llevan})  ver optRiesgo
@@ -502,7 +509,7 @@ function optPreparar(secciones,siglas,preferencias){
   const p=preferencias||{},pref=armadorPreferencias(p);
   pref.opiniones=p.opiniones||{};pref.cerca=p.cerca||null;pref.maxTopes=Math.max(0,Math.min(2,Number(p.maxTopes)||0));
   pref.cuantos=Number(p.cuantos)||0;pref.seguros=p.seguros||[];pref.opciones=p.opciones||[];
-  pref.falta=p.falta||[];pref.acepta=p.acepta||{};pref.prioridad=p.prioridad||'';
+  pref.falta=p.falta||[];pref.acepta=p.acepta||{};pref.noVoy=p.noVoy||{};pref.prioridad=p.prioridad||'';
   const turno=typeof p.turno==='function'?p.turno:()=>({}),ctx={campus:[],turno};
   const pedidas=[...new Set((Array.isArray(siglas)?siglas:[]).map(s=>String(s||'').trim().toUpperCase()).filter(Boolean))];
   const salida={pref,ramos:[],nombres:new Map(),sinSecciones:[],sinOpciones:[]},vistos=new Set(),porSigla=new Map(pedidas.map(s=>[s,[]]));
@@ -554,7 +561,7 @@ function optMasUrgente(a,b){return a.sobra-b.sobra||b.perdida-a.perdida||(a.sigl
 function optCombinacion(x,datos){
   const p=armadorPuntaje(x.grupos,datos.pref);
   // armadorPuntaje llama «tope» también a dos clases encima, que solo se dan si se permiten.
-  for(const a of p.avisos)if(a.tipo==='tope'&&x.grupos.filter(g=>a.siglas.includes(g.sigla)).every(g=>g.fijo[OPT_DIAS.indexOf(a.dia)]>>>a.modulo&1))a.tipo='tope_clase';
+  for(const a of p.avisos)if(a.tipo==='tope'&&x.grupos.filter(g=>a.siglas.includes(g.sigla)).every(g=>g.bloques.some(b=>b.fijo&&b.dia===a.dia&&b.modulo===a.modulo)))a.tipo='tope_clase';
   return {
     ramos:x.grupos.slice().sort((a,b)=>a.sigla.localeCompare(b.sigla)).map(g=>({sigla:g.sigla,nombre:datos.nombres.get(g.sigla),preferido:g.preferido,
       secciones:g.secciones.map(s=>({nrc:s.nrc,seccion:s.seccion,profesores:s.profesores.slice(),preferido:s.preferido,cupos:s.cupos}))})),

@@ -143,17 +143,23 @@ console.log('\nPor dónde partir');
   chk('a una sin cupos no le dice «Si se llena»',!!c&&!/Si se llena/.test(ctx.optRespaldoTexto(c,'TST1001')));
 }
 
-console.log('\nTopes que aceptas');
+console.log('\n¿A qué vas a ir?');
 {
   const f=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['M','J'],2)];f[0].horario.push({dias:['V'],modulo:3,tipo:'LAB'});
   armar(f);
-  const h=()=>run('optTopesHTML(_proximo)'),marca=v=>new RegExp(`data-valor="${v.replace(/[|*]/g,'\\$&')}" aria-checked="(\\w+)"`).exec(h())?.[1],toca=v=>run(`proximoCambiarAjuste('topa','${v}')`);
-  chk('parte aceptando solo las ayudantías',!/TST1001\|ayu/.test(h())&&marca('TST1001|cat')==='false'&&run("proximoAcepta('TST1001','ayu')")===true);
-  chk('sin laboratorio lo dice, y sin ayudantías no hay columna',/No tiene/.test(h())&&!/>Ayudantía</.test(h())&&marca('TST1001|lab')==='false'&&!marca('TST1002|lab'));
-  toca('TST1001|cat');
-  chk('un ramo marcado deja «Todos» a medias',marca('TST1001|cat')==='true'&&marca('*|cat')==='mixed'&&marca('TST1002|cat')==='false');
-  toca('*|cat');chk('«Todos» marca a los que faltan',marca('*|cat')==='true'&&marca('TST1002|cat')==='true');
-  toca('*|cat');chk('y los desmarca, sin dejar ajustes puestos',marca('*|cat')==='false'&&marca('TST1001|cat')==='false'&&run('proximoHayAjustes()')===false);
+  const h=()=>run('optTopesHTML(_proximo)'),marca=v=>new RegExp(`data-valor="${v.replace(/[|*]/g,'\\$&')}" data-va="(\\w*)"`).exec(h())?.[1],toca=v=>run(`proximoCambiarAjuste('topa','${v}')`);
+  chk('parte yendo a todo, y a las ayudantías si no topan',!/TST1001\|ayu/.test(h())&&marca('TST1001|cat')==='voy'&&run("proximoAcepta('TST1001','ayu')")===true&&run('optTopesResumen(_proximo)')==='A todo');
+  chk('sin laboratorio lo dice, y sin ayudantías no hay columna',/No tiene/.test(h())&&!/>Ayudantía</.test(h())&&marca('TST1001|lab')==='voy'&&!marca('TST1002|lab'));
+  toca('TST1001|cat|topa');
+  chk('un ramo distinto deja «Todos» en «Varía»',marca('TST1001|cat')==='topa'&&marca('*|cat')===''&&/>Varía</.test(h())&&marca('TST1002|cat')==='voy');
+  toca('*|cat|topa');chk('«Todos» cambia a los que faltan',marca('*|cat')==='topa'&&marca('TST1002|cat')==='topa');
+  toca('*|cat|voy');chk('y vuelve, sin dejar ajustes puestos',marca('*|cat')==='voy'&&marca('TST1001|cat')==='voy'&&run('proximoHayAjustes()')===false);
+  toca('TST1001|lab|no');
+  chk('el laboratorio al que no va no cuenta el viernes',marca('TST1001|lab')==='no'&&run('optNoVoy().TST1001.join()')==='lab'&&run('optTopesResumen(_proximo)')==='No vas a laboratorio'&&/asistencia/.test(h()));
+  const c=run('optimizarHorarios([..._proximo.secciones.values()].flat(),["TST1001","TST1002"],optPreferencias()).combinaciones[0]');
+  chk('pero sigue a la vista, marcado',c.medidas.dias===4&&c.bloques.find(b=>b.tipo==='LAB')?.noVoy===true&&/px-no-voy/.test(ctx.proximoGrillaHTML(c,{grande:true}))&&/>No vas</.test(ctx.proximoGrillaHTML(c)));
+  chk('y el viernes dice por qué',/^Viernes solo con clases a las que no vas$/.test(ctx.optDiasLibresTexto(c,ctx.optDiasSinClases(c))));
+  run('_proximo.acepta={}');
 }
 
 console.log('\nCuando no hay horario');

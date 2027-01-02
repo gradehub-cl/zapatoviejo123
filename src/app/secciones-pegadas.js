@@ -92,7 +92,7 @@ function armadorRetomar(plan){
   // Antes se guardaba `falta`: los ramos a los que podía faltar entero.
   for(const s of lista(d.falta).filter(esta))for(const t of ['lab','cat'])plan.acepta=proximoAceptaCon(plan,s,t,true);
   for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||PROXIMO_SIGLA_RE.test(s))
-    for(const t of ['ayu','lab','cat'])if(typeof v?.[t]==='boolean')plan.acepta=proximoAceptaCon(plan,s,t,v[t]);
+    for(const t of ['ayu','lab','cat'])if(typeof v?.[t]==='boolean'||v?.[t]==='no')plan.acepta=proximoAceptaCon(plan,s,t,v[t]);
   if(plan.visto)plan.recien={id:plan.visto,firma:JSON.stringify(proximoBorrador(plan))};
   return plan;
 }
