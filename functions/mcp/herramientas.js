@@ -242,7 +242,7 @@ export const HERRAMIENTAS = [
     },
   },
   {
-    nombre: 'mis_preferencias', pendiente: 'agente_preferencias.sql', titulo: 'Recordar cómo le gusta su horario', tipo: 'preferencia', toma: true,
+    nombre: 'mis_preferencias', titulo: 'Recordar cómo le gusta su horario', tipo: 'preferencia', toma: true,
     resumen: 'Ve y guarda lo que la persona quiere siempre en su horario: días libres, hora de entrada y salida, horas ocupadas, profes que prefiere evitar. armar_horarios las usa solas. Guarda solo lo que diga que quiere siempre, no lo de una vez. Sin datos, muestra lo guardado. Lo que mandes reemplaza esa preferencia; el resto queda igual.',
     args: {
       diasLibres: { ...diasSemana, description: 'Días sin clases' }, desde: 'entrar no antes de esta hora, HH:MM', hasta: 'salir no después de esta hora, HH:MM',
