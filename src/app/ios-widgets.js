@@ -191,12 +191,12 @@ function frasesHoyWidget(ahora,clases,agenda){
   const dias=S.ramos.length?HOY_WIDGET_DIAS:HOY_WIDGET_DIAS_SIN_RAMOS,hasta=medianoche(dias);
   const cambios=[...Array.from({length:dias-1},(_,i)=>medianoche(i+1)),...(clases||[]).flatMap(c=>[c.inicioAt,c.finAt]),
     ...(agenda||[]).map(e=>e.hora&&instanteHorarioChile(e.fecha,e.hora))].filter(Boolean).map(t=>Date.parse(t)).filter(t=>t>ini&&t<Date.parse(hasta));
-  const frases=[];let anterior=null;
+  const frases=[],pais=t=>globalThis.GH_TEXTO_PAIS?.(t)??t;let anterior=null;
   _hoyMetas=new Map();
   try{
     for(const t of [ini,...[...new Set(cambios)].sort((a,b)=>a-b)]){
       let x=null;try{x=lineaHoyInicio(new Date(t));}catch(e){}
-      const f=x?{tipo:x.tipo,titulo:x.titulo,detalle:x.detalle||null,
+      const f=x?{tipo:x.tipo,titulo:pais(x.titulo),detalle:pais(x.detalle)||null,
         enlace:'cl.gradehub.app://'+(x.ramoId?'ramo/'+x.ramoId:x.pestana==='agenda'?'agenda':x.pestana==='stats'?'estadisticas':x.hacer?'carrera':'inicio')}:{};
       const clave=JSON.stringify(f);
       if(clave!==anterior)frases.push({desde:new Date(t).toISOString(),...f});

@@ -183,7 +183,7 @@ function siglaRamoCanvas(r){
 }
 function fechaChileCanvas(dueAt){
   const d=new Date(dueAt);if(Number.isNaN(d.getTime()))return null;
-  const piezas=new Intl.DateTimeFormat('en-US',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+  const piezas=new Intl.DateTimeFormat('en-US',{timeZone:globalThis.GH_HORA_PAIS?.zona||'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
   const v=Object.fromEntries(piezas.map(p=>[p.type,p.value]));
   return v.year+'-'+v.month+'-'+v.day;
 }
@@ -197,7 +197,7 @@ function tipoEvaluacionCanvas(nombre){
 // La hora de Chile ("HH:MM") de una fecha ISO de Canvas.
 function horaChileCanvas(iso){
   const d=new Date(iso);if(Number.isNaN(d.getTime()))return null;
-  const v=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));
+  const v=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:globalThis.GH_HORA_PAIS?.zona||'America/Santiago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));
   const h=(v.hour==='24'?'00':v.hour)+':'+v.minute;
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(h)?h:null;
 }

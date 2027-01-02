@@ -81,7 +81,7 @@ const GH_REGLAS_NOTA_BASE={grade_scale:{min:1,max:7},rounding:{decimals:1},passi
 // (`rounding_promedio`). La nota para aprobar cambia en cada universidad. El
 // artículo y el enlace de cada una están en docs/peru-notas.md; no se agrega
 // ninguna por parecido. Los códigos van acá sin su «pe».
-const GH_ESCALA_PERU={grade_scale:{min:0,max:20},rounding:{decimals:0},rounding_promedio:{decimals:2}};
+const GH_ESCALA_PERU={pais:'pe',grade_scale:{min:0,max:20},rounding:{decimals:0},rounding_promedio:{decimals:2}};
 const GH_APRUEBA_PERU={
   10:'uni',
   11:'ulima up pucp usil utec ucss umch unife urp upao usmp unfv uc esan unalm uwiener unac unap '+
@@ -172,6 +172,7 @@ function gh_reglasNota(tenant){
     rounding:{...GH_REGLAS_NOTA_BASE.rounding,...propia.rounding},
     passing_grade:(propia.sin_confirmar?gh_apruebaPropia(tenant,propia.grade_scale):null)??propia.passing_grade??GH_REGLAS_NOTA_BASE.passing_grade,
     ...(propia.sin_confirmar?{sin_confirmar:true}:{}),
+    ...(propia.pais?{pais:propia.pais}:{}),
     ...(propia.rounding_promedio?{rounding_promedio:propia.rounding_promedio}:{}),
     ...(propia.promedioAcademico?{promedioAcademico:propia.promedioAcademico}:{}),
     ...(propia.descarte_manual?{descarte_manual:true}:{}),

@@ -488,7 +488,7 @@ const DIA_JS_HORARIO=['D','L','M','W','J','V','S'];
 function textoIcs(v){return String(v||'').replace(/\\([\\;,nN])/g,(_,c)=>c==='n'||c==='N'?' ':c).replace(/\s+/g,' ').trim();}
 // Outlook escribe la zona con el nombre de Windows. Chile continental es
 // «Pacific SA Standard Time»; sin esta tabla se perdían todas las clases.
-const ZONAS_WINDOWS_ICS={'pacific sa standard time':'America/Santiago','magallanes standard time':'America/Punta_Arenas','easter island standard time':'Pacific/Easter'};
+const ZONAS_WINDOWS_ICS={'pacific sa standard time':'America/Santiago','magallanes standard time':'America/Punta_Arenas','easter island standard time':'Pacific/Easter','sa pacific standard time':'America/Lima'};
 function zonaIcs(params){
   const tz=((/TZID=("[^"]*"|[^;:]+)/.exec(params||'')||[])[1]||'').replace(/^"|"$/g,'').trim();
   return ZONAS_WINDOWS_ICS[tz.toLowerCase()]||tz;
@@ -501,23 +501,23 @@ function partesEnZona(ms,zona){
     return {y:+o.year,mo:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute};
   }catch(e){return null;}
 }
-// «20260309T083000» con su zona (o Z) → fecha y hora en Chile. Una zona que
-// no es la de Chile se convierte; sin zona, la hora es la escrita.
+// «20260309T083000» con su zona (o Z) → fecha y hora en Chile (o Lima). Una
+// zona que no es la de la persona se convierte; sin zona, la hora es la escrita.
 function fechaIcs(valor,params){
   const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(String(valor||'').trim());
   if(!m)return null;
   const [,y,mo,d,h,mi,,z]=m;
   if(h==null)return {diaCompleto:true,y:+y,mo:+mo,d:+d};
-  const tz=zonaIcs(params);
+  const tz=zonaIcs(params),aqui=globalThis.GH_HORA_PAIS?.zona||ZONA_HORARIO;
   let p={y:+y,mo:+mo,d:+d,h:+h,mi:+mi};
   // Una zona que no se reconoce se lee como hora escrita: perder la clase es
   // peor que una hora que la persona corrige en la revisión.
-  const zonaConocida=tz&&tz!==ZONA_HORARIO&&!/santiago/i.test(tz)&&partesEnZona(0,tz);
+  const zonaConocida=tz&&tz!==aqui&&(aqui!==ZONA_HORARIO||!/santiago/i.test(tz))&&partesEnZona(0,tz);
   if(z||zonaConocida){
     let ms=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi);
     // Hora escrita en otra zona: se busca el instante cuya hora allá es esa.
     if(!z){const allá=partesEnZona(ms,tz);if(!allá)return null;ms-=Date.UTC(allá.y,allá.mo-1,allá.d,allá.h,allá.mi)-ms;}
-    p=partesEnZona(ms,ZONA_HORARIO);
+    p=partesEnZona(ms,aqui);
     if(!p)return null;
   }
   const dia=DIA_JS_HORARIO[new Date(Date.UTC(p.y,p.mo-1,p.d)).getUTCDay()];
