@@ -21,6 +21,8 @@ Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
 | `uah` | 8 de 80 min, 08:30–20:20 | — | [Psicología 2025-2](https://psicologia.uahurtado.cl/wp-content/uploads/2025/07/Horario-2o-sem-2025-V.-L28.07.pdf), [FEN 2024-2](https://fen.uahurtado.cl/wp-content/uploads/2024/07/HORARIO-CPAD-II-SEMESTRE-2024.pdf) y Derecho 2026-2 iguales | Oficial |
 | `ulagos` | 17, casi todos de 45 min, 08:30–23:45 | — | [Horario de salas, Osorno](https://horarios.ulagos.cl/Global/recurso.php?recurso=01027%3AF105&sede=1027) y [Puerto Montt](https://horarios.ulagos.cl/Global/recurso.php?recurso=02028%3AS333&sede=2028) | Oficial |
 | `ucm` | 12 de 60 min, 08:30–22:20 | — | [Electrónica 2026](https://www.eice.ucm.cl/wp-content/uploads/2025/12/5.pdf) e [Informática 2025](https://www.eici.ucm.cl/wp-content/uploads/Horario-ICI-Otono-2025-1.pdf) iguales | Por confirmar en otras carreras |
+| `ufro` | 10 de 60 min, 08:30–21:20 | 13:00–14:30 | [Electivos 2024-2](https://extranet.ufro.cl/infoinscripcion/horarios/efg20242.pdf) e [inglés 2025-2](https://inscripcion2.ufro.cl/horarios/codi20252.pdf) iguales | Visto en los horarios |
+| `uautonoma` | 7 de 80 min, 08:00–18:20, y 4 de 40 min, 19:05–22:00 | — | Horarios del tercer trimestre 2026 de [Talca](https://www.uautonoma.cl/content/uploads/2026/09/HORARIOS-202633-TA.pdf), [Temuco](https://www.uautonoma.cl/content/uploads/2026/09/HORARIOS-202633-TE.pdf) y [Providencia](https://www.uautonoma.cl/content/uploads/2026/09/HORARIOS-202633-PR.pdf) | Por confirmar en el semestre diurno |
 | `uv-informatica` | 6 de 90 min, 08:30–19:30 | 13:30–14:30 | [Informática UV 2026](https://informatica.uv.cl/images/contenido/pregrado/mallas_actuales/2026/Horario-Malla-5125_2026_1-Plan-Comun.pdf) | Oficial, solo sus dos carreras |
 | `peunfv` (Perú) | 16 de 50 min seguidos, 08:00–21:20 | — | [Ingeniería Civil 2026-2](https://web.unfv.edu.pe/facultades/fic/images/escuela/2026/HORARIO_2026-2_Plan_de_Estudios2019.pdf), Psicología igual | Por confirmar en otras carreras |
 | `peunac` (Perú) | 17 de 50 min seguidos, 08:00–22:10 | — | [Ingeniería Mecánica, agosto 2026](https://unac.edu.pe/images/2026/11_MEC_Programacion%20Horaria-22-08-2026%2019_51_25.pdf) | Por confirmar en otras carreras |
@@ -29,7 +31,7 @@ Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
 Las tres de Perú viven en `src/peru/peru.js`, que se baja solo con una cuenta peruana.
 
 Revisada otra vez el 2026-12-19 (UDP, USACH, USM, UCSC y PUCV).
-Y el 2027-01-02 (UdeC, UAH, ULagos, UCM e Informática UV).
+Y el 2027-01-02 (UdeC, UAH, ULagos, UCM, Informática UV, UFRO y U. Autónoma).
 
 Sin tabla todavía (el armador usa horas de 08:00 a 22:00):
 
@@ -37,8 +39,8 @@ Sin tabla todavía (el armador usa horas de 08:00 a 22:00):
   módulos; cada clase trae su «desde y hasta» en la intranet.
 - **UTalca**: su reglamento dice que el bloque es de una hora cronológica, sin
   tabla de horas.
-- **UFRO**: el manual de inscripción 2025-2 no trae los períodos.
-- **UCN, UACh, USS, Duoc y el resto**: sin tabla pública encontrada.
+- **UOH**: la publica solo como imagen ([Horario 2026](https://www.uoh.cl/horario-2026/)).
+- **UCN, UACh, USS, Duoc, INACAP, UTEM, UBB y el resto**: sin tabla pública encontrada.
 
 - **UAI**: solo está la de 2022 ([instructivo](https://alumno.uai.cl/assets/uploads/2022/01/instructivo_funcionamiento_pregrado_2022.pdf):
   08:30–09:40, 10:00–11:10, 11:30–12:40, 13:00/14:00, 15:30, 17:00, 18:30,
