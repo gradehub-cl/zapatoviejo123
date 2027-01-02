@@ -841,11 +841,13 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div class="ob-step" data-step="2" style="display:none;">
       <div class="ob-step-num">Paso 2 de 4</div>
       <h1 class="ob-title ob-title-left" tabindex="-1" id="ob-titulo-universidad">¿Cuál es tu universidad?</h1>
+      <div class="opciones-caja" id="ob-pais" hidden></div>
       <div class="universidad-busqueda">
         <input type="search" class="universidad-buscar" id="ob-tenant-buscar" aria-label="Buscar universidad" aria-controls="tenant-grid" placeholder="Universidad o instituto" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-al-escribir="renderTenantPick" data-args='[true]'/>
         <p class="universidad-busqueda-ayuda">Si te falta algún ramo, lo agregas a mano.</p>
         <p class="universidad-busqueda-estado" id="ob-tenant-estado" role="status"></p>
       </div>
+      <div class="opciones-caja" id="ob-aprueba" hidden></div>
       <div id="tenant-grid" class="ob-options"></div>
     </div>
 

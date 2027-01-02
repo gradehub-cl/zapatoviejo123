@@ -616,6 +616,11 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 #tenant-grid,#s-tenant-grid,#carrera-grid{max-height:clamp(168px,36dvh,360px);overflow-y:auto;scrollbar-gutter:stable;padding:4px 4px 32px;scroll-padding-bottom:32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent);}
 #carrera-grid{padding:2px 2px 32px;}
 #tenant-grid:empty,#s-tenant-grid:empty{display:none;}
+.opciones-caja{margin-block-end:14px;}
+#ob-pais{margin-block-start:12px;}
+.opciones-titulo{margin-block-end:6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+.opciones-fila{display:flex;gap:8px;}
+.opciones-fila .sem-btn{flex:1;min-width:44px;font-variant-numeric:tabular-nums;}
 .universidad-busqueda{margin-block-end:10px;}
 .universidad-busqueda-ayuda,.universidad-busqueda-estado{color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 .universidad-busqueda-ayuda,.universidad-busqueda-estado:not(:empty){margin-block-start:6px;}

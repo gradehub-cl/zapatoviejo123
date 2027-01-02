@@ -93,11 +93,11 @@ const GH_APRUEBA_PERU={
 // Reglamento sin leer, o con una nota distinta por facultad o año de ingreso:
 // parten en 11, la más común, y se marcan (`sin_confirmar`) para preguntarla. Si se
 // leyó una más alta para algunos, parten en esa: nunca en una menor que la real.
-const GH_PARTE_PERU={peucsm:11.5,peunt:14,peupeu:13};
+const GH_PARTE_PERU={peucsm:12,peunt:14,peupeu:13};
 const GH_SIN_CONFIRMAR_PERU='unmsm ucsm unt upeu uarm unm undar uladech upp uprit upecen unca unprg uai ftpcl unamba '+
   'unjfsc uss une untumbes unamad unas undac unheval uniq uroosevelt ucv udh unsm unf uns uct '+
   'unat unapiq unasam unach unaat unia undc unsa unaj unifsl ua unc unaaa unjbg unab uniscjsa '+
-  'usat unam uac ucsp unajma untrm unah udep udea';
+  'usat unam uac ucsp unajma untrm unah udep udea otra';
 // Las que no redondean igual. Si el reglamento no dice desde qué decimal se
 // redondea, se trunca: así nunca se da por aprobado a quien no lo está.
 const GH_REDONDEO_PERU={
@@ -157,11 +157,20 @@ const GH_REGLAS_NOTA_POR_TENANT={
 Object.entries({...GH_APRUEBA_PERU,sin:GH_SIN_CONFIRMAR_PERU}).forEach(([nota,lista])=>lista.split(' ').forEach(c=>{
   GH_REGLAS_NOTA_POR_TENANT['pe'+c]={...GH_ESCALA_PERU,...GH_REDONDEO_PERU['pe'+c],...(nota==='sin'?{passing_grade:GH_PARTE_PERU['pe'+c]||11,sin_confirmar:true}:{passing_grade:+nota})};
 }));
+// En una universidad `sin_confirmar` manda la nota que dijo el estudiante
+// (`notaAprueba`, al entrar o en Ajustes). Quien usa el motor dice de dónde sale:
+// la app de su estado y el servidor MCP de la cuenta que atiende.
+let gh_cuentaAprueba=null;
+function gh_apruebaSegun(cuenta){gh_cuentaAprueba=cuenta;}
+function gh_apruebaPropia(tenant,escala){
+  const c=gh_cuentaAprueba&&gh_cuentaAprueba(),n=c&&c.tenant===tenant?c.notaAprueba:null;
+  return typeof n==='number'&&n>escala.min&&n<escala.max?n:null;
+}
 function gh_reglasNota(tenant){
   const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:{};
   return {grade_scale:{...GH_REGLAS_NOTA_BASE.grade_scale,...propia.grade_scale},
     rounding:{...GH_REGLAS_NOTA_BASE.rounding,...propia.rounding},
-    passing_grade:propia.passing_grade??GH_REGLAS_NOTA_BASE.passing_grade,
+    passing_grade:(propia.sin_confirmar?gh_apruebaPropia(tenant,propia.grade_scale):null)??propia.passing_grade??GH_REGLAS_NOTA_BASE.passing_grade,
     ...(propia.sin_confirmar?{sin_confirmar:true}:{}),
     ...(propia.rounding_promedio?{rounding_promedio:propia.rounding_promedio}:{}),
     ...(propia.promedioAcademico?{promedioAcademico:propia.promedioAcademico}:{}),

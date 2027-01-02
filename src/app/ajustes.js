@@ -37,7 +37,7 @@ function openSettings(){
   let settingsSearch='';
   // Se declara acá arriba: los render*Grid() se llaman antes de las definiciones
   // de función y con `let` más abajo caería en la zona muerta temporal (TDZ).
-  let settingsTenant=S.tenant||'fen',settingsTenantFiltro='';
+  let settingsTenant=S.tenant||'fen',settingsTenantFiltro='',settingsPais=paisDeTenant(settingsTenant),settingsAprueba=S.notaAprueba??null;
   const directSection=['perfil','profesor','academico','calendario','canvas','avisos','apariencia','agentes','sugerencias','datos'].includes(initialSection)
     &&(!soloProfesor||seccionesProfesor.includes(initialSection))?initialSection:'';
   let activeSection=directSection||(window.matchMedia('(min-width:768px)').matches?'perfil':'');
@@ -137,12 +137,14 @@ function openSettings(){
         <button type="button" class="settings-reset-btn" id="s-account-email-save" data-accion="cambiarCorreoCuenta">Cambiar correo</button>
       </div>`:''}`;
     if(section==='academico')return `
+      <div class="opciones-caja" id="s-pais" hidden></div>
       <label class="modal-label" for="s-tenant-buscar">Universidad</label>
       <div class="universidad-busqueda">
         <input type="search" class="universidad-buscar" id="s-tenant-buscar" aria-label="Buscar universidad" aria-controls="s-tenant-grid" placeholder="Nombre o sigla de tu universidad" value="${esc(settingsTenantFiltro)}" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/>
         <p class="universidad-busqueda-estado" id="s-tenant-estado" role="status"></p>
       </div>
       <div id="s-tenant-grid" class="s-tenant-grid"></div>
+      <div class="opciones-caja" id="s-aprueba" hidden></div>
       <p class="settings-help">Cambia tu catálogo disponible. Tus ramos y notas no se tocan.</p>
       <label class="modal-label" for="s-carrera-buscar">Carrera</label>
       <div class="modal-input" style="margin-bottom:10px;"><input type="text" id="s-carrera-buscar" placeholder="Busca tu carrera" autocomplete="off" spellcheck="false" data-al-escribir="filtrarCarrerasAjustes" data-args="[&quot;$valor&quot;]"/></div>
@@ -392,7 +394,7 @@ function openSettings(){
   openModal();
 
   function hayCambios(){
-    return settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre||settingsVerano!==enVerano()
+    return settingsTenant!==S.tenant||(settingsAprueba??apruebaDePartida(settingsTenant))!==(S.notaAprueba??apruebaDePartida(S.tenant))||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre||settingsVerano!==enVerano()
       ||settingsCarreraNombre!==(S.carreraNombre||null)||settingsName!==S.userName||settingsApellido!==(S.userApellido||'');
   }
   function checkSave(){
@@ -456,7 +458,9 @@ function openSettings(){
     const g=document.getElementById('s-tenant-grid');if(!g)return;
     const scroll=g.scrollTop;
     g.innerHTML='';
-    const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro);
+    pintarPaises(document.getElementById('s-pais'),S.tenant,settingsPais,p=>{settingsPais=p;renderSettingsTenantGrid();});
+    pintarAprueba(document.getElementById('s-aprueba'),settingsTenant,settingsAprueba,n=>{settingsAprueba=n;renderSettingsTenantGrid();});
+    const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro,settingsPais);
     anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.filter(([,cfg])=>!cfg.alFinal).length);
     const buscando=!!settingsTenantFiltro.trim();
     let botonEnfocado=null;
@@ -470,6 +474,7 @@ function openSettings(){
       b.setAttribute('aria-label',`${cfg.short} · ${nombre}`);
       b.setAttribute('aria-pressed',String(code===settingsTenant));
       b.onclick=()=>{
+        if(code!==settingsTenant)settingsAprueba=null;
         settingsTenant=code;
         // La carrera elegida puede no existir en la universidad nueva
         if(!carrerasFor(code)[settingsCarrera]){settingsCarrera=null;settingsCarreraNombre=null;}
@@ -560,6 +565,7 @@ function openSettings(){
       return false;
     }
     S.userName=name;S.userApellido=apellido;S.careerSemestre=settingsSem;S.carrera=settingsCarrera;S.carreraNombre=settingsCarreraNombre;S.tenant=settingsTenant;
+    if(apruebaDePartida(S.tenant)!==null)S.notaAprueba=settingsAprueba??apruebaDePartida(S.tenant);else delete S.notaAprueba;
     // Solo cambia si se tocó: así no se alarga ni se acorta un verano vigente.
     if(!soloProfesor&&settingsVerano!==enVerano())cambiarVerano(settingsVerano);
     selectedTenant=settingsTenant;

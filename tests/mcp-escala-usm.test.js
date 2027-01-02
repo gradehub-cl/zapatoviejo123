@@ -79,6 +79,12 @@ const USM={min:0,max:100,paso:1};
   r=await llamar(usm,'resumen_para_hoy',{});
   chk('y en la USM ordena con la mínima de su escala',!r.isError&&r.dondeRinde[0].notaFinalConLaMinima===20);
 
+  const peru=n=>({...usm,tenant:'peucv',notaAprueba:n,ramos:[ramo('Física',[cat('Parcial',50,[nota('c1',10)]),cat('Final',50)])]});
+  r=await llamar(peru(13),'que_necesito_para_aprobar',{ramo:'Física'});
+  chk('sin reglamento confirmado, apunta a la nota que dijo el estudiante',r.meta===13);
+  r=await llamar(peru(undefined),'que_necesito_para_aprobar',{ramo:'Física'});
+  chk('y la cuenta siguiente no hereda esa nota',r.meta===11);
+
   console.log('\n=== Las propuestas validan con la escala de la cuenta ===');
   chk('proponer_notas: 85 vale en la USM',V.validarPropuestaNotas({fuente:'aula',notas:[{evaluacion:'Certamen 2',valor:85}]},USM)===null);
   chk('proponer_notas: 85 sigue inválido en 1–7',/1,0 a 7,0/.test(V.validarPropuestaNotas({fuente:'aula',notas:[{evaluacion:'I2',valor:85}]})));

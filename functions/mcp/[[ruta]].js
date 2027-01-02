@@ -1698,7 +1698,15 @@ function verMalla(estado, tenant, mallas = MALLAS, elegir = tenant === 'uc' ? PO
   };
 }
 
+// Con cuánto aprueba esta persona, si su universidad no está confirmada. Se fija
+// justo antes de calcular, en el mismo turno, así que no se cruza con otra
+// cuenta; y queda solo esa nota, no el estado.
+function usarApruebaDe({ tenant, notaAprueba }) {
+  motorCompartido.gh_apruebaSegun?.(() => ({ tenant, notaAprueba }));
+}
+
 function despachar(nombre, estado, args) {
+  usarApruebaDe(estado);
   const ramos = Array.isArray(estado.ramos) ? estado.ramos : [];
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
@@ -1969,6 +1977,7 @@ export async function onRequestPost({ request, params, env = {} }) {
     }
     // Token vencido o revocado: la RPC devuelve null y acá se corta.
     if (!estado) return error(id, -32001, 'Esta conexión ya no es válida: la persona la desconectó o la reemplazó por otra. Para volver a usarla, crea un enlace nuevo en GradeHub, en Perfil › Agentes conectados, y conéctalo de nuevo.');
+    usarApruebaDe(estado);
 
     if (nombre === 'listar_propuestas' || nombre === 'retirar_propuesta') {
       const resultado = nombre === 'listar_propuestas' ? await listarPropuestas(token) : await retirarPropuesta(token, argumentos);

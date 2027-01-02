@@ -26,7 +26,7 @@ returns text[] language sql immutable set search_path='' as $$
   'peunach','peulcb','peunu','peuma','peunaat','peunia','peundc','peunsa','peunaj',
   'peunifsl','peua','peunc','peunaaa','peuntels','peujbm','peunjbg','peunsch',
   'peunab','peuniscjsa','peusat','peulasalle','peunj','peunam','peuac','peuch',
-  'peucsp','peunajma','peuntrm','peunah','peudep','peucal','peudea','peupch'];
+  'peucsp','peunajma','peuntrm','peunah','peudep','peucal','peudea','peupch','peotra'];
 $$;
 revoke all on function public.universidades_basicas() from public,anon;
 grant execute on function public.universidades_basicas() to authenticated;

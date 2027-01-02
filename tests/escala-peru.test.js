@@ -64,7 +64,7 @@ for (const [t, casos] of Object.entries({
   }
   eq(`${t}: la nota que pide siempre alcanza`, malas, 0);
 }
-chk('sin confirmar, parte en la nota más alta que se leyó', run("[gh_reglasNota('peunt').passing_grade,gh_reglasNota('peupeu').passing_grade,gh_reglasNota('peucsm').passing_grade].join()==='14,13,11.5'"));
+chk('sin confirmar, parte en la nota más alta que se leyó', run("[gh_reglasNota('peunt').passing_grade,gh_reglasNota('peupeu').passing_grade,gh_reglasNota('peucsm').passing_grade].join()==='14,13,12'"));
 chk('las que no tienen reglamento leído van marcadas', run("gh_reglasNota('peucv').sin_confirmar===true&&!gh_reglasNota('peutp').sin_confirmar&&!gh_reglasNota('uc').sin_confirmar"));
 
 console.log('\n=== Curso entero, promedio con dos decimales ===');
@@ -91,8 +91,33 @@ console.log('\n=== Escondidas hasta abrir el país ===');
 chk('ninguna se ofrece al elegir', !run("tenantsVisibles('uc').some(([c])=>c.startsWith('pe'))"));
 chk('ni buscándola por su nombre', !run("tenantsVisibles('uc','pucp').some(([c])=>c.startsWith('pe'))"));
 chk('quien ya la tiene la sigue viendo', run("tenantsVisibles('pepucp').some(([c])=>c==='pepucp')"));
-chk('las 101 tienen su regla de nota, y ninguna regla sobra', run("(()=>{const u=Object.keys(TENANTS).filter(c=>TENANTS[c].pais==='pe').sort(),r=Object.keys(GH_REGLAS_NOTA_POR_TENANT).filter(c=>gh_reglasNota(c).grade_scale.max===20).sort();return u.length===101&&u.join()===r.join();})()"));
+chk('las 101 y «Otra institución» tienen su regla de nota, y ninguna regla sobra', run("(()=>{const u=Object.keys(TENANTS).filter(c=>TENANTS[c].pais==='pe').sort(),r=Object.keys(GH_REGLAS_NOTA_POR_TENANT).filter(c=>gh_reglasNota(c).grade_scale.max===20).sort();return u.length===102&&u.join()===r.join();})()"));
 chk('el código parte con «pe» solo si es de Perú', run("Object.entries(TENANTS).every(([c,t])=>c.startsWith('pe')===(t.pais==='pe'))"));
+
+
+console.log('\n=== Elegir país ===');
+eq('escondido, no hay país que elegir', run("paisesVisibles('uc').join()"), 'cl');
+chk('con Chile, ninguna de Perú; siempre está «Otra institución»', run("(()=>{const v=tenantsVisibles('uc','','cl').map(([c])=>c);return v.at(-1)==='otra'&&!v.some(c=>c.startsWith('pe'));})()"));
+eq('pedir Perú escondido no muestra nada', run("tenantsVisibles('uc','','pe').length"), 0);
+chk('una cuenta peruana ve todas las de su país', run("(()=>{const v=tenantsVisibles('pepucp','','pe').map(([c])=>c);return v.length===102&&v.at(-1)==='peotra';})()"));
+run("PAISES.pe.oculto=false;Object.values(TENANTS).forEach(t=>{if(t.pais==='pe')t.oculto=false;});selectedTenant=null;obPais='pe'");
+eq('abierto, se elige entre los dos', run("paisesVisibles('uc').join()"), 'cl,pe');
+eq('manda el país que tocó', run('paisOnboarding()'), 'pe');
+eq('buscar «católica del perú» con Perú deja la PUCP primero', run("tenantsVisibles(null,'catolica del peru','pe')[0][0]"), 'pepucp');
+run("PAISES.pe.oculto=true;Object.values(TENANTS).forEach(t=>{if(t.pais==='pe')t.oculto=true;});obPais=null");
+
+console.log('\n=== La nota para aprobar que dice el estudiante ===');
+run("S.tenant='peucv';S.notaAprueba=13");
+eq('manda en una sin confirmar', run('escalaNotas().aprueba'), 13);
+eq('no toca a otra universidad sin confirmar', run("gh_reglasNota('peudh').passing_grade"), 11);
+run("S.tenant='peutp'");
+eq('en una confirmada manda el reglamento', run('escalaNotas().aprueba'), 12);
+run("S.tenant='uc'");
+eq('ni en Chile', run('escalaNotas().aprueba'), 4);
+run("S.tenant='peucv';S.notaAprueba=99");
+eq('fuera de escala no cuenta', run('escalaNotas().aprueba'), 11);
+run('delete S.notaAprueba');
+eq('sin respuesta, la de partida', run('escalaNotas().aprueba'), 11);
 
 console.log('\n=== Chile no cambia ===');
 for (const t of ['uc', 'fen', 'uai', 'uandes', 'udd', 'usm']) {

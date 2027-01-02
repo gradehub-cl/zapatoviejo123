@@ -86,7 +86,8 @@ const TOPES={
   // semana que se carga; el plan a mano lo usa sin el optimizador. main estaba en 358,1.
   // +1,7 KB (2-1-2027): los planes del armador se guardan solos, se editan en su lugar y
   // toman el nombre de su orden. Arrastrar y el menú van en hojas.js. main estaba en 358,6.
-  'app.js':360.7*KB,
+  // +0,6 KB (2-1-2027): elegir país y con cuánto se aprueba, al entrar y en Ajustes.
+  'app.js':361.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -244,7 +245,8 @@ const TOPES={
 // +0,5 KB (02-01-2027): lo mismo de app.js, a qué clases no va, y su estilo.
 // +2,3 KB (2-1-2027): lo mismo de data.js y sus reglas de nota en engine.js.
 // +1,6 KB (2-1-2027): guardado automático de los planes del armador (app.js).
-const TOPE_AL_ABRIR=788.6*KB;
+// +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
+const TOPE_AL_ABRIR=789.9*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

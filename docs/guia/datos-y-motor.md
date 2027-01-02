@@ -7,7 +7,8 @@
 ```js
 S = { ramos, userName, careerSemestre, generacion, verano, carrera, tenant,
       onboardingDone, tipoCuenta, historial, sortMode, modo, acento, fondo,
-      periodoRamos }
+      periodoRamos,
+      notaAprueba }      // opcional: con cuánto aprueba, solo si su U está `sin_confirmar`
 
 ramo = {
   id, nombre, color,
