@@ -101,6 +101,15 @@ ni prerrequisitos. Van sin créditos Ingeniería Ambiental, Negocios Digitales,
 Farmacia y Administración y Finanzas: en la lectura no se pudo saber qué crédito
 era de qué curso.
 
+## UPN (`peupn`), leída el 2-1-2027
+
+Las 46 carreras presenciales que lista su web, de la ficha de cada una
+([ejemplo](https://www.upn.edu.pe/pregrado/ingenieria/ingenieria-civil)). Las
+fichas no traen códigos, créditos ni prerrequisitos. La web avisa que la malla
+puede variar por sede y por año de ingreso, así que alguien de un plan anterior
+puede ver cursos distintos. No están las versiones «Gente que Trabaja» ni a
+distancia.
+
 ## Santa María de Arequipa (`peucsm`), leída el 2-1-2027
 
 10 carreras, con código y prerrequisitos, de los planes 2021
