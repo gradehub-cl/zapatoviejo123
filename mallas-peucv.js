@@ -30,7 +30,7 @@ var CARRERAS_PEUCV_EXTRA=[
 {"n":"Ingeniería de Minas","malla":"PEUCV-INGENIERIA-DE-MINAS","semestres":10},
 {"n":"Ingeniería de Sistemas","malla":"PEUCV-INGENIERIA-DE-SISTEMAS","semestres":10},
 {"n":"Ingeniería en Ciencia de Datos","malla":"PEUCV-INGENIERIA-EN-CIENCIA-DE-DATOS","semestres":10},
-{"n":"Medicina","malla":"PEUCV-MEDICINA","semestres":12},
+{"n":"Medicina","malla":"PEUCV-MEDICINA","semestres":16},
 {"n":"Nutrición","malla":"PEUCV-NUTRICION","semestres":10},
 {"n":"Psicología","malla":"PEUCV-PSICOLOGIA","semestres":11},
 {"n":"Tecnología Médica en Laboratorio Clínico y Anatomía Patológica","malla":"PEUCV-TECNOLOGIA-MEDICA-EN-LABORATORIO-CLINICO-Y-ANATOMIA-PATOLOGICA","semestres":10},
