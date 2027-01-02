@@ -126,6 +126,7 @@
     "src/app/calendario-exportar.js",
     "src/app/calendario-suscripcion.js",
     "src/app/agenda-prioridad.js",
+    "src/peru/peru.js",
     "src/app/actualizacion-y-carga-local.js",
     "src/app/fin-de-archivo.js"
   ],

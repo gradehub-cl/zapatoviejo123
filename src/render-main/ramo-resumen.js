@@ -331,7 +331,7 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 // Todas las universidades (Lucas, 16-12), igual que opiniones_tenant_valido en
 // supabase/opiniones_todas_universidades.sql. «otra» no: junta cuentas de
 // universidades distintas y sus ramos se mezclarían.
-const OPINIONES_UNIVERSIDADES={has:t=>typeof t==='string'&&t!=='otra'&&typeof TENANTS==='object'&&!!TENANTS&&Object.prototype.hasOwnProperty.call(TENANTS,t)};
+const OPINIONES_UNIVERSIDADES={has:t=>typeof t==='string'&&typeof TENANTS==='object'&&!!TENANTS&&Object.prototype.hasOwnProperty.call(TENANTS,t)&&!TENANTS[t].alFinal};
 let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
 function opinionesRamosDisponibles(){
  return typeof currentUser!=='undefined'&&!!currentUser

@@ -7,7 +7,7 @@
 // tocarlo) o la nota final, si ya se había evaluado al menos la mitad.
 function sePuedeOpinarDe(r,periodo){
  const c=contextoCalificarRamo(r,periodo,Number.isInteger(r?.seccion)?r.seccion:1);
- if(!c||(!Number.isInteger(r.seccion)&&c.tenant==='otra'))return false;
+ if(!c||(!Number.isInteger(r.seccion)&&TENANTS[c.tenant]?.alFinal))return false;
  return !r.cierreIncompleto||calificacionAbiertaRamo(r);
 }
 // El mismo ramo en el estado de ahora: respaldar puede traer cambios de otro

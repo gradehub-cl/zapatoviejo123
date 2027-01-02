@@ -80,7 +80,7 @@ begin
       select distinct on (x.user_id, x.tenant, x.clave, x.periodo) x.*
       from (select ra.user_id, ra.tenant, ra.r, ra.periodo, ra.orden,
               public.ramo_pronostico_clave(ra.tenant, public.ramo_finales_clave(ra.r)) as clave from ramos ra) x
-      where x.clave is not null and x.periodo ~ '-[12]$' and x.tenant <> 'otra'
+      where x.clave is not null and x.periodo ~ '-[12]$' and x.tenant not in ('otra','peotra')
         and public.ramo_finales_escala_valida(x.tenant)
         and public.ramo_finales_orden(x.periodo) <= public.ramo_finales_orden(hoy)
       order by x.user_id, x.tenant, x.clave, x.periodo, x.orden) y

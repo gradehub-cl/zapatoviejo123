@@ -218,11 +218,12 @@ function repintarAlCargarMallas(tenant,repintar,carrera=S.carrera){
 // Volver a tocar la misma universidad no borra lo que ya eligió.
 function selectTenant(t){
   if(t!==selectedTenant){
-    resetCarreraOnboarding();
+    resetCarreraOnboarding();obAprueba=null;
   }
   selectedTenant=t;applyTheme();renderTenantPick();initCarreraGrid();checkOb();
   // En onboarding avanzamos solo: el usuario ve la selección y pasa al siguiente paso
-  if(typeof obStep!=='undefined' && obStep===2 && document.getElementById('screen-onboard').classList.contains('active')){
+  // Salvo que haya que confirmar con cuánto se aprueba.
+  if(apruebaDePartida(t)===null && typeof obStep!=='undefined' && obStep===2 && document.getElementById('screen-onboard').classList.contains('active')){
     setTimeout(()=>{if(obStep===2)obNext();},260);
   }
 }
@@ -242,7 +243,15 @@ function renderTenantPick(reiniciarScroll=false){
   const scroll=reiniciarScroll?0:g.scrollTop;
   g.innerHTML='';
   const consulta=document.getElementById('ob-tenant-buscar')?.value||'';
-  const opciones=tenantsVisibles(selectedTenant,consulta);
+  const pais=paisOnboarding();
+  pintarPaises(document.getElementById('ob-pais'),selectedTenant,pais,p=>{
+    if(p===pais)return;
+    obPais=p;obAprueba=null;selectedTenant=null;resetCarreraOnboarding();
+    const buscar=document.getElementById('ob-tenant-buscar');if(buscar)buscar.value='';
+    applyTheme();renderTenantPick(true);initCarreraGrid();checkOb();
+  });
+  pintarAprueba(document.getElementById('ob-aprueba'),selectedTenant,obAprueba,n=>{obAprueba=n;renderTenantPick();});
+  const opciones=tenantsVisibles(selectedTenant,consulta,pais);
   anunciarResultadosUniversidad(document.getElementById('ob-tenant-estado'),consulta,opciones.filter(([,cfg])=>!cfg.alFinal).length);
   opciones.forEach(([code,cfg])=>{
     const b=document.createElement('button');
