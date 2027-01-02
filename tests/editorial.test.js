@@ -25,7 +25,7 @@ for(const [count,pct,grade] of [[0,0,null],[2,40,5.5],[5,100,3.6]]){
   const before=run('JSON.stringify(S)'),avg=run('ramoAvg(S.ramos[0])'),beforeWrites=writes;
   run('renderHome()');const row=get('home-ramos').children[0];
   check(`${pct}%: el riel representa exactamente el porcentaje calculado`,row.style['--ramo-progress-scale']===String(pct/100)&&row.innerHTML.includes('ramo-progress-fill'));
-  check(`${pct}%: la nota y su acción comparten alineación, sin mezclarse con la identidad`,/class="ramo-grade-action"><div class="ramo-nota/.test(row.innerHTML)&&/class="ramo-band" aria-hidden="true"/.test(row.innerHTML));
+  check(`${pct}%: la nota y su acción comparten alineación, sin mezclarse con la identidad`,/class="ramo-grade-action"><div class="ramo-nota/.test(row.innerHTML)&&/class="ramo-punto" aria-hidden="true"/.test(row.innerHTML));
   check(`${pct}%: el nombre es un botón nativo sin otro manejador de teclado`,/<button type="button" class="ramo-name">/.test(row.innerHTML));
   const contexto=get('home-gpa-sub');
   check(`${pct}%: el costado del promedio reutiliza el semestre y la carga actual`,
@@ -53,17 +53,13 @@ const css=read('styles.css');
 check('el contexto ocupa la columna derecha sin empujar la nota',
   /\.gpa-card\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/.test(css)&&
   /#home-gpa-sub\{[^}]*grid-column:2;grid-row:2[^}]*text-align:right/.test(css));
-const band=(css.match(/^\.ramo-band\{([^}]*)\}/m)||[])[1]||'';
-const bandHover=(css.match(/\.ramo-row:hover \.ramo-band\{([^}]*)\}/)||[])[1]||'';
-check('la línea parte corta y al apuntar ocupa exactamente el alto de la fila',
-  /top:0;bottom:0/.test(band)&&/transform:scaleY\(\.6\)/.test(band)&&/transform:scaleX\(1\.65\) scaleY\(1\)/.test(bandHover));
+// Lucas 2027-01-02: el ramo se marca con un punto, sin franja de color al costado.
+const punto=(css.match(/^\.ramo-punto\{([^}]*)\}/m)||[])[1]||'';
+check('el ramo se identifica con un punto redondo a la altura del nombre, sin franja',
+  /width:8px;height:8px;border-radius:50%/.test(punto)&&!css.includes('.ramo-band'));
 check('el hover no desplaza la fila ni su promedio por otra regla compartida',
   [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,selectors])=>selectors.split(',').some(s=>s.trim()==='.ramo-row:hover'))
     .every(([,selectors,rule])=>!/transform\s*:\s*(?:translate|scale)/.test(rule)));
-const reduced=css.slice(css.indexOf('@media(prefers-reduced-motion:reduce){\n  .ramo-band'));
-check('con movimiento reducido la línea mantiene su largo y solo cambia brillo/halo',
-  /\.ramo-row:hover \.ramo-band\{transform:scaleY\(\.6\);\}/.test(reduced)&&
-  /\.ramo-band\{transition:filter[^}]*box-shadow[^}]*\}/.test(reduced));
 check('las notas conservan el color calculado, no reciben el color del ramo',/\.gpa-num:not\(\.empty\),\.ramo-num:not\(\.empty\)\{[^}]*color:var\(--grade-color\)/.test(css));
 check('no queda el llenado de Home que teñía toda la fila',!css.includes('--ramo-progress-end'));
 check('el oscuro neutro no es azulado',run('FONDOS.neutro.oscuro.bg')==='#080809');

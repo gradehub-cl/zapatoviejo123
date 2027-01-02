@@ -104,14 +104,13 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   if(feriado)html+=`<p class="agenda-dia-feriado">Feriado · ${esc(feriado)}. No hay clases.</p>`;
   if(porRendir.length){
     html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${porRendir.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
-      <i aria-hidden="true"></i>
       <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'Sin hora',esc(salaVisible(e)),pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
       ${necesitaAgendaHTML(e)}</button>`).join('')}</div>`;
   }
   // El día en orden: clases y evaluaciones con hora juntas; sin hora, al final.
   const filas=[
     ...clases.map(x=>({min:x.ini,html:`<button type="button" class="agenda-dia-fila${x.clase.noVoy?' no-voy':''}" data-horario-ramo="${esc(x.ramo.id)}" data-horario-bloque="${esc(x.bloque.id)}" data-horario-fecha="${esc(x.clase.original)}" style="--ramo:${esc(x.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaClaseSemana(x,nombreFechaAgenda(fecha)))}">
-        <span class="agenda-dia-hora">${esc(x.clase.inicio)}</span><i aria-hidden="true"></i><span><b>${esc(x.ramo.nombre)}</b><span>${esc([x.clase.noVoy?'No vas':x.bloque.tipo,`${x.clase.inicio}–${x.clase.fin}`,x.clase.sala,x.clase.cambio&&!x.clase.cambio.noVoy?'Solo este día':''].filter(Boolean).join(' · '))}</span></span></button>`})),
+        <span class="agenda-dia-hora">${esc(x.clase.inicio)}</span><i aria-hidden="true"></i><span><b>${esc(x.ramo.nombre)}</b><span>${esc([faltoAClase(x.ramo,claveFaltaClase(x.bloque,x.clase.original))?'Faltaste':x.clase.noVoy?'No vas':x.bloque.tipo,`${x.clase.inicio}–${x.clase.fin}`,x.clase.sala,x.clase.cambio&&!x.clase.cambio.noVoy?'Solo este día':''].filter(Boolean).join(' · '))}</span></span></button>`})),
     ...evs.filter(e=>horaValidaAgenda(e.hora)).map(e=>({min:minutosHorario(e.hora),eval:true,html:filaEvaluacionDiaHTML(e,e.hora)})),
   ].sort((a,b)=>a.min-b.min||(a.eval?1:0)-(b.eval?1:0));
   const sinHora=evs.filter(e=>!horaValidaAgenda(e.hora));

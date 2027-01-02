@@ -96,7 +96,12 @@ const CALENDARIOS_ACADEMICOS={
 const PERIODOS_OFICIALES={
   uc:{
     semestres:{'2026-2':{clases:'2026-11-27',fin:'2026-12-16'},'2027-1':{fin:'2027-07-13'},'2027-2':{fin:'2027-12-15'}},
-    tomas:[{desde:'2027-01-04',hasta:'2027-01-18'},{desde:'2027-07-21',hasta:'2027-07-31'}],
+    // Etapas de pregrado (Registros Académicos, «Grupos y fechas de inscripción»):
+    // cada estudiante tiene una ventana en cada una. Son dos tomas y tres reajustes.
+    tomas:[{desde:'2027-01-04',hasta:'2027-01-18',etapas:[
+      {nombre:'Primera toma',desde:'2027-01-04',hasta:'2027-01-05'},{nombre:'Segunda toma',desde:'2027-01-06',hasta:'2027-01-07'},
+      {nombre:'Primer reajuste',desde:'2027-01-12',hasta:'2027-01-13'},{nombre:'Segundo reajuste',desde:'2027-01-15',hasta:'2027-01-15'},
+      {nombre:'Último reajuste',desde:'2027-01-18',hasta:'2027-01-18'}]},{desde:'2027-07-21',hasta:'2027-07-31'}],
     verano:{desde:'2026-12-21',hasta:'2027-01-29'}
   },
   uandes:{

@@ -195,7 +195,7 @@ function aplicarReglasPrograma(ramo,propuesta){
   if(t.bonusPropio)ramo.bonusPropio=t.bonusPropio;else delete ramo.bonusPropio;
   const bonusVigente=bonusDelRamo(ramo);
   if(bonusVigente)ramo.bonus=bonusVigente;else delete ramo.bonus;
-  if(t.faltas)ramo.faltas={activo:true,cantidad:ramo.faltas&&Number.isInteger(ramo.faltas.cantidad)?ramo.faltas.cantidad:0,limite:t.faltas.limite};
+  if(t.faltas)ramo.faltas={...ramo.faltas,activo:true,cantidad:ramo.faltas&&Number.isInteger(ramo.faltas.cantidad)?ramo.faltas.cantidad:0,limite:t.faltas.limite};
   if(t.exigencia!==null)ramo.exigencia=t.exigencia;
   if(t.textos.length)ramo.reglasPropiasTexto=t.textos;else delete ramo.reglasPropiasTexto;
   return true;
@@ -280,7 +280,7 @@ async function aceptarPropuestaAjustes(id){
   const filas=cambiosAjustes(r,p);
   filas.forEach(f=>{
     if(f.tipo==='bonus')r.bonusIngresado={...(r.bonusIngresado||{}),[f.id]:f.despues};
-    else r.faltas={activo:true,cantidad:Math.min(FALTAS_MAX,f.despues),limite:r.faltas&&Number.isInteger(r.faltas.limite)?r.faltas.limite:null};
+    else r.faltas={activo:true,cantidad:Math.min(FALTAS_MAX,f.despues),limite:r.faltas&&Number.isInteger(r.faltas.limite)?r.faltas.limite:null,...fechasFaltas(clavesFaltas(r.faltas).slice(0,f.despues))};
   });
   save();track('ajustes_agente_aceptados',{filas:filas.length});
   try{await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'aplicada'});}catch{}

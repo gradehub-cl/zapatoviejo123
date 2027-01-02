@@ -177,7 +177,6 @@ function agendaRendidaHTML(e){
   const notaUnica=e.notas.length===1?e.notas[0]:null;
   const f=e.fecha?formatEventDate(e.fecha):null;
   return `<button type="button" class="ag-row done" style="--ag-course:${esc(e.ramo.color)}">
-    <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
       <div class="ag-row-top"><span class="ag-row-when done">${f?`${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}`:'Sin fecha'}</span><span class="ag-row-peso">${pesoEventoAgendaTexto(e,true)}</span></div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
