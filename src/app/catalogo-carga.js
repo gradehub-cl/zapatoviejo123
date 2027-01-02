@@ -135,6 +135,7 @@ function siglasExtraDe(tenant){
   if(tenant==='uach'&&typeof SIGLAS_UACH_EXTRA!=='undefined')return SIGLAS_UACH_EXTRA;
   if(tenant==='ucsc'&&typeof SIGLAS_UCSC_EXTRA!=='undefined')return SIGLAS_UCSC_EXTRA;
   if(tenant==='inacap'&&typeof SIGLAS_INACAP_EXTRA!=='undefined')return SIGLAS_INACAP_EXTRA;
+  if(tenant==='usach'&&typeof SIGLAS_USACH_EXTRA!=='undefined')return SIGLAS_USACH_EXTRA;
   return datosExtraPeru('SIGLAS',tenant);
 }
 // Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica
@@ -146,6 +147,7 @@ function requisitosExtraDe(tenant){
   if(tenant==='fen')return {...(typeof REQUISITOS_FEN!=='undefined'?REQUISITOS_FEN:{}),...(typeof REQUISITOS_UCHILE_EXTRA!=='undefined'?REQUISITOS_UCHILE_EXTRA:{})};
   if(tenant==='ubo'&&typeof REQUISITOS_UBO_EXTRA!=='undefined')return REQUISITOS_UBO_EXTRA;
   if(tenant==='inacap'&&typeof REQUISITOS_INACAP_EXTRA!=='undefined')return REQUISITOS_INACAP_EXTRA;
+  if(tenant==='usach'&&typeof REQUISITOS_USACH_EXTRA!=='undefined')return REQUISITOS_USACH_EXTRA;
   return datosExtraPeru('REQUISITOS',tenant);
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
