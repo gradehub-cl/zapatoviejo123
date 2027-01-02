@@ -12,10 +12,15 @@ const ICONO_HERRAMIENTAS='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1
 const ICONO_PLAN_CARRERA='<circle cx="5" cy="19" r="2"/><path d="M7 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h5"/><path d="M15 2v7l5-3.5z"/>';
 // «Planifica tu carrera» (src/plan-carrera/): los semestres que le quedan hasta
 // terminar la malla. También con ramos en curso: ahí es cuando sirve saber
-// cuánto atrasa reprobar uno. Sin malla de su carrera no hay plan que armar.
+// cuánto atrasa reprobar uno. Sin malla de su carrera, puede pegar la suya
+// (src/plan-carrera/malla-propia.js).
+// De qué carrera es lo guardado en S.planCarrera: el código de su malla o, si no
+// la tenemos, el nombre que declaró.
+function planCarreraClave(e){return e.carrera&&e.carrera!=='OTRA'?e.carrera:String(e.carreraNombre||e.carrera||'').slice(0,120);}
+function conMallaPropia(e){return !!(e.planCarrera&&e.planCarrera.malla&&e.planCarrera.carrera===planCarreraClave(e));}
 function planCarreraDisponible(estado=S){
-  return !esCuentaProfesor()&&!!estado.carrera&&estado.carrera!=='OTRA'&&
-    (!!mallaDeCarrera(estado.tenant,estado.carrera)||(!mallasExtraDe(estado.tenant)&&!!ARCHIVO_MALLAS[estado.tenant]));
+  return !esCuentaProfesor()&&(conMallaPropia(estado)||!!estado.carrera&&estado.carrera!=='OTRA'&&
+    (!!mallaDeCarrera(estado.tenant,estado.carrera)||(!mallasExtraDe(estado.tenant)&&!!ARCHIVO_MALLAS[estado.tenant])));
 }
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
 function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conOpiniones=false,conAgente=false,conFechasUC=false,conPasados=false}){
@@ -61,8 +66,8 @@ function herramientasInicioDisponibles(){
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
     conProximo:termino&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
-    // Sin carrera elegida también: la hoja lo dice y lleva a elegirla.
-    conPlan:!S.carrera||planCarreraDisponible(),
+    // Sin carrera o sin su malla también: la hoja lleva a elegirla o a pegarla.
+    conPlan:true,
     conPasados:true,
     conOpiniones:termino&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
     conFechasUC:typeof fechasUCDisponible==='function'&&typeof currentUser!=='undefined'&&fechasUCDisponible()&&ramosParaFechasUC(true).length>0,

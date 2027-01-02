@@ -50,6 +50,23 @@ d=run('__donde(planArmar(S,__f))');
 chk('después de archivarlo reprobado, el plan lo incluye y corre lo que lo pide',d['Zeta Dos']==='2027-1'&&d['Zeta Tres']==='2027-2'&&d['Zeta Final']==='2028-1');
 run('[S.ramos,S.historial]=__antes');
 
+// La malla que pega cuando no tenemos la suya (2027-01-02).
+const lee=t=>{ctx.__t=t;return JSON.parse(run('JSON.stringify(planLeerMalla(__t))'));};
+chk('malla pegada: títulos, viñetas, códigos y créditos',igual(lee('I SEMESTRE\nENF101 Anatomía I 8\n- QUI-120 Química (6 SCT)\nAsignatura\tCréditos\nTotal 30\n\nSemestre 2\n1. Ciencia, Tecnología y Sociedad\nInglés 2\nInglés 2'),{1:['Anatomía I','Química'],2:['Ciencia, Tecnología y Sociedad','Inglés 2']}));
+chk('malla pegada: años con dos semestres cada uno',igual(lee('Primer año\nPrimer semestre\nAnatomía\nSegundo semestre\nFisiología\nSegundo año\nPrimer semestre\nFarmacología\nSegundo semestre\nPediatría'),{1:['Anatomía'],2:['Fisiología'],3:['Farmacología'],4:['Pediatría']}));
+chk('malla pegada: todo en una línea',igual(lee('1er semestre: Anatomía, Química; Álgebra\n2.° semestre\nFísica'),{1:['Anatomía','Química','Álgebra'],2:['Física']}));
+chk('malla pegada: sin títulos, cada bloque es un semestre',igual(lee('Anatomía\nQuímica\n\nFísica'),{1:['Anatomía','Química'],2:['Física']}));
+chk('un ramo que parte con «Semestre» no es un título',igual(lee('Nivel III\nSemestre de intercambio'),{3:['Semestre de intercambio']}));
+run(`globalThis.__s0={...S};S.tenant='otra';S.carrera=null;S.carreraNombre='Carrera Inventada';S.historial=[];S.ramos=[];delete S.planCarrera;`);
+chk('sin malla ni nada pegado no hay plan',run('planRamosDeMalla(S).length')===0&&!run('planCarreraDisponible()'));
+run(`S.planCarrera=copiarPlanCarrera({...planGuardado(S),malla:{1:'Anatomía|Química',2:'Fisiología',3:'Farmacología|Pediatría',15:'No',4:'x||y'}})`);
+chk('la malla pegada se guarda limpia y con su carrera',igual(run('S.planCarrera'),{carrera:'Carrera Inventada',malla:{1:'Anatomía|Química',2:'Fisiología',3:'Farmacología|Pediatría'}}));
+chk('con la malla pegada hay plan desde el semestre en que va',run('planCarreraDisponible()')&&igual(run('planArmar(S,{}).tareas.map(t=>t.nombre)'),['Farmacología','Pediatría'])&&run('planUsaMallaPropia()'));
+chk('otra carrera no hereda la malla pegada',run(`S.carreraNombre='Otra Carrera',planRamosDeMalla(S).length`)===0);
+run(`S.carrera='UC-FICTICIA';S.tenant='uc';S.planCarrera=copiarPlanCarrera({carrera:'UC-FICTICIA',malla:{1:'Ramo Ajeno'}})`);
+chk('si tenemos la oficial, manda la oficial',run(`planRamosDeMalla(S).some(r=>r.nombre==='Zeta Uno')&&!planRamosDeMalla(S).some(r=>r.nombre==='Ramo Ajeno')`));
+run(`Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,__s0)`);
+
 // Ajustes de la persona.
 const con=g=>run(`S.planCarrera=copiarPlanCarrera({carrera:'UC-FICTICIA',...${JSON.stringify(g)}});planArmar(S,__f)`);
 con({desde:{'zeta tres':'2028-1'}});d=run('__donde(planArmar(S,__f))');
