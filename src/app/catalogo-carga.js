@@ -131,6 +131,7 @@ function siglasExtraDe(tenant){
   if(tenant==='ucn'&&typeof SIGLAS_UCN_EXTRA!=='undefined')return SIGLAS_UCN_EXTRA;
   if(tenant==='duoc'&&typeof SIGLAS_DUOC_EXTRA!=='undefined')return SIGLAS_DUOC_EXTRA;
   if(tenant==='uach'&&typeof SIGLAS_UACH_EXTRA!=='undefined')return SIGLAS_UACH_EXTRA;
+  if(tenant==='ucsc'&&typeof SIGLAS_UCSC_EXTRA!=='undefined')return SIGLAS_UCSC_EXTRA;
   return datosExtraPeru('SIGLAS',tenant);
 }
 // Prerrequisitos por malla y por nombre de ramo, donde la universidad los publica
