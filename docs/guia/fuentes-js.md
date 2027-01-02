@@ -1,6 +1,6 @@
 # Fuentes JavaScript por tema
 
-Los catorce scripts grandes de raíz son **generados**, ignorados por git y por
+Los quince scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
 el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
 `dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
@@ -94,6 +94,7 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor, opiniones de ramos, «Ramos y profes» |
 | `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla, horario de la semana, plan de estudio, calendario académico, vista día/mes |
 | `src/lector-horario/` | lector de fotos, PDF y calendarios del horario, carga diferida |
+| `src/peru/` | palabras, feriados, hora y nombres de evaluación de Perú; carga diferida, solo con una universidad peruana |
 | `src/hojas/` | hojas que se abren con un toque: subir programa, calificar ramo y profesor, pegar BuscaCursos; carga diferida |
 | `src/optimizador/` | el mejor horario para la toma: motor y pantalla; carga diferida |
 | `src/plan-carrera/` | «Planifica tu carrera»: motor, datos, ruta, aviso y pantalla; carga diferida |

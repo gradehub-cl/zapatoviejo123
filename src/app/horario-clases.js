@@ -109,8 +109,9 @@ async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
     return {celdas,profesores};
   }catch(e){return null;}
 }
+// Con una universidad peruana, peru.js deja acá la hora de Lima.
 function partesHorarioChile(instante){
-  return Object.fromEntries(FORMATO_HORARIO_CHILE.formatToParts(new Date(instante)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+  return Object.fromEntries((globalThis.GH_HORA_PAIS?.formato||FORMATO_HORARIO_CHILE).formatToParts(new Date(instante)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
 }
 function fechaHorarioChile(instante){
   const p=partesHorarioChile(instante);return p.year+'-'+p.month+'-'+p.day;
@@ -131,7 +132,9 @@ function instanteHorarioChile(fecha,hora){
 // `original` es la fecha en que tocaba (la llave del cambio). Sin S ni red.
 // Nombre del feriado nacional de esa fecha, o null (FERIADOS_CHILE en data).
 function feriadoHorario(fecha){
-  return typeof FERIADOS_CHILE!=='undefined'&&Object.prototype.hasOwnProperty.call(FERIADOS_CHILE,fecha)?FERIADOS_CHILE[fecha]:null;
+  if(typeof FERIADOS_CHILE==='undefined')return null;
+  const lista=paisDeTenant(S.tenant)!=='pe'?FERIADOS_CHILE:typeof FERIADOS_PERU==='undefined'?{}:FERIADOS_PERU;
+  return Object.prototype.hasOwnProperty.call(lista,fecha)?lista[fecha]:null;
 }
 function clasesDeFechaHorario(ramos,fecha){
   const dia=diaDeFechaHorario(fecha),out=[],feriado=!!feriadoHorario(fecha);
@@ -190,7 +193,7 @@ function resumenHorarioClases(ramos,ahora=new Date(),periodo=null,soloHoy=false)
   const clasesHoy=clases.filter(c=>c.fecha===fechaHoy);
   const clasesProximas=clases.filter(c=>Date.parse(c.finAt)>ms);
   const enCurso=clasesProximas.find(c=>Date.parse(c.inicioAt)<=ms);
-  return {zonaHoraria:ZONA_HORARIO,fechaHoy,clasesHoy,proximaClase:enCurso||clasesProximas[0]||null,clasesProximas};
+  return {zonaHoraria:globalThis.GH_HORA_PAIS?.zona||ZONA_HORARIO,fechaHoy,clasesHoy,proximaClase:enCurso||clasesProximas[0]||null,clasesProximas};
 }
 const diasBloqueHorario=b=>DIAS_HORARIO.filter(([k])=>b.dias.includes(k)).map(([,nombre])=>nombre.slice(0,3).toLowerCase()).join(', ');
 // Rediseño 2026-12: el horario es una fila de «Sobre el ramo». La sección ya
