@@ -1,4 +1,4 @@
-// La vista del anuncio comparte el gesto de la línea lateral de Inicio.
+// La muestra de bin/ conserva su propio gesto; Inicio ya no tiene línea lateral.
 // Los paneles del formulario no se levantan: no son tarjetas clickeables.
 const fs=require('node:fs'),path=require('node:path');
 const raiz=path.join(__dirname,'..');
@@ -11,14 +11,13 @@ const regla=(texto,selector)=>{
   return (texto.match(patron)||[])[1]||'';
 };
 try{
-  const bandaHome=regla(css,'.ramo-band');
   // La vista previa del profesor ya no es una tarjeta propia con su línea:
-  // desde el 2026-09-25 replica Inicio (el ramo con su línea y la clase en la
+  // desde el 2026-09-25 replica Inicio (el ramo con su punto y la clase en la
   // casilla vecina) con el mismo contenido que ve el estudiante. La línea
   // lateral de la muestra de bin/ sigue con el gesto de Inicio.
   const bandaDemo=regla(demo,'.ad::before');
-  check('la línea de la muestra comparte el estado inicial y origen de Inicio',
-    /transform:scaleY\(\.6\)/.test(bandaHome)&&/transform:scaleY\(\.6\)/.test(bandaDemo)&&/transform-origin:center/.test(bandaDemo));
+  check('la línea de la muestra parte corta y crece desde el centro',
+    /transform:scaleY\(\.6\)/.test(bandaDemo)&&/transform-origin:center/.test(bandaDemo));
   check('el gesto usa la misma escala y tokens de Inicio',
     /var\(--motion-fast\) var\(--ease-out\)/.test(bandaDemo)&&
     /--motion-fast:160ms/.test(demo)&&/--ease-out:cubic-bezier\(\.22,1,\.36,1\)/.test(demo));
