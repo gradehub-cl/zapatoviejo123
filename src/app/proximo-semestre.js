@@ -1959,7 +1959,7 @@ function proximoGuardarHorario(i,enPlan=null,solo=false){
       otras:r.secciones.slice(1,6).map(o=>({seccion:o.seccion,nrc:o.nrc})),
       ...(planB[r.sigla]?{planB:planB[r.sigla].map(o=>({seccion:o.seccion,nrc:o.nrc,cuando:o.cuando}))}:{})})),
     bloques:c.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:String(b.tipo||''),fijo:!!b.fijo,...(b.noVoy?{noVoy:true}:{})})),
-    diasFijos:c.diasFijos,ventanas:c.ventanas,
+    diasFijos:c.diasFijos,ventanas:c.ventanas,ajustes:proximoBorrador(),
     // Rearmado tras llenarse una sección: lo ya inscrito sigue marcado.
     ...(_proximo.rearme?.inscritos.length?{inscritos:_proximo.rearme.inscritos.slice()}:viejo?{inscritos:proximoInscritosEn(viejo,new Map(c.ramos.map(r=>[r.sigla,Number(r.secciones[0].nrc)])))}:{}),
   };
@@ -2000,7 +2000,11 @@ function proximoAbrirGuardado(id){
   // Un plan que salió de los candidatos de ahora no borra los demás.
   if(!((proximoCuantos()||proximoGrupos().length)&&g.ramos.every(r=>_proximo.ramos.some(x=>x.sigla===r.sigla))))
     Object.assign(_proximo,{ramos:g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||''})),areas:[],cuantos:null,seguros:new Set()});
-  Object.assign(_proximo,{armando:0,diasLibres:new Set(g.diasLibres||[]),desde:null,hasta:null,campus:new Set(),formato:new Set(),fijas:{},topes:0,traslado:false,acepta:proximoAceptaDe(g),prioridad:'',rearme:null});
+  Object.assign(_proximo,{armando:0,rearme:null});
+  // Con sus ajustes: sin ellos, cambiar cualquier cosa volvía a armar el plan a
+  // una hora que la persona no quería, y se guardaba solo.
+  armadorPonerAjustes(_proximo,{...g.ajustes,dias:g.diasLibres});
+  _proximo.acepta=proximoAceptaDe(g,_proximo);
   _proximo.opcion=0;_proximo.recien={id:g.id,firma:JSON.stringify(proximoBorrador())};
   Object.assign(_proximo,{edita:g.id,previo:null,base:proximoFirmaArmado()});
   if(veniaAMano)abrirProximoSemestre(true);

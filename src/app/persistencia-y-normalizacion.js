@@ -958,10 +958,21 @@ function copiarHorariosGuardados(v){
       // Ramos que ya marcó como inscritos el día de la toma.
       inscritos:[...new Set((Array.isArray(g.inscritos)?g.inscritos:[]).filter(x=>siglas.has(x)))],
       diasFijos:entero(g.diasFijos,0,7)??new Set(bloques.filter(b=>b.fijo&&!b.noVoy).map(b=>b.dia)).size,
-      ventanas:entero(g.ventanas,0,99)??0,
+      ventanas:entero(g.ventanas,0,99)??0,...ajustesDePlan(g.ajustes),
     });
   }
   return out;
+}
+// Con qué se armó un plan (2027-01-02, opcional): solo lo que no es lo de siempre. Al
+// abrirlo se valida contra la oferta y los módulos de ahora (armadorPonerAjustes).
+function ajustesDePlan(v){
+  const a={};
+  for(const k of ['desde','hasta','campus','formato','bloqueos','fijas','topes','traslado','acepta','prioridad']){
+    const x=v&&v[k];
+    if(x&&(typeof x!=='object'||Object.keys(x).length))a[k]=x;
+  }
+  const t=JSON.stringify(a);
+  return t.length>2&&t.length<=4000?{ajustes:JSON.parse(t)}:{};
 }
 function esCuentaProfesor(){return !!(S&&S.tipoCuenta==='profesor');}
 
