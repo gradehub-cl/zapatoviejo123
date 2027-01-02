@@ -121,6 +121,47 @@ aparece sin ciclo. En Medicina el internado (ciclos 13 a 16) no está repartido
 por ciclo, así que la malla llega hasta el 12. Se corrigieron erratas evidentes
 de tildes y letras.
 
+## Ricardo Palma (`peurp`), leída el 2-1-2027
+
+17 carreras con créditos y prerrequisitos. Los códigos vienen en todas menos
+Informática y los cursos generales de Psicología. Casi todas siguen el plan
+2024-I; Derecho publica el 2015-II actualizado, y Administración, Contabilidad,
+Economía y Turismo no dicen el año. Quien entró antes de 2024 puede ver otro plan.
+
+- Administración de Negocios Globales: <https://file.urp.edu.pe/file-urp-20261014-022835-211-8366acfd7e366552.pdf>
+- Administración y Gerencia: <https://www.urp.edu.pe/pregrado/facultad-de-ciencias-economicas-y-empresariales/escuela-de-administracion-y-gerencia/>
+- Arquitectura: <https://file.urp.edu.pe/file-urp-20251229-025006-181-8786952db6ec9112.pdf>
+- Biología: <https://www.urp.edu.pe/pdf/id/62604/n/malla-curricular-plan-2024>
+- Contabilidad y Finanzas: <https://www.urp.edu.pe/pregrado/facultad-de-ciencias-economicas-y-empresariales/escuela-de-contabilidad-y-finanzas/>
+- Derecho: <https://file.urp.edu.pe/file-urp-20250530-014612-231-6556839fcf4921e0.pdf>
+- Economía: <https://www.urp.edu.pe/pregrado/facultad-de-ciencias-economicas-y-empresariales/escuela-de-economia/>
+- Ingeniería Civil: <https://file.urp.edu.pe/file-urp-20260310-072542-221-90169b0b68676382.pdf>
+- Ingeniería Electrónica: <https://file.urp.edu.pe/file-urp-20260304-073657-221-59569a8d0291cb71.pdf>
+- Ingeniería Industrial: <https://file.urp.edu.pe/file-urp-20260310-072554-221-94169b0b692e7072.pdf>
+- Ingeniería Informática: <https://file.urp.edu.pe/file-urp-20250621-084228-221-49068575f84cf945.pdf>
+- Ingeniería Mecatrónica: <https://file.urp.edu.pe/file-urp-20260304-073635-221-88469a8d0136449f.pdf>
+- Marketing Global y Administración Comercial: <https://www.urp.edu.pe/pregrado/facultad-de-ciencias-economicas-y-empresariales/escuela-de-marketing-global-y-administracion-comercial/>
+- Medicina Humana: <https://file.urp.edu.pe/file-urp-20260305-021407-221-34569a9d5ff40ebe.pdf>
+- Medicina Veterinaria: <https://file.urp.edu.pe/file-urp-20250628-105442-227-85268601042ebd06.pdf>
+- Psicología: <https://file.urp.edu.pe/file-urp-20250529-022453-229-4366838b485525bc.pdf>
+- Turismo, Hotelería y Gastronomía: <https://www.urp.edu.pe/pregrado/facultad-de-ciencias-economicas-y-empresariales/escuela-de-turismo-hoteleria-y-gastronomia/>
+
+Lo que falta o quedó anotado:
+
+- Industrial, Electrónica y Mecatrónica llegan al ciclo 5, y Civil y Biología al
+  4: las guías todavía no publican en texto los ciclos siguientes del plan 2024-I.
+- Medicina Humana llega al ciclo 12; los dos últimos son el internado.
+- Economía: a los ciclos 8 a 10 no les cuadran los créditos impresos con los
+  cursos listados. En el 10 faltaría algún curso.
+- Contabilidad usa CC-0402 para dos cursos, y pide BC-0212, que no está en su
+  plan. Administración pide AG-0604, que tampoco está. Se dejaron como texto.
+- Industrial imprime Química con 2 créditos y Física II con 3; van con 3 y 4, que
+  es lo que cuadra con el total de su ciclo y con las demás ingenierías.
+- Economía y Marketing imprimen 3 créditos en el taller de redacción del ciclo 2;
+  va con 2, que es lo que cuadra con el total.
+- Traducción e Interpretación quedó fuera: la malla trae cuatro idiomas y cada
+  estudiante cursa dos.
+
 ## Santa María de Arequipa (`peucsm`), leída el 2-1-2027
 
 10 carreras, con código y prerrequisitos, de los planes 2021
