@@ -9,8 +9,7 @@ for(const f of archivos){
   const css=fs.readFileSync(path.join(raiz,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
   const malas=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,sel,regla])=>!permitidas.test(sel.trim())&&
     (/border-(?:left|inline-start):[2-9](?:\.\d+)?px solid/.test(regla)||/inset -?[2-9]px 0(?:px)? 0(?:px)? /.test(regla))).map(m=>m[1].trim());
-  // La fila que se arrastra en «Mis ramos» conserva la línea de la lista.
-  assert.deepEqual(malas.filter(s=>s!=='.ramo-drag-ghost'),[],`${f}: franja de color al costado`);
+  assert.deepEqual(malas,[],`${f}: franja de color al costado`);
 }
 assert.doesNotMatch(fs.readFileSync(path.join(raiz,'src/render-main/ficha-ramo.js'),'utf8'),/borderLeftColor/);
 console.log('OK: sin franjas de color al costado');
