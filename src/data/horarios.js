@@ -111,6 +111,50 @@ const BLOQUES_HORARIO={
     almuerzo:['14:00','15:00'],
     porConfirmar:true,
     fuente:'https://g5noticias.cl/2026/12/04/pucv-establece-nueva-distribucion-horaria-para-primer-semestre-de-2027-ante-arreglos-en-avenida-espana/'
+  },
+  // UdeC: 13 bloques de 45 minutos que parten a los 15 de cada hora. Derecho
+  // 1-2026 da inicio y término del 1 al 11, y la grilla de Docencia (Enfermería
+  // y Tecnología Médica) los inicios del I al XIII. La agenda 2026 confirma que
+  // la hora docente dura 45 minutos.
+  udec:{
+    nombre:'Bloque UdeC',
+    bloques:Array.from({length:13},(_,i)=>{const h=8+i,dos=n=>String(n).padStart(2,'0');return {etiqueta:String(i+1),inicio:`${dos(h)}:15`,fin:`${dos(h+1)}:00`};}),
+    almuerzo:null,
+    fuente:'https://jur.udec.cl/sites/default/files/(13.03.2026)%20Horario%20de%20clases%201-2026.pdf'
+  },
+  // U. Alberto Hurtado: 8 módulos de 80 minutos. Iguales en Psicología (2.º sem.
+  // 2025), Contador Auditor (2024) y Derecho (2.º sem. 2026).
+  uah:{
+    nombre:'Módulo UAH',
+    bloques:[['08:30','09:50'],['10:00','11:20'],['11:30','12:50'],['13:00','14:20'],['14:30','15:50'],['16:00','17:20'],['17:30','18:50'],['19:00','20:20']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:null,
+    fuente:'https://psicologia.uahurtado.cl/wp-content/uploads/2025/07/Horario-2o-sem-2025-V.-L28.07.pdf'
+  },
+  // U. de Los Lagos: el sistema de horarios de salas muestra los mismos 17
+  // bloques en Osorno y en Puerto Montt (visto el 2027-01-02). El 6 dura una
+  // hora; los demás, 45 minutos.
+  ulagos:{
+    nombre:'Bloque ULagos',
+    bloques:[['08:30','09:15'],['09:30','10:15'],['10:30','11:15'],['11:30','12:15'],['12:30','13:15'],['13:15','14:15'],['14:15','15:00'],['15:15','16:00'],['16:15','17:00'],['17:15','18:00'],['18:15','19:00'],['19:00','19:45'],['19:45','20:30'],['20:40','21:25'],['21:25','22:10'],['22:15','23:00'],['23:00','23:45']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:null,
+    fuente:'https://horarios.ulagos.cl/Global/recurso.php?recurso=01027%3AF105&sede=1027'
+  },
+  // UCM: 12 módulos de una hora. Son de las escuelas de Ingeniería Civil
+  // Informática (otoño 2025) y Electrónica (2026): por confirmar en las demás.
+  ucm:{
+    nombre:'Módulo UCM',
+    bloques:[['08:30','09:30'],['09:35','10:35'],['10:50','11:50'],['11:55','12:55'],['13:10','14:10'],['14:30','15:30'],['15:35','16:35'],['16:50','17:50'],['17:55','18:55'],['19:10','20:10'],['20:15','21:15'],['21:20','22:20']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:null,
+    porConfirmar:true,
+    fuente:'https://www.eice.ucm.cl/wp-content/uploads/2025/12/5.pdf'
+  },
+  // U. de Valparaíso, Escuela de Ingeniería Informática (2025 y 2026): 6
+  // bloques de 90 minutos. Solo esa carrera: no hay muestra de las otras.
+  'uv-informatica':{
+    nombre:'Bloque UV',
+    bloques:[['08:30','10:00'],['10:15','11:45'],['12:00','13:30'],['14:30','16:00'],['16:15','17:45'],['18:00','19:30']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:['13:30','14:30'],
+    fuente:'https://informatica.uv.cl/images/contenido/pregrado/mallas_actuales/2026/Horario-Malla-5125_2026_1-Plan-Comun.pdf'
   }
 };
 // Qué tabla usa cada universidad. En la U. de Chile (tenant `fen`, todas las
@@ -118,6 +162,8 @@ const BLOQUES_HORARIO={
 // el editor sigue con la hora escrita, como siempre.
 const BLOQUES_HORARIO_POR_TENANT={
   uc:'uc',udd:'udd',uandes:'uandes',udp:'udp',usach:'usach',usm:'usm',ucsc:'ucsc',pucv:'pucv',
+  udec:'udec',uah:'uah',ula:'ulagos',ucm:'ucm',
+  uv:{porCarrera:[[/^UV-INGENIERIA-(CIVIL-)?INFORMATICA$|^Ingeniería (Civil |en )Informática/,'uv-informatica']]},
   fen:{porCarrera:[
     // `carrera` guarda la clave de la malla (IC, UCH-CA-2026); el nombre queda por si acaso.
     [/^(IC|IICG|CA|UCH-CA-\d{4})$|^(Ingeniería Comercial|Ingeniería en Información y Control de Gestión|Contador Auditor)/,'uchile-fen'],

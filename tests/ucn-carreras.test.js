@@ -26,12 +26,15 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-ucn.js','utf8'),ctx);
 const MU=run('MALLAS_UCN_EXTRA'),ucn=run('CARRERAS_DECLARABLES.ucn');
 
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='ucn')"),'la UCN se ofrece al elegir universidad');
-assert.equal(ucn.length,3,'las tres carreras de Ingeniería en Coquimbo');
-assert.ok(ucn.every(c=>/\(Coquimbo\)$/.test(c.n)),'llevan la sede: Antofagasta dicta carreras del mismo nombre');
+const conMalla=ucn.filter(c=>c.malla);
+assert.equal(conMalla.length,3,'las tres carreras de Ingeniería en Coquimbo');
+assert.ok(conMalla.every(c=>/\(Coquimbo\)$/.test(c.n)),'llevan la sede: Antofagasta dicta carreras del mismo nombre');
+for(const n of ['Ingeniería Civil Industrial','Ingeniería en Tecnologías de Información','Derecho','Medicina'])
+  assert.ok(ucn.some(c=>c.n===n&&!c.malla),n+' se puede elegir y no promete la malla de Coquimbo');
 
 // Ninguna carrera promete una malla que no existe, y ninguna malla queda huérfana.
-for(const c of ucn)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-ucn.js');
-assert.equal(Object.keys(MU).sort().join(),ucn.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
+for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-ucn.js');
+assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 
 for(const [k,m] of Object.entries(MU)){
   assert.ok(m[1]&&m[1].length,k+' tiene ramos en 1°');
@@ -61,5 +64,5 @@ assert.ok(run("carrerasDeclarables('ucn').some(c=>c.malla==='UCN-COQ-ITI'&&coinc
 // El resto de la UCN no queda encerrado: sin lista heredada de la FEN, y una
 // universidad vecina sin catálogo sigue sin carreras inventadas.
 assert.equal(Object.keys(run("carrerasFor('ucn')")).length,0,'la UCN no hereda carreras de la FEN');
-assert.equal(run("carrerasDeclarables('umag').length"),0,'la Universidad de Magallanes sigue con registro básico');
+assert.equal(run("carrerasDeclarables('udla').length"),0,'la Universidad de Las Américas sigue con registro básico');
 console.log('OK UCN: 3 carreras de Coquimbo, '+Object.values(MU).reduce((n,m)=>n+Object.values(m).flat().length,0)+' ramos en malla, carga diferida y sin cruces');

@@ -111,7 +111,7 @@ for(const [u,e] of Object.entries(ESPERADO)){
     for(const r of ramos){
       assert.ok(r.length>1&&r.length<=160&&r===r.normalize('NFC').trim(),c.malla+': '+r);
       assert.doesNotMatch(r,/\s{2}|[*|_<>]|^[a-z]/,c.malla+' trae restos de la página: '+r);
-      assert.doesNotMatch(r,/^(electiv|optativ|minor\b|cfg\b|cr[eé]ditos|total|semestre|a[nñ]o \d|descargar|malla)/i,c.malla+': no es un ramo: '+r);
+      assert.doesNotMatch(r,/^(electiv|optativ|minor\b|cfg\b|cr[eé]ditos|total|semestre|[ivx]+ semestre|\d+°|a[nñ]o \d|descargar|malla)/i,c.malla+': no es un ramo: '+r);
       if(/[A-ZÁÉÍÓÚÑ]{7}/.test(r))assert.ok(siglasFijas.has(r),c.malla+': quedó en mayúsculas: '+r);
     }
   }
@@ -123,6 +123,16 @@ for(const [u,e] of Object.entries(ESPERADO)){
   }
   total+=declaradas.length;
 }
+// Siglas de la UCSC (Catálogo de Asignaturas): cada una nombra un ramo de su malla y no se repite en ella.
+const SU=run("siglasExtraDe('ucsc')"),MUC=run('MALLAS_UCSC_EXTRA');
+assert.deepEqual(Object.keys(SU).sort(),Object.keys(MUC).sort(),'siglas para cada malla UCSC');
+for(const [cod,siglas] of Object.entries(SU)){
+  const ramos=new Set(Object.values(MUC[cod]).flat());
+  for(const [ramo,sigla] of Object.entries(siglas)){assert.ok(ramos.has(ramo),cod+': '+ramo);assert.match(sigla,/^[A-Z]{2,3}\d{3,4}[A-Z]?$/,cod+': '+ramo);}
+  assert.equal(new Set(Object.values(siglas)).size,Object.keys(siglas).length,cod+': dos ramos con la misma sigla');
+}
+assert.equal(SU['UCSC-INGENIERIA-CIVIL-INFORMATICA']['Cálculo en Varias Variables'],'IN1524C');
+assert.ok(MUC['UCSC-TRABAJO-SOCIAL'][9].includes('Tesis'),'Trabajo Social recupera su 9.° semestre');
 // Prerrequisitos de la UBO: cada uno nombra ramos de su misma malla, de un semestre anterior.
 const RU=run("requisitosExtraDe('ubo')"),MUB=run('MALLAS_UBO_EXTRA');
 assert.deepEqual(Object.keys(RU).sort(),['UBO-INGENIERIA-CIVIL-INDUSTRIAL','UBO-OBSTETRICIA-PUERICULTURA','UBO-PSICOLOGIA','UBO-TRABAJO-SOCIAL']);

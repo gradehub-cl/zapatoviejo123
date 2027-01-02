@@ -17,15 +17,22 @@ Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
 | `usm` | 8 dobles («1-2»…) de 70 min, 08:15–20:05 | 13:40–14:40 | [PINVU 2026, usm.cl](https://usm.cl/pinvu/) (1-2 a 11-12 con hora) | 13-14 y 15-16 por confirmar |
 | `ucsc` | 15 de 50 min, 08:10–23:00 | módulo libre por carrera | [Reglas de programación 2026-2](https://direcciones.ucsc.cl/content/uploads/sites/11/2026/05/05_Reglas_de_programacion_docencia_2026-2.pdf) | Oficial |
 | `pucv` | 10 de 70 min, 08:50–22:50 | 14:00–15:00 | [Nota de prensa 4-12-2026](https://g5noticias.cl/2026/12/04/pucv-establece-nueva-distribucion-horaria-para-primer-semestre-de-2027-ante-arreglos-en-avenida-espana/) (reglas, sin tabla; las horas cuadran justo) | Por confirmar; solo 2027-1 |
+| `udec` | 13 de 45 min a los 15 de cada hora, 08:15–21:00 | — | [Derecho 1-2026](https://jur.udec.cl/sites/default/files/(13.03.2026)%20Horario%20de%20clases%201-2026.pdf) (1 a 11), [Enfermería](https://docencia.udec.cl/contenido/uploads/2023/01/ENFERMERIA.pdf) y [Tecnología Médica](https://docencia.udec.cl/contenido/uploads/2023/01/TECNOLOGIA-MEDICA.pdf) (inicios del I al XIII) | Oficial |
+| `uah` | 8 de 80 min, 08:30–20:20 | — | [Psicología 2025-2](https://psicologia.uahurtado.cl/wp-content/uploads/2025/07/Horario-2o-sem-2025-V.-L28.07.pdf), [FEN 2024-2](https://fen.uahurtado.cl/wp-content/uploads/2024/07/HORARIO-CPAD-II-SEMESTRE-2024.pdf) y Derecho 2026-2 iguales | Oficial |
+| `ulagos` | 17, casi todos de 45 min, 08:30–23:45 | — | [Horario de salas, Osorno](https://horarios.ulagos.cl/Global/recurso.php?recurso=01027%3AF105&sede=1027) y [Puerto Montt](https://horarios.ulagos.cl/Global/recurso.php?recurso=02028%3AS333&sede=2028) | Oficial |
+| `ucm` | 12 de 60 min, 08:30–22:20 | — | [Electrónica 2026](https://www.eice.ucm.cl/wp-content/uploads/2025/12/5.pdf) e [Informática 2025](https://www.eici.ucm.cl/wp-content/uploads/Horario-ICI-Otono-2025-1.pdf) iguales | Por confirmar en otras carreras |
+| `uv-informatica` | 6 de 90 min, 08:30–19:30 | 13:30–14:30 | [Informática UV 2026](https://informatica.uv.cl/images/contenido/pregrado/mallas_actuales/2026/Horario-Malla-5125_2026_1-Plan-Comun.pdf) | Oficial, solo sus dos carreras |
 
 Revisada otra vez el 2026-12-19 (UDP, USACH, USM, UCSC y PUCV).
+Y el 2027-01-02 (UdeC, UAH, ULagos, UCM e Informática UV).
 
 Sin tabla todavía (el armador usa horas de 08:00 a 22:00):
 
 - **UNAB**: el manual de toma de ramos 2026 y la página de horarios no dan
   módulos; cada clase trae su «desde y hasta» en la intranet.
-- **UdeC**: la agenda 2026 solo dice que una hora docente es de 45 minutos y
-  que no hay clases el miércoles de 12 a 15.
+- **UTalca**: su reglamento dice que el bloque es de una hora cronológica, sin
+  tabla de horas.
+- **UFRO**: el manual de inscripción 2025-2 no trae los períodos.
 - **UCN, UACh, USS, Duoc y el resto**: sin tabla pública encontrada.
 
 - **UAI**: solo está la de 2022 ([instructivo](https://alumno.uai.cl/assets/uploads/2022/01/instructivo_funcionamiento_pregrado_2022.pdf):
