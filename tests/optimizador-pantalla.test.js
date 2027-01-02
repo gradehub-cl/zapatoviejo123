@@ -166,7 +166,7 @@ console.log('\nCuando no hay horario');
 {
   const topan=[sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','V'],2),sec('TST1003',1,['M','J'],3)];
   let h=mensaje(armar(topan));
-  chk('nombra el par que no cabe',/TST1001 y TST1002 topan en todas sus secciones/.test(texto(h)));
+  chk('nombra el par que no cabe',/No hay forma.*Por qué no cabe TST1001 Secc\. 1: topa con TST1002 \(secc\. 1\) el lunes a las 09:40\./.test(texto(h))&&!/no cabe TST1002/.test(texto(h)));
   chk('ofrece aceptar el tope y dejar uno de los dos, no el que no estorba',JSON.stringify(botones(h).map(x=>x[0]).sort())===JSON.stringify(['quitar|TST1001','quitar|TST1002','topes|1']));
   h=mensaje(armar(topan,"{rearme:{inscritos:['TST1001'],conserva:{},original:{}}}"));
   chk('con algo inscrito no propone botar ramos',!/quitar/.test(h)&&/topes/.test(h));
@@ -242,7 +242,7 @@ console.log('\nTomar N entre los candidatos');
   // Dos con candado que siempre topan.
   d=armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1003',1,['M','J'],2)],"{cuantos:2,seguros:new Set(['TST1001','TST1002'])}");
   const m=mensaje(d);
-  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 y TST1002 topan/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
+  chk('sin salida: explica el par y ofrece soltar un candado, sin mandar a quitar ramos',/No hay forma de tomar 2 de estos ramos/.test(m)&&/TST1001 Secc\. 1: topa con TST1002 \(secc\. 1\) el lunes y miércoles/.test(texto(m))&&botones(m).some(x=>x[0]==='seguro|TST1001')&&!botones(m).some(x=>/^quitar/.test(x[0])));
   run("optSoltar('seguro|TST1001')");
   chk('y el botón lleva a un horario',run('proximoResultadoActual().resultado.combinaciones.length')>0);
   // Se llena una sección de una opción: se rearma con los mismos ramos.
@@ -339,6 +339,38 @@ console.log('\nUn ramo que se conoce solo por el nombre');
   chk('sin calce lo dice',/No encontramos Ramo Que No Está/.test(caja.innerHTML));
   caido=true;await ctx.optPorNombre('Ramo Triple');
   chk('sin red no dice que no existe',/No pudimos buscar ese ramo/.test(caja.innerHTML));
+}
+
+console.log('\nSin horario: la malla al final y los cambios de a dos (2-1-2027)');
+{
+  const LC={campus:'Lo Contador'};
+  // TST1001 y TST1002 son de la malla. TST1003 queda al lado en otro campus y TST1004 encima.
+  const f=()=>[sec('TST1001',1,['M','J'],3),sec('TST1002',1,['L','W'],3),sec('TST1003',1,['M'],4,LC),sec('TST1004',1,['L'],3)];
+  const original=ctx.mallaDeCarrera;
+  run("S.carrera='Inventada';mallaDeCarrera=()=>({1:['Ramo de malla uno','Ramo TST1002']})");
+  const nombres="{ramos:[{sigla:'TST1001',nombre:'Ramo de malla uno'},{sigla:'TST1002',nombre:'Ramo TST1002'},{sigla:'TST1003',nombre:'Optativo'},{sigla:'TST1004',nombre:'Otro optativo'}]}";
+  let h=mensaje(armar(f(),nombres)),bs=botones(h);
+  chk('con un cambio no alcanza: saca los dos optativos primero',bs[0][0]==='quitar|TST1003+quitar|TST1004'&&bs[0][1]==='Dejar TST1003 y TST1004 para otro semestre');
+  chk('no ofrece sacar los de la malla si hay otra salida',!bs.some(x=>/TST100[12]/.test(x[0])));
+  chk('ofrece aceptar el traslado, junto a otro cambio',bs.some(x=>/traslado\|1/.test(x[0])));
+  chk('dice que puede buscar otro OFG',/buscar, más abajo, un OFG que calce/.test(h));
+  run("optSoltar('quitar|TST1003+quitar|TST1004')");
+  chk('el botón saca los dos y queda con horario',run("_proximo.ramos.map(r=>r.sigla).join()")==='TST1001,TST1002'&&run('proximoResultadoActual().resultado.combinaciones.length')>0);
+  // Solo el traslado lo impide.
+  const dos=()=>f().slice(0,3).filter(x=>x.sigla!=='TST1002');
+  h=mensaje(armar(dos()));
+  chk('explica el traslado con horas y campus',/no alcanzas a llegar el martes: esta termina a las 12:10 en San Joaquín y TST1003 parte a las 12:20 en Lo Contador/.test(texto(h)));
+  run("optSoltar('traslado|1')");
+  const d=run('proximoResultadoActual()');
+  chk('aceptado, arma el horario y lo avisa',run('_proximo.traslado')===true&&d.resultado.combinaciones.length>0&&/No hay tiempo para llegar de San Joaquín \(TST1001\) a Lo Contador \(TST1003\) el martes a las 12:20/.test(ctx.proximoAvisosHorario(d.resultado.combinaciones[0]).join()));
+  chk('queda en los ajustes y en el borrador',run('proximoHayAjustes()')===true&&run('proximoBorrador().traslado')===true);
+  // Dos de la malla que topan: es lo último y se dice.
+  h=mensaje(armar([sec('TST1001',1,['L','W'],2),sec('TST1002',1,['L','W'],2),sec('TST1002',2,['L','W'],2)],"{ramos:[{sigla:'TST1001',nombre:'Ramo de malla uno'},{sigla:'TST1002',nombre:'Ramo TST1002'}]}"));
+  chk('sacar uno de la malla lo dice',botones(h).some(x=>/^Dejar TST1001 para otro semestre \(es de tu malla\)$/.test(x[1])));
+  // Sin carrera no se adivina qué es optativo.
+  run("S.carrera=''");h=mensaje(armar(dos()));
+  chk('sin carrera no dice qué es de la malla',!/de tu malla/.test(h)&&!/OFG/.test(h));
+  ctx.__o=original;run('mallaDeCarrera=__o');
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

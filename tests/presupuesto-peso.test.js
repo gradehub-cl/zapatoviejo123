@@ -81,10 +81,11 @@ const TOPES={
   // +0,4 KB (02-01-2027): qué clases se marcaron como falta. Lo lee la Agenda, la ficha y el
   // saneo al cargar: no se puede diferir.
   // +0,4 KB (2-1-2027): pide peru.js, los feriados y la hora del país.
+  // +0,1 KB (02-01-2027): el saneo de la malla que pega quien no tiene la suya.
   // +0,4 KB (02-01-2027): a qué no va (`noVoy`) en la grilla, los planes guardados y la
   // semana que se carga; el plan a mano lo usa sin el optimizador. main estaba en 358,1.
   // +0,6 KB (2-1-2027): elegir país y con cuánto se aprueba, al entrar y en Ajustes.
-  'app.js':359.2*KB,
+  'app.js':359.6*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -115,7 +116,8 @@ const TOPES={
   // +1 KB (31-12-2026): colores por área y probar cada semestre antes de soltar un
   // ramo. Baja solo al abrir el planificador. main estaba en 37,2.
   // +2 KB (31-12-2026): agregar ramos al plan (agregar.js). Se baja solo al abrir el planificador.
-  'plan-carrera.js':41*KB,
+  // +2,2 KB (02-01-2027): pegar tu propia malla (malla-propia.js). Diferido.
+  'plan-carrera.js':43.2*KB,
   // Diferido: se baja al abrir el armador (proximoTraerOptimizador).
   // +4 KB (30-12-2026): las pruebas de un horario y los OFG que calzan. No toca lo
   // que baja al abrir la app.
@@ -127,7 +129,9 @@ const TOPES={
   // horario de los demás, y su aviso. Diferido.
   // +0,5 KB (02-01-2027): la sigla que ya sabe la malla se agrega sin preguntar. Diferido.
   // +0,5 KB (02-01-2027): «¿A qué vas a ir?»: a lo que no va no cuenta en la semana. Diferido.
-  'optimizador.js':24.5*KB,
+  // +2,5 KB (02-01-2027): cuando no hay horario: con qué topa cada sección, cambios de a dos,
+  // la malla al final y el traslado entre campus como tope. Diferido.
+  'optimizador.js':27*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
@@ -238,7 +242,7 @@ const TOPES={
 // +0,5 KB (02-01-2027): lo mismo de app.js, a qué clases no va, y su estilo.
 // +2,3 KB (2-1-2027): lo mismo de data.js y sus reglas de nota en engine.js.
 // +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
-const TOPE_AL_ABRIR=787.4*KB;
+const TOPE_AL_ABRIR=788*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

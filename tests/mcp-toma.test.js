@@ -144,7 +144,13 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
 
     // sin solución: por qué y qué cambio probado lo destraba
     r = await toma({ ramos: ['ICS1513', 'FIS1514'], secciones: [{ ramo: 'FIS1514', seccion: 1 }] });
-    assert.deepEqual(r.opciones, []); assert.match(r.motivo[0], /topan en todas/); assert(r.siCambiaUnaCosa.some(x => /No fijar.*FIS1514/.test(x.cambio)));
+    assert.deepEqual(r.opciones, []); assert.match(r.motivo[0], /ICS1513 no cabe\. Secc\. 1: topa con FIS1514 \(secc\. 1\) el lunes y miércoles a las 09:40\./); assert(r.siCambiaUnaCosa.some(x => /No fijar.*FIS1514/.test(x.cambio)));
+    // Dos clases seguidas en campus distintos son un tope, salvo que lo acepte.
+    OFERTA.push(seccion('AQH0000', 1, 901, bloque('CLAS', 'M', 7), { campus: 'Lo Contador' }));
+    r = await toma({ ramos: ['FIS1514', 'AQH0000'], secciones: [{ ramo: 'FIS1514', seccion: 2 }] });
+    assert.deepEqual(r.opciones, []); assert.match(r.motivo.join(' '), /no alcanzas a llegar el martes: .*Lo Contador/); assert(r.siCambiaUnaCosa.some(x => /campus distintos/.test(x.cambio)));
+    r = await toma({ ramos: ['FIS1514', 'AQH0000'], secciones: [{ ramo: 'FIS1514', seccion: 2 }], aceptaTraslados: true });
+    assert.match(r.opciones[0].avisos.join(' '), /Clases seguidas en campus distintos.*San Joaquín y Lo Contador/);
     r = await toma({ ramos: ['MAT1620'], diasLibres: ['lunes'] }); assert.match(r.motivo[0], /día que pidió libre/); assert.match(r.siCambiaUnaCosa[0].cambio, /lunes/);
     r = await toma({ ramos: ['MAT1620', 'ZZZ1000'] }); assert.match(r.motivo.join(), /ZZZ1000: no tenemos secciones/);
 

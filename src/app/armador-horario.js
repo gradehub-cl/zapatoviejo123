@@ -221,6 +221,16 @@ function armadorCumpleFija(fila,fija){
   if(quien){const n=armadorNombreNormal(quien),esta=(fila&&fila.profesores||[]).some(x=>armadorNombreNormal(x)===n);return fija.evita?!esta:esta;}
   return true;
 }
+// ¿Obliga a cruzar de campus entre dos clases seguidas? Solo se sabe si la
+// combinación trae el campus de sus bloques (optCombinacion); un plan guardado no.
+function armadorLejos(bloques,sigla,filas){
+  const va=b=>b.fijo&&!b.noVoy&&!(typeof proximoNoVa==='function'&&proximoNoVa({...b,sigla:b.sigla||sigla}));
+  const tras=armadorModuloTrasAlmuerzo(filas[0].tenant||'uc'),otros=(bloques||[]).filter(b=>b.campus&&b.sigla!==sigla&&va(b));
+  return g=>{
+    const f=filas.find(x=>x.nrc===g.secciones[0].nrc),campus=typeof optCampus==='function'?optCampus(f):'';
+    return !!campus&&g.bloques.some(b=>va(b)&&otros.some(o=>o.campus!==campus&&o.dia===b.dia&&Math.abs(o.modulo-b.modulo)===1&&Math.max(o.modulo,b.modulo)!==tras));
+  };
+}
 // Plan B por ramo (Lucas, 2026-12-20): si la sección elegida se llena, ¿qué
 // otro horario del mismo ramo calza con el resto de la combinación? Otras
 // secciones con horario distinto cuyos bloques fijos no topan con los fijos
@@ -242,7 +252,8 @@ function armadorAlternativas(secciones,combinacion,preferencias,maximo=2){
     if(!filas.length)continue;
     const ocupado=fijosDe(sigla);
     const {grupos}=armadorGrupos(sigla,filas,pref);
-    const cabe=grupos.filter(g=>!g.incompleto&&g.bloques.every(b=>!b.fijo||!ocupado.has(b.dia+b.modulo)));
+    const lejos=preferencias?.traslado?()=>false:armadorLejos(combinacion.bloques,sigla,filas);
+    const cabe=grupos.filter(g=>!g.incompleto&&g.bloques.every(b=>!b.fijo||!ocupado.has(b.dia+b.modulo))&&!lejos(g));
     cabe.sort((a,b)=>Number(a.sinCupos)-Number(b.sinCupos)||Number(b.preferido)-Number(a.preferido)||a.secciones[0].seccion-b.secciones[0].seccion);
     if(cabe.length)salida[sigla]=cabe.slice(0,maximo).map(g=>({secciones:g.secciones.map(s=>({...s,profesores:s.profesores.slice()})),bloques:g.bloques.map(b=>({...b}))}));
   }
