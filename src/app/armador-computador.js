@@ -17,7 +17,7 @@ function armadorBarraHTML(ventana=false){
     ${ventana?'<button type="button" class="px-cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>':''}</header>`;
 }
 function armadorPestanaHTML(x,activa,cambia=false){
-  return `<button type="button" class="ah-plan" data-bar="plan" data-id="${esc(x.id)}" aria-pressed="${activa}">${esc(x.nombre)}${cambia?' <span class="ah-borrador">sin guardar</span>':''}</button>`;
+  return `<button type="button" class="ah-plan" data-bar="plan" data-id="${esc(x.id)}" aria-pressed="${activa}">${esc(x.nombre)}${cambia?'<span class="ah-cambia" aria-hidden="true"></span><span class="px-oculto"> sin guardar</span>':''}</button>`;
 }
 // Los planes, con el que se está armando aunque todavía no se guarde.
 // `rearma`: el que se está rehaciendo tras llenarse una sección; sigue siendo ese plan.
@@ -45,20 +45,13 @@ function armadorPintarBarra(b){
   const listo=!!b.plan&&!b.cambios,no=b.hay?'':' aria-disabled="true"';
   armadorPintarCaja(caja,`${b.plan||(b.nrc?.length&&!ofertaSinNrc())?'<button type="button" class="ar-mas" data-bar="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones del plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>':''}
     <button type="button" class="btn-cancel" data-bar="compartir"${no}>Compartir</button>
-    <button type="button" class="ah-principal${listo?' ar-listo':''}" data-bar="guardar"${listo?' aria-disabled="true"':no}>${listo?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado':b.rearma?`Actualizar ${esc(b.rearma.nombre)}`:b.plan?'Guardar cambios':'Guardar'}</button>`);
+    <button type="button" class="ah-principal${listo?' ar-listo':''}" data-bar="guardar"${listo?' aria-disabled="true"':no}>${listo?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado':'Guardar'}</button>`);
 }
-function armadorBarraMenu(boton){
-  const b=_armadorBarra,manual=proximoEsManual(),n=ofertaSinNrc()?0:b.nrc?.length;
-  abrirMenu(boton,[
-    ...(b.plan?[{texto:'Renombrar plan',accion:()=>armadorRenombrar(b.plan.id)}]:[]),
-    ...(b.rearma?[{texto:'Guardar como otro plan',accion:()=>proximoGuardarHorario(_proximoMira.i)}]:[]),
-    ...(n?[{texto:n>1?'Copiar todos los NRC':'Copiar el NRC',accion:()=>armaHorarioCopiarTodos({ramos:b.nrc})}]:[]),
-    ...(b.plan?['sep',{texto:'Borrar plan',peligro:true,accion:()=>manual?armadorManualBorrar(b.plan.id):proximoBorrarGuardado(b.plan.id)}]:[]),
-  ]);
-}
+function abrirMenuPlan(...a){return llamarDiferido('hojas.js',abrirMenuPlan,a);}
 // El nombre se cambia donde se lee: en su pestaña.
-function armadorRenombrar(id){
-  const g=proximoGuardados().find(x=>x.id===id),planes=document.getElementById('px-planes'),pestana=planes?.querySelector('[aria-pressed="true"]');
+// `planes`: la fila de pestañas; `listo`: cómo se repinta fuera del computador.
+function armadorRenombrar(id,planes=document.getElementById('px-planes'),listo=null){
+  const g=proximoGuardados().find(x=>x.id===id),pestana=planes?.querySelector('[aria-pressed="true"]');
   if(!g||!pestana)return;
   pestana.outerHTML=`<input type="text" class="ar-nombre" aria-label="Nombre del plan" maxlength="60" value="${esc(g.nombre)}" autocomplete="off"/>`;
   const campo=planes.querySelector('.ar-nombre');
@@ -70,6 +63,7 @@ function armadorRenombrar(id){
     if(guardar&&nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
     // Solo cambia su pestaña: si salió del campo tocando otro botón, repintarlo
     // todo se comería ese toque.
+    if(listo){listo();return;}
     campo.outerHTML=armadorPestanaHTML(proximoGuardados().find(x=>x.id===id)||g,true);
     if(volver)document.querySelector('#px-acciones [data-bar="mas"]')?.focus();
   };
@@ -85,8 +79,9 @@ function armadorBarraTocar(b){
   const {bar,id}=b.dataset,manual=proximoEsManual(),e=_armadorBarra;
   if(bar==='plan')manual?armadorManualAbrirGuardado(id):proximoAbrirGuardado(id);
   else if(bar==='nuevo')manual?armadorManualNuevo():proximoPlanNuevo();
-  else if(bar==='mas')armadorBarraMenu(b);
-  else if(bar==='lado')armadorPintarLado(e.plan&&!e.cambios?e.plan:null,b.dataset.lado);
+  else if(bar==='mas')abrirMenuPlan(b,e.plan||e.rearma,e);
+  else if(bar==='previo')proximoVolverAlPrevio();
+  else if(bar==='lado')armadorPintarLado(e.plan||e.rearma||null,b.dataset.lado);
   // Sin horario, el botón dice qué falta en vez de quedarse mudo.
   else if(!e.hay)showToast(manual?'Ubica al menos un ramo en la grilla':'Primero agrega ramos para tener un horario');
   else if(bar==='compartir')manual?armadorManualCompartir():proximoCompartirHorario(_proximoMira.i);

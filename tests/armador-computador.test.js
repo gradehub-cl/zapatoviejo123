@@ -17,7 +17,7 @@ ctx.__plan=plan;let avisos=[],menu=null;
 Object.assign(ctx,{showToast:t=>avisos.push(t),save(){},track(){},abrirMenu:(b,i)=>{menu=i;}});
 run("S={...S,tenant:'uc',ramos:[],historial:[],horariosGuardados:[__plan]};esCuentaProfesor=()=>false;tomaEsHoy=()=>false;");
 const barra=b=>{ctx.__b=b;run('armadorPintarBarra(__b)');return el('px-acciones').innerHTML;};
-const tocar=(bar,extra={})=>{ctx.__t={dataset:{bar,...extra}};run('armadorBarraTocar(__t)');};
+const tocar=(bar,extra={})=>{ctx.__t={isConnected:true,dataset:{bar,...extra}};run('armadorBarraTocar(__t)');};
 const uno=(h,re)=>(h.match(re)||[]).length===1;
 const p=run('S.horariosGuardados[0]');
 
@@ -26,14 +26,16 @@ let h=barra({plan:null,hay:false,nrc:[]});
 chk('sin horario: Compartir y Guardar en su lugar, apagados, y sin «···»',uno(h,/data-bar="compartir" aria-disabled="true"/g)&&/data-bar="guardar" aria-disabled="true">Guardar</.test(h)&&!/data-bar="mas"/.test(h));
 tocar('guardar');tocar('compartir');
 chk('tocarlos apagados dice qué falta',avisos.length===2&&/agrega ramos|Ubica al menos/.test(avisos[0]));
-chk('la pestaña dice que no está guardado',/Plan A <span class="ah-borrador">sin guardar/.test(el('px-planes').innerHTML));
+chk('la pestaña dice que no está guardado',/Plan B <span class="ah-borrador">sin guardar/.test(el('px-planes').innerHTML));
 h=barra({plan:p,hay:true,nrc:p.ramos.filter(r=>r.nrc)});
 chk('guardado: el mismo botón lo dice y no vuelve a guardar',/aria-disabled="true"><svg.*Guardado</.test(h)&&uno(h,/data-bar="guardar"/g));
 chk('el nombre del plan va escapado',/Mi &lt;plan&gt;/.test(el('px-planes').innerHTML)&&!/<plan>/.test(el('px-planes').innerHTML));
-chk('con cambios: «Guardar cambios»',/>Guardar cambios</.test(barra({plan:p,cambios:true,hay:true,nrc:[]})));
-chk('tras llenarse una sección: «Actualizar» ese plan',/>Actualizar Mi &lt;plan&gt;</.test(barra({plan:null,hay:true,rearma:p,nrc:[]})));
+chk('con cambios, «Guardar» se prende de nuevo',/data-bar="guardar">Guardar</.test(barra({plan:p,cambios:true,hay:true,nrc:[]})));
+chk('cambiando un plan, lo que se guarda es ese plan: sigue elegido y no aparece otro',/data-bar="guardar">Guardar</.test(barra({plan:null,hay:true,rearma:p,nrc:[]}))&&/data-id="p1" aria-pressed="true">Mi &lt;plan&gt;.*sin guardar/.test(el('px-planes').innerHTML)&&!/Plan B/.test(el('px-planes').innerHTML));
+// El menú «···» vive en hojas.js.
+vm.runInContext(fs.readFileSync(path.join(raiz,'src/hojas/ordenar-planes.js'),'utf8'),ctx);
 barra({plan:p,hay:true,nrc:[p.ramos[0],p.ramos[0]]});tocar('mas');
-chk('«···» lleva renombrar, copiar los NRC y borrar, con borrar al final y en rojo',menu.map(x=>x.texto||x).join()==='Renombrar plan,Copiar todos los NRC,sep,Borrar plan'&&menu[3].peligro);
+chk('«···» lleva renombrar, duplicar, copiar los NRC y borrar, con borrar al final y en rojo',menu.map(x=>x.texto||x).join()==='Renombrar,Duplicar,Copiar todos los NRC,sep,Borrar plan'&&menu[4].peligro);
 
 console.log('\nDerecha: ramos o inscripción');
 ctx.__g=p;run('armadorPintarLado(__g)');

@@ -2990,10 +2990,10 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 :root #px-acciones .btn-cancel{border:1px solid var(--border);background:var(--card);}
 :root #px-acciones .ar-listo{display:inline-flex;align-items:center;gap:6px;padding:0 10px;background:none;color:var(--fg2);cursor:default;}
 .ar-listo .ic{width:18px;height:18px;color:var(--primary);}
-#px-acciones>.ar-mas{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--fg);cursor:pointer;}
+:root .ar-mas{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--fg);cursor:pointer;}
 .ar-mas .ic{width:22px;height:22px;fill:currentColor;stroke:none;}
 #px-acciones>button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
-@media(hover:hover){#px-acciones>.ar-mas:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);}}
+@media(hover:hover){.ar-mas:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);}}
 .px-cab input[type=text].ar-nombre{flex:0 1 220px;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-weight:600;}
 .px-cerrar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;}
 .px-cerrar .ic{width:20px;height:20px;}
@@ -3053,6 +3053,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-seg button:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .px-seg-n{display:inline-block;min-width:18px;margin-left:2px;padding:0 5px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:.6875rem;line-height:18px;}
 .ah-borrador{font-size:.75rem;font-weight:500;color:var(--fg2);}
+/* Con cambios sin guardar: el punto de las ventanas del Mac. */
+.ah-cambia{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--primary);vertical-align:middle;}
+/* Ordenar los planes arrastrando (ordenar-planes.js). */
+.ah-plan[data-id],.ah-plan[data-ah-plan],.px-gd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+:root .ah-mas{float:right;min-height:44px;margin:-8px -10px 0 8px;}
+.planes-moviendo{cursor:grabbing;}
+.planes-moviendo>*{transition:translate var(--motion-base);}
+:root .planes-moviendo>.plan-llevado{z-index:2;transition:none;cursor:grabbing;border-radius:8px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.18);}
+.px-gd.plan-llevado{position:relative;}
+@media(prefers-reduced-motion:reduce){.planes-moviendo>*{transition:none;}}
 .px-col-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:1rem;font-weight:700;color:var(--fg);}
 .px-col-titulo:not(:first-child){margin-top:24px;}
 .px-aj-titulo,.px-aj-grupo,.px-aj-horas{margin-top:20px;}
