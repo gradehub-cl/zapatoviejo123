@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 59 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 61 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,59,'59 carreras con malla');
+assert.equal(conMalla.length,61,'61 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
@@ -51,7 +51,7 @@ for(const [k,m] of Object.entries(MU)){
 // Prerrequisitos y siglas de las resoluciones: solo ramos de la malla, y un
 // requisito siempre va en un semestre anterior.
 const RQ=run("requisitosExtraDe('usach')"),SG=run("siglasExtraDe('usach')");
-assert.equal(Object.keys(RQ).length,8,'8 carreras con prerrequisitos');
+assert.equal(Object.keys(RQ).length,10,'10 carreras con prerrequisitos');
 for(const [k,o] of Object.entries(RQ)){
   const nivel={};for(const [s,a] of Object.entries(MU[k]))a.forEach(r=>{nivel[r]=+s});
   for(const [r,pide] of Object.entries(o))for(const p of pide.split(';')){
@@ -116,4 +116,4 @@ assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 59 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 61 mallas desde las fuentes oficiales, 77 carreras declarables');
