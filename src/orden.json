@@ -244,6 +244,7 @@
     "src/optimizador/pruebas.js",
     "src/optimizador/ofg.js",
     "src/optimizador/opciones.js",
+    "src/render-main/ordenar-planes.js",
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [

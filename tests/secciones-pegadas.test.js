@@ -172,7 +172,7 @@ console.log('\nUsarlo en el armador');
   run("_proximo.guardado=null;_proximo.opcion=proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1002))");
   await run("proximoSeLleno('TST5001',1002)");
   chk('una opción ya guardada se rearma como ese plan, sin mover lo inscrito',run('_proximo.rearme&&_proximo.rearme.plan===__id&&_proximo.rearme.inscritos.join()')==='QQQ5002');
-  chk('ofrece actualizar ese plan',/Actualizar Plan A/.test(run('proximoRearmeGuardarHTML(0)')));
+  chk('ofrece guardar en ese plan',/Guardar en Plan A/.test(run('proximoRearmeGuardarHTML(0)')));
   run('proximoGuardarHorario(0,_proximo.rearme.plan)');
   chk('actualizar cambia el mismo plan y no crea otro',nrcs()==='Plan A|QQQ5002|1003,2001'&&run('S.horariosGuardados[0].id===__id'));
   chk('las salas salen de lo pegado; «SIN SALA» no es una sala',plano(run("['TST5001','QQQ5002'].map(s=>celdasDeSeccionUC(_proximo.pegadas.get(proximoPeriodo()+'|'+s).find(f=>f.nrc===(s==='TST5001'?1003:2001)))[0].sala)")).join('|')==='|R3');
