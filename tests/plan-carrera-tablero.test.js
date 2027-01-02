@@ -211,6 +211,9 @@ chk('con la oferta a medio leer, tampoco',falta(2,400,{})===null);
 chk('si no sale y la malla lo pone en el otro semestre, se dicta ahí',falta(4,7993,{})==='otro');
 chk('si la malla lo pone en este, se avisa por la sigla y no se mueve',falta(3,7993,{})==='sigla');
 
+// Al abrir, la hoja no sube: la cruz se corría bajo el dedo y el toque se perdía.
+chk('la cruz está en su lugar desde el primer cuadro',/@starting-style\{#modal\.open \.modal-sheet:has\(#pc-raiz\)\{opacity:0;transform:none;\}\}/.test(leer('styles.css')));
+
 console.log(`\nplan-carrera-tablero: ${ok} OK, ${fail} FAIL`);
   process.exit(fail?1:0);
 })();

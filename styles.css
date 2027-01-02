@@ -10801,6 +10801,12 @@ button.plc-carta:active{background:color-mix(in srgb,var(--fg) 6%,var(--card));}
   .app-nativa .plc>.modal-btns>:is([data-pc="cerrar"],[data-pc="volver"]){display:none;}
   html:not(.app-nativa) .plc>.modal-btns{--pie:calc(14px + env(safe-area-inset-bottom,0px) * .5);position:sticky;bottom:calc(-1 * var(--pie));z-index:3;margin-bottom:calc(-1 * var(--pie));padding:10px 0 var(--pie);background:var(--fondo-hoja,var(--bg2));box-shadow:0 -10px 10px -2px var(--fondo-hoja,var(--bg2));}
   #modal .modal-sheet:has(#pc-raiz[data-vista="plan"]),.app-nativa #modal .modal-sheet:has(#pc-raiz[data-vista="plan"]){height:100dvh;max-height:none;max-width:none;}
+  /* Cubre la pantalla entera: aparece en su lugar en vez de subir. Subiendo, la
+     cruz se corría bajo el dedo y el primer toque se perdía. Al cerrar sí baja. */
+  @media(prefers-reduced-motion:no-preference){
+    #modal.open .modal-sheet:has(#pc-raiz){transition-duration:var(--motion-navegar),var(--motion-base);}
+    @starting-style{#modal.open .modal-sheet:has(#pc-raiz){opacity:0;transform:none;}}
+  }
 }
 @media(max-width:767px){
   #modal .modal-sheet:has(#pc-raiz[data-vista="plan"]),.app-nativa #modal .modal-sheet:has(#pc-raiz[data-vista="plan"]){padding-top:calc(16px + env(safe-area-inset-top,0px));border:0;border-radius:0;box-shadow:none;}
