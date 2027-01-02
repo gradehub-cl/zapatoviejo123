@@ -314,7 +314,8 @@ function dibujarHome(){
         </button>`
       : '<span class="chevron-r">›</span>';
     div.innerHTML=`
-      <div class="ramo-info"><span class="ramo-punto" aria-hidden="true" style="background:${esc(r.color)}"></span><button type="button" class="ramo-name">${esc(r.nombre)}</button><div class="ramo-meta">${sig?`<span class="ramo-sigla">${esc(sig)}</span>`:''}${metaHtml}</div></div>
+      <div class="ramo-band" aria-hidden="true" style="background:${esc(r.color)}"></div>
+      <div class="ramo-info"><button type="button" class="ramo-name">${esc(r.nombre)}</button><div class="ramo-meta">${sig?`<span class="ramo-sigla">${esc(sig)}</span>`:''}${metaHtml}</div></div>
       <div class="ramo-grade-action">${avg===null&&porUbicar?`<div class="ramo-nota neutral rango-sueltas">${textoRangoSueltas(r,true)}</div>`:`<div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>`}${control}</div>
       ${recordatorioNotaHTML(recordatoriosNotas.find(e=>e.ramo.id===r.id))}
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;

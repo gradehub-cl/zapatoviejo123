@@ -130,7 +130,8 @@ async function renderLogoProfesor(caja){
 // mismo tamaño), con una raya en vez de nota: la nota es de cada estudiante.
 function filaRamoVistaPrevia(extra){
   return `<div class="ramo-row has-progress tiene-clase-apoyo${extra}" style="--ramo-tint:var(--fg3);--ramo-progress-scale:.3" aria-hidden="true">
-      <div class="ramo-info"><span class="ramo-punto"></span><span class="ramo-name">Tu ramo</span><div class="ramo-meta"><span class="ramo-sigla">Sigla</span><span class="ramo-meta-text">30% evaluado</span></div></div>
+      <div class="ramo-band"></div>
+      <div class="ramo-info"><span class="ramo-name">Tu ramo</span><div class="ramo-meta"><span class="ramo-sigla">Sigla</span><span class="ramo-meta-text">30% evaluado</span></div></div>
       <div class="ramo-grade-action"><div class="ramo-nota vista-sin-nota">—</div><span class="chevron-r">›</span></div>
       <span class="ramo-progress-track"><span class="ramo-progress-fill"></span></span></div>`;
 }
