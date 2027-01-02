@@ -58,7 +58,7 @@ function armadorEscribir(clave,de,datos){
 }
 function proximoBorrador(p=_proximo){
   return {ramos:p.ramos.map(({sigla,nombre,nota,requisitos,o})=>({sigla,nombre,nota,requisitos,o})),cuantos:p.cuantos,seguros:[...p.seguros],
-    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes,acepta:p.acepta,prioridad:p.prioridad};
+    dias:[...p.diasLibres],desde:p.desde,hasta:p.hasta,campus:[...p.campus],formato:[...p.formato],bloqueos:[...p.bloqueos],fijas:p.fijas,topes:p.topes,traslado:p.traslado,acepta:p.acepta,prioridad:p.prioridad};
 }
 function armadorRecordar(){
   const p=_proximo,m=_manual,dueno=proximoDueno();
@@ -88,7 +88,7 @@ function armadorRetomar(plan){
   Object.assign(plan,{cuantos:Number.isInteger(d.cuantos)&&d.cuantos>0?d.cuantos:null,seguros:new Set(lista(d.seguros).filter(esta)),
     diasLibres:new Set(lista(d.dias).filter(x=>PROXIMO_DIAS_SEMANA.includes(x))),desde:modulo(d.desde),hasta:modulo(d.hasta),
     campus:new Set(lista(d.campus)),formato:new Set(lista(d.formato)),bloqueos:new Set(lista(d.bloqueos).filter(x=>PROXIMO_DIAS_SEMANA.includes(x[0])&&mods[x.slice(1)])),
-    topes:d.topes===1?1:0,prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:'',aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
+    topes:d.topes===1?1:0,traslado:d.traslado===true,prioridad:['dias','ventanas','profes'].includes(d.prioridad)?d.prioridad:'',aMano:d.aMano===true,visto:typeof d.visto==='string'?d.visto:null});
   // Antes se guardaba `falta`: los ramos a los que podía faltar entero.
   for(const s of lista(d.falta).filter(esta))for(const t of ['lab','cat'])plan.acepta=proximoAceptaCon(plan,s,t,true);
   for(const [s,v] of Object.entries(d.acepta&&typeof d.acepta==='object'?d.acepta:{}).sort(([a])=>a==='*'?-1:1))if(s==='*'||PROXIMO_SIGLA_RE.test(s))

@@ -219,7 +219,7 @@ export const HERRAMIENTAS = [
   },
   {
     nombre: 'armar_horarios', titulo: 'Armar horarios sin topes', tipo: 'lectura', toma: true,
-    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Si no hay, dice qué topa y qué cambio lo destraba. Pregunta primero días libres y horas si no los sabes. No inscribe; para guardar el que elija usa guardar_plan. UC, y Comercial de la UAndes.',
+    resumen: 'Arma hasta 4 horarios con los ramos pedidos, con el mismo motor de la app: el más parejo, el de menos días, el de menos ventanas. Cada uno trae secciones, NRC, cupos, plan B, en qué orden inscribir y un link para llevarlo a la app. Dos clases seguidas en campus distintos cuentan como tope. Si no hay, dice qué sección topa con cuál y qué lo destraba, primero lo que no toca ramos de su malla. Pregunta primero días libres y horas si no los sabes. No inscribe; para guardar el que elija usa guardar_plan. UC, y Comercial de la UAndes.',
     args: {
       ramos: siglas('Siglas que quiere tomar', 8), periodo: periodoToma,
       opciones: { type: 'array', maxItems: 8, description: 'Grupos de siglas de los que se toma UNO solo, el que mejor calce. Por ejemplo tres OFG: [["FIL188","MUC100","ACT1307"]]', items: { type: 'array', items: { type: 'string' } } },
@@ -233,6 +233,7 @@ export const HERRAMIENTAS = [
       profes: { type: 'array', maxItems: 12, description: 'Profes por ramo: solo (únicamente con esa persona), preferir (de partida) o evitar', items: { type: 'object', properties: { ramo: { type: 'string' }, profe: { type: 'string' }, modo: { type: 'string', enum: ['solo', 'preferir', 'evitar'] } }, required: ['ramo', 'profe'] } },
       prioridad: { type: 'string', enum: ['dias', 'ventanas', 'profes'], description: 'Qué opción va primero' },
       topesDeClase: { type: 'integer', minimum: 0, maximum: 2, description: 'Módulos de clase que acepta encima de otro. 0 si lo omites.' },
+      aceptaTraslados: { type: 'boolean', description: 'true si alcanza a llegar entre dos clases seguidas en campus distintos (hay 10 minutos). Pregúntale antes.' },
       puedeFaltarA: siglas('Ramos a los que puede faltar si topan', 8),
       ayudantiasObligatorias: { type: 'boolean', description: 'true si quiere ir a todas las ayudantías. De partida pueden topar, con aviso.' },
       campus: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Solo estos campus, por ejemplo San Joaquín' },
