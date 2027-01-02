@@ -972,7 +972,7 @@ function ajustesDePlan(v){
     if(x&&(typeof x!=='object'||Object.keys(x).length))a[k]=x;
   }
   const t=JSON.stringify(a);
-  return t.length>2&&t.length<4000?{ajustes:JSON.parse(t)}:{};
+  return t.length>2&&t.length<=4000?{ajustes:JSON.parse(t)}:{};
 }
 function esCuentaProfesor(){return !!(S&&S.tipoCuenta==='profesor');}
 

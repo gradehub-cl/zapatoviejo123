@@ -260,7 +260,8 @@ const TOPES={
 // +0,5 KB (2-1-2027): el OFG por área en el borrador del armador y su estilo.
 // +0,6 KB (02-01-2027): lo mismo de app.js, Mi UAI en la web y Android.
 // +1,7 KB (2-1-2027): lo mismo de data.js, las mallas de cinco universidades.
-const TOPE_AL_ABRIR=792.7*KB;
+// +0,2 KB (2-1-2027): cada plan del armador guarda con qué ajustes se armó.
+const TOPE_AL_ABRIR=792.9*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
