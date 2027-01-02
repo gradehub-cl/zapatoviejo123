@@ -340,7 +340,7 @@ final class LectorMoodleController: UIViewController, WKNavigationDelegate, UIAd
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard !leyendo, !terminado, webView.url?.host?.lowercased() == sitio else { return }
         // Primero, sin mostrar nada, si la página ya tiene la sesión abierta.
-        webView.evaluateJavaScript("!!document.querySelector('a[href*=\"/login/logout.php?sesskey=\"]')", in: nil, in: .defaultClient) { [weak self] r in
+        webView.evaluateJavaScript(UAIPolitica.haySesionWebcursos, in: nil, in: .defaultClient) { [weak self] r in
             guard let self, case .success(let v) = r, (v as? Bool) == true, !self.leyendo, !self.terminado else { return }
             self.leer(webView)
         }

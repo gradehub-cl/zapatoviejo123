@@ -13,7 +13,8 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:fa
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},
   setTimeout,clearTimeout};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+// En main, Webcursos va en los bundles diferidos; en ios, en app.js.
+for(const f of ['data.js','engine.js','app.js','hojas.js','herramientas.js'])if(fs.existsSync(path.join(__dirname,'..',f)))vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 
 // Filas como las arma Moodle: categoría, actividades y totales.
@@ -144,7 +145,8 @@ run(`ramoTieneProgramaCargado=r=>r.id==='micro'`);
 assert.equal(run('programasPendientesMoodle(cursosSint).length'),0,'un ramo con programa no se ofrece');
 assert.equal(run('JSON.stringify(S)'),antes,'fechas y programas tampoco escriben nada al proponer');
 // El paso de programas reutiliza el lector de siempre con el PDF ya bajado.
-assert.match(leer('src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
+const hojaPrograma='src/hojas/programa-pdf.js';
+assert.match(leer(fs.existsSync(path.join(__dirname,'..',hojaPrograma))?hojaPrograma:'src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
 assert.match(leer('src/app/calendario-importar.js'),/seguirFechasMoodle\(revision\)/);
 // Cerrar a medias y después importar un .ics cualquiera no retoma Webcursos.
 run(`pasosCorridos=0;_moodleTodo={cursos:[],revisionFechas:{},pasos:[()=>{pasosCorridos++;return true;}]};seguirFechasMoodle(null);seguirFechasMoodle({});`);

@@ -173,7 +173,9 @@ return JSON.stringify({cursos: cursos, eventos: eventos, avisos: avisos});
     private static final String ARRANQUE = "(function(){window.__ghLectorMoodle=null;(async function(){\n";
     private static final String CIERRE = "\n})().then(function(v){window.__ghLectorMoodle={ok:v};},function(e){window.__ghLectorMoodle={error:true};});})();";
     private static final String CONSULTA = "window.__ghLectorMoodle";
-    private static final String CON_SESION = "!!document.querySelector('a[href*=\"/login/logout.php?sesskey=\"]')";
+    // El enlace de salir no está en todas las páginas: se mira lo mismo que en
+    // GradeHubUAI (prueba de Lucas, 1-1-2027).
+    private static final String CON_SESION = GradeHubUAI.HAY_SESION_WEBCURSOS;
 
     private Dialog dialogo;
 
