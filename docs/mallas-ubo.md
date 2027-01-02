@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-25 (#1445). Antes la UBO se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora trae
-**25 carreras declarables, ninguna con malla**.
+**25 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -53,9 +53,9 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
   continuidad (educacioncontinua.ubo.cl/licenciaturas), que el menú lista
   aparte del pregrado. Quien estudia algo de eso sigue pudiendo escribir su
   carrera a mano.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su fuente.
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR, con su fuente.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 25:
 
@@ -84,3 +84,33 @@ Todas las 25:
 - Nutrición y Dietética
 - Terapia Ocupacional
 - Fonoaudiología
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Prerrequisitos** de Ingeniería Civil Industrial, Trabajo Social, Psicología y
+  Obstetricia y Puericultura, de la segunda página de su «Malla con prerrequisitos».
+  No se cargaron los que el documento pide en el mismo semestre: «Semiología General
+  Aplicada a la Matronería» para Matronería Médico-Quirúrgica y «Humanización de la
+  Atención en Salud» para Bioética.
+- Obstetricia, 9.° y 10.°: fuera «Cuidados Neonatales» y «Atención Primaria», que son
+  alternativas entre sí.
+- **Sin malla:** Educación Parvularia, cuyo PDF deja casilleros incompletos.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Derecho](https://admision.ubo.cl/wp-content/uploads/Malla_DERECHO_UBO-5.pdf) | `UBO-DERECHO` | 10 de 10 | 52 | nada |
+| [Trabajo Social](https://admision.ubo.cl/wp-content/uploads/Pre_Malla_Trabajo-Social.pdf) | `UBO-TRABAJO-SOCIAL` | 9 de 9 | 50 | nada |
+| [Psicología](https://admision.ubo.cl/wp-content/uploads/Pre_Malla_Psicologia.pdf) | `UBO-PSICOLOGIA` | 10 de 10 | 51 | nada |
+| [Pedagogía en Educación Diferencial con Mención](https://admision.ubo.cl/wp-content/uploads/Malla_EducDIFERENCIAL_UBO-1.pdf) | `UBO-PEDAGOGIA-EDUCACION-DIFERENCIAL` | 9 de 9 | 51 | nada |
+| [Pedagogía en Educación Física, Deporte y Recreación para Enseñanza Básica y Media](https://admision.ubo.cl/wp-content/uploads/Malla_EducFISICAyDEPORTE_UBO2021.pdf) | `UBO-PEDAGOGIA-EDUCACION-FISICA-DEPORTE-RECREACION-PARA-ENSENANZA-BASICA-MEDIA` | 10 de 10 | 55 | nada |
+| [Ingeniería Civil Industrial](https://admision.ubo.cl/wp-content/uploads/Pre_Malla_Ingenieria-Civil-Industrial.pdf) | `UBO-INGENIERIA-CIVIL-INDUSTRIAL` | 10 de 10 | 54 | nada |
+| [Medicina](https://admision.ubo.cl/wp-content/uploads/malla_pre-Medicina-1.pdf) | `UBO-MEDICINA` | 11 de 14 | 59 | 12.°: Internado [rep]; 13.°: Internado [rep]; 14.°: Internado [rep] |
+| [Obstetricia y Puericultura](https://admision.ubo.cl/wp-content/uploads/Pre_Malla_Obstetricia-y-Puericultura.pdf) | `UBO-OBSTETRICIA-PUERICULTURA` | 10 de 10 | 52 | nada |
+| [Kinesiología](https://admision.ubo.cl/wp-content/uploads/Malla_KINESIOLOGIA_UBO-5-1.pdf) | `UBO-KINESIOLOGIA` | 10 de 10 | 51 | nada |

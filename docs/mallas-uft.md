@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-25 (#1445). Antes la Finis Terrae se podía elegir como
 institución pero no traía carreras: quien la elegía escribía su carrera a mano.
-Ahora trae **36 carreras declarables, ninguna con malla**.
+Ahora trae **36 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -45,7 +45,7 @@ Ahora trae **36 carreras declarables, ninguna con malla**.
 - Quien estudia algo que no está sigue pudiendo escribir su carrera a mano. Una
   cuenta que ya la escribió a mano no cambia: la lista solo aparece al elegir.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 36:
 
@@ -85,3 +85,27 @@ Todas las 36:
 - Psicología
 - Publicidad
 - Sociología
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Sin malla:** Artes Visuales, cuyo PDF mezcla los casilleros.
+- Contador Auditor, 7.°: un casillero quedó fuera porque el PDF corta su nombre.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Derecho](https://admision.finis.cl/wp-content/uploads/2026/05/malla-derecho-diurno.pdf) | `UFT-DERECHO` | 10 de 10 | 50 | nada |
+| [Bachillerato en Artes, Arquitectura y Diseño](https://admision.finis.cl/wp-content/uploads/2026/05/malla-bachillerato-artes-aquitectura-diseno.pdf) | `UFT-BACHILLERATO-ARTES-ARQUITECTURA-DISENO` | 4 de 4 | 14 | nada |
+| [Ingeniería en Información y Control de Gestión](https://admision.finis.cl/wp-content/uploads/2026/05/malla-ingenieria-control-gestion.pdf) | `UFT-INGENIERIA-INFORMACION-CONTROL-GESTION` | 9 de 9 | 53 | nada |
+| [Bachillerato en Ciencias Sociales](https://admision.finis.cl/wp-content/uploads/2026/05/malla-bachillerato-en-ciencias-sociales.pdf) | `UFT-BACHILLERATO-CIENCIAS-SOCIALES` | 4 de 4 | 26 | nada |
+| [Ciencia Política](https://admision.finis.cl/wp-content/uploads/2026/05/malla-ciencia-politica.pdf) | `UFT-CIENCIA-POLITICA` | 10 de 10 | 46 | nada |
+| [Contador Auditor](https://admision.finis.cl/wp-content/uploads/2026/05/malla-contador-auditor.pdf) | `UFT-CONTADOR-AUDITOR` | 9 de 9 | 52 | nada |
+| [Actuación y Creación Teatral](https://admision.finis.cl/wp-content/uploads/2026/05/malla-actuacion.pdf) | `UFT-ACTUACION-CREACION-TEATRAL` | 8 de 8 | 30 | nada |
+| [Dirección y Gestión de Artes Culinarias](https://admision.finis.cl/wp-content/uploads/2026/05/malla-artes-culinarias.pdf) | `UFT-DIRECCION-GESTION-ARTES-CULINARIAS` | 8 de 8 | 51 | nada |
+| [Diseño de Moda & Management](https://admision.finis.cl/wp-content/uploads/2026/05/malla-diseno-moda-management.pdf) | `UFT-DISENO-MODA-MANAGEMENT` | 9 de 9 | 48 | nada |

@@ -37,7 +37,8 @@ const TOPES={
   // UTalca y UACh, y 40 opciones por mención. Las mallas van en sus archivos, diferidas;
   // solo el código y la duración quedan acá, hasta partir data.js por universidad (mejora 23).
   // +1 KB (2-1-2027): las 82 carreras de la UBB y la UPLA, por el mismo motivo.
-  'data.js':73.5*KB,
+  // +1 KB (2-1-2027): qué malla le toca a 77 carreras de ocho universidades más; mismo motivo.
+  'data.js':74.5*KB,
   'engine.js':26*KB,
   // +1 KB (26-12-2026): toda la malla en el armador y a qué clases se puede faltar
   // si topan. El armador a mano los necesita antes de que baje optimizador.js.
@@ -263,7 +264,8 @@ const TOPES={
 // +1,7 KB (2-1-2027): lo mismo de data.js, las mallas de cinco universidades.
 // +0,2 KB (2-1-2027): cada plan del armador guarda con qué ajustes se armó.
 // +1 KB (2-1-2027): lo mismo de data.js, la UBB y la UPLA.
-const TOPE_AL_ABRIR=793.9*KB;
+// +0,6 KB (2-1-2027): lo mismo de data.js, mallas leídas de los PDF.
+const TOPE_AL_ABRIR=794.5*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

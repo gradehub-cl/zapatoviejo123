@@ -25,12 +25,13 @@ assert.match(scripts[0].src,/^mallas-udec\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-udec.js','utf8'),ctx);
 const MU=run('MALLAS_UDEC_EXTRA'),udec=run('CARRERAS_DECLARABLES.udec');
 
-// Seis carreras con malla (antes cinco: entró Ingeniería Comercial, #1445), todas de Concepción.
+// Dieciséis con malla, todas de Concepción. Acá se prueban una a una las seis primeras; las diez
+// que salieron de los PDF el 2-1-2027 van en mallas-regionales.test.js.
 const conMalla=udec.filter(c=>'malla' in c);
-assert.deepEqual([...conMalla.map(c=>c.n)],['Derecho','Enfermería','Ingeniería Comercial','Medicina','Odontología','Psicología'],'las de Campus Concepción, sin sufijo de sede');
-assert.deepEqual([...conMalla.map(c=>c.malla)],['UDEC-DERECHO','UDEC-ENFERMERIA','UDEC-INGENIERIA-COMERCIAL','UDEC-MEDICINA','UDEC-ODONTOLOGIA','UDEC-PSICOLOGIA']);
+assert.ok(conMalla.length===16&&conMalla.every(c=>!/ – /.test(c.n)),'las de Campus Concepción, sin sufijo de sede');
+for(const n of ['DERECHO','ENFERMERIA','INGENIERIA-COMERCIAL','MEDICINA','ODONTOLOGIA','PSICOLOGIA'])assert.ok(conMalla.some(c=>c.malla==='UDEC-'+n),'sigue UDEC-'+n);
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas son las que declaran las carreras');
-for(const c of conMalla.filter(c=>!['Medicina','Odontología'].includes(c.n)))assert.ok(!('semestres' in c),c.n+' dura 10 semestres, el valor por omisión');
+for(const n of ['Derecho','Enfermería','Ingeniería Comercial','Psicología'])assert.ok(!('semestres' in conMalla.find(c=>c.n===n)),n+' dura 10 semestres, el valor por omisión');
 assert.equal(udec.find(c=>c.n==='Medicina').semestres,14,'Medicina dura 14 semestres, SEM I a SEM XIV');
 assert.equal(udec.find(c=>c.n==='Odontología').semestres,11,'Odontología dura 11 semestres, SEM I a SEM XI');
 for(const n of ['Enfermería – Chillán','Enfermería – Los Ángeles','Derecho – Chillán'])

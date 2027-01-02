@@ -3,7 +3,7 @@
 Revisión del 2026-12-23 (#1445). Antes la UdeC se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano (lo encontró
 la auditoría de #1376, cuenta 5, Enfermería UdeC). Ahora trae **92 carreras
-declarables, ninguna con malla**. Desde el 2026-12-23 Enfermería (Campus
+declarables** (al principio, ninguna con malla; ver «Mallas cargadas»). Desde el 2026-12-23 Enfermería (Campus
 Concepción) trae malla, desde el 2026-12-25 también Derecho y Psicología y
 desde el 2026-12-26 Medicina, Odontología e Ingeniería Comercial (Campus
 Concepción): de las 92, **6 con malla y 86 sin**; ver «Mallas cargadas».
@@ -265,7 +265,7 @@ quien ya escribió los suyos a mano no pierde nada.
   Los Ángeles» tienen su propia ficha y siguen sin malla; «Ingeniería Civil
   Industrial» es otra carrera.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Las otras 86:
 
@@ -363,3 +363,31 @@ Las otras 86:
 - Pedagogía en Español – Los Ángeles
 - Pedagogía en Inglés – Los Ángeles
 - Pedagogía en Matemáticas – Los Ángeles
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Arquitectura y Bioquímica** terminan en semestres que dependen del área o de la
+  alternativa elegida: se cargan los comunes.
+- **Artes Visuales:** 9.° y 10.° mezclan dos ciclos distintos; se cargan los ocho
+  primeros.
+- **Ciencias Físicas:** desde 9.° depende de la mención.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Bioquímica](https://admision.udec.cl/wp-content/uploads/2024/08/Bioquimica.pdf) | `UDEC-BIOQUIMICA` | 10 de 12 | 47 | nada |
+| [Arquitectura](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Arquitectura.pdf) | `UDEC-ARQUITECTURA` | 8 de 10 | 40 | nada |
+| [Ciencias Físicas](https://admision.udec.cl/wp-content/uploads/2025/05/Ciencias-Fisicas.pdf) | `UDEC-CIENCIAS-FISICAS` | 8 de 12 | 34 | nada |
+| [Bachillerato en Humanidades](https://admision.udec.cl/wp-content/uploads/2026/08/Bachillerato-en-Humanidades.pdf) | `UDEC-BACHILLERATO-HUMANIDADES` | 2 de 4 | 12 | nada |
+| [Astronomía](https://admision.udec.cl/wp-content/uploads/2026/10/Astronomia.pdf) | `UDEC-ASTRONOMIA` | 10 de 10 | 40 | nada |
+| [Auditoría](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Auditoria.pdf) | `UDEC-AUDITORIA` | 8 de 8 | 43 | nada |
+| [Biología](https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Biologia-1.pdf) | `UDEC-BIOLOGIA` | 10 de 10 | 43 | nada |
+| [Artes Visuales](https://admision.udec.cl/wp-content/uploads/2025/10/Artes-Visuales.pdf) | `UDEC-ARTES-VISUALES` | 8 de 10 | 31 | nada |
+| [Bioingeniería](https://admision.udec.cl/wp-content/uploads/2025/05/Bioingenieria.pdf) | `UDEC-BIOINGENIERIA` | 10 de 10 | 46 | nada |
+| [Bachillerato en Ciencias e Innovación](https://admision.udec.cl/wp-content/uploads/2025/08/Bachillerato-en-Ciencias-1.pdf) | `UDEC-BACHILLERATO-CIENCIAS-INNOVACION` | 4 de 4 | 12 | nada |

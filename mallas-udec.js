@@ -156,3 +156,121 @@ MALLAS_UDEC_EXTRA['UDEC-INGENIERIA-COMERCIAL']={
   6:['Finanzas II','Gestión de Operaciones','Econometría I','Macroeconomía II','Inglés Comunicativo III Nivel Básico','Administración Estratégica I'],
   7:['Evaluación de Proyectos','Inglés Comunicativo IV Nivel Básico Alto'],
 };
+
+// Bioquímica: https://admision.udec.cl/wp-content/uploads/2024/08/Bioquimica.pdf
+MALLAS_UDEC_EXTRA['UDEC-BIOQUIMICA']={
+  1:['Química General I','Matemática I','Biología Celular Básica','Física I','Taller I: Orientación Universitaria'],
+  2:['Química General II','Matemática II','Biología Integral','Física II','Español Académico'],
+  3:['Química Orgánica I','Química Inorgánica I','Histología Humana','Termodinámica y Cinética Básica','Inglés Comunicativo 1 Nivel Básico'],
+  4:['Química Orgánica II','Química Analítica','Taller II: Bioquímica y Biotecnología','Seminario de Investigación','Inglés Comunicativo 2 Nivel Básico'],
+  5:['Química Orgánica III','Análisis Instrumental I','Fisiología Humana','Bioestadística','Inglés Comunicativo 3'],
+  6:['Biofísica','Análisis Instrumental II','Fisiopatología Humana','Bioseguridad y Garantía de Calidad'],
+  7:['Bioquímica I: Enzimología y Metabolismo','Inmunología','Microbiología','Orientación Profesional'],
+  8:['Bioquímica II: Biología Molecular','Bioquímica Clínica I','Microbiología Diagnóstica y Aplicada','Bioinformática','Administración de Empresas','Internado I'],
+  9:['Unidad de Investigación','Bioquímica Clínica II','Farmacología','Metodología de la Investigación'],
+  10:['Formulación de Proyecto de Investigación','Hematología','Bioprocesos Industriales','Internado II'],
+};
+
+// Arquitectura: https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Arquitectura.pdf
+MALLAS_UDEC_EXTRA['UDEC-ARQUITECTURA']={
+  1:['Arquitectura Contemporánea','Análisis de Proyecto','Expresión Arquitectónica I','Arquitectura y Estructuras','Orientación Profesional','Comunicación'],
+  2:['Arquitectura en Chile','Introducción al Proyecto','Expresión Arquitectónica II','Arquitectura y Medio Ambiente','Matemática Aplicada','TIC'],
+  3:['Conceptos Básicos de Ciudad','Proyecto 1 Hombre, Arquitectura y Ciudad','Expresión Arquitectónica III','Arquitectura y Energías','Inglés I','Física de los Materiales'],
+  4:['Ciudad y Territorio','Proyecto 2 Hombre, Arquitectura y Territorio','Sistemas I: La Estructura','Principios de Administración y Contratos','Inglés II'],
+  5:['Teoría de la Arquitectura','Proyecto 3 Arquitectura, Barrio y Espacio Público','Sistemas II: La Envolvente','Conceptos Estructurales I','Legislación y Normativas'],
+  6:['Teoría del Urbanismo','Proyecto 4 Arquitectura, Ciudad y Sistemas','Sistemas III: Instalaciones','Conceptos Estructurales II','Gestión de Proyectos'],
+  7:['Metodologías de la Investigación','Proyecto 5 Arquitectura y Estándares Ambientales I','Proyecto Constructivo I: La Estructura','Materiales, Cálculos y Costos'],
+  8:['Seminario de Investigación','Proyecto 6 Arquitectura y Estándares Ambientales II','Proyecto Constructivo II: La Envolvente'],
+};
+
+// Ciencias Físicas: https://admision.udec.cl/wp-content/uploads/2025/05/Ciencias-Fisicas.pdf
+MALLAS_UDEC_EXTRA['UDEC-CIENCIAS-FISICAS']={
+  1:['Física Computacional I','Mecánica I','Álgebra I','Cálculo I'],
+  2:['Laboratorio de Mecánica I','Mecánica II','Álgebra II','Cálculo II'],
+  3:['Física Ondulatoria','Laboratorio de Mecánica II','Ecuaciones Diferenciales Ordinarias','Cálculo III'],
+  4:['Electromagnetismo','Física Computacional II','Termodinámica','Tópicos en Física I'],
+  5:['Física Matemática I','Laboratorio de Óptica y Termodinámica','Óptica','Teoría de Circuitos'],
+  6:['Física Matemática II','Laboratorio de Electromagnetismo y Circuitos','Laboratorio de Instrumentación','Mecánica Clásica I','Filosofía de las Ciencias'],
+  7:['Electrodinámica I','Física Computacional III','Laboratorio de Física Contemporánea','Mecánica Cuántica I','Mecánica de Fluidos'],
+  8:['Física del Estado Sólido','Física Estadística I','Laboratorio de Investigación','Tópicos en Física II'],
+};
+
+// Bachillerato en Humanidades: https://admision.udec.cl/wp-content/uploads/2026/08/Bachillerato-en-Humanidades.pdf
+MALLAS_UDEC_EXTRA['UDEC-BACHILLERATO-HUMANIDADES']={
+  1:['Problemas del Mundo Clásico','Metodología de la Investigación Cualitativa I','Filosofía Antigua','Lógica','Obras Clásicas de la Humanidad','Inglés Comunicativo 1 Nivel Principiante'],
+  2:['Historia Cultural de Occidente Medieval','Metodología de la Investigación Cualitativa II','Pensamiento Filosófico Político Medieval','Español Académico','Literatura Española Medieval','Inglés Comunicativo 2 Nivel Elemental'],
+};
+
+// Astronomía: https://admision.udec.cl/wp-content/uploads/2026/10/Astronomia.pdf
+MALLAS_UDEC_EXTRA['UDEC-ASTRONOMIA']={
+  1:['Mecánica I','Astronomía I','Cálculo I','Álgebra I'],
+  2:['Mecánica II','Astronomía II','Cálculo II','Álgebra II'],
+  3:['Física Ondulatoria','Astronomía Práctica','Cálculo III','Ecuaciones Diferenciales Ordinarias'],
+  4:['Electromagnetismo','Termodinámica','Programación Astronómica','Estadística para Astronomía','Inglés Comunicativo Nivel Básico I'],
+  5:['Física-Matemática I','Óptica','Astronomía Observacional','Análisis de Datos Astronómicos','Inglés Comunicativo Nivel Básico II'],
+  6:['Física-Matemática II','Mecánica Clásica I','Astrofísica Galáctica','Astrofísica Estelar','Escritura Académica y Profesional para Astronomía'],
+  7:['Electrodinámica I','Mecánica Cuántica I','Filosofía de las Ciencias','Inglés Comunicativo Nivel Intermedio I','Seminario'],
+  8:['Física Estadística I','Radioastronomía','Astrofísica Extragaláctica','Inglés Comunicativo Nivel Intermedio II'],
+  9:['Proyecto de Tesis','Cosmología','Física Atómica y Nuclear'],
+  10:['Tesis'],
+};
+
+// Auditoría: https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Auditoria.pdf
+MALLAS_UDEC_EXTRA['UDEC-AUDITORIA']={
+  1:['Tecnologías de la Información','Matemática Elemental','Administración de Empresas I','Microeconomía','Derecho Civil y Comercial'],
+  2:['Álgebra','Administración de Empresas II','Contabilidad Elemental','Macroeconomía','Derecho Laboral y Previsional','Comunicación Oral y Escrita'],
+  3:['Sistemas de Información I','Cálculo','Administración de Recursos Humanos','Contabilidad General I','Derecho Tributario I','Cálculo Financiero'],
+  4:['Estadística I','Marketing','Contabilidad General II','Comercio Exterior','Derecho Tributario II'],
+  5:['Sistemas de Información II','Estadística II','Derecho Tributario III','Contabilidad General III','Costos I','Ética en las Empresas'],
+  6:['Auditoría I','Administración Pública','Contabilidad Superior','Finanzas I','Costos II'],
+  7:['Auditoría II','Contabilidad Aplicada','Control de Gestión','Finanzas II','Metodología de la Información'],
+  8:['Auditoría de Sistemas','Auditoría de Estados Financieros','Evaluación de Proyectos','Auditoría Tributaria','Seminario de Título'],
+};
+
+// Biología: https://admision.udec.cl/wp-content/uploads/2020/09/Malla-Biologia-1.pdf
+MALLAS_UDEC_EXTRA['UDEC-BIOLOGIA']={
+  1:['Comunicación y Orientación Profesional y Personal','Introducción a las Ciencias de la Biología','Química General','Matemática I','Inglés Comunicativo I Nivel Principiante'],
+  2:['Biología, Ambiente y Vida','Biología Celular','Bioinorgánica','Matemática II','Inglés Comunicativo II Nivel Elemental'],
+  3:['Diversidad Vegetal I','Diversidad Animal I','Química Orgánica Básica','Física I','Bioestadística'],
+  4:['Diversidad Vegetal II','Diversidad Animal II','Taller Integrado de Biodiversidad','Física II (Campos y Ondas)','Bioestadística Computacional Aplicada','Bioquímica'],
+  5:['Microbiología General','Diversidad Animal III','Genética','Fundamentos de Geociencias'],
+  6:['Biología Molecular','Diversidad Vegetal III','Ecología','Fisiología Vegetal','Fisiología Animal'],
+  7:['Diseño y Gestión de Proyectos','Filosofía de la Investigación Biológica','Práctica Profesional','Evolución'],
+  8:['Biogeografía','Legislación y Normativa Ambiental','Unidad de Investigación','Campaña de Terreno'],
+  9:['Evaluación de Impacto Ambiental sobre el Sistema Natural','Manejo y Conservación de Recursos Naturales','El Sistema de Información Geográfica (SIG)','Proyecto de Seminario de Título'],
+  10:['Seminario de Título'],
+};
+
+// Artes Visuales: https://admision.udec.cl/wp-content/uploads/2025/10/Artes-Visuales.pdf
+MALLAS_UDEC_EXTRA['UDEC-ARTES-VISUALES']={
+  1:['Taller de Iniciación al Dibujo','Taller de Iniciación en Color','Taller de Iniciación en Volumen','Introducción a la Teoría del Arte','Español Académico para Humanidades'],
+  2:['Taller de Croquis','Taller de Color','Taller de Volumen','Taller de Procesamiento Digital de la Imagen','Introducción a la Historia del Arte','Nociones Proyectuales'],
+  3:['Taller de Ejercicios de Aplicación','Teorías del Análisis Visual','Arte Moderno','Arte Chileno y Latinoamericano','Recursos Proyectuales'],
+  4:['Taller de Proyectos de Aplicación','Arte Contemporáneo','Arte Chileno Contemporáneo'],
+  5:['Taller de Producción Visual 1','Teoría de la Producción Visual','Metodología de la Investigación'],
+  6:['Taller de Producción Visual 2','Seminario de Teoría 1','Museología y Mediación'],
+  7:['Taller de Grado 1','Seminario de Teoría 2'],
+  8:['Taller de Grado 2','Discurso Escrito de la Producción Artístico-Visual','Bases para la Gestión Cultural','Comunicación y Circulación del Arte'],
+};
+
+// Bioingeniería: https://admision.udec.cl/wp-content/uploads/2025/05/Bioingenieria.pdf
+MALLAS_UDEC_EXTRA['UDEC-BIOINGENIERIA']={
+  1:['Introducción a la Bioingeniería','Bioseguridad','Física I','Álgebra','Química General','Inglés Comunicativo 1 Nivel Básico'],
+  2:['Biología Celular','Comunicación Estratégica','Física II','Cálculo en una Variable','Química Orgánica I','Inglés Comunicativo 2 Nivel Básico Alto'],
+  3:['Métodos Bioestadísticos para Bioingeniería','Histología y Embriología','Métodos Numéricos para Bioingeniería','Química Orgánica II','Principios de Economía'],
+  4:['Bioquímica','Bioética','Innovación y Emprendimiento en Ciencias','Gestión Organizacional','Programación','Fisicoquímica Macromolecular'],
+  5:['Análisis Instrumental','Bioinformática Estructural y Evolución Molecular','Biología Molecular','Microbiología I','Evaluación de Proyectos Económicos'],
+  6:['Biotecnología Ambiental','Ingeniería Genética y Teoría de Ciencias Ómicas','Inteligencia Artificial y Ciencia de Datos','Fisiología de Sistemas','Microbiología II','Introducción a los Bioprocesos'],
+  7:['Bioinformática de Ciencias Ómicas','Farmacología Aplicada','Fisiopatología para Bioingeniería','Gestión Operacional','Operaciones de Bioingeniería I'],
+  8:['Ecosistema Emprendedor y Proyectos de Inversión','Unidad de Investigación','Operaciones de Bioingeniería II','Aspectos Ambientales de Procesos Productivos Alternativos'],
+  9:['Habilitación Profesional I','Práctica Profesional de Verano'],
+  10:['Habilitación Profesional II'],
+};
+
+// Bachillerato en Ciencias e Innovación: https://admision.udec.cl/wp-content/uploads/2025/08/Bachillerato-en-Ciencias-1.pdf
+MALLAS_UDEC_EXTRA['UDEC-BACHILLERATO-CIENCIAS-INNOVACION']={
+  1:['Matemáticas I','Química General I','Biología General','TIC e IA para la Ciencia e Innovación','Liderazgo Transformacional'],
+  2:['Matemáticas II','Química General II','Física General','Coaching Vocacional','Metodologías de Innovación y Creatividad'],
+  3:['Innovación y Emprendimiento en Ciencias'],
+  4:['Ecosistema Emprendedor y Proyectos de Innovación'],
+};
