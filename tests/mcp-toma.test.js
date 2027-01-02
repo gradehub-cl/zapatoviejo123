@@ -224,6 +224,15 @@ const OPINION = { disponible: true, total: 6, facilidad: 2.4, recomiendan_de_10:
     r = await pedir('guardar_plan', { plan: 'Plan A', secciones: [sec('FIS1514', 2)] });
     assert.match(r.avisos[0], /ya no está en la oferta/); cambio = bandeja[1].contenido; assert.equal(cambio.plan.id, 'a'); assert.match(cambio.base, /FIS1514201\|ICS1513999/); assert.equal(cambio.plan.ramos[1].nrc, 999);
     r = await guardar({ secciones: [sec('MAT1620', 1), sec('FIS1514', 1)] }); assert.match(r.error, /topan clases.*lunes/); assert.equal(bandeja.length, 2);
+    // Lo marcado «No voy» y los ajustes del plan siguen ahí; un ajuste que el cambio contradice, no.
+    { const planA = ESTADO.uc.horariosGuardados[0], ramo = (sigla, seccion, nrc) => ({ sigla, nombre: sigla, seccion, nrc, profesores: [] }), cla = (sigla, modulo, mas) => ['L', 'W'].map(dia => ({ sigla, dia, modulo, tipo: 'CLAS', fijo: true, ...mas })), antesBandeja = bandeja;
+      ESTADO.uc.horariosGuardados = [planA, { ...planA, id: 'n', nombre: 'Con no voy', ramos: [ramo('MAT1620', 1, 101), ramo('FIS1514', 1, 201)], diasLibres: ['W'], bloques: [...cla('MAT1620', 2), { sigla: 'MAT1620', dia: 'V', modulo: 2, tipo: 'CLAS', fijo: true }, ...cla('FIS1514', 2, { noVoy: true })], ajustes: { desde: 2, hasta: 6, bloqueos: ['V2', 'M8'], fijas: { FIS1514: { nrc: 201 }, MAT1620: { nrc: 101 } }, campus: ['San Joaquín'], acepta: { FIS1514: { cat: 'no' } } } }]; bandeja = [];
+      r = await pedir('ver_planes', { plan: 'Con no voy' }); assert.equal(r.topes, undefined); assert.deepEqual(r.ramos[1].marcoQueNoVaA, ['la cátedra']);
+      r = await pedir('guardar_plan', { plan: 'Con no voy', nombre: 'Renombrado' }); assert.equal(r.guardado, 'Renombrado', 'un tope al que no va no bloquea'); cambio = bandeja[0].contenido.plan;
+      assert(cambio.bloques.filter(b => b.sigla === 'FIS1514').every(b => b.noVoy) && !cambio.bloques.some(b => b.sigla === 'MAT1620' && b.noVoy)); assert.equal(cambio.diasFijos, 3); assert.deepEqual([cambio.ajustes.desde, cambio.ajustes.fijas.FIS1514, cambio.ajustes.campus], [2, { nrc: 201 }, ['San Joaquín']]);
+      bandeja = []; await pedir('guardar_plan', { plan: 'Con no voy', secciones: [sec('MAT1620', 2)] }); cambio = bandeja[0].contenido.plan;
+      assert.deepEqual(cambio.ajustes, { desde: 2, hasta: 6, bloqueos: ['V2', 'M8'], fijas: { FIS1514: { nrc: 201 } }, acepta: { FIS1514: { cat: 'no' } } }); assert(cambio.bloques.filter(b => b.sigla === 'FIS1514').every(b => b.noVoy));
+      ESTADO.uc.horariosGuardados = [planA]; bandeja = antesBandeja; }
     r = await guardar({ secciones: [sec('MAT1620', 1), sec('FIS1514', 1)], aceptaTopes: true }); assert.equal(r.guardado, 'Plan B'); assert(r.topes.length);
     await guardar({ secciones: [sec('FIL188', 1)] });
     for (const [x, texto] of [[{ secciones: [sec('FIL188', 1)] }, /4 planes/], [{}, /secciones/], [{ plan: 'Plan Z', secciones: [sec('FIL188', 1)] }, /No encontré ese plan/], [{ plan: 'Plan A', quitar: ['FIS1514', 'ICS1513'] }, /sin ramos/],

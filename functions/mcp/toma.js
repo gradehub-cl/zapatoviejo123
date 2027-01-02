@@ -135,7 +135,7 @@ const nombresDias = c => Object.fromEntries(c.a.DIAS_HORARIO.map(([k, n]) => [k,
 // Un día que solo tiene ayudantía no cuenta como día de clases para el motor, pero la
 // persona igual va: se dice aparte.
 function diasDe(c, bloques) {
-  const nombres = nombresDias(c), de = f => c.a.DIAS_HORARIO.map(([k]) => k).filter(k => bloques.some(b => b.dia === k && f(b))).map(k => nombres[k]);
+  const nombres = nombresDias(c), de = f => c.a.DIAS_HORARIO.map(([k]) => k).filter(k => bloques.some(b => b.dia === k && !b.noVoy && f(b))).map(k => nombres[k]);
   const clases = de(b => b.fijo !== false), todos = de(() => true), solo = todos.filter(d => !clases.includes(d));
   return { diasConClases: clases.length, dias: clases, ...(solo.length ? { diasSoloConAyudantia: solo, diasEnTotal: todos.length } : {}) };
 }
@@ -146,6 +146,20 @@ function cuposDe(c, fila) {
     cupos: x.libres, ...(x.total !== null ? { cuposTotales: x.total } : {}),
     ...(x.reservas.length ? { cuposReservados: x.reservas.slice(0, 8).map(r => `${r.detalle}: ${r.disponibles}`), ...(x.alDia ? {} : { reservasSinRestar: true }) } : {}),
   };
+}
+// A qué marcó que no va en un plan («¿A qué vas a ir?»): no suma días ni choca.
+function noVaDe(c, bloques, sigla) { return unicos(bloques.filter(b => b.noVoy && b.sigla === sigla).map(b => NOMBRE_TOPE[c.a.armadorTipoTope(b)])); }
+function conNoVa(c, bloques, sigla) { const x = noVaDe(c, bloques, sigla); return x.length ? { marcoQueNoVaA: x } : {}; }
+// Lo que había pedido para ese plan, sin lo que el cambio nuevo contradice: si no, al
+// tocarlo en la app se volvería a mover la sección que acaba de pedir.
+function ajustesTrasCambio(ajustes, bloques, siglas, cambian) {
+  const a = { ...ajustes }, va = bloques.filter(b => b.fijo && !b.noVoy);
+  if (va.some(b => b.modulo < a.desde)) delete a.desde;
+  if (va.some(b => b.modulo > a.hasta)) delete a.hasta;
+  if (Array.isArray(a.bloqueos)) a.bloqueos = a.bloqueos.filter(k => !va.some(b => b.dia + b.modulo === k));
+  if (a.fijas) a.fijas = Object.fromEntries(Object.entries(a.fijas).filter(([s]) => siglas.includes(s) && !cambian.includes(s)));
+  if (cambian.length) { delete a.campus; delete a.formato; }
+  return a;
 }
 // De cuándo son los cupos. Una lectura vieja no se dice en presente.
 function lecturaDe(c, filas) {
@@ -709,13 +723,13 @@ async function verPlanes(args, c) {
   const salida = resumen(g);
   salida.ramos = salida.ramos.map((r, i) => {
     const f = filas.find(y => Number(y.nrc) === Number(r.nrc)), guardado = g.ramos[i];
-    return { ...r, ...(guardado.profesores && guardado.profesores.length ? { profesores: guardado.profesores } : {}), horario: horarioTexto(c, bloques.filter(b => b.sigla === r.sigla), modulos),
+    return { ...r, ...(guardado.profesores && guardado.profesores.length ? { profesores: guardado.profesores } : {}), horario: horarioTexto(c, bloques.filter(b => b.sigla === r.sigla), modulos), ...conNoVa(c, bloques, r.sigla),
       ...(conCupos ? (f ? cuposDe(c, f) : { yaNoEstaEnLaOferta: true }) : {}),
       ...(guardado.otras && guardado.otras.length ? { mismoHorario: guardado.otras } : {}), ...(guardado.planB && guardado.planB.length ? { siSeLlena: guardado.planB } : {}) };
   });
   const orden = conCupos ? c.a.optimizarApuro(filas, { ramos: g.ramos.map(r => ({ sigla: r.sigla, secciones: [{ nrc: r.nrc }] })) }, { turno: turnoDe(c) }).map(x => x.sigla).filter(s => !(g.inscritos || []).includes(s)) : [];
   const link = linkDe(c, g.periodo, g.ramos, bloques);
-  const topes = unicos(g.ramos.flatMap((r, i) => topesTexto(c, c.a.optTopesCon(bloques.filter(b => b.sigla === r.sigla), bloques.filter(b => g.ramos.slice(i + 1).some(o => o.sigla === b.sigla))), modulos, r.sigla)));
+  const va = bloques.filter(b => !b.noVoy), topes = unicos(g.ramos.flatMap((r, i) => topesTexto(c, c.a.optTopesCon(va.filter(b => b.sigla === r.sigla), va.filter(b => g.ramos.slice(i + 1).some(o => o.sigla === b.sigla))), modulos, r.sigla)));
   return { ...salida, ...diasDe(c, bloques), ...(topes.length ? { topes } : {}), ...lecturaDe(conCupos ? c : { ...c, oferta: null }, filas), ...(orden.length ? { inscribirEnEsteOrden: orden } : {}), proximaToma: toma, ...(link ? { link } : {}) };
 }
 
@@ -741,6 +755,7 @@ async function guardarPlan(args, c) {
   if (orden.length > MAX_RAMOS) falla(`Hasta ${MAX_RAMOS} ramos por plan.`);
 
   const filas = await ofertaDe(c, periodo, orden), avisos = [];
+  const noVa = new Set((viejo ? viejo.bloques : []).filter(b => b.noVoy).map(b => b.sigla + c.a.armadorTipoTope(b)));
   const partes = orden.map(sigla => {
     const p = pedidas.find(y => y.sigla === sigla), ya = antes.find(r => r.sigla === sigla), q = p ? p.x : ya;
     const f = filas.find(y => y.sigla === sigla && (q.nrc != null ? Number(y.nrc) === Number(q.nrc) : Number(y.seccion) === Number(q.seccion)));
@@ -754,22 +769,23 @@ async function guardarPlan(args, c) {
     return {
       ramo: { sigla, nombre: c.a.proximoNombreLimpio(f.nombre), seccion: Number(f.seccion), nrc: Number(f.nrc), profesores: (f.profesores || []).slice(0, 3),
         otras: filas.filter(y => y.sigla === sigla && y !== f && c.a.armadorCupos(y).libres !== 0 && clave(y) === clave(f)).slice(0, 5).map(y => ({ seccion: Number(y.seccion), nrc: Number(y.nrc) })) },
-      bloques: h.bloques.map(b => ({ sigla, dia: b.dia, modulo: b.modulo, tipo: b.tipo, fijo: b.fijo })),
+      bloques: h.bloques.map(b => ({ sigla, dia: b.dia, modulo: b.modulo, tipo: b.tipo, fijo: b.fijo, ...(noVa.has(sigla + c.a.armadorTipoTope(b)) ? { noVoy: true } : {}) })),
     };
   });
-  const bloques = partes.flatMap(x => x.bloques), encima = (soloClases) => unicos(partes.flatMap((x, i) => topesTexto(c, c.a.optTopesCon(x.bloques, partes.slice(i + 1).flatMap(y => y.bloques)).filter(t => soloClases === (t.suyo !== 'ayu' && t.tipo !== 'ayu')), modulos, x.ramo.sigla)));
+  const bloques = partes.flatMap(x => x.bloques), va = x => x.bloques.filter(b => !b.noVoy), encima = (soloClases) => unicos(partes.flatMap((x, i) => topesTexto(c, c.a.optTopesCon(va(x), partes.slice(i + 1).flatMap(va)).filter(t => soloClases === (t.suyo !== 'ayu' && t.tipo !== 'ayu')), modulos, x.ramo.sigla)));
   const chocan = encima(true), topes = encima(false);
   if (chocan.length && args.aceptaTopes !== true) falla(`No lo guardé porque topan clases: ${chocan.join('; ')}. Si la persona lo quiere igual, repite con «aceptaTopes» en true.`);
   const alternativas = c.a.armadorAlternativas(filas, { ramos: partes.map(x => ({ sigla: x.ramo.sigla, secciones: [x.ramo, ...x.ramo.otras] })), bloques }, {});
-  const porDia = c.a.DIAS_HORARIO.map(([d]) => [...new Set(bloques.filter(b => b.dia === d && b.fijo).map(b => b.modulo))].sort((x, y) => x - y)).filter(m => m.length);
+  const porDia = c.a.DIAS_HORARIO.map(([d]) => [...new Set(bloques.filter(b => b.dia === d && b.fijo && !b.noVoy).map(b => b.modulo))].sort((x, y) => x - y)).filter(m => m.length);
   const libre = () => 'Plan ' + c.a.PROXIMO_LETRAS_PLAN.find(l => !planesDe(c).some(g => plano(g.nombre) === 'plan ' + l.toLowerCase()));
   const cambio = {
     plan: {
       id: viejo ? viejo.id : 'ag' + crypto.randomUUID().replace(/-/g, ''), nombre: nombre || (viejo ? viejo.nombre : libre()), periodo, creado: new Date(c.io.ahora).toISOString(),
       // Un día libre guardado que ahora tiene clases dejó de serlo.
-      diasLibres: (viejo ? viejo.diasLibres : []).filter(d => !bloques.some(b => b.fijo && b.dia === d)),
+      diasLibres: (viejo ? viejo.diasLibres : []).filter(d => !bloques.some(b => b.fijo && !b.noVoy && b.dia === d)),
       ramos: partes.map(x => ({ ...x.ramo, ...(alternativas[x.ramo.sigla] ? { planB: alternativas[x.ramo.sigla].map(o => ({ seccion: o.secciones[0].seccion, nrc: o.secciones[0].nrc, cuando: c.a.proximoCuandoTexto(o.bloques) })) } : {}) })),
       bloques, diasFijos: porDia.length, ventanas: porDia.reduce((t, m) => t + m[m.length - 1] - m[0] + 1 - m.length, 0),
+      ...(viejo && viejo.ajustes ? { ajustes: ajustesTrasCambio(viejo.ajustes, bloques, orden, cambian) } : {}),
     },
     // La firma es la del plan que tiene la app, no la de un cambio que aún no recoge.
     base: viejo ? (c.enApp.some(g => g.id === viejo.id) ? c.a.planFirma(c.enApp.find(g => g.id === viejo.id)) : null) : null,
@@ -786,7 +802,7 @@ async function guardarPlan(args, c) {
   const link = linkDe(c, periodo, cambio.plan.ramos, bloques);
   return {
     guardado: cambio.plan.nombre, periodo: nombrePeriodo(periodo), ...(viejo ? { antes: { nombre: viejo.nombre, secciones: antes.map(y => ({ ramo: y.sigla, nrc: y.nrc })) } } : {}),
-    ramos: cambio.plan.ramos.map(y => ({ sigla: y.sigla, nombre: y.nombre, seccion: y.seccion, nrc: y.nrc, horario: horarioTexto(c, bloques.filter(b => b.sigla === y.sigla), modulos) })),
+    ramos: cambio.plan.ramos.map(y => ({ sigla: y.sigla, nombre: y.nombre, seccion: y.seccion, nrc: y.nrc, horario: horarioTexto(c, bloques.filter(b => b.sigla === y.sigla), modulos), ...conNoVa(c, bloques, y.sigla) })),
     ...diasDe(c, bloques), ventanas: cambio.plan.ventanas, ...(chocan.length || topes.length ? { topes: [...chocan, ...topes] } : {}), ...(avisos.length ? { avisos } : {}), ...lecturaDe(c, filas), ...(link ? { link } : {}),
     nota: 'Aparece en sus planes al abrir GradeHub con la última versión, con aviso y «Deshacer». Di los «topes» y «avisos». Para volver atrás, usa guardar_plan con lo de «antes». No inscribe: eso es en el portal de su universidad.',
   };

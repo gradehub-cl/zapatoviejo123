@@ -28,7 +28,7 @@ const plan=(id,nombre,nrc,mas={})=>({id,nombre,periodo:'2027-1',creado:'2027-01-
   await db.close();
 
   const avisos=[],c=vm.createContext({currentUser:{id:'u'},S:{horariosGuardados:[]},resueltas:[],pintado:0,showToast:(t,e,a)=>avisos.push({t,a}),save(){},proximoRepintarPlanes(){c.pintado++;}});
-  vm.runInContext([pieza('src/app/persistencia-y-normalizacion.js','function siglaRamoValida'),pieza('src/app/persistencia-y-normalizacion.js','function copiarHorariosGuardados'),pieza('src/app/proximo-semestre.js','const PROXIMO_MAX_GUARDADOS'),pieza('src/app/proximo-semestre.js','const PROXIMO_LETRAS_PLAN'),
+  vm.runInContext([pieza('src/app/persistencia-y-normalizacion.js','function siglaRamoValida'),pieza('src/app/persistencia-y-normalizacion.js','function copiarHorariosGuardados'),pieza('src/app/persistencia-y-normalizacion.js','function ajustesDePlan'),pieza('src/app/proximo-semestre.js','const PROXIMO_MAX_GUARDADOS'),pieza('src/app/proximo-semestre.js','const PROXIMO_LETRAS_PLAN'),
     'function proximoGuardados(){return S.horariosGuardados;}function propuestaYaAplicada(){return false;}function guardarPropuestaAplicada(id){resueltas.push(id);}',...['function planFirma','function planConAgente','const planesAgenteAvisados','function guardarPlanesAgente'].map(i=>pieza('src/hojas/planes-agente.js',i))].join('\n'),c);
   let cuenta='u';const llega=(...xs)=>{avisos.length=0;c.resueltas.length=0;c.guardarPlanesAgente(xs.map((x,i)=>({id:'f'+i,tipo:'plan',evaluaciones:x})),cuenta);return avisos;},planes=()=>JSON.parse(JSON.stringify(c.S.horariosGuardados));
   const firma=id=>c.planFirma(c.S.horariosGuardados.find(x=>x.id===id));

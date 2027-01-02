@@ -82,6 +82,7 @@ function armar() {
     pieza('src/app/proximo-semestre.js', 'const PROXIMO_LETRAS_PLAN'),
     pieza('src/app/persistencia-y-normalizacion.js', 'function siglaRamoValida'),
     pieza('src/app/persistencia-y-normalizacion.js', 'function copiarHorariosGuardados'),
+    pieza('src/app/persistencia-y-normalizacion.js', 'function ajustesDePlan'),
     pieza('src/hojas/planes-agente.js', 'function planFirma'),
     pieza('src/hojas/planes-agente.js', 'function planConAgente'),
     pieza('src/app/compartir-horario.js', 'const URL_HORARIO'),
