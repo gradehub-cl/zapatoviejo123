@@ -51,5 +51,49 @@ Los PDF están en `ulima.edu.pe/sites/default/files/career/files/`.
 - **Civil e Industrial**: «Lenguaje y Comunicación II» va sin código, porque su
   plan imprime 6505 y las demás carreras 6511.
 - **Civil, Sistemas y Psicología** no se pudieron cruzar con totales por ciclo.
-- Alguien que entró con un plan anterior ve el vigente: la malla no distingue
-  año de ingreso todavía.
+- Alguien que entró con un plan anterior ve el vigente.
+
+## PUCP (`pepucp`), leída el 2-1-2027
+
+- **Ciencias e Ingeniería, ingreso hasta 2026** (16 carreras, ciclos 1 a 10):
+  ciclos 1 a 4 de [Estudios Generales Ciencias](https://estudios-generales-ciencias.pucp.edu.pe/informacion-academica/plan-de-estudios/)
+  (`PE_<carrera>_26.pdf`) y 5 a 10 de la
+  Facultad (`<CARRERA>_ppee_FCI-2026-2.pdf`). Los ciclos 5 a 10 se leyeron dos
+  veces por separado y calzan en códigos, ciclo y créditos.
+- **Ingreso desde 2027** (15 carreras): solo los ciclos 1 a 4, sin
+  prerrequisitos, porque la PUCP no publica más todavía. Cada quien ve el plan de su año de ingreso.
+- **Derecho**: [plan vigente](https://facultad-derecho.pucp.edu.pe/wp-content/uploads/2026/04/plan-de-estudios-2015-1.modificado-vigente.pdf),
+  ciclos 5 a 12. Los cuatro primeros son de Estudios Generales Letras.
+- **Estudios Generales Letras** no tiene malla: se eligen cursos por área. Sus
+  carreras se pueden elegir, sin cursos sugeridos. La lista sale del
+  [folleto de admisión 2026-1](https://admision.pucp.edu.pe/sites/default/files/2025-05/PDF-Lista-de-carreras-2026-1.pdf).
+  Faltan Arte y Diseño y Artes Escénicas; Arquitectura va sin malla, porque su
+  plan no se pudo leer bien.
+- En los prerrequisitos, `[curso]` del plan es «antes o a la vez» y `(curso)` es
+  «cursado con 8 o más». Quedan como texto, no como orden.
+
+## UPC (`peupc`), leída el 2-1-2027
+
+66 carreras presenciales de
+[sus mallas](https://www.upc.edu.pe/transparencia-upc/mallas-curriculares/).
+Los créditos suman lo impreso en las 66. Pendientes:
+
+- Enfermería, Medicina y Contabilidad y Finanzas traen nombres que la fuente
+  imprime cortados («Integración de Sistemas D»). Quedaron así.
+- Dos códigos repetidos en cursos distintos (Odontología y Traducción, Chino) van
+  sin código.
+- 15 prerrequisitos que la fuente pone en el mismo ciclo o después quedan como
+  «antes o a la vez».
+
+## UTP (`peutp`), leída el 2-1-2027
+
+50 carreras presenciales de los planes 2026 de
+[su página de transparencia](https://www.utp.edu.pe/transparencia/curricula-pregrado).
+La UTP no publica códigos ni prerrequisitos. Van sin malla Ingeniería Textil y de
+Confecciones (la suma no da el total impreso) y Administración Hotelera y de
+Turismo (el PDF no muestra el ciclo 1).
+
+## Fuera a propósito
+
+La Universidad del Pacífico y la USIL piden en su `robots.txt` que Claude no lea
+su sitio, así que no se leyeron sus planes.
