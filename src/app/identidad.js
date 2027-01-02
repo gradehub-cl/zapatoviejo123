@@ -41,12 +41,14 @@ function universidadCompartida(tenant){
 
 // Universidades que se ofrecen al elegir. Una oculta sigue apareciendo si el
 // estudiante ya la tiene seleccionada, para no dejarlo sin su opción actual.
-function tenantsVisibles(actual,consulta=''){
+function tenantsVisibles(actual,consulta='',pais=null){
   const q=normalizarBusquedaUniversidad(consulta),palabras=q.split(' ').filter(Boolean);
   // «Otra institución» (alFinal) siempre al final y siempre a la vista, también
   // cuando la búsqueda no encuentra nada: es la salida de quien no está.
   return Object.entries(TENANTS).filter(([code,cfg])=>{
-    if(code!==actual&&cfg.oculto)return false;
+    if(pais&&paisDeTenant(code)!==pais)return false;
+    // Con la cuenta ya en un país escondido se ven todas las de ese país.
+    if(cfg.oculto&&code!==actual&&!(PAISES[pais]?.oculto&&paisDeTenant(actual)===pais))return false;
     if(!palabras.length||cfg.alFinal)return true;
     const nombres=normalizarBusquedaUniversidad([code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].join(' '));
     return palabras.every(p=>nombres.includes(p));
@@ -106,9 +108,47 @@ function setFondo(fondo){
 // Perú tiene sus palabras, feriados y hora en peru.js. Se baja solo si la
 // universidad (la de la cuenta, o la que se está eligiendo al entrar) es de allá.
 function paisDeTenant(t){return Object.prototype.hasOwnProperty.call(TENANTS,t)&&TENANTS[t].pais||'cl';}
+// Con un solo país abierto no se pregunta. El de la cuenta se ofrece siempre.
+function paisesVisibles(actual){return Object.keys(PAISES).filter(p=>!PAISES[p].oculto||p===paisDeTenant(actual));}
+let obPais=null,obAprueba=null;
+// Parte en el país de la hora del teléfono; manda lo que la persona toque.
+function paisOnboarding(){
+  if(selectedTenant)return paisDeTenant(selectedTenant);
+  if(obPais)return obPais;
+  let zona='';try{zona=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}
+  return zona==='America/Lima'&&paisesVisibles().includes('pe')?'pe':'cl';
+}
+// Una fila de opciones que se excluyen: país o nota para aprobar.
+function pintarOpciones(caja,titulo,opciones,actual,elegir,ayuda=''){
+  if(!caja)return;
+  const foco=caja.contains?.(document.activeElement);
+  caja.hidden=!opciones.length;caja.innerHTML='';
+  if(!opciones.length)return;
+  const rotulo=document.createElement('p');rotulo.className='opciones-titulo';rotulo.textContent=titulo;
+  const fila=document.createElement('div');fila.className='opciones-fila';
+  fila.setAttribute('role','group');fila.setAttribute('aria-label',titulo);
+  opciones.forEach(([valor,texto])=>{
+    const b=document.createElement('button'),sel=valor===actual;
+    b.type='button';b.className='sem-btn'+(sel?' sel':'');b.textContent=texto;
+    b.setAttribute('aria-pressed',String(sel));b.onclick=()=>elegir(valor);
+    fila.appendChild(b);if(sel&&foco)setTimeout(()=>b.focus({preventScroll:true}));
+  });
+  caja.appendChild(rotulo);caja.appendChild(fila);
+  if(ayuda){const p=document.createElement('p');p.className='universidad-busqueda-ayuda';p.textContent=ayuda;caja.appendChild(p);}
+}
+function pintarPaises(caja,tenant,actual,elegir){
+  const v=paisesVisibles(tenant);
+  pintarOpciones(caja,'País',v.length>1?v.map(p=>[p,PAISES[p].nombre]):[],actual,elegir);
+}
+function apruebaDePartida(tenant){return GH_REGLAS_NOTA_POR_TENANT[tenant]?.sin_confirmar?GH_REGLAS_NOTA_POR_TENANT[tenant].passing_grade:null;}
+function pintarAprueba(caja,tenant,actual,elegir){
+  const parte=apruebaDePartida(tenant);
+  pintarOpciones(caja,'¿Con cuánto apruebas un curso?',parte===null?[]:[10,11,12,13,14].map(n=>[n,String(n)]),actual??parte,elegir,
+    'No tenemos confirmado el reglamento de tu universidad. Si no es '+parte+', cámbialo.');
+}
 function ajustarPais(){
   const eligiendo=document.getElementById('screen-onboard')?.classList?.contains('active');
-  const peru=()=>paisDeTenant(eligiendo?selectedTenant:S.tenant)==='pe';
+  const peru=()=>(eligiendo?paisOnboarding():paisDeTenant(S.tenant))==='pe';
   if(peru())cargarBundleDiferido('peru.js').then(ok=>{if(ok)activarPeru(peru());});
   else if(bundleDiferidoCargado('peru.js'))activarPeru(false);
 }

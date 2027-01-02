@@ -770,6 +770,8 @@ function normalize(data) {
   data.userName = data.userName || '';
   // Apellido (2026-11-18): las cuentas anteriores no lo tienen y quedan vacías.
   data.userApellido = typeof data.userApellido === 'string' ? data.userApellido.replace(/\s+/g,' ').trim().slice(0, 60) : '';
+  // Con cuánto se aprueba, si su universidad no está confirmada. Sin él, no se escribe.
+  if(!(typeof data.notaAprueba==='number'&&data.notaAprueba>0&&data.notaAprueba<20))delete data.notaAprueba;
   // Lo que el estudiante DECLARÓ que estudia. Es lo único que hay cuando su
   // carrera no tiene malla, y es el dato que dice qué malla construir después.
   data.carreraNombre = typeof data.carreraNombre === 'string' && data.carreraNombre.trim()

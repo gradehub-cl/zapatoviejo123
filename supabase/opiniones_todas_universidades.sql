@@ -30,7 +30,7 @@ begin;
 create or replace function public.opiniones_tenant_valido(p_tenant text)
 returns boolean language sql immutable set search_path='' as $$
  -- «otra» junta cuentas de universidades distintas: sus ramos no se mezclan.
- select p_tenant is not null and p_tenant <> 'otra' and (p_tenant = any (array['uc','fen','uai','uandes','udd','udp','unab'])
+ select p_tenant is not null and p_tenant not in ('otra','peotra') and (p_tenant = any (array['uc','fen','uai','uandes','udd','udp','unab'])
   or p_tenant = any (public.universidades_basicas()));
 $$;
 revoke all on function public.opiniones_tenant_valido(text) from public,anon;

@@ -83,7 +83,8 @@ const TOPES={
   // +0,4 KB (2-1-2027): pide peru.js, los feriados y la hora del país.
   // +0,4 KB (02-01-2027): a qué no va (`noVoy`) en la grilla, los planes guardados y la
   // semana que se carga; el plan a mano lo usa sin el optimizador. main estaba en 358,1.
-  'app.js':358.6*KB,
+  // +0,6 KB (2-1-2027): elegir país y con cuánto se aprueba, al entrar y en Ajustes.
+  'app.js':359.2*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -236,7 +237,8 @@ const TOPES={
 // +0,7 KB (02-01-2027): lo mismo de app.js y render-agenda.js, las faltas por clase.
 // +0,5 KB (02-01-2027): lo mismo de app.js, a qué clases no va, y su estilo.
 // +2,3 KB (2-1-2027): lo mismo de data.js y sus reglas de nota en engine.js.
-const TOPE_AL_ABRIR=786.6*KB;
+// +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
+const TOPE_AL_ABRIR=787.4*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

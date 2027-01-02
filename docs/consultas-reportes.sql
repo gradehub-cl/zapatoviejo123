@@ -181,7 +181,8 @@ with
       ('peucal', 'U. de Ciencias y Artes de América Latina'),
       ('peudea', 'U. para el Desarrollo Andino'),
       ('peupch', 'U. Peruana Cayetano Heredia'),
-      ('otra', 'Otra institución')
+      ('otra', 'Otra institución'),
+      ('peotra', 'Otra institución de Perú')
   )
 select
   cr.id,
@@ -384,7 +385,8 @@ with
       ('peucal', 'U. de Ciencias y Artes de América Latina'),
       ('peudea', 'U. para el Desarrollo Andino'),
       ('peupch', 'U. Peruana Cayetano Heredia'),
-      ('otra', 'Otra institución')
+      ('otra', 'Otra institución'),
+      ('peotra', 'Otra institución de Perú')
   )
 select
   rp.id,

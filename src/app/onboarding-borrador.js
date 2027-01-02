@@ -12,7 +12,7 @@ function guardarBorradorOnboarding(){
   if(!document.getElementById('screen-onboard')?.classList.contains('active'))return;
   try{localStorage.setItem(CLAVE_BORRADOR_OB,JSON.stringify({uid,t:Date.now(),paso:obStep,primeroU:obOrdenUniversidadPrimero,
     nombre:campo('ob-name'),apellido:campo('ob-apellido'),generacion:obGeneracion,sem:selectedSem,semManual:obSemManual,verano:obVerano,
-    tenant:selectedTenant,carrera:selectedCarrera,carreraNombre:selectedCarreraNombre,ramos:obRamos,ramosKey:obRamosKey,variantes:obVarianteElegida}));}catch(e){}
+    tenant:selectedTenant,pais:obPais,aprueba:obAprueba,carrera:selectedCarrera,carreraNombre:selectedCarreraNombre,ramos:obRamos,ramosKey:obRamosKey,variantes:obVarianteElegida}));}catch(e){}
 }
 function leerBorradorOnboarding(){
   try{
@@ -32,7 +32,9 @@ function recuperarBorradorOnboarding(b){
   obGeneracion=Number.isInteger(b.generacion)?b.generacion:null;
   obSemManual=!!b.semManual;obVerano=!!b.verano;
   if(Number.isInteger(b.sem)&&b.sem>0)selectedSem=b.sem;
+  if(PAISES[b.pais]&&!PAISES[b.pais].oculto)obPais=b.pais;
   if(b.tenant&&TENANTS[b.tenant]){
+    obAprueba=Number.isFinite(b.aprueba)?b.aprueba:null;
     selectedTenant=b.tenant;selectedCarrera=b.carrera||null;selectedCarreraNombre=b.carreraNombre||null;
     obVarianteElegida=b.variantes||{};
     if(Array.isArray(b.ramos)&&b.ramosKey===claveObRamos()){obRamos=b.ramos;obRamosKey=b.ramosKey;obRamosPropios=true;}

@@ -249,6 +249,10 @@ for(const [id,short,nombreCompleto,alias,mono] of INSTITUTOS_CHILE){
   TENANTS[id]??={name,nombreCompleto,short,conArticulo:short,sinArticulo:true,alias,...(mono?{mono}:{}),registroBasico:true};
 }
 
+// Países que se pueden elegir al entrar. Con `oculto`, ni el país ni sus
+// universidades se ofrecen: Perú espera que un abogado vea su ley de datos
+// (Lucas, 2-1-2027). Para abrirlo basta con quitarlo acá, después del SQL.
+const PAISES={cl:{nombre:'Chile'},pe:{nombre:'Perú',oculto:true}};
 // Perú (Lucas, 2-1-2027: abrir el país completo en marzo). Van con `oculto`
 // hasta que un abogado revise la ley peruana de datos: nadie las ve al elegir,
 // pero funcionan para probar. Las reglas de nota están en
@@ -359,7 +363,7 @@ const UNIVERSIDADES_PERU=[
 ];
 for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_PERU){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
-  TENANTS['pe'+id]??={name,nombreCompleto,short,conArticulo:'la '+name,...(alias?{alias}:{}),...(mono?{mono}:{}),registroBasico:true,pais:'pe',oculto:true};
+  TENANTS['pe'+id]??={name,nombreCompleto,short,conArticulo:'la '+name,...(alias?{alias}:{}),...(mono?{mono}:{}),registroBasico:true,pais:'pe',oculto:!!PAISES.pe.oculto};
 }
 
 // Salida para quien no encuentra su institución (de otro país, un CFT chico):
@@ -369,3 +373,5 @@ for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_PERU){
 // Mezcla instituciones, así que no se compara contra «su universidad» (Wrapped).
 TENANTS.otra??={name:'Otra institución',nombreCompleto:'Otra institución',short:'Otra',conArticulo:'tu institución',sinArticulo:true,
   alias:['otra','no aparece','extranjera'],registroBasico:true,alFinal:true};
+// La misma salida para un instituto peruano, con notas de 0 a 20.
+TENANTS.peotra??={...TENANTS.otra,name:'Otra institución de Perú',pais:'pe',oculto:!!PAISES.pe.oculto};
