@@ -215,6 +215,7 @@
     "src/optimizador/pruebas.js",
     "src/optimizador/ofg.js",
     "src/optimizador/opciones.js",
+    "src/optimizador/area.js",
     "src/optimizador/fin-de-archivo.js"
   ],
   "peru.js": [

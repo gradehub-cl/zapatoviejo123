@@ -6,6 +6,7 @@
 // de los OFG por área o de los ramos que ya estaban.
 function optNombreUnidad(sigla,p=_proximo){
   const u=proximoUnidades(p).find(x=>x.includes(sigla));
+  if(u?.area)return optAreaNombre(u.area);
   return u&&u.length>1?`uno entre ${proximoLista(u)}`:sigla;
 }
 function optListaHTML(fila){
@@ -22,11 +23,11 @@ function optListaHTML(fila){
   };
   // El que se está llenando va primero, junto al buscador.
   const mio=p.armando?p.ramos.filter(r=>r.o===p.armando).map(r=>r.sigla):[];
-  return (p.armando?grupo(p.armando,mio):'')+proximoUnidades(p).filter(u=>!p.armando||!mio.includes(u[0])).map(u=>u.length>1?grupo(ramo(u[0]).o,u):fila(ramo(u[0]))).join('');
+  return (p.armando?grupo(p.armando,mio):'')+proximoUnidades(p).filter(u=>!u.area&&(!p.armando||!mio.includes(u[0]))).map(u=>u.length>1?grupo(ramo(u[0]).o,u):fila(ramo(u[0]))).join('')+(p.areas.length?optAreaListaHTML(fila,p):'');
 }
 function optOpcionesHTML(p=_proximo){
   return p.armando||!p.ramos.length||proximoSinOferta()?''
-    :`<div class="opt-varios"><button type="button" class="btn-cancel" data-opt-grupo="nuevo">Agregar un ramo con opciones</button><p class="px-nota">Pon varios, por ejemplo tres OFG, y te armamos el mejor horario con uno de ellos.</p></div>`;
+    :`<div class="opt-varios"><button type="button" class="btn-cancel" data-opt-grupo="nuevo">Agregar un ramo con opciones</button><p class="px-nota">Pon varios, por ejemplo tres OFG, y te armamos el mejor horario con uno de ellos.</p>${optAreaElegirHTML(p)}</div>`;
 }
 function optGrupoTocar(v){
   const p=_proximo,[que,x]=v.split('|'),o=Number(x),volver=proximoVuelta(PROXIMO_BORRADOR),antes=p.armando,suyos=p.ramos.filter(r=>r.o===o).length;

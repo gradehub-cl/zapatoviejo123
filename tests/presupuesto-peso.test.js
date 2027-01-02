@@ -87,7 +87,9 @@ const TOPES={
   // +1,7 KB (2-1-2027): los planes del armador se guardan solos, se editan en su lugar y
   // toman el nombre de su orden. Arrastrar y el menú van en hojas.js. main estaba en 358,6.
   // +0,6 KB (2-1-2027): elegir país y con cuánto se aprueba, al entrar y en Ajustes.
-  'app.js':361.6*KB,
+  // +0,4 KB (2-1-2027): «Un OFG de Artes» ocupa un lugar en la lista y en el borrador
+  // del armador, que se leen antes de que baje optimizador.js. main estaba en 361,5.
+  'app.js':362.1*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
@@ -133,7 +135,9 @@ const TOPES={
   // +0,5 KB (02-01-2027): «¿A qué vas a ir?»: a lo que no va no cuenta en la semana. Diferido.
   // +2,5 KB (02-01-2027): cuando no hay horario: con qué topa cada sección, cambios de a dos,
   // la malla al final y el traslado entre campus como tope. Diferido.
-  'optimizador.js':27*KB,
+  // +2 KB (2-1-2027): agregar un OFG por área (area.js), que prueba todos sus cursos.
+  // No pesa al abrir la app: se baja con el armador.
+  'optimizador.js':29*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
@@ -246,7 +250,8 @@ const TOPES={
 // +2,3 KB (2-1-2027): lo mismo de data.js y sus reglas de nota en engine.js.
 // +1,6 KB (2-1-2027): guardado automático de los planes del armador (app.js).
 // +0,8 KB (2-1-2027): lo mismo de app.js y su estilo.
-const TOPE_AL_ABRIR=789.9*KB;
+// +0,5 KB (2-1-2027): el OFG por área en el borrador del armador y su estilo.
+const TOPE_AL_ABRIR=790.4*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
