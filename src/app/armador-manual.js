@@ -93,8 +93,8 @@ function armadorManualEtiquetas(g){
   return b=>armadorManualCorto(porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla});
 }
 function armadorManualOrden(){return _manual.ramos.map(r=>r.sigla);}
-function armadorManualFirma(p=_manual){
-  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,r.nrc??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo,...(proximoNoVa(b)?['no']:[])]).sort()]);
+function armadorManualFirma(p=_manual,conNoVoy=true){
+  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,r.nrc??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo,...(conNoVoy&&proximoNoVa(b)?['no']:[])]).sort()]);
 }
 // Días con clase, ventanas (módulos libres entre dos clases del mismo día) y topes.
 function armadorManualResumen(bloques){
@@ -155,7 +155,7 @@ function armadorManualTraer(ramos,sigue=false){
     // Los que no tienen sigla no viajan al armador con oferta: siguen acá.
     _manual.ramos.push(...antes.ramos.filter(r=>!PROXIMO_SIGLA_RE.test(r.sigla)));
     const claves=new Set(_manual.ramos.map(r=>r.sigla));
-    Object.assign(_manual,{bloques:antes.bloques.filter(b=>claves.has(b.sigla)),guardado:antes.guardado,firma:antes.firma});
+    Object.assign(_manual,{bloques:antes.bloques.filter(b=>claves.has(b.sigla)),guardado:antes.guardado,firma:antes.firma,vista:antes.vista});
   }
   _manual.activo=_manual.ramos[0]?.sigla||null;
 }
@@ -412,6 +412,7 @@ function armadorManualPintar(){
   armadorManualPintarRamos();
   proximoPintarAjustes();
   armadorManualPintarGrilla();
+  armadorManualAutoguardar();
 }
 // Qué ajuste rompe un bloque puesto a mano: 'dia_libre', 'hora', 'bloqueo' o null.
 // Se marca y se avisa; no se prohíbe, porque la sección la elige la persona.
@@ -524,14 +525,14 @@ function armadorManualPintarGrilla(){
     armadorRecordar();
     return;
   }
-  zona.innerHTML=`${armadorManualFichasHTML()+guia+(activo?`<div class="am-seccion-zona am-sug-zona">${armadorManualSugerenciasHTML(activo)}</div>`:'')+elegirTipo}
+  armadorPintarCaja(zona,`${armadorManualFichasHTML()+guia+(activo?`<div class="am-seccion-zona am-sug-zona">${armadorManualSugerenciasHTML(activo)}</div>`:'')+elegirTipo}
     <div class="am-grilla-caja">${armadorManualGrillaHTML()}</div>
     ${sabado}
     ${avisos}
     ${acciones}
     ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
     ${activo?armadorManualDetalleHTML(activo):''}
-    ${fuente}`;
+    ${fuente}`);
   armadorManualPintarInscripcion(cambios?null:g);
   armadorRecordar();
 }
@@ -566,18 +567,47 @@ function armadorManualPlan(base){
     diasFijos:res.diasFijos,ventanas:res.ventanas,
   };
 }
-function armadorManualGuardar(){
+// Lo mismo que en el armador con secciones (proximoAutoguardar): cambiar algo prende
+// «Guardar» y al rato se guarda solo en el mismo plan.
+// «¿A qué vas a ir?» lo comparten todos los planes: que cambie mirando otro no
+// guarda nada en este (`vista` no lo cuenta); cambiarlo acá, sí.
+let _manualReloj=null;
+function armadorManualVista(){return armadorManualFirma(_manual,false);}
+function armadorManualSoltarReloj(){clearTimeout(_manualReloj);_manualReloj=null;}
+function armadorManualAutoguardar(){
+  armadorManualSoltarReloj();
+  const m=_manual,g=armadorManualGuardadoVisto();
+  if(!m.bloques.length||(m.vista||'')===armadorManualVista()||(g?m.firma===armadorManualFirma():proximoGuardados().length>=PROXIMO_MAX_GUARDADOS))return;
+  _manualReloj=setTimeout(()=>{
+    if(m!==_manual)return;
+    // Está escribiendo la sección o el NRC: se guarda cuando termine.
+    if(/^am-(seccion|nrc|renombrar)$/.test(document.activeElement?.id||'')){armadorManualAutoguardar();return;}
+    armadorManualGuardarPendiente();
+  },PROXIMO_AUTO_MS);
+}
+function armadorManualGuardarPendiente(){
+  if(!_manualReloj)return;
+  armadorManualSoltarReloj();
+  if(_manual.dueno!==proximoDueno()||_manual.tenant!==S.tenant)return;
+  const g=armadorManualGuardadoVisto();
+  if(g&&(g.inscritos||[]).some(s=>!_manual.ramos.some(r=>r.sigla===s))){_manual.vista=armadorManualVista();showToast('Sacaste un ramo que ya inscribiste. Si así quedó, toca Guardar.');return;}
+  armadorManualGuardar(true);
+}
+function armadorManualGuardar(solo=false){
+  armadorManualSoltarReloj();
   if(!_manual.bloques.length){showToast('Ubica al menos un ramo en la grilla');return;}
   const base=armadorManualGuardadoVisto();
   if(!base&&proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} planes, del A al D. Borra uno para guardar otro.`);return;}
   const limpio=copiarHorariosGuardados([armadorManualPlan(base)])[0];
   if(!limpio){showToast('No se pudo guardar este horario',true);return;}
+  if(!base||_manual.previo?.id!==base.id)_manual.previo=base;
   S.horariosGuardados=base?proximoGuardados().map(x=>x.id===base.id?limpio:x):[...proximoGuardados(),limpio];
   save();
-  _manual.guardado=limpio.id;_manual.firma=armadorManualFirma();
-  if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length,manual:true,cambio:!!base});
-  showToast(base?`«${limpio.nombre}» quedó al día`:`Guardado como «${limpio.nombre}»`);
-  if(!base&&window.horarioGuardado)horarioGuardado(limpio.id);
+  _manual.guardado=armaHorarioSel=limpio.id;_manual.firma=armadorManualFirma();_manual.vista=armadorManualVista();
+  if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length,manual:true,cambio:!!base,...(solo?{solo}:{})});
+  if(solo)anunciar(`Guardado en ${limpio.nombre}`);
+  else showToast(base?`«${limpio.nombre}» quedó al día`:`Guardado como «${limpio.nombre}»`);
+  if(!solo&&!base&&window.horarioGuardado)horarioGuardado(limpio.id);
   armadorManualPintar();
   armadorManualRefrescarPestana();
 }
@@ -592,10 +622,11 @@ function armadorManualCargar(g){
   _manual.bloques=(g.bloques||[]).filter(b=>validos.has(b.modulo)).map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.noVoy?b.tipo:b.fijo===false?'AYU':'CLAS',fijo:b.fijo!==false}));
   _manual.activo=_manual.ramos[0]?.sigla||null;
   _proximo.acepta=proximoAceptaDe(g,_proximo);
-  _manual.firma=armadorManualFirma();
+  _manual.firma=armadorManualFirma();_manual.vista=armadorManualVista();_manual.previo=null;
 }
 function armadorManualAbrirGuardado(id){
   armadorManualPreparar();
+  armadorManualGuardarPendiente();
   const g=proximoGuardados().find(x=>x.id===id);
   if(!g)return;
   if(!g.manual&&!proximoSoloManual()){proximoAbrirGuardado(id);return;}
@@ -616,6 +647,7 @@ function armadorManualVuelta(){
   }});
 }
 function armadorManualNuevo(){
+  armadorManualGuardarPendiente();
   const volver=armadorManualVuelta();
   _manual=armadorManualEstado(proximoDueno());
   _manual.nuevo=true;
@@ -651,10 +683,9 @@ function armadorManualBorrar(id){
   const g=proximoGuardados().find(x=>x.id===id);
   if(!g)return;
   showConfirm(`¿Borrar «${g.nombre}»?`,'Se borra de todos tus dispositivos. Tus ramos y notas no cambian.',()=>{
-    S.horariosGuardados=proximoGuardados().filter(x=>x.id!==id);
-    save();
+    armadorManualSoltarReloj();
+    proximoSacarPlan(g);
     _manual=armadorManualEstado(proximoDueno());
-    showToast('Horario borrado');
     armadorManualPintar();armadorManualRefrescarPestana();
   },{label:'Borrar',focusCancel:true});
 }
