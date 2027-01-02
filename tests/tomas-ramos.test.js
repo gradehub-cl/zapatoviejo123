@@ -81,6 +81,10 @@ chk('con 2026-2 sin archivar el 4 de enero sí', run(`tomasDisponible({ramos:[{i
 chk('con ramos en curso en julio (toma del 2.° semestre) sí', run(`tomasDisponible({ramos:[{id:'r'}]},julio)`) === true);
 chk('con una toma anotada en 45 días sí, aunque sea otro mes', run(`tomasDisponible({ramos:[{id:'r'}],tomasRamos:[{id:'t',fecha:'2026-11-20',hora:'09:00'}]},octubre)`) === true);
 chk('sin ramos ni historial (cuenta nueva) en enero no', run(`(()=>{entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;return r})()`) === false);
+const nueva = (periodo, cuando) => run(`(()=>{entre=false;proximoPeriodo=()=>'2027-1';const r=tomasDisponible({ramos:[],horariosGuardados:[{id:'p',nombre:'Plan A',periodo:'${periodo}',ramos:[{sigla:'MAT1'}],bloques:[]}]},${cuando});entre=true;proximoPeriodo=undefined;return r})()`);
+chk('cuenta nueva con un plan guardado: en la toma sí', nueva('2027-1', 'enero') === true);
+chk('cuenta nueva con un plan de otro semestre: no', nueva('2026-2', 'enero') === false);
+chk('cuenta nueva con plan, fuera de temporada: no', nueva('2027-1', 'octubre') === false);
 chk('en TAV en enero sí', run(`(()=>{S.verano={hasta:'2027-03-01'};enVerano=()=>true;entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;enVerano=()=>false;return r})()`) === true);
 chk('entre semestres sí', run(`tomasDisponible({ramos:[]})`) === true);
 chk('se pinta desde Inicio y decide tomasDisponible', /pintarTomasInicio\(\)/.test(leer('src/app/entre-semestres.js')));

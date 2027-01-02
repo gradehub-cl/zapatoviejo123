@@ -24,6 +24,8 @@ let _tomasFirmaAvisos=null;
 // temporada de toma: del 15 de diciembre a enero y en julio, o si hay una toma
 // anotada en los próximos 45 días. Antes se escondía justo esos días (revisión
 // de la toma 2027-1, 21-12): en TAV hasta el 1 de marzo.
+// Sin ramos ni semestres archivados (cuenta nueva) no sale, salvo que ya haya
+// guardado un plan: ahí está en la toma y el Plan A no aparecía en Inicio.
 const TOMAS_ANTICIPO_DIAS=45;
 // Con la inscripción oficial publicada, manda esa: en la UC cierra el 18 de enero.
 function tomasTemporada(fecha=new Date()){
@@ -41,7 +43,7 @@ function tomasDisponible(estado=S,ahora=Date.now()){
   if(prox&&prox.inicio.getTime()-ahora<=TOMAS_ANTICIPO_DIAS*864e5)return true;
   if(typeof yaCargoProximoSemestre==='function'&&yaCargoProximoSemestre(estado,new Date(ahora)))return false;
   const enCurso=(estado.ramos||[]).length>0||(typeof enVerano==='function'&&enVerano(new Date(ahora)));
-  return enCurso&&tomasTemporada(new Date(ahora));
+  return (enCurso||!!planParaTomas(estado))&&tomasTemporada(new Date(ahora));
 }
 function tomaInicio(t){
   const f=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t&&t.fecha||''),h=/^(\d{2}):(\d{2})$/.exec(t&&t.hora||'');

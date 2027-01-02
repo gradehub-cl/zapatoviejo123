@@ -518,12 +518,27 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
 // ── Un ramo que se conoce solo por el nombre ────────────────────────────────
 // Varias escuelas usan el mismo nombre y algunas siglas ya no se dictan: manda
 // la oferta. Con una sola sigla que tenga secciones se agrega; si no, elige.
+// Antes de preguntar se mira la tabla de «Planifica tu carrera»: a Enfermería le
+// toca la Fisiología BIO126E. Sin dato, o si no se dicta, se sigue preguntando.
+async function optSiglaDeMalla(nombre){
+  if(S.tenant!=='uc'||!S.carrera)return '';
+  if(typeof planSiglaPropia!=='function'&&!await Promise.race([cargarBundleDiferido('plan-carrera.js'),new Promise(f=>setTimeout(f,4000))]))return '';
+  const n=proximoMismoNombre(nombre),suyos=Object.values(mallaDeCarrera(S.tenant,S.carrera)||{}).flat().filter(x=>proximoMismoNombre(x)===n);
+  const siglas=new Set(suyos.map(x=>planSiglaPropia(x,S.tenant,S.carrera)?.[0]||''));
+  return siglas.size===1?[...siglas][0]:'';
+}
 async function optPorNombre(nombre){
   const plan=_proximo,periodo=proximoPeriodo(),cliente=proximoCliente();
   const caja=()=>document.getElementById('px-resultados');
   const poner=html=>{const c=caja();if(!c)return;c.innerHTML=c._html=html;c.scrollIntoView?.({block:'nearest'});};
   const aviso=t=>`<p class="px-sin" role="status">${t}</p>`,buscando=aviso(`Buscando las siglas de ${esc(nombre)}…`);
   poner(buscando);
+  // Escribió otra cosa, tocó otro ramo o cerró: esta respuesta ya no va.
+  const vigente=()=>plan===_proximo&&caja()?._html===buscando,secciones=s=>plan.secciones.get(periodo+'|'+s)||[];
+  const propia=await optSiglaDeMalla(nombre);
+  if(propia)await proximoCargarSecciones(plan,periodo,[propia]);
+  if(!vigente())return;
+  if(propia&&secciones(propia).length){poner('');proximoAgregar(propia,nombre);return;}
   const pedir=async filtro=>{
     const {data,error}=await proximoConEspera(cliente.from('catalogo_uc').select('sigla,nombre').or(filtro));
     if(error||!Array.isArray(data))throw 0;
@@ -539,10 +554,8 @@ async function optPorNombre(nombre){
   }catch(e){}
   const siglas=[...new Set([abreviado,...(filas||[])])].filter(s=>PROXIMO_SIGLA_RE.test(s||'')).slice(0,12);
   if(siglas.length)await proximoCargarSecciones(plan,periodo,siglas);
-  // Escribió otra cosa, tocó otro ramo o cerró: esta respuesta ya no va.
-  if(plan!==_proximo||caja()?._html!==buscando)return;
+  if(!vigente())return;
   if(!siglas.length){poner(aviso(filas?`No encontramos ${esc(nombre)} en el catálogo de la UC. Búscalo por la sigla que sale en tu malla.`:'No pudimos buscar ese ramo. Revisa tu conexión y toca de nuevo.'));return;}
-  const secciones=s=>plan.secciones.get(periodo+'|'+s)||[];
   const con=siglas.filter(s=>secciones(s).length).sort((a,b)=>secciones(b).length-secciones(a).length),lista=con.length?con:siglas;
   if(lista.length===1){poner('');proximoAgregar(lista[0],nombre);return;}
   poner(`<p class="px-sin" role="status">${con.length?`${lista.length} ramos se llaman ${esc(nombre)}. Elige la sigla que sale en tu malla.`:`No tenemos secciones de ${esc(nombre)} en ${esc(periodo)}. Estas son sus siglas.`}</p>`
