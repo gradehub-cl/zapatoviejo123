@@ -286,6 +286,14 @@ detrás. Contado el 2026-12-25 desde `src/data/` y
 no tienen carreras cargadas: la persona arma sus ramos a mano. «Ramos únicos»
 cuenta nombres distintos, escritos tal cual, en todas las mallas cargadas.
 
+**Una carrera sin malla funciona por consenso** (Lucas, 2-1-2027), en las
+universidades `registroBasico`: sus ramos cuentan como coordinados
+(`coordinacionRamo`, fuente `sin-malla`), así que con tres reportes iguales las
+ponderaciones entran solas, salvo que los reportes muestren que el ramo cambia por
+profesor. El buscador ofrece los ramos que ya armaron otros ahí
+(`ramos_de_universidad`). «Otra institución» junta lugares distintos y no
+comparte nada (`universidadCompartida`).
+
 Las pautas de cada universidad están en `PRESETS_POR_TENANT`
 (`src/data/pautas-por-universidad.js`). Las de la U. de Chile fuera de la FEN no:
 van por carrera en `PRESETS_UCHILE` (`src/data/uchile-pautas.js`) y se buscan por

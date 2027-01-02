@@ -687,7 +687,7 @@ function armadorManualConsensoDeFilas(filas){
   return mapa;
 }
 function armadorManualCargarConsenso(){
-  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!S.tenant)return;
+  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!universidadCompartida(S.tenant))return;
   const tabla=armadorManualTabla().clave,periodo=proximoPeriodo();
   if(!tabla||!periodo)return;
   const clave=[currentUser.id,S.tenant,tabla,periodo].join('|');

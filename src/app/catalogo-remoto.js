@@ -172,9 +172,42 @@ function ordenarAlAbrirBuscador(res,yaTengo){
   };
   return res.map((r,i)=>[orden(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 }
+// ─── RAMOS QUE YA ARMARON OTROS DE TU UNIVERSIDAD ───────────────────────────
+// 38 universidades y 5 institutos no tienen malla cargada: cada persona escribía sus
+// ramos a ciegas y el mismo ramo quedaba con varios nombres, así que sus
+// ponderaciones no se juntaban nunca. ramos_de_universidad
+// (supabase/ramos_de_universidad.sql) devuelve los nombres de los ramos con
+// ponderaciones reportadas, sin decir de quién; al elegir uno llegan como en
+// cualquier otro ramo. Sin la función o sin red, se escribe a mano como antes.
+const _ramosDeUniversidad=new Map(),_ramosDeUniversidadEnCurso=new Map();
+const RAMOS_UNIVERSIDAD_REINTENTO_MS=60*1000;
+let _ramosDeUniversidadPausa=0;
+function usaRamosDeUniversidad(tenant){return universidadCompartida(tenant)&&!!TENANTS[tenant].registroBasico;}
+function ramosDeUniversidad(tenant){return _ramosDeUniversidad.get(tenant)||null;}
+function cargarRamosDeUniversidad(tenant){
+  if(!usaRamosDeUniversidad(tenant)||_ramosDeUniversidad.has(tenant)||Date.now()<_ramosDeUniversidadPausa)return Promise.resolve(false);
+  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||typeof supabaseClient.rpc!=='function')return Promise.resolve(false);
+  if(_ramosDeUniversidadEnCurso.has(tenant))return _ramosDeUniversidadEnCurso.get(tenant);
+  const pedido=Promise.resolve(supabaseClient.rpc('ramos_de_universidad',{p_tenant:tenant})).then(r=>{
+    if(!r||r.error||!Array.isArray(r.data))throw new Error('sin ramos_de_universidad');
+    const vistos=new Set(),nombres=[];
+    // Texto escrito por otra persona: se limpia al entrar, como las evaluaciones.
+    for(const f of r.data){
+      const nombre=limpiarNombreAjeno(f&&f.ramo),clave=normRamo(nombre);
+      if(!clave||vistos.has(clave))continue;
+      vistos.add(clave);nombres.push(nombre);
+    }
+    _ramosDeUniversidad.set(tenant,nombres);
+    return nombres.length>0;
+  }).catch(()=>{_ramosDeUniversidadPausa=Date.now()+RAMOS_UNIVERSIDAD_REINTENTO_MS;return false;})
+    .finally(()=>_ramosDeUniversidadEnCurso.delete(tenant));
+  _ramosDeUniversidadEnCurso.set(tenant,pedido);
+  return pedido;
+}
 // El buscador cubre toda la universidad, no solo tu carrera: se piden las
 // mallas diferidas aunque la tuya venga en el archivo base (Ingeniería UC).
 function repintarAlCargarMallas(tenant,repintar,carrera=S.carrera){
+  cargarRamosDeUniversidad(tenant).then(hay=>{if(hay)repintar();});
   if(!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant)||(tenant==='fen'&&!usaMallaUchile(tenant,carrera)))return;
   cargarMallasUC(tenant).then(ok=>{if(ok)repintar();});
 }

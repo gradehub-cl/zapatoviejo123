@@ -144,7 +144,7 @@ const dificultadesRamo=new Map(),dificultadBreve=new Map();
 // Piso 3 (Lucas 17-12; 5 el 16-12, antes 10); manda ramo_finales_piso.
 const PISO_NOTAS_RAMO=3;
 async function cargarDificultadRamo(tenant,clave){
- if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
+ if(!universidadCompartida(tenant)||typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
  const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=dificultadesRamo.get(k);
  if(cache&&Date.now()-cache.hora<300000)return cache.promesa;
  const promesa=(async()=>{const {data,error}=await cliente.rpc('ramo_dificultad',{p_tenant:tenant,p_ramo_clave:clave});if(error)throw error;return currentUser?.id===cuenta&&supabaseClient===cliente?data:null;})();
@@ -218,7 +218,7 @@ function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
 // aprueban. Una sola llamada por tanda; lo que ya se pidió no se repite.
 function dificultadBreveDe(tenant,clave){const x=dificultadBreve.get(tenant+'|'+clave);return x&&x!=='pidiendo'?x:null;}
 async function asegurarDificultadBreve(tenant,claves,alLlegar){
- if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return;
+ if(!universidadCompartida(tenant)||typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return;
  const faltan=[...new Set(claves.filter(Boolean))].filter(c=>!dificultadBreve.has(tenant+'|'+c)).slice(0,30);
  if(!faltan.length)return;
  faltan.forEach(c=>dificultadBreve.set(tenant+'|'+c,'pidiendo'));

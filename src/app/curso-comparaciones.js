@@ -5,7 +5,7 @@ function consensoVigenteParaRamo(c,r){return c.periodo===periodoReporte(r)&&(c.s
 async function cargarConsenso(tenant,periodo,seccion=null){
   if(esCuentaProfesor())return null;
   tenant=tenant||S.tenant;periodo=periodo||periodoReporte(null);
-  if(!supabaseClient||!currentUser||!tenant)return null;
+  if(!supabaseClient||!currentUser||!universidadCompartida(tenant))return null;
   const key=claveCacheConsenso(tenant,periodo,seccion);
   if(_consensoPorTenant.has(key))return _consensoPorTenant.get(key);
   if(_consensoEnCurso.has(key))return _consensoEnCurso.get(key);
@@ -16,7 +16,10 @@ async function cargarConsenso(tenant,periodo,seccion=null){
       // Un reporte anterior al 2026-11-28 puede traer el número en arábigo: se lee
       // con la misma clave que claveReporte, esté o no aplicada la migración.
       const filas=(data||[]).map(f=>({...f,ramo_key:numeroFinalRomano(f.ramo_key)}));
-      _consensoPorTenant.set(key,filas);return filas;
+      // En el onboarding la nube aún no sabe de qué universidad es la cuenta y
+      // responde vacío: guardarlo dejaba sin consenso toda la primera sesión.
+      if(filas.length||S.onboardingDone)_consensoPorTenant.set(key,filas);
+      return filas;
     }catch(e){return null;}
   })();
   _consensoEnCurso.set(key,pedido);pedido.then(()=>_consensoEnCurso.delete(key));

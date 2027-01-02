@@ -161,11 +161,11 @@ function fechaCompartidaDeFila(f){const hora=HORA_RE.test(f.hora||'')?f.hora:nul
 const filaFechaCompartidaValida=f=>f&&FECHA_RE.test(f.fecha||'')&&Number.isSafeInteger(f.fecha_respaldos);
 // ¿Toca pedirlas (nunca se pidieron, cambió la cuenta o ya pasó el plazo)?
 function fechasCompartidasVencidas(){
-  if(typeof currentUser==='undefined'||!currentUser||!S.tenant)return false;
+  if(typeof currentUser==='undefined'||!currentUser||!universidadCompartida(S.tenant))return false;
   return _fechasCompartidasClave!==currentUser.id+'|'+S.tenant||Date.now()>=_fechasCompartidasHasta;
 }
 function cargarFechasCompartidas(){
-  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!S.tenant)return Promise.resolve(false);
+  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!universidadCompartida(S.tenant))return Promise.resolve(false);
   const clave=currentUser.id+'|'+S.tenant;
   if(_fechasCompartidasClave===clave&&(_fechasCompartidasPromesa&&Date.now()<_fechasCompartidasHasta))return _fechasCompartidasPromesa;
   // Otra cuenta o universidad: lo anterior no le sirve. Un refresco de la

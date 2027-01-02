@@ -159,6 +159,11 @@ function catalogRamosUniversidad(tenant,carreraPropia){
     const coordinado=ramoCoordinado({nombre,origen:{tenant}});
     out.push({nombre,semestre:0,propio:false,sigla:tenant==='uc'?siglaCatalogoUC(nombre):null,tienePreset:coordinado,...(coordinado?{consenso:c.respaldos}:{})});
   });
+  // Los ramos que ya armaron otros, donde no hay malla o no los trae. No
+  // prometen ponderaciones: eso lo decide la ficha con las reglas de siempre.
+  (ramosDeUniversidad(tenant)||[]).forEach(nombre=>{
+    out.push({nombre,semestre:0,propio:false,sigla:null,fuente:'companeros',lugar:'en '+TENANTS[tenant].conArticulo,tienePreset:false});
+  });
   // Y los cursos que existen sin pertenecer a un semestre ni traer pauta: los
   // optativos y OFG. Entran por el mismo camino que los presets fuera de
   // malla, con `tienePreset:false` porque no hay ponderaciones que prometer.

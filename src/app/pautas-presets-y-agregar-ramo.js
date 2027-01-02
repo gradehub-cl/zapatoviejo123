@@ -192,16 +192,17 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
   // Una malla diferida todavía no está en `catalogRamos`, pero justamente se
   // carga al abrir este camino. Ocultar los resultados hasta que exista haría
   // imposible iniciar esa carga para toda la UAI.
-  const hayCatalogo=catalogRamos(S.tenant,S.carrera).length>0
+  const hayMalla=catalogRamos(S.tenant,S.carrera).length>0
     ||presetsFueraDeMalla(S.tenant,S.carrera).length>0
     ||S.tenant==='uc'||!!(S.carrera&&ARCHIVO_MALLAS[S.tenant]);
+  const hayCatalogo=hayMalla||usaRamosDeUniversidad(S.tenant);
   const uni=(TENANTS[S.tenant]&&TENANTS[S.tenant].short)||'';
   const buscaPorSigla=S.tenant==='uc'||usaMallaUchile(S.tenant,S.carrera);
   const etiquetaRamo=buscaPorSigla?'Nombre o sigla del ramo':'Nombre del ramo';
   const ejemploRamo=S.tenant==='uc'?'Ej.: IIC2333 o Cálculo II':buscaPorSigla?'Ej.: MA1001 o Introducción al Cálculo':'Ej.: Microeconomía I';
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Agregar ramo</div>
-    <label class="modal-label">${etiquetaRamo}${hayCatalogo&&uni?` <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">· lo buscamos en la malla ${esc(uni)}</span>`:''}</label>
+    <label class="modal-label">${etiquetaRamo}${hayMalla&&uni?` <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">· lo buscamos en la malla ${esc(uni)}</span>`:''}</label>
     <div class="modal-input"><input type="text" id="m-ramo-search" placeholder="${ejemploRamo}" maxlength="${NOMBRE_MAX}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="m-ramo-error"/></div>
     <p id="m-ramo-error" role="alert" hidden style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
     ${hayCatalogo?'<div id="m-ramo-results" class="cat-results"></div>':''}
@@ -258,8 +259,12 @@ function renderCatalogResults(q){
   if(!String(q||'').trim())res=ordenarAlAbrirBuscador(res,yaTengo);
   res=res.slice(0,6);
   if(res.length===0){
+    // Sin malla y sin escribir nada no hay qué decir: el campo ya lo explica.
+    const sinMalla=usaRamosDeUniversidad(S.tenant)&&!mallaDeCarrera(S.tenant,S.carrera);
+    if(sinMalla&&!String(q||'').trim()){box.innerHTML='';return;}
     const texto=!q||!q.trim()?'Sin ramos en el catálogo.'
       :catalogoUcEnCamino(S.tenant)?'Buscando en el catálogo de la UC…'
+      :sinMalla?'Todavía nadie lo agrega con ese nombre. Lo sumamos como ramo tuyo.'
       :'No está en tu malla. Lo agregamos como ramo tuyo.';
     box.innerHTML=`<div class="cat-empty">${texto}</div>`;
     return;
