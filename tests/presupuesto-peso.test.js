@@ -78,7 +78,8 @@ const TOPES={
   // +0,2 KB (2-1-2027): notas de 0 a 20 con final entera y promedio con centésimas.
   // +0,4 KB (02-01-2027): qué clases se marcaron como falta. Lo lee la Agenda, la ficha y el
   // saneo al cargar: no se puede diferir.
-  'app.js':357.8*KB,
+  // +0,4 KB (2-1-2027): pide peru.js, los feriados y la hora del país.
+  'app.js':358.2*KB,
   // Va antes del login (bienvenida, acceso): no se puede diferir.
   // +1 KB (24-12-2026): identificar cada subida y compartir la base entre pestañas,
   // para que una nota borrada no vuelva (tests/banco-sync). Decide qué se guarda.
