@@ -113,7 +113,7 @@ chk('sin ficha que leer, los semestres pasados se agregan a mano', herr({ conPas
   chk('Perfil trae las herramientas de la llave', ver(fin) === 'proximo,plan,opiniones,pasados' && buscar(fin) === '');
   // Lucas, 2026-12-17: con el semestre en curso no se ofrecen; escribiéndolas, aparecen.
   chk('en semestre, la toma de ramos solo sale al buscarla', ver(curso) === 'plan,pasados' && buscar(curso) === 'proximo,opiniones');
-  chk('sin carrera, Planifica se ve; sin malla, solo al buscarla', ver(perfil({ ramos: [{}] }, false)).startsWith('plan') && buscar(perfil({ ramos: [{}], carrera: 'sin-malla' }, false)) === 'proximo,plan,opiniones');
+  chk('sin carrera o sin su malla, Planifica se ve: ahí la elige o la pega', ver(perfil({ ramos: [{}] }, false)).startsWith('plan') && ver(perfil({ ramos: [{}], carrera: 'sin-malla' }, false)).startsWith('plan'));
   chk('con lector de ficha no se repite a mano', !perfil({ ramos: [], carrera: 'con-malla' }, true, true).some(([c]) => c === 'pasados'));
   chk('todas tienen qué abrir e ícono', ['proximo', 'plan', 'opiniones', 'fechasUC', 'pasados'].every(c => vm.runInContext(`typeof ACCIONES_HERRAMIENTAS.${c}==='function'&&!!iconoHerramienta('${c}')`, ultimo)) && /ACCIONES_HERRAMIENTAS\[/.test(fuente));
 }

@@ -16,7 +16,7 @@ const ICONO_PC_MAS='<path d="M12 5v14M5 12h14"/>',ICONO_PC_MENOS='<path d="M5 12
 let _planCarrera=null;
 
 function planCarreraInicial(){
-  return {dueno:proximoDueno(),tenant:S.tenant,carrera:S.carrera,requisitos:new Map(),vistos:null,estado:'cargando',suponer:new Set(),ramo:null,si:null,buscar:null,ademas:new Set(),prueba:null,tableroX:null,ancho:false,abiertos:new Set(),plan:null,impacto:null,completa:null,ruta:null};
+  return {dueno:proximoDueno(),tenant:S.tenant,carrera:S.carrera,requisitos:new Map(),vistos:null,estado:'cargando',suponer:new Set(),ramo:null,si:null,buscar:null,pegar:null,ademas:new Set(),prueba:null,tableroX:null,ancho:false,abiertos:new Set(),plan:null,impacto:null,completa:null,ruta:null};
 }
 function planCarreraVigente(p){
   return p===_planCarrera&&p.dueno===proximoDueno()&&p.tenant===S.tenant&&p.carrera===S.carrera&&!!document.getElementById('pc-raiz');
@@ -39,7 +39,7 @@ async function abrirPlanCarrera(ramo){
   raiz.addEventListener('change',planAlCambiar);
   raiz.addEventListener('input',planAlEscribir);
   planConectarTablero(raiz);
-  if(!S.carrera){p.estado='sin-malla';planPintar();return;}
+  if(!S.carrera&&!planMallaPropia(S)){p.estado='sin-malla';planPintar();return;}
   await Promise.all([mallaDeCarrera(S.tenant,S.carrera)?true:cargarMallasUC(S.tenant),S.tenant==='uc'?cargarCursosUC():true]); // Ninguna rechaza: si fallan dan false.
   if(!planCarreraVigente(p))return;
   if(!planRamosDeMalla(S).length){p.estado='sin-malla';planPintar();return;}
@@ -84,7 +84,7 @@ function planRehacer(){
   p.plan=planArmar(e,f,p.suponer,true,p.completa);
   p.impacto=planSiRepruebas(e,f,p.completa);
   p.ruta=planCriticos(p.plan);
-  planPintar();
+  if(!p.pegar)planPintar(); // Pegando su malla, no se le mueve el texto.
 }
 
 // ── Textos ──────────────────────────────────────────────────────────────────
@@ -95,6 +95,7 @@ const planSemestres=n=>planCuantos(n,'semestre','semestres');
 function planAtrasoCorto(x){return x.max===0?(x.seguro?'Sin atraso':'Sin atraso a la vista'):x.atraso===x.max?`+${planSemestres(x.max)}`:x.atraso===0?`Hasta +${planSemestres(x.max)}`:`+${x.atraso} a +${planSemestres(x.max)}`;}
 function planNombres(p,claves){return proximoLista([...claves].map(c=>p.completa.tareas.find(t=>t.clave===c)?.nombre||'ese ramo'));}
 function planAvisosDatos(p){
+  if(planUsaMallaPropia())return [];
   const plan=p.plan,out=[],ultimo=Math.max(...plan.todos.map(r=>r.semestre)),carrera=planE().carrera,declarada=duracionDeclaradaCarrera(p.tenant,carrera);
   const nombre=(CARRERAS_DECLARABLES[p.tenant]||[]).find(c=>c.malla===carrera)?.n||carrerasFor(p.tenant)[carrera]||'';
   if(nombre&&(CARRERAS_DECLARABLES[p.tenant]||[]).some(c=>c.soloAjustes&&c.n.startsWith(nombre+' · ')))
@@ -112,8 +113,8 @@ function planPintar(){
   const hoja=caja.closest('.modal-sheet'),antes=hoja?hoja.scrollTop:0,tablero=caja.querySelector('.plc-tablero'),lado=caja.querySelector('.plc-lado'),ladoY=lado?lado.scrollTop:0;
   if(tablero&&p.tableroX!==null){p.tableroX=tablero.scrollLeft;p.tableroY=tablero.scrollTop;}
   const estaban=planLugares(tablero),foto=planFoto(p,caja);
-  p.ancho=planAncho();caja.dataset.vista=p.estado==='sin-malla'?'mensaje':'plan';
-  caja.innerHTML=p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML(p):p.ancho?planComputadorHTML(p):planDetalleHTML(p)||planPrincipalHTML(p);
+  p.ancho=planAncho();caja.dataset.vista=p.estado==='sin-malla'||p.pegar?'mensaje':'plan';
+  caja.innerHTML=p.pegar?planPegarHTML(p):p.estado==='sin-malla'?planSinMallaHTML():p.estado==='cargando'||!p.plan?planCargandoHTML(p):p.ancho?planComputadorHTML(p):planDetalleHTML(p)||planPrincipalHTML(p);
   if(hoja)hoja.scrollTop=antes;
   if(caja.querySelector('.plc-tablero')){
     planUbicarTablero(p);p.tableroX=caja.querySelector('.plc-tablero').scrollLeft;planUnirElegido();
@@ -136,10 +137,14 @@ function planPieHTML(boton=''){
 }
 function planSinMallaHTML(){
   // Una malla que existe y no bajó se reintenta; una que no tenemos, no.
-  const fallo=S.carrera&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant);
+  const fallo=S.carrera&&S.carrera!=='OTRA'&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant);
+  if(!fallo&&planCarreraClave(S))return `<div class="modal-title">Planifica tu carrera</div>
+    <p class="modal-desc">Todavía no tenemos la malla de tu carrera. Pégala y armamos tu plan con ella: cuánto te queda y qué ramos tomar cada semestre.</p>
+    <button type="button" class="plc-enlace" data-pc="pedir" data-pc-id="pedir">Prefiero pedirla a GradeHub</button>
+    ${planPieHTML('<button type="button" class="btn-confirm" data-pc="pegar" data-pc-id="pegar">Pegar mi malla</button>')}`;
   return `<div class="modal-title">Planifica tu carrera</div>
-    <p class="modal-desc">${S.carrera?(fallo?'No pudimos bajar':'Todavía no tenemos')+' la malla de tu carrera.':'Elige tu carrera para armar tu plan.'}</p>
-    ${planPieHTML(fallo||!S.carrera?`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`:'<button type="button" class="btn-confirm" data-pc="pedir">Pedir mi malla</button>')}`;
+    <p class="modal-desc">${fallo?'No pudimos bajar la malla de tu carrera.':'Elige tu carrera para armar tu plan.'}</p>
+    ${planPieHTML(`<button type="button" class="btn-confirm" data-pc="${fallo?'reabrir">Reintentar':'ajustes">Elegir carrera'}</button>`)}`;
 }
 // La forma del tablero mientras llega: al estar listo nada cambia de lugar.
 function planCargandoHTML(p){
@@ -249,7 +254,7 @@ function planArmarBoton(p){
 const planAvisosHTML=p=>planAvisosDatos(p).map(a=>`<p class="plc-nota">${esc(a)}</p>`).join('');
 function planPrincipalHTML(p){
   return `<div class="modal-title">Planifica tu carrera</div>
-    ${planMajorHTML(p)}${planFinalHTML(p)}${planAvisosHTML(p)}
+    ${planMajorHTML(p)}${planFinalHTML(p)}${planMallaPropiaHTML()}${planAvisosHTML(p)}
     ${p.plan.tareas.length?`<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita${p.suponer.size?'':' o mantenlo apretado para moverlo'}.${p.ruta&&p.ruta.claves.size?' «Clave»: si se atrasa, terminas después.':''} Mismo color, misma área.</p>`:''}${planTableroHTML(p)}
     ${planAjustesHTML(p)}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}
     ${planPieHTML(planArmarBoton(p))}`;
@@ -263,7 +268,7 @@ function planComputadorHTML(p){
   const detalle=planDetalleHTML(p);
   return `${planCabHTML(p,planArmarBoton(p))}
     <div class="plc-cuerpo"><main class="plc-centro"><div class="plc-resumen">${planFinalHTML(p)}<div class="plc-controles" role="group" aria-label="Ajustar el plan">${planControlesHTML(p)}</div></div>${planTableroHTML(p)}</main>
-    <aside class="plc-lado" aria-label="${p.buscar?'Agregar un ramo':detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre. Los del mismo color son de la misma área.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
+    <aside class="plc-lado" aria-label="${p.buscar?'Agregar un ramo':detalle?'Detalle del ramo':'Lo que mueve tu final'}">${detalle||`${planMallaPropiaHTML()}${planAvisosHTML(p)}${p.plan.tareas.length?'<p class="plc-nota plc-pista">Toca un ramo para ver qué necesita y qué abre, o arrástralo a otro semestre. Los del mismo color son de la misma área.</p>':''}${planImpactoHTML(p)}${planRutaHTML(p)}${planOtrosHTML(p)}${planFuenteHTML(p)}`}</aside></div>`;
 }
 // El detalle de un ramo es la hoja entera en el teléfono y un panel en computador.
 const planTituloHTML=(p,texto)=>p.ancho?`<h3 class="plc-lado-titulo" tabindex="-1">${esc(texto)}</h3>`:`<div class="modal-title">${esc(texto)}</div>`;
@@ -500,6 +505,12 @@ const PLAN_ACCIONES={
   reabrir:()=>abrirPlanCarrera(),
   ajustes:()=>openSettings('academico',{volverA:'Inicio'}),
   pedir:()=>openSettings('sugerencias',{volverA:'Inicio'}),
+  pegar:()=>planAbrirPegar(),
+  revisarMalla:()=>planRevisarMalla(),
+  corregir:()=>{const x=_planCarrera.pegar;x.malla=null;planPintar();planArribaDeTodo();document.getElementById('pc-malla')?.focus({preventScroll:true});},
+  guardarMalla:()=>planGuardarMalla(),
+  borrarMalla:()=>planBorrarMalla(),
+  dejarMalla:()=>{_planCarrera.pegar=null;planPintar();planArribaDeTodo();},
   requisitos:()=>planTraerRequisitos(_planCarrera),
   volver:()=>planVolver(),
   // Tocar el ramo abierto lo cierra: en computador la carta sigue a la vista.
@@ -548,7 +559,7 @@ function planAlTocar(e){
     if(clave)_planCarrera.abiertos[d.open?'delete':'add'](clave);
     return;
   }
-  if(b.disabled||b.tagName==='SELECT'||b.tagName==='INPUT')return;
+  if(b.disabled||/^(SELECT|INPUT|TEXTAREA)$/.test(b.tagName))return;
   PLAN_ACCIONES[b.dataset.pc]?.(b.dataset.pcArg);
 }
 function planAlCambiar(e){
