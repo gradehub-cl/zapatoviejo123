@@ -154,6 +154,9 @@ chk('sin marcar nada, ninguna clase llega como «No voy»',!/noVoy/.test(JSON.st
   conGuardados([g]);await run('cargarHorarioGuardado()');
   const no=s=>run(`S.ramos.find(r=>r.sigla==='${s}').horario.map(b=>!!b.noVoy).join()`);
   chk('a lo que no va en el plan llega marcado a la Agenda',no('TST2001')==='true'&&no('TST2002')==='false');
+  // El laboratorio llega como laboratorio: «No voy» apaga solo a lo que no va.
+  const h=run(`armadorManualHorarioRamo([{sigla:'X',dia:'L',modulo:2,tipo:'CLAS',fijo:true},{sigla:'X',dia:'J',modulo:2,tipo:'lab',fijo:true},{sigla:'X',dia:'V',modulo:2,tipo:'AYU',fijo:false}])`);
+  chk('cátedra, laboratorio y ayudantía llegan cada uno con su tipo',h.map(b=>b.dias+b.tipo).join()==='LCátedra,JLaboratorio,VAyudantía');
   ctx.__antes=antes;run('S=__antes');
 }
 chk('cargar otra vez no hace nada',await run('cargarHorarioGuardado()')===false&&run('S.ramos.length')===2);
