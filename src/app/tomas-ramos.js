@@ -8,8 +8,8 @@
 // derecha de los pasos, en el espacio que quedaba vacío.
 // Dato: campo nuevo S.tomasRamos = [{id,fecha:'AAAA-MM-DD',hora:'HH:MM'}]. Se
 // sanea solo si existe (copiarTomasRamos) y viaja con el sync emparejado por
-// id; la app 1.0 lo deja pasar sin tocarlo. El nombre («Primera toma») sale
-// del orden por fecha: no se guarda.
+// id; la app 1.0 lo deja pasar sin tocarlo. El nombre sale de las
+// etapas oficiales o del orden por fecha (nombresDeTomas): no se guarda.
 // Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
 // conecta acá, igual en las dos ramas.
 const TOMAS_MAX=6;
@@ -55,15 +55,24 @@ function temporadaDeToma(fecha){
   const m=fecha.getMonth(),y=fecha.getFullYear();
   return m>=9?(y+1)*2:m>=5?y*2+1:y*2;
 }
-// Ordenadas por fecha, con su nombre por orden. Las de semestres anteriores no
+// Cómo se llama cada toma. Si la universidad publica sus etapas y todas las
+// fechas calzan con una distinta, va el nombre oficial: en la UC son dos tomas y
+// tres reajustes, y salían como cinco tomas (Lucas, 2027-01-02). Si no, por orden.
+function nombresDeTomas(lista,tenant=S.tenant){
+  const etapas=(typeof PERIODOS_OFICIALES==='object'&&PERIODOS_OFICIALES[tenant]?.tomas||[]).flatMap(t=>t.etapas||[]);
+  const oficiales=lista.map(t=>etapas.find(e=>e.desde<=t.fecha&&t.fecha<=e.hasta)?.nombre);
+  return oficiales.every(Boolean)&&new Set(oficiales).size===lista.length?oficiales:lista.map((t,i)=>`${TOMAS_ORDINALES[i]||(i+1)+'.ª'} toma`);
+}
+// Ordenadas por fecha, con su nombre. Las de semestres anteriores no
 // cuentan: en julio la primera salía como «Tercera toma», y con seis viejas
 // (que no se ven ni se pueden borrar) ya no dejaba anotar otra. Función pura.
 function tomasOrdenadas(estado=S,ahora=Date.now()){
   const desde=temporadaDeToma(new Date(ahora));
-  return (Array.isArray(estado.tomasRamos)?estado.tomasRamos:[])
+  const lista=(Array.isArray(estado.tomasRamos)?estado.tomasRamos:[])
     .map(t=>({...t,inicio:tomaInicio(t)})).filter(t=>t.inicio&&temporadaDeToma(t.inicio)>=desde)
-    .sort((a,b)=>a.inicio-b.inicio)
-    .map((t,i)=>({...t,nombre:`${TOMAS_ORDINALES[i]||(i+1)+'.ª'} toma`}));
+    .sort((a,b)=>a.inicio-b.inicio);
+  const nombres=nombresDeTomas(lista,estado.tenant);
+  return lista.map((t,i)=>({...t,nombre:nombres[i]}));
 }
 // La próxima que no ha pasado (sigue «en curso» una hora después de partir).
 function proximaToma(estado=S,ahora=Date.now()){
@@ -159,7 +168,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
   const tomas=tomasOrdenadas(),prox=proximaToma(),ahora=Date.now();
   const futuras=tomas.filter(t=>t.inicio.getTime()+36e5>ahora);
   const app=typeof enAppNativa==='function'&&enAppNativa();
-  const destacado=prox?`<p class="tomas-eyebrow">Tu toma</p>
+  const destacado=prox?`<p class="tomas-eyebrow">${/reajuste$/.test(prox.nombre)?'Tu reajuste':'Tu toma'}</p>
       <p class="tomas-fecha">${esc(textoFechaToma(prox))}</p>
       <p class="tomas-falta px-num">${esc(textoFaltaToma(prox,ahora))} · ${esc(prox.nombre)}</p>`
     :`<p class="tomas-fecha tomas-fecha-vacia">¿Cuándo es tu toma de ramos?</p>
@@ -312,11 +321,13 @@ function planTomasUC(leidas,estado=S,ahora=Date.now()){
   const espacio=TOMAS_MAX-quedan.length;
   return {tomas:[...(espacio?pasadas.slice(-espacio):[]).map(({id,fecha,hora})=>({id,fecha,hora})),...quedan],nuevas:quedan,quitadas,igual};
 }
-// «5 tomas; la primera es el martes 5 de enero, 14:40», y qué reemplaza.
+// «2 tomas y 3 reajustes; la primera es el martes 5 de enero, 14:40», y qué reemplaza.
 function textoPlanTomasUC(plan){
   if(!plan||!plan.nuevas.length)return '';
   const n=plan.nuevas.length,primera=textoFechaToma({...plan.nuevas[0],inicio:tomaInicio(plan.nuevas[0])});
-  const base=n===1?`1 toma: ${primera}`:`${n} tomas; la primera es el ${primera}`;
+  const re=nombresDeTomas(plan.nuevas).filter(x=>/reajuste$/.test(x)).length,to=n-re;
+  const cuantas=[to?`${to} toma${to===1?'':'s'}`:'',re?`${re} reajuste${re===1?'':'s'}`:''].filter(Boolean).join(' y ');
+  const base=n===1?`${cuantas}: ${primera}`:`${cuantas}; ${to?'la primera':'el primero'} es el ${primera}`;
   const q=plan.quitadas.length;
   return base+(plan.igual?'. Son las mismas que ya tenías anotadas.':q?`. ${q===1?'Reemplaza una que habías anotado y no calza':`Reemplazan ${q} que habías anotado y no calzan`} con la UC.`:'.');
 }
@@ -358,7 +369,8 @@ function abrirPegarTomasUC(aviso='',traidas=null){
     const plan=planTomasUC(leidas);
     guardar.disabled=!plan.nuevas.length;
     lista.hidden=!plan.nuevas.length;
-    lista.innerHTML=plan.nuevas.map((t,i)=>`<li class="tomas-item tomas-uc-fila"><span class="tomas-nombre">${TOMAS_ORDINALES[i]} toma</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta({...t,inicio:tomaInicio(t)}))}</span></li>`).join('');
+    const nombres=nombresDeTomas(plan.nuevas);
+    lista.innerHTML=plan.nuevas.map((t,i)=>`<li class="tomas-item tomas-uc-fila"><span class="tomas-nombre">${esc(nombres[i])}</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta({...t,inicio:tomaInicio(t)}))}</span></li>`).join('');
     estado.textContent=plan.nuevas.length?`Encontramos ${textoPlanTomasUC(plan)}`
       :campo&&!campo.value.trim()?aviso
       :leidas.length?'Esas tomas ya pasaron. En la página de la UC elige el semestre que viene y toca «Consultar».'
