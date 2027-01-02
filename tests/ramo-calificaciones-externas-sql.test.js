@@ -100,5 +100,12 @@ const externa=(o)=>q(`insert into ramo_calificaciones_externas(fuente,lote,tenan
  const [n]=await q("select count(*)::int as n,count(distinct ramo_clave)::int as ramos,count(*) filter(where docente ~ '/')::int as dobles from ramo_calificaciones_externas where lote='fb-estudiantes-uc-2026-12'");
  assert.ok(n.n>=300&&n.ramos>=80,'lote completo: '+JSON.stringify(n));assert.equal(n.dobles,0);
  await soy(1);assert.equal((await resumen('MAT1630')).disponible,true);
+ // La segunda pasada (enero) se suma con su propio lote: no toca el de diciembre.
+ await comoAdmin();
+ for(let i=0;i<2;i++)await db.exec(read('supabase/ramo_calificaciones_externas_facebook_2027_01.sql'));
+ const lotes=await q("select lote,count(*)::int as n from ramo_calificaciones_externas where lote like 'fb-%' group by lote order by lote");
+ assert.deepEqual(lotes,[{lote:'fb-estudiantes-uc-2026-12',n:n.n},{lote:'fb-estudiantes-uc-2027-01',n:219}]);
+ assert.equal((await q("select count(*)::int as n from ramo_calificaciones_externas where lote='fb-estudiantes-uc-2027-01' and docente ~ '/'"))[0].n,0);
+ await soy(1);assert.equal((await resumen('UC_0001')).disponible,true,'una sigla con guion bajo también se encuentra');
  console.log('ramo-calificaciones-externas-sql: ok');
 }catch(e){console.error(e);process.exitCode=1;}finally{await db.close();}})();
