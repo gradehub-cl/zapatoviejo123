@@ -57,7 +57,9 @@ function contexto(estado, io) {
     const suyas = a.SIGLAS_POR_MALLA[(r.origen && r.origen.carrera) || estado.carrera] || {}, k = plano(r.nombre);
     return io.siglaDeRamo(r) || (k in suyas ? suyas[k] : a.SIGLAS_POR_NOMBRE[k]) || null;
   };
-  const oferta = a.ofertaSeccionesDe(estado);
+  // La oferta de la FEN no viene en el conector (no tiene NRC que entregar): ahí
+  // sigue igual que una U sin oferta.
+  const deFacultad = a.ofertaSeccionesDe(estado), oferta = deFacultad && deFacultad.datos() ? deFacultad : null;
   return { a, io, estado, tenant, oferta, siglaDe, ramos: Array.isArray(estado.ramos) ? estado.ramos : [] };
 }
 

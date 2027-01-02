@@ -43,12 +43,12 @@ function armadorPintarBarra(b){
   // Mientras se cambia el nombre no se le quita el campo.
   if(!planes.querySelector?.('input'))armadorPintarCaja(planes,armadorPlanesHTML(b.plan,b.rearma));
   const listo=!!b.plan&&!b.cambios,no=b.hay?'':' aria-disabled="true"';
-  armadorPintarCaja(caja,`${b.plan||b.nrc?.length?'<button type="button" class="ar-mas" data-bar="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones del plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>':''}
+  armadorPintarCaja(caja,`${b.plan||(b.nrc?.length&&!ofertaSinNrc())?'<button type="button" class="ar-mas" data-bar="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más acciones del plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>':''}
     <button type="button" class="btn-cancel" data-bar="compartir"${no}>Compartir</button>
     <button type="button" class="ah-principal${listo?' ar-listo':''}" data-bar="guardar"${listo?' aria-disabled="true"':no}>${listo?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado':b.rearma?`Actualizar ${esc(b.rearma.nombre)}`:b.plan?'Guardar cambios':'Guardar'}</button>`);
 }
 function armadorBarraMenu(boton){
-  const b=_armadorBarra,manual=proximoEsManual(),n=b.nrc?.length;
+  const b=_armadorBarra,manual=proximoEsManual(),n=ofertaSinNrc()?0:b.nrc?.length;
   abrirMenu(boton,[
     ...(b.plan?[{texto:'Renombrar plan',accion:()=>armadorRenombrar(b.plan.id)}]:[]),
     ...(b.rearma?[{texto:'Guardar como otro plan',accion:()=>proximoGuardarHorario(_proximoMira.i)}]:[]),

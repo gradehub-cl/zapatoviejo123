@@ -43,7 +43,7 @@ async function proximoImagenHorario(c,periodo){
   c.ramos.forEach((r,k)=>{
     const y=listaY+k*52,s=r.secciones[0];
     g.fillStyle='#14201e';g.font=`700 30px ${fuente}`;g.fillText(r.sigla,M,y);
-    g.fillStyle='#4b5a57';g.font=`500 30px ${fuente}`;g.fillText(`Secc. ${s.seccion} · NRC ${s.nrc}`,M+200,y);
+    g.fillStyle='#4b5a57';g.font=`500 30px ${fuente}`;g.fillText(`Secc. ${s.seccion}${ofertaSinNrc()?'':` · NRC ${s.nrc}`}`,M+200,y);
   });
   g.fillStyle='#0d7a6b';g.font=`600 28px ${fuente}`;g.fillText('Armado con GradeHub · gradehub.cl',M,H-56);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
