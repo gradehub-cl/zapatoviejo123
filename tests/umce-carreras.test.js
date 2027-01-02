@@ -1,6 +1,7 @@
 // La UMCE ya se podía elegir como institución, pero sin carreras: había que
 // escribirla a mano (#1445). Ahora trae las 24 de admision.umce.cl/carreras que
-// tienen ficha propia que responde 200, sin malla todavía. Lo que no puede pasar:
+// tienen ficha propia que responde 200 (las mallas se prueban en
+// mallas-regionales.test.js). Lo que no puede pasar:
 // un nombre repetido, una carrera que prometa una malla que no existe, que entre
 // Artes Escénicas sin ficha, o que una cuenta que escribió su carrera a mano
 // pierda algo al aparecer la lista.
@@ -24,7 +25,6 @@ assert.ok(Array.isArray(umce),'la UMCE tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='umce')"),'la UMCE se ofrece al elegir universidad');
 assert.equal(umce.length,24,'las 24 con ficha que responde 200');
 assert.equal(new Set(umce.map(c=>c.n)).size,umce.length,'sin nombres repetidos');
-assert.ok(umce.every(c=>!('malla' in c)&&!('semestres' in c)),'ninguna trae malla: cada malla va en su propia PR');
 for(const c of umce){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -56,4 +56,4 @@ assert.equal(despues.carreraNombre,'Pedagogia en Artes Escenicas (escrita a mano
 assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Ramo Sintético de Prueba');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UMCE: 24 carreras declarables sin malla; la carrera escrita a mano se conserva');
+console.log('OK UMCE: 24 carreras declarables; la carrera escrita a mano se conserva');

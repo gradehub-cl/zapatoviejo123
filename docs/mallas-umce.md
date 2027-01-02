@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-26 (#1445). Antes la UMCE (el Pedagógico) se podía elegir
 como institución pero no traía carreras: quien la elegía escribía su carrera a
-mano. Ahora trae **24 carreras declarables, ninguna con malla**.
+mano. Ahora trae **24 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -44,7 +44,7 @@ mano. Ahora trae **24 carreras declarables, ninguna con malla**.
 - Las pedagogías «con mención» (Química, Biología, Física, Matemática, Educación
   Básica) van como una sola opción, sin abrir una por mención. Lo mismo las de
   Educación Especial, que van una por ficha.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR.
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR.
 
 ## Fuera
 
@@ -64,7 +64,7 @@ mano. Ahora trae **24 carreras declarables, ninguna con malla**.
 
 Quien estudia algo que no está sigue pudiendo escribir su carrera a mano.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 24:
 
@@ -92,3 +92,22 @@ Todas las 24:
 - Pedagogía en Francés
 - Pedagogía en Alemán
 - Pedagogía en Historia y Geografía
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- Química: fuera los casilleros «Mención», que no nombran el ramo.
+- **Sin malla:** Educación Física y Terapia Ocupacional, cuyos PDF no marcan los
+  semestres con texto.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Pedagogía en Artes Visuales](https://www.umce.cl/files/uploads/2025/05/Malla_Artes_Visuales-1.pdf) | `UMCE-PEDAGOGIA-ARTES-VISUALES` | 10 de 10 | 68 | nada |
+| [Dirección de Agrupaciones Musicales Instrumentales](https://www.umce.cl/files/uploads/2025/05/malla-agrupaciones-musicales-actualizada-nov-2024.pdf) | `UMCE-DIRECCION-AGRUPACIONES-MUSICALES-INSTRUMENTALES` | 10 de 10 | 77 | 9.°: Generación de Contenidos Musicales [rep] |
+| [Pedagogía en Química con Mención](https://www.umce.cl/files/uploads/2025/05/malla-quimica-actualizada-10-dic-2024.pdf) | `UMCE-PEDAGOGIA-QUIMICA` | 10 de 10 | 53 | 4.°: Química [rep] |

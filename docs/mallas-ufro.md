@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-25 (#1445). Antes la UFRO se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora trae
-**45 carreras declarables, ninguna con malla**.
+**45 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -52,13 +52,13 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
     `/facultad-de-odontologia/`), admisión regular y especial, el calendario
     del proceso, aranceles y matrículas, becas y beneficios, Casa Abierta,
     información institucional y orientación vocacional.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR, con su
   `mallas-ufro.js` y la fuente de cada PDF.
 - Quien estudia algo que no está (las técnicas de Pucón, ingresos especiales,
   continuidad de estudios) sigue pudiendo escribir su carrera a mano. Una
   cuenta que ya la había escrito a mano no cambia.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 45:
 
@@ -107,3 +107,30 @@ Todas las 45:
 - Tecnología Médica
 - Terapia Ocupacional
 - Odontología
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Sin malla:** Agronomía y Biotecnología, porque el texto de su PDF viene
+  desordenado y no se puede asignar cada ramo a su semestre con seguridad.
+- Los módulos de inglés que el PDF muestra sin créditos quedan fuera.
+- Trabajo Social: la práctica profesional ocupa 9.° y 10.°, va una vez.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Pedagogía en Castellano y Comunicación](https://admision.ufro.cl/wp-content/uploads/2025/12/PEDAGOGIA-EN-CASTELLANO-Y-COMUNICACION.pdf) | `UFRO-PEDAGOGIA-CASTELLANO-COMUNICACION` | 10 de 10 | 53 | nada |
+| [Bachillerato en Ciencias Sociales](https://admision.ufro.cl/wp-content/uploads/2025/06/Malla-Bachillerato-en-Ciencias-Sociales.pdf) | `UFRO-BACHILLERATO-CIENCIAS-SOCIALES` | 4 de 4 | 16 | nada |
+| [Pedagogía en Inglés](https://admision.ufro.cl/wp-content/uploads/2025/12/PEDAGOGIA-EN-INGLES-2026.pdf) | `UFRO-PEDAGOGIA-INGLES` | 10 de 10 | 41 | nada |
+| [Trabajo Social](https://admision.ufro.cl/trabajo-social/) | `UFRO-TRABAJO-SOCIAL` | 9 de 10 | 33 | nada |
+| [Periodismo](https://admision.ufro.cl/wp-content/uploads/2025/07/Malla-Periodismo-Universidad-de-La-Frontera-UFRO.pdf) | `UFRO-PERIODISMO` | 10 de 10 | 42 | nada |
+| [Pedagogía en Educación Física, Deportes y Recreación](https://admision.ufro.cl/wp-content/uploads/2026/04/PEDAGOGIA-EN-EDUCACION-FISICA-DEPORTES-Y-RECREACION.pdf) | `UFRO-PEDAGOGIA-EDUCACION-FISICA-DEPORTES-RECREACION` | 10 de 10 | 48 | nada |
+| [Pedagogía en Educación Diferencial](https://admision.ufro.cl/wp-content/uploads/2025/06/Malla-Pedagogia-en-Educacion-Diferencial-Universidad-de-La-Frontera.pdf) | `UFRO-PEDAGOGIA-EDUCACION-DIFERENCIAL` | 10 de 10 | 39 | nada |
+| [Derecho](https://admision.ufro.cl/wp-content/uploads/2026/12/DERECHO.pdf) | `UFRO-DERECHO` | 10 de 10 | 57 | nada |
+| [Sociología](https://admision.ufro.cl/wp-content/uploads/2025/08/Malla-Carrera-Sociologia-Universidad-de-La-Frontera-2025.pdf) | `UFRO-SOCIOLOGIA` | 8 de 8 | 33 | nada |
+| [Contador Público y Auditor](https://admision.ufro.cl/wp-content/uploads/2025/06/Malla-Contador-Publico-y-Auditor-Universidad-de-La-Frontera.pdf) | `UFRO-CONTADOR-PUBLICO-AUDITOR` | 10 de 10 | 48 | nada |

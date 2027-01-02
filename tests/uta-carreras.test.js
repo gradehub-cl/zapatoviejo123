@@ -1,6 +1,6 @@
 // La UTA ya se podía elegir como institución, pero sin carreras: había que
-// escribirla a mano (#1445). Ahora trae las 47 de admision.uta.cl/carrera, sin
-// malla todavía; las que se dictan en Arica y en Iquique van una vez por sede.
+// escribirla a mano (#1445). Ahora trae las 47 de admision.uta.cl/carrera (las mallas se prueban en
+// mallas-regionales.test.js); las que se dictan en Arica y en Iquique van una vez por sede.
 // Lo que no puede pasar: un nombre repetido, una carrera que prometa una malla
 // que no existe, o que una cuenta que escribió su carrera a mano pierda algo al
 // aparecer la lista.
@@ -24,7 +24,6 @@ assert.ok(Array.isArray(uta),'la UTA tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='uta')"),'la UTA se ofrece al elegir universidad');
 assert.equal(uta.length,47,'las 47 tarjetas de «Carreras»');
 assert.equal(new Set(uta.map(c=>c.n)).size,uta.length,'sin nombres repetidos');
-assert.ok(uta.every(c=>!('malla' in c)&&!('semestres' in c)),'ninguna trae malla: cada malla va en su propia PR');
 for(const c of uta){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -60,4 +59,4 @@ assert.equal(despues.carreraNombre,'Enfermeria Iquique (escrita a mano)');
 assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Ramo Sintético de Prueba');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UTA: 47 carreras declarables sin malla; la carrera escrita a mano se conserva');
+console.log('OK UTA: 47 carreras declarables; la carrera escrita a mano se conserva');

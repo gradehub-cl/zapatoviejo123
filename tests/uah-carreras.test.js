@@ -1,6 +1,7 @@
 // La UAH ya se podía elegir como institución, pero sin carreras: había que
 // escribirla a mano (#1445). Ahora trae las 36 de admision.uahurtado.cl que no
-// piden un título previo, sin malla todavía. Lo que no puede pasar:
+// piden un título previo (las mallas se prueban en
+// mallas-regionales.test.js). Lo que no puede pasar:
 // un nombre repetido, una carrera que prometa una malla que no existe, o que una
 // cuenta que escribió su carrera a mano pierda algo al aparecer la lista.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
@@ -21,9 +22,8 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 const uah=run('CARRERAS_DECLARABLES.uah');
 assert.ok(Array.isArray(uah),'la UAH tiene carreras declarables');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='uah')"),'la UAH se ofrece al elegir universidad');
-assert.equal(uah.length,36,'las 50 fichas menos las 14 que piden título previo');
+assert.equal(uah.length,38,'las 50 fichas menos las 14 que piden título previo, más las dos menciones de Comercial');
 assert.equal(new Set(uah.map(c=>c.n)).size,uah.length,'sin nombres repetidos');
-assert.ok(uah.every(c=>!('malla' in c)&&!('semestres' in c)),'ninguna trae malla: cada malla va en su propia PR');
 for(const c of uah){
   assert.equal(c.n,c.n.normalize('NFC'),'nombre en NFC: '+c.n);
   assert.equal(c.n,c.n.trim(),'sin espacios de más: '+c.n);
@@ -56,4 +56,4 @@ assert.equal(despues.carreraNombre,'Psicologia vespertina (escrita a mano)');
 assert.equal(despues.ramos.length,1);
 assert.equal(despues.ramos[0].nombre,'Ramo Sintético de Prueba');
 assert.equal(ctx.ramoAvg(run('S.ramos[0]')),5.4);
-console.log('OK UAH: 36 carreras declarables sin malla; la carrera escrita a mano se conserva');
+console.log('OK UAH: 38 carreras declarables; la carrera escrita a mano se conserva');

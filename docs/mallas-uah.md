@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-25 (#1445). Antes la UAH se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora trae
-**36 carreras declarables, ninguna con malla**.
+**36 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -61,12 +61,12 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
     Ninguna de las seis admite egresados de enseñanza media, así que quedan
     fuera por la misma razón que las de (b).
 - 50 fichas − 8 − 6 = **36**.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR, con su
   `mallas-uah.js` y la fuente de cada PDF.
 - Quien estudia algo que no está (las 14 de arriba, por ejemplo) sigue
   pudiendo escribir su carrera a mano. Una cuenta que ya la escribió no cambia.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 36:
 
@@ -106,3 +106,34 @@ Todas las 36:
 - Ingeniería Civil en Informática
 - Derecho
 - Psicología
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Ingeniería Comercial** publica un plan por mención. La opción original trae los
+  semestres comunes (1.° a 4.°) y cada mención va en su propia opción.
+- **Ciencia Política y Relaciones Internacionales:** quedan fuera los cursos con
+  asterisco, que dependen de la especialización.
+- **Sin malla:** Bachillerato en Filosofía, cuyo PDF no marca los semestres.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Bachillerato en Humanidades](https://admision.uahurtado.cl/wp-content/uploads/2023/03/04112024_BACH_humanidades-2025.pdf) | `UAH-BACHILLERATO-HUMANIDADES` | 4 de 4 | 16 | nada |
+| [Contador Público Auditor](https://admision.uahurtado.cl/wp-content/uploads/2023/03/UAH_Contador_Publico_Auditor_AD24_2.pdf) | `UAH-CONTADOR-PUBLICO-AUDITOR` | 8 de 8 | 45 | nada |
+| [Antropología](https://admision.uahurtado.cl/wp-content/uploads/2023/03/06-antropologia.pdf) | `UAH-ANTROPOLOGIA` | 10 de 10 | 42 | nada |
+| [Trabajo Social](https://admision.uahurtado.cl/wp-content/uploads/2023/03/12-trabajo-social.pdf) | `UAH-TRABAJO-SOCIAL` | 10 de 10 | 40 | nada |
+| [Psicología](https://admision.uahurtado.cl/wp-content/uploads/2023/03/UAH_psicologia_AD24_2.pdf) | `UAH-PSICOLOGIA` | 10 de 10 | 45 | nada |
+| [Interpretación Superior en Dirección Coral](https://admision.uahurtado.cl/wp-content/uploads/2023/03/UAH_Interpretacion-Superior-en-Direccion-Coral_ad24.pdf) | `UAH-INTERPRETACION-SUPERIOR-DIRECCION-CORAL` | 10 de 10 | 52 | 8.°: Solfeo Superior I [rep] |
+| [Derecho](https://admision.uahurtado.cl/wp-content/uploads/2023/03/uah_Derecho_ad24_2.pdf) | `UAH-DERECHO` | 10 de 10 | 53 | nada |
+| [Pedagogía en Lengua Castellana y Comunicación](https://admision.uahurtado.cl/wp-content/uploads/2023/03/20-pedagogia-en-lengua-castellana-y-comunicacion.pdf) | `UAH-PEDAGOGIA-LENGUA-CASTELLANA-COMUNICACION` | 10 de 10 | 46 | nada |
+| [Ciencia Política y Relaciones Internacionales](https://admision.uahurtado.cl/wp-content/uploads/2023/03/09-ciencia-politica-y-relaciones-internacionales.pdf) | `UAH-CIENCIA-POLITICA-RELACIONES-INTERNACIONALES` | 10 de 10 | 39 | nada |
+| [Licenciatura en Teoría e Historia del Arte](https://admision.uahurtado.cl/wp-content/uploads/2023/03/01-licenciatura-en-teoria-e-historia-del-arte.pdf) | `UAH-LICENCIATURA-TEORIA-HISTORIA-ARTE` | 8 de 8 | 40 | nada |
+| [Ingeniería Comercial](https://admision.uahurtado.cl/wp-content/uploads/2023/03/Ingenieria-Comercial-mencion-Economia-y-Administracion.pdf) | `UAH-INGENIERIA-COMERCIAL` | 4 de 10 | 23 | nada · solo los semestres comunes; desde 5.° cambia según la mención |
+| [Ingeniería Comercial mención Administración](https://admision.uahurtado.cl/wp-content/uploads/2023/03/Ingenieria-Comercial-mencion-Economia-y-Administracion.pdf) | `UAH-INGENIERIA-COMERCIAL-ADM` | 10 de 10 | 50 | nada |
+| [Ingeniería Comercial mención Economía](https://admision.uahurtado.cl/wp-content/uploads/2023/03/Ingenieria-Comercial-mencion-Economia-y-Administracion.pdf) | `UAH-INGENIERIA-COMERCIAL-ECO` | 10 de 10 | 50 | nada |

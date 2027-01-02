@@ -91,20 +91,21 @@ const CARRERAS_DECLARABLES={
   ],
   // UMCE (el Pedagógico): las carreras de pregrado de admision.umce.cl/carreras
   // que tienen ficha propia en www.umce.cl/carreras/<slug>/ que responde 200,
-  // leídas el 2026-12-26. El nombre es el título de la ficha, no el de la
-  // tarjeta. Fuera: Artes Escénicas (su enlace da 404, sin ficha oficial) y las
-  // de prosecución. Todavía sin malla. Fuente: docs/mallas-umce.md.
+  // leídas el 2026-12-26. El nombre es el título de la ficha, no el de la tarjeta.
+  // Fuera: Artes Escénicas (su enlace da 404, sin ficha oficial) y las de
+  // prosecución. Varias traen malla, en mallas-umce.js. Fuente:
+  // docs/mallas-umce.md.
   umce:[
     {n:'Psicología'},
     {n:'Ingeniería en Información y Control de Gestión'},
     {n:'Administración Pública'},
     {n:'Kinesiología'},
     {n:'Terapia Ocupacional'},
-    {n:'Pedagogía en Artes Visuales'},
+    {n:'Pedagogía en Artes Visuales',malla:'UMCE-PEDAGOGIA-ARTES-VISUALES'},
     {n:'Pedagogía en Música'},
-    {n:'Dirección de Agrupaciones Musicales Instrumentales'},
+    {n:'Dirección de Agrupaciones Musicales Instrumentales',malla:'UMCE-DIRECCION-AGRUPACIONES-MUSICALES-INSTRUMENTALES'},
     {n:'Pedagogía en Educación Física, Deportes y Recreación'},
-    {n:'Pedagogía en Química con Mención'},
+    {n:'Pedagogía en Química con Mención',malla:'UMCE-PEDAGOGIA-QUIMICA'},
     {n:'Pedagogía en Biología con Mención'},
     {n:'Pedagogía en Física con Mención'},
     {n:'Pedagogía en Matemática con Mención'},
@@ -163,45 +164,48 @@ const CARRERAS_DECLARABLES={
   // admision.uahurtado.cl (portada y 50 fichas leídas el 25-12-2026), con el
   // nombre tal como sale en el <h1> de cada ficha. Quedan fuera las 14 que piden
   // un título técnico o profesional previo (continuidad de estudios, para TNS,
-  // para profesionales y las 100% Online que exigen título). Todavía sin malla:
-  // quien estudia una la elige y arma sus ramos a mano. Fuente: docs/mallas-uah.md.
+  // para profesionales y las 100% Online que exigen título). Varias traen malla,
+  // en mallas-uah.js; en las demás se arman los ramos a mano. Fuente:
+  // docs/mallas-uah.md.
   uah:[
     {n:'Administración Pública'},
-    {n:'Antropología'},
+    {n:'Antropología',malla:'UAH-ANTROPOLOGIA'},
     {n:'Geografía'},
     {n:'Periodismo'},
     {n:'Sociología'},
-    {n:'Trabajo Social'},
+    {n:'Trabajo Social',malla:'UAH-TRABAJO-SOCIAL'},
     {n:'Arqueología'},
-    {n:'Ciencia Política y Relaciones Internacionales'},
+    {n:'Ciencia Política y Relaciones Internacionales',malla:'UAH-CIENCIA-POLITICA-RELACIONES-INTERNACIONALES'},
     {n:'Pedagogía en Biología y Ciencias Naturales'},
     {n:'Pedagogía en Educación Diferencial'},
     {n:'Educación Parvularia'},
     {n:'Pedagogía en Matemática'},
     {n:'Pedagogía en Educación Básica'},
     {n:'Pedagogía en Inglés'},
-    {n:'Ingeniería Comercial'},
-    {n:'Contador Público Auditor'},
+    {n:'Ingeniería Comercial',malla:'UAH-INGENIERIA-COMERCIAL'},
+    {n:'Ingeniería Comercial mención Administración',malla:'UAH-INGENIERIA-COMERCIAL-ADM'},
+    {n:'Ingeniería Comercial mención Economía',malla:'UAH-INGENIERIA-COMERCIAL-ECO'},
+    {n:'Contador Público Auditor',malla:'UAH-CONTADOR-PUBLICO-AUDITOR',semestres:8},
     {n:'Gestión de Información, Bibliotecología y Archivística'},
     {n:'Licenciatura en Filosofía'},
     {n:'Licenciatura en Historia'},
     {n:'Licenciatura en Lengua y Literatura'},
-    {n:'Licenciatura en Teoría e Historia del Arte'},
+    {n:'Licenciatura en Teoría e Historia del Arte',malla:'UAH-LICENCIATURA-TEORIA-HISTORIA-ARTE',semestres:8},
     {n:'Pedagogía en Artes Visuales'},
     {n:'Pedagogía en Filosofía'},
     {n:'Pedagogía en Historia y Ciencias Sociales'},
-    {n:'Pedagogía en Lengua Castellana y Comunicación'},
+    {n:'Pedagogía en Lengua Castellana y Comunicación',malla:'UAH-PEDAGOGIA-LENGUA-CASTELLANA-COMUNICACION'},
     {n:'Pedagogía en Música'},
     {n:'Interpretación Superior en Música Antigua'},
-    {n:'Interpretación Superior en Dirección Coral'},
+    {n:'Interpretación Superior en Dirección Coral',malla:'UAH-INTERPRETACION-SUPERIOR-DIRECCION-CORAL'},
     {n:'Interpretación Superior Mención Canto'},
     {n:'Bachillerato en Filosofía'},
-    {n:'Bachillerato en Humanidades'},
+    {n:'Bachillerato en Humanidades',malla:'UAH-BACHILLERATO-HUMANIDADES',semestres:4},
     {n:'Ingeniería Civil Plan Común conducente a Ingeniería Civil en Informática e Ingeniería Civil Industrial'},
     {n:'Ingeniería Civil Industrial'},
     {n:'Ingeniería Civil en Informática'},
-    {n:'Derecho'},
-    {n:'Psicología'},
+    {n:'Derecho',malla:'UAH-DERECHO'},
+    {n:'Psicología',malla:'UAH-PSICOLOGIA'},
   ],
   // Las carreras y bachilleratos que la UAndes lista en admision.uandes.cl/carreras
   // (revisada el 2026-10-03), con los nombres tal como salen ahí. Quedó fuera
@@ -258,27 +262,27 @@ const CARRERAS_DECLARABLES={
     {n:'Bachillerato de Psicología',malla:'UA-BACHILLERATO-DE-PSICOLOGIA'},
   ],
   // Universidad Finis Terrae: las 36 carreras de pregrado de
-  // admision.finis.cl/carreras (leída el 25-12-2026), con el nombre tal como
-  // sale en la página. Una sola sede (Campus Providencia), una opción por
-  // carrera; los cuatro bachilleratos y el Doble Título van como opción. Queda
-  // fuera el Programa de Formación Pedagógica (es para titulados).
-  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
-  // Fuente: docs/mallas-uft.md.
+  // admision.finis.cl/carreras (leída el 25-12-2026), con el nombre tal como sale
+  // en la página. Una sola sede (Campus Providencia), una opción por carrera; los
+  // cuatro bachilleratos y el Doble Título van como opción. Queda fuera el
+  // Programa de Formación Pedagógica (es para titulados). Varias traen malla, en
+  // mallas-uft.js; en las demás se arman los ramos a mano. Fuente:
+  // docs/mallas-uft.md.
   uft:[
-    {n:'Actuación y Creación Teatral'},
+    {n:'Actuación y Creación Teatral',malla:'UFT-ACTUACION-CREACION-TEATRAL',semestres:8},
     {n:'Administración Pública'},
     {n:'Arquitectura'},
-    {n:'Bachillerato en Artes, Arquitectura y Diseño'},
-    {n:'Bachillerato en Ciencias Sociales'},
+    {n:'Bachillerato en Artes, Arquitectura y Diseño',malla:'UFT-BACHILLERATO-ARTES-ARQUITECTURA-DISENO',semestres:4},
+    {n:'Bachillerato en Ciencias Sociales',malla:'UFT-BACHILLERATO-CIENCIAS-SOCIALES',semestres:4},
     {n:'Bachillerato en Humanidades'},
     {n:'Bachillerato en Medicina y Ciencias Biomédicas'},
-    {n:'Ciencia Política'},
-    {n:'Contador Auditor'},
-    {n:'Derecho'},
+    {n:'Ciencia Política',malla:'UFT-CIENCIA-POLITICA'},
+    {n:'Contador Auditor',malla:'UFT-CONTADOR-AUDITOR',semestres:9},
+    {n:'Derecho',malla:'UFT-DERECHO'},
     {n:'Dirección Editorial'},
-    {n:'Dirección y Gestión de Artes Culinarias'},
+    {n:'Dirección y Gestión de Artes Culinarias',malla:'UFT-DIRECCION-GESTION-ARTES-CULINARIAS',semestres:8},
     {n:'Diseño'},
-    {n:'Diseño de Moda & Management'},
+    {n:'Diseño de Moda & Management',malla:'UFT-DISENO-MODA-MANAGEMENT',semestres:9},
     {n:'Doble Título Publicidad y Diseño'},
     {n:'Enfermería'},
     {n:'Gestión Cultural y Patrimonio'},
@@ -287,7 +291,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Industrial'},
     {n:'Ingeniería Civil Informática y Telecomunicaciones'},
     {n:'Ingeniería Comercial'},
-    {n:'Ingeniería en Información y Control de Gestión'},
+    {n:'Ingeniería en Información y Control de Gestión',malla:'UFT-INGENIERIA-INFORMACION-CONTROL-GESTION',semestres:9},
     {n:'Kinesiología'},
     {n:'Licenciatura en Artes Visuales'},
     {n:'Licenciatura en Historia'},
@@ -933,35 +937,35 @@ const CARRERAS_DECLARABLES={
   // «Todas las carreras (A–Z)» de admision2027.academia.cl/carreras (leída el
   // 25-12-2026), una por ficha /pregrado/<slug>/ y con el nombre de su <h1> tal
   // como viene. Las vespertinas tienen ficha propia y van aparte. Fuera: Advance,
-  // postgrados y educación continua. Todavía sin malla: quien estudia una la
-  // elige y arma sus ramos a mano. Fuente: docs/mallas-uahc.md.
+  // postgrados y educación continua. Varias traen malla, en mallas-uahc.js; en las
+  // demás se arman los ramos a mano. Fuente: docs/mallas-uahc.md.
   uahc:[
-    {n:'Animación Digital'},
-    {n:'Antropología'},
-    {n:'Arquitectura'},
-    {n:'Artes y Oficios'},
-    {n:'Ciencia Política y Relaciones Internacionales'},
-    {n:'Cine y Artes Audiovisuales'},
-    {n:'Composición Musical'},
-    {n:'Danza'},
-    {n:'Derecho'},
+    {n:'Animación Digital',malla:'UAHC-ANIMACION-DIGITAL',semestres:8},
+    {n:'Antropología',malla:'UAHC-ANTROPOLOGIA'},
+    {n:'Arquitectura',malla:'UAHC-ARQUITECTURA'},
+    {n:'Artes y Oficios',malla:'UAHC-ARTES-OFICIOS',semestres:8},
+    {n:'Ciencia Política y Relaciones Internacionales',malla:'UAHC-CIENCIA-POLITICA-RELACIONES-INTERNACIONALES'},
+    {n:'Cine y Artes Audiovisuales',malla:'UAHC-CINE-ARTES-AUDIOVISUALES',semestres:8},
+    {n:'Composición Musical',malla:'UAHC-COMPOSICION-MUSICAL'},
+    {n:'Danza',malla:'UAHC-DANZA'},
+    {n:'Derecho',malla:'UAHC-DERECHO'},
     {n:'Derecho Vespertino'},
-    {n:'Diseño en Artes Escénicas'},
+    {n:'Diseño en Artes Escénicas',malla:'UAHC-DISENO-ARTES-ESCENICAS',semestres:8},
     {n:'Enfermería'},
-    {n:'Ingeniería Civil Industrial'},
-    {n:'Ingeniería en Informática y Ciencia de Datos'},
-    {n:'Interpretación Musical'},
+    {n:'Ingeniería Civil Industrial',malla:'UAHC-INGENIERIA-CIVIL-INDUSTRIAL'},
+    {n:'Ingeniería en Informática y Ciencia de Datos',malla:'UAHC-INGENIERIA-INFORMATICA-CIENCIA-DATOS',semestres:8},
+    {n:'Interpretación Musical',malla:'UAHC-INTERPRETACION-MUSICAL'},
     {n:'Kinesiología'},
     {n:'Medicina'},
-    {n:'Medicina Veterinaria'},
-    {n:'Obstetricia'},
-    {n:'Producción Musical'},
+    {n:'Medicina Veterinaria',malla:'UAHC-MEDICINA-VETERINARIA'},
+    {n:'Obstetricia',malla:'UAHC-OBSTETRICIA'},
+    {n:'Producción Musical',malla:'UAHC-PRODUCCION-MUSICAL'},
     {n:'Psicología'},
     {n:'Psicología Vespertina'},
-    {n:'Química y Farmacia'},
-    {n:'Teatro'},
+    {n:'Química y Farmacia',malla:'UAHC-QUIMICA-FARMACIA'},
+    {n:'Teatro',malla:'UAHC-TEATRO',semestres:8},
     {n:'Tecnología Médica'},
-    {n:'Terapia Ocupacional'},
+    {n:'Terapia Ocupacional',malla:'UAHC-TERAPIA-OCUPACIONAL'},
     {n:'Trabajo Social'},
     {n:'Trabajo Social Vespertino'},
   ],
@@ -1310,30 +1314,30 @@ const CARRERAS_DECLARABLES={
   // Universidad de La Frontera: las 45 carreras que enlaza
   // admision.ufro.cl/carreras-temuco (leída el 25-12-2026) y cuya ficha propia
   // responde, con el nombre del título de la ficha. Contador Público y Auditor
-  // sale con dos direcciones y va una vez. Las técnicas del campus Pucón no
-  // tienen hoy una página oficial que las liste (sus fichas dan 404), así que
-  // se siguen escribiendo a mano. Todavía sin malla: quien estudia una la
-  // elige y arma sus ramos a mano. Fuente: docs/mallas-ufro.md.
+  // sale con dos direcciones y va una vez. Las técnicas del campus Pucón no tienen
+  // hoy una página oficial que las liste (sus fichas dan 404), así que se siguen
+  // escribiendo a mano. Varias traen malla, en mallas-ufro.js; en las demás se
+  // arman los ramos a mano. Fuente: docs/mallas-ufro.md.
   ufro:[
     {n:'Agronomía'},
     {n:'Biotecnología'},
     {n:'Ingeniería en Recursos Naturales'},
     {n:'Medicina Veterinaria'},
-    {n:'Contador Público y Auditor'},
-    {n:'Derecho'},
+    {n:'Contador Público y Auditor',malla:'UFRO-CONTADOR-PUBLICO-AUDITOR'},
+    {n:'Derecho',malla:'UFRO-DERECHO'},
     {n:'Ingeniería Comercial'},
-    {n:'Bachillerato en Ciencias Sociales'},
-    {n:'Pedagogía en Castellano y Comunicación'},
+    {n:'Bachillerato en Ciencias Sociales',malla:'UFRO-BACHILLERATO-CIENCIAS-SOCIALES',semestres:4},
+    {n:'Pedagogía en Castellano y Comunicación',malla:'UFRO-PEDAGOGIA-CASTELLANO-COMUNICACION'},
     {n:'Pedagogía en Ciencias Mención Biología, Química o Física'},
-    {n:'Pedagogía en Educación Diferencial'},
-    {n:'Pedagogía en Educación Física, Deportes y Recreación'},
+    {n:'Pedagogía en Educación Diferencial',malla:'UFRO-PEDAGOGIA-EDUCACION-DIFERENCIAL'},
+    {n:'Pedagogía en Educación Física, Deportes y Recreación',malla:'UFRO-PEDAGOGIA-EDUCACION-FISICA-DEPORTES-RECREACION'},
     {n:'Pedagogía en Historia, Geografía y Educación Cívica'},
-    {n:'Pedagogía en Inglés'},
+    {n:'Pedagogía en Inglés',malla:'UFRO-PEDAGOGIA-INGLES'},
     {n:'Pedagogía en Matemática'},
-    {n:'Periodismo'},
+    {n:'Periodismo',malla:'UFRO-PERIODISMO'},
     {n:'Psicología'},
-    {n:'Sociología'},
-    {n:'Trabajo Social'},
+    {n:'Sociología',malla:'UFRO-SOCIOLOGIA',semestres:8},
+    {n:'Trabajo Social',malla:'UFRO-TRABAJO-SOCIAL'},
     {n:'Bioquímica'},
     {n:'Ingeniería Civil'},
     {n:'Ingeniería Civil Ambiental'},
@@ -1453,29 +1457,27 @@ const CARRERAS_DECLARABLES={
     {n:'Medicina – Osorno',malla:'UACH-MEDICINA-OSORNO',semestres:14},
   ],
   // Universidad de Concepción: las 92 carreras de pregrado de
-  // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal
-  // como sale ahí. Chillán y Los Ángeles las publican con la sede en el nombre
-  // («Enfermería – Chillán»), cada una con su ficha, y se declaran así, como
-  // las de Villarrica en la UC. Enfermería, Derecho, Psicología, Medicina,
-  // Odontología e Ingeniería Comercial (Concepción) traen malla, en
-  // mallas-udec.js; en las demás quien estudia una la elige y arma sus ramos a
-  // mano. Fuente: docs/mallas-udec.md.
+  // admision.udec.cl/carreras-udec (leída el 23-12-2026), con el nombre tal como
+  // sale ahí. Chillán y Los Ángeles las publican con la sede en el nombre
+  // («Enfermería – Chillán»), cada una con su ficha, y se declaran así, como las
+  // de Villarrica en la UC. Varias traen malla, en mallas-udec.js; en las demás se
+  // arman los ramos a mano. Fuente: docs/mallas-udec.md.
   udec:[
     // Campus Concepción
     {n:'Administración Pública y Ciencia Política'},
     {n:'Agronomía'},
     {n:'Antropología'},
-    {n:'Arquitectura'},
-    {n:'Artes Visuales'},
-    {n:'Astronomía'},
-    {n:'Auditoría'},
-    {n:'Bachillerato en Ciencias e Innovación'},
-    {n:'Bachillerato en Humanidades'},
-    {n:'Bioingeniería'},
-    {n:'Biología'},
+    {n:'Arquitectura',malla:'UDEC-ARQUITECTURA'},
+    {n:'Artes Visuales',malla:'UDEC-ARTES-VISUALES'},
+    {n:'Astronomía',malla:'UDEC-ASTRONOMIA'},
+    {n:'Auditoría',malla:'UDEC-AUDITORIA',semestres:8},
+    {n:'Bachillerato en Ciencias e Innovación',malla:'UDEC-BACHILLERATO-CIENCIAS-INNOVACION',semestres:4},
+    {n:'Bachillerato en Humanidades',malla:'UDEC-BACHILLERATO-HUMANIDADES',semestres:4},
+    {n:'Bioingeniería',malla:'UDEC-BIOINGENIERIA'},
+    {n:'Biología',malla:'UDEC-BIOLOGIA'},
     {n:'Biología Marina'},
-    {n:'Bioquímica'},
-    {n:'Ciencias Físicas'},
+    {n:'Bioquímica',malla:'UDEC-BIOQUIMICA',semestres:12},
+    {n:'Ciencias Físicas',malla:'UDEC-CIENCIAS-FISICAS',semestres:12},
     {n:'Derecho',malla:'UDEC-DERECHO'},
     {n:'Educación General Básica'},
     {n:'Educación Diferencial'},
@@ -1655,10 +1657,10 @@ const CARRERAS_DECLARABLES={
   ],
   // Universidad de Tarapacá: las 47 carreras de «Carreras» de
   // admision.uta.cl/carrera (leída el 25-12-2026), con el nombre tal como sale
-  // ahí. Ocho se dictan en Arica y en Iquique, cada sede con su ficha y su
-  // código DEMRE, y van dos veces con la sede entre paréntesis; las demás se
-  // dictan en una sola sede y van sin ella. Todavía sin malla: quien estudia
-  // una la elige y arma sus ramos a mano. Fuente: docs/mallas-uta.md.
+  // ahí. Ocho se dictan en Arica y en Iquique, cada sede con su ficha y su código
+  // DEMRE, y van dos veces con la sede entre paréntesis; las demás se dictan en
+  // una sola sede y van sin ella. Varias traen malla, en mallas-uta.js; en las
+  // demás se arman los ramos a mano. Fuente: docs/mallas-uta.md.
   uta:[
     {n:'Administración Pública'},
     {n:'Agronomía'},
@@ -1667,14 +1669,14 @@ const CARRERAS_DECLARABLES={
     {n:'Derecho (Iquique)'},
     {n:'Derecho (Arica)'},
     {n:'Diseño Multimedia'},
-    {n:'Enfermería (Iquique)'},
+    {n:'Enfermería (Iquique)',malla:'UTA-ENFERMERIA-IQUIQUE'},
     {n:'Enfermería (Arica)'},
-    {n:'Ingeniería Civil Eléctrica (Iquique)'},
+    {n:'Ingeniería Civil Eléctrica (Iquique)',malla:'UTA-INGENIERIA-CIVIL-ELECTRICA-IQUIQUE',semestres:12},
     {n:'Ingeniería Civil Eléctrica (Arica)'},
     {n:'Ingeniería Civil Electrónica'},
     {n:'Ingeniería Civil en Computación e Informática'},
-    {n:'Ingeniería Civil en Informática'},
-    {n:'Ingeniería Civil Industrial (Iquique)'},
+    {n:'Ingeniería Civil en Informática',malla:'UTA-INGENIERIA-CIVIL-INFORMATICA'},
+    {n:'Ingeniería Civil Industrial (Iquique)',malla:'UTA-INGENIERIA-CIVIL-INDUSTRIAL-IQUIQUE',semestres:12},
     {n:'Ingeniería Civil Industrial (Arica)'},
     {n:'Ingeniería Civil Mecánica'},
     {n:'Ingeniería Comercial'},
@@ -1721,32 +1723,32 @@ const CARRERAS_DECLARABLES={
   // Universidad Bernardo O’Higgins: las 25 fichas de pregrado que enlaza
   // admision.ubo.cl/carreras (leída el 25-12-2026), con el nombre del título de
   // cada ficha tal como sale ahí. Diurna y vespertina comparten ficha (lo
-  // vespertino es una vía de ingreso), así que van una vez y sin jornada.
-  // Todavía sin malla: quien estudia una la elige y arma sus ramos a mano.
-  // Fuente: docs/mallas-ubo.md.
+  // vespertino es una vía de ingreso), así que van una vez y sin jornada. Varias
+  // traen malla, en mallas-ubo.js; en las demás se arman los ramos a mano. Fuente:
+  // docs/mallas-ubo.md.
   ubo:[
-    {n:'Derecho'},
+    {n:'Derecho',malla:'UBO-DERECHO'},
     {n:'Periodismo'},
-    {n:'Trabajo Social'},
-    {n:'Psicología'},
+    {n:'Trabajo Social',malla:'UBO-TRABAJO-SOCIAL',semestres:9},
+    {n:'Psicología',malla:'UBO-PSICOLOGIA'},
     {n:'Pedagogía en Educación Parvularia'},
-    {n:'Pedagogía en Educación Diferencial con Mención'},
-    {n:'Pedagogía en Educación Física, Deporte y Recreación para Enseñanza Básica y Media'},
+    {n:'Pedagogía en Educación Diferencial con Mención',malla:'UBO-PEDAGOGIA-EDUCACION-DIFERENCIAL',semestres:9},
+    {n:'Pedagogía en Educación Física, Deporte y Recreación para Enseñanza Básica y Media',malla:'UBO-PEDAGOGIA-EDUCACION-FISICA-DEPORTE-RECREACION-PARA-ENSENANZA-BASICA-MEDIA'},
     {n:'Entrenador en Actividad Física y Deporte/Licenciatura en Ciencias de la Actividad Física y el Deporte'},
     {n:'Contador Auditor'},
     {n:'Ingeniería Comercial'},
     {n:'Ingeniería en Mecatrónica'},
     {n:'Ingeniería en Informática'},
     {n:'Ingeniería en Realidad Virtual y Diseño de Juegos Digitales'},
-    {n:'Ingeniería Civil Industrial'},
+    {n:'Ingeniería Civil Industrial',malla:'UBO-INGENIERIA-CIVIL-INDUSTRIAL'},
     {n:'Ingeniería Civil en Medio Ambiente y Sustentabilidad'},
-    {n:'Medicina'},
+    {n:'Medicina',malla:'UBO-MEDICINA',semestres:14},
     {n:'Medicina Veterinaria'},
-    {n:'Obstetricia y Puericultura'},
+    {n:'Obstetricia y Puericultura',malla:'UBO-OBSTETRICIA-PUERICULTURA'},
     {n:'Enfermería'},
     {n:'Química y Farmacia'},
     {n:'Tecnología Médica'},
-    {n:'Kinesiología'},
+    {n:'Kinesiología',malla:'UBO-KINESIOLOGIA'},
     {n:'Nutrición y Dietética'},
     {n:'Terapia Ocupacional'},
     {n:'Fonoaudiología'},

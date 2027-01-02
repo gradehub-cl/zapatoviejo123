@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-25 (#1445). Antes la UTA se podía elegir como institución
 pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora trae
-**47 carreras declarables, ninguna con malla**.
+**47 carreras declarables** (al principio, ninguna con malla; ver «Mallas cargadas»).
 
 ## De dónde sale
 
@@ -60,11 +60,11 @@ pero no traía carreras: quien la elegía escribía su carrera a mano. Ahora tra
   desde «Carreras»); no se leyeron para esta lista. Quien estudia algo que no
   está (otro vespertino, ingreso especial, continuidad de estudios) sigue
   pudiendo escribir su carrera a mano.
-- Sin `malla` ni `semestres`: cada malla va en su propia PR, con su
+- Al principio, sin `malla` ni `semestres`: cada malla va en su propia PR, con su
   `mallas-uta.js` y la fuente de cada plan. Las tarjetas dicen la duración,
   pero no se copió: sin malla no se usa.
 
-## Todavía sin malla
+## Cuando se cargó la lista, sin malla
 
 Todas las 47:
 
@@ -115,3 +115,22 @@ Todas las 47:
 - Tecnología Médica en Oftalmología y Optometría
 - Trabajo Social (Iquique)
 - Trabajo Social (Arica)
+
+## Mallas cargadas desde los PDF el 2027-01-02
+
+Transcritas con un script que ubica cada palabra del PDF en su columna de semestre,
+y revisadas semestre por semestre. La columna «Fuera» dice qué casilleros no se
+cargaron: los que no nombran un curso (electivos, optativos, formación general) y
+los repetidos («[rep]»), que van solo la primera vez. No se cargaron créditos ni
+ponderaciones. Las demás carreras publican su malla en un PDF que todavía no se
+lee, o solo como imagen.
+
+- **Sin malla:** Educación Parvularia, cuyo PDF deja casilleros incompletos.
+- Ingeniería Civil Industrial no tiene ramos en 11.°: solo un electivo.
+
+| Opción | Código | Semestres | Ramos | Fuera |
+|---|---|---|---|---|
+| [Ingeniería Civil en Informática](https://admision.uta.cl/wp-content/uploads/2026/10/malla-ing-civil-informatica-iqq.pdf) | `UTA-INGENIERIA-CIVIL-INFORMATICA` | 10 de 10 | 51 | nada |
+| [Enfermería (Iquique)](https://admision.uta.cl/wp-content/uploads/2026/10/malla-enfermeria-iqq.pdf) | `UTA-ENFERMERIA-IQUIQUE` | 10 de 10 | 52 | nada |
+| [Ingeniería Civil Eléctrica (Iquique)](https://admision.uta.cl/wp-content/uploads/2026/10/malla-ing-civil-electrica-iqq.pdf) | `UTA-INGENIERIA-CIVIL-ELECTRICA-IQUIQUE` | 12 de 12 | 61 | nada |
+| [Ingeniería Civil Industrial (Iquique)](https://admision.uta.cl/wp-content/uploads/2026/10/malla-ing-civil-industrial-iqq.pdf) | `UTA-INGENIERIA-CIVIL-INDUSTRIAL-IQUIQUE` | 12 de 12 | 50 | nada |

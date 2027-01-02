@@ -56,6 +56,33 @@ const ESPERADO={
     ['UPLA-ARQUITECTURA',4,'Sistemas Constructivos'],
     ['UPLA-ENFERMERIA',6,'Enfermería en Gestión Comunitaria'],
     ['UPLA-PEDAGOGIA-EDUCACION-ESPECIAL-DISCAPACIDAD-INTELECTUAL',8,'Sistemas de Apoyo en Contextos Escolares para Estudiantes con Discapacidad Intelectual']]},
+  uahc:{mallas:19,casos:[
+    ['UAHC-MEDICINA-VETERINARIA',5,'Enfermedades Parasitarias'],
+    ['UAHC-ARQUITECTURA',3,'Urbanismo III. Políticas Urbanas en Chile'],
+    ['UAHC-DANZA',10,'Evaluación para las Artes']]},
+  ufro:{mallas:10,casos:[
+    ['UFRO-DERECHO',9,'Derecho de los Pueblos Indígenas y Medioambiente'],
+    ['UFRO-PEDAGOGIA-CASTELLANO-COMUNICACION',3,'Lingüística Mapuche']]},
+  uta:{mallas:4,casos:[
+    ['UTA-ENFERMERIA-IQUIQUE',5,'Enfermería en Neonatología'],
+    ['UTA-INGENIERIA-CIVIL-ELECTRICA-IQUIQUE',12,'Actividad de Titulación']]},
+  uah:{mallas:13,casos:[
+    ['UAH-INGENIERIA-COMERCIAL',4,'Marketing I'],
+    ['UAH-INGENIERIA-COMERCIAL-ADM',7,'Gestión de Personas II'],
+    ['UAH-INGENIERIA-COMERCIAL-ECO',8,'Teoría de Juegos'],
+    ['UAH-DERECHO',8,'Derecho Probatorio']]},
+  uft:{mallas:9,casos:[
+    ['UFT-ACTUACION-CREACION-TEATRAL',5,'Musical Theatre'],
+    ['UFT-DIRECCION-GESTION-ARTES-CULINARIAS',8,'Cocina Modernista']]},
+  ubo:{mallas:9,casos:[
+    ['UBO-MEDICINA',11,'Internado'],
+    ['UBO-OBSTETRICIA-PUERICULTURA',6,'Climaterio, Piso Pélvico y Oncología']]},
+  umce:{mallas:3,casos:[
+    ['UMCE-PEDAGOGIA-QUIMICA',7,'Bioquímica'],
+    ['UMCE-PEDAGOGIA-ARTES-VISUALES',9,'Práctica Final: Educación Artística y Territorio Escolar']]},
+  udec:{mallas:16,casos:[
+    ['UDEC-ASTRONOMIA',8,'Radioastronomía'],
+    ['UDEC-BIOLOGIA',6,'Fisiología Vegetal']]},
 };
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const siglasFijas=new Set(['BIM','ERP']);
@@ -96,4 +123,15 @@ for(const [u,e] of Object.entries(ESPERADO)){
   }
   total+=declaradas.length;
 }
+// Prerrequisitos de la UBO: cada uno nombra ramos de su misma malla, de un semestre anterior.
+const RU=run("requisitosExtraDe('ubo')"),MUB=run('MALLAS_UBO_EXTRA');
+assert.deepEqual(Object.keys(RU).sort(),['UBO-INGENIERIA-CIVIL-INDUSTRIAL','UBO-OBSTETRICIA-PUERICULTURA','UBO-PSICOLOGIA','UBO-TRABAJO-SOCIAL']);
+for(const [cod,reqs] of Object.entries(RU)){
+  const sem={};for(const [n,l] of Object.entries(MUB[cod]))for(const r of l)sem[r]=+n;
+  for(const [ramo,pide] of Object.entries(reqs)){
+    assert.ok(sem[ramo],cod+': '+ramo);
+    for(const p of pide.split(';'))assert.ok(p.startsWith('*')||sem[p]<sem[ramo],`${cod}: ${ramo} pide ${p}`);
+  }
+}
+assert.equal(RU['UBO-INGENIERIA-CIVIL-INDUSTRIAL']['Gestión Estratégica'],'Transformación Digital;Marketing');
 console.log(`OK mallas regionales: ${total} mallas de ${Object.keys(ESPERADO).length} universidades`);
