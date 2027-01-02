@@ -134,6 +134,18 @@ chk('UC: otra universidad no guarda', run(`(()=>{S.tenant='uai';const antesT=JSO
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 
+// La UC tiene dos tomas y tres reajustes: no son cinco tomas (02-01-2027).
+const oficiales = { require: null }; vm.createContext(oficiales);
+vm.runInContext(leer('src/data/calendarios-academicos.js') + ';this.P=PERIODOS_OFICIALES', oficiales);
+ctx.PERIODOS_OFICIALES = oficiales.P;
+ctx.cinco = ['05', '06', '12', '15', '18'].map((d, i) => ({ id: 'u' + i, fecha: '2027-01-' + d, hora: '14:40' }));
+chk('UC: dos tomas y tres reajustes, con su nombre oficial', run(`tomasOrdenadas({tenant:'uc',tomasRamos:cinco},antes).map(t=>t.nombre).join()`) === 'Primera toma,Segunda toma,Primer reajuste,Segundo reajuste,Último reajuste');
+chk('UC: el aviso dice reajuste', run(`avisosDeTomas({tenant:'uc',tomasRamos:cinco},antes).some(a=>a.titulo==='Mañana es tu primer reajuste')`) === true);
+chk('UC: al traerlas cuenta tomas y reajustes', run(`(()=>{S.tenant='uc';return textoPlanTomasUC(planTomasUC(cinco,{tomasRamos:[]},antes))})()`).startsWith('2 tomas y 3 reajustes; la primera es el martes 5'));
+chk('UC: si solo quedan reajustes', run(`textoPlanTomasUC(planTomasUC(cinco,{tomasRamos:[]},new Date(2027,0,9).getTime()))`).startsWith('3 reajustes; el primero es el martes 12'));
+chk('UC: una fecha fuera de las etapas vuelve al orden', run(`tomasOrdenadas({tenant:'uc',tomasRamos:[...cinco.slice(0,1),{id:'z',fecha:'2027-01-09',hora:'10:00'}]},antes).map(t=>t.nombre).join()`) === 'Primera toma,Segunda toma');
+chk('otra universidad sigue por orden', run(`tomasOrdenadas({tenant:'uai',tomasRamos:cinco},antes)[2].nombre`) === 'Tercera toma');
+
 // Temporada de toma: el día es el de Chile, no el del teléfono (TZ del proceso).
 const temp = iso => run(`tomasTemporada(new Date('${iso}'))`);
 chk('temporada: 14-12 23:00 en Chile aún no', temp('2026-12-15T02:00:00Z') === false);
